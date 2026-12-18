@@ -1,7 +1,7 @@
 // Tec Commander's viewer and quick editor on real files. TC
 // reads the current file, checks its volume, its size against the panel's
 // listing and that it is text in one line-end convention, and passes the
-// text up to its 1Ah. F3 views and F4 edits: four rows, the cursor, fast
+// text up to its 1Ah. V views and E edits: four rows, the cursor, fast
 // vertical and horizontal moves, insert, delete, split, join, a save request
 // that a protected drive refuses, a save and an explicit discard. Only the
 // saves write. Starter card files come from dist/starter.img (starter 42) onto a
@@ -52,8 +52,8 @@ function pick(m, name) {
   return table + at * 14;
 }
 
-/** F3 or F4 on the current file, run until TC or the editor waits, with its costs. */
-const fkey = (m, key) => measure(m, () => press(m, key, KEY.FN, waiting));
+/** V or E on the current file, run until TC or the editor waits, with its costs. */
+const fkey = (m, key) => measure(m, () => press(m, key, undefined, waiting));
 const key = (m, k, mod) => press(m, k, mod, waiting);
 
 // The text policy. Accepted files reach the editor with exactly the text
@@ -80,14 +80,14 @@ const REFUSE = {
   "NOEOF.TXT": textFile("short", { eof: false }),
 };
 
-test("F4 takes text up to its 1Ah in either line-end convention and refuses anything else unentered", () => {
+test("E takes text up to its 1Ah in either line-end convention and refuses anything else unentered", () => {
   const m = tcMachine(card({ "TBUG.HLP": starter("TBUG.HLP") }, { ...Object.fromEntries(Object.entries(SYNTH).map(([n, [b]]) => [n, b])), ...REFUSE }));
   launch(m);
   const before = digest(m);
   press(m, KEY.TAB);
   for (const [name, [, text]] of Object.entries(SYNTH)) {
     pick(m, name);
-    const f = fkey(m, KEY.F4);
+    const f = fkey(m, KEY.EDIT);
     assert.ok(inEditor(m), `${name} entered`);
     assert.equal(len(m), text.length, `${name}: its length`);
     assert.equal(f.bdos[20] ?? 0, Math.ceil(SYNTH[name][0].length / 128), `${name}: every record read once`);
@@ -99,15 +99,15 @@ test("F4 takes text up to its 1Ah in either line-end convention and refuses anyt
   }
   for (const name of Object.keys(REFUSE)) {
     pick(m, name);
-    const f = fkey(m, KEY.F4);
+    const f = fkey(m, KEY.EDIT);
     assert.ok(!inEditor(m), `${name} refused`);
     assert.equal(rows(m)[3], note("Not text"), `${name}: not text`);
     assert.equal(f.bdos[20], 1, `${name}: its record read once`);
   }
   press(m, KEY.TAB);
   pick(m, "TBUG.HLP");
-  const t = fkey(m, KEY.F4);
-  cost("F4 refusing TBUG.HLP, a 1Ah before more data", t);
+  const t = fkey(m, KEY.EDIT);
+  cost("E refusing TBUG.HLP, a 1Ah before more data", t);
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Not text"));
   assert.equal(digest(m), before, "the card unchanged");
@@ -125,8 +125,8 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   const before = digest(m);
   pick(m, "STARTUP.CMD");
   const lines = body(startup).split("\r\n");
-  const f = fkey(m, KEY.F3);
-  cost("F3 on STARTUP.CMD", f);
+  const f = fkey(m, KEY.VIEW);
+  cost("V on STARTUP.CMD", f);
   assert.deepEqual(rows(m), [...lines.slice(0, 3).map((l) => pad(l.slice(0, 20))), pad("View: Esc returns")]);
   type(m, "zap\r\b\x07\x13");
   assert.equal(rows(m)[3], pad("View only"), "no change while viewing");
@@ -134,7 +134,7 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   key(m, KEY.ESC);
   assert.equal(rows(m)[3], note("Unchanged"));
   pick(m, "STARTUP.CMD");
-  fkey(m, KEY.F4);
+  fkey(m, KEY.EDIT);
   type(m, "zap\r");
   key(m, KEY.ESC);
   assert.equal(rows(m)[3], pad("Discard edits? Y/N"));
@@ -144,8 +144,8 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   press(m, KEY.TAB);
   for (const name of ["CAVERNS.BAS", "SNAKE9.ASM"]) {
     pick(m, name);
-    const r = fkey(m, KEY.F4);
-    cost(`F4 refusing ${name}`, r);
+    const r = fkey(m, KEY.EDIT);
+    cost(`E refusing ${name}`, r);
     assert.equal(rows(m)[3], note("No room"), name);
     assert.equal(r.bdos[20] ?? 0, 0, `${name}: none of its records read`);
   }
@@ -164,8 +164,8 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   press(m, KEY.TAB);
   pick(m, "DEMO.ASM");
   const show = (top) => lines.slice(top, top + 4).map((l) => pad(l.slice(0, 20)));
-  const open = fkey(m, KEY.F3);
-  cost(`F3 on DEMO.ASM, ${demo.length / 128} records`, open);
+  const open = fkey(m, KEY.VIEW);
+  cost(`V on DEMO.ASM, ${demo.length / 128} records`, open);
   assert.equal(len(m), text.length);
   assert.deepEqual(rows(m), [...show(0).slice(0, 3), pad("View: Esc returns")]);
   const end = measure(m, () => key(m, KEY.DOWN, KEY.SHIFT));
@@ -190,8 +190,8 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   key(m, KEY.ESC);
   assert.equal(rows(m)[3], note("Unchanged"));
   pick(m, "DEMO.ASM");
-  const edit = fkey(m, KEY.F4);
-  cost("F4 on DEMO.ASM", edit);
+  const edit = fkey(m, KEY.EDIT);
+  cost("E on DEMO.ASM", edit);
   key(m, KEY.DOWN, KEY.SHIFT);
   const typed = measure(m, () => type(m, "x"));
   cost("a character typed at the end", typed);
@@ -219,7 +219,7 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
   launch(m);
   press(m, KEY.TAB);
   pick(m, "LIFE.BAS");
-  fkey(m, KEY.F3);
+  fkey(m, KEY.VIEW);
   for (let i = 0; i < at; i += 1) key(m, KEY.DOWN);
   const row = cursor(m).row;
   const end = measure(m, () => key(m, KEY.RIGHT, KEY.FN));
@@ -234,7 +234,7 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
   assert.deepEqual(cursor(m), { on: true, row, col: 0 });
   key(m, KEY.ESC);
   pick(m, "LONG.TXT");
-  fkey(m, KEY.F4);
+  fkey(m, KEY.EDIT);
   key(m, KEY.RIGHT, KEY.SHIFT);
   assert.deepEqual(cursor(m), { on: true, row: 0, col: 12 }, "twenty on: column 20 in a view from 8");
   assert.equal(rows(m)[0], long.slice(8, 28));
@@ -290,7 +290,7 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     const before = digest(m);
     press(m, KEY.TAB);
     pick(m, name);
-    fkey(m, KEY.F4);
+    fkey(m, KEY.EDIT);
     key(m, KEY.DOWN);
     key(m, KEY.RIGHT, KEY.FN);
     type(m, "!");
@@ -337,13 +337,13 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     const file = volume(m.sdImage, "B").read(name);
     assert.equal(Buffer.from(file).toString("latin1"), want + "\x1a".repeat(128 - want.length), "the text and its own line ends on the card");
     pick(m, name);
-    fkey(m, KEY.F4);
+    fkey(m, KEY.EDIT);
     type(m, "x");
     key(m, KEY.ESC);
     type(m, "y");
     assert.equal(rows(m)[3], note("Cancelled"));
     pick(m, "EMPTY.TXT");
-    fkey(m, KEY.F4);
+    fkey(m, KEY.EDIT);
     type(m, "hi\r");
     assert.deepEqual(save(m), { status: 2, text: "hi\r\n" }, "an empty file takes CR LF");
     assert.equal(Buffer.from(volume(m.sdImage, "B").read("EMPTY.TXT")).toString("latin1"), "hi\r\n" + "\x1a".repeat(124));
@@ -356,7 +356,7 @@ test("Ctrl-S on unchanged text returns Unchanged", () => {
   const m = tcMachine(card({}, { "A.TXT": textFile("abc\n") }));
   launch(m);
   press(m, KEY.TAB);
-  fkey(m, KEY.F4);
+  fkey(m, KEY.EDIT);
   type(m, "\x13");
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Unchanged"));
@@ -370,13 +370,13 @@ for (const [what, poke] of [
   ["its name gone", (m, entry) => m.write(entry, 0x5a)],
   ["the panel's volume no longer on its drive", (m) => m.write(tcSym("PAN1") + 14, m.read(tcSym("PAN1") + 14) ^ 1)],
 ]) {
-  test(`F4 when ${what}: Changed, never entered`, () => {
+  test(`E when ${what}: Changed, never entered`, () => {
     const m = tcMachine(card({}, { "A.TXT": textFile("abc\n"), "B.TXT": textFile("def\n") }));
     launch(m);
     press(m, KEY.TAB);
     const entry = pick(m, "B.TXT");
     poke(m, entry);
-    const f = fkey(m, KEY.F4);
+    const f = fkey(m, KEY.EDIT);
     assert.ok(!inEditor(m));
     assert.equal(rows(m)[3], note("Changed"));
     assert.equal(f.bdos[20] ?? 0, 0, "no record of the file read");
@@ -398,7 +398,7 @@ for (const [n, want] of [[256, "Unchanged"], [257, "No room"], [385, "No room"]]
     m.write(6, ceiling & 0xff);
     m.write(7, ceiling >> 8);
     press(m, KEY.TAB);
-    const f = fkey(m, KEY.F4);
+    const f = fkey(m, KEY.EDIT);
     if (want === "Unchanged") {
       assert.equal(len(m), 256);
       type(m, "z");
@@ -416,7 +416,7 @@ for (const [n, want] of [[256, "Unchanged"], [257, "No room"], [385, "No room"]]
 test("a tabbed line wider than 65535 cells never redraws its beginning at the end", () => {
   const m = tcMachine(card({ "WIDE.TXT": textFile("FIRST" + "\t".repeat(8191) + "LAST") }, {}));
   launch(m);
-  fkey(m, KEY.F4);
+  fkey(m, KEY.EDIT);
   assert.equal(rows(m)[0], pad("FIRST"));
   key(m, KEY.DOWN, KEY.SHIFT);
   const check = () => {
@@ -434,7 +434,7 @@ test("a tabbed line wider than 65535 cells never redraws its beginning at the en
   quit(m);
 });
 
-test("F3 and F4 refuse a literal question mark before opening a neighbouring file", () => {
+test("V and E refuse a literal question mark before opening a neighbouring file", () => {
   const image = card({}, { "NOTE.TXT": textFile("keep"), "NOTX.TXT": textFile("second") });
   volume(image, "B").entry(1)[4] = 63; // malformed NOT?.TXT on the card
   const m = tcMachine(image);
@@ -442,7 +442,7 @@ test("F3 and F4 refuse a literal question mark before opening a neighbouring fil
   press(m, KEY.TAB);
   pick(m, "NOT?.TXT");
   const before = digest(m);
-  for (const k of [KEY.F3, KEY.F4]) {
+  for (const k of [KEY.VIEW, KEY.EDIT]) {
     const t = fkey(m, k);
     assert.equal(rows(m)[3], note("Bad name"));
     assert.equal(inEditor(m), false);
@@ -450,7 +450,7 @@ test("F3 and F4 refuse a literal question mark before opening a neighbouring fil
     assert.equal(t.writes, 0);
   }
   pick(m, "NOTE.TXT");
-  fkey(m, KEY.F4);
+  fkey(m, KEY.EDIT);
   assert.ok(inEditor(m));
   assert.equal(rows(m)[0], pad("keep"));
   key(m, KEY.ESC);

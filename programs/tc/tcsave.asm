@@ -1,5 +1,5 @@
 ; TC's quick save, included by tc.asm.
-; Ctrl-S in F4 returns the edited text
+; Ctrl-S in E returns the edited text
 ; and TC replaces the current file of
 ; the active panel without writing over
 ; it. TC writes NAME.$$$, closes and

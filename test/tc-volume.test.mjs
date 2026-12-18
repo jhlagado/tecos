@@ -1,6 +1,6 @@
 // KG-TC3B: Tec Commander's range marks and volume picker. TC.COM, built by
 // TAS, on the ROM's LCD console with the matrix keyboard and cards of four
-// drives and more volumes than drives. F7 lists every volume with its drive,
+// drives and more volumes than drives. D lists every volume with its drive,
 // moves without reading the card and leaves both panels as they were on
 // Escape. Enter shows a mounted volume from its drive, puts another on a free
 // drive, or asks before replacing a drive other than A:, TC's own or the other
@@ -17,7 +17,7 @@ import { createContainer } from "../tools/lib/container.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import { KEY, TC, enter as enterTC, settle, bytes, inEditor, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
-const F7 = 0x1a; // Fn with 7
+const F7 = KEY.DRIVE;
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
 const blank = " ".repeat(20);
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: (tcSym("STKTOP") - t.sp) })}`);
@@ -64,7 +64,7 @@ function panel(m, n) {
   return { drive: m.read(base + tcSym("PDRV")), index: m.read(base + tcSym("PIDX")), count: w(tcSym("PCNT")), cursor: w(tcSym("PCUR")), top: w(tcSym("PTOP")) };
 }
 
-const f7 = (m) => press(m, F7, KEY.FN);
+const f7 = (m) => press(m, F7);
 const enter = (m) => press(m, KEY.ENTER);
 const esc = (m) => press(m, KEY.ESC);
 
@@ -80,7 +80,7 @@ function writes(m) {
   return t;
 }
 
-test("F7 lists every volume with its drive and tag, moves without the card, Escape keeps both panels and Enter shows a mounted volume from its drive", () => {
+test("D lists every volume with its drive and tag, moves without the card, Escape keeps both panels and Enter shows a mounted volume from its drive", () => {
   const m = tcMachine(card([SYSTEM, WORK, GAMES, LONG, EMPTY, RO]));
   const w = writes(m);
   launch(m);
@@ -91,7 +91,7 @@ test("F7 lists every volume with its drive and tag, moves without the card, Esca
   const before = rows(m), map = mapping(m);
   assert.deepEqual(map, [1, 2, 3, 0]);
   const open = measure(m, () => f7(m));
-  cost("F7 open, 6 volumes", open);
+  cost("D open, 6 volumes", open);
   assert.deepEqual(rows(m), [
     pick(">", "B", "WORK", "this"),
     pick(" ", "C", "GAMES"),
@@ -247,7 +247,7 @@ test("a refused mount keeps the drive's volume and the panel: no slot on C: or D
   assert.equal(w.n, 0);
 });
 
-test("a failed descriptor read refuses F7 or the choice with Read error and leaves both panels and every mapping", () => {
+test("a failed descriptor read refuses D or the choice with Read error and leaves both panels and every mapping", () => {
   const m = tcMachine(card([SYSTEM, WORK, GAMES, LONG]));
   launch(m);
   press(m, KEY.TAB);
@@ -439,7 +439,7 @@ test("KE-482 with no drive left: a cancelled replacement after the probe leaves 
   failing = false;
   const t = measure(m, () => enter(m));
   assert.equal(rows(m)[0].trimEnd(), " Replace B:", "C: taken by a volume not listed, D: has no slot");
-  assert.equal(m.read(m.sym("ROVEC")) & 1, 1, "F7 kept A: write protection");
+  assert.equal(m.read(m.sym("ROVEC")) & 1, 1, "D kept A: write protection");
   esc(m);
   assert.deepEqual(mapping(m), [1, 2, 16, 0]);
   quit(m);
@@ -474,7 +474,7 @@ test("KE-482 on TC's own drive: after the probe finds C: taken the next read fro
   failing = false;
   enter(m);
   assert.equal(rows(m)[3], " No drive           ", "B: is TC's, C: not listed, D: has no slot");
-  press(m, KEY.F3, KEY.FN, waiting);
+  press(m, KEY.VIEW, undefined, waiting);
   assert.ok(inEditor(m), `a file of B: read: ${JSON.stringify(rows(m))}`);
   press(m, KEY.ESC);
   assert.deepEqual(mapping(m), [1, 2, 16, 0]);
@@ -482,7 +482,7 @@ test("KE-482 on TC's own drive: after the probe finds C: taken the next read fro
   assert.deepEqual(m.violations, []);
 });
 
-test("F7 also cancels, Shift with Left or Tab ends a range, a range starts afresh after a volume change, and two panels on one drive keep it", () => {
+test("D also cancels, Shift with Left or Tab ends a range, a range starts afresh after a volume change, and two panels on one drive keep it", () => {
   const m = tcMachine(card([SYSTEM, WORK, NEW], { drives: 2 }));
   launch(m);
   press(m, KEY.TAB);
@@ -500,7 +500,7 @@ test("F7 also cancels, Shift with Left or Tab ends a range, a range starts afres
   assert.deepEqual(marks(m, 1), [0, 1, 2], "anchored at F03, which was not marked");
   f7(m);
   const before = mapping(m);
-  f7(m); // F7 again: cancelled
+  f7(m); // D again: cancelled
   assert.deepEqual(rows(m).slice(0, 3), [work(0, "+"), work(1, "+"), work(2, "*")]);
   f7(m);
   press(m, KEY.LEFT, KEY.FN); // SYSTEM, the other panel's
@@ -517,7 +517,7 @@ test("F7 also cancels, Shift with Left or Tab ends a range, a range starts afres
   quit(m);
 });
 
-test("F7 and the editor reuse the same memory without losing either panel", () => {
+test("D and the editor reuse the same memory without losing either panel", () => {
   const fresh = { ...NEW, files: { "ABC.TXT": textFile("on NEWVOL"), "DEF.TXT": textFile("second") } };
   const image = card([SYSTEM, WORK, fresh]);
   const original = image.slice();
@@ -533,11 +533,11 @@ test("F7 and the editor reuse the same memory without losing either panel", () =
   press(m, KEY.DOWN, KEY.SHIFT);
   press(m, KEY.UP);
   const before = [panel(m, 0), panel(m, 1)];
-  for (const k of [KEY.F4, KEY.F3]) {
-    press(m, k, KEY.FN, waiting);
+  for (const k of [KEY.EDIT, KEY.VIEW]) {
+    press(m, k, undefined, waiting);
     assert.ok(inEditor(m));
     assert.equal(rows(m)[0], "on NEWVOL".padEnd(20));
-    if (k === KEY.F4) {
+    if (k === KEY.EDIT) {
       type(m, "x");
       press(m, KEY.ESC, undefined, waiting);
       type(m, "y");

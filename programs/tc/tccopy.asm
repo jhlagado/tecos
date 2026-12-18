@@ -1,7 +1,7 @@
 ; TC's verified copy of one file,
 ; included by tc.asm after its notes,
-; whose table these continue. F5 and
-; F6 copy each file of a batch here,
+; whose table these continue. C and
+; M copy each file of a batch here,
 ; to the other panel's volume under
 ; the same name. Nothing is overwritten
 ; and the source is only read.
@@ -53,7 +53,8 @@ NEED      EQU   (CAP+1)*11/128+1
 
 ; Show the operation, its file or
 ; count and its volumes. NC: Enter,
-; CY: Escape.
+; CY: Escape. Delete asks for Y, and
+; takes N or Escape as no.
 
 ask:
   call clrScr
@@ -115,9 +116,13 @@ ask:
   ld de,Scr+40
   call volTag    ; to
   call act
+  ld hl,AskMsg+15
+  jr .row
 
 .yes:
-  ld hl,AskMsg+15
+  ld hl,DelAsk   ; Y yes  N no
+
+.row:
   ld de,Scr+60
   ld bc,17
   ldir           ; Enter yes  Esc no
@@ -125,10 +130,27 @@ ask:
 
 .key:
   call getKey
+  call upper
+  ld b,a
+  ld a,(Op)
+  cp 2
+  ld a,b
+  jr z,.yn
   cp CR
   ret z          ; NC
+  jr .esc
+
+.yn:
+  cp 'Y'
+  ret z          ; NC
+  cp 'N'
+  jr z,.no
+
+.esc:
   cp ESC
   jr nz,.key
+
+.no:
   scf
   ret
 
@@ -1021,6 +1043,7 @@ leftOf:
   ret
 
 CpMsg:    DB    "fromto  on  "
+DelAsk:   DB    "Y yes  N no      "
 DelOneTx: DB    "1 file"
 FirstTx:  DB    "First "
 LeftMsg:  DB    "Left Kept New  Old  "

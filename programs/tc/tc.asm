@@ -7,13 +7,13 @@
 ; advances, Shift with Up or Down marks
 ; a range and Escape clears the marks.
 ; Tab swaps panels, Left and Right pick
-; one. F7 picks a panel's volume. F3
-; views and F4 edits the current file
+; one. D picks a panel's volume. V
+; views and E edits the current file
 ; in the editor, where Ctrl-S saves
-; it. F2 renames a file, F5
-; copies and F6 moves the marked files
+; it. R renames a file, C
+; copies and M moves the marked files
 ; or the current one to the other
-; panel and F8 deletes them. F10
+; panel and Backspace deletes them. Q
 ; quits. A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
@@ -53,14 +53,6 @@ KHOME     EQU   $84
 KEND      EQU   $85
 KPGUP     EQU   $86
 KPGDN     EQU   $87
-KF10      EQU   $88
-KF3       EQU   $89
-KF4       EQU   $8A
-KF7       EQU   $8B
-KF5       EQU   $97
-KF2       EQU   $98
-KF6       EQU   $99
-KF8       EQU   $9A
 SHIFT     EQU   12
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
@@ -227,7 +219,7 @@ start:
 
 ; The CCP starts each program with the
 ; default error mode, 0. Disk errors
-; return to TC until F10 sets it again.
+; return to TC until Q sets it again.
 
 .glyphs:
   call cgPut     ; slots 2, 4 and 6
@@ -287,8 +279,10 @@ main:
 ; Run key A's handler from KeyTab, or
 ; from table HL at keyIn, with IX the
 ; active panel. Other keys only redraw.
+; A letter acts in either case.
 
 dispatch:
+  call upper
   ld hl,KeyTab
 
 keyIn:
@@ -308,7 +302,7 @@ keyIn:
   ex de,hl
   jp (hl)
 
-; F10: the default error mode, then
+; Q: the default error mode, then
 ; the glyphs and the screen back to
 ; their owners.
 
@@ -1373,12 +1367,12 @@ getKey:
 .plain:
   ld a,b
   ld hl,FinTab
-  ld b,9
+  ld b,6
   cp '~'
   jr nz,.look
   ld a,(KeyNum)
   ld hl,TilTab
-  ld b,7
+  ld b,2
 
 .look:
   cp (hl)
@@ -1398,6 +1392,16 @@ getKey:
 
 .esc:
   ld a,ESC
+  ret
+
+; A letter in A in upper case.
+
+upper:
+  cp 'a'
+  ret c
+  cp 'z'+1
+  ret nc
+  and $5F
   ret
 
 ; Wait for a console byte.
@@ -1545,21 +1549,23 @@ KeyTab:   DB    SPACE
   DW shDnKey
   DB ESC
   DW escKey
-  DB KF3
+  DB "V"
   DW f3Key
-  DB KF4
+  DB "E"
   DW f4Key
-  DB KF2
+  DB "R"
   DW renKey
-  DB KF5
+  DB "C"
   DW copyKey
-  DB KF6
+  DB "M"
   DW moveKey
-  DB KF8
+  DB 8           ; Backspace, as
+  DW delKey      ; either code
+  DB $7F
   DW delKey
-  DB KF7
+  DB "D"
   DW volKey
-  DB KF10
+  DB "Q"
   DW quitKey
 MoveTab:  DB    KUP
   DW upKey
@@ -1578,12 +1584,7 @@ MoveTab:  DB    KUP
 FinTab:   DB    "A",KUP,"B",KDOWN
   DB "C",KRIGHT,"D",KLEFT
   DB "H",KHOME,"F",KEND
-  DB "R",KF3,"S",KF4
-  DB "Q",KF2
 TilTab:   DB    5,KPGUP,6,KPGDN
-  DB 18,KF7,21,KF10
-  DB 15,KF5,17,KF6
-  DB 19,KF8
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "

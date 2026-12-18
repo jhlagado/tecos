@@ -18,8 +18,6 @@ cursor on the file. A command line can end with `!TC` and these words
 to come back to the same place after a program. If either drive is
 not mounted, Commander starts as it does with no words at all.
 
-Press Fn with a digit for a function key. Fn with 0 gives F10.
-
 | Key | Action |
 | --- | --- |
 | Up, Down | Move one file |
@@ -30,12 +28,14 @@ Press Fn with a digit for a function key. Fn with 0 gives F10.
 | Space | Toggle a mark and advance |
 | Shift with Up, Down | Extend or shrink a marked range |
 | Escape | Cancel a question or clear marks on this panel |
-| F2 | Rename one file on this volume |
-| F3, F4 | View or edit the file under the cursor |
-| F5, F6 | Copy or move to the other panel |
-| F7 | Choose a volume for this panel |
-| F8 | Delete on this panel |
-| F10 | Leave Commander |
+| V, E | View or edit the file under the cursor |
+| C, M | Copy or move to the other panel |
+| R | Rename one file on this volume |
+| D | Choose a drive and volume for this panel |
+| Backspace | Delete on this panel |
+| Q | Leave Commander |
+
+Letters work in either case.
 
 The volume line clears on the next key. That key still works. The
 picker shows drive letters and volume labels. A volume without a drive
@@ -45,25 +45,27 @@ different volume clears that panel's marks.
 
 ## Copying and moving
 
-1. Press Tab, choose the destination with F7 and check its contents.
+1. Press Tab, choose the destination with D and check its contents.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
-3. Press F5 to copy or F6 to move. Check the count and both volumes.
+3. Press C to copy or M to move. Check the count and both volumes.
    Enter confirms and Escape cancels. An existing destination name
    stops the operation.
 4. To interrupt a batch, press a key. Commander finishes the current
    file before stopping. The count shows how many completed. Review
    the remaining marks before retrying.
 
-F2 starts with the old name. Backspace over the part to change, type
-the replacement and press Enter. F2 accepts one mark or the current
-file when nothing is marked. F8 uses all marks on the active panel,
-or the current file. Check the first filename, count and volume.
-Deletion has no undo. File operations can lose attribute bits.
+R starts with the old name. Backspace over the part to change, type
+the replacement and press Enter. R accepts one mark or the current
+file when nothing is marked.
+
+Backspace deletes all marked files on the active panel, or the current
+file. Check the first filename, count and volume, then press Y to
+delete. N or Escape cancels. Deletion has no undo. File operations can lose attribute bits.
 
 ## Quick edits
 
-F3 and F4 open text that fits in the available memory. The editor
+V and E open text that fits in the available memory. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
 It returns directly to Commander. Use the arrows to move, Fn with
 Left or Right for line ends and Shift with Up or Down for the ends of
@@ -84,12 +86,12 @@ Check the contents of a complete copy before deleting any leftover.
 A filename alone cannot establish which version survived.
 
 * **Copy or move.** Commander writes a scratch file, closes and flushes
-  it, compares it with the source and renames it. F6 then removes the
+  it, compares it with the source and renames it. M then removes the
   source. If copying stops before the rename finishes, the source
   remains complete. If a move ends with Write fail and Kept, the
   destination is complete but the source may have only some of its
-  extents left. Check the destination before using F8 on the remaining
-  source. Too big refuses a file of 65,536 records or more.
+  extents left. Check the destination before using Backspace on the
+  remaining source. Too big refuses a file of 65,536 records or more.
 * **Quick save.** Commander verifies the scratch file before renaming
   the original to a backup. It installs the edit and removes the backup.
   Old and New describe the original and verified edit. Left identifies
@@ -102,13 +104,13 @@ A filename alone cannot establish which version survived.
   the original already uses one of these, Commander uses `$$0` or
   `BA0` respectively. A pre-existing scratch or backup can block
   an operation. Check its contents before moving it elsewhere.
-* **Split rename.** A large file has several directory entries. If F2
-  stops between entries, select the old name and repeat F2 with the
+* **Split rename.** A large file has several directory entries. If R
+  stops between entries, select the old name and repeat R with the
   same new name immediately, in the same session. After a reset or
   another operation, preserve both names for manual recovery. Do not
   treat either fragment as a complete file.
 * **Interrupted deletion.** Kept can mean only part of the file remains.
-  Repeat F8 only if you intend to remove the remaining entries.
+  Repeat Backspace only if you intend to remove the remaining entries.
 
 These checks cannot guarantee recovery after a torn sector write or
 physical power loss.

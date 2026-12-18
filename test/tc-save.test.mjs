@@ -1,4 +1,4 @@
-// KG-TC4B: Tec Commander's quick save. Ctrl-S in F4 hands the edited text to
+// KG-TC4B: Tec Commander's quick save. Ctrl-S in E hands the edited text to
 // TC.COM, which writes NAME.$$$, closes and flushes it, reads every record and
 // the end of file back against the text, renames NAME.EXT to NAME.BAK and
 // NAME.$$$ to NAME.EXT, checks both names and the record count, deletes the
@@ -70,7 +70,7 @@ function pick(m, name) {
   for (let i = 0; i < at; i += 1) press(m, KEY.DOWN);
 }
 
-const f4 = (m) => measure(m, () => press(m, KEY.F4, KEY.FN, waiting));
+const f4 = (m) => measure(m, () => press(m, KEY.EDIT, undefined, waiting));
 const key = (m, k, mod) => press(m, k, mod, waiting);
 
 /** Ctrl-S with room for a long save, with its costs. */
@@ -149,7 +149,7 @@ for (const [eol, label] of [["\r\n", "CR LF"], ["\n", "LF"]]) {
     const before = panel(m, 1), a = panel(m, 0);
     assert.equal(size(before, "NOTE.TXT"), 1);
     const open = f4(m);
-    cost("F4 on NOTE.TXT", open);
+    cost("E on NOTE.TXT", open);
     key(m, KEY.DOWN);
     type(m, "!");
     const text = old.replace(`${eol}beta`, `${eol}!beta`);
@@ -176,9 +176,9 @@ for (const [eol, label] of [["\r\n", "CR LF"], ["\n", "LF"]]) {
     launch(m);
     press(m, KEY.TAB);
     pick(m, "NOTE.TXT");
-    press(m, KEY.F3, KEY.FN, waiting);
+    press(m, KEY.VIEW, undefined, waiting);
     assert.equal(word(m, tcSym("LEN")), text.length);
-    assert.equal(String.fromCharCode(...Array.from({ length: text.length }, (_, i) => m.read(TEXT + i))), text, "reopened with F3");
+    assert.equal(String.fromCharCode(...Array.from({ length: text.length }, (_, i) => m.read(TEXT + i))), text, "reopened with V");
     key(m, KEY.ESC);
     quit(m);
     assert.deepEqual(m.violations, []);

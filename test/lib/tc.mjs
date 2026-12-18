@@ -22,7 +22,7 @@ export const tcSym = (name) => {
 export const edSym = (name) => tcSym(name.toUpperCase() === "CONIN" ? "EDCONIN" : name);
 
 // Matrix keys, numbered row * 8 + bit as Tecos numbers them.
-export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, F10: 0x13, F3: 0x16, F4: 0x17 };
+export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, VIEW: "v", EDIT: "e", RENAME: "r", COPY: "c", MOVE: "m", DRIVE: "d", DEL: "\b", QUIT: "q", YES: "y" };
 
 /** A card of VOLUMES ({ geometry, label, mount, files }) with TC.COM, or TC, on A:. */
 export function tcCard(volumes, tc = TC.bytes) {
@@ -175,6 +175,11 @@ export function failReads(m, when) {
 
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
 export function press(m, key, mod, until = polling) {
+  if (typeof key === "string") {
+    m.typeMatrix(key);
+    m.runUntil(() => until(m), 100_000_000, `TC after ${JSON.stringify(key)}`);
+    return;
+  }
   const kblast = m.sym("KBLAST");
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
@@ -214,14 +219,9 @@ export function repeat(m, key, count, mod) {
   for (let i = 0; i < count; i += 1) press(m, key, mod);
 }
 
-/** F10, then run until the CCP's prompt is ready again. */
+/** Q, then run until the CCP's prompt is ready again. */
 export function quit(m) {
-  const kblast = m.sym("KBLAST");
-  m.tec1g.applyMatrixKey(0, KEY.FN, true);
-  m.tec1g.applyMatrixKey(KEY.F10 >> 3, KEY.F10 & 7, true);
-  m.runUntil(() => m.read(kblast) === KEY.F10, 50_000_000, "F10");
-  m.tec1g.applyMatrixKey(KEY.F10 >> 3, KEY.F10 & 7, false);
-  m.tec1g.applyMatrixKey(0, KEY.FN, false);
+  m.typeMatrix(KEY.QUIT);
   m.runUntil(() => m.ready(), 200_000_000, "the prompt after TC");
 }
 
@@ -255,10 +255,14 @@ export const returned = (m, e) => m.runUntil(() => m.pc === e.back && m.cpu.cpu.
 // KG-TC4C: the file operation keys and panel state, shared by the operation tests.
 
 /** Fn with 2, 5, 6 and 8: rename, copy, move and delete. */
-export const FKEY = { F2: 0x15, F5: 0x18, F6: 0x19, F8: 0x1b };
 
 /** Like press, with room for a long operation. */
 export function hit(m, key, mod) {
+  if (typeof key === "string") {
+    m.typeMatrix(key);
+    m.runUntil(() => waiting(m), 4_000_000_000, `TC after ${JSON.stringify(key)}`);
+    return;
+  }
   const kblast = m.sym("KBLAST");
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);

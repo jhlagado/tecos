@@ -1,8 +1,8 @@
-// Tec Commander's editor entry and direct return. F3 and F4 read the
+// Tec Commander's editor entry and direct return. V and E read the
 // current file into the text at TC's WsEnd and enter the editor in TC's own
 // image, which returns directly: unchanged, cancelled or a save that a
 // protected drive refuses. Nothing is written, nothing warm boots or
-// rescans, both panels are byte-identical afterwards and F10 gives the LCD
+// rescans, both panels are byte-identical afterwards and Q gives the LCD
 // back. A file that cannot be read or does not fit is never entered.
 // KE-482: a failed descriptor read at entry refuses before TC takes the LCD.
 // Emulator evidence: hardware remains separate. Each test prints its
@@ -62,22 +62,22 @@ function browse(m, line) {
   press(m, KEY.UP); // W6
 }
 
-/** Function key KEY (KEY.F3 or KEY.F4), run until TC or the editor waits; with its costs. */
-const fkey = (m, key) => measure(m, () => press(m, key, KEY.FN, waiting));
+/** Function key KEY (KEY.VIEW or KEY.EDIT), run until TC or the editor waits; with its costs. */
+const fkey = (m, key) => measure(m, () => press(m, key, undefined, waiting));
 
 /** Visits to what a warm boot, an abort, a re-entry, a rescan or the editor's entry runs. */
 const trace = (m) => visits(m, ["WBOOTR", "BDDEF", "CHDROP", 0x100, tcSym("SCAN"), ENTRY]);
 const NONE = (entered) => ({ WBOOTR: 0, BDDEF: 0, CHDROP: 0, 256: 0, [tcSym("SCAN")]: 0, [ENTRY]: entered });
 
-test("F4 reads the current file into the editor and Escape returns directly to both panels as they were", () => {
+test("E reads the current file into the editor and Escape returns directly to both panels as they were", () => {
   const m = tcMachine(card());
   const guest = Array.from({ length: 64 }, (_, i) => (i * 7 + 3) & 31);
   m.tec1g.state.lcdCtrl.lcdCgram.set(guest);
   browse(m);
   const before = rows(m), digest = panels(m), image = Array.from({ length: tcSym("IMAGEEND") - 0x100 }, (_, i) => m.read(0x100 + i));
   const t = trace(m);
-  const open = fkey(m, KEY.F4);
-  cost("F4 on W6.TXT to the editor's first key wait", open);
+  const open = fkey(m, KEY.EDIT);
+  cost("E on W6.TXT to the editor's first key wait", open);
   assert.ok(inEditor(m), "the editor waits for a key");
   assert.deepEqual(rows(m), EDIT);
   assert.equal(word16(m, "LEN"), W6.length, "the text up to its 1Ah");
@@ -108,19 +108,19 @@ test("F4 reads the current file into the editor and Escape returns directly to b
   press(m, KEY.TAB);
   assert.deepEqual(rows(m).slice(0, 2).map((r) => r[0]), ["+", ">"], "A:'s mark and cursor kept");
   quit(m);
-  assert.deepEqual(cgram(m), guest, "every CGRAM byte back after F10");
+  assert.deepEqual(cgram(m), guest, "every CGRAM byte back after Q");
   assert.match(rows(m)[3], /^A:SYSTEM> *$/);
   assert.deepEqual(m.violations, []);
 });
 
-test("F3 views without change; F4's save to a protected drive is refused and discarded only on Y", () => {
+test("V views without change; E's save to a protected drive is refused and discarded only on Y", () => {
   const m = tcMachine(withTransient(card()));
   assert.ok(transient(m));
   browse(m);
   const before = rows(m), digest = panels(m);
   const t = trace(m);
   const io = measure(m, () => {
-    fkey(m, KEY.F3);
+    fkey(m, KEY.VIEW);
     assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "View: Esc returns".padEnd(20)]);
     type(m, "X");
     assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "View only".padEnd(20)], "view mode takes no change");
@@ -133,7 +133,7 @@ test("F3 views without change; F4's save to a protected drive is refused and dis
     // B: protected as by function 28 at entry: the save is refused before a write.
     m.write(tcSym("INITRO"), 2);
     for (const [keys, want] of [["\x1b", "Unchanged"], ["X\x13 \x1bn\x1by", "Cancelled"], ["X\x1by", "Cancelled"]]) {
-      fkey(m, KEY.F4);
+      fkey(m, KEY.EDIT);
       assert.deepEqual(rows(m), EDIT, "a fresh copy of the text each time");
       let dirty = false;
       for (const k of keys) {
@@ -161,14 +161,14 @@ test("F3 views without change; F4's save to a protected drive is refused and dis
   assert.deepEqual(m.violations, []);
 });
 
-// Card reads rejected during F4: from the first read, the descriptor of the
+// Card reads rejected during E: from the first read, the descriptor of the
 // panel's volume cannot be read; from the file's first record, the file's
 // cannot. Each way nothing is entered, the panels stay, a disk error resets
 // just the drive it came from and a retry once the card is healed enters
 // the editor.
 
 for (const [what, from, want, resets] of [
-  ["from F4's first read", null, "Changed", 0],
+  ["from E's first read", null, "Changed", 0],
   ["from the file's first record read", 1, "Read error", 1],
 ]) {
   test(`card reads rejected ${what}: ${want}, the panels kept, then a retry enters`, () => {
@@ -184,17 +184,17 @@ for (const [what, from, want, resets] of [
       return step();
     };
     const fault = failReads(m, () => armed);
-    const f = fkey(m, KEY.F4);
+    const f = fkey(m, KEY.EDIT);
     fault.heal();
     m.step = step;
-    cost(`F4 with card reads rejected ${what}`, f);
+    cost(`E with card reads rejected ${what}`, f);
     assert.ok(fault.failed > 0, "the card rejected a read");
     assert.deepEqual(rows(m), [...before.slice(0, 3), note(want)]);
     assert.equal(f.bdos[37] ?? 0, resets, "TC's drive reset after a returned disk error");
     assert.equal(f.writes, 0);
     assert.equal(panels(m), digest);
-    const again = fkey(m, KEY.F4);
-    cost(`F4 after the fault ${what}, healed`, again);
+    const again = fkey(m, KEY.EDIT);
+    cost(`E after the fault ${what}, healed`, again);
     assert.ok(inEditor(m));
     press(m, KEY.ESC, undefined, waiting);
     t.stop();
@@ -207,12 +207,12 @@ for (const [what, from, want, resets] of [
   });
 }
 
-test("an empty or failed panel has no current file: F4 does nothing", () => {
+test("an empty or failed panel has no current file: E does nothing", () => {
   const m = tcMachine(tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SYSTEM }, { geometry: "G1M", label: "EMPTY", mount: "B" }]));
   launch(m);
   press(m, KEY.TAB);
   const t = trace(m);
-  const f = fkey(m, KEY.F4);
+  const f = fkey(m, KEY.EDIT);
   t.stop();
   assert.deepEqual(t.seen, NONE(0));
   assert.deepEqual(Object.keys(f.bdos), ["6"], "no BDOS call but the console's");
@@ -236,7 +236,7 @@ for (const [what, short, want] of [
     press(m, KEY.TAB);
     const digest = panels(m);
     const t = trace(m);
-    const f = fkey(m, KEY.F4);
+    const f = fkey(m, KEY.EDIT);
     if (want === "Unchanged") {
       assert.equal(word16(m, "TXTCAP"), 256, "capacity 256 to the ceiling");
       // W0.TXT, the first file on B:, has one 11-byte line.
@@ -249,7 +249,7 @@ for (const [what, short, want] of [
       type(m, "y");
     }
     t.stop();
-    cost(`F4 when the room ${what}`, f);
+    cost(`E when the room ${what}`, f);
     assert.deepEqual(t.seen, NONE(short ? 0 : 1));
     assert.equal(rows(m)[3], note(short ? "No room" : "Cancelled"));
     assert.equal(panels(m), digest);

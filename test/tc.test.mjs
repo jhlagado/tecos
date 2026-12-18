@@ -256,7 +256,7 @@ test("with one volume mounted both panels show it, each with its own place", () 
   quit(m);
 });
 
-test("F10 gives back the screen, the prompt and every CGRAM byte the program before had set", () => {
+test("Q gives back the screen, the prompt and every CGRAM byte the program before had set", () => {
   const m = tcMachine(twoVolumes());
   const lcd = m.tec1g.state.lcdCtrl;
   const guest = Array.from({ length: 64 }, (_, i) => (i * 13 + (i >> 3)) & 31);
@@ -280,7 +280,7 @@ test("F10 gives back the screen, the prompt and every CGRAM byte the program bef
       m.step = step;
     }
   });
-  cost("F10 to the next prompt", exit);
+  cost("Q to the next prompt", exit);
   assert.equal(exit.reads, 0);
   assert.deepEqual(cgram(m), guest, "all eight slots back");
   assert.deepEqual(shown, [before[1], before[2], before[3].replace("A:SYSTEM>  ", "A:SYSTEM>TC"), blank], "the console's text, TC's line included, as TC found it");
@@ -359,7 +359,7 @@ test("with (0006h) exactly at its workspace's end TC runs, scans, marks and quit
 // KE-480: a card that rejects a block read during a cold scan. TC asks for
 // returned errors (BDOS 45, E=FFh), keeps nothing of the failed scan, shows
 // the error on the panel it was reading, keeps the other panel and its marks,
-// reads again when that panel is picked again and, on F10, gives back the
+// reads again when that panel is picked again and, on Q, gives back the
 // glyphs, the prompt and the default error mode.
 
 const ERROR = [" Read error" + " ".repeat(9), blank, blank, " A:SYSTEM    >B:WORK"];
@@ -367,7 +367,7 @@ const FULL = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`M${Strin
 
 /** One scenario: SHELL is the transient shell or the CCP; WHEN picks the reads to reject. */
 function faulted(what, { shell, files = WORK, when }) {
-  test(`a read rejected ${what} during the cold Tab: the error shown, the good panel kept, a retry and F10 clean`, () => {
+  test(`a read rejected ${what} during the cold Tab: the error shown, the good panel kept, a retry and Q clean`, () => {
     const card = twoVolumes({ geometry: "G8M", label: "WORK", mount: "B", files });
     const m = tcMachine(shell ? withTransient(card) : card);
     if (shell) assert.ok(transient(m), "the transient shell holds the prompt");

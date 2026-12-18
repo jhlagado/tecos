@@ -1,5 +1,5 @@
 ; TC's editor entry, included by
-; tc.asm. F3 views and F4 edits the
+; tc.asm. V views and E edits the
 ; current file in the editor of
 ; tced.inc. TC reads the file into
 ; the text at WsEnd and keeps all file

@@ -1,5 +1,5 @@
 // KG-TC4A: Tec Commander's verified single copy. TC.COM, built by TAS, on
-// the ROM's LCD console with the matrix keyboard. F5 names the file and both
+// the ROM's LCD console with the matrix keyboard. C names the file and both
 // volumes and waits for Enter or Escape. It copies the one marked file, or the
 // current one, asks once for more than one mark and refuses the same volume, a
 // read-only destination, a changed source or volume and any existing name or
@@ -19,7 +19,7 @@ import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import { KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
-const F5 = 0x18; // Fn with 5
+const F5 = KEY.COPY;
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
 const note = (text) => ` ${text.padEnd(19)}`;
@@ -47,6 +47,11 @@ function card(b = {}) {
 
 /** Like press, with room for a long copy. */
 function hit(m, key, mod) {
+  if (typeof key === "string") {
+    m.typeMatrix(key);
+    m.runUntil(() => waiting(m), 1_000_000_000, `TC after ${JSON.stringify(key)}`);
+    return;
+  }
   const kblast = m.sym("KBLAST");
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
@@ -56,9 +61,9 @@ function hit(m, key, mod) {
   m.runUntil(() => waiting(m), 1_000_000_000, `TC after key ${key}`);
 }
 
-const f5 = (m) => hit(m, F5, KEY.FN);
+const f5 = (m) => hit(m, F5);
 
-/** F5 then Enter on M, with the copy's costs. */
+/** C then Enter on M, with the copy's costs. */
 function copy(m) {
   f5(m);
   return measure(m, () => hit(m, KEY.ENTER));
@@ -111,14 +116,14 @@ function reboot(m) {
   launch(m);
 }
 
-test("F5 names the file and both volumes, Escape writes nothing and two marks ask for a batch", () => {
+test("C names the file and both volumes, Escape writes nothing and two marks ask for a batch", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
   const w = cardWrites(m);
   const before = image.slice();
   const ask = measure(m, () => f5(m));
-  cost("F5 to its question", ask);
+  cost("C to its question", ask);
   assert.equal(ask.reads, 0, "no card read before Enter");
   assert.deepEqual(rows(m), ["Copy EMPTY.DAT".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
   hit(m, KEY.ESC);
@@ -139,7 +144,7 @@ test("F5 names the file and both volumes, Escape writes nothing and two marks as
   quit(m);
 });
 
-test("F5 copies empty, text, binary and three-extent files, verified on the host and after a reset", () => {
+test("C copies empty, text, binary and three-extent files, verified on the host and after a reset", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
@@ -151,7 +156,7 @@ test("F5 copies empty, text, binary and three-extent files, verified on the host
     for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
     if (n === "BIN.DAT") press(m, KEY.SPACE); // marked, the cursor on BIG.DAT
     const t = copy(m);
-    cost(`F5 copy of ${n} (${sizes[n]} bytes)`, t);
+    cost(`C copy of ${n} (${sizes[n]} bytes)`, t);
     assert.equal(rows(m)[3], note("Copied"), n);
     assert.equal(t.bdos[21] ?? 0, sizes[n] / 128, "one write a record");
     assert.ok(tcSym("STKTOP") - t.sp <= 64, "within TC's stack");
@@ -171,7 +176,7 @@ test("F5 copies empty, text, binary and three-extent files, verified on the host
   intact(image);
 });
 
-test("F5 refuses the same volume, an existing or hidden name, a scratch name, a read-only volume and a changed source with nothing written", () => {
+test("C refuses the same volume, an existing or hidden name, a scratch name, a read-only volume and a changed source with nothing written", () => {
   const cases = [
     ["Exists", { files: { "KEEP.DAT": KEEP, "EMPTY.DAT": bytes(1) } }],
     ["Exists", { files: { "KEEP.DAT": KEEP, "EMPTY.DAT": { bytes: bytes(1), system: true } } }],
@@ -185,7 +190,7 @@ test("F5 refuses the same volume, an existing or hidden name, a scratch name, a 
     const before = image.slice();
     const w = cardWrites(m);
     const t = copy(m);
-    cost(`F5 refused: ${want}`, t);
+    cost(`C refused: ${want}`, t);
     assert.equal(rows(m)[3], note(want), JSON.stringify(b));
     assert.equal(w.blocks.length, 0, `${want}: nothing written`);
     assert.ok(Buffer.from(image).equals(Buffer.from(before)));
@@ -257,7 +262,7 @@ function settled(r, name, retry = "Copied") {
   return { left, check, split };
 }
 
-test("F5 with block writes refused from each write of a small copy leaves the source, names what is left and retries", () => {
+test("C with block writes refused from each write of a small copy leaves the source, names what is left and retries", () => {
   const clean = refused("BIN.DAT", Infinity);
   assert.equal(clean.rows[3], note("Copied"));
   const dir = dirBlocks(clean.image, "B");
@@ -273,9 +278,9 @@ test("F5 with block writes refused from each write of a small copy leaves the so
   console.log(`TC cost BIN.DAT refusal outcomes: ${[...seen].join(", ")}`);
 });
 
-test("F5 on three extents with writes refused at each directory write, the extents, the close and each rename, names what is left", () => {
+test("C on three extents with writes refused at each directory write, the extents, the close and each rename, names what is left", () => {
   const clean = refused("BIG.DAT", Infinity);
-  cost("F5 copy of BIG.DAT, marked", clean.t);
+  cost("C copy of BIG.DAT, marked", clean.t);
   const dir = dirBlocks(clean.image, "B");
   const at = clean.w.blocks.flatMap((blk, i) => (dir.has(blk) ? [i] : []));
   console.log(`TC cost BIG.DAT directory writes at: ${at.join(", ")} of ${clean.w.blocks.length}`);
@@ -293,7 +298,7 @@ test("F5 on three extents with writes refused at each directory write, the exten
   assert.ok(outcomes.some((o) => o.includes("Split name")), "a rename stopped part way");
 });
 
-test("F5 onto a full volume or a full directory leaves the source and names what is left", () => {
+test("C onto a full volume or a full directory leaves the source and names what is left", () => {
   // A volume with less room than BIG.DAT's 32,896 bytes.
   const fill = volume(card(), "B").freeBytes() - 16384 - 256;
   const full = refused("BIG.DAT", Infinity, { files: { "KEEP.DAT": KEEP, "FILL.DAT": bytes(fill) } });
@@ -310,7 +315,7 @@ test("F5 onto a full volume or a full directory leaves the source and names what
   }
 });
 
-test("F5 stops on a refused source read, and the other panel keeps its marks and cursor by name when the copy takes an earlier slot", () => {
+test("C stops on a refused source read, and the other panel keeps its marks and cursor by name when the copy takes an earlier slot", () => {
   let image = card();
   let m = tcMachine(image);
   launch(m);
@@ -342,7 +347,7 @@ test("F5 stops on a refused source read, and the other panel keeps its marks and
   press(m, KEY.TAB);
   const before = { marks: marks(m, 1).map((i) => names(m, 1)[i]), cursor: names(m, 1)[panel(m, 1).cursor] };
   const t = copy(m);
-  cost("F5 copy of EMPTY.DAT with B: read again", t);
+  cost("C copy of EMPTY.DAT with B: read again", t);
   assert.equal(rows(m)[3], note("Copied"));
   assert.equal(names(m, 1)[2], "EMPTY.DAT", "the copy in A2's slot");
   assert.deepEqual(marks(m, 1).map((i) => names(m, 1)[i]), before.marks);
@@ -352,7 +357,7 @@ test("F5 stops on a refused source read, and the other panel keeps its marks and
 
 const fullDirectory = () => Object.fromEntries(Array.from({ length: 512 }, (_, i) => [i + ".DAT", new Uint8Array(0)]));
 
-test("F5 review: software protection survives a refusal and retry", () => {
+test("C review: software protection survives a refusal and retry", () => {
   const image = card({ geometry: "G8M", files: fullDirectory() }), original = image.slice();
   const m = tcMachine(image);
   enter(m);
@@ -383,7 +388,7 @@ test("F5 review: software protection survives a refusal and retry", () => {
   quit(m);
 });
 
-test("F5 review: the mark count cannot wrap at 256, 257 or 512, and the question shows it", () => {
+test("C review: the mark count cannot wrap at 256, 257 or 512, and the question shows it", () => {
   const files = fullDirectory();
   const m = tcMachine(card({ geometry: "G8M", files }));
   launch(m);
@@ -401,7 +406,7 @@ test("F5 review: the mark count cannot wrap at 256, 257 or 512, and the question
   quit(m);
 });
 
-test("F5 review: an existing dollar extension is distinct from the scratch file", () => {
+test("C review: an existing dollar extension is distinct from the scratch file", () => {
   const image = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "TEMP.$$$": KEEP } },
     { geometry: "G1M", label: "WORK", mount: "B" },
@@ -415,7 +420,7 @@ test("F5 review: an existing dollar extension is distinct from the scratch file"
   assert.equal(volume(image, "B").list().length, 1);
 });
 
-test("F5 rejects a mismatched final byte before publishing a copy", () => {
+test("C rejects a mismatched final byte before publishing a copy", () => {
   const image = card(), m = tcMachine(image);
   launch(m);
   press(m, KEY.DOWN);

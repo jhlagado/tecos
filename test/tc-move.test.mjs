@@ -1,8 +1,8 @@
-// KG-TC4C: Tec Commander's F6 move and its batches. TC.COM, built by TAS, on
-// the ROM's LCD console with the matrix keyboard. F6 copies each file as F5
+// KG-TC4C: Tec Commander's M move and its batches. TC.COM, built by TAS, on
+// the ROM's LCD console with the matrix keyboard. M copies each file as C
 // does and deletes the source only after the copy is verified, closed and
 // flushed. It refuses the same volume, protection of either side and an
-// existing name with nothing written for that file. Batches of F5, F6 and F8
+// existing name with nothing written for that file. Batches of C, M and Backspace
 // show their count, stop on a failure, a failed read or a key and keep the
 // rest marked. After every completed card write of a move at least one
 // complete copy of each file is on the card, and a reset part way leaves it
@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import {
-  FKEY, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect,
+  KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect,
   quit, reboot, rows, state, tcCard, tcMachine, tcSym, waiting,
 } from "./lib/tc.mjs";
 
@@ -82,9 +82,9 @@ const tryFiles = (image, d) => {
   }
 };
 
-const f6 = (m) => hit(m, FKEY.F6, KEY.FN);
+const f6 = (m) => hit(m, KEY.MOVE);
 
-test("F6 moves marked files to the other volume, each source deleted after its verified copy, and keeps both panels", () => {
+test("M moves marked files to the other volume, each source deleted after its verified copy, and keeps both panels", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
@@ -96,14 +96,14 @@ test("F6 moves marked files to the other volume, each source deleted after its v
   f6(m);
   assert.deepEqual(rows(m), ["Move 3 files".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
   const t = measure(m, () => hit(m, KEY.ENTER));
-  cost("F6 move of three small files", t);
+  cost("M move of three small files", t);
   assert.equal(rows(m)[3], noteRow("Moved", "3/3"));
   assert.equal(t.bdos[19], 3, "one delete a file");
   assert.deepEqual(names(m, 0), ["BIG.DAT", "TC.COM"]);
   assert.deepEqual(state(m, 0), { marks: [], cursor: "BIG.DAT" });
   assert.deepEqual(state(m, 1), { marks: ["KEEP.DAT"], cursor: "KEEP.DAT" }, "B: by name");
   const one = measure(m, () => (f6(m), hit(m, KEY.ENTER)));
-  cost("F6 move of BIG.DAT, three extents", one);
+  cost("M move of BIG.DAT, three extents", one);
   assert.equal(rows(m)[3], noteRow("Moved"));
   quit(m);
   reboot(m);
@@ -113,7 +113,7 @@ test("F6 moves marked files to the other volume, each source deleted after its v
   for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);
 });
 
-test("F6 refuses the same volume, protection on either side and an existing name, and a batch stops there", () => {
+test("M refuses the same volume, protection on either side and an existing name, and a batch stops there", () => {
   const one = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SOURCE }]);
   let m = tcMachine(one);
   launch(m);
@@ -155,7 +155,7 @@ test("F6 refuses the same volume, protection on either side and an existing name
   survives(image, ["BIN.DAT", "EMPTY.DAT", "BIG.DAT"]);
 });
 
-test("F6 keeps a complete copy of each file after every completed card write, and a reset part way leaves both readable", () => {
+test("M keeps a complete copy of each file after every completed card write, and a reset part way leaves both readable", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
@@ -176,7 +176,7 @@ test("F6 keeps a complete copy of each file after every completed card write, an
   hit(m, KEY.ENTER);
   sd.commitWrite = commit;
   assert.equal(rows(m)[3], noteRow("Moved", "2/2"));
-  console.log(`TC cost F6 of BIG.DAT and BIN.DAT: ${writes} card writes, each checked`);
+  console.log(`TC cost M of BIG.DAT and BIN.DAT: ${writes} card writes, each checked`);
   quit(m);
 
   // Reset after the first delete's directory write, and in the second copy.
@@ -205,12 +205,12 @@ test("F6 keeps a complete copy of each file after every completed card write, an
     reboot(m);
     survives(image, ["BIG.DAT", "BIN.DAT"]);
     whole(image, ["BIG.DAT", "BIN.DAT"]);
-    console.log(`TC cost F6 reset at ${at}: A ${names(m, 0).join(" ")}`);
+    console.log(`TC cost M reset at ${at}: A ${names(m, 0).join(" ")}`);
     quit(m);
   }
 });
 
-test("F6 with writes refused at each directory write of a three-extent move leaves a complete copy, names it and recovers", () => {
+test("M with writes refused at each directory write of a three-extent move leaves a complete copy, names it and recovers", () => {
   const run = (n) => {
     const image = card();
     const m = tcMachine(image);
@@ -222,10 +222,10 @@ test("F6 with writes refused at each directory write of a three-extent move leav
     return { image, m, w, t, r: rows(m) };
   };
   const clean = run(Infinity);
-  cost("F6 move of BIG.DAT, marked", clean.t);
+  cost("M move of BIG.DAT, marked", clean.t);
   const dirB = dirBlocks(clean.image, "B"), dirA = dirBlocks(clean.image, "A");
   const at = clean.w.blocks.flatMap((blk, i) => (dirB.has(blk) || dirA.has(blk) ? [i] : []));
-  console.log(`TC cost F6 directory writes at: ${at.join(", ")} of ${clean.w.blocks.length}`);
+  console.log(`TC cost M directory writes at: ${at.join(", ")} of ${clean.w.blocks.length}`);
   const outcomes = [];
   for (const n of at) {
     const { image, m, w, r } = run(n);
@@ -240,14 +240,14 @@ test("F6 with writes refused at each directory write of a three-extent move leav
     survives(image, ["BIG.DAT"]);
     whole(image, ["BIG.DAT"]);
     // The documented recovery: both volumes checked and B:'s copy read in
-    // full. Whole and without its scratch name, F8 removes any source left.
-    // Otherwise F8 removes B:'s names, then F6 again.
+    // full. Whole and without its scratch name, Backspace removes any source left.
+    // Otherwise Backspace removes B:'s names, then M again.
     const b = filesOf(image, "B");
     if (!(scratchOf("BIG.DAT") in b) && b["BIG.DAT"]?.equals(Buffer.from(SOURCE["BIG.DAT"]))) {
       if (names(m, 0).includes("BIG.DAT")) {
         mark(m, ["BIG.DAT"]);
-        hit(m, FKEY.F8, KEY.FN);
-        hit(m, KEY.ENTER);
+        hit(m, KEY.DEL);
+        hit(m, KEY.YES);
         assert.equal(rows(m)[3], noteRow("Deleted"));
       }
     } else {
@@ -257,8 +257,8 @@ test("F6 with writes refused at each directory write of a three-extent move leav
         if (i < 0) continue;
         press(m, KEY.LEFT, KEY.FN);
         for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
-        hit(m, FKEY.F8, KEY.FN);
-        hit(m, KEY.ENTER);
+        hit(m, KEY.DEL);
+        hit(m, KEY.YES);
         assert.equal(rows(m)[3], noteRow("Deleted"), `B:${x}`);
       }
       press(m, KEY.TAB);
@@ -273,7 +273,7 @@ test("F6 with writes refused at each directory write of a three-extent move leav
     assert.ok(filesOf(image, "B")["BIG.DAT"].equals(Buffer.from(SOURCE["BIG.DAT"])), `B:BIG.DAT after ${n}`);
     for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);
   }
-  console.log(`TC cost F6 refusal outcomes: ${outcomes.join(", ")}`);
+  console.log(`TC cost M refusal outcomes: ${outcomes.join(", ")}`);
 });
 
 test("A key stops a batch after the file in hand, and a failed read stops one, with the count and marks kept", () => {
@@ -281,7 +281,7 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   let m = tcMachine(image);
   launch(m);
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
-  hit(m, FKEY.F5, KEY.FN);
+  hit(m, KEY.COPY);
   const kblast = m.sym("KBLAST"), did = tcSym("DID");
   m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, true);
   m.runUntil(() => m.read(kblast) === KEY.ENTER, 50_000_000, "Enter");
@@ -301,7 +301,7 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   launch(m);
   mark(m, ["BIG.DAT", "NOTE.TXT"]);
   press(m, KEY.LEFT, KEY.FN);
-  hit(m, FKEY.F6, KEY.FN);
+  hit(m, KEY.MOVE);
   const rd = failReads(m, (n) => n === 20); // within BIG.DAT's data
   hit(m, KEY.ENTER);
   rd.heal();
@@ -313,7 +313,7 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   survives(image2, ["BIG.DAT", "NOTE.TXT"]);
 });
 
-test("Batches count 256, 257 and 512 marks without wrapping, and F8 deletes 64 of 512 entries at a measured cost", () => {
+test("Batches count 256, 257 and 512 marks without wrapping, and Backspace deletes 64 of 512 entries at a measured cost", () => {
   const files = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`${i}.DAT`, new Uint8Array(0)]));
   const image = tcCard([
     { geometry: "G8M", label: "SYSTEM", mount: "A" },
@@ -325,8 +325,8 @@ test("Batches count 256, 257 and 512 marks without wrapping, and F8 deletes 64 o
   assert.equal(names(m, 1).length, 512);
   for (const count of [256, 257, 512]) {
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, (1 << Math.max(0, Math.min(8, count - i * 8))) - 1);
-    for (const [key, verb] of [[FKEY.F5, "Copy"], [FKEY.F6, "Move"], [FKEY.F8, "Delete"]]) {
-      hit(m, key, KEY.FN);
+    for (const [key, verb] of [[KEY.COPY, "Copy"], [KEY.MOVE, "Move"], [KEY.DEL, "Delete"]]) {
+      hit(m, key);
       assert.equal(rows(m)[0], `${verb} ${count} files`.padEnd(20));
       hit(m, KEY.ESC);
       assert.equal(marks(m, 1).length, count);
@@ -335,9 +335,9 @@ test("Batches count 256, 257 and 512 marks without wrapping, and F8 deletes 64 o
   for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, 0);
   for (let i = 0; i < 8; i++) m.write(tcSym("MRK1") + 32 + i, 0xff); // files 256 to 319
   const before = names(m, 1).slice(256, 320);
-  hit(m, FKEY.F8, KEY.FN);
-  const t = measure(m, () => hit(m, KEY.ENTER));
-  cost("F8 delete of 64 empty files from 512", t);
+  hit(m, KEY.DEL);
+  const t = measure(m, () => hit(m, KEY.YES));
+  cost("Backspace delete of 64 empty files from 512", t);
   assert.equal(rows(m)[3], noteRow("Deleted", "64/64"));
   assert.equal(names(m, 1).length, 448);
   assert.ok(before.every((x) => !names(m, 1).includes(x)));

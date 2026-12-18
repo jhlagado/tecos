@@ -2,7 +2,7 @@
 ; tc.asm. It follows the image. The
 ; stack sits below the two tables. The
 ; editor's text, a copy's records, the
-; saved names and F7's list use the
+; saved names and D's list use the
 ; memory from WsEnd.
 
 ImageEnd:
