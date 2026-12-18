@@ -94,7 +94,16 @@ opKey:
   push af
   call act
   pop af
-  jr c,opEnd
+  jr nc,.did
+  cp NSKIP
+  jr nz,opEnd
+  ld a,(Bat)     ; kept by N: go on
+  or a
+  ld a,NCANC
+  jr z,opEnd     ; the one file
+  jr .more
+
+.did:
   ld hl,(Src)
   call markAt
   cpl
@@ -106,6 +115,8 @@ opKey:
   ld a,(Mkd)
   or a
   jr z,.ok       ; the one file
+
+.more:
   call nextMk
   jr c,.ok       ; every marked file
   ld e,$FF
@@ -117,6 +128,11 @@ opKey:
   jr .file
 
 .ok:
+  ld hl,(Did)
+  ld a,h
+  or l
+  ld a,NCANC
+  jr z,opEnd     ; every file kept
   ld a,(Op)
   or a
   ld a,NCOPY

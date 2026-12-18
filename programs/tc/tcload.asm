@@ -332,6 +332,9 @@ run:
   and 1          ; OMVIEW or OMEDIT
 
 .enter:
+  ld hl,Dd
+  ld b,(ix+PDRV)
+  ld (hl),b      ; TEA.CLP's drive
   ld hl,WsEnd
   ld bc,(Len)
   ld de,(TxtCap)
@@ -341,6 +344,15 @@ run:
   cp OSEDIT
   jr z,.edit
   add a,NSAME    ; or NCANC
+  push af
+  ld a,(Clip)
+  or a
+  jr z,.same
+  call roomy     ; room for the names
+  call nc,fresh  ; TEA.CLP was written
+
+.same:
+  pop af
   ret
 
 .edit:

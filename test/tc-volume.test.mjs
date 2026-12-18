@@ -98,14 +98,14 @@ test("D lists every volume with its drive and tag, moves without the card, Escap
     pick(" ", "", "ABCDEFGHIJK"),
     pick(" ", "", "EMPTY"),
   ], "the cursor on this panel's volume, unmounted ones with no drive");
-  const down = measure(m, () => press(m, KEY.DOWN, KEY.FN));
+  const down = measure(m, () => press(m, KEY.DOWN, KEY.CTRL));
   cost("picker page", down);
   assert.equal(down.reads, 0, "a cached move");
   assert.deepEqual(Object.keys(down.bdos), ["6"]);
   assert.deepEqual(rows(m), [pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK"), pick(" ", "", "EMPTY"), pick(">", "", "LOCKED", "r/o")], "Fn with Down: the last page");
-  press(m, KEY.LEFT, KEY.FN); // Home
+  press(m, KEY.LEFT, KEY.CTRL); // Home
   assert.deepEqual(rows(m), [pick(">", "A", "SYSTEM", "other"), pick(" ", "B", "WORK", "this"), pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK")]);
-  press(m, KEY.RIGHT, KEY.FN); // End
+  press(m, KEY.RIGHT, KEY.CTRL); // End
   assert.deepEqual(rows(m), [pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK"), pick(" ", "", "EMPTY"), pick(">", "", "LOCKED", "r/o")]);
   const back = measure(m, () => esc(m));
   assert.equal(back.reads, 0);
@@ -166,7 +166,7 @@ test("with every drive taken TC asks before replacing this panel's drive: Escape
   repeat(m, KEY.SPACE, 2);
   const panelB = rows(m);
   f7(m);
-  press(m, KEY.RIGHT, KEY.FN); // NEWVOL
+  press(m, KEY.RIGHT, KEY.CTRL); // NEWVOL
   const ask = measure(m, () => enter(m));
   cost("Enter with no free drive: the question", ask);
   assert.deepEqual(rows(m), [" Replace B:" + " ".repeat(9), "  WORK" + " ".repeat(14), " with NEWVOL" + " ".repeat(8), " Enter yes  Esc no  "]);
@@ -178,7 +178,7 @@ test("with every drive taken TC asks before replacing this panel's drive: Escape
   assert.deepEqual(marks(m, 1), [0, 1], "Escape in the dialogue keeps the marks");
   assert.deepEqual(mapping(m), [1, 2, 3, 4]);
   f7(m);
-  press(m, KEY.RIGHT, KEY.FN);
+  press(m, KEY.RIGHT, KEY.CTRL);
   enter(m);
   const yes = measure(m, () => enter(m));
   cost("Enter yes: replace B: and scan", yes);
@@ -206,7 +206,7 @@ test("TC's own volume is never offered, and with A: and the other panel's drive 
   assert.deepEqual(panel(m, 0).drive, 0);
   press(m, KEY.TAB); // B:, TC's own
   f7(m);
-  press(m, KEY.RIGHT, KEY.FN);
+  press(m, KEY.RIGHT, KEY.CTRL);
   enter(m);
   assert.equal(rows(m)[0].trimEnd(), " Replace C:", "B: holds TC: C: offered instead");
   esc(m);
@@ -215,7 +215,7 @@ test("TC's own volume is never offered, and with A: and the other panel's drive 
   press(two, KEY.SPACE);
   const before = rows(two);
   f7(two);
-  press(two, KEY.RIGHT, KEY.FN);
+  press(two, KEY.RIGHT, KEY.CTRL);
   enter(two);
   assert.deepEqual(rows(two), [...before.slice(0, 3), " No drive           "]);
   assert.deepEqual(mapping(two), [1, 2, 0, 0]);
@@ -233,7 +233,7 @@ test("a refused mount keeps the drive's volume and the panel: no slot on C: or D
   press(m, KEY.SPACE);
   const before = rows(m);
   f7(m);
-  press(m, KEY.RIGHT, KEY.FN);
+  press(m, KEY.RIGHT, KEY.CTRL);
   enter(m);
   assert.equal(rows(m)[0].trimEnd(), " Replace B:", "C: and D: refused it first");
   const no = measure(m, () => enter(m));
@@ -300,12 +300,12 @@ test("KE-482: a volume left out of a short list is never replaced: its drive is 
     return handle(c);
   };
   f7(m);
-  press(m, KEY.RIGHT, KEY.FN);
+  press(m, KEY.RIGHT, KEY.CTRL);
   assert.deepEqual(rows(m)[3], pick(">", "", "V10"), "the list ends at the failed block");
-  press(m, KEY.UP, KEY.FN);
-  press(m, KEY.UP, KEY.FN);
-  press(m, KEY.UP, KEY.FN);
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.UP, KEY.CTRL);
+  press(m, KEY.UP, KEY.CTRL);
+  press(m, KEY.UP, KEY.CTRL);
+  press(m, KEY.LEFT, KEY.CTRL);
   press(m, KEY.DOWN);
   press(m, KEY.DOWN); // ABCDEFGHIJK
   failing = false;
@@ -381,12 +381,12 @@ test("the first and last of 512 entries in a range, and Shift and Escape on an e
   launch(m);
   press(m, KEY.TAB);
   assert.equal(panel(m, 1).count, 512);
-  press(m, KEY.RIGHT, KEY.FN); // End
+  press(m, KEY.RIGHT, KEY.CTRL); // End
   sUp(m, 2);
   assert.deepEqual(marks(m, 1), [509, 510, 511]);
   sDown(m, 3);
   assert.deepEqual(marks(m, 1), [511], "the last stays current");
-  press(m, KEY.LEFT, KEY.FN); // Home
+  press(m, KEY.LEFT, KEY.CTRL); // Home
   const first = measure(m, () => sUp(m));
   assert.equal(first.reads, 0);
   assert.deepEqual(marks(m, 1), [0, 511], "the first alone at the top");
@@ -503,13 +503,13 @@ test("D also cancels, Shift with Left or Tab ends a range, a range starts afresh
   f7(m); // D again: cancelled
   assert.deepEqual(rows(m).slice(0, 3), [work(0, "+"), work(1, "+"), work(2, "*")]);
   f7(m);
-  press(m, KEY.LEFT, KEY.FN); // SYSTEM, the other panel's
+  press(m, KEY.LEFT, KEY.CTRL); // SYSTEM, the other panel's
   enter(m);
   assert.deepEqual(panel(m, 1), { drive: 0, index: 0, count: 3, cursor: 0, top: 0 }, "both panels on A:");
   sDown(m);
   assert.deepEqual(marks(m, 1), [0, 1], "a range on the new volume only");
   f7(m);
-  press(m, KEY.RIGHT, KEY.FN); // NEWVOL, on no drive
+  press(m, KEY.RIGHT, KEY.CTRL); // NEWVOL, on no drive
   enter(m);
   assert.equal(rows(m)[0].trimEnd(), " Replace B:", "A: is shared and the system's: B:, on neither panel, is offered");
   esc(m);

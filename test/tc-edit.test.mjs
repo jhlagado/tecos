@@ -58,7 +58,7 @@ function browse(m, line) {
   press(m, KEY.DOWN);
   press(m, KEY.SPACE);
   press(m, KEY.SPACE); // W1 and W2 marked
-  press(m, KEY.DOWN, KEY.FN); // a page: W7 on the bottom row
+  press(m, KEY.DOWN, KEY.CTRL); // a page: W7 on the bottom row
   press(m, KEY.UP); // W6
 }
 

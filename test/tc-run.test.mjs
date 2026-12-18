@@ -31,7 +31,7 @@ function machine({ shell = true, a = {}, b = {} } = {}) {
 
 /** Put the active panel's cursor on NAME. */
 function to(m, name) {
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.LEFT, KEY.CTRL);
   for (let i = 0; i < 40 && !rows(m).some((r) => r.startsWith(`>${name}`)); i += 1) press(m, KEY.DOWN);
   assert.ok(rows(m).some((r) => r.startsWith(`>${name}`)), `${name} under the cursor`);
 }
@@ -157,7 +157,7 @@ test("a program that deletes a file, another or itself, returns to the same pane
   to(m, "ERA.COM");
   away(m);
   assert.ok(rows(m).includes(row(">", "ERA.COM", 128)), "its own name still there");
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.LEFT, KEY.CTRL);
   for (let i = 0; i < 12; i += 1) {
     assert.ok(!rows(m).some((r) => r.includes("RET.COM")), "RET.COM gone from the list");
     press(m, KEY.DOWN);

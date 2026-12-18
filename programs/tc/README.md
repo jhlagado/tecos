@@ -22,8 +22,8 @@ not mounted, Commander starts as it does with no words at all.
 | Key | Action |
 | --- | --- |
 | Up, Down | Move one file |
-| Fn with Up, Down | Move a page |
-| Fn with Left, Right | First or last file |
+| Ctrl with Up, Down | Move a page |
+| Ctrl with Left, Right | First or last file |
 | Tab | Switch panels and show both volumes briefly |
 | Left, Right | Select a panel and show its volume again |
 | Space | Toggle a mark and advance |
@@ -115,10 +115,14 @@ Commander has come back and been left again.
 1. Press Tab, choose the destination with D and check its contents.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
-3. Press C to copy or M to move. Check the count and both volumes.
-   Enter confirms and Escape cancels. An existing destination name
-   stops the operation.
-4. To interrupt a batch, press a key. Commander finishes the current
+3. Press C to copy or M to move. It starts at once and shows the
+   file or count and both volumes while it runs.
+4. When the destination already has a file of that name, Commander
+   asks before replacing it. Y replaces it. N keeps it and goes on
+   with the next marked file, which leaves the kept file marked.
+   Escape stops there. A read-only file is refused without a
+   question.
+5. To interrupt a batch, press a key. Commander finishes the current
    file before stopping. The count shows how many completed. Review
    the remaining marks before retrying.
 
@@ -134,12 +138,32 @@ delete. N or Escape cancels. Deletion has no undo. File operations can lose attr
 
 V and E open text that fits in the available memory. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
-It returns directly to Commander. Use the arrows to move, Fn with
-Left or Right for line ends and Shift with Up or Down for the ends of
-the text. Enter splits a line. Backspace deletes to the left and
-Ctrl-G deletes to the right.
+It returns directly to Commander. Use the arrows to move and Ctrl
+with Up or Down for a page. Ctrl with Left or Right goes to the
+line's end, and from there to the start or end of the text. Enter
+splits a line and Backspace deletes to the left.
 
-Ctrl-S saves and returns. Escape leaves unchanged text immediately.
+Hold Shift and press Up or Down to select whole lines, from the
+line you began on to the cursor's line. Each selected row shows `*`
+in its last column. Escape, a plain arrow or typing drops the
+selection.
+
+| Key | Action |
+| --- | --- |
+| Ctrl-C | Copy the selected lines, or the cursor's line |
+| Ctrl-X | Copy them, then delete them |
+| Ctrl-V | Paste above the cursor's line |
+| Backspace | Delete the selected lines without copying |
+| Ctrl-Y | Delete the cursor's line or the selected lines |
+
+The clipboard is the file `TEA.CLP` on the edited file's drive, which
+LIVE uses too, so lines can go from one program to the other. It
+holds plain lines and stays after you leave. A paste takes the
+text's own line ends. A clipboard that is missing, too large for the
+memory left or not plain text pastes nothing. When the clipboard
+cannot be written, Ctrl-X deletes nothing. V can select and copy.
+
+Ctrl-S or Ctrl-Q saves and returns. Escape leaves unchanged text immediately.
 With edits, press Y only to discard them. After a failed save, read
 the recovery screen before pressing a key to return to the edited text.
 A file may fit in the editor even when there is too little memory to
@@ -159,6 +183,13 @@ A filename alone cannot establish which version survived.
   destination is complete but the source may have only some of its
   extents left. Check the destination before using Backspace on the
   remaining source. Too big refuses a file of 65,536 records or more.
+* **Replace.** The old file is removed only after the new copy has
+  been written and compared, and the copy is renamed after that. If
+  a replace stops, the old file is whole or the new copy is whole
+  under its scratch name, shown on the Left row. Split name after a
+  replace means the old file or the new name is only partly there.
+  The source is whole in every case, so delete what is left on the
+  destination and copy again.
 * **Quick save.** Commander verifies the scratch file before renaming
   the original to a backup. It installs the edit and removes the backup.
   Old and New describe the original and verified edit. Left identifies

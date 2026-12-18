@@ -50,10 +50,10 @@ KUP       EQU   $80
 KDOWN     EQU   $81
 KRIGHT    EQU   $82
 KLEFT     EQU   $83
-KHOME     EQU   $84
-KEND      EQU   $85
-KPGUP     EQU   $86
-KPGDN     EQU   $87
+KPGUP     EQU   KUP+4      ; with Ctrl
+KPGDN     EQU   KDOWN+4
+KEND      EQU   KRIGHT+4
+KHOME     EQU   KLEFT+4
 SHIFT     EQU   12
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
@@ -1467,8 +1467,6 @@ MoveTab:  DB    KUP
 
 FinTab:   DB    "A",KUP,"B",KDOWN
   DB "C",KRIGHT,"D",KLEFT
-  DB "H",KHOME,"F",KEND
-TilTab:   DB    5,KPGUP,6,KPGDN
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "
@@ -1498,6 +1496,7 @@ VolMsg:   DB    "TC: no volume"
 %INCLUDE "tcsave.asm"
 %INCLUDE "tcops.asm"
 %INCLUDE "tcrun.asm"
+%INCLUDE "tcclip.asm"
 %INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

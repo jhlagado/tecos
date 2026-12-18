@@ -66,7 +66,7 @@ const size = (p, name) => p.files.find((f) => f.name === name)?.records;
 function pick(m, name) {
   const at = panel(m, m.read(tcSym("ACTIVE"))).files.findIndex((f) => f.name === name);
   assert.ok(at >= 0, `${name} listed`);
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.LEFT, KEY.CTRL);
   for (let i = 0; i < at; i += 1) press(m, KEY.DOWN);
 }
 
@@ -202,7 +202,7 @@ test("repeated saves on two panels showing one volume: both read again, sizes, c
   const steps = [
     [() => type(m, "two\r"), (t) => `two\r\n${t}`],
     [() => type(m, "x".repeat(130)), (t) => `${"x".repeat(130)}${t}`],
-    [() => { key(m, KEY.DOWN, KEY.SHIFT); type(m, "\b".repeat(140)); }, () => ""],
+    [() => { (key(m, KEY.RIGHT, KEY.CTRL), key(m, KEY.RIGHT, KEY.CTRL)); type(m, "\b".repeat(140)); }, () => ""],
   ];
   for (const [i, [keys, next]] of steps.entries()) {
     f4(m);
@@ -242,15 +242,16 @@ test("record forms: whole records with and without a 1Ah, an empty file and one 
   launch(m);
   press(m, KEY.TAB);
   for (const [name, keys, text, eof] of [
-    ["FULL.TXT", "\x07Z", `Z${"A".repeat(127)}`, false],
-    ["EXACT.TXT", "\x07Z", `Z${"B".repeat(127)}`, true],
+    ["FULL.TXT", ">\bZ", `Z${"A".repeat(127)}`, false],
+    ["EXACT.TXT", ">\bZ", `Z${"B".repeat(127)}`, true],
     ["EMPTY.TXT", "a\b", "", false],
     ["HI.TXT", "hi\r", "hi\r\n", false],
     ["PAST.TXT", "D", `D${"C".repeat(128)}`, false],
   ]) {
     pick(m, name);
     f4(m);
-    type(m, keys);
+    if (keys[0] === ">") key(m, KEY.RIGHT); // then Backspace takes the first character
+    type(m, keys.replace(">", ""));
     ctrlS(m);
     assert.equal(rows(m)[3], note("Saved"), name);
     const b = filesOf(image)[name];
@@ -441,7 +442,8 @@ test("a full disk: Disk full while writing, NOTE.$$$ deleted, then a shorter tex
   press(m, KEY.TAB);
   pick(m, "NOTE.TXT");
   f4(m);
-  type(m, "\x07");
+  key(m, KEY.RIGHT);
+  type(m, "\b");
   const t = ctrlS(m);
   cost("Disk full", t);
   assert.deepEqual(rows(m), ["Disk full  write", "Old   B:NOTE.TXT", "", ""].map(pad));
@@ -449,7 +451,7 @@ test("a full disk: Disk full while writing, NOTE.$$$ deleted, then a shorter tex
   assert.ok(!("NOTE.$$$" in filesOf(image)), "the unchecked copy deleted");
   key(m, KEY.SPACE);
   assert.equal(rows(m)[3], KEPT);
-  key(m, KEY.DOWN, KEY.SHIFT);
+  (key(m, KEY.RIGHT, KEY.CTRL), key(m, KEY.RIGHT, KEY.CTRL));
   const length = () => word(m, edSym("GAP")) - TEXT;
   while (length() >= block) type(m, "\b".repeat(Math.min(48, length() - block + 1)));
   const text = length();
