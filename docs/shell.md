@@ -40,31 +40,15 @@ up to the usual limit at 0006h, overwriting the entire transient shell.
 
 ## A replacement SHELL.COM
 
-This experimental ROM and the matching starter image go together.
-The ROM rejects the earlier TS version 2 shell before execution.
-It reports SHELL.COM? and leaves the recovery prompt available.
-Keep a backup of an older card.
+`SHELL.COM` is an ordinary program, so another shell can take its
+place. [The replacement shell interface](shell-interface.md) states the
+entry conditions, the BDOS 47 hand-off, the eight utility names and the
+recovery behaviour, with a minimal working shell.
 
-Naming `A:SHELL.COM` without arguments selects the prompt. After the
-last pending command the ROM loads that file at 0100h with an empty tail.
-The first BDOS 10 call has access to history. Set DMA to a 128-byte
-buffer containing up to 127 characters followed by zero and call BDOS 47.
-This hands the line to the ROM via warm boot. A normal return from the
-interactive shell without a line leaves the recovery prompt.
-
-The ROM passes the exclusive record-rounded load end in HL, the lowest
-resident page in B and the stub page in C. The standard shell checks
-its end address in its first record. A replacement may ignore these
-registers. The ROM rejects a missing, empty, oversized or unreadable
-prompt. It cannot recognise corrupt instructions in a readable COM.
-
-While selected, the shell gets `DIR`, `CLS`, `COPY`, `TYPE`, `ERA`,
-`DEL`, `REN` and `SERVICES` as counted tails including the keyword.
-The ROM reserves these names before file lookup. Type `COPY.COM` to
-run a file instead. A replacement should handle these tails and set
-BDOS 108 status before returning. An explicit `A:SHELL.COM DIR /W`
-runs one utility even from the recovery prompt. These internal loads
-leave the application launch hook armed.
+This ROM and the starter image from revision 45 go together. The ROM
+rejects the earlier TS version 2 shell before execution, reports
+`SHELL.COM?` and leaves the recovery prompt available. Keep a backup of
+an older card.
 
 The [standard implementation](../programs/shell.asm) shares its command
 handlers with the resident shell. Its directory table occupies
