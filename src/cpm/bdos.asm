@@ -713,13 +713,21 @@ LINFND:
   jr LINSHW
 
 LINCPY:
-  xor a
   push hl
-  call LINAT
+  ld hl,(PARAM)
+  ld b,(hl)      ; the maximum
+  inc hl
+  inc hl         ; the text
   ex de,hl
   pop hl
 
+; A kept line longer than the buffer
+; is cut to fit.
+
 LINC1:
+  ld a,c
+  cp b
+  jr z,LINSET    ; the buffer is full
   ld a,(hl)
   or a
   jr z,LINSET

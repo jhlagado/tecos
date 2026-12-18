@@ -28,13 +28,19 @@ drive is an ordinary program and selects nothing.
 
 A resident service that holds the shell hook keeps the prompt. When
 one takes the hook the ROM clears the transient selection and drops
-any pending pieces. While it holds the hook, `A:SHELL.COM` with or
-without a tail runs as an ordinary program: its tail keeps a leading
-space, the launch hook fires, HL is not its load end and the ROM
-does not check for an empty file or the callback shell. The standard
-shell reads that HL as a truncated file and refuses itself, so its
-utilities are not available under a resident shell. Removing the
-service leaves the recovery prompt.
+any pending pieces. While it holds the hook, `A:SHELL.COM` with a tail
+still runs that one utility, entered as the table under
+[Entry](#entry) describes. The resident shell reads the next line when
+the utility returns, and its hook and pages are untouched. `SHELL` and
+`SHELL.` found on A with a tail take the same path. The reserved
+utility names stay off there, so only this explicit form reaches the
+shell's utilities.
+
+With no tail under a resident shell, `A:SHELL.COM` selects nothing. It
+runs as an ordinary program: the launch hook fires, HL is not its load
+end and the ROM does not check for an empty file or the callback
+shell. The standard shell reads that HL as a truncated file and
+refuses itself. Removing the service leaves the recovery prompt.
 
 ## Entry
 
@@ -121,10 +127,9 @@ The first BDOS 10 call after a prompt load offers the ROM's history on
 Up and Down, and the line it returns is added to the history. Later
 BDOS 10 calls in the same load have no history.
 
-That first call must supply a buffer for at least 93 characters. A
-recalled line is copied whole, and the ROM does not check it against
-the buffer's maximum. A shell that wants a short input field, such as
-a dialogue box, must not use BDOS 10 for it as its first line read.
+The buffer of that first call can be any size. The history keeps lines
+of up to 93 characters, and a recalled line longer than the buffer's
+maximum is cut to fit. A maximum of zero recalls nothing.
 
 A line submitted without BDOS 10, for example from a menu, is neither
 echoed nor added to the history.
@@ -155,9 +160,21 @@ instead:
 The last two also discard a line just submitted through BDOS 47. An
 unwritten block is kept for another attempt.
 
-A shell that meets one of these at every prompt, for example a drive
-error, reloads without end. So does one that crashes, loops or submits
-lines forever. Reset with a keypad key held to reach the recovery
+The ROM counts the prompt loads that follow one another with no
+submitted line between them. A line submitted through BDOS 47 clears
+the count, an empty line included, unless the warm boot that follows
+discards it. Utility loads are not counted.
+After three such prompt loads the ROM refuses the fourth as it refuses
+an unusable file: it prints `SHELL.COM?`, sets FF00h, clears the
+selection and shows the recovery prompt. One Ctrl+C at the prompt
+keeps the shell and three in a row leave it. A shell that meets a
+drive error at every prompt stops at the recovery prompt in the same
+way. Running `A:SHELL.COM` selects the shell again and starts the
+count from zero.
+
+A shell that submits lines for ever is left alone, since each line is
+an accepted one. A shell that crashes or loops inside itself never
+returns to the ROM. Reset with a keypad key held to reach the recovery
 prompt.
 
 ## Commands the ROM keeps
@@ -198,6 +215,14 @@ of the typed or echoed command, so a utility starts its output with
 CR LF. An explicit `A:SHELL.COM DIR` is the exception, since the ROM
 has already started a row for it.
 
+After a piece ends the ROM starts a new row before the next prompt or
+the next echoed piece. A utility or a program that clears the screen
+as it leaves calls service 30, `TN_FRESH`, with C = 30 through
+`TEC_SVC` ([rom-services.md](rom-services.md)). The ROM then skips
+that one new row and the prompt lands on the top row. The standard
+shell's `CLS` does this. The call needs ABI 6.9. An earlier ROM returns
+`TN_EBAD` with carry set and starts the row as before.
+
 A utility reports its result with BDOS 108, with the code in DE. The
 ROM sets the code to zero before each piece, so a utility that makes
 no call reports success. A code from FF00h to FFFEh is a failure and
@@ -208,8 +233,8 @@ question mark, set FF00h and return.
 A filename with its type, a drive prefix or a trailing dot bypasses
 the reservation, so `COPY.COM`, `A:COPY` and `COPY.` run a file of
 that name. `A:SHELL.COM DIR /W` runs one utility from the shell's
-prompt and from the recovery prompt. Without a selected shell the
-eight names use ordinary file lookup.
+prompt, from the recovery prompt and under a resident shell. Without
+a selected shell the eight names use ordinary file lookup.
 
 ## Memory and lifetime
 
@@ -228,6 +253,7 @@ resident service.
 | Mounted volumes and their labels | Maskable interrupts, disabled |
 | The command history | RST 1 to 6 and the service entry |
 | Resident services and the launch hook | Console scroll region and any display loan |
+| The count of prompt loads since the last submitted line | The `TN_FRESH` request, at the next prompt or piece |
 
 The ROM loads the shell once for each prompt and once for each utility
 command. A line such as `TAS X &X !TED X.ASM` loads no shell between
@@ -264,6 +290,9 @@ still runs programs, services, scripts, chains, `CD`, `CON`, `ECHO`,
 BDOS call it makes and checks chains, a script, a refused utility,
 history, a line of 127 characters, an empty line, Ctrl+C at its prompt,
 leaving by each kind of return and starting again.
+`test/shell-repairs.test.mjs` covers a recall into a short buffer, the
+three-load rule, a utility under a resident shell and the prompt after
+`CLS`.
 
 ## Checklist for a replacement
 
@@ -271,7 +300,6 @@ leaving by each kind of return and starting again.
 - Lives on drive A in user area 0.
 - Does not begin with C9h, `T`, `S`, 02h.
 - With an empty tail, submits one line through BDOS 26 and BDOS 47.
-- Gives its first BDOS 10 call a buffer for at least 93 characters.
 - With a tail, starts a new row, runs that command and sets the BDOS
   108 code.
 - Uses its own stack beyond a few BDOS calls.

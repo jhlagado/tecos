@@ -93,6 +93,18 @@ keyAscii:
   or a          ; all accepted keys are printable
   ret
 
+; FRESH: the next STARTED prints no
+; new row. Sets STPOS bit 4, which
+; STARTED clears. Changes AF only.
+
+svFresh:
+  push hl
+  ld hl,STPOS
+  set 4,(hl)     ; one prompt only
+  pop hl
+  xor a
+  ret
+
 ; A bad argument, a bad service number
 ; or a retired service, TN_FONT (15)
 ; among them: TN_EBAD through the failure

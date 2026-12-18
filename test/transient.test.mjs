@@ -287,7 +287,7 @@ test("one prompt load after startup and after a native chain, no callback header
 
 test("ROM script commands survive EXIT, and shell utilities work by explicit name", () => {
   const m = shellMachine(card());
-  assert.match(at(m, "CLS"), /\x1b\[H\x1b\[2J/);
+  assert.match(at(m, "CLS", { re: /A:SYSTEM>$/ }), /\x1b\[H\x1b\[2JA:SYSTEM>$/);
   assert.match(at(m, "DIR /W HELLO.TXT"), /\nHELLO\.TXT\r/);
   at(m, "EXIT");
   assert.match(at(m, "DIR"), /DIR\?/);
@@ -352,6 +352,8 @@ test("a minimal replacement shell needs only BDOS 2, 9, 10, 26, 47 and 108", asy
   assert.equal(said(at(m, "DIR &SAY !SAY", { re })), 1);
   assert.equal(said(at(m, "", { re })), 0);
   assert.equal(said(at(m, "\x1b[A", { re })), 1, "history at the first BDOS 10");
+  // One Ctrl+C keeps the shell: three prompt loads in a row with no line
+  // leave it (shell-repairs.test.mjs). The Return after it is an empty line.
   at(m, "\x03", { re });
   assert.equal(selected(), 1, "Ctrl+C at its prompt loads it again");
   assert.equal(word(m, 6), top);

@@ -23,10 +23,12 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
  * selectors' declarations (kept as "; Retired:" lines) back: the hash pins on
  * abi.inc's historic declarations hold their numbers, not their spelling.
  */
-// Remove only ABI 6.8's appended bridge for historical declaration hashes.
+// Remove only ABI 6.8's appended bridge and ABI 6.9's TN_FRESH for historical declaration hashes.
 export const beforeResidentApi = text => text.replace(
   /^; Resident control, added at ABI 6\.8\.[\s\S]*?\nRES_TOP EQU 2\n\n/m, "",
-).replace("TN_COUNT EQU 30", "TN_COUNT EQU 29");
+).replace(
+  /^; The next prompt takes no new row,[\s\S]*?\nTN_FRESH EQU 30\n\n/m, "",
+).replace("TN_COUNT EQU 31", "TN_COUNT EQU 29");
 export const asPinned = (text) => beforeResidentApi(text).replace(/^; Retired: (TN\w+ EQU \d+)$/gm, "$1").replace(/\bTN_(?!ASCII\b)([A-Z]+)\b/g, "TN$1");
 export const abiDeclarations = (text) => text.split("\n").filter((l) => !/^\s*;/.test(l)).join("\n");
 export const beforeLcdApi = (text) => text.replace(

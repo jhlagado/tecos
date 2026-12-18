@@ -155,6 +155,11 @@ SVTAB: DW HWSINFO,HWSNO
   DW SCRLINE
   DW svcRes
 
+; 30: no new row at the next prompt,
+; ABI 6.9.
+
+  DW svFresh
+
 ; Twelve-byte FCB prefixes for CMDFCB:
 ; explicit drive A, eight-byte name and
 ; three-byte type.

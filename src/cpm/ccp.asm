@@ -140,12 +140,17 @@ CCPRDY:
 ; Print CRLFMSG before joining MAINLOOP,
 ; but on the LCD console not at column 0
 ; of a blank row, so no blank row costs
-; one of its four. Some completion paths
+; one of its four. TN_FRESH's bit, STPOS
+; bit 4, skips the new row once and is
+; cleared here. Some completion paths
 ; enter MAINLOOP directly.
 
 STARTED:
-  ld a,(STPOS)
-  bit 1,a        ; interactive return?
+  ld hl,STPOS
+  bit 4,(hl)     ; screen just cleared?
+  res 4,(hl)     ; RES keeps Z
+  jr nz,MAINLOOP ; the prompt's row
+  bit 1,(hl)     ; interactive return?
   jr z,mlBreak
   ld a,(CHPOS)
   rrca           ; submitted a line?
