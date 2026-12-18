@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { boot, standardCard, volume, ROOT } from './lib/fixtures.mjs';
@@ -8,6 +8,7 @@ import { finishBarePrompt, publicContext } from './lib/public-caller.mjs';
 import { watch } from './lib/census.mjs';
 import { DirectServiceLoader, recordReader } from '../tools/lib/direct-service-loader.mjs';
 import { packSvc } from '../tools/lib/svc.mjs';
+import { check, pinned } from './lib/inputs.mjs';
 
 const word = (m, at) => m.read(at) | m.read(at + 1) << 8;
 const put = (m, at, n) => { m.write(at, n & 255); m.write(at + 1, n >> 8); };
@@ -311,13 +312,17 @@ test('a recognised EX record must contain its complete entry word inside the ima
   }
 });
 
-test('unchanged remote TEA and TBUG individually match model bytes, install and unload via actual BDOS records',
-  { skip: !existsSync(resolve(ROOT, 'build/direct-service-inputs/TEA.SVC')) && !existsSync(resolve(ROOT, 'build/direct-service-inputs/TBUG.SVC')) }, () => {
+// The remote services are the starter card's LIVE services, pinned in
+// test/inputs.json. TEA and TBUG, which this test loaded before, left the
+// card at revision 45.
+const REMOTE = ['LIVE', 'LIVEDBG', 'LIVEED', 'LIVEDSK'].map(name => ({ name, input: pinned(`${name}.SVC`) }));
+
+test('unchanged pinned LIVE services individually match model bytes, install and unload via actual BDOS records',
+  { skip: REMOTE.find(r => r.input.skip)?.input.skip }, () => {
   const evidence = [];
-  for (const name of ['TEA', 'TBUG']) {
-    const path = resolve(ROOT, 'build/direct-service-inputs', `${name}.SVC`);
-    assert.ok(existsSync(path), 'prepare disposable remote service inputs as documented');
-    const file = readFileSync(path), t = bench({ [`${name}.SVC`]: file });
+  for (const { name, input } of REMOTE) {
+    check(input);
+    const file = readFileSync(input.path), t = bench({ [`${name}.SVC`]: file });
     const { m } = t, ceiling = word(m, 6);
     const original = bytes(m, 0, 65536), modelMemory = original.slice();
     const model = new DirectServiceLoader({ memory: modelMemory, ceiling, protectedEnd: 0x8100, bentry: m.sym('BENTRY') });
@@ -346,5 +351,6 @@ test('unchanged remote TEA and TBUG individually match model bytes, install and 
     assert.equal(t.call('SVCUNL').carry, 0, `${name} REMOVE succeeds`);
     assert.equal(word(m, 6), ceiling);
   }
+  mkdirSync(resolve(ROOT, 'build/direct-service-inputs'), { recursive: true });
   writeFileSync(resolve(ROOT, 'build/direct-service-inputs/z80-evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
 });

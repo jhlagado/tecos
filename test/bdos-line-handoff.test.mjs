@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { program } from "./lib/fixtures.mjs";
 import { card, machine, runFor, runTo, word } from "./lib/mon3.mjs";
 
-// Optional legacy debugger supplied by its own test harness.
+// TBUG is no longer on the starter card. Its own test harness supplies a
+// candidate in TBUG_SVC and the third test is registered only then.
 const candidate = process.env.TBUG_SVC;
 
 const fixture = await program("bdosline");
@@ -92,6 +93,6 @@ test("the line comparison detects an extra matrix keystroke", () => {
   assert.equal(readLine({ leak: true }), "ABXC");
 });
 
-test("TBUG resident leaves a pending BDOS read alone, Ctrl+Esc included", { skip: !candidate }, () => {
+if (candidate) test("TBUG resident leaves a pending BDOS read alone, Ctrl+Esc included", () => {
   assert.equal(readLine({ tbg: readFileSync(candidate) }), "ABC");
 });

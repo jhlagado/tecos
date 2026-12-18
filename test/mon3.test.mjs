@@ -1622,7 +1622,8 @@ const INACTIVE = {
   "test/svc.test.mjs": ["a jump into a service is kept over warm boot, and RST 38h reaches a kept 0038h"],
   "test/times.test.mjs": ["with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console"],
   "test/ted-baza.test.mjs": [
-    "TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line",
+    "TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line, under SHELL.SVC",
+    "TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line, under the transient A:SHELL.COM",
     "a project on B: builds with A:'s BAZC, which finds BAZC.RTL on its load drive",
   ],
 };
