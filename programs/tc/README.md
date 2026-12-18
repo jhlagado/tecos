@@ -98,8 +98,8 @@ piece ends the line as Ctrl+C or `EXIT` does. When a piece
 puts another volume on a panel's drive, that panel returns showing
 the new volume.
 
-Shift is read from the board's keyboard, so a serial terminal has
-Enter alone.
+Commander is a program for the LCD and the matrix keyboard. Shift is
+read from the board's keyboard.
 
 Commander does not come back when the program stops on a disk error
 or Ctrl+C, or hands the system a command line of its own. You are
