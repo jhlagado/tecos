@@ -13,8 +13,6 @@
 ; last is its line end, as before.
 
 CMDSVC:
-  ld hl,0        ; NUMV's high bytes,
-  ld (NUMV+1),hl ; as PUTNT leaves them
   ld a,(LOWPG)   ; the lowest owner
 
 SV1:
@@ -36,7 +34,9 @@ SV1:
 
 SV2:
   sub h          ; the pages it owns
-  ld (NUMV),a
+  ld l,a
+  ld h,0
+  ld e,h         ; EHL: the count
   call PUTNT     ; then the count
   pop hl         ; the owner's page
   ld l,8

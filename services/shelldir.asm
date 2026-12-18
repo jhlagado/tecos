@@ -30,18 +30,30 @@ DR3:
   ld (DDRV),a
   inc a          ; from 1
   ld (CFCB),a    ; named, from 1
-  call DAGINIT   ; the table empty
-  ld hl,0
-  ld (DNUM),hl   ; no file shown
-  ld (DTOT),hl   ; no bytes
-  ld a,l
-  ld (DTOT+2),a  ; DTOT 24 bits
-  ld (DPASS),a   ; pass A first
-  ld hl,HMAP
-  ld b,16        ; its 16 bytes
+
+; The table empty: its 128 bucket
+; heads null, and DNODE, just past
+; them, the next free node.
+
+  xor a
+  ld hl,DHEAD
+  ld b,a         ; 256 bytes
+
+DRZ0:
+  ld (hl),a      ; null bucket links
+  inc hl
+  djnz DRZ0      ; HL ends at DNODE
+  ld (DNEXT),hl  ; no node taken
+
+; No file shown, no bytes, pass A first
+; and no name marked: DNUM to HMAP's
+; end cleared, DIGB with them.
+
+  ld hl,DNUM
+  ld b,HMAP+16-DNUM
 
 DRH0:
-  ld (hl),a      ; no name marked
+  ld (hl),a      ; cleared
   inc hl
   djnz DRH0      ; each one
 
@@ -161,19 +173,15 @@ DRN3:
   jp c,BDONE     ; stopped
   call DRNAME
   ld hl,FCBONE+33
-  call RECB      ; NUMV: its bytes
-  ld hl,NUMV     ; into DTOT
-  ld de,DTOT
-  ld b,3
-  or a           ; no carry in
-
-DRADD:
-  ld a,(de)      ; a byte of it
-  adc a,(hl)     ; DTOT plus NUMV
-  ld (de),a
-  inc hl
-  inc de
-  djnz DRADD     ; three bytes
+  call RECB      ; EHL: its bytes
+  push hl
+  ld bc,(DTOT)   ; into DTOT
+  add hl,bc
+  ld (DTOT),hl
+  ld a,(DTOT+2)
+  adc a,e        ; the high byte
+  ld (DTOT+2),a
+  pop hl
   call PUTNUM    ; eight wide
   ld de,DIGB     ; its digits
   call PUTS
@@ -193,12 +201,10 @@ DRPEND:
 ; space and the drive's volume: with
 ; none shown, "0 files, 0 bytes".
 
-  ld hl,(DNUM)   ; files shown
-  ld (NUMV),hl
-  xor a
-  ld (NUMV+2),a
   call LSTNL     ; the summary row
   jp c,BDONE     ; stopped
+  ld hl,(DNUM)   ; files shown
+  ld e,0
   call PUTNT     ; the count
   ld de,FILESM   ; plural
   ld hl,(DNUM)
@@ -211,9 +217,8 @@ DRPEND:
 DRD1:
   call PUTS      ; file or files
   ld hl,(DTOT)   ; the total
-  ld (NUMV),hl
   ld a,(DTOT+2)
-  ld (NUMV+2),a
+  ld e,a
   call PUTNT     ; the bytes
   ld de,BYTESM
   call PUTS
@@ -328,7 +333,7 @@ HB3:
   ld a,b         ; the bit
   ret
 
-; NUMV = 128 times the 24-bit count of
+; EHL = 128 times the 24-bit count of
 ; records at HL, low byte first: its
 ; bytes, below 8 MiB. Changes AF, BC,
 ; DE and HL.
@@ -344,11 +349,12 @@ RECB:
   rr d
   rr e
   rra            ; shifted right one
-  ld (NUMV),a    ; and up a byte
-  ld (NUMV+1),de
+  ld l,a         ; and up a byte
+  ld h,e
+  ld e,d
   ret
 
-; NUMV in decimal with no leading
+; EHL in decimal with no leading
 ; spaces. Changes all.
 
 PUTNT:
@@ -356,43 +362,27 @@ PUTNT:
   ex de,hl       ; DE: the first digit
   jp PUTS
 
-; NUMV into DIGB in decimal, eight wide
+; EHL into DIGB in decimal, eight wide
 ; with leading spaces, and HL at its
-; first digit. NUMV ends at zero.
+; first digit. Each digit is the
+; remainder of a division by 10 in 24
+; shifts, the quotient left in EHL and
+; the digits' pointer on the stack.
 ; Changes all.
 
 PUTNUM:
+  push hl        ; the low 16 bits
   ld hl,DIGB
-  ld de,DIGB+1
-  ld bc,7
+  ld b,8
+
+PN0:
   ld (hl),SPACE  ; eight spaces
-  ldir
-  ld a,'$'
-  ld (de),a      ; then the end
-  ex de,hl       ; HL: past the digits
+  inc hl
+  djnz PN0
+  ld (hl),'$'    ; then the end
+  ex (sp),hl     ; the pointer kept
 
 PN1:
-  push hl
-  call DIV10     ; A: the next digit
-  pop hl
-  dec hl
-  add a,'0'
-  ld (hl),a      ; right to left
-  ld a,(NUMV)
-  ld de,(NUMV+1)
-  or d
-  or e
-  jr nz,PN1      ; more digits
-  ret
-
-; NUMV divided by 10, the remainder in
-; A, by 24 shifts. Changes BC, DE and
-; HL.
-
-DIV10:
-  ld hl,(NUMV)   ; low 16 bits
-  ld a,(NUMV+2)
-  ld e,a         ; EHL: the number
   xor a          ; A: the remainder
   ld b,24        ; 24 bits
 
@@ -407,13 +397,17 @@ DV1:
 
 DV2:
   djnz DV1
-  ld (NUMV),hl   ; the quotient
-  ld c,a
-  ld a,e         ; the top byte
-  ld (NUMV+2),a
-  ld a,c         ; the remainder
+  ex (sp),hl     ; HL: the pointer
+  dec hl
+  add a,'0'
+  ld (hl),a      ; right to left
+  ex (sp),hl     ; HL: the quotient
+  ld a,h
+  or l
+  or e
+  jr nz,PN1      ; more digits
+  pop hl         ; the first digit
   ret
-
 
 ; Print FCBONE's masked filename in
 ; twelve columns: trim trailing
@@ -509,19 +503,6 @@ DHASH  EQU DCAND+3
 DLINK  EQU DHASH+1
 DHEAD  EQU DBASE+64
 DNODE  EQU DHEAD+256
-
-; Empty the table. Changes AF, BC, DE
-; and HL.
-
-DAGINIT:
-  ld hl,DHEAD
-  ld de,DHEAD+1
-  ld bc,255      ; first byte plus 255
-  ld (hl),0      ; null bucket links
-  ldir
-  ld hl,DNODE    ; no node taken
-  ld (DNEXT),hl
-  ret
 
 ; HL is an entry/FCB, before its eleven
 ; name bytes. Write DKEY and DHASH, with

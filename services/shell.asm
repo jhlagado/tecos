@@ -691,14 +691,13 @@ OVEND:
 ; COPY: CCOUNT its records. DIR: DDRV
 ; its drive, DNUM the files shown,
 ; DTOT their bytes, DPASS its pass,
-; HMAP the marked names. NUMV is a
-; 24-bit number, DIGB its digits.
+; HMAP the marked names. DIGB holds a
+; number's digits.
 
 CCOUNT    EQU   OVEND
 DDRV      EQU   CCOUNT+2
 DNUM      EQU   DDRV+1
 DTOT      EQU   DNUM+2
-NUMV      EQU   DTOT+3
-DIGB      EQU   NUMV+3
+DIGB      EQU   DTOT+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
