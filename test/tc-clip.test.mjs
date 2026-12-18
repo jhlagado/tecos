@@ -168,9 +168,12 @@ test("Ctrl-V with no clipboard, a clipboard that is not text or one too large pa
   }
 });
 
-test("a clipboard that cannot be written says so: Ctrl-X deletes nothing on a read-only volume or with writes refused", () => {
-  for (const [what, vol, refuse] of [["a read-only volume", { readOnly: true }, false], ["refused writes", {}, true]]) {
-    const image = card({ "A.TXT": textFile(FOUR) }, vol);
+test("a clipboard that cannot be written says so: Ctrl-X deletes nothing on a read-only volume, a full disk or with writes refused", () => {
+  const free = volume(card({ "A.TXT": textFile(FOUR) }), "B").freeBytes();
+  const FULL = { "FILL.DAT": new Uint8Array(free).fill(7) };
+  for (const [what, vol, refuse, more] of [["a read-only volume", { readOnly: true }, false, {}], ["refused writes", {}, true, {}], ["a full disk", {}, false, FULL]]) {
+    const image = card({ "A.TXT": textFile(FOUR), ...more }, vol);
+    if (more === FULL) assert.equal(volume(image, "B").freeBytes(), 0, "no block free");
     const m = open(image);
     key(m, KEY.DOWN, KEY.SHIFT);
     const w = cardWrites(m, refuse ? 0 : Infinity);
