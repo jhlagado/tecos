@@ -108,8 +108,8 @@ discards it.
 
 A successful data write can mean its record is accepted into the cache.
 An immediate application stop after that write can still leave old SD bytes.
-The next admitted light call attempts eligible pending work but never a held
-line. A program that stops calling, or makes only light calls, after writing
+The next admitted light call attempts pending work that is not held. A
+program that stops calling, or makes only light calls, after writing
 part of a block keeps that part in RAM, and a reset or power loss then loses
 it. The guest-stop tests check that case. A program that hangs without
 calling the OS can hold data indefinitely. There is no minimum call cadence

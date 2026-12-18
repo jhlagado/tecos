@@ -374,16 +374,18 @@ function dirty(m) {
   }
 }
 
-/** Healthy entries committed earlier versions; only the latest update remains. */
+/** Records 0 to 2 hold the block from ordinary entry and record 3 fills it:
+ * no version has reached the card and the full block is queued. */
 function latestBlock(m, image) {
+  const earlier = Uint8Array.from(image);
   dirty(m);
   const block = fileBlock(m, image, 3), payload = new Uint8Array(512).fill(0xc3);
   const state = cacheState(m);
   assert.equal(state.entries.length, 1); assert.equal(state.entries[0].block, block);
   assert.equal(state.entries[0].dirty, 1); assert.deepEqual(state.entries[0].payload, payload);
   assert.deepEqual([state.pending, state.any, state.depth, state.busy], [0, 1, 0, 0]);
-  const previous = new Uint8Array(512); previous.fill(0xc3, 0, 384);
-  assert.deepEqual(image.slice(block * 512, (block + 1) * 512), previous, "three earlier versions progressed, final record still pending");
+  const previous = earlier.slice(block * 512, (block + 1) * 512);
+  assert.deepEqual(image.slice(block * 512, (block + 1) * 512), previous, "the held block's four records stay in RAM");
   const expectedImage = Uint8Array.from(image); expectedImage.set(payload, block * 512);
   return { block, payload, expectedImage, state };
 }
@@ -1538,8 +1540,8 @@ function wkSession(line, { logged = "A", pre = [], rom, target, defaultDrive = l
         assert.equal(beforeEntry.state.queue.length, 1); assert.equal(beforeEntry.missing.length, 1);
         const last = acknowledgements.at(-1).block;
         assert.equal(beforeEntry.state.entries[0].block, last); assert.equal(beforeEntry.missing[0], last);
-        const previous = expected.get(last).slice(); previous.fill(0, 384, 512);
-        assert.deepEqual(image.slice(last * 512, (last + 1) * 512), previous);
+        // Records 28 to 30 held the last block from ordinary entry.
+        assert.deepEqual(image.slice(last * 512, (last + 1) * 512), original.slice(last * 512, (last + 1) * 512));
       }
     }
     return step();
@@ -1571,7 +1573,11 @@ function keyWait(line, options = {}) {
     assert.deepEqual(image, original); assert.ok(attempts.length > 0 && attempts.every(a => !a.accepted));
     release = { pc: m.pc, callerSP: f1CallerSP, refusedAttempts: attempts.length, queue: body.state.queue.slice(), cardSHA256: body.cardSHA256 };
     session.releaseCard();
-  } else { assert.equal(body.state.queue.length, 0); assert.deepEqual(body.missing, []); }
+  } else if (beforeEntry.state.any) { assert.equal(body.state.queue.length, 0); assert.deepEqual(body.missing, []); }
+  else {
+    // Ordinary entry passes over another drive's pending block: the console read writes it.
+    assert.equal(body.state.queue.length, 1); assert.deepEqual(body.missing, beforeEntry.missing);
+  }
   assert.deepEqual(Uint8Array.from({ length: 3 }, (_, i) => m.read(sym.get("FNCIN") + 3 + i)), Uint8Array.from([0xcd, lo(sym.get("GETCHAR")), hi(sym.get("GETCHAR"))]));
   m.runUntil(() => m.pc === sym.get("GETCHAR"), 100_000_000, "F1's actual GETCHAR call");
   inputOwner(); assert.equal(m.cpu.cpu.sp, m.sym("STKTOP") - 4);
@@ -1612,21 +1618,25 @@ function expectedWriteClass(result) {
   assert.equal(correctWriteClass(result), true, "write class follows the independent logged/target case");
 }
 
-const COOPERATIVE = { before: 33, waiting: 33 };
+// Card writes from the launch: the make's directory and the data blocks.
+// The logged drive's last block, full, is written at F1's entry; another
+// drive's pending block is held there and written by the console read.
+const COOPERATIVE = { logged: { before: 9, waiting: 9 }, coalesced: { before: 8, waiting: 9 } };
+const cooperative = (result) => COOPERATIVE[KEYWAIT_PROOFS.get(result).classification];
 
 
 test("S2-3 logged A: behind, B: through", () => {
   const a = keyWait("A:WK A:W.DAT"), b = keyWait("A:WK B:W.DAT");
   expectedWriteClass(a); expectedWriteClass(b);
-  assert.deepEqual(a, COOPERATIVE, "logged A work is serviced before the real F1 body");
-  assert.deepEqual(b, COOPERATIVE, "nonlogged B work is serviced before the real F1 body");
+  assert.deepEqual(a, cooperative(a), "logged A work is serviced before the real F1 body");
+  assert.deepEqual(b, cooperative(b), "nonlogged B work is serviced by the console read before the key wait");
 });
 
 test("S2-3 logged B:", () => {
   const b = keyWait("A:WK B:W.DAT", { logged: "B" }), a = keyWait("A:WK A:W.DAT", { logged: "B" });
   expectedWriteClass(b); expectedWriteClass(a);
-  assert.deepEqual(b, COOPERATIVE, "logged B work is serviced before the real F1 body");
-  assert.deepEqual(a, COOPERATIVE, "nonlogged A work is serviced before the real F1 body");
+  assert.deepEqual(b, cooperative(b), "logged B work is serviced before the real F1 body");
+  assert.deepEqual(a, cooperative(a), "nonlogged A work is serviced by the console read before the key wait");
 });
 
 /** The rows of a program's own drives, logged on A:: C: by its FCB, C: by BDOS 14, and 0004h set to B: before writing B:. */
@@ -1641,7 +1651,7 @@ function programDrives(rom) {
 test("S2-3 a program's drives", () => {
   const rows = programDrives();
   Object.values(rows).forEach(expectedWriteClass);
-  for (const [what, r] of Object.entries(rows)) assert.deepEqual(r, COOPERATIVE, `${what}: known data serviced before the real F1 body`);
+  for (const [what, r] of Object.entries(rows)) assert.deepEqual(r, cooperative(r), `${what}: known data serviced before the key wait`);
 });
 
 /** Logged on LOGGED, a program writes a record into A:T.DAT's first block and waits at BDOS 1: whether the record is in the card image then. */

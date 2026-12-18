@@ -36,9 +36,11 @@ const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; //
 // Qualified control's costs in this exact returned-input fixture: one empty
 // status call, and 32 write/status pairs on each logged drive. The integrity
 // ceiling for the file sums only its 128 writes and close.
-// worstOnB is the ABI 6.2 ROM with 2 MiB volumes (7,552,243 before). The cost
-// is an exact cycle count, so B is held to 0.1 %: the MNC mutant adds 0.21 %.
-const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_610_833, worstOnA: 7_806_699 };
+// worstOnB is the sequential write-behind ROM (7,610,833 before, 7,552,243
+// before the ABI 6.2 ROM with 2 MiB volumes): each status call's required
+// pass, not the entry, now writes the pending block. The cost is an exact
+// cycle count, so B is held to 0.05 %: the MNC mutant adds 0.076 %.
+const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_630_193, worstOnA: 7_806_699 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
 const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
 
@@ -217,7 +219,7 @@ function healthyProgress(rows) {
     assert.ok(line >= 0 && line < r.m.sym("NLINES"));
     const want = new Uint8Array(512);
     for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-    const old = new Uint8Array(512); // ordinary entry passed over the pending block
+    const old = new Uint8Array(512).fill(0xe5); // as formatted: ordinary entry passed over the pending block
     const before = pendingFrame(r, block, line);
     assert.equal(before.block, block);
     assert.deepEqual([before.pending, before.depth, before.busy], [line + 1, 0, 0]);
@@ -257,7 +259,7 @@ function pendingBoundary([what, call], kind, rom, omitted = false) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = new Uint8Array(512); // ordinary entry passed over the pending block
+  const old = new Uint8Array(512).fill(0xe5); // as formatted: ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -343,8 +345,9 @@ function checkOmittedPending(c) {
 
 /** These calls deliberately enter the private BIOS handler. They test the
  * pending-block protocol inside one logical operation, before any later
- * public entry can commit or repair its data. */
-function privateWrite(kind, rom) {
+ * public entry can commit or repair its data. BYLINE marks the by-line
+ * mutant, whose CPMOVE writes the pending block at records 1 and 2. */
+function privateWrite(kind, rom, byline = false) {
   const image = card();
   for (const [drive, value] of [["A", 0x6b], ["B", 0x7d]]) {
     const v = volume(image, drive), off = v.g.dirBlocks * v.blockBytes;
@@ -355,7 +358,10 @@ function privateWrite(kind, rom) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = new Uint8Array(512).fill(0x6b); // ordinary entry passed over the pending block
+  // As filled: ordinary entry passed over the pending block. The by-line
+  // mutant's CPMOVE wrote it with records 0 and 1.
+  const old = new Uint8Array(512).fill(0x6b);
+  if (byline) { old.fill(0); old.set(want.subarray(0, 256)); }
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -678,7 +684,7 @@ function checkFile16(rom) {
 
 test("AC3 16 KiB file", () => checkFile16());
 test("AC3 mutant: by-line pending comparison unnecessarily commits a private same-block merge", () => {
-  const c = privateWrite("same", MUTANTS.byline());
+  const c = privateWrite("same", MUTANTS.byline(), true);
   assert.equal(c.made.length, 1);
   assert.deepEqual(c.oldAfter.card, c.want);
   assert.deepEqual(c.target.queue, [c.line]);
@@ -830,17 +836,21 @@ function onStarter(command, { logged = "B" } = {}) {
   return out;
 }
 
-function checkBounceWrites(b) {
+function checkBounceWrites(b, logged = "B") {
   const data = b.writes.map((block, i) => [block, b.fn[i]]).filter(([block]) => !b.dir.has(block));
   const times = data.reduce((n, [block]) => n.set(block, (n.get(block) ?? 0) + 1), new Map());
   // The independently hash-checked 14,592-byte COM has 114 CP/M records:
-  // 28 complete 512-byte blocks and a final block of two.
+  // 28 complete 512-byte blocks and a final block of two. Logged on B:,
+  // A:'s final block is the pending block when BAZC closes its unmodified
+  // source between those two records, and that close writes it, so it
+  // reaches the card twice. Logged on A:, that close leaves the held line.
+  const twice = logged === "A" ? 0 : 1;
   assert.equal(times.size, 29);
-  assert.deepEqual([...times.values()].sort((a,b)=>a-b), Array(29).fill(1),
-    "each block reaches the card once");
+  assert.deepEqual([...times.values()].sort((a,b)=>a-b), [...Array(29 - twice).fill(1), ...Array(twice).fill(2)],
+    "each block reaches the card once, the final block twice logged on B:");
   // On a 2 MiB volume one directory entry holds the file, which now stays
   // within one 16 KiB logical extent, so the directory is committed three times.
-  assert.equal(data.length, 29); assert.equal(b.writes.length - data.length, 3);
+  assert.equal(data.length, 29 + twice); assert.equal(b.writes.length - data.length, 3);
   assert.ok(b.writes.length <= 168, `${b.writes.length} BOUNCE card writes`);
 }
 
@@ -966,7 +976,7 @@ function cuts(rom) {
 test("AC4 directory last at every cut", () => {
   const c = cuts();
   assert.deepEqual(c.problems, []);
-  assert.equal(c.cuts, 50, "every one of the 50 accepted card writes is checked");
+  assert.equal(c.cuts, 20, "every one of the 20 accepted card writes is checked");
 });
 test("AC4 directory prerequisites and later input repair the CPMOVE omission", { timeout: 300_000 }, () => {
   assert.deepEqual(cuts(MUTANTS.cpmove()).problems, [], "the close's flush-first write keeps the directory last even so");
@@ -984,7 +994,7 @@ function refusedPrivateMove(rom) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = new Uint8Array(512); // ordinary entry passed over the pending block
+  const old = new Uint8Array(512).fill(0xe5); // as formatted: ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -1035,15 +1045,15 @@ function refusedPrivateMove(rom) {
 }
 
 /** Acknowledged data must retain cache ownership after refused maintenance.
- * The functional result is checked independently, including the deliberately
- * empty queue seen by function48 in the discard mutation. */
+ * The functional result is checked independently, including the refusal
+ * function48's own pass meets in the discard mutation. */
 function refusedPending(what, call, expectedReturn, rom) {
   const r = three({ open: true, rom });
   const block = lbaOf(r, 0), line = r.pending() - 1;
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = new Uint8Array(512); // ordinary entry passed over the pending block
+  const old = new Uint8Array(512).fill(0xe5); // as formatted: ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -1140,7 +1150,9 @@ test("AC5 function 48, mount and unmount keep the block", { timeout: 300_000 }, 
 test("AC5 CFLALL alias retains failures; actual discard fault loses acknowledged ownership", { timeout: 300_000 }, () => {
   keepsBlock(MUTANTS.cflall());
   checkRetainedPending(refusedPending("BDOS 48", r => r.bdos(48, 0), 0xff));
-  const c = refusedPending("BDOS 48", r => r.bdos(48, 0), 0, MUTANTS.dropFailed());
+  // Ordinary entry passed over the pending block, so function 48's own pass
+  // meets the refusal and reports it, though the mutant drops the line.
+  const c = refusedPending("BDOS 48", r => r.bdos(48, 0), 0xff, MUTANTS.dropFailed());
   assert.deepEqual(c.after.queue, []);
   assert.equal(c.after.pending, 0); assert.ok(c.after.dirty.every(v => !v));
   assert.equal(c.after.block, 0xffffffff, "the tag was invalidated, not its physical payload erased");
@@ -1255,8 +1267,8 @@ test("AC6 reset discards the latest pending update and unclosed metadata", () =>
   assert.equal(inPlace(34, false), "old", "BDOS 34 in place, then reset");
   const r = three(), block = lbaOf(r, 0), line = r.pending() - 1;
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
-  const expected = new Uint8Array(512);
   // No record reached the card: ordinary entry passed over the pending block.
+  const expected = new Uint8Array(512).fill(0xe5);
   const before = pendingFrame(r, block, line);
   const pending = new Uint8Array(512);
   for (let k = 0; k < 3; k++) pending.set(pat(k), k * 128);
@@ -1315,7 +1327,7 @@ test("AC7 bounce speed", { skip: CARD_SKIP, timeout: 900_000 }, () => {
 
 // The starter's same compiler and PUT workflows, logged on A:SYSTEM.
 test("S2-11 starter workloads logged on A:", { skip: CARD_SKIP, timeout: 900_000 }, (t) => {
-  const b = onStarter("bazc bounce", { logged: "A" }); checkBounceWrites(b);
+  const b = onStarter("bazc bounce", { logged: "A" }); checkBounceWrites(b, "A");
   assert.ok(b.cycles <= STARTER_COST.bounceA, `BAZC BOUNCE: ${b.cycles} T`);
   const s = onStarter("put 16 x.com", { logged: "A" }); checkPutWrites(s);
   t.diagnostic(JSON.stringify({ bounce: { seconds: +(b.cycles / 4e6).toFixed(2), writes: b.writes.length }, put16: { seconds: +(s.cycles / 4e6).toFixed(2), writes: s.writes.length } }));
@@ -1386,11 +1398,11 @@ function checkWorst(t, base, bound) {
   assert.ok(over <= bound, `write/status cost: ${t} T, ${over.toFixed(5)} % over qualified ${base}`);
 }
 
-test("AC7 worst case", () => checkWorst(worstCase("B"), QUALIFIED_COST.worstOnB, 0.1));
+test("AC7 worst case", () => checkWorst(worstCase("B"), QUALIFIED_COST.worstOnB, 0.05));
 test("AC7 mutant: CKEY without CANY exceeds the write/status B ceiling", () => {
-  checkWorst(worstCase("B"), QUALIFIED_COST.worstOnB, 0.1);
+  checkWorst(worstCase("B"), QUALIFIED_COST.worstOnB, 0.05);
   const t = worstCase("B", MUTANTS.mnc());
-  assert.throws(() => checkWorst(t, QUALIFIED_COST.worstOnB, 0.1), error => error.code === "ERR_ASSERTION" && error.message.startsWith("write/status cost:"));
+  assert.throws(() => checkWorst(t, QUALIFIED_COST.worstOnB, 0.05), error => error.code === "ERR_ASSERTION" && error.message.startsWith("write/status cost:"));
 });
 test("AC7 worst case logged", () => checkWorst(worstCase("A"), QUALIFIED_COST.worstOnA, 5));
 
