@@ -504,7 +504,7 @@ make:
   call dosCall   ; DMA still 0080h
   dec a
   ld a,NGONE
-  jr nz,cpFail   ; the source grew
+  jp nz,cpFail   ; the source grew
   call next
   dec a
   ld a,NBAD
@@ -524,8 +524,25 @@ make:
   call dirDo
   jr nc,.name
   or a
+  jr z,.name     ; gone already
+  cp 3
   ld a,NWRIT
-  jp nz,cpFail   ; not gone already
+  jp nz,cpFail
+
+; Read-only after all: the old file
+; stays and the copy goes.
+
+  ld a,1
+  ld (Repl),a
+  ld hl,Tmp
+  call dstFcb
+  ld c,19
+  call dirDo
+  ld a,NWRIT
+  jp c,cpFail
+  call flush
+  ld a,NRO
+  jp keep
 
 ; NAME.$$$ becomes NAME.EXT, then
 ; neither may be left as it was.
@@ -973,11 +990,17 @@ dstFcb:
 ; clears a bit on a failed scan.
 
 softRO:
+  ld a,(ix+PDRV)
+
+; The same for drive A.
+
+softA:
+  push af
   ld c,29
   call dosCall
   ld hl,InitRO
   or (hl)
-  ld b,(ix+PDRV)
+  pop bc         ; B: the drive
   inc b
 
 .bit:

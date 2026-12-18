@@ -3,6 +3,7 @@
 // the matrix, and counters for the SD card, the BDOS and the stack while TC
 // runs.
 
+import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer, parseContainer, volumePayload } from "../../tools/lib/container.mjs";
@@ -220,6 +221,18 @@ export function cardWrites(m, from = Infinity) {
     sd.delayBytes = 1;
   };
   return t;
+}
+
+/** Ctrl with the letter CH, until the editor or TC waits. */
+export function ctrl(m, ch, budget = 2_000_000_000) {
+  const c = getMatrixCombosForAscii(ch.charCodeAt(0)).find((k) => k.modifier === undefined);
+  const k = c.row * 8 + c.col, kblast = m.sym("KBLAST");
+  m.tec1g.applyMatrixKey(0, KEY.CTRL, true);
+  m.tec1g.applyMatrixKey(c.row, c.col, true);
+  m.runUntil(() => m.read(kblast) === k, 50_000_000, `Ctrl-${ch}`);
+  m.tec1g.applyMatrixKey(c.row, c.col, false);
+  m.tec1g.applyMatrixKey(0, KEY.CTRL, false);
+  m.runUntil(() => waiting(m), budget, `the editor after Ctrl-${ch}`);
 }
 
 /** Press KEY COUNT times. */

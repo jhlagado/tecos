@@ -92,6 +92,11 @@ delSpan:
   call span
 
 cutAt:
+  ld de,(Gap)
+  or a
+  sbc hl,de
+  add hl,de
+  ret z          ; no bytes to cut
   ld (Gap),hl    ; into the gap
   ex de,hl
   ld hl,(Top)
@@ -123,7 +128,7 @@ clipOut:
   call span
   ld (SelOff),hl
   call clipNew
-  jr c,clipErr
+  jr c,clipSay   ; none made
   ld hl,(SelOff)
   ld de,DEFDMA   ; DE: the record's next
 
@@ -155,6 +160,11 @@ clipOut:
 ; one, then 1Ah to the record's end.
 
 .end:
+  ld bc,(SelOff)
+  or a
+  sbc hl,bc
+  add hl,bc
+  jr z,.eof      ; no bytes: no line
   dec hl
   ld a,(hl)
   cp LF
@@ -189,6 +199,8 @@ clipErr:
   call dstFcb
   ld c,19
   call dirDo
+
+clipSay:
   ld hl,ClipNo
   ld (Msg),hl
   scf
@@ -220,6 +232,9 @@ clipPut:
 ; one, the DMA at 0080h. CY: none made.
 
 clipNew:
+  ld a,(Dd)
+  call softA
+  ret c          ; protected
   ld a,1
   ld (Clip),a    ; the panels read again
   ld de,DEFDMA
@@ -270,7 +285,13 @@ clipIn:
   ld c,20
   call dosCall
   or a
-  jr nz,.done    ; no more records
+  jr z,.got
+  dec a
+  jr z,.done     ; no more records
+  ld hl,ClipNone ; a read failed
+  jr .undo
+
+.got:
   ld hl,DEFDMA
 
 .byte:

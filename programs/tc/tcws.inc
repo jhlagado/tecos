@@ -73,7 +73,7 @@ Place     EQU   PRecs+2
 Repl      EQU   Place+1
 
 ; The editor's workspace. Its stack's
-; deepest measured use is 16.
+; deepest measured use is 20.
 
 EdMode    EQU   Repl+1
 Dirty     EQU   EdMode+1

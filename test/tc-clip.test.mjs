@@ -8,9 +8,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, body, cardWrites, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, body, cardWrites, ctrl, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, textFile, type, waiting } from "./lib/tc.mjs";
 
 const pad = (t) => t.padEnd(20);
 const note = (t) => ` ${t}`.padEnd(20);
@@ -45,18 +44,6 @@ function open(image, name = "A.TXT", by = KEY.EDIT) {
   press(m, by, undefined, waiting);
   assert.ok(inEditor(m));
   return m;
-}
-
-/** Ctrl with the letter CH, until the editor or TC waits. */
-function ctrl(m, ch, budget = 2_000_000_000) {
-  const c = getMatrixCombosForAscii(ch.charCodeAt(0)).find((k) => k.modifier === undefined);
-  const k = c.row * 8 + c.col, kblast = m.sym("KBLAST");
-  m.tec1g.applyMatrixKey(0, KEY.CTRL, true);
-  m.tec1g.applyMatrixKey(c.row, c.col, true);
-  m.runUntil(() => m.read(kblast) === k, 50_000_000, `Ctrl-${ch}`);
-  m.tec1g.applyMatrixKey(c.row, c.col, false);
-  m.tec1g.applyMatrixKey(0, KEY.CTRL, false);
-  m.runUntil(() => waiting(m), budget, `the editor after Ctrl-${ch}`);
 }
 
 const fileOf = (image, name) => volume(image, "B").list().some((f) => f.name === name) ? Buffer.from(volume(image, "B").read(name)) : undefined;
@@ -221,6 +208,54 @@ test("V selects and copies, and refuses Ctrl-X, Ctrl-V, Ctrl-Y and Backspace on 
   key(m, KEY.ESC);
   assert.ok(!inEditor(m));
   assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))));
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("an empty text and the empty last line copy nothing, and Ctrl-X or Ctrl-Y there change nothing", () => {
+  for (const [what, text, keys] of [["an empty text", "", 0], ["the empty last line", "one\n", 1]]) {
+    const image = card({ "A.TXT": textFile(text) });
+    const m = open(image);
+    for (let i = 0; i < keys; i += 1) key(m, KEY.DOWN);
+    ctrl(m, "c");
+    assert.ok(fileOf(image, "TEA.CLP").equals(Buffer.alloc(128, 0x1a)), `${what}: an empty clipboard`);
+    ctrl(m, "v");
+    ctrl(m, "x");
+    ctrl(m, "y");
+    key(m, KEY.ESC);
+    assert.ok(!inEditor(m), `${what}: the text counts as unchanged`);
+    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(text))), what);
+    quit(m);
+    assert.deepEqual(m.violations, [], what);
+  }
+});
+
+test("a read-only TEA.CLP is left whole when a copy is refused, and text of exactly one record takes a second for its end", () => {
+  const old = clip("keep\n");
+  const image = card({ "A.TXT": textFile(FOUR), "TEA.CLP": { bytes: old, readOnly: true } });
+  let m = open(image);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  ctrl(m, "x");
+  assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad("Clipboard not saved")]);
+  key(m, KEY.ESC);
+  assert.ok(!inEditor(m), "nothing cut");
+  quit(m);
+  reboot(m);
+  assert.ok(fileOf(image, "TEA.CLP").equals(old), "the read-only clipboard byte for byte");
+  assert.deepEqual(volume(image, "B").verify(), []);
+
+  const line = `${"x".repeat(62)}\n`; // 64 bytes with CR LF
+  const two = card({ "A.TXT": textFile(line + line + "end\n") });
+  m = open(two);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  ctrl(m, "c");
+  const got = fileOf(two, "TEA.CLP");
+  assert.equal(got.length, 256, "128 bytes of text and a record for 1Ah");
+  assert.ok(got.equals(clip(line + line)));
+  ctrl(m, "v");
+  ctrl(m, "s");
+  assert.equal(rows(m)[3], note("Saved"));
+  assert.equal(body(fileOf(two, "A.TXT")), (line + line + line + line + "end\n").replace(/\n/g, "\r\n"));
   quit(m);
   assert.deepEqual(m.violations, []);
 });

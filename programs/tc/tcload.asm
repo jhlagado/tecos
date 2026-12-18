@@ -347,7 +347,11 @@ run:
   push af
   ld a,(Clip)
   or a
-  call nz,fresh  ; TEA.CLP was written
+  jr z,.same
+  call roomy     ; room for the names
+  call nc,fresh  ; TEA.CLP was written
+
+.same:
   pop af
   ret
 

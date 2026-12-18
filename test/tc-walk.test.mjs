@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, ctrl, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 import { withTransient } from "./lib/transient.mjs";
 
 const RET = Uint8Array.from([0x1e, 0x72, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints r
@@ -47,6 +47,9 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   press(m, KEY.EDIT, undefined, waiting);
   assert.ok(inEditor(m));
   type(m, "new\r");
+  press(m, KEY.UP, KEY.SHIFT, waiting); // select "new" and "one"
+  ctrl(m, "c");
+  assert.equal(rows(m)[3], "Copied to TEA.CLP".padEnd(20));
   type(m, "\x13", 2_000_000_000);
   press(m, KEY.ESC, undefined, waiting);
   assert.ok(!inEditor(m), "back in the panels");
@@ -109,7 +112,8 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   m.reset();
   m.runUntil(() => m.ready(), 400_000_000, "the prompt after a reset");
   const b = filesOf(image, "B"), c = filesOf(image, "C");
-  assert.deepEqual(Object.keys(b).sort(), ["BIG.DAT", "ONE.BAK", "ONE.TXT", "RET.COM", "TWO.TXT"]);
+  assert.deepEqual(Object.keys(b).sort(), ["BIG.DAT", "ONE.BAK", "ONE.TXT", "RET.COM", "TEA.CLP", "TWO.TXT"]);
+  assert.equal(Buffer.from(b["TEA.CLP"]).toString("latin1").split("\x1a")[0], "new\r\none\r\n", "the clipboard from the edit");
   assert.deepEqual(Object.keys(c), done, "one whole copy and no scratch file on SPARE");
   for (const [n, want] of Object.entries({ ...WORK, "ONE.TXT": edited, "ONE.BAK": edited })) assert.ok(same(b[n], want), `B:${n} byte for byte`);
   assert.ok(same(c[done[0]], b[done[0]]), `C:${done[0]} byte for byte`);
