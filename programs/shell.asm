@@ -111,17 +111,18 @@ badEnd:
 
 FAILED:
   ld de,$FF00    ; failure
-
-coded:
   ld c,108       ; publish status
   call BDOS
 
-  ld sp,(SAVSP)  ; discard handlers
-  ret
+; Success leaves the code at 0, as the
+; ROM set it before this piece. SAVSP
+; is the ROM's stack, its warm boot
+; return on top: any handler's frames
+; are discarded.
 
 BDONE:
-  ld de,0        ; success
-  jr coded
+  ld sp,(SAVSP)  ; discard handlers
+  ret
 
 ERRMSG:
   call PUTS      ; error text
