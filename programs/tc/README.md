@@ -89,6 +89,12 @@ in the user area it was started in. A command longer
 than 39 characters with the file name in place is not used, and the
 file opens in the editor.
 
+The line you type can hold more commands after `!` or `&`, as at
+the prompt. A piece after `&` runs only when the one before it
+succeeded. Commander comes back after the last piece. When a piece
+puts another volume on a panel's drive, that panel returns showing
+the new volume.
+
 Shift is read from the board's keyboard, so a serial terminal has
 Enter alone.
 
