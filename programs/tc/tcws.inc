@@ -99,7 +99,8 @@ Stack     EQU   StkLo+32
 LcdSave   EQU   Stack
 CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
-VolL      EQU   Scr+80
+Keys      EQU   Scr+80
+VolL      EQU   Keys+8
 VolR      EQU   VolL+14
 Heads     EQU   VolR+14
 Links     EQU   Heads+256

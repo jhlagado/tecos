@@ -17,7 +17,7 @@ const same = (a, b) => a.length === Math.ceil(b.length / 128) * 128 && Buffer.fr
 
 /** Put panel N's cursor, the active one, on NAME. */
 function to(m, n, name) {
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.LEFT, KEY.CTRL);
   for (let i = 0; i < 40 && names(m, n)[panel(m, n).cursor] !== name; i += 1) press(m, KEY.DOWN);
   assert.equal(names(m, n)[panel(m, n).cursor], name, `${name} under the cursor`);
 }

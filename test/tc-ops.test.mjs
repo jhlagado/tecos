@@ -46,7 +46,7 @@ function intact(image, want) {
 
 /** Move the cursor of the active panel to file I. */
 function to(m, i) {
-  press(m, KEY.LEFT, KEY.FN); // Home
+  press(m, KEY.LEFT, KEY.CTRL); // Home
   for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
 }
 
@@ -450,7 +450,7 @@ test("Backspace on a volume not logged in resets it after a refused read, so its
     assert.ok(left.length >= listed.length - 1 && left.includes("BIG.DAT"));
     assert.deepEqual(names(m, 0), left, `A: listed whole after read ${at} refused`);
     press(m, KEY.TAB);
-    press(m, KEY.LEFT, KEY.FN);
+    press(m, KEY.LEFT, KEY.CTRL);
     for (let k = names(m, 1).indexOf("KEEP.DAT"); k > 0; k -= 1) press(m, KEY.DOWN);
     hit(m, KEY.COPY);
     hit(m, KEY.ENTER);

@@ -39,7 +39,7 @@ function card(a = {}, b = {}) {
 function mark(m, list) {
   const n = names(m, 0);
   for (const x of list) {
-    press(m, KEY.LEFT, KEY.FN);
+    press(m, KEY.LEFT, KEY.CTRL);
     for (let k = 0; k < n.indexOf(x); k += 1) press(m, KEY.DOWN);
     press(m, KEY.SPACE);
   }
@@ -92,7 +92,7 @@ test("M moves marked files to the other volume, each source deleted after its ve
   press(m, KEY.SPACE); // B:KEEP.DAT marked
   press(m, KEY.TAB);
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.LEFT, KEY.CTRL);
   f6(m);
   assert.deepEqual(rows(m), ["Move 3 files".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
   const t = measure(m, () => hit(m, KEY.ENTER));
@@ -255,7 +255,7 @@ test("M with writes refused at each directory write of a three-extent move leave
       for (const x of [scratchOf("BIG.DAT"), "BIG.DAT"]) {
         const i = names(m, 1).indexOf(x);
         if (i < 0) continue;
-        press(m, KEY.LEFT, KEY.FN);
+        press(m, KEY.LEFT, KEY.CTRL);
         for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
         hit(m, KEY.DEL);
         hit(m, KEY.YES);
@@ -300,7 +300,7 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   m = tcMachine(image2);
   launch(m);
   mark(m, ["BIG.DAT", "NOTE.TXT"]);
-  press(m, KEY.LEFT, KEY.FN);
+  press(m, KEY.LEFT, KEY.CTRL);
   hit(m, KEY.MOVE);
   const rd = failReads(m, (n) => n === 20); // within BIG.DAT's data
   hit(m, KEY.ENTER);

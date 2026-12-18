@@ -162,30 +162,33 @@ test("each panel keeps its own cursor, top row and marks, and a cached Tab or st
   quit(m);
 });
 
-test("Fn with the arrows pages and goes to the ends of a scrolling volume", () => {
+test("Ctrl with the arrows pages and goes to the ends of a scrolling volume, and Fn with an arrow does nothing", () => {
   const m = tcMachine(twoVolumes());
   launch(m);
   press(m, KEY.TAB);
-  const page = measure(m, () => press(m, KEY.DOWN, KEY.FN));
+  const page = measure(m, () => press(m, KEY.DOWN, KEY.CTRL));
   cost("cached page", page);
   assert.equal(page.reads, 0);
   assert.deepEqual(Object.keys(page.bdos), ["6"]);
   assert.deepEqual(rows(m), [work(4, ">"), work(5), work(6), work(7)]);
-  press(m, KEY.RIGHT, KEY.FN); // End
+  press(m, KEY.RIGHT, KEY.CTRL); // End
   assert.deepEqual(rows(m), [work(26), work(27), work(28), work(29, ">")]);
   press(m, KEY.DOWN);
   assert.deepEqual(panel(m, 1), { count: 30, cursor: 29, top: 26 }, "Down stops at the last");
-  press(m, KEY.UP, KEY.FN);
+  press(m, KEY.UP, KEY.CTRL);
   assert.deepEqual(panel(m, 1), { count: 30, cursor: 25, top: 22 });
-  press(m, KEY.DOWN, KEY.FN);
+  press(m, KEY.DOWN, KEY.CTRL);
   assert.deepEqual(panel(m, 1), { count: 30, cursor: 29, top: 26 }, "the last page stays full");
-  press(m, KEY.LEFT, KEY.FN); // Home
+  press(m, KEY.LEFT, KEY.CTRL); // Home
   assert.deepEqual(rows(m), [work(0, ">"), work(1), work(2), work(3)]);
   press(m, KEY.UP);
-  press(m, KEY.UP, KEY.FN);
+  press(m, KEY.UP, KEY.CTRL);
   assert.deepEqual(panel(m, 1), { count: 30, cursor: 0, top: 0 });
   repeat(m, KEY.DOWN, 4);
   assert.deepEqual(rows(m), [work(1), work(2), work(3), work(4, ">")], "Down past the last row scrolls one");
+  for (const k of [KEY.UP, KEY.DOWN, KEY.LEFT, KEY.RIGHT]) press(m, k, KEY.FN);
+  assert.deepEqual(rows(m), [work(1), work(2), work(3), work(4, ">")], "Fn with an arrow moves nothing");
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 4, top: 1 });
   quit(m);
 });
 
@@ -195,7 +198,7 @@ test("an empty volume says so, takes every key and keeps the other panel", () =>
   press(m, KEY.SPACE);
   press(m, KEY.TAB);
   assert.deepEqual(rows(m), [" No files" + " ".repeat(11), blank, blank, " A:SYSTEM   >B:EMPTY"]);
-  for (const [k, mod] of [[KEY.DOWN], [KEY.UP], [KEY.SPACE], [KEY.DOWN, KEY.FN], [KEY.UP, KEY.FN], [KEY.RIGHT, KEY.FN], [KEY.LEFT, KEY.FN]]) press(m, k, mod);
+  for (const [k, mod] of [[KEY.DOWN], [KEY.UP], [KEY.SPACE], [KEY.DOWN, KEY.CTRL], [KEY.UP, KEY.CTRL], [KEY.RIGHT, KEY.CTRL], [KEY.LEFT, KEY.CTRL]]) press(m, k, mod);
   assert.deepEqual(rows(m), [" No files" + " ".repeat(11), blank, blank, blank]);
   assert.deepEqual(panel(m, 1), { count: 0, cursor: 0, top: 0 });
   press(m, KEY.TAB);
@@ -216,7 +219,7 @@ test("multi-extent files: one row each at their highest end record, and a millio
   launch(m);
   press(m, KEY.TAB);
   assert.deepEqual(rows(m).slice(0, 3), [row(">", "ONE.DAT", 16384), row(" ", "HALF.DAT", 614400), row(" ", "EDGE.DAT", 999936)]);
-  press(m, KEY.RIGHT, KEY.FN);
+  press(m, KEY.RIGHT, KEY.CTRL);
   assert.deepEqual(rows(m), [row(" ", "EDGE.DAT", 999936), row(" ", "OVER.DAT", "977K"), row(" ", "HUGE.DAT", "1536K"), row(">", "ODD.DAT", 1024)]);
   assert.equal(panel(m, 1).count, 6);
   quit(m);
@@ -231,7 +234,7 @@ test("a full G8M directory: 512 files, every one reached, the cold scan timed", 
   cost("first Tab, B: cold (512 files)", cold);
   cost("B: scan alone (512 files)", scan);
   assert.equal(panel(m, 1).count, 512);
-  press(m, KEY.RIGHT, KEY.FN);
+  press(m, KEY.RIGHT, KEY.CTRL);
   assert.deepEqual(rows(m), [508, 509, 510, 511].map((i) => row(i === 511 ? ">" : " ", `N${i}.TXT`, 128)));
   const step = measure(m, () => press(m, KEY.UP));
   cost("cached step on 512", step);
@@ -395,7 +398,7 @@ function faulted(what, { shell, files = WORK, when }) {
     assert.ok(t.sp >= tcSym("STKBASE"), `the stack stays in its own 64 bytes: lowest ${t.sp.toString(16)}h`);
     assert.deepEqual(rows(m), ERROR);
     assert.deepEqual(panel(m, 1), { count: 0, cursor: 0, top: 0 }, "nothing of the failed scan kept");
-    for (const [k, mod] of [[KEY.DOWN], [KEY.SPACE], [KEY.RIGHT, KEY.FN]]) press(m, k, mod);
+    for (const [k, mod] of [[KEY.DOWN], [KEY.SPACE], [KEY.RIGHT, KEY.CTRL]]) press(m, k, mod);
     assert.deepEqual(rows(m), [ERROR[0], blank, blank, blank], "keys on the failed panel move nothing");
     const back = measure(m, () => press(m, KEY.TAB));
     assert.deepEqual([back.reads, Object.keys(back.bdos)], [0, ["6"]], "the good panel from its cache");

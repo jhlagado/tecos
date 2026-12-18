@@ -17,7 +17,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
+import { held, KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const F5 = KEY.COPY;
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -57,6 +57,7 @@ function hit(m, key, mod) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => waiting(m), 1_000_000_000, `TC after key ${key}`);
 }
@@ -152,7 +153,7 @@ test("C copies empty, text, binary and three-extent files, verified on the host 
   press(m, KEY.SPACE); // KEEP.DAT marked on B:, the cursor on it
   press(m, KEY.TAB);
   for (const [i, n] of Object.keys(SOURCE).entries()) {
-    press(m, KEY.LEFT, KEY.FN); // Home
+    press(m, KEY.LEFT, KEY.CTRL); // Home
     for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
     if (n === "BIN.DAT") press(m, KEY.SPACE); // marked, the cursor on BIG.DAT
     const t = copy(m);

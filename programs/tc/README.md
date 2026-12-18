@@ -22,8 +22,8 @@ not mounted, Commander starts as it does with no words at all.
 | Key | Action |
 | --- | --- |
 | Up, Down | Move one file |
-| Fn with Up, Down | Move a page |
-| Fn with Left, Right | First or last file |
+| Ctrl with Up, Down | Move a page |
+| Ctrl with Left, Right | First or last file |
 | Tab | Switch panels and show both volumes briefly |
 | Left, Right | Select a panel and show its volume again |
 | Space | Toggle a mark and advance |
@@ -134,12 +134,12 @@ delete. N or Escape cancels. Deletion has no undo. File operations can lose attr
 
 V and E open text that fits in the available memory. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
-It returns directly to Commander. Use the arrows to move, Fn with
-Left or Right for line ends and Shift with Up or Down for the ends of
-the text. Enter splits a line. Backspace deletes to the left and
-Ctrl-G deletes to the right.
+It returns directly to Commander. Use the arrows to move and Ctrl
+with Up or Down for a page. Ctrl with Left or Right goes to the
+line's end, and from there to the start or end of the text. Enter
+splits a line and Backspace deletes to the left.
 
-Ctrl-S saves and returns. Escape leaves unchanged text immediately.
+Ctrl-S or Ctrl-Q saves and returns. Escape leaves unchanged text immediately.
 With edits, press Y only to discard them. After a failed save, read
 the recovery screen before pressing a key to return to the edited text.
 A file may fit in the editor even when there is too little memory to

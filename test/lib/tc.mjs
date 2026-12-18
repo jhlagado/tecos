@@ -173,6 +173,13 @@ export function failReads(m, when) {
   return t;
 }
 
+/** Run M until TC has read the matrix's modifier row for the key just pressed. */
+export function held(m) {
+  const at = tcSym("MODON");
+  m.runUntil(() => m.pc === at, 50_000_000, "TC's read of the modifier row");
+  for (let i = 0; i < 4000; i += 1) m.step();
+}
+
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
 export function press(m, key, mod, until = polling) {
   if (typeof key === "string") {
@@ -185,6 +192,7 @@ export function press(m, key, mod, until = polling) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => until(m), 100_000_000, `TC after key ${key}`);
 }
@@ -266,6 +274,7 @@ export function hit(m, key, mod) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => waiting(m), 4_000_000_000, `TC after key ${key}`);
 }
