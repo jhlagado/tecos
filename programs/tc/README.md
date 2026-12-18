@@ -29,7 +29,7 @@ not mounted, Commander starts as it does with no words at all.
 | Space | Toggle a mark and advance |
 | Shift with Up, Down | Extend or shrink a marked range |
 | Escape | Cancel a question or clear marks on this panel |
-| Enter | Run a program or script, or edit any other file |
+| Enter | Run a program or script, or open any other file |
 | Shift with Enter | Run a program with parameters |
 | V, E | View or edit the file under the cursor |
 | C, M | Copy or move to the other panel |
@@ -58,7 +58,36 @@ that panel has been shown. Type or Backspace to change it, up to 39
 characters, then press Enter. Escape runs nothing.
 
 Enter on a `.CMD` script runs it and leaves you at the prompt, with
-or without Shift. Enter on any other file opens it in the editor.
+or without Shift.
+
+## Opening other files
+
+Enter on any other file opens it in the editor, unless `TC.EXT` names
+a program for its type. `TC.EXT` is a text file on the drive Commander
+was loaded from, with one line for each type:
+
+```text
+BAS=MBASIC $
+ASM=TAS $
+*=TED $
+```
+
+The type comes first, then `=`, then the command. Each `$` becomes
+the file with its drive, as in `B:GAME.BAS`. A `*` line takes every
+type not listed above it. A line with no type before `=` takes files
+that have none. Letters match in either case. Other lines are
+ignored, and so is a line with nothing after `=`.
+
+The command runs like a program: the file's drive is made current
+and Commander comes back with the cursor on the file. Shift with Enter
+shows the command first, to change or accept. E and V always open the
+editor. A command that names a `.CMD` script runs the script after
+Commander has come back and been left again.
+
+Commander reads the whole lines in the first 1,024 bytes of `TC.EXT`,
+in the user area it was started in. A command longer
+than 39 characters with the file name in place is not used, and the
+file opens in the editor.
 
 Shift is read from the board's keyboard, so a serial terminal has
 Enter alone.

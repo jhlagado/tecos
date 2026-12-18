@@ -8,7 +8,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, bytes, inEditor, launch, measure, press, quit, rows, tcCard, tcMachine, waiting } from "./lib/tc.mjs";
+import { KEY, bytes, failReads, inEditor, launch, measure, press, quit, rows, tcCard, tcMachine, waiting } from "./lib/tc.mjs";
 import { withTransient } from "./lib/transient.mjs";
 
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -212,4 +212,135 @@ test("with no shell on the card Enter still runs a program and returns: the ROM 
   assert.ok(rows(m).includes(row(">", "JP0.COM", 128)));
   quit(m);
   assert.deepEqual(m.violations, []);
+});
+
+// Registered applications: TC.EXT on TC's own drive gives a command for a
+// file type, each $ the file with its drive.
+
+const text = (s) => Buffer.from((s + "\x1a").padEnd(Math.ceil((s.length + 1) / 128) * 128, "\x1a"));
+const NOTE = text("note\r\n");
+const EXT = "; comment lines match no type\r\nTXT=RET.COM $ /Q\r\nbas=ret.com $\r\nX=JP0.COM $ $\r\n=BDOS0.COM $\r\nLNG=RET.COM $ 012345678901234567890123456789\r\n";
+
+test("Enter on a data file runs the command TC.EXT gives its type and comes back to the file", () => {
+  const b = { "GAME.BAS": NOTE, "Z.X": NOTE, "README": NOTE, "LOCK.TXT": { bytes: NOTE, readOnly: true } };
+  for (const [name, line] of [
+    ["NOTE.TXT", "RET.COM B:NOTE.TXT /Q\r\nr"],
+    ["LOCK.TXT", "RET.COM B:LOCK.TXT /Q\r\nr"],
+    ["GAME.BAS", "ret.com B:GAME.BAS\r\nr"], // the line as TC.EXT has it
+    ["Z.X", "JP0.COM B:Z.X B:Z.X\r\nj"],
+    ["README", "BDOS0.COM B:README\r\nb"],
+  ]) {
+    const m = machine({ a: { "TC.EXT": text(EXT) }, b });
+    press(m, KEY.TAB);
+    to(m, name);
+    const before = m.text(0).length;
+    const t = away(m);
+    if (name === "NOTE.TXT") cost("Enter on a registered file and back", t);
+    assert.ok(m.text(before).includes(`B:WORK>${line}\r\nB:WORK>A:TC A: B:${name}`), `${name}: ${JSON.stringify(m.text(before))}`);
+    assert.ok(rows(m).some((r) => r.startsWith(`>${name}`)), `${name} under the cursor again`);
+    quit(m);
+    assert.deepEqual(m.violations, [], name);
+  }
+});
+
+test("a type TC.EXT does not list, a longer type, a command too long and TC.EXT itself are edited", () => {
+  const m = machine({ a: { "TC.EXT": text(EXT) }, b: { "A.DAT": NOTE, "B.XY": NOTE, "C.LNG": NOTE } });
+  press(m, KEY.TAB);
+  for (const name of ["A.DAT", "B.XY", "C.LNG"]) {
+    to(m, name);
+    const before = m.text(0).length;
+    press(m, KEY.ENTER, undefined, waiting);
+    assert.ok(inEditor(m), `${name}: the editor`);
+    assert.equal(m.text(before), "", `${name}: nothing run`);
+    press(m, KEY.ESC, undefined, waiting);
+  }
+  press(m, KEY.TAB);
+  to(m, "TC.EXT");
+  press(m, KEY.ENTER, undefined, waiting);
+  assert.ok(inEditor(m), "TC.EXT in the editor");
+  assert.equal(rows(m)[0], "; comment lines matc");
+  press(m, KEY.ESC, undefined, waiting);
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("a * line takes every other type, Shift with Enter shows the command first and E still edits", () => {
+  const m = machine({ a: { "TC.EXT": text("TXT=RET.COM $\r\n*=JP0.COM $\r\n") }, b: { "A.DAT": NOTE } });
+  press(m, KEY.TAB);
+  to(m, "A.DAT");
+  let before = m.text(0).length;
+  away(m);
+  assert.ok(m.text(before).includes("B:WORK>JP0.COM B:A.DAT\r\nj"), JSON.stringify(m.text(before)));
+  to(m, "NOTE.TXT");
+  shiftEnter(m);
+  assert.deepEqual(rows(m), ["Run".padEnd(20), "RET.COM B:NOTE.TXT_".padEnd(20), "".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
+  m.typeMatrix(" /w");
+  m.runUntil(() => waiting(m), 100_000_000, "typed");
+  before = m.text(0).length;
+  away(m);
+  assert.ok(m.text(before).includes("B:WORK>RET.COM B:NOTE.TXT /w\r\nr\r\nB:WORK>A:TC A: B:NOTE.TXT"), JSON.stringify(m.text(before)));
+  assert.ok(rows(m).some((r) => r.startsWith(">NOTE.TXT")));
+  press(m, KEY.EDIT, undefined, waiting);
+  assert.ok(inEditor(m), "E edits whatever is registered");
+  press(m, KEY.ESC, undefined, waiting);
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("a read-only program runs, and a card read refused while TC.EXT is read falls back to the editor", () => {
+  const m = machine({ a: { "TC.EXT": text(EXT) }, b: { "RO.COM": { bytes: PROGS["RET.COM"], readOnly: true } } });
+  press(m, KEY.TAB);
+  to(m, "RO.COM");
+  const before = m.text(0).length;
+  away(m);
+  assert.ok(m.text(before).includes("B:WORK>RO.COM\r\nr"), JSON.stringify(m.text(before)));
+  to(m, "NOTE.TXT");
+  const fault = failReads(m, (n) => n === 1);
+  const at = m.text(0).length;
+  press(m, KEY.ENTER, undefined, waiting);
+  fault.heal();
+  assert.equal(m.text(at), "", "nothing run");
+  assert.ok(inEditor(m), "the editor");
+  press(m, KEY.ESC, undefined, waiting);
+  to(m, "NOTE.TXT");
+  away(m); // the card healed: the command again
+  assert.ok(rows(m).some((r) => r.startsWith(">NOTE.TXT")));
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("TC.EXT past 1,024 bytes counts whole lines only, an empty command edits and a tab is a space", () => {
+  // The TXT line starts before byte 1,024 and ends after it; BAS ends exactly there.
+  const fill = (n) => "; filler line\r\n".repeat(80).slice(0, n - 2) + "\r\n";
+  const cut = fill(1024 - 8) + "TXT=RET.COM $\r\nDAT=JP0.COM $\r\n";
+  const exact = fill(1024 - 15) + "BAS=RET.COM $\r\nDAT=JP0.COM $\r\n";
+  assert.equal(cut.indexOf("TXT="), 1016);
+  assert.equal(exact.indexOf("DAT="), 1024);
+  const none = "x".repeat(1100); // no line end at all
+  for (const [ext, name, runs] of [
+    [cut, "NOTE.TXT", null], [cut, "A.DAT", null],
+    [exact, "GAME.BAS", "RET.COM B:GAME.BAS\r\nr"], [exact, "A.DAT", null],
+    [none, "NOTE.TXT", null],
+    ["TXT=\r\nDAT=RET.COM\t$\r\n", "NOTE.TXT", null],
+    ["TXT=\r\nDAT=RET.COM\t$\r\n", "A.DAT", "RET.COM B:A.DAT\r\nr"],
+    ["DAT=JP0.COM $", "A.DAT", "JP0.COM B:A.DAT\r\nj"], // no line end, and the text's own 1Ah
+    ["", "NOTE.TXT", null],
+  ]) {
+    const m = machine({ a: { "TC.EXT": text(ext) }, b: { "A.DAT": NOTE, "GAME.BAS": NOTE } });
+    press(m, KEY.TAB);
+    to(m, name);
+    const before = m.text(0).length;
+    const what = `${name} with ${JSON.stringify(ext.slice(-30))}`;
+    if (runs) {
+      away(m);
+      assert.ok(m.text(before).includes(`B:WORK>${runs}`), `${what}: ${JSON.stringify(m.text(before))}`);
+    } else {
+      press(m, KEY.ENTER, undefined, waiting);
+      assert.ok(inEditor(m), `${what}: the editor`);
+      assert.equal(m.text(before), "", `${what}: nothing run`);
+      press(m, KEY.ESC, undefined, waiting);
+    }
+    quit(m);
+    assert.deepEqual(m.violations, [], what);
+  }
 });

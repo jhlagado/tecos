@@ -14,12 +14,16 @@
 ; A script cannot come back: its
 ; lines run after the line's own, so
 ; its line ends at the script.
-; Enter on any other file edits it.
+; Enter on any other file runs the
+; command TC.EXT gives its type, and
+; comes back to the file, or with none
+; edits it.
 ; The line is built in the default
 ; DMA record, which function 47 takes.
 
 RUNTXT    EQU   DEFDMA+3
 RUNMAX    EQU   39
+EXTCAP    EQU   1024
 
 runKey:
   call panLd
@@ -30,50 +34,33 @@ runKey:
   push hl        ; its entry
   ld de,8
   add hl,de
-  ld a,(hl)
-  cp 'C'
-  jr nz,.data
-  inc hl
-  ld a,(hl)
-  inc hl
-  cp 'O'
-  jr z,.last     ; CO: an M next
-  cp 'M'
-  jr nz,.data
-  ld a,(hl)
-  cp 'D'         ; CMD
-  jr .type
-
-.last:
-  ld a,(hl)
-  cp 'M'         ; COM
+  ld de,Nm
+  ld b,3
 
 .type:
-  ld (Inp),a     ; M, or D: a script
+  ld a,(hl)
+  and $7F        ; no attribute bit
+  ld (de),a      ; Nm: the type
+  inc hl
+  inc de
+  djnz .type
+  ld a,'M'
+  ld (Inp),a     ; comes back to TC
+  ld de,ComTx
+  call .is
   jr z,.prog
-
-.data:
-  pop hl
-  jp f4Key       ; a file to edit
+  ld de,ComTx+3
+  call .is
+  jr nz,.data
+  ld a,'D'
+  ld (Inp),a     ; a script: no TC
 
 .prog:
-  call shiftOn
+  call runPre
   pop hl
-  push af        ; CY: Shift held
-  ex de,hl
-  ld hl,DEFDMA
-  ld a,(ix+PDRV)
-  add a,'A'
-  ld (hl),a      ; its drive, current
-  inc hl
-  ld (hl),':'
-  inc hl
-  ld (hl),'!'
-  inc hl
-  ex de,hl       ; DE: RUNTXT
   call nameAt    ; the file, typed
-  pop af
-  jr nc,runGo
+  call shiftOn
+  jp nc,runGo
 
 ; The other panel's file, with its
 ; drive, as the parameter offered.
@@ -92,19 +79,72 @@ runKey:
   jr z,.none     ; no files
   call entAddr
   pop de
-  ld a,(ix+PDRV)
-  add a,'A'
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
+  call runDrv
   call nameAt
   push de
 
 .none:
   pop de
   call act
+  jr .ask
+
+.is:
+  ld hl,Nm
+  ld b,3
+  jp same
+
+; Another file: the command TC.EXT
+; gives its type, each $ the file with
+; its drive. With no command, or one
+; too long for the line, edit it.
+
+.data:
+  pop hl
+  call assoc
+  jp c,f4Key
+  push hl
+  call runPre
+  pop hl
+
+.cmd:
+  ld a,e
+  sub LOW(RUNTXT)
+  cp RUNMAX+1
+  jp nc,f4Key    ; too long
+  ld a,(hl)
+  inc hl
+  cp TAB
+  jr nz,.chr
+  ld a,SPACE     ; a tab: a space
+
+.chr:
+  cp SPACE
+  jr c,.built    ; the line's end
+  cp '$'
+  jr z,.name
+  ld (de),a
+  inc de
+  jr .cmd
+
+.name:
+  push hl
+  call runDrv
+  push de
+  call panLd
+  call entAddr
+  pop de
+  call nameAt
+  pop hl
+  jr .cmd
+
+.built:
+  ld a,e
+  sub LOW(RUNTXT)
+  jp z,f4Key     ; no command at all
+  call shiftOn
+  jr nc,runGo
+
+.ask:
   ld a,e
   sub LOW(RUNTXT)
   ld (InpLen),a  ; the text so far
@@ -224,14 +264,173 @@ runPan:
 ; Scr takes the eight rows.
 
 shiftOn:
+  push de
   ld hl,Scr
   ld c,TN_KEYS
   push ix
   call TEC_SVC
   pop ix
+  pop de
   ld a,(Scr)
   rrca
   ret
+
+; Start the line with IX's drive made
+; current. DE: RUNTXT.
+
+runPre:
+  ld de,DEFDMA
+  call runDrv
+  ld a,'!'
+  ld (de),a
+  inc de
+  ret
+
+; At DE IX's drive letter and a colon.
+
+runDrv:
+  ld a,(ix+PDRV)
+  add a,'A'
+  ld (de),a
+  inc de
+  ld a,':'
+  ld (de),a
+  inc de
+  ret
+
+; Read TC.EXT from TC's own drive to
+; WsEnd, EXTCAP bytes at most, and
+; find the line for the type at Nm:
+; TYP=command, or *=command for any
+; type. NC: HL at the command. CY: no
+; file, no line or no room to read.
+; Past EXTCAP only whole lines count.
+
+assoc:
+  ld hl,(BDOS+1)
+  ld de,WsEnd
+  or a
+  sbc hl,de      ; the room there
+  ld de,EXTCAP+1 ; with its end
+  sbc hl,de
+  ret c          ; no room
+  call user
+  ld hl,ExtName
+  ld a,(ExeDrv)
+  call open
+  jr nc,.read
+  jr z,.no       ; no TC.EXT
+
+.disk:
+  ld a,(ExeDrv)
+  call reset     ; log in again next
+
+.no:
+  scf
+  ret
+
+.read:
+  ld hl,WsEnd
+  ld b,EXTCAP/128
+
+.rec:
+  push hl
+  push bc
+  ex de,hl
+  ld c,26        ; the record here
+  call dosCall
+  ld de,Fcb
+  ld c,20
+  call dosCall
+  pop bc
+  pop hl
+  or a
+  jr nz,.end     ; the last, or bad
+  ld de,128
+  add hl,de
+  djnz .rec
+
+; A file that fills the room may be
+; cut in a line: end the text after
+; its last whole one.
+
+  ld bc,EXTCAP
+
+.back:
+  dec hl
+  ld a,(hl)
+  cp LF
+  jr z,.whole
+  dec bc
+  ld a,b
+  or c
+  jr nz,.back
+  dec hl         ; not one line end
+
+.whole:
+  inc hl
+  xor a          ; read without error
+
+.end:
+  ld (hl),$1A    ; the text's end
+  push af
+  ld de,DEFDMA
+  ld c,26
+  call dosCall
+  pop af
+  inc a
+  jr z,.disk     ; FFh: a disk error
+  ld hl,WsEnd
+
+.line:
+  ld a,(hl)
+  cp $1A
+  jr z,.no
+  cp '*'
+  jr nz,.key
+  inc hl         ; any type
+  jr .eq
+
+.key:
+  ld de,Nm
+  ld b,3
+
+.ch:
+  ld a,(hl)
+  cp '='
+  jr z,.pad
+  call upper
+  ex de,hl
+  cp (hl)
+  ex de,hl
+  jr nz,.skip
+  inc hl
+  inc de
+  djnz .ch
+
+.eq:
+  ld a,(hl)
+  cp '='
+  jr nz,.skip
+  inc hl
+  ret            ; NC: its command
+
+; The line's type is shorter: the
+; file's must end there too.
+
+.pad:
+  ld a,(de)
+  cp SPACE
+  jr z,.eq
+
+.skip:
+  ld a,(hl)
+  cp $1A
+  jr z,.no
+  inc hl
+  cp LF
+  jr nz,.skip
+  jr .line
 
 ; The line's screen: the text so far
 ; on rows 1 and 2 with a _ after it.
@@ -260,4 +459,6 @@ runScr:
   jp lcdOut
 
 RunTx:    DB    "Run"
+ComTx:    DB    "COMCMD"
+ExtName:  DB    "TC      EXT"
 BackTx:   DB    ":TC "
