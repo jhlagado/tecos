@@ -1496,7 +1496,7 @@ VolMsg:   DB    "TC: no volume"
 %INCLUDE "tcsave.asm"
 %INCLUDE "tcops.asm"
 %INCLUDE "tcrun.asm"
-%INCLUDE "tced.inc"
 %INCLUDE "tcclip.asm"
+%INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

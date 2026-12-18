@@ -12,7 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, body, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, body, filesOf, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const blank = " ".repeat(20);
 const note = (text) => ` ${text}`.padEnd(20);
@@ -373,6 +373,24 @@ test("Ctrl-S on unchanged text returns Unchanged", () => {
   type(m, "\x13");
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Unchanged"));
+  quit(m);
+});
+
+test("every printable character is inserted as itself and none acts as a command", () => {
+  // The matrix helper types ] ` } and ~ as other characters, so they stay out.
+  const all = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i)).replace(/[\]`}~]/g, "");
+  const m = tcMachine(card({}, { "A.TXT": textFile("x\n") }));
+  launch(m);
+  press(m, KEY.TAB);
+  fkey(m, KEY.EDIT);
+  for (const ch of all) {
+    type(m, ch);
+    assert.ok(inEditor(m), `the editor after ${JSON.stringify(ch)}`);
+  }
+  type(m, "\x13");
+  assert.equal(rows(m)[3], note("Saved"));
+  const saved = filesOf(m.sdImage, "B")["A.TXT"].toString("latin1");
+  assert.equal(saved.slice(0, saved.indexOf("\x1a")), `${all}x\r\n`);
   quit(m);
 });
 
