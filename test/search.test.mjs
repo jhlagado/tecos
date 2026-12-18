@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { boot, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const SAY = (text) => {
   // LD DE,MSG / LD C,9 / CALL 5 / RET / MSG: text$
@@ -16,6 +17,7 @@ async function machine() {
   const image = standardCard();
   volume(image, "A").write("HI.COM", SAY("A'S HI"));
   volume(image, "A").write("BOTH.COM", SAY("A'S BOTH"));
+  volume(image, "A").write("SHELL.COM", SHELL_COM); // for its DIR
   volume(image, "B").write("BOTH.COM", SAY("B'S BOTH"));
   volume(image, "B").write("BONLY.COM", SAY("B'S ONLY"));
   return boot(image);
@@ -27,7 +29,7 @@ test("on B:, a .COM only on A: runs, and B:'s own copy comes first", async () =>
   assert.match(m.command("HI"), /^A'S HI\r$/m);
   assert.match(m.command("BOTH"), /^B'S BOTH\r$/m);
   assert.match(m.command("NONE"), /^NONE\?\r$/m, "on neither: NAME?");
-  assert.match(m.command("DIR"), /BOTH\.COM/, "still on B:");
+  assert.match(m.command("A:SHELL.COM DIR /W"), /\r\nBOTH\.COM BONLY\.COM\r\n/, "still on B:");
   assert.equal(m.read(4) & 15, 1, "the current drive B:");
   assert.deepEqual(m.violations, []);
 });

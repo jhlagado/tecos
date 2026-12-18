@@ -17,6 +17,7 @@ import { screens } from "./lib/vdp-workload.mjs";
 import { ABI, GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, fcbType, service, romFor, standardCard, startupFile, volume, SHELL_SVC } from "./lib/fixtures.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { callTimes, runLine } from "./lib/call-time.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const m0 = (m) => m.sym("CONMOD");
@@ -32,6 +33,10 @@ const svcAt = (m, name) => (m.read(m.sym("SVCHEAD")) << 8) + SVC[name];
 /** A GLCD.SVC as the web host knows it: the last one built, for ABI 5.1, a format 4 file. */
 const OLD_GLCD = readFileSync(resolve(ROOT, "test/fixtures/glcd-abi51/GLCD.SVC"));
 
+/** A listing of one name from the bare prompt: DIR is SHELL.COM's, run by name. */
+const LIST = "A:SHELL.COM DIR /W HELLO.TXT";
+const LISTED = /\r\n\r\nHELLO\.TXT\r\n/; // its row, which the echoed command cannot give
+
 /**
  * A machine at its usable prompt, with zero trapped: pc at 0 from reset on is a
  * vector call. The board has the VDP, the GLCD and the matrix keyboard unless
@@ -41,6 +46,7 @@ function start(files, { key = false, ...opts } = {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("HELLO.TXT", Buffer.from("hello\r\n\x1a", "latin1"));
+  a.write("SHELL.COM", SHELL_COM);
   for (const [name, bytes] of Object.entries(files)) a.write(name, bytes);
   const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, tms: true, matrix: true, glcd: true, ...opts });
   if (key) m.tec1g.applyKeySilent(0x01, true); // held through reset: the skip
@@ -99,7 +105,7 @@ for (const cols of [80, 40, 32]) {
   test(`VDP.SVC's console at ${cols} columns, from CON VDP ${cols}, and it scrolls`, () => {
     const m = start(at(cols));
     assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), m.read(m.sym("VWID")), m.read(m.sym("VHGT"))], [CRT, CRT, cols, 24]);
-    for (let i = 0; i < 26; i += 1) say(m, "DIR HELLO.TXT");
+    for (let i = 0; i < 26; i += 1) say(m, LIST);
     assert.ok(m.screen(cols).some((l) => l.startsWith("HELLO.TXT")));
     assert.deepEqual(m.violations, []);
   });
@@ -182,7 +188,7 @@ test("VDP.SVC at every width: CON VDP 40, CON CRT 32 and CON VDP: 80 switch it, 
     assert.doesNotMatch(say(m, line), /\?\r\n/, `${line} accepted`);
     assert.deepEqual([m.read(3) & 3, m.read(m.sym("VWID")), m.read(m.sym("VHGT"))], [CRT, cols, 24], line);
     assert.equal(m.tec1g.state.display.tms9918.stateSnapshot().registers[7], 0x31, line);
-    for (let i = 0; i < 26; i += 1) say(m, "DIR HELLO.TXT");
+    for (let i = 0; i < 26; i += 1) say(m, LIST);
     const screen = m.screen(cols);
     assert.ok(screen.some((l) => l.startsWith("HELLO.TXT")), `${line}: the screen at ${cols} columns`);
     assert.equal(word(m, 6), top, "nothing more loaded");
@@ -258,9 +264,10 @@ test("a scroll, then ESC[2@ keeps the row it opens", () => {
 
 test("the starter card boots SHELL.COM and VDP.SVC on a board with the VDP, both displays or not, SHELL.COM and GLCD.SVC on a board with the GLCD alone, and nothing resident on the ROM's LCD console with neither; with the resident shell's lines, its five pages above", async () => {
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
   const set = Object.fromEntries(files.map((f) => [f.name, f.bytes]));
-  const resident = { ...set, "STARTUP.CMD": startupBytes(RESIDENT_LINES) };
+  // A card of the resident shell's: the test's SHELL.SVC, which no new starter card holds.
+  const resident = { ...set, "SHELL.SVC": SHELL_SVC, "STARTUP.CMD": startupBytes(RESIDENT_LINES) };
   const SHELL = 45568; // the shell's five pages under the stub's page, B300h (eight, B000h, before ABI 6.7; nine, AF00h, at ABI 5.6; eleven, AE00h, before)
   for (const [opts, kind, mode, tpa, why] of [
     [{}, "vdp", CRT, TPA_VDP, "both: VDP.SVC's line first, its three pages under the stub's; GLCD.SVC's gives way"],
@@ -306,7 +313,7 @@ test("a failed retry asks again, and a good one reaches the prompt, the LCD blan
 const BAD = new Uint8Array(200).fill(0x55);
 for (const [name, files, opts] of [
   ["no STARTUP.CMD", {}, {}],
-  ["a file with no display line", { "STARTUP.CMD": startupFile("DIR") }, {}],
+  ["a file with no display line", { "STARTUP.CMD": startupFile("ECHO HELLO") }, {}],
   ["a missing VDP.SVC", { "STARTUP.CMD": startupFile("VDP.SVC") }, {}],
   ["a bad VDP.SVC", { "VDP.SVC": BAD, "STARTUP.CMD": startupFile("VDP.SVC") }, {}],
   ["a skip past the file", { "STARTUP.CMD": startupFile("CON TTY") }, { key: true }],
@@ -336,7 +343,7 @@ test("VDPLD returns carry when VDP.SVC won't load, and writes nothing on the LCD
 
 test("a line left without an end, and a record full to its last byte, run to a prompt on the ROM's LCD console, with no word", () => {
   const raw = (text) => Buffer.from(text, "latin1");
-  for (const [file, ran] of [[raw("VDP.SVC\x1a"), /VDP\.SVC\?/], [raw("DIR A:\r\n".repeat(15) + "\r".repeat(6) + "\r\n"), />DIR A:\r/]]) {
+  for (const [file, ran] of [[raw("VDP.SVC\x1a"), /VDP\.SVC\?/], [raw("ECHO A:\r\n".repeat(14) + "\r\n"), />ECHO A:\r+\nA:\r/]]) {
     const m = start({ "STARTUP.CMD": file });
     assert.match(m.text(0), ran, "the line runs");
     assert.deepEqual([m.read(m0(m)), m.read(m.sym("CONDEV")) & HWBWRD], [UC1, 0]);
@@ -354,7 +361,7 @@ test("the ROM's LCD console or VDP.SVC, then CON TTY in the file: the LCD shows 
 
 test("the LCD shows no word with no VDP, the console then, and with no matrix keyboard, the serial terminal the console", () => {
   for (const [opts, kind] of [[{ tms: false }, "lcd"], [{ matrix: false }, "serial"]]) {
-    const m = start({ "STARTUP.CMD": startupFile("DIR") }, opts);
+    const m = start({ "STARTUP.CMD": startupFile("ECHO HELLO") }, opts);
     assert.equal(m.consoleDisplay(), kind, JSON.stringify(opts));
     assert.equal(m.read(m.sym("CONDEV")) & HWBWRD, 0, JSON.stringify(opts));
     if (kind === "serial") assert.equal(lcdRow(m, 3), "", JSON.stringify(opts));
@@ -385,7 +392,7 @@ test("UNLOAD leaves the ROM's LCD console, on UC1: and from serial, and a warm b
   assert.equal(m.traps, 0);
   say(m, "CON UC1");
   assert.deepEqual([m.read(3) & 3, m.read(m0(m)), m.consoleDisplay()], [UC1, UC1, "lcd"], "CON UC1 takes the ROM's LCD console again");
-  assert.match(say(m, "DIR HELLO.TXT"), /HELLO\.TXT/);
+  assert.match(say(m, LIST), LISTED);
 });
 
 test("no matrix keyboard: reset to a prompt on serial with no file, a bad file and no vector call", () => {
@@ -394,7 +401,7 @@ test("no matrix keyboard: reset to a prompt on serial with no file, a bad file a
     assert.equal(m.traps, 0);
     assert.deepEqual([m.read(m.sym("CONMOD")), word(m, m.sym("VDVEC")), word(m, m.sym("GLVEC"))], [0, 0, 0]);
     if (files["VDP.SVC"]) assert.equal(fcbType(m), "SVC", "the loader's path, not the COM path's");
-    assert.match(m.command("DIR HELLO.TXT"), /HELLO\.TXT/);
+    assert.match(m.command(LIST), LISTED);
   }
 });
 
@@ -820,9 +827,9 @@ test("the web host: a kept piece keeps its own separator when one before it goes
     ["X!:PICO.SVC!:Y", "X &Y"],
     ["X!:PICO.SVC!GLCD.SVC!Y", "X!Y"],
     ["X!PICO.SVC!:GLCD.SVC!Y", "X!Y"],
-    ["X &PICO.SVC &Y", "X &Y"],
+    ["X &PICO.SVC &Y", "X &PICO.SVC &Y"],
     ["X!:VDP.SVC!:Y", "X &Y"],
-    ["X &CON VDP 40 &Y", "X &Y"],
+    ["X &CON VDP 40 &Y", "X &CON VDP 40 &Y"],
     [":X", "X"],
   ];
   for (const [line, want] of cases) {

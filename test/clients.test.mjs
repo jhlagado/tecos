@@ -115,7 +115,7 @@ test("a program's digest covers what it includes, nested", () => {
 });
 
 test("abi.inc's numbers reach the tests by name", () => {
-  assert.deepEqual([ABI.TN_INFO, ABI.TN_MOUNT, ABI.TN_LIST, ABI.TN_SHELL, ABI.TN_GLYPH, ABI.TN_COUNT, ABI.HWBWRD, ABI.VDPREG, ABI.VDPRD], [0, 9, 14, 16, 17, 29, 0x80, 16, 22]);
+  assert.deepEqual([ABI.TN_INFO, ABI.TN_MOUNT, ABI.TN_LIST, ABI.TN_SHELL, ABI.TN_GLYPH, ABI.TN_COUNT, ABI.HWBWRD, ABI.VDPREG, ABI.VDPRD], [0, 9, 14, 16, 17, 30, 0x80, 16, 22]);
 });
 
 // ABI 3's binaries, which a stored card might hold and which test no major,

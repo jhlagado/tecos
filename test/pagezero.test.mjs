@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
 import { VDP_SVC, TEST_CLOCK, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 /** Every access to 0041h-004Fh while the CPU runs ROM code, from the first
  *  instruction: all but cold boot's clear of page zero, COLDZ's LDIR, which
@@ -36,6 +37,7 @@ for (const [name, opts, files] of [
     const image = standardCard();
     const a = volume(image, "A");
     for (const [n, bytes] of Object.entries(files)) a.write(n, bytes);
+    a.write("SHELL.COM", SHELL_COM); // DIR and TYPE are its, run by name from the bare prompt
     const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, ...opts });
     const seen = watch(m);
     m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 400_000_000 });
@@ -47,9 +49,12 @@ for (const [name, opts, files] of [
       else m.type(`${line}\r`);
       m.runUntil(() => m.waitingForInput() && /\d*[A-P](:\S*)?>$/.test(m.text(m.mark)), 400_000_000, line);
     };
-    for (const line of ["DIR", "TYPE HELLO.TXT", "CON"]) say(line);
-    for (let i = 0; i < 30; i += 1) say("DIR HELLO.TXT");
-    for (const line of ["CON UC1", "DIR", "CON CRT", "DIR", "CON TTY", "DIR"]) say(line);
+    const DIR = "A:SHELL.COM DIR /W";
+    say(DIR);
+    assert.match(m.text(m.mark), /\r\n\r\n.*SHELL\.COM/, "the listing ran");
+    for (const line of ["A:SHELL.COM TYPE HELLO.TXT", "CON"]) say(line);
+    for (let i = 0; i < 30; i += 1) say(`${DIR} HELLO.TXT`);
+    for (const line of ["CON UC1", DIR, "CON CRT", DIR, "CON TTY", DIR]) say(line);
     m.cpu.cpu.pc = 0;
     m.runUntil(() => m.waitingForInput(), 400_000_000, "warm boot");
     assert.ok(m.output.length > 0);

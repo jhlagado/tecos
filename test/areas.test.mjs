@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { AREA_COM, ROOT, TEST_CLOCK, boot, romFor, service, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const SAY3 = Uint8Array.from([0x1e, 0x33, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints 3
 const HELLO = Buffer.from("hello\r\n\x1a", "latin1");
@@ -62,12 +63,15 @@ test("USER is no built-in: USER 3 gets the answer any unknown command gets, at t
 
 test("a program that sets area 3 and exits leaves the prompt in area 0, with no number", () => {
   for (const shell of [false, true]) {
-    const m = boot(card({ shell }));
+    // DIR is a shell's: at the bare prompt A:SHELL.COM runs it.
+    const image = card({ shell });
+    if (!shell) volume(image, "A").write("SHELL.COM", SHELL_COM);
+    const m = boot(image);
     const where = shell ? "the shell" : "the ROM";
     assert.match(m.command("AREA 3"), /\r\nA:SYSTEM>$/, `${where}: no number before the prompt, the same with the shell and without`);
     assert.equal(m.read(4), 0, "0004h: drive A:, user nibble zero");
     assert.match(m.command("AREA"), /\r\nAREA 0\r\n/, `${where}: function 32's query returns 0`);
-    assert.match(m.command("DIR HELLO.TXT"), /HELLO/, `${where}: the next command runs in area 0`);
+    assert.match(m.command(`${shell ? "" : "A:SHELL.COM "}DIR HELLO.TXT`), /\r\nHELLO\.TXT +\d/, `${where}: the next command runs in area 0`);
     assert.match(m.command("ONLY3"), /\r\nONLY3\?\r\n/, `${where}: and not in area 3`);
     assert.deepEqual(m.violations, []);
   }
@@ -87,9 +91,13 @@ test("inside a program function 32 sets and returns the area, and a file made in
 });
 
 test("a file a program leaves in area 3 is not listed, typed, erased or run from the prompt", () => {
-  const bare = boot(card());
+  // The ROM has no DIR of its own: at the bare prompt A:SHELL.COM runs one.
+  const image = card();
+  volume(image, "A").write("SHELL.COM", SHELL_COM);
+  const bare = boot(image);
   bare.command("AREA 3 LEFT.DAT");
-  assert.match(bare.command("DIR LEFT.DAT"), /\r\nNO FILE\r\n/, "the ROM's DIR LEFT.DAT");
+  assert.match(bare.command("A:SHELL.COM DIR LEFT.DAT"), /\r\n0 files, /, "DIR LEFT.DAT from the bare prompt");
+  assert.doesNotMatch(bare.command("A:SHELL.COM DIR /W"), /LEFT/, "and DIR /W lists area 0");
   // TYPE and ERA are the shell's.
   const m = boot(card({ shell: true }));
   m.command("AREA 3 LEFT.DAT");

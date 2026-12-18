@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {boot,fcbType,standardCard,volume} from "./lib/fixtures.mjs";
+import {SHELL_COM} from "./lib/transient.mjs";
 
 const fixture=new URL("./fixtures/glcd-abi51/",import.meta.url);
 const legacy=readFileSync(new URL("GLCD.SVC",fixture));
@@ -44,6 +45,7 @@ for(const tms of[true,false]){
   a.write("GLCD.SVC",legacy);
   a.write("STARTUP.CMD",Buffer.from([0x1a]));
   a.write("CANARY.TXT",Buffer.from("CONSOLE STILL WORKS\r\n\x1a","latin1"));
+  a.write("SHELL.COM",SHELL_COM); // its DIR, run by name, lists from the bare prompt
   const m=boot(image,{tms,matrix:true,width:40,glcd:true});
   assert.equal(m.read(0xc006),6,"the target ROM is ABI 6");
   assert.equal(word(m,m.sym("GLVEC")),0,"no GLCD table before the attempt");
@@ -66,7 +68,7 @@ for(const tms of[true,false]){
    assert.equal(m.read(m.sym("SVCBSY")),0,"the callback window is closed");
    assert.deepEqual(installedState(m),before,"no allocation, registry or console change");
    assert.match(m.command("ECHO CONSOLE STILL WORKS"),/\r\nCONSOLE STILL WORKS\r\n/);
-   assert.match(m.command("DIR CANARY.*"),/CANARY/);
+   assert.match(m.command("A:SHELL.COM DIR /W CANARY.*"),/\r\n\r\nCANARY\.TXT\r\n/);
    assert.deepEqual(installedState(m),before,"the prompt remains usable without retaining pages");
   }
   assert.deepEqual(m.violations,[]);

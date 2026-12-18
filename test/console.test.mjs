@@ -8,6 +8,7 @@ import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/
 import { Machine } from "./lib/machine.mjs";
 import { GLCD_SVC, PUT_COM, TEST_CLOCK, boot, fnDigit, program, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { rig } from "./lib/warmboot.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 /** A standard card with PUT.COM on A:, for a test that writes a file from the prompt. */
 const putCard = () => {
@@ -24,7 +25,7 @@ test("with the matrix keyboard the ROM's LCD console is the console from the ban
   assert.deepEqual(m.lcdScreen(), ["Tecos 0.1 for TEC-1G", "A: SYSTEM", "B: WORK", "A:SYSTEM>"], "the banner, volumes and prompt on the LCD");
   assert.deepEqual([m.read(m.sym("VWID")), m.read(m.sym("VHGT"))], [20, 4], "the LCD's geometry");
   assert.equal(m.consoleDisplay(), "lcd");
-  m.command("DIR");
+  m.command("CON");
   assert.equal(m.serialText(), "", "nothing goes to the serial port");
   assert.equal(m.read(3) & 3, 3, "IOBYTE CON: is UC1:");
   assert.ok(m.screen().every((line) => line === ""), "the VDP stays blank: no VDP.SVC, no line for it");
@@ -106,11 +107,11 @@ test("CRT: without a VDP falls back to the serial terminal", () => {
 });
 
 test("the matrix keyboard types at the prompt", () => {
-  const m = boot(putCard(), { tms: true, matrix: true });
+  const m = boot(withTransient(putCard()), { tms: true, matrix: true }); // DIR is the transient shell's
   m.mark = m.output.length;
   m.typeMatrix("put 1 key.com\r");
   m.expect(/A(:\S*)?>$/);
-  m.command("DIR");
+  m.command("DIR /W");
   assert.match(m.screen().join("\n"), /KEY\.COM/);
   m.mark = m.output.length;
   m.typeMatrix("Era \"key.com\r");
@@ -162,31 +163,33 @@ test("with the serial terminal the console, the ROM leaves the 20 x 4 LCD blank:
   assert.match(m.serialText(), /\r\nA: SYSTEM {5}\r\nB: WORK {7}\r\n/, "the banner and the drives go to the console");
 });
 
+// The packed listing is the transient shell's DIR /W.
 test("DIR packs the names to fit the display, a space between, and says NO FILE for none", () => {
   const image = standardCard();
   const a = volume(image, "A");
   for (const n of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) a.write(n, new Uint8Array(300));
-  const tms = boot(image, { tms: true, matrix: true, width: 40 }); // VDP.SVC and STARTUP.CMD join them on A:
-  tms.command("DIR");
+  const tms = boot(withTransient(image), { tms: true, matrix: true, width: 40 }); // SHELL.COM, VDP.SVC and STARTUP.CMD join them on A:
+  tms.command("DIR /W");
   const s = tms.screen();
-  const at = s.indexOf("A:SYSTEM>DIR");
-  assert.deepEqual(s.slice(at + 1, at + 4), [
+  const at = s.indexOf("A:SYSTEM>DIR /W");
+  assert.deepEqual(s.slice(at + 1, at + 5), [
     "COPY.COM TERM.COM PROBE.COM MANUAL.TXT",
-    "README.TXT X VDP.SVC STARTUP.CMD",
+    "README.TXT X SHELL.COM STARTUP.CMD",
+    "VDP.SVC",
     "A:SYSTEM>",
   ]);
   const small = standardCard();
   for (const n of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) volume(small, "A").write(n, new Uint8Array(300));
-  const glcd = boot(small, { matrix: true, display: "glcd" }); // GLCD.SVC and STARTUP.CMD, not COM files
-  glcd.command("DIR *.COM");
+  const glcd = boot(withTransient(small), { matrix: true, display: "glcd" }); // GLCD.SVC and STARTUP.CMD, not COM files
+  glcd.command("DIR /W *.COM");
   const g = glcd.glcdScreen();
   const from = g.indexOf("COPY.COM TERM.COM");
-  assert.deepEqual(g.slice(from, from + 3), ["COPY.COM TERM.COM", "PROBE.COM", "A:SYSTEM>"], "21 columns: the next name goes to a new row when it would not fit");
-  assert.match(tms.command("DIR B:"), /\r\nNO FILE\r\n/);
+  assert.deepEqual(g.slice(from, from + 3), ["COPY.COM TERM.COM", "PROBE.COM SHELL.COM", "A:SYSTEM>"], "21 columns: the next name goes to a new row when it would not fit");
+  assert.match(tms.command("DIR /W B:"), /\r\nNO FILE\r\n/);
 });
 
 test("GLCD.SVC makes the GLCD the console when no TMS9918 answers", () => {
-  const m = boot(putCard(), { matrix: true, display: "glcd" });
+  const m = boot(withTransient(putCard()), { matrix: true, display: "glcd" }); // DIR is the transient shell's
   // The ROM's LCD console from cold boot, then GLCD.SVC from STARTUP.CMD:
   // the prompt on the GLCD, nothing on serial.
   assert.equal(m.serialText(), "");
@@ -195,7 +198,7 @@ test("GLCD.SVC makes the GLCD the console when no TMS9918 answers", () => {
   m.mark = m.output.length;
   m.typeMatrix("put 1 g.com\r");
   m.expect(/A(:\S*)?>$/);
-  m.command("DIR");
+  m.command("DIR /W");
   assert.ok(m.glcdScreen().some((row) => row.split(" ").includes("G.COM")), "G.COM in the packed listing");
   assert.deepEqual(m.violations, []);
 });
@@ -244,13 +247,13 @@ test("SH11 TYPE fills a 24-row, 40-column screen before pausing, and long lines 
 });
 
 test("SH11 a long DIR pauses too", () => {
-  const image = withShell(standardCard());
+  const image = withTransient(standardCard());
   const a = volume(image, "A");
-  for (let i = 0; i < 30; i += 1) a.write(`F${i}.DAT`, new Uint8Array(1)); // with SHELL.SVC, STARTUP.CMD and GLCD.SVC, 33
+  for (let i = 0; i < 30; i += 1) a.write(`F${i}.DAT`, new Uint8Array(1)); // with SHELL.COM, STARTUP.CMD and GLCD.SVC, 33
   const m = boot(image, { matrix: true, display: "glcd" });
   m.runUntil(() => m.ready() && m.consoleDisplay() === "glcd", 400_000_000, "the GLCD's prompt");
   const at = m.output.length;
-  // The ROM's listing, which DIR /W gives under the shell.
+  // The packed listing, which pages through the ROM's TN_PAGE.
   m.type("DIR /W\r");
   let pauses = 0;
   for (;;) {
@@ -368,7 +371,7 @@ test("Fn gives the four characters no other key has: } ] ` and ~", async () => {
 });
 
 test("CON VDP 80 gives the VDP's 80 x 24 text mode", () => {
-  const image = withShell(standardCard()); // TYPE is the shell's
+  const image = withTransient(standardCard()); // DIR and TYPE are the shell's
   const a = volume(image, "A");
   for (const n of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) a.write(n, new Uint8Array(300));
   a.write("WIDE.TXT", Buffer.from(`${"y".repeat(79)}Z\n${"w".repeat(85)}\n`), { text: true });
@@ -381,7 +384,7 @@ test("CON VDP 80 gives the VDP's 80 x 24 text mode", () => {
   m.command("DIR /W");
   let s = m.screen();
   let at = s.indexOf("A:SYSTEM>DIR /W");
-  assert.equal(s[at + 1], "SHELL.SVC STARTUP.CMD COPY.COM TERM.COM PROBE.COM MANUAL.TXT README.TXT X", "80 columns: WIDE.TXT would pass them");
+  assert.equal(s[at + 1], "SHELL.COM STARTUP.CMD COPY.COM TERM.COM PROBE.COM MANUAL.TXT README.TXT X", "80 columns: WIDE.TXT would pass them");
   m.command("TYPE WIDE.TXT");
   s = m.screen();
   at = s.indexOf("A:SYSTEM>TYPE WIDE.TXT");

@@ -160,8 +160,13 @@ for (const [name, edits, why] of [
     const svc = await mon3Variant(edits);
     await assert.rejects(workspace(svc), why);
     // Without the step glcd-demo meets the TPA's CLRBUF, which clears its
-    // buffer after the plot.
-    if (name === "the workspace step removed") await assert.rejects(glcdDemo(svc), /in the session too|GBUF/);
+    // buffer after the plot. The direct loader no longer stages MON3.SVC in
+    // the TPA, so the session's RAM starts as FFh for the TPA to hold
+    // something: the build's service clears it and the mutant does not.
+    if (name === "the workspace step removed") {
+      await glcdDemo(undefined, { ramFill: 0xff });
+      await assert.rejects(glcdDemo(svc, { ramFill: 0xff }), /in the session too|GBUF/);
+    }
   });
 }
 
@@ -284,11 +289,11 @@ test("KG67 mutant: a routine reading GBUF where MON-3 reads (VPORT)", async () =
 // session's cycles are the reference's and 78 T for each RST 18h.
 
 /** NAME on both sides to END ("return", or a symbol), R pinned for glcd-maze: { R, S, ref, ses }. */
-async function bothRuns(name, { svc, window } = {}) {
+async function bothRuns(name, { svc, window, machine } = {}) {
   const { bytes, symbols } = await realBuild(name);
   const ldar = name === "glcd-maze" ? ldarOf([...bytes]) : [];
   const ref = programReference(bytes, { ldar });
-  const ses = await programSession(bytes, { svc, ldar });
+  const ses = await programSession(bytes, { svc, ldar, machine });
   const end = (run, back) => {
     const at = window ? window.at(bytes, symbols) : back;
     const cycles = runToPc(run, at, window?.cycles ?? 2_000_000_000, `${name} to ${at.toString(16)}h`);
@@ -339,10 +344,10 @@ test("KG67 glcd-text", async () => {
   await glcdText();
 });
 
-/** glcd-demo to HALT_LOOP, 4022h, in a window of 2,000,000 cycles. */
-async function glcdDemo(svc) {
+/** glcd-demo to HALT_LOOP, 4022h, in a window of 2,000,000 cycles; the session's machine with MACHINE's options. */
+async function glcdDemo(svc, machine) {
   const loop = (b) => 0x4000 + b.findIndex((x, i) => x === 0x18 && b[i + 1] === 0xfe);
-  const run = await bothRuns("glcd-demo", { svc, window: { at: loop, cycles: 2_000_000 } });
+  const run = await bothRuns("glcd-demo", { svc, machine, window: { at: loop, cycles: 2_000_000 } });
   const { R, S, bytes } = run;
   assert.equal(loop(bytes), 0x4022, "HALT_LOOP at 4022h");
   assert.equal(R.rst18 + R.rst10 + S.rst18 + S.rst10, 0, "no RST on either side");

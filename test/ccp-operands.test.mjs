@@ -78,6 +78,20 @@
 // REN?; CON names the console in one word. Every other row's output is the
 // same; the calls moved with the CCP's buffers and the shell's, now in the
 // TPA, and no row's peak rose (the DIR rows' fell from 16 to 14).
+// At ABI 6.8 the bare rows were retaken from traces of 83c6e46 and this build
+// paired row by row. DIR is the transient shell's, so the ROM refuses its
+// seven rows with DIR? as it does TYPE, ERA and REN; the shell's DIR takes
+// the same operands in the test below. The 31 rows that look for a file
+// (NOSUCH and the TYPE, ERA and REN refusals) have the same output, call
+// count, functions, FCB bytes and texts, each buffer one buffer, and a new
+// digest for the script FCB's address alone. The other eleven rows hash as
+// before. Every bare row's peak is 16, not 14: the prompt is now a routine,
+// mlPrompt, shared with the echo of a line's later pieces, so the drive
+// label prints one return address deeper (PUTCHAR under drvVol, mlPrompt
+// and mlInput). CON VDP loads VDP.SVC with the direct service loader, which
+// reads each record to its final page: 33 calls where the TPA load made 35,
+// the same output, and a peak of 20, not 14, the loader's own frames
+// (SVCREAD under SVCIMAGE, SVCFIND, SVCFRAME, DSPLD and CONFL).
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -87,6 +101,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer } from "../tools/lib/container.mjs";
 import { VDP_SVC, ROOT, boot, startupFile, volume, withShell } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/ccp-operands.json"), "utf8"));
 const PROFILE = "debug80";
@@ -213,6 +228,28 @@ test("SH11 COPY's operands keep their output and stack under the shell", { timeo
   const rows = reading(m, shelled);
   const deep = rows.filter((r, i) => r.peak > shelled[i].peak);
   assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
+});
+
+test("DIR's operands under the transient shell: /W packs the names, a pattern and a drive select them, and a bad operand is refused whole", { timeout: 300_000 }, async () => {
+  const image = withTransient(await card());
+  const m = boot(image);
+  const code = () => m.read(m.sym("PRGCODE")) | (m.read(m.sym("PRGCODE") + 1) << 8);
+  const packed = "HELLO.TXT KEEP.TXT BIG.BIN SHELLC.PRL SHELLE.PRL SHELL.COM STARTUP.CMD";
+  assert.equal(run(m, "DIR /W"), `DIR /W\r\r\n${packed}\r\nA:SYSTEM>`);
+  assert.equal(run(m, "DIR /W *.TXT"), "DIR /W *.TXT\r\r\nHELLO.TXT KEEP.TXT\r\nA:SYSTEM>");
+  assert.equal(run(m, "DIR *.TXT"), "DIR *.TXT\r\r\n\r\nHELLO.TXT        128\r\nKEEP.TXT         128\r\n2 files, 256 bytes\r\n995328 free on A:SYSTEM\r\nA:SYSTEM>");
+  const onB = run(m, "DIR /W B:").replace(/\[more\][^\r]*\r\n/g, "");
+  const rows = onB.split("\r\n").slice(1, -1);
+  assert.ok(rows.every((r) => r.length <= 80), "B:'s names packed within the 80 columns");
+  assert.deepEqual(rows.join(" ").split(" ").sort(), volume(image, "B").list().map((f) => f.name).sort(), "DIR /W B: names every file on B:");
+  assert.equal(run(m, "DIR /W NOFILE.TXT"), "DIR /W NOFILE.TXT\r\r\nNO FILE\r\n\r\nA:SYSTEM>");
+  assert.equal(code(), 0xff00, "NO FILE is a failure");
+  assert.match(run(m, "DIR NOFILE.TXT"), /^DIR NOFILE\.TXT\r\r\n\r\n0 files, 0 bytes\r\n/);
+  for (const line of ["DIR <", "DIR A B", "DIR HELLO.TXT X", "DIR /W <", "DIR /W A B", "DIR /W HELLO.TXT X"]) {
+    assert.equal(run(m, line), `${line}\r\r\nDIR?\r\n\r\nA:SYSTEM>`, line);
+    assert.equal(code(), 0xff00, `${line}: a failure`);
+  }
+  assert.deepEqual(m.violations, []);
 });
 
 test("CON VDP from the ROM's LCD console on a VDP and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {

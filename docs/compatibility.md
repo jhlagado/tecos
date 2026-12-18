@@ -12,7 +12,7 @@ its RAM in the BIOS's state (KD-488). The VDP's driver takes three pages
 under the stub's page and the GLCD's four. The
 starter card starts the transient `SHELL.COM`, which takes no resident pages,
 leaving 47,157 bytes, 46,336 with the VDP's driver and 46,080 with the GLCD's.
-The resident `SHELL.SVC`, typed by name, takes five pages more, leaving 45,824,
+On older cards, the resident `SHELL.SVC` takes five pages more, leaving 45,824,
 45,056 with the VDP's driver too and 44,800 with the GLCD's. The CCP loads a `.COM` up to
 the start of the page holding the word at `0006h`, so the largest it loads on
 the starter card with nothing loaded is 47,104 bytes (`0100h–B8FFh`), 53
@@ -101,7 +101,7 @@ prompt. Named volumes and `CD` are the way to keep groups of files apart.
 
 `SHELL.COM`, a transient program on the starter card and the first line of
 its `STARTUP.CMD`, takes the prompt between commands and keeps no resident
-pages. `SHELL.SVC`, also on the card, is the same shell as a resident service,
+pages. Older cards may have `SHELL.SVC`, the same shell as a resident service,
 which takes the prompt through the ROM's shell hook. Both add what the ROM's
 CCP leaves to a power user's shell ([shell.md](shell.md)): `TYPE`,
 `ERA`, `REN`, `COPY`, `DEL`, `SERVICES`, `DIR` with sizes and free space, and
@@ -110,7 +110,7 @@ line of `STARTUP.CMD`, and keeps the editor, the history, the pager, `ECHO`,
 `PAUSE`, `CLS` and the volume in the prompt. With no shell, after a reset with
 a key held for one, `!` and `&` are ordinary characters, `TYPE`, `ERA` and
 `REN` are refused, and `COPY`, `DEL` and `SERVICES` are names like any other.
-Use the card's own `SHELL.COM` and `SHELL.SVC`. A `SHELL.SVC` from card 40 or earlier loads and runs on
+Use `SHELL.COM` on new cards. A `SHELL.SVC` from card 40 or earlier loads and runs on
 this ROM, but it runs `STARTUP.CMD` itself while the ROM still holds the file
 open, so `CD` refuses every volume on A: until a reset.
 

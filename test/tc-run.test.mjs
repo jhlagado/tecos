@@ -3,8 +3,8 @@
 // current, the program, and TC again on both panels' drives with the cursor
 // on the program. Shift with Enter shows the line first with the other
 // panel's file as its parameter. Enter on any other file edits it. These
-// tests run on a card with SHELL.COM selected, which splits the line at each
-// "!". Emulator evidence on the LCD with the matrix keyboard.
+// tests run with SHELL.COM selected and, once, at the ROM's own prompt. The
+// ROM splits the line at each "!". Emulator evidence on the LCD with the matrix keyboard.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -200,4 +200,16 @@ test("Shift with Enter before the other panel has been shown offers no parameter
   assert.equal(rows(m)[1], "RET.COM _".padEnd(20));
   press(m, KEY.ESC);
   quit(m);
+});
+
+test("with no shell on the card Enter still runs a program and returns: the ROM splits the line", () => {
+  const m = machine({ shell: false });
+  press(m, KEY.TAB);
+  to(m, "JP0.COM");
+  const before = m.text(0).length;
+  away(m);
+  assert.match(m.text(before), /JP0\.COM\r\nj\r\n[^]*A:TC A: B:JP0\.COM/);
+  assert.ok(rows(m).includes(row(">", "JP0.COM", 128)));
+  quit(m);
+  assert.deepEqual(m.violations, []);
 });

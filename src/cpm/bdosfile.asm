@@ -215,7 +215,7 @@ FNOPEN:
 FNCLSE:
   call CPOUT     ; data before directory
   jp nz,BADSECT  ; card refused it
-  jp CLOSEFCB
+; Fall through.
 
 ; Close the FCB at (PARAM) on the
 ; current drive. If S2 bit 7 is set,
@@ -429,7 +429,7 @@ FNMAKE:
   inc hl
   inc hl
   ld (hl),0      ; S2 clear even if full
-  jp MAKEFCB
+; Fall through.
 
 ; Allocate an empty directory slot for
 ; the FCB at (PARAM) on the current
@@ -523,7 +523,7 @@ FNWRITE:
   xor a          ; no new-block fill
 
   ld (ZEROFIL),a
-  jp WRITESEQ
+  jr WRITESEQ
 
 ; Function 30: set attributes in every
 ; current-user/name match. Require a

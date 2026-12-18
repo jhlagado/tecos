@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ROOT, VDP_SVC, program, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 test("capture follows named prompts after a drive change and CD A:, then GAMES's own startup after reset", () => {
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "B:", "A:", "CD A:GAMES", "@reset"], { encoding: "utf8", timeout: 120_000 });
@@ -19,11 +20,11 @@ test("capture follows named prompts after a drive change and CD A:, then GAMES's
 test("@press sends a key and goes on without a prompt: D, I, R, then Return run DIR (KB-25)", () => {
   const dir = mkdtempSync(resolve(ROOT, "build/capture-"));
   const card = resolve(dir, "card.img");
-  writeFileSync(card, standardCard());
+  writeFileSync(card, withTransient(standardCard())); // DIR is the transient shell's
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--", "@press D", "@press I", "@press R", "^M"], { encoding: "utf8" });
   rmSync(dir, { recursive: true });
   assert.match(out, /A(:\S*)?>DIR\n/, "the three keys made one line");
-  assert.match(out, /A(:\S*)?>DIR\nNO FILE\nA(:\S*)?>/, "and Return ran it, on an empty card");
+  assert.match(out, /A(:\S*)?>DIR\n\nSHELL\.COM +\d+\nSTARTUP\.CMD +\d+\n2 files, \d+ bytes\n\d+ free on A:SYSTEM\nA(:\S*)?>\n$/, "and Return ran it, on a card of the shell alone");
   assert.doesNotMatch(out, /@PRESS/i);
 });
 
@@ -44,16 +45,19 @@ test("@fn and @arrow press the matrix's Fn chords and arrow keys: F1 and Left re
   assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board vdp, both, glcd or lcd/);
 });
 
-test("@fn and @arrow reach TBUG, which reads the matrix itself: F8 steps SAMPLE and Down moves Code's selection", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@fn 8", "@arrow D"], { encoding: "utf8", timeout: 300_000 });
-  const lcd = out.slice(out.lastIndexOf("--- LCD"));
-  assert.match(lcd, /\n\x040103 /, "F8 ran SAMPLE's first instruction: PC, marked by TBUG's PC glyph (CGRAM 04h) in column 0, is on 0103");
-  assert.match(lcd, /\n 0106>/, "Down moved the selection, the > after the address, to the next instruction");
-});
-
-test("@press releases a key read directly by TBUG", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@press r", "@run 2"], { encoding: "utf8", timeout: 300_000 });
-  assert.match(out, /\n--- LCD\n PC>0100  SP [0-9A-F]{4} /, "r opens Registers, PC selected, at SAMPLE's first stop");
+test("@fn, @arrow and @press reach a program that reads the matrix itself, each key going down and coming up", async () => {
+  // MATRIX.COM polls port FEh and prints a key's number as it goes down (+)
+  // and comes up (-): Fn is 02h, 8 is 1Bh, Down 04h and r 35h.
+  const dir = mkdtempSync(resolve(ROOT, "build/capture-"));
+  const card = resolve(dir, "card.img");
+  const image = standardCard();
+  volume(image, "A").write("MATRIX.COM", (await program("matrix")).bytes);
+  volume(image, "A").write("VDP.SVC", VDP_SVC); // the VDP board's console
+  volume(image, "A").write("STARTUP.CMD", startupFile("VDP.SVC"));
+  writeFileSync(card, image);
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "vdp", "--", "@start MATRIX", "@fn 8", "@arrow D", "@press r", "@run 20"], { encoding: "utf8", timeout: 120_000 });
+  rmSync(dir, { recursive: true });
+  assert.match(out, /MATRIX\n\+02 \+1B -02 -1B \+04 -04 \+35 -35 \n/, "Fn with 8 held together and released, then Down, then r, each released before the next");
 });
 
 test("@arrow delivers the whole sequence while TED redraws (LBD-12)", (t) => {
@@ -85,13 +89,13 @@ for (const width of [40, 32]) {
   test(`--screen dumps a ${width}-column screen as ${width}-column rows (KE-189)`, () => {
     const dir = mkdtempSync(resolve(ROOT, "build/capture-"));
     const card = resolve(dir, "card.img");
-    const image = standardCard();
+    const image = withTransient(standardCard()); // DIR /W is the transient shell's
     volume(image, "A").write("VDP.SVC", VDP_SVC); // CON CRT loads it
     writeFileSync(card, image);
-    const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "vdp", "--screen", "--", `CON CRT ${width}`, "DIR"], { encoding: "utf8", timeout: 120_000 });
+    const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "vdp", "--screen", "--", `CON CRT ${width}`, "DIR /W"], { encoding: "utf8", timeout: 120_000 });
     rmSync(dir, { recursive: true });
     const rows = out.split("--- screen\n")[1].split("\n");
     assert.ok(rows.every((r) => r.length <= width), `no row past ${width} columns`);
-    assert.ok(rows.includes("A:SYSTEM>DIR") && rows.includes("VDP.SVC"), `each line its own row:\n${rows.join("\n")}`);
+    assert.ok(rows.includes("A:SYSTEM>DIR /W") && rows.includes("SHELL.COM STARTUP.CMD VDP.SVC"), `each line its own row:\n${rows.join("\n")}`);
   });
 }

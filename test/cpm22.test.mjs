@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { ROOT, standardCard, volume } from "./lib/fixtures.mjs";
 import { alv, rig } from "./lib/warmboot.mjs";
 import { finishBarePrompt, publicContext } from "./lib/public-caller.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const FCB = 0x005c;
 const FCB2 = 0x0200;
@@ -23,7 +24,8 @@ const bytes = (m, at, n) => Array.from({ length: n }, (_, i) => m.read(at + i));
 test("a sequential write that needs an extent with the directory full returns 1, and once an entry is freed carries on with no extent missing", () => {
   const image = standardCard();
   const a = volume(image, "A");
-  for (let i = 1; i < a.entries; i += 1) a.write(`F${i}.DAT`, new Uint8Array()); // 255 of 256 entries
+  a.write("SHELL.COM", SHELL_COM); // one entry, for the listing at the end
+  for (let i = 1; i < a.entries - 1; i += 1) a.write(`F${i}.DAT`, new Uint8Array()); // 255 of 256 entries
   const r = rig(image);
   const { m } = r;
   const write = (rec) => {
@@ -60,7 +62,7 @@ test("a sequential write that needs an extent with the directory full returns 1,
   assert.deepEqual(entries.map((e) => [e[12], e[15]]).sort((x, y) => x[0] - y[0]), [[0, 128], [1, 2]], "extents 0 and 1, and no other");
   assert.deepEqual([...disk.read("BIGFILE.DAT")], Array.from({ length: 130 }, (_, rec) => [...fill(rec)]).flat(), "every record on the card");
   r.warm();
-  assert.match(m.command("DIR BIGFILE.DAT"), /DIR BIGFILE\.DAT\r+\nBIGFILE\.DAT\r\n/);
+  assert.match(m.command("A:SHELL.COM DIR /W BIGFILE.DAT"), /DIR \/W BIGFILE\.DAT\r+\n\r\nBIGFILE\.DAT\r\nA:SYSTEM>$/);
 });
 
 test("a sequential write of 128 records makes one extent, not an empty second one", () => {

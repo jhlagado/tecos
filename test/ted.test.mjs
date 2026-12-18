@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ROOT, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { ROOT, SHELL_SVC, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { displayFiles, RESIDENT_LINES, startupBytes } from "../tools/lib/starter.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
@@ -136,7 +136,7 @@ test("a byte TED refuses stops it with EDIT error 03 and the byte's line and col
  * The round on DRIVE: F9 fails and opens at the error; the fix, F9 again, F5 runs
  * the program, and a key brings TED back at the same place. TED and TAS are on
  * DRIVE: the CCP looks for a command on the current drive only. With TRANS,
- * the prompt is A:SHELL.COM, reloaded after each program in TED's chains.
+ * the prompt is A:SHELL.COM, absent during TED's chains.
  */
 function round({ drive = "A", tms = true, trans = false }) {
   check(TED);
@@ -152,11 +152,11 @@ function round({ drive = "A", tms = true, trans = false }) {
   let mark = m.output.length;
   const since = () => m.text(mark);
   const status = () => (tms ? m.screen()[23] : since().split("\x1b[24;1H").at(-1));
-  /** F<D> until DONE; under the transient, its chain reloads A:SHELL.COM. */
+  /** F<D> until DONE; under the transient, its chain bypasses A:SHELL.COM. */
   const chained = (d, what, done) => {
     const n = loads();
     fkey(m, d, what, done);
-    if (trans) assert.ok(loads() > n, `${what}: A:SHELL.COM reloaded`);
+    if (trans) assert.equal(loads(), n, `${what}: no intervening shell load`);
   };
   assert.equal(transient(m), trans, "the prompt's shell");
   if (drive !== "A") keys(m, `${drive}:\r`, "the drive", () => new RegExp(`${drive}(:\\S*)?>$`).test(since()));
@@ -194,7 +194,7 @@ test("the round on B:, written behind, with the VDP", { skip: TED.skip || TAS.sk
   round({ drive: "B" });
 });
 
-test("the transient shell reloads from A: during the TED round on B:", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+test("the transient shell stays out of the TED round on B:", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
   round({ drive: "B", trans: true });
 });
 
@@ -236,7 +236,7 @@ function directRun(trans) {
   mark = m.output.length;
   let n = loads();
   fkey(m, 5, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
-  if (trans) assert.ok(loads() > n, "the failed F5 reloads A:SHELL.COM");
+  if (trans) assert.equal(loads(), n, "the failed F5 bypasses A:SHELL.COM");
   assert.doesNotMatch(since(), />HELLO\b|Press a key/, "the stale HELLO.COM does not run");
   assert.equal(word(m, CURSOR), 12, "at line 2, column 2: the error's place");
   assert.deepEqual(volume(image, "A").read("HELLO.COM").subarray(0, STALE.length), STALE, "the failed build leaves HELLO.COM as it was");
@@ -245,7 +245,7 @@ function directRun(trans) {
   mark = m.output.length;
   n = loads();
   fkey(m, 5, "the program and the wait", () => /Press a key/.test(since()));
-  if (trans) assert.ok(loads() > n, "the good F5 reloads A:SHELL.COM");
+  if (trans) assert.equal(loads(), n, "the good F5 bypasses A:SHELL.COM");
   assert.match(since(), /HELLO\.COM written/, "F5 builds first");
   assert.match(since(), /A(:\S*)?>HELLO\r\nHI\r\n/, "the new HELLO ran");
   assert.equal(text(image, "A", "HELLO.ASM"), FIXED, "F5 saves first");
@@ -314,6 +314,7 @@ test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under both s
     );
     const a = volume(image, "A");
     for (const f of files) a.write(f.name, f.bytes);
+    if (resident) a.write("SHELL.SVC", SHELL_SVC); // the test's: no new starter card holds it
     if (resident) a.write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     a.write("TED.COM", tedBytes());
     a.write("BIG.TXT", bigFile(64_000));
@@ -338,6 +339,7 @@ test("TED edit capacity with MON3 and both shell choices on serial and GLCD", { 
   const P = /\r\n\d*[A-P](:\S*)?>$/;
   for (const resident of [true, false]) for (const [board, via] of [[{ glcd: false }, "serial"], [{ matrix: true, glcd: true }, "matrix"]]) {
     const image = new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img")));
+    if (resident) volume(image, "A").write("SHELL.SVC", SHELL_SVC);
     if (resident) volume(image, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     const floor = resident ? 17_222 : 18_502;
     const m = boot(image, board);

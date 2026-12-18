@@ -1,12 +1,14 @@
-// The CCP's terminal primitives at the bare prompt, with no shell: the volume
-// in the prompt, CLS, the pager for TYPE and DIR, and the history for ^W, ^N,
-// Up and Down. SHELL.SVC uses the same ones (shell.test.mjs). Emulator
-// evidence.
+// The CCP's terminal primitives at the bare prompt, with no shell selected:
+// the volume in the prompt, the pager for TYPE and DIR, and the history for
+// ^W, ^N, Up and Down. SHELL.SVC uses the same ones (shell.test.mjs). CLS and
+// DIR are SHELL.COM's, which A:SHELL.COM runs once from the bare prompt.
+// Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PUT_COM, boot, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { lineText } from "./lib/line.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const LONG = Buffer.from(Array.from({ length: 40 }, (_, i) => `line ${i}\r\n`).join("") + "\x1a", "latin1");
 const PROMPT = /\r\n[A-P]:\S*>$/;
@@ -26,21 +28,29 @@ test("the bare prompt shows the drive and its volume, as the shell's does", () =
   assert.deepEqual(m.violations, []);
 });
 
-test("CLS at the bare prompt clears the screen and puts the prompt on its top row", () => {
-  const m = boot(standardCard());
+test("CLS is the shell's: the bare prompt refuses it, and A:SHELL.COM CLS clears the screen before the next prompt", () => {
+  const image = standardCard();
+  volume(image, "A").write("SHELL.COM", SHELL_COM);
+  const m = boot(image, { matrix: true, tms: true, width: 40 });
   m.runUntil(() => m.ready(), 200_000_000, "the prompt");
+  assert.match(m.command("CLS"), /\r\nCLS\?\r\n/, "the ROM has no CLS");
+  m.command("ECHO one");
+  assert.ok(m.screen().filter((r) => r.trim()).length > 3, "rows to clear");
   m.mark = m.output.length;
-  m.type("CLS\r");
+  m.type("A:SHELL.COM CLS\r");
   const out = m.expect(/A:SYSTEM>$/);
-  assert.match(out, /\x1b\[H\x1b\[2JA:SYSTEM>$/, "ESC [H ESC [2J, then the prompt with no blank line");
+  assert.match(out, /\x1b\[H\x1b\[2J\r\nA:SYSTEM>$/, "ESC [H ESC [2J, then the prompt");
+  m.runUntil(() => m.ready(), 200_000_000, "the prompt");
+  assert.deepEqual(m.screen().filter((r) => r.trim()), ["A:SYSTEM>"], "the screen holds the prompt alone");
   assert.deepEqual(m.violations, []);
 });
 
-// TYPE is the shell's, which pages through TN_PAGE; DIR is the ROM's. On a
-// screen a page is all its rows, the pause its bottom-right cell inverted.
+// TYPE and DIR are the shell's, and each pages through TN_PAGE: TYPE from
+// SHELL.SVC's prompt, DIR /W as A:SHELL.COM runs it from the bare prompt. On
+// a screen a page is all its rows, the pause its bottom-right cell inverted.
 for (const [name, setup, run, shell] of [
   ["the shell's TYPE", (a) => a.write("L.TXT", LONG), "TYPE L.TXT", true],
-  ["DIR at the bare prompt", (a) => { for (let i = 0; i < 150; i += 1) a.write(`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(0)); }, "DIR", false],
+  ["DIR at the bare prompt", (a) => { a.write("SHELL.COM", SHELL_COM); for (let i = 0; i < 150; i += 1) a.write(`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(0)); }, "A:SHELL.COM DIR /W", false],
 ]) {
   test(`${name} pauses at a full 24-row screen; a key goes on, and Q stops`, () => {
     const image = standardCard();
@@ -106,6 +116,6 @@ test("the history keeps the newest lines whole in its 95 bytes", () => {
 
 test("TN_PAGE and TN_PRMPT keep their ABI 5.6 selectors", () => {
   const { rom, symbols } = romFor();
-  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 7);
+  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 8, "ABI 6.8");
   assert.deepEqual([symbols.get("TN_PAGE"), symbols.get("TN_PRMPT")], [19, 20]);
 });

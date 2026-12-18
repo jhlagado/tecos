@@ -131,7 +131,7 @@ LCDCT: DS 1      ; display control
 LCDSH: DS 1      ; display shift, right,
                  ; mod 40
 
-; On SVCLOAD failure (carry set):
+; On svcCore failure (carry set):
 ; SVCRC: 0 refused, 1 failed with pages
 ; removed, 2 failed with pages retained,
 ; 4 no file staged.
@@ -162,10 +162,7 @@ CMDFCB:
   DS 36
 CMDBUF:
   DS 1
-CMDLEN:
-  DS 1           ; bare input count or
-                 ; SHELL.COM's next
-                 ; offset and & flag
+CMDLEN: DS 1     ; BDOS 10 count
 CMDTXT:
   DS 128
 
@@ -174,6 +171,7 @@ CMDTXT:
 ; may abandon it.
 
 APIRTPC: DS 2
+TsPos: DS 1     ; chain offset and &
 
 ; The drives' labels for the prompt,
 ; 11 bytes for each of A: to D:: cold
@@ -211,10 +209,10 @@ HistBuf: DS HIST_LEN+2
 
 SFCB: DS 36
 SOPEN: DS 1
-SORG: DS 1
 SOFF: DS 1
 SLOAD: DS 1
 SEOF: DS 1
+SORG: DS 1
 SLBEG: DS 2
 
 CCPCLR:
@@ -226,10 +224,7 @@ ARGSTRT:
   DS 2
 FCBBASE:
   DS 2
-DIRCOL:
-  DS 1
-DIRNCOL:
-  DS 1
+SlDisk: DS 1     ; service file open
 
 ; 128-byte CCP scratch. LOADCOM also
 ; reads an extra record here at the TPA
@@ -454,7 +449,8 @@ CVSLOT: DS 2
 STFLAG: DS 1     ; FFh startup, 0 typed
 
 STPOS: DS 1      ; bit 7 tried startup
-                 ; bit 0 SHELL.COM
+                 ; bit 0 shell selected
+                 ; bit 1 at its prompt
 CHPOS: DS 1      ; bit 0 a function 47
                  ; line, bit 1 dropped
 
@@ -523,3 +519,7 @@ MNTLN: DS 1      ; cached table line
 HIRME:
 WSEND EQU HIRME  ; exclusive workspace
                  ; end
+
+; LOADTOP holds the protected bound
+; while the direct loader runs.
+SlLimit   EQU LOADTOP

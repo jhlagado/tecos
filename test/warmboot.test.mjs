@@ -63,7 +63,12 @@ test("a program's BIOS write of a directory entry above the mark is read at the 
   assert.equal(r.call(bios + 0x2a, { c: 1 }), 0, "BIOS WRITE, a directory write");
   r.warm();
   assert.deepEqual(alv(r.m, 0), rebuilt(r.image, 0));
-  assert.match(r.m.command("DIR"), /RAW\.DAT/);
+  // A search for the name finds the entry the BIOS wrote.
+  finishBarePrompt(r.m);
+  r.fcb(1, "RAW     DAT");
+  const found = r.bdos(17);
+  assert.ok(found <= 3, "search first finds RAW.DAT");
+  assert.equal(String.fromCharCode(...Array.from({ length: 11 }, (_, i) => r.m.read(0x80 + 32 * found + 1 + i))), "RAW     DAT");
 });
 
 test("function 13 from a program scans the whole directory", () => {

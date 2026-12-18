@@ -13,11 +13,11 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
   `BOUNCE.BAS` sprite game, steered by W, A, S and D or the arrow keys,
   and TED from Thorium `e5b72f4`, whose language table builds a `.BAS`
   with BAZC.
-- One card (KD-278): the starter card is the Viewer's card too. It has three
+- One card (KD-278): the starter card is the Viewer's card too. It has four
   drives and six volumes (the card volumes proposal, approved 24 November
   2026): SYSTEM on A:, WORK (8 MiB) on B:, and the themed volumes ASM, BASIC,
-  MON3 and GAMES for A:, with C: a spare. Every A: volume holds the core set,
-  `STARTUP.CMD`, `SHELL.COM`, `SHELL.SVC`, `VDP.SVC`, `TED.COM`, `TBUG.SVC`,
+  MON3 and GAMES for A:, with C: and D: spare. Every A: volume holds the core set,
+  `STARTUP.CMD`, `SHELL.COM`, `VDP.SVC`, `GLCD.SVC`, `TED.COM`, `TBUG.SVC`,
   `TBUG.HLP` and `TAS.COM`. SYSTEM adds `BAZC.COM`, `BAZC.RTL`, `BAZ.COM`, `MON3.SVC`,
   `SAMPLE.ASM` and `TIMES.BAS`; ASM adds `DEMO.ASM` and `HELLO3.ASM`; BASIC
   adds `BOUNCE.BAS`, `CAVERNS.BAS` and `CAVERNS.TXT`; MON3 adds `SNAKE9.ASM`

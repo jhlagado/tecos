@@ -285,9 +285,9 @@ test("Q gives back the screen, the prompt and every CGRAM byte the program befor
   assert.deepEqual(cgram(m), guest, "all eight slots back");
   assert.deepEqual(shown, [before[1], before[2], before[3].replace("A:SYSTEM>  ", "A:SYSTEM>TC"), blank], "the console's text, TC's line included, as TC found it");
   assert.match(rows(m)[3], /^A:SYSTEM> *$/, "the next prompt");
-  m.typeMatrix("DIR\r");
-  m.runUntil(() => m.ready(), 400_000_000, "DIR after TC");
-  assert.match(rows(m).join("\n"), /TC\.COM/, "the console works on");
+  m.typeMatrix("ECHO still here\r");
+  m.runUntil(() => m.ready(), 400_000_000, "ECHO after TC");
+  assert.match(rows(m).join("\n"), /\nstill here/, "the console works on");
   assert.deepEqual(m.violations, []);
 });
 
@@ -313,9 +313,9 @@ for (const [what, at] of [
     assert.deepEqual(e.snap(), e.before, "no byte from 0100h to past the workspace changed, guards and jump included");
     m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
     assert.match(rows(m).join(""), /TC: not enough memory/);
-    m.typeMatrix("DIR\r");
-    m.runUntil(() => m.ready(), 400_000_000, "DIR after the refusal");
-    assert.match(rows(m).join("\n"), /TC\.COM/);
+    m.typeMatrix("ECHO still here\r");
+    m.runUntil(() => m.ready(), 400_000_000, "ECHO after the refusal");
+    assert.match(rows(m).join("\n"), /\nstill here/);
     assert.deepEqual(m.violations, []);
   });
 }

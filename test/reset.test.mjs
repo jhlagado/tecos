@@ -17,6 +17,7 @@ import { makeSvc } from "../tools/lib/svc.mjs";
 import { createContainer, descriptorAt, headerChecksum, tableSum } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
 import { MUTANTS } from "./lib/coalesce.mjs";
+import { finishBarePrompt } from "./lib/public-caller.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const idx = (m) => Array.from({ length: 4 }, (_, d) => m.read(m.sym("DRVIDX") + d));
@@ -83,6 +84,25 @@ const volSvc = (m, a, c, e = 0) => {
   return r;
 };
 const mountOn = (m, drive, index) => volSvc(m, 0, drive, index);
+/**
+ * BDOS 17 for ????????.??? on DRIVE (0 the current one, 1 A:, 2 B:), as a
+ * program calls it once the prompt's own line input has returned: its A, FFh
+ * when the drive's directory is read and holds no file. The ROM has no DIR to
+ * ask, and an empty volume no SHELL.COM.
+ */
+function searchAll(m, drive = 0) {
+  finishBarePrompt(m);
+  // The FCB and the stack in the TPA: a match is copied to the DMA, 0080h-00FFh.
+  [drive, ...new Array(11).fill(0x3f), ...new Array(24).fill(0)].forEach((v, i) => m.write(0x200 + i, v));
+  [0xcd, 0x05, 0x00, 0x18, 0xfe].forEach((v, i) => m.write(0x60 + i, v)); // CALL 5, then a loop
+  const from = m.output.length;
+  Object.assign(m.cpu.cpu, { c: 17, d: 0x02, e: 0x00, sp: 0x0400, pc: 0x60 });
+  m.runUntil(() => m.pc === 0x63, 80_000_000, "the search");
+  const a = m.cpu.cpu.a;
+  assert.doesNotMatch(m.text(from), /Bdos Err|Bad Sector/);
+  warm(m);
+  return a;
+}
 
 function machine(image = card(), opts = {}) {
   const { rom, symbols } = romFor();
@@ -115,7 +135,7 @@ test("a recognised reset keeps a remapped A:, the boot list says so, and the TPA
   assert.match(text, /B: WORK/);
   assert.doesNotMatch(text, /SYSTEM/);
   assert.equal(word(m, 6), top);
-  assert.match(m.command("DIR"), /\r\nNO FILE\r\n/, "ALT is read");
+  assert.equal(searchAll(m), 0xff, "ALT is read, and holds no file");
   assert.deepEqual(m.violations, []);
 });
 
@@ -182,7 +202,7 @@ test("a drive unmounted before a reset stays so, and can be mounted after it", (
   assert.deepEqual(idx(m), [1, 0, 0, 0]);
   assert.equal(word(m, 6), top, "the slot is the card's");
   assert.equal(mountOn(m, 1, 1), 0);
-  assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
+  assert.equal(searchAll(m, 2), 0xff, "B: is read, and holds no file");
 });
 
 // Each field of recognition wrong, by what it must refuse.
@@ -370,7 +390,7 @@ for (const [name, other] of Object.entries(SELECT)) {
     reset(m);
     assert.deepEqual(idx(m), DEFAULTS);
     assert.equal(word(m, 6), top);
-    assert.match(m.command("DIR A:"), /\r\nNO FILE\r\n/);
+    assert.equal(searchAll(m, 1), 0xff, "A: is read, and holds no file");
   });
 }
 
@@ -391,7 +411,7 @@ for (const [name, spoil] of Object.entries(RETAINED)) {
     reset(m);
     assert.deepEqual(idx(m), DEFAULTS);
     assert.deepEqual([0, 1].map((d) => m.read(entry(m, d) + 6) !== 0), [true, true]);
-    assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
+    assert.equal(searchAll(m, 2), 0xff, "B: is read, and holds no file");
   });
 }
 
@@ -406,7 +426,7 @@ test("a retained drive of geometry 0 is not retained, whatever its other bytes, 
   assert.doesNotMatch(text, /B: /);
   assert.notEqual(mountOn(m, 1, 0), 0, "SYSTEM is on A: already");
   assert.equal(mountOn(m, 1, 1), 0);
-  assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
+  assert.equal(searchAll(m, 2), 0xff, "B: is read, and holds no file");
 });
 
 test("a retained drive left with no slot on a card of identical extents gives the defaults whole", () => {
@@ -417,7 +437,7 @@ test("a retained drive left with no slot on a card of identical extents gives th
   reset(m);
   assert.equal(m.read(m.sym("DRVSLOT") + 2), 0, "C: has no slot");
   assert.deepEqual(idx(m), DEFAULTS);
-  assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
+  assert.equal(searchAll(m, 2), 0xff, "B: is read, and holds no file");
 });
 
 test("a G8M volume kept on a drive whose slot is G1M's gives the defaults, and one that fits doesn't", () => {
@@ -606,7 +626,7 @@ test("a selected A: with no STARTUP.CMD reaches a serial prompt", () => {
   const m = remapped(image);
   reset(m);
   assert.equal(m.read(4), 0);
-  assert.match(m.command("DIR"), /\r\nNO FILE\r\n/);
+  assert.equal(searchAll(m), 0xff, "A: is ALT, which holds no file");
 });
 
 test("an unreadable STARTUP.CMD on the selected A: leaves a prompt", () => {

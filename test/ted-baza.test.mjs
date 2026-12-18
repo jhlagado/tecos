@@ -77,11 +77,11 @@ for (const trans of [false, true]) test(`TED on TIMES.BAS: F9 builds with BAZC a
   let mark = m.output.length;
   const since = () => unspun(m.text(mark));
   const status = () => m.screen()[23];
-  /** F<D> until DONE; under the transient, its chain reloads A:SHELL.COM. */
+  /** F<D> until DONE; under the transient, its chain bypasses A:SHELL.COM. */
   const chained = (d, what, done) => {
     const n = loads();
     fkey(m, d, what, done);
-    if (trans) assert.ok(loads() > n, `${what}: A:SHELL.COM reloaded`);
+    if (trans) assert.equal(loads(), n, `${what}: no intervening shell load`);
   };
   assert.equal(transient(m), trans, "the prompt's shell");
   keys(m, "ted times.bas\r", "TED", () => /TED +TIMES\.BAS/.test(status()));
@@ -99,7 +99,7 @@ for (const trans of [false, true]) test(`TED on TIMES.BAS: F9 builds with BAZC a
   fkey(m, 5, "TIMES's first question", () => /WHAT IS YOUR NAME\? $/.test(since()));
   const n = loads();
   keys(m, "TEC\r7\r", "the table and the wait", () => /Press a key/.test(since()));
-  if (trans) assert.ok(loads() > n, "BAZ's end reloads A:SHELL.COM");
+  if (trans) assert.equal(loads(), n, "BAZ's end bypasses A:SHELL.COM");
   assert.match(since(), /A(:\S*)?>A:BAZ TIMES\.BAS\r\nHELLO FROM BASIC ON Tecos\.\r\n[^]* 12 X 7  = 84 \r\n[^]*GOODBYE, TEC!\r\n[^]*A(:\S*)?>A:TED\r\n/, "F5 ran TIMES.BAS under A:'s BAZ, then TED");
   assert.doesNotMatch(since(), /BAZC TIMES/, "F5 interprets the source: no build")
   keys(m, " ", "TED again", () => /L1 C1/.test(status()));

@@ -1,5 +1,5 @@
 // Services and the registry: SVCDEMO and its variants, loaded as the
-// shell will load them, by the loader's symbol with the file in the TPA. Each
+// shell will load them, through the ROM file loader. Each
 // failure compares the whole state before and after, by name: page zero,
 // every resident page and the workspace, less the buffers listed in ranges().
 // Emulator evidence.
@@ -79,13 +79,40 @@ function bench(m, { direct = false } = {}) {
     return { sp: c.sp, back: m.pc === STUB, carry: c.flags.C, a: c.a, hl: (c.h << 8) | c.l };
   };
   const entry = () => assert.ok(word(6) === word(m.sym("STUBAD")) || (word(6) & 0xff) === 0, "(0006h) is the stub or a page's start");
-  const load = (file, end) => {
+  // Supply records at CALL 5 so registry probes still compare the
+  // entire workspace without unrelated directory and cache writes.
+  // direct-service-z80.test.mjs covers the same loader on real cards.
+  const load = (file) => {
     directContext();
-    put(0x100, [...file]);
-    poke(m.sym("LOADTOP"), end ?? 0x100 + Math.ceil(file.length / 128) * 128);
-    const r = { ...call(m.sym("SVCLOAD")), rc: m.read(m.sym("SVCRC")) };
-    if (r.back) entry();
-    return r;
+    const step = m.step;
+    let dma, pos = 0, closed = false;
+    m.step = function () {
+      if (closed || m.pc !== 5) return step.call(this);
+      c.a = 0;
+      switch (c.c) {
+        case 15: break;
+        case 26: dma = c.d * 256 + c.e; break;
+        case 20:
+          if (pos >= file.length) c.a = 1;
+          else {
+            for (let i = 0; i < 128; i++) m.write(dma + i, file[pos + i] ?? 0x1a);
+            pos += 128;
+          }
+          break;
+        case 16: closed = true; break;
+        default: assert.fail("unexpected loader function " + c.c);
+      }
+      c.pc = word(c.sp);
+      c.sp += 2;
+      return { cycles: 0 };
+    };
+    try {
+      const r = { ...call(m.sym("SVCGO")), rc: m.read(m.sym("SVCRC")) };
+      if (r.back) entry();
+      return r;
+    } finally {
+      m.step = step;
+    }
   };
   const unload = () => {
     const text = m.command("UNLOAD");
@@ -154,6 +181,8 @@ function ranges(m) {
   return {
     load: {
       "the CCP's stack": [s("CSTKBAS"), s("CSTKTOP")],
+      SlDisk: [s("SlDisk"), s("SlDisk") + 1],
+      dependency: [s("MNBUF"), s("MNBUF") + 9],
       LOADTOP: [s("LOADTOP"), s("LOADTOP") + 2],
       SLN: [s("SLN"), s("SLN") + 2],
       SLDL: [s("SLDL"), s("SLDL") + 1],
@@ -193,10 +222,10 @@ function changed(m, before, after, ceiling, sets = ["load"], allow = {}) {
 }
 
 /** Load FILE, holding the state before and after. */
-function transaction(t, file, end) {
+function transaction(t, file) {
   const before = snapshot(t.m);
   const ceiling = t.word(6) & 0xff00;
-  const r = t.load(file, end);
+  const r = t.load(file);
   return { r, ceiling, differs: () => changed(t.m, before, snapshot(t.m), ceiling) };
 }
 
@@ -305,9 +334,9 @@ test("enumerate returns the record itself and the generation", async () => {
   assert.equal(t.find("DEMO").a, 1);
 });
 
-test("a file ending exactly at LOADTOP is whole", async () => {
+test("the final record needs no following read", async () => {
   const t = await machine();
-  assert.equal(t.load(good.file, 0x100 + good.file.length).carry, 0);
+  assert.equal(t.load(good.file).carry, 0);
 });
 
 for (const [entry, at] of [[0, 0xfffe], [16, 46]]) {
@@ -456,7 +485,7 @@ test("a shell load refuses a cyclic registry and the next command runs (KE-AR13)
   t.poke(head, head);
   assert.match(t.m.command("NEXT.SVC"), /NEXT\.SVC\?/);
   assert.equal(t.m.read(t.m.sym("SVCBSY")), 0);
-  assert.match(t.m.command("DIR"), /NEXT\.SVC/);
+  assert.match(t.m.command("ECHO NEXT"), /\r\nNEXT\r\n/);
 });
 
 test("INIT returning 0 installs a service with no records", async () => {
@@ -599,7 +628,7 @@ test("INIT lies and REMOVE refuses: installed with no records, and the load says
 });
 
 for (const [name, over, raw] of [
-  ["a load", { V_LOAD: 1 }, ["RAWLOAD", "SVCLOAD"]],
+  ["a load", { V_LOAD: 1 }, ["RAWLOAD", "SVCGO"]],
   ["a removal", { V_UNL: 1 }, ["RAWUNL", "SVCUNL"]],
 ]) {
   test(`INIT calling ${name} is refused`, async () => {
@@ -818,7 +847,7 @@ const top = 0xb8; // (0006h)'s page on the card in standardCard(): B8F6h at ABI 
 const floor = 0x7a;
 const extraFor = (n) => n - S;
 const MALFORMED = [
-  ["the file shorter than its header", good.file.slice(0, 16), 0x110],
+  ["the file shorter than its header", good.file.slice(0, 16)],
   ["a wrong magic", edit((f) => (f[0] = 0x45))],
   ["format version 2, whose service reads the font at ABIFONT", edit((f) => (f[1] = 2))],
   ["the image size overflowing the address space", u16(6, 0xff80)],
@@ -838,11 +867,11 @@ const MALFORMED = [
   ["a base below 7A00h", u16(8, extraFor(((top - floor) << 8) + 1))],
 ];
 test("18 malformed files, each field", () => assert.equal(MALFORMED.length, 18));
-for (const [name, file, end] of MALFORMED) {
+for (const [name, file] of MALFORMED) {
   test(`refused, nothing changed: ${name}`, async () => {
     const t = await machine();
     assert.equal(t.word(6) >> 8, top);
-    const x = transaction(t, file, end);
+    const x = transaction(t, file);
     assert.deepEqual([x.r.carry, x.r.rc], [1, 0]);
     untouched(t, x);
   });
@@ -922,8 +951,8 @@ async function stackRun(depth, declared) {
   assert.equal(m.read(m.sym("CONMOD")), 1, "the service's table the console");
   m.cpu.cpu.pc = 0; // a warm boot, on the BIOS's stack
   m.runUntil(() => m.waitingForInput(), 200_000_000, "warm boot");
-  m.typeMatrix("DIR\r"); // on the BDOS's
-  m.runUntil(() => m.waitingForInput(), 200_000_000, "DIR");
+  m.typeMatrix("ECHO ON THE BDOS\r"); // on the BDOS's
+  m.runUntil(() => m.waitingForInput(), 200_000_000, "ECHO");
   return { bdos: use.bdos, bios: use.bios, ccp: use.ccp };
 }
 

@@ -1,13 +1,12 @@
 ; Load services and publish records.
-; A .SVC file at 0100h contains the
-; page-0 header/image, dependencies and
-; relocation data in that order.
-; Move header/image together to a page
-; boundary below the top. Reserve whole
-; pages downwards from the stub.
-; Relocation uses the header's base.
-; Reuse file-header fields after their
-; load-time values are no longer needed.
+; A .SVC file holds the page-0 header
+; and image, dependencies and relocation
+; data in that order. Command paths read
+; directly to final pages via svcfile.
+; Reserve whole pages from the
+; current ceiling downwards.
+; Relocate image high bytes by the final
+; page. Reuse dead header fields.
 ;
 ; SVCHEAD is the lowest service's page.
 ; DOWN links to the previous owner above
@@ -21,7 +20,6 @@
 ; Magic: 'D' followed by SVCFMT.
 
 DMAGIC EQU SVCFMT*256+'D'
-DF EQU $0100     ; LOADCOM staging base
 DDEP EQU 2       ; dependency count
 DFLG EQU 3       ; bit 0 removable, bit
                  ; 7 RST 7 claimed
@@ -122,64 +120,34 @@ SVCUNL:
   call SLTOP     ; restore next ceiling
   jp PZSWP       ; reset freed vectors
 
-; Install the staged service at 0100h,
-; bounded by LOADTOP.
-; Carry clear: installed. Carry set:
-; SVCRC 0 rejected before INIT, 1 failed
-; with pages released, 2 failed with
-; pages retained but no records.
-; SVCRA is INIT's A after INIT or 0
-; after record rejection. Early failures
-; leave SVCRA unchanged.
-; Clobbers AF, BC, DE, HL and whatever
-; INIT and REMOVE change.
+; Read the header from the first record.
+; Subsequent reads bound the image and
+; metadata at the physical end of file.
 
-SVCLOAD:
-  xor a
-  ld (SVCRC),a   ; pre-INIT status
-  ld a,(SVCBSY)  ; callback busy guard
-  or a
-  jr nz,SLFAIL
-  ld hl,(DF)     ; file signature
+svcCore:
+  ld hl,(LOADBUF)
   ld de,DMAGIC
   sbc hl,de      ; carry clear from OR
   jr nz,SLFAIL   ; wrong magic/format
 
-; Validate header/image extent in file.
+; Both callbacks must be in the image.
 
-  ld bc,(DF+DSIZ)
-  inc h          ; HL = 0: now the file
-  call SVCEXT    ; bound header/image
-  ret c
-
-; INIT must lie inside the image.
-
-  ld hl,(DF+DINI)
+  ld bc,(LOADBUF+DSIZ)
+  ld hl,(LOADBUF+DINI)
   call SVCIN
   ret c
 
 ; REMOVE must also lie inside it.
 
-  ld hl,(DF+DREM)
+  ld hl,(LOADBUF+DREM)
   call SVCIN
   ret c
-
-; An execution record's entry must lie
-; inside the image too. BC is still the
-; image length, and carry is clear.
-
-  ld h,HIGH(DF)
-  call EXMAG     ; staged record?
-  jr nz,SVCNX    ; none: no entry
-  ld hl,(DF+DHLEN+4)
-  call SVCIN     ; entry offset
-  ret c          ; outside the image
 
 SVCNX:
 
 ; Allocate pages with base >= SVCFLOOR.
 
-  ld hl,(DF+DXTR)
+  ld hl,(LOADBUF+DXTR)
   add hl,bc      ; image plus extra RAM
   ret c          ; past 64K
   dec hl         ; H=pages-1
@@ -190,40 +158,150 @@ SVCNX:
   cp HIGH(SVCFLOOR)
   ret c          ; base below the service floor
   ld (SLDL),a    ; base/relocation delta
-  ld h,b         ; dependencies follow
-  ld l,c
-  inc h          ; staged at 0100h
+  call svcBase   ; final image start
+  ld de,(SlLimit)
+  or a
+  sbc hl,de      ; equality is an exact fit
+  ret c
 
-  ld a,(DF+DDEP)
+; Transfer BC image bytes, first record
+; already in LOADBUF. Full later records
+; DMA directly to final memory. A mixed
+; tail stays in scratch. Fall through
+; with HL at metadata, BC=0 and no carry.
+; Refusal returns from svcCore directly;
+; no separate transfer frame is needed.
+
+svcImage:
+  ld a,(SLDL)    ; selected base page
+  ld d,a         ; allocated page
+  ld e,0         ; image DMA begins at
+                 ; base
+  ld hl,LOADBUF
+  ld a,b
+  or a
+  jr nz,.first   ; at least one whole
+                 ; record
+  ld a,c
+  cp 128
+  jr c,.tail     ; short image in first
+                 ; record
+
+.first:
+  push bc        ; total image bytes
+  ld bc,128
+  ldir           ; first record has the
+                 ; header
+  pop bc         ; subtract that first
+                 ; record
+
+.less:
+  ld hl,-128
+  add hl,bc      ; remaining count minus
+                 ; 128
+  ld b,h
+  ld c,l         ; image bytes still to
+                 ; read
+  ld hl,LOADBUF+128
+  ld a,b
+  or c
+  jr z,svcPut ; metadata in next
+                 ; record
+  ld a,b
+  or a
+  jr nz,.direct  ; another full image
+                 ; record
+  ld a,c
+  cp 128
+  jr c,.mixed    ; partial record only
+
+.direct:
+  call svcRead
+  ret c          ; failure dirties free
+                 ; image only
+  ld hl,128
+  add hl,de
+  ex de,hl       ; next final DMA record
+  jr .less
+
+.mixed:
+  push de        ; save final image
+                 ; cursor
+  ld de,LOADBUF
+  call svcRead   ; mixed tail stays in
+                 ; scratch
+  pop de
+  ret c
+  ld hl,LOADBUF
+
+.tail:
+  ldir           ; 1..127 image bytes
+                 ; only
+  or a
+
+svcPut:
+  push hl        ; metadata cursor in scratch
+  call svcBase   ; reads may clobber IY
+  ld c,(iy+DSIZ)
+  ld b,(iy+DSIZ+1)
+svcExChk:
+  ld hl,DHLEN+2
+  or a
+  call SVCIN     ; magic must fit inside image
+  jr c,.noEntry
+  push iy
+  pop hl
+  call EXMAG     ; entry follows the header
+  jr nz,.noEntry
+  ld hl,DHLEN+5
+  call SVCIN     ; both entry bytes must fit
+  jr c,.checked
+  ld l,(iy+DHLEN+4)
+  ld h,(iy+DHLEN+5)
+  call SVCIN
+  jr .checked
+
+.noEntry:
+  or a           ; absent entry is valid
+
+.checked:
+  pop hl         ; file metadata cursor
+  ret c
+
+  ld a,(iy+DDEP)
 
 SVCDL:
   or a
   jr z,SVCDE     ; dependencies checked
-  push af
-  push hl
-  ld bc,9        ; nine-byte dependency
-  call SVCEXT    ; bound it, B=0 lookup
-  ex (sp),hl     ; save next pointer
-  jr c,SVCDX     ; past the file
-  ex de,hl
-  ld a,(de)      ; min version then name
-  ld c,a
-  inc de
-  call REGFIND   ; find compatible name
+  push af        ; dependencies left
 
-SVCDX:
-  pop hl         ; the next dependency
-  pop bc         ; B: remaining count
+; No mount runs during a sequential
+; read. MNBUF survives a refill even
+; when a dependency spans two records.
+
+  ld de,MNBUF
+  ld b,9         ; version and name
+.next:
+  call svcByte
+  jr c,.done
+  ld (de),a
+  inc de
+  djnz .next
+  push hl        ; save stream cursor
+  ld a,(MNBUF)
+  ld c,a         ; minimum version
+  ld de,MNBUF+1  ; B is zero
+  call REGFIND
+  pop hl
+.done:
+  pop bc
   ret c
   ld a,b
-  dec a          ; one dependency done
+  dec a
   jr SVCDL
 
 SVCDE:
-  push hl        ; save relocation start
-  ld bc,(DF+DREL)
-  call SVCEXT    ; bound relocation data
-  jr c,SVCSX
+  push hl        ; relocation cursor
   ld hl,SVCLIM   ; ROM stack allowances
 
 ; Use the lowest resident's remaining
@@ -236,7 +314,9 @@ SVCDE:
   ld l,DSTK
 
 SVCS0:
-  ld de,DF+DSTK  ; declared stack use
+  push iy
+  pop de
+  ld e,DSTK      ; IY is page aligned here
   ld b,3         ; BDOS, BIOS and CCP
 
 SVCSL:
@@ -261,28 +341,37 @@ SVCSX:
 ; patching. Reject a position at or
 ; beyond the header/image end.
 
-  ld bc,(DF+DREL)
+  ld c,(iy+DREL)
+  ld b,(iy+DREL+1)
 
-  ld hl,DF+DHLEN-1
+  push iy
+  pop hl
+  ld l,DHLEN-1   ; byte before the image
 
 SVCR1:
   ld a,b
   or c
   jr z,SVCMOV    ; the list done
   dec bc
-  ld a,(de)      ; next gap
-  inc de
+  ex de,hl       ; sequential metadata cursor
+  call svcByte
+  ex de,hl       ; restore patch pointer
+  ret c
   push de
   ld e,a
   ld d,0
   add hl,de      ; advance fixup pointer
   inc a          ; 255: advance only
   push hl
-  dec h          ; offset from header
+  push iy
+  pop de
+  or a
+  sbc hl,de      ; offset from header
 
 ; Compare with the header/image length.
 
-  ld de,(DF+DSIZ)
+  ld e,(iy+DSIZ)
+  ld d,(iy+DSIZ+1)
   sbc hl,de      ; carry: below end
   pop hl
   pop de
@@ -295,14 +384,15 @@ SVCR1:
   ld (hl),a
   jr SVCR1
 
-; Before the move or INIT: a service
+; Before INIT: a service
 ; may claim RST 7 alone (flags bit 7).
 ; Reject a claim of RST 1 to 6, bits 1
 ; to 6, and an RST 7 claim while 0038h
 ; already holds a JP.
 
 SVCMOV:
-  ld a,(DF+DFLG)
+  call svcClose  ; close before any callback
+  ld a,(iy+DFLG)
   and $FE        ; the claims
   jr z,SVCMN     ; none
   cp $80         ; RST 7 alone?
@@ -315,28 +405,19 @@ SVCMOV:
 
 SVCMN:
 
-; Save copy size before DOLD overwrites
-; DSIZ.
-
-  ld bc,(DF+DSIZ)
-  push bc
   ld hl,REGHEAD  ; saved resident heads
-  ld de,DF+DOLD  ; DOLD then DOWN
+  push iy
+  pop de
+  ld e,DOLD      ; DOLD then DOWN
   ld bc,3        ; REGHEAD then SVCHEAD
   ldir
   ld hl,BENTRY   ; page entry to BDOS
-  ld (DF+1),hl
+  ld (iy+1),l
+  ld (iy+2),h
   ld a,$C3       ; replace file magic
-  ld (DF),a
-  pop bc
-  ld hl,DF       ; header/image source
-  ld a,(SLDL)
-  ld d,a         ; resident base page
-  ld e,l         ; DF low byte is zero
-  ldir
-  ld h,a
-  ld l,b         ; BC=0 after copy
-
+  ld (iy),a
+  push iy
+  pop hl         ; final image base
   ld (PZBDOS+1),hl
 
 ; INIT runs with 0006h lowered and PZTOP
@@ -582,21 +663,6 @@ SVCCKA:
   ccf            ; carry at or above E
   ret
 
-; Return HL+BC in HL. Carry set on
-; overflow or an endpoint beyond
-; LOADTOP. An endpoint equal to LOADTOP
-; is valid. Clobbers DE.
-
-SVCEXT:
-  add hl,bc
-  ret c          ; past 64K
-  ex de,hl
-
-  ld hl,(LOADTOP)
-  sbc hl,de      ; carry: endpoint past
-  ex de,hl
-  ret
-
 ; Check DHLEN <= HL < BC, where BC is
 ; header/image length.
 ; Requires carry clear on entry,
@@ -745,8 +811,8 @@ SVCRUN:
   jr SVBAD
 
 ; C is the service's page. Add it to the
-; record's entry offset, which SVCLOAD
-; bounded in the staged image. A word
+; record's entry offset, which svcCore
+; bounded in the resident image. A word
 ; that was relocated carries here: page
 ; plus page, each at least 80h.
 
@@ -891,11 +957,58 @@ DSPLD:
 ; HL.
 
 SVCGO:
-  ld a,4         ; no file staged
-  ld (SVCRC),a   ; SVCLOAD clears it
-  call FINDCOM   ; stage at 0100h, A: too
+  ld hl,TPA      ; ordinary CCP has no live image
+
+; Private live-load entry. HL bounds
+; all live image, stack and workspace
+; bytes exclusively. Include the return
+; frame if the caller's SP is in TPA.
+; Fixed OS stacks are in WSBASE..BFFFh.
+; The public bridge captures its frame
+; before calling the shared bound check.
+
+svcLive:
+  xor a
+  ld (SVCRC),a   ; bounds refuse before file I/O
+  ex de,hl       ; caller's protected bound
+  ld hl,0
+  add hl,sp      ; first saved return byte
+
+; HL is the captured entry SP, before
+; any shared-check CALL. DE protects the
+; explicit image/stack/workspace end.
+
+svcFrame:
+  ld bc,WSBASE
+  push hl        ; ADD would replace comparison C
+  or a
+  sbc hl,bc
+  pop hl         ; restore SP, retain comparison C
+  jr nc,.limit   ; fixed OS workspace stack
+  inc hl
+  inc hl         ; exclusive end of both bytes
+  or a
+  sbc hl,de
+  jr c,.limit   ; explicit bound already higher
+  add hl,de
+  ex de,hl
+
+.limit:
+  ld (SlLimit),de
+  ld hl,(PZTOP)
+  or a
+  sbc hl,de      ; no allocation can reach the top
   ret c
-  call SVCLOAD
+  scf
+  ret z          ; equality refuses before file I/O
+  ld a,(SVCBSY)
+  or a
+  jp nz,SLFAIL   ; no reads in a callback
+  ld a,4         ; absent until opened
+  ld (SVCRC),a
+  push iy        ; save caller's IY
+  call svcFind   ; direct records, A: too
+  pop iy         ; restore caller's IY
   ret c
   ld hl,VDVEC+1  ; VDP table page
   ld b,CMCRT
@@ -922,4 +1035,68 @@ SVCGO:
 CONSET:
   ld a,b         ; field and active mode
   jp CONSW
+
+; Public resident-control bridge. Keep
+; ownership policy in the supervisor.
+; Load copies the caller's FCB before
+; using the existing command machinery.
+; Every ordinary result includes the
+; accepted top and removal generation.
+
+svcRes:
+  ld a,i         ; IFF2 must be disabled
+  jp pe,.bad
+  ld a,(HKBUSY)
+  or a
+  jr nz,.bad     ; no worker callback
+                 ; entry
+  ld a,(SVCBSY)
+  or a
+  jr nz,.bad     ; no INIT/REMOVE entry
+  ld a,b
+  cp RES_TOP
+  jr z,.state    ; query changes no
+                 ; residents
+  or a
+  jr z,.load
+  dec a
+  jr nz,.bad     ; only LOAD, UNLD and
+                 ; TOP
+  ld de,(PZTOP)
+  or a
+  sbc hl,de      ; caller's expected top
+  jr nz,.bad
+  call SVCUNL
+  jr .state
+
+.load:
+  push hl        ; protected exclusive
+                 ; end
+  ex de,hl       ; caller's readable FCB
+  ld de,CMDFCB
+  ld bc,36
+  ldir
+  pop hl
+  xor a          ; no image read on bad
+                 ; bounds
+  ld (SVCRC),a
+  ex de,hl       ; protected bound in DE
+  ld hl,0
+  add hl,sp      ; bridge caller's frame
+  call svcFrame
+  ld de,(SVCRC)  ; E outcome, D INIT
+                 ; status
+  jr .state
+
+.bad:
+  scf
+
+.state:
+  ld hl,(PZTOP)  ; actual accepted top
+  ld a,(SVCGEN)
+  ld b,a         ; includes successful
+                 ; removals
+  jp c,HWSNO
+  xor a
+  ret
 

@@ -317,11 +317,11 @@ test("KE-482: a volume left out of a short list is never replaced: its drive is 
   press(m, KEY.TAB);
   assert.equal(rows(m)[0], row(">", "ABC.TXT", 128));
   quit(m);
-  for (const [line, want] of [["DIR C:", "L.TXT"], ["DIR B:F29.DAT", "F29.DAT"], ["DIR D:", "LONG.TXT"]]) {
-    const from = m.output.length;
-    m.typeMatrix(`${line}\r`);
-    m.runUntil(() => m.ready(), 400_000_000, line);
-    assert.ok(m.text(from).includes(want), `${line}: ${JSON.stringify(m.text(from))}`);
+  for (const [line, want] of [["TC C:L.TXT", "L.TXT"], ["TC B:F29.DAT", "F29.DAT"], ["TC D:LONG.TXT", "LONG.TXT"]]) {
+    // TC again on that drive: the BDOS lists the volume the mapping names.
+    launch(m, line);
+    assert.ok(rows(m).some((r) => r.startsWith(`>${want}`)), `${line}: ${JSON.stringify(rows(m))}`);
+    quit(m);
   }
   assert.equal(w.n, 0);
 });
@@ -443,11 +443,11 @@ test("KE-482 with no drive left: a cancelled replacement after the probe leaves 
   esc(m);
   assert.deepEqual(mapping(m), [1, 2, 16, 0]);
   quit(m);
-  for (const [line, want] of [["DIR B:F29.DAT", "F29.DAT"], ["DIR C:", "L.TXT"]]) {
-    const from = m.output.length;
-    m.typeMatrix(`${line}\r`);
-    m.runUntil(() => m.ready(), 400_000_000, line);
-    assert.ok(m.text(from).includes(want), `${line}: ${JSON.stringify(m.text(from))}`);
+  for (const [line, want] of [["TC B:F29.DAT", "F29.DAT"], ["TC C:L.TXT", "L.TXT"]]) {
+    // TC again on that drive: the BDOS lists the volume the mapping names.
+    launch(m, line);
+    assert.ok(rows(m).some((r) => r.startsWith(`>${want}`)), `${line}: ${JSON.stringify(rows(m))}`);
+    quit(m);
   }
   assert.deepEqual(m.violations, []);
 });

@@ -13,6 +13,7 @@ import { resolve } from "node:path";
 import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
 import { execFile as executableService } from "./lib/mon3.mjs";
 import { at as shellAt } from "./lib/shell.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 import { AREA_COM, PUT_COM, ROOT, TEST_CLOCK, abi5Declarations, asPinned, beforeLcdApi, boot, marked, putBytes, service, romFor, standardCard, startupFile, volume, withDisplay, withMarks, withShell, beforeLcdConsole } from "./lib/fixtures.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
@@ -302,10 +303,10 @@ test("SH11 DEL is ERA by another name: it erases a file, and a file pattern, as 
   for (const n of ["ONE.COM", "TWO.COM", "KEEP.DAT"]) m.command(`PUT 1 B:${n}`);
   assert.equal(m.command("DEL B:ONE.COM"), "DEL B:ONE.COM\r\r\nA:SYSTEM>");
   assert.equal(m.command("ERA B:TWO.COM"), "ERA B:TWO.COM\r\r\nA:SYSTEM>");
-  assert.match(m.command("DIR /W B:"), /^DIR \/W B:\r\r\nKEEP\.DAT\r\n[A-P]:/);
+  assert.match(m.command("DIR B:"), /^DIR B:\r\r\n\r\nKEEP\.DAT +256\r\n1 file, /);
   for (const n of ["ONE.COM", "TWO.COM"]) m.command(`PUT 1 B:${n}`);
   m.command("DEL B:*.COM"); // a pattern short of *.* asks nothing
-  assert.match(m.command("DIR /W B:"), /^DIR \/W B:\r\r\nKEEP\.DAT\r\n[A-P]:/);
+  assert.match(m.command("DIR B:"), /^DIR B:\r\r\n\r\nKEEP\.DAT +256\r\n1 file, /);
   assert.equal(m.command("DEL B:NONE.COM"), m.command("ERA B:NONE.COM").replace("ERA", "DEL"), "a missing file, the same answer");
   assert.deepEqual(m.violations, []);
 });
@@ -325,7 +326,7 @@ test("SH11 DEL *.* asks ALL (Y/N)? as ERA *.* does: N keeps the files, Y erases 
   const del = ask("DEL B:*.*", "n");
   assert.equal(del, ask("ERA B:*.*", "n").replace("ERA", "DEL"), "the same question and answer");
   assert.equal(code(m), 0, "N is an answer, not a failure");
-  assert.match(m.command("DIR /W B:"), /KEEP\.COM/);
+  assert.match(m.command("DIR B:"), /\r\nKEEP\.COM +256\r\n1 file, /);
   ask("DEL B:*.*", "y");
   assert.match(m.command("DIR B:"), /\b0 files, /);
 });
@@ -352,14 +353,14 @@ test("SH11 the built-in DEL comes before a DEL.COM, as ERA before ERA.COM; A:DEL
 test("the CCP's printer keeps OUTCHAR's column count and ^P echo", async () => {
   const m = await machine({ "ONE.DAT": Buffer.alloc(128) });
   assert.equal(m.read(m.sym("COLUMN")), "A:SYSTEM>".length, "A:SYSTEM> counted by OUTCHAR: the CCP prints through BDOS function 2");
-  let listed = 0;
+  let listed = "";
   const step = m.step.bind(m);
   m.step = () => {
-    if (m.pc === m.sym("BLIST")) listed += 1;
+    if (m.pc === m.sym("BLIST")) listed += String.fromCharCode(m.cpu.cpu.c);
     return step();
   };
-  m.command("\x10DIR"); // ^P on, then DIR
-  assert.ok(listed > 10, `DIR's listing echoed to the list device: ${listed} characters`);
+  m.command("\x10ECHO HELLO PRINTER"); // ^P on, then a line of output
+  assert.match(listed, /\r\nHELLO PRINTER\r\n/, `ECHO's output echoed to the list device: ${JSON.stringify(listed)}`);
   m.step = step;
 });
 
@@ -394,6 +395,7 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
+  // ABI 6.8: DIR and CLS out, SHELL.COM's; the line splitter, native chains and the direct service loader in (16,252 and 132 before).
   // Transient command processing adds 482 bytes to the 15,770-byte ROM.
   // A BDOS error reading a script's record closes it (15,763 and 621 before).
   // ABI 6.7: scripts, ECHO and PAUSE in the ROM; TYPE, ERA, REN and PUTDEC out, the shell's (16,229 and 155 before).
@@ -401,7 +403,7 @@ test("SH1 rom figure", () => {
   // ABI 6.6 (KD-488): the LCD's console in the ROM, the GLCD's in GLCD.SVC (16,211 and 173 before).
   // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before);
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
-  assert.deepEqual([used, free], [16252, 132], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16245, 139], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6
@@ -425,7 +427,7 @@ test("SH1 keytab", () => {
     for (; rom[i]; i += 1) n += String.fromCharCode(rom[i]);
     names.push(n);
   }
-  assert.deepEqual(names, ["ECHO", "PAUSE", "CD", "DIR", "CON", "UNLOAD", "CLS"], "KEYTAB holds the CCP's built-ins, ECHO and PAUSE first at ABI 6.7, TYPE, ERA and REN the shell's, and nothing else");
+  assert.deepEqual(names, ["ECHO", "PAUSE", "CD", "CON", "UNLOAD"], "KEYTAB holds the CCP's built-ins, ECHO and PAUSE first at ABI 6.7, TYPE, ERA and REN the shell's, DIR and CLS SHELL.COM's at ABI 6.8, and nothing else");
 });
 
 test("SAVE is no built-in: SAVE 1 X.COM says SAVE?, fails and writes no file, at the ROM's prompt and at the shell's", async () => {
@@ -485,12 +487,30 @@ test("SH3 moved names", async () => {
   for (const n of ["COPY", "DEL", "SERVICES"]) assert.match(c.command(n), /C\r\n/, `${n}.COM runs`);
 });
 
-test("SH3 separators ordinary", async () => {
+/** Type LINE and run until the bare prompt reads a line again. */
+function bareAt(m, line) {
+  const from = m.output.length;
+  m.type(`${line}\r`);
+  m.runUntil(() => m.ready() && /\r\n\d*[A-P](:\S*)?>$/.test(m.text(from)), 400_000_000, line);
+  return m.text(from);
+}
+
+// The ROM splits every line at ! and at & after a blank, with no shell too.
+test("SH3 separators split the bare prompt's line", async () => {
   const m = await machine(bareFiles);
-  assert.match(m.command("DIR!TYPE H.TXT"), /DIR!TYPE\?/, "! is an ordinary character");
-  assert.match(m.command("X&TYPE"), /X&TYPE\?/, "and & is");
-  m.command("X !TYPE H.TXT");
-  assert.doesNotMatch(m.text(m.mark ?? 0), /hello/);
+  assert.equal(bareAt(m, "X!ECHO two"), "X!ECHO two\r\r\nC\r\nA:SYSTEM>ECHO two\r\ntwo\r\nA:SYSTEM>", "! separates, each later piece echoed after its own prompt");
+  assert.match(bareAt(m, "NONE!X"), /\r\nNONE\?\r\n\r\nA:SYSTEM>X\r\nC\r\n/, "the piece after ! runs whatever the last returned");
+  const skipped = bareAt(m, "NONE &X");
+  assert.match(skipped, /\r\nNONE\?\r\n/);
+  assert.doesNotMatch(skipped, />X\r|C\r\n/, "the piece after & is skipped, unechoed, when the last failed");
+  assert.equal(code(m), 0xff00, "and the failure's code stands");
+  assert.match(bareAt(m, "X &ECHO two"), /\r\nC\r\nA:SYSTEM>ECHO two\r\ntwo\r\n/, "and runs when it did not");
+  assert.match(bareAt(m, "X&TYPE"), /\r\nX&TYPE\?\r\n/, "an & inside a word is text");
+  const typed = bareAt(m, "X !TYPE H.TXT");
+  assert.match(typed, /\r\nC\r\nA:SYSTEM>TYPE H\.TXT\r\nTYPE\?\r\n/, "TYPE is the shell's: the second piece is refused");
+  assert.doesNotMatch(typed, /hello/);
+  assert.match(bareAt(m, "&X"), /\r\n&X\?\r\n/, "a line that starts with & is refused whole");
+  assert.deepEqual(m.violations, []);
 });
 
 test("SH3 explicit CMD requires the shell", async () => {
@@ -500,19 +520,11 @@ test("SH3 explicit CMD requires the shell", async () => {
   assert.equal(code(m), 0xff00);
 });
 
-/** Type LINE and run until the bare prompt reads a line again. */
-function bareAt(m, line) {
-  const from = m.output.length;
-  m.type(`${line}\r`);
-  m.runUntil(() => m.ready() && /\r\n\d*[A-P](:\S*)?>$/.test(m.text(from)), 400_000_000, line);
-  return m.text(from);
-}
-
-test("SH3 47 runs whole", async () => {
+test("SH3 47 lines split as typed lines do", async () => {
   const m = await machine(bareFiles);
   assert.match(bareAt(m, "CH"), /A(:\S*)?>ECHO hello\r\nhello\r\n/, "echoed after the prompt and run");
   const t = bareAt(m, "CH2");
-  assert.match(t, /A(:\S*)?>ECHO hello!ECHO hello\r\nhello!ECHO hello\r\n/, "echoed whole, and one command: ECHO with the tail");
+  assert.equal(t, "CH2\r\r\n\r\nA:SYSTEM>ECHO hello\r\nhello\r\nA:SYSTEM>ECHO hello\r\nhello\r\nA:SYSTEM>", "split at !: two commands, each echoed after its own prompt up to its separator");
 });
 
 /** The build's ROM with EDIT(bytes, at) applied. */
@@ -532,26 +544,31 @@ async function mutantMachine(mut, files) {
   return m;
 }
 
-/** DIR on a 40-column VDP (VDP.SVC by a CON VDP 40 startup line) with no shell, under ROM (the build's when not given): its first three names' row. */
-function dirAt40(mut) {
+/** DIR /W on a 40-column VDP (VDP.SVC by a CON VDP 40 startup line) under SHELL (the build's SHELL.COM when not given): its listing. */
+function dirAt40(shell = SHELL_COM) {
   const image = standardCard();
   for (const f of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) volume(image, "A").write(f, new Uint8Array(300));
+  withTransient(image);
+  volume(image, "A").write("SHELL.COM", shell);
   withDisplay(image, { tms: true, matrix: true, width: 40 });
-  const m = new Machine({ ...(mut ?? romFor()), sdImage: image, tms: true, matrix: true, clock: TEST_CLOCK });
+  const m = new Machine({ ...romFor(), sdImage: image, tms: true, matrix: true, clock: TEST_CLOCK });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt");
   assert.deepEqual([m.read(m.sym("CONMOD")), m.read(m.sym("VWID"))], [1, 40], "CRT:, VDP.SVC's, at 40 columns");
-  return m.command("DIR");
+  return m.command("DIR /W");
 }
 
+// The packed listing is SHELL.COM's DIR /W, which asks TN_INFO for the width.
 test("SH2 mutant: DIR with its own width removed lays out 80 columns on 40", () => {
   assert.match(dirAt40(), /\r\nCOPY\.COM TERM\.COM PROBE\.COM MANUAL\.TXT\r\nREADME\.TXT /, "packed to 40 columns, the build's");
-  // DIRREADY's LD A,(VWID) made LD A,80 and a NOP: columns for the serial terminal.
-  const mut = romWith((b, at, symbols) => {
-    const v = symbols.get("VWID");
-    const i = findIn(b, at("DIRREADY"), [0x3a, v & 0xff, v >> 8], 32);
-    b[i] = 0x3e; b[i + 1] = 80; b[i + 2] = 0x00;
-  });
-  assert.doesNotMatch(dirAt40(mut), /\r\nCOPY\.COM TERM\.COM PROBE\.COM MANUAL\.TXT\r\nREADME\.TXT /);
+  // DIRREADY's LD A,L, OR A and JR NZ,DIRW80 made NOPs, so LD A,80 always runs: columns for the serial terminal.
+  const mut = Uint8Array.from(SHELL_COM);
+  const site = [0x7d, 0xb7, 0x20, 0x02, 0x3e, 80, 0x32];
+  const sites = [...mut.keys()].filter((i) => site.every((x, j) => mut[i + j] === x));
+  assert.equal(sites.length, 1, "the one width test in SHELL.COM");
+  mut.fill(0, sites[0], sites[0] + 4);
+  const wide = dirAt40(mut);
+  assert.doesNotMatch(wide, /\r\nCOPY\.COM TERM\.COM PROBE\.COM MANUAL\.TXT\r\nREADME\.TXT /);
+  assert.match(wide, /\r\nCOPY\.COM TERM\.COM PROBE\.COM MANUAL\.TXT README\.TXT /, "a row of 80 columns' names");
 });
 
 test("explicit-type guard bypass reproduces the legacy CMD-to-COM defect", async () => {

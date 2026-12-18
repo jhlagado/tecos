@@ -32,7 +32,7 @@ VIDICLR:
 
 VIDIC1:
   ld hl,$8180    ; R1 = 80h
-  jp VPAIR
+; Fall through.
 
 ; Write L then H to VDPCTL without a
 ; maskable handler splitting the pair.

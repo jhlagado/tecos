@@ -18,6 +18,7 @@ import { setDisplayLine } from "../host/card.mjs";
 import { toLatin1 } from "../tools/lib/bytes.mjs";
 
 import { lineMax } from "./lib/line.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
 
 const HOOK = await hookSvc();
@@ -73,9 +74,9 @@ test("SH16 version fields", () => {
   assert.match(inc, /^SVCFMT EQU 4$/m);
   assert.equal(ABI.TN_SHELL, 16);
   assert.equal(ABI.TN_GLYPH, 17);
-  assert.equal(ABI.TN_COUNT, 29);
+  assert.equal(ABI.TN_COUNT, 30);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 7], "TNA 6.7 has a RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 8], "TNA 6.8 has a RAM entry");
   for (const f of [SHELL.file, MON3.file, HOOK.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
   assert.match(readFileSync(resolve(ROOT, "tools/build.mjs"), "utf8"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });
@@ -136,7 +137,7 @@ test("SH5 line at each prompt", () => {
   at(m, "HOOK.SVC", { re: S });
   const calls = () => hw(m, "LINES");
   let n = calls();
-  for (const line of ["CON", "B:", "A:", "", "DIR B.TXT", "SAY"]) {
+  for (const line of ["CON", "B:", "A:", "", "ECHO B.TXT", "SAY"]) {
     at(m, line, { re: S });
     assert.equal(calls(), n + 1, `one LINE call after ${JSON.stringify(line)}`);
     n = calls();
@@ -245,24 +246,31 @@ test("SH5 history only after line", () => {
 });
 
 test("SH5 page", () => {
-  // From ABI 5.6 the ROM pages DIR itself: a shell's PAGE word is not called.
-  const m = bare({ "B.TXT": HELLO });
+  // From ABI 5.6 the ROM pages a listing itself: a shell's PAGE word is not
+  // called. The listing is a program's, each byte through TN_PAGE: LD
+  // HL,text; then LD A,(HL); OR A; RET Z; LD E,A; PUSH HL; LD C,TN_PAGE; CALL
+  // TEC_SVC; POP HL; INC HL; JR to the next.
+  const lister = Uint8Array.from([0x21, 0x11, 0x01, 0x7e, 0xb7, 0xc8, 0x5f, 0xe5, 0x0e, ABI.TN_PAGE, 0xcd, ABI.TEC_SVC & 0xff, ABI.TEC_SVC >> 8, 0xe1, 0x23, 0x18, 0xf2,
+    ...Buffer.from("B.TXT\r\n\0", "latin1")]);
+  const m = bare({ "LIST.COM": lister });
   at(m, "HOOK.SVC", { re: S });
   const p = hw(m, "PAGES");
-  assert.match(at(m, "DIR", { re: S }), /B\.TXT/);
+  assert.match(at(m, "LIST", { re: S }), /B\.TXT/);
   assert.equal(hw(m, "PAGES"), p, "PAGE never called");
 });
 
 test("SH5 no hook", () => {
-  // With no shell the ROM still pages: DIR of 200 names on serial's 24
-  // rows waits at [more] after 23 rows of names, the command's own row
-  // scrolled away, then lists the rest.
+  // With no shell the ROM still pages: A:SHELL.COM DIR /W of 200 names on
+  // serial's 24 rows waits at [more] after 23 rows of names, the command's
+  // own row and the blank row before a program scrolled away, then lists
+  // the rest.
   const files = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(0)]));
-  const m = bare(files);
+  const m = bare({ ...files, "SHELL.COM": SHELL_COM });
   m.mark = m.output.length;
-  m.type("DIR\r");
+  m.type("A:SHELL.COM DIR /W\r");
   const first = m.expect(/\[more\]$/, { maxCycles: 900_000_000 });
-  assert.equal(count(first, /\r\n/g), 24, "the command's line end and 23 rows, then [more]");
+  assert.equal(count(first, /\r\n/g), 25, "the command's line end, the blank row before a program and 23 rows, then [more]");
+  assert.equal(count(first, /\.[A-Z]{3}\r\n/g), 23, "23 rows of names");
   m.type(" ");
   const rest = m.expect(/\r\n[A-P](:\S*)?>$/, { maxCycles: 900_000_000 });
   assert.equal(count(first, /F\d{3}\.DAT/g) + count(rest, /F\d{3}\.DAT/g), 200, "and the rest");
@@ -527,15 +535,15 @@ test("SH14 mon3 enter and again", () => {
 test("SH14 card startup", async () => {
   const { displayFiles, STARTUP_LINES } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
-  assert.deepEqual(toLatin1(files[0].bytes.subarray(1, 4)), "TS\x02", "the card's SHELL.COM is the marked transient shell, version 2");
-  assert.deepEqual([...files[1].bytes], [...SHELL.file], "the card's SHELL.SVC is the build's");
-  assert.deepEqual([...files[2].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
-  assert.deepEqual([...files[3].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
-  assert.equal(toLatin1(files[4].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "the transient shell first");
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"], "SHELL.COM the one shell");
+  assert.deepEqual([...files[0].bytes], [...SHELL_COM], "the card's SHELL.COM is the build's transient shell");
+  assert.deepEqual([...files[1].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
+  assert.deepEqual([...files[2].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
+  assert.equal(toLatin1(files[3].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "the transient shell first");
   assert.deepEqual(STARTUP_LINES, ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
   const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
-  for (const name of ["SHELL.COM", "SHELL.SVC"]) assert.ok(recipe.components.some((c) => c.name === name), `${name} on the starter card`);
+  assert.ok(recipe.components.some((c) => c.name === "SHELL.COM"), "SHELL.COM on the starter card");
+  assert.ok(!recipe.components.some((c) => c.name === "SHELL.SVC"), "and no SHELL.SVC");
 });
 
 const startupOf = (image) => toLatin1(volume(image, "A").read("STARTUP.CMD")).split("\x1a")[0];
@@ -554,7 +562,7 @@ test("SH14 display line after the shell", () => {
   setDisplayLine(old, "tms", 80);
   assert.equal(startupOf(old), "CON VDP 80\r\n", "a card with no SHELL.SVC: the display line first");
   // A card that names SHELL.COM keeps it first, though it holds SHELL.SVC.
-  for (const [startup, shell] of [[["VDP.SVC", "TYPE HELLO.TXT", "SHELL.COM"], "SHELL.COM"], [["A:SHELL.COM!GLCD.SVC", "SHELL.SVC"], "A:SHELL.COM"], [["SHELL.SVC", "SHELL.COM"], "SHELL.SVC"]]) {
+  for (const [startup, shell] of [[["VDP.SVC", "TYPE HELLO.TXT", "SHELL.COM"], "SHELL.COM"], [["A:SHELL.COM!GLCD.SVC", "SHELL.SVC"], "A:SHELL.COM"], [["!A:SHELL.COM!GLCD.SVC!", "SHELL.SVC"], "A:SHELL.COM"], [["SHELL.SVC", "SHELL.COM"], "SHELL.SVC"]]) {
     const image = shellCard({ "SHELL.COM": PUT_COM }, { startup });
     setDisplayLine(image, "tms", 40);
     const rest = startup.includes("TYPE HELLO.TXT") ? ["TYPE HELLO.TXT"] : [];
@@ -564,8 +572,8 @@ test("SH14 display line after the shell", () => {
 
 test("SH14 card pieces", () => {
   const cases = [
-    [["GLCD.SVC &TYPE X!DIR"], "TYPE X!DIR"],
-    [["SAY!GLCD.SVC &TYPE X"], "SAY &TYPE X"],
+    [["GLCD.SVC &TYPE X!DIR"], "GLCD.SVC &TYPE X!DIR"],
+    [["SAY!GLCD.SVC &TYPE X"], "SAY!GLCD.SVC &TYPE X"],
     [["SAY!CON VDP 40!:TYPE X"], "SAY &TYPE X"],
     [["SAY!GLCD.SVC!:TYPE X"], "SAY &TYPE X"],
     [["SAY!VDP.SVC!:TYPE X"], "SAY &TYPE X"],
@@ -581,7 +589,8 @@ test("SH14 card pieces", () => {
 });
 
 test("SH14 card boards", async () => {
-  // The resident shell's startup, as starter cards 40 and 41 have it.
+  // The resident shell's startup, as starter cards 40 and 41 have it, with
+  // shellCard's SHELL.SVC: the starter's own files no longer hold it.
   const { displayFiles, RESIDENT_LINES, startupBytes } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
   const card = () => {
@@ -1080,8 +1089,14 @@ test("SH9 typed origin", () => {
 
 test("SH9 mutant: SCROPEN starting a record late skips the script's first record", () => {
   const mut = romMutant((b, s) => {
-    const i = find(b, s("SCROPEN"), [0x21, 0xff, 0xff], 48); // LD HL,-1: one before record 0
-    b[i + 1] = b[i + 2] = 0;
+    // SCROPEN clears the record number with the rest of the FCB's tail. The
+    // mutant counts it up once before the open, from the ROM's unused end.
+    const sfcb = s("SFCB") + 0xc000;
+    const i = find(b, s("SCROPEN"), [0x11, sfcb & 0xff, sfcb >> 8, 0x0e, 15], 48); // LD DE,SFCB; LD C,15
+    const patch = 0x3ff0;
+    assert.ok(b.subarray(patch, patch + 8).every((v) => v === 0xff), "the patch is in unused ROM");
+    b.set([0x21, (sfcb + 33) & 0xff, (sfcb + 33) >> 8, 0x34, 0x11, sfcb & 0xff, sfcb >> 8, 0xc9], patch); // LD HL,SFCB+33; INC (HL); LD DE,SFCB; RET
+    b.set([0xcd, patch & 0xff, 0xc0 + (patch >> 8)], i);
   });
   // The ROM alone: the mutant skips STARTUP.CMD's one record too, so no
   // shell loads; ECHO marks the lines.

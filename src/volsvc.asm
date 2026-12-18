@@ -297,16 +297,8 @@ VRESET:
 
   xor a
   ld (BUFOK),a
-  ld hl,1
-  inc c
-
-VRS1:
-  dec c
-  jr z,VRS2
-  add hl,hl
-  jr VRS1
-
-VRS2:
+  ld a,c
+  call MASKA     ; drive bit in HL
   ex de,hl
   ld c,37
   call BDOS

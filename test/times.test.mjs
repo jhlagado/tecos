@@ -165,7 +165,7 @@ test("with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it comp
   assert.deepEqual(six(m), SLOTS6.map(() => [0, 0, 0, 0, 0, 0, 0, 0xc9]), "RST 1 to 6 swept after BAZC and TIMES");
   assert.ok(run.includes(RUN.join("\r\n") + "\r\n"), run);
   assert.ok(m.videoConsole(), "the VDP is still the console");
-  keys(m, "dir /w times.*\r", "DIR", () => m.ready());
+  keys(m, "dir times.*\r", "DIR", () => m.ready()); // the resident shell's own listing
   const g = m.screen();
   assert.ok(g.some((l) => l.includes("TIMES.BAS")) && g.some((l) => l.includes("TIMES.COM")), g.join("\n"));
   assert.equal(g.filter((l) => l.trim()).at(-1), "A:SYSTEM>", "the VDP's prompt");

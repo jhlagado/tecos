@@ -231,25 +231,95 @@
       "bytes": 3145,
       "sha256": "e451fed071a8c999952e8ac0f1bfe797984213255978dfd2c1dfadba5e157f25"
     },
-    "TBUG.SVC": {
-      "env": "TBUG_SVC",
-      "default": "../tbug/dist/TBUG.SVC",
-      "source": "jhlagado/tbug 9939d1a, dist/TBUG.SVC",
-      "repo": "jhlagado/tbug",
-      "commit": "9939d1ad6f7d59013690a78da02efa0dca10a59a",
-      "path": "dist/TBUG.SVC",
-      "bytes": 10328,
-      "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
+    "LIVE.SVC": {
+      "env": "LIVE_SVC",
+      "default": "../tecos-live/build/candidate/files/LIVE.SVC",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVE.SVC",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/LIVE.SVC",
+      "bytes": 829,
+      "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
     },
-    "TBUG.HLP": {
-      "env": "TBUG_HLP",
-      "default": "../tbug/dist/TBUG.HLP",
-      "source": "jhlagado/tbug 9939d1a, dist/TBUG.HLP",
-      "repo": "jhlagado/tbug",
-      "commit": "9939d1ad6f7d59013690a78da02efa0dca10a59a",
-      "path": "dist/TBUG.HLP",
-      "bytes": 4224,
-      "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
+    "LIVEDBG.SVC": {
+      "env": "LIVEDBG_SVC",
+      "default": "../tecos-live/build/candidate/files/LIVEDBG.SVC",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEDBG.SVC",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/LIVEDBG.SVC",
+      "bytes": 12612,
+      "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+    },
+    "LIVEED.SVC": {
+      "env": "LIVEED_SVC",
+      "default": "../tecos-live/build/candidate/files/LIVEED.SVC",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEED.SVC",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/LIVEED.SVC",
+      "bytes": 13044,
+      "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+    },
+    "LIVEDSK.SVC": {
+      "env": "LIVEDSK_SVC",
+      "default": "../tecos-live/build/candidate/files/LIVEDSK.SVC",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEDSK.SVC",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/LIVEDSK.SVC",
+      "bytes": 11375,
+      "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+    },
+    "LIVEDBG.HLP": {
+      "env": "LIVEDBG_HLP",
+      "default": "../tecos-live/build/candidate/files/LIVEDBG.HLP",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEDBG.HLP",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/LIVEDBG.HLP",
+      "bytes": 6528,
+      "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+    },
+    "LIVEX.COM": {
+      "env": "LIVEX_COM",
+      "default": "../tecos-live/build/candidate/files/LIVEX.COM",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEX.COM",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/LIVEX.COM",
+      "bytes": 13849,
+      "sha256": "0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"
+    },
+    "HELLO.COM": {
+      "env": "HELLO_COM",
+      "default": "../tecos-live/build/candidate/files/EXAMPLE.COM",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/HELLO.COM",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/HELLO.COM",
+      "bytes": 128,
+      "sha256": "d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00"
+    },
+    "HELLO.TBG": {
+      "env": "HELLO_TBG",
+      "default": "../tecos-live/build/candidate/files/EXAMPLE.TBG",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/HELLO.TBG",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/HELLO.TBG",
+      "bytes": 384,
+      "sha256": "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"
+    },
+    "LIVE TAS.COM": {
+      "env": "LIVE_TAS_COM",
+      "default": "../tecos-live/build/candidate/files/TAS.COM",
+      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/TAS.COM",
+      "repo": "jhlagado/tecos-workbench",
+      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
+      "path": "starter/files/TAS.COM",
+      "bytes": 13911,
+      "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
     }
   }
 }

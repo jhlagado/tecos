@@ -271,9 +271,10 @@ test("a failed descriptor read at entry refuses with no volume and leaves the co
   const image = withTransient(tcCard([{ geometry: "G8M", label: "SYSTEM", mount: "A", files }, { geometry: "G1M", label: "WORK", mount: "B" }]));
   const m = tcMachine(image);
   const guest = cgram(m);
-  const t = visits(m, ["WBOOTR", "BDDEF", "CHDROP", tcSym("CGPUT")]);
   const e = { sp: 0, back: 0 };
   enter(m);
+  // From TC's entry: the shell's own line reaches the ROM through a warm boot.
+  const t = visits(m, ["WBOOTR", "BDDEF", "CHDROP", tcSym("CGPUT")]);
   e.sp = m.cpu.cpu.sp;
   e.back = m.read(e.sp) | (m.read(e.sp + 1) << 8);
   const fault = failReads(m, () => true);

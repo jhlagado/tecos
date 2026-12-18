@@ -61,15 +61,6 @@ PAU1:
   ld de,CRLFMSG+2 ; nothing more
   jp ERRGO       ; FF00h
 
-; CLS: the screen cleared and the
-; cursor home, by the terminal's codes;
-; the prompt then starts the top row.
-
-cmdCls:
-  ld de,ClsMsg   ; ESC [H, ESC [2J
-  call PUTSTR
-  jp MAINLOOP    ; no CRLF before it
-
 ; Retry the next console name. Input DE
 ; is the differing table byte, C
 ; includes the unconsumed suffix, B is
@@ -386,7 +377,11 @@ TAILDONE:
 
   ld (CMDTAIL),a
   xor a
+  bit 0,d        ; 127 fills page zero
+  jr nz,tailFull
   ld (de),a      ; zero after tail
+
+tailFull:
   ld de,CMDTAIL
   jp SETDMA      ; 26: default DMA
 
@@ -723,8 +718,12 @@ SCROPEN:
   ld bc,12
   ldir           ; drive, name, type
   xor a
-  ld (SOPEN),a   ; none open yet
-  ld b,24
+
+; Clear the FCB tail and SOPEN through
+; SEOF. Start at record and offset zero
+; with no record buffered.
+
+  ld b,SORG-SFCB-12
 
 SCRO1:
   ld (de),a      ; the rest clear
@@ -737,12 +736,7 @@ SCRO1:
   scf
   ret z
   ld (SOPEN),a   ; open
-  ld hl,-1       ; one before record 0
-  ld (SFCB+33),hl
-  ld a,128       ; no record yet
-  ld (SOFF),a
-  xor a
-  ld (SEOF),a    ; not ended
+  or a           ; successful open
   ret
 
 ; The script's next line, zero-ended,

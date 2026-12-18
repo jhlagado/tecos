@@ -17,8 +17,7 @@ ROM table at `C003h`.
   card's `STARTUP.CMD` starts the transient shell, `SHELL.COM`, which keeps
   no resident pages, so the TPA stays 47,157 bytes with the LCD's console or
   the serial terminal, 46,336 with the VDP's driver and 46,080 with the
-  GLCD's. The resident shell, `SHELL.SVC`, stays on the card for use by name
-  and leaves 45,824, 45,056 and 44,800.
+  GLCD's. `SHELL.COM` is the only shell on new starter cards.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
 - An SD card holding a container of CP/M volumes, built and edited on a PC
@@ -34,6 +33,12 @@ ROM table at `C003h`.
 Everything described here has run only in the Debug80 TEC-1G model; it has
 not yet run on a physical board.
 
+On SYSTEM, type `LIVE HELLO` to debug the supplied example or `LIVE MARK`
+to create a project. Press E to edit, Esc to return to Debug, S to save
+and Q to quit. Keep the COM and TBG files together. The ASM volume
+includes LIVEX for exporting assembly. The starter uses the TAS build
+that writes LIVE metadata. The ROM build keeps its own assembler pin.
+
 ## Build and test
 
 Node.js 20 or later.
@@ -44,7 +49,7 @@ Node.js 20 or later.
   tas_stage=
   trap 'if [ -n "$tas_stage" ]; then rm -rf "$tas_stage"; fi' EXIT
   npm ci
-  npm run inputs   # pinned TED.COM, TAS.COM, BAZC.COM, BAZC.RTL and BOUNCE.BAS
+  npm run inputs   # fetch the pinned applications and LIVE files
   mkdir -p .inputs
   if [ -d .inputs/tas-host ]; then
     node --input-type=module -e 'import { tasAssembler } from "./tools/lib/tas-rom.mjs"; await tasAssembler();'
@@ -102,26 +107,20 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. To move TBUG to a new
-build, commit the build to TBUG's `dist/` there
-(`node tools/build.mjs --preview --refresh-dist --tecos <this checkout> --tas <TAS 9f3fa5c>`),
-push it, and then run here:
+by repository, commit, path, size and SHA-256. For a tecos-mon3 update run
 
 ```sh
-npm run pin -- <tbug commit or branch> TBUG.SVC TBUG.HLP
-npm run inputs -- --refresh TBUG.SVC TBUG.HLP
+npm run pin -- <commit> MON3.SVC MRUN.COM
+npm run inputs -- --refresh MON3.SVC MRUN.COM
 npm run media
 ```
 
-MON3.SVC and MRUN.COM move the same way, from a tecos-mon3 commit. The
-tests that measure a pinned file's size, pages or screens follow it: run
+The tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC,
 SHELL.SVC, SHELL.COM, DEMO.COM, and the tests' programs and services. The distributed
-MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3),
-and TBUG.SVC and TBUG.HLP are TBUG's 40-page Preview build, committed to
-TBUG's `dist/`. TAS
+MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3). TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
 binary on the card.
@@ -177,13 +176,13 @@ tools/starter-history.mjs --rebuild` (starter card 27 on) and brought up to
 date by `npm run media` for the card it builds. So a card from starter card 39
 gets the `GLCD.SVC` that `CON GLCD` loads and the current `VDP.SVC`. A card
 saved before the shell, with neither shell file and either no `MON3.SVC` or the
-pre-shell version, also gets the starter card's `SHELL.SVC`, and its
-`MON3.SVC` in place of the old one. `SHELL.SVC` goes first in its
+pre-shell version, also gets the starter card's `SHELL.COM`, and its
+`MON3.SVC` in place of the old one. `SHELL.COM` goes first in its
 `STARTUP.CMD`, and the card's later lines there, which the ROM alone never
 ran, now run under the shell. On a newer card a `SHELL.SVC` its user erased
 stays erased. To boot to the bare CCP, remove the shell line from
-`STARTUP.CMD`. Both shells can still be started manually. A card from starter card 40 or 41 gets `SHELL.COM` and keeps
-`SHELL.SVC` first in its `STARTUP.CMD`. If the files can't all be written, for a full volume or
+`STARTUP.CMD`. Type `A:SHELL.COM` to start it again. Cards that already use `SHELL.SVC`
+keep their own copy and startup choice. If the files can't all be written, for a full volume or
 directory, none is, the card gets its display line alone and the page says
 why. Files can be copied onto and off the card from the page,
 which resets the TEC-1G so CP/M sees the change.
@@ -222,9 +221,9 @@ the transient shell, `SHELL.COM` ([docs/shell.md](docs/shell.md)), which adds
 `TYPE`, `ERA`, `REN`, `COPY`, `DEL` (another name for `ERA`), `SERVICES`,
 which lists the services loaded, `DIR` with each file's size, and lines of
 several commands. `EXIT` returns to the ROM's prompt and `A:SHELL.COM` starts
-it again. `SHELL.SVC`, typed by name, installs the same shell resident. The starter card has four drives:
+it again. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
-each with the shell, `VDP.SVC`, `GLCD.SVC`, TED and the TBUG debugger; B: holds WORK, the
+each with the shell, `VDP.SVC`, `GLCD.SVC` and TED; B: holds WORK, the
 2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command
 name tries the current drive, then A:, for a COM file, so programs on A: run
@@ -265,7 +264,7 @@ current rules, qualification and provenance.
 
 The standalone `MON3.SVC` supplies BIN and Intel HEX loading and the MON-3
 `RST 10h` API for a compatible runner. Installing it returns to the Tecos
-prompt. TBUG runner integration is pending. Build the source-only example
+prompt. Build the source-only example
 with `TAS HELLO3 HELLO3.BIN`. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
 for its client interface.
 

@@ -60,9 +60,8 @@ characters, then press Enter. Escape runs nothing.
 Enter on a `.CMD` script runs it and leaves you at the prompt, with
 or without Shift. Enter on any other file opens it in the editor.
 
-Running needs the shell to be running, which splits the command line
-at each `!`. Shift is read from the board's keyboard, so a serial
-terminal has Enter alone.
+Shift is read from the board's keyboard, so a serial terminal has
+Enter alone.
 
 ## Copying and moving
 

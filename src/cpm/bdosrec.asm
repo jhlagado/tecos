@@ -162,7 +162,7 @@ WRITERC:
 ; result through RETA.
 
 FNREADSQ:
-  jp READSEQ
+; Fall through.
 
 ; Read PARAM's FCB record CR into DMA.
 ; Advance CR after a successful read.

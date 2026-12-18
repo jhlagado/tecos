@@ -376,7 +376,7 @@ test("TN_FONT, 15, is refused from ABI 5.2: TN_EBAD with carry, HL and DE as pas
   assert.equal(r.hl, 0x1234, "HL unchanged");
   assert.equal(r.de, 0x5678, "DE unchanged");
   assert.deepEqual(Array.from({ length: 0x0f00 - 0x0100 }, (_, i) => m.read(0x0100 + i)), tpa, "0100h-0EFFh unchanged");
-  assert.equal(m.read(0xc007), 7, "ABI minor 7");
+  assert.equal(m.read(0xc007), 8, "ABI minor 8");
 });
 
 test("hardware services: stack depths", () => {

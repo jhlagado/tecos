@@ -278,19 +278,8 @@ CFLUSH:
   ld c,a
   ld b,0
 CFS1:
-  ld a,(HKRPOS)
-  ld hl,HKRLEN
-  cp (hl)
+  call hkNext
   jr nc,CFSEND
-  ld e,a
-  ld d,0
-  ld hl,HKROUND
-  add hl,de
-  ld a,(hl)
-  ld hl,HKRPOS
-  inc (hl)
-  cp $FF
-  jr z,CFS1
   cp c
   jr z,CFS1
   push bc
@@ -322,11 +311,9 @@ CTAKE:
 ; services within their caller stack.
 
 CTPASS:
-  ld a,(HKRPOS)
-  ld hl,HKRLEN
-  cp (hl)
+  call hkNext
   jr nc,CTDONE
-  call HKONE
+  call CWRITE
   jr CTPASS
 
 CTDONE:
@@ -608,7 +595,7 @@ CPFLSH:
 CKEY:
   ld a,(CANY)
   or a
-  jp z,CPOUT     ; none held behind
+  jr z,CPOUT     ; none held behind
   push de
   call CDI
   ld a,NLINES    ; no line excluded

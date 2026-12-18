@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
 import { TEST_CLOCK, boot, program, romFor, volume } from "./lib/fixtures.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 import { createContainer, descriptorAt, headerChecksum, tableSum } from "../tools/lib/container.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
@@ -19,6 +20,7 @@ function card(n = 20, drives = 2) {
 async function machine(image = card()) {
   const a = volume(image, "A");
   a.write("MOUNT.COM", (await program("mount")).bytes);
+  a.write("SHELL.COM", SHELL_COM); // for its DIR, which A:SHELL.COM runs from the bare prompt
   volume(image, "B").write("DATA.TXT", Buffer.from("REC1....".padEnd(128, ".") + "REC2....".padEnd(128, ".") + "\x1a", "latin1"));
   volume(image, "ARCHIVE").write("OLD.DAT", new Uint8Array(128));
   return boot(image);
@@ -41,7 +43,7 @@ test("a format 1.1 card of 20 volumes boots, its vectors in two G8M slots, and M
 test("MOUNT takes a volume by label or index, refuses one in use, A: left empty and a drive without a slot, and unmounts", async () => {
   const m = await machine();
   assert.match(m.command("MOUNT B: ARCHIVE"), /B: ARCHIVE/);
-  assert.match(m.command("DIR B:"), /OLD\.DAT/, "B:'s next access reads the new volume's directory");
+  assert.match(m.command("A:SHELL.COM DIR /W B:"), /\r\nOLD\.DAT\r\n/, "B:'s next access reads the new volume's directory");
   assert.deepEqual(drvidx(m), [1, 8, 0, 0]);
   assert.match(m.command("MOUNT B: 0"), /Cannot mount/, "A:'s volume");
   assert.match(m.command("MOUNT A:"), /Cannot unmount/);
@@ -114,8 +116,9 @@ test("unmounting the current drive leaves the prompt on A:, and the next command
   assert.doesNotMatch(out, /Select/);
   assert.match(out, /\r\nA(:\S*)?>$/, "the CCP takes A:");
   assert.equal(m.read(4), 0x00, "0004h: drive A");
-  const dir = m.command("DIR", { maxCycles: 60_000_000 });
+  const dir = m.command("A:SHELL.COM DIR /W", { maxCycles: 60_000_000 });
   assert.doesNotMatch(dir, /Bdos Err/);
+  assert.match(dir, /\r\nMOUNT\.COM SHELL\.COM\r\n/, "A:'s files listed");
   assert.match(dir, /\r\nA(:\S*)?>$/);
   assert.match(m.command("MOUNT B: WORK", { maxCycles: 60_000_000 }), /B: WORK/);
   assert.match(m.command("B:"), /\r\nB(:\S*)?>$/, "B: again once it has a volume");

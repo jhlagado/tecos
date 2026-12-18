@@ -87,22 +87,31 @@ HKONE:
   or a
   ret z
 HKPICK:
-  ld a,(HKRPOS)
-  ld hl,HKRLEN
+  call hkNext
+  jp c,CWRITE
+  call HKRESET   ; begin another round
+  jr HKPICK
+
+; Carry gives the next line in A.
+; Skip deleted entries. Only HKONE may
+; renew the round. Keep BC for CFLUSH.
+
+hkNext:
+  ld hl,HKRPOS
+  ld a,(hl)
+  inc hl         ; HKRLEN
   cp (hl)
-  jr c,HKREADY
-  call HKRESET
-HKREADY:
+  ret nc
+  dec hl
+  inc (hl)
   ld e,a
   ld d,0
   ld hl,HKROUND
   add hl,de
   ld a,(hl)
-  ld hl,HKRPOS
-  inc (hl)
   cp $FF
-  jr z,HKPICK
-  jp CWRITE
+  jr z,hkNext
+  ret            ; live line below FFh
 
 ; Snapshot current first-dirty order for a bounded complete pass. The
 ; caller excludes a directory line when its data prerequisites are pending.
@@ -269,65 +278,6 @@ HKBINEST:
   pop af
   ret
 
-; The RAM BIOS table still targets these wrappers, preserving installed
-; hooks and the original handler labels for a hook's normal call-through.
-
-HKBI2:
-  call HKBENTER
-  jp BCONSTC
-
-HKBI3:
-  call HKBENTER
-  jp BCONIN
-
-HKBI4:
-  call HKBENTER
-  jp BCONOUT
-
-HKBI5:
-  call HKBENTER
-  jp BLIST
-
-HKBI6:
-  call HKBENTER
-  jp BPUNCH
-
-HKBI7:
-  call HKBENTER
-  jp BREADER
-
-HKBI8:
-  call HKBENTER
-  jp BHOME
-
-HKBI9:
-  call HKBENTER
-  jp BSELDSK
-
-HKBI10:
-  call HKBENTER
-  jp BSETTRK
-
-HKBI11:
-  call HKBENTER
-  jp BSETSEC
-
-HKBI12:
-  call HKBENTER
-  jp BSETDMA
-
-HKBI13:
-  call HKBENTER
-  jp BREAD
-
-HKBI14:
-  call HKBENTER
-  jp BWRITE
-
-HKBI15:
-  call HKBENTER
-  jp BLISTST
-
-HKBI16:
-  call HKBENTER
-  jp BSECTRN
+; Public BIOS entries call HKBENTER
+; immediately before their functional
+; handlers in bios.asm and console.asm.

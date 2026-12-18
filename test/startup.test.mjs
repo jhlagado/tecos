@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { makeSvc } from "../tools/lib/svc.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 import { Machine } from "./lib/machine.mjs";
 import { ABI, GLCD_SVC, VDP_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
@@ -29,6 +30,9 @@ function start(files, { key = false, shell = false, rom, ...opts } = {}) {
   if (key) m.tec1g.applyKeySilent(0x01, true);
   return m;
 }
+// A listing of one name from the bare prompt, by SHELL.COM's DIR run by name, and its row.
+const LIST = "A:SHELL.COM DIR /W HELLO.TXT";
+const LISTED = /\r\n\r\nHELLO\.TXT\r\n/;
 const prompt = (m, max = 400_000_000) => m.runUntil(() => m.ready() && /[A-P](:\S*)?>$/.test(m.text(0)), max, "a usable prompt");
 
 test("each line runs, echoed, and a failing one prints its message; a warm boot doesn't run the file", () => {
@@ -319,7 +323,7 @@ for (const [name, lines] of [
 
 /** A machine whose A:STARTUP.CMD record reads as a bad sector, run through up to 12 error keys. */
 function unreadable(rom) {
-  const m = start({ "STARTUP.CMD": startupFile("NEVERRUN") }, rom ? { rom } : {});
+  const m = start({ "STARTUP.CMD": startupFile("NEVERRUN"), "SHELL.COM": SHELL_COM }, rom ? { rom } : {});
   const lba = Math.floor(Buffer.from(m.sdImage.buffer, m.sdImage.byteOffset, m.sdImage.length).indexOf("NEVERRUN") / 512);
   const step = m.step.bind(m);
   m.step = () => {
@@ -342,7 +346,7 @@ test("an unreadable file reaches a prompt, and what it held doesn't run", () => 
   assert.ok(m.ready() && /[A-P](:\S*)?>$/.test(m.text(0)));
   assert.equal((m.text(0).match(/Bad Sector/g) ?? []).length, 1, "the error closes the script: the warm boot reads it no more");
   assert.doesNotMatch(m.text(0), /NEVERRUN/);
-  assert.match(m.command("DIR HELLO.TXT"), /HELLO\.TXT/);
+  assert.match(m.command(LIST), LISTED);
 });
 
 test("mutant: SCRGET that leaves the script open through its read reports the bad sector at every warm boot", () => {
@@ -366,7 +370,7 @@ test("mutant: SCRGET that leaves the script open through its read reports the ba
 const COLDBOOT = Uint8Array.from([0x2a, 0x01, 0x00, 0x2b, 0x2b, 0x2b, 0xe9]);
 
 test("a file that cold boots the machine runs for ever, and the skip breaks it", () => {
-  const files = { "RESET.COM": COLDBOOT, "STARTUP.CMD": startupFile("RESET") };
+  const files = { "RESET.COM": COLDBOOT, "STARTUP.CMD": startupFile("RESET"), "SHELL.COM": SHELL_COM };
   const m = start(files);
   let resets = 0;
   const step = m.step.bind(m);
@@ -377,7 +381,7 @@ test("a file that cold boots the machine runs for ever, and the skip breaks it",
   m.runUntil(() => resets >= 4, 400_000_000, "four resets");
   const held = start(files, { key: true });
   prompt(held);
-  assert.match(held.command("DIR HELLO.TXT"), /HELLO\.TXT/);
+  assert.match(held.command(LIST), LISTED);
 });
 
 test("a startup file whose program jumps to C000h warm boots once, as a program's run into the ROM does (B1), and the prompt comes back", () => {

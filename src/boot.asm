@@ -23,7 +23,7 @@ RSTENT:
   ld a,($0002)
 
   cp HIGH(RSTENT)
-  jp nz,WBOOTR
+  jr nz,WBOOTR
 
 ; BIOS function 0 enters COLD directly.
 ; Disable interrupts and use fixed
@@ -189,7 +189,7 @@ RSLCAP:
 
 ; Require W>=SVCFLOOR and either W=S or
 ; page-aligned W with page <= S's page.
-; Do not compare W with PZTOP: SVCLOAD
+; Do not compare W with PZTOP: svcCore
 ; lowers the BDOS entry before INIT, so
 ; a reset can recover a hung INIT.
 
