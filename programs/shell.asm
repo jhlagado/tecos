@@ -76,10 +76,11 @@ typed:
 
 %INCLUDE "../services/shellkey.asm"
 
-; Refuse the current word: an unknown
-; tool, or a built-in's refusal.
+; An unknown tool is refused.
 
 HAND:
+
+; Refuse the current word.
 
 BADW:
   ld hl,(PIECE)  ; offending word
@@ -173,7 +174,7 @@ dirMode:
   jp nz,CMDDIR   ; no: the full listing
   inc hl
   ld a,(hl)      ; switch letter
-  cp 'W'         ; the tail is upper case
+  cp 'W'         ; upper case tail
   jp nz,CMDDIR   ; other: refused there
   inc hl         ; the pattern after /W
 

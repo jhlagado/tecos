@@ -3,9 +3,9 @@
 ; holds each keyword, its last byte
 ; with bit 7 set, and its handler,
 ; entered with HL after the word, and
-; ends with a zero. Any other word goes to the
-; ROM, which runs its own commands,
-; programs and scripts.
+; ends with a zero. Any other word
+; goes to the ROM, which runs its own
+; commands, programs and scripts.
 
 BUILTIN:
   ld de,SHTAB
