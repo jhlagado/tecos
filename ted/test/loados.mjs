@@ -147,6 +147,7 @@ cases.push({
 // 9. The edges, each written as binary: a length is the text TED took,
 // an error the place it gave.
 const B = (t) => Buffer.from(t, "latin1");
+const MAX = ("w".repeat(63) + "\n").repeat(1023) + "w".repeat(63); // 65,535 bytes
 const edges = [
   ["boundary-then-nul-record", Buffer.concat([B("x".repeat(127) + "\n"), Buffer.alloc(128)]), { length: 128 }],
   ["exact-256-no-pad", B("y".repeat(127) + "\n" + "z".repeat(127) + "\n"), { length: 256 }],
@@ -162,6 +163,14 @@ const edges = [
   // bytes; one more record is refused.
   ["past-the-arena-opens-whole", B(("w".repeat(63) + "\n").repeat(1000)), { length: 64000 }],
   ["past-64k-has-no-place", B(("w".repeat(63) + "\n").repeat(1026)), { error: "EDIT error 04" }],
+  // The limit itself, and which refusal comes first near it: a bad byte at
+  // 65,536 has its place, a good byte there is one too many, and a bad
+  // byte after that one is not reached.
+  ["exact-65535", B(MAX), { length: 65535 }],
+  ["exact-65535-then-ctrlz", B(MAX + "\x1a"), { length: 65535 }],
+  ["exact-65536", B(MAX + "w"), { error: "EDIT error 04" }],
+  ["bad-at-65536-has-its-place", B(MAX + "\x01"), { error: "EDIT error 03 L1024 C64" }],
+  ["bad-after-65536-is-not-reached", B(MAX + "w\x01"), { error: "EDIT error 04" }],
 ];
 for (const [id, body, want] of edges) {
   cases.push({
