@@ -41,8 +41,9 @@ export function pendingSayFailure(m, image) {
   const acknowledgements = [], warms = [], attempts = [];
   let armed = false, refusing = true, programEntries = 0;
   const assertOwned = snapshot => {
-    assert.deepEqual([snapshot.pending, snapshot.any, snapshot.busy], [0, 1, 0]);
     assert.equal(snapshot.entries.length, 1);
+    // HOLD.DAT's one record is record 0 of its block, so its line is held.
+    assert.deepEqual([snapshot.pending, snapshot.any, snapshot.busy], [0, snapshot.entries[0].line + 2, 0]);
     assert.equal(snapshot.entries[0].block, block); assert.equal(snapshot.entries[0].dirty, 1);
     assert.deepEqual(snapshot.entries[0].payload, expected);
   };

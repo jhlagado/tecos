@@ -28,9 +28,11 @@ that block without duplicating its entry or moving its first-dirty position.
 New-allocation writes zero the untouched records; ordinary overwrites retain
 their neighbours. A block that a sequential write is still filling is held
 until writing moves on, so a file written one record at a time reaches the
-card once for each block when no flush point or write failure falls between
-its records. The hold goes by record slot and applies only while no failure
-episode is open.
+card once for each block when no failure episode is already open and no
+flush point or write failure falls between its records. The hold goes by
+record slot and applies only while no failure episode is open. In function
+45's silent mode a refused write can leave its episode open after the card
+accepts writes again, and ordinary entry then writes partly filled blocks.
 
 **Integrity takes priority at OS calls.** Each admitted outer BDOS, hardware
 service or returning BIOS call attempts one eligible dirty block before its
@@ -59,9 +61,9 @@ failed line's next retry. Successful writes remove their entry, invalidating
 its frozen slot before that cache line can be reused.
 
 The logged drive can keep multiple changed blocks. Other drives retain their
-single pending-block boundary: a write to another block writes the pending
-block first. Read caching and merging updates already received still help. A
-read-only volume continues to refuse writes.
+existing single pending-block boundary: a write to another block writes the
+pending block first. Read caching and merging updates already received still
+help. A read-only volume continues to refuse writes.
 
 ## Required flushes and failures
 

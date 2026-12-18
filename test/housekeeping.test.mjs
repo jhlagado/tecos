@@ -675,6 +675,43 @@ for (const [name, fn, bound, regs] of [["INFO", 0, 6], ["GLYPH", 17, 4, { b: 0xc
     assert.equal(r.m.read(r.m.sym("HKDEP")), 0);
   });
 }
+// The same root services with one held line queued and no failure episode:
+// HKCHECK's shortcut takes no more of the caller's stack, and every byte
+// below the published bound is left as it was.
+function heldRootStack(name, fn, bound, regs, rom) {
+  const r = fixture(rom ? { rom } : {});
+  r.seed(5, r.base, 71);
+  r.m.write(r.m.sym("CANY"), 7);
+  r.stack.callerDeepest = 0;
+  const floor = 24574 - bound, guard = Uint8Array.from({ length: floor - 24320 }, (_, i) => (i * 37 + 11) & 255);
+  guard.forEach((v, i) => r.m.write(24320 + i, v));
+  const workers = r.stats.workerEntries;
+  r.call(r.m.sym("TEC_SVC"), { c: fn, ...regs });
+  return { name, bound, below: r.stack.callerDeepest - 2, workers: r.stats.workerEntries - workers, queue: r.queue(),
+    intact: guard.every((v, i) => r.m.read(24320 + i) === v) };
+}
+function checkHeldRootStack(c) {
+  assert.ok(c.below <= c.bound, `${c.name}: ${c.below} bytes below the return, published ${c.bound}`);
+  assert.ok(c.intact, `${c.name}: nothing below the published bound changes`);
+}
+const HELD_ROOT = [["INFO", 0, 6, {}], ["KEYS", 6, 4, { h: 0x50, l: 0 }]];
+test("WB1 root services with one held line keep their published stack bounds", () => {
+  for (const [name, fn, bound, regs] of HELD_ROOT) {
+    const c = heldRootStack(name, fn, bound, regs);
+    assert.equal(c.workers, 0, `${name}: the shortcut skips entry service`);
+    assert.deepEqual(c.queue, [5]);
+    checkHeldRootStack(c);
+  }
+});
+test("WB1 mutant: the held-line test on the caller's stack passes the published bounds", () => {
+  const rom = MUTANTS.pushcall().rom;
+  for (const [name, fn, bound, regs] of HELD_ROOT) {
+    const c = heldRootStack(name, fn, bound, regs, rom);
+    assert.equal(c.workers, 0);
+    assert.ok(c.below > c.bound, `${name}: ${c.below} bytes below the return`);
+    assert.throws(() => checkHeldRootStack(c), error => error.code === "ERR_ASSERTION" && error.message.startsWith(`${name}: `));
+  }
+});
 test("RIG4/5 root hardware selection retains return ownership through nested BDOS", () => {
   const r = fixture();
   for (let i = 0; i < 3; i++) r.seed(i, r.base + i, 40 + i);

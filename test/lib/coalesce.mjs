@@ -470,9 +470,27 @@ export const MUTANTS = {
   /** HKCHECK entering HKWORK for one held line: its JR Z,HKNOACT after the held-line test gone. */
   noshortcut: () =>
     mutant((b, at, put, sym) => {
-      const i = at("HKCHECK") + 25;
-      expectAt(b, i, [...call(sym("HKHELD")), 0xe1, 0x28, null]);
-      put(i + 4, [0, 0]);
+      const i = at("HKCHH");
+      expectAt(b, i, [0x2a, lo(sym("HKSP")), hi(sym("HKSP")), 0x28, null]);
+      put(i + 3, [0, 0]);
+    }),
+  /**
+   * HKCHECK's held-line test on the caller's stack, as first built: from
+   * LD (HKSP),HL to its JR Z,HKNOACT made LD A,(HKQ), PUSH HL, CALL to the
+   * test in the font, POP HL and JR Z,HKNOACT, the rest NOPs.
+   */
+  pushcall: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKCHECK") + 21, end = at("HKCHH") + 5;
+      expectAt(b, i, [0x22, lo(sym("HKSP")), hi(sym("HKSP")), 0x3a, lo(sym("HKQ")), hi(sym("HKQ"))]);
+      expectAt(b, end - 5, [0x2a, lo(sym("HKSP")), hi(sym("HKSP")), 0x28, null]);
+      const tail = at("FONT");
+      // INC A; LD HL,CPEND; CP (HL); RET Z; INC A; LD HL,CANY; CP (HL); RET
+      put(tail, [0x3c, 0x21, lo(sym("CPEND")), hi(sym("CPEND")), 0xbe, 0xc8, 0x3c, 0x21, lo(sym("CANY")), hi(sym("CANY")), 0xbe, 0xc9]);
+      const jr = sym("HKNOACT") - (i + 0xc000 + 10);
+      assert.ok(jr >= -128 && jr < 0, "JR Z,HKNOACT reaches back");
+      const code = [0x3a, lo(sym("HKQ")), hi(sym("HKQ")), 0xe5, ...call(tail + 0xc000), 0xe1, 0x28, jr & 0xff];
+      put(i, [...code, ...new Array(end - i - code.length).fill(0)]);
     }),
   /**
    * MWB: no hold at entry. HKONE writes every line it picks: its JP
@@ -481,11 +499,11 @@ export const MUTANTS = {
    */
   noskip: () =>
     mutant((b, at, put, sym) => {
-      const i = at("HKPICK") + 11, j = at("HKCHECK") + 25;
+      const i = at("HKPICK") + 11, j = at("HKCHH");
       expectAt(b, i, [0xc2, lo(sym("CWRITE")), hi(sym("CWRITE"))]);
-      expectAt(b, j, [...call(sym("HKHELD")), 0xe1, 0x28, null]);
+      expectAt(b, j, [0x2a, lo(sym("HKSP")), hi(sym("HKSP")), 0x28, null]);
       put(i, [0xc3]);
-      put(j + 4, [0, 0]);
+      put(j + 3, [0, 0]);
     }),
   /** HKONE holding lines during a failure episode too: its JP NZ,CWRITE gone. */
   episodehold: () =>

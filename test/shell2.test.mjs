@@ -805,7 +805,9 @@ function refusedShellInputPass(rom) {
     if (!released) {
       assert.deepEqual(image, original); assert.deepEqual(s.entries.map(e => e.block), [...expected.keys()]);
       for (const entry of s.entries) { assert.equal(entry.dirty, 1); assert.deepEqual(entry.payload, expected.get(entry.block)); }
-      assert.deepEqual([s.pending, s.any], [0, 1]);
+      // The last write holds its line unless it filled record 3 of the block.
+      const last = acknowledgements.at(-1), held = (last.record & 3) < 3 ? s.entries.find(e => e.block === last.block).line + 2 : 1;
+      assert.deepEqual([s.pending, s.any], [0, held]);
     } else assert.deepEqual(image, committed);
     return s;
   };
@@ -881,7 +883,10 @@ test("S2-11 mutant: MNC and MTW, as the bdos 11 cost sees them", { timeout: 600_
   assert.ok(nativeB.nothing - 5313 <= 360); assert.ok(nativeB.worst / 8_861_930 - 1 <= 0.001);
   assert.ok(mnc.nothing - 5313 > 360, `MNC: ${mnc.nothing} T with nothing changed`);
   assert.ok(mnc.worst / nativeB.worst - 1 > 0.001, `MNC logged on B:: ${mnc.worst} against ${nativeB.worst}`); // against this ROM's own, now under that figure
-  assert.ok(nativeA.worst / 9_257_751 - 1 <= 0.05); assert.deepEqual(mtw, nativeA, "healthy polling is a recorded MTW timing nonkill");
+  // A line held behind sends each status call through CKEY's CFLUSH, so MTW's
+  // second pass now costs time on A: where it once cost none.
+  assert.ok(nativeA.worst / 9_257_751 - 1 <= 0.05); assert.equal(mtw.nothing, nativeA.nothing);
+  assert.ok(mtw.worst > nativeA.worst, `MTW logged on A:: ${mtw.worst} against ${nativeA.worst}`);
   oneShellInputPass(nativePass); assert.equal(doubled.cut.passes.length, 2);
   assert.equal(doubled.finalCardSHA256, nativePass.finalCardSHA256);
   assert.throws(() => oneShellInputPass(doubled), error => {
@@ -1127,7 +1132,6 @@ test("S2-13 docs", () => {
   for (const s of [
     "Each admitted outer BDOS, hardware service or returning BIOS call attempts one eligible dirty block before its normal work",
     "Updates already received merge into that block without duplicating its entry or moving its first-dirty position",
-    "Tecos does not delay a ready write to await future updates",
     "A frozen round records the eligible first-dirty order",
     "New arrivals join the next round; continuously arriving writes cannot indefinitely postpone a failed line's next retry",
     "Nested calls inherit that operation instead of starting another maintenance pass",
@@ -1135,7 +1139,7 @@ test("S2-13 docs", () => {
     "This is cooperative service, with no timer or wall-clock deadline",
     "The logged drive can keep multiple changed blocks",
     "Other drives retain their existing single pending-block boundary",
-    "cross-call write coalescing is no longer promised",
+    "a file written one record at a time reaches the card once for each block when no failure episode is already open",
     "A read-only volume continues to refuse writes",
     "A directory write first tries all other dirty data in a bounded pass, then writes the directory block only if those prerequisites succeeded",
     "Either prerequisite or metadata failure rejects and drops that unpublished directory image",
@@ -1145,12 +1149,14 @@ test("S2-13 docs", () => {
     "Failed acknowledged data remains dirty and queued, including across warm boot",
     "A maintenance failure during an unrelated call does not replace that call's functional result",
     "Function45's silent FFh mode defers notices without losing the event",
+    "A block that a sequential write is still filling is held until writing moves on",
     "A private worker stack does not make BDOS generally reentrant",
     "Warm-boot flush failure also drops the remaining chained command text while retaining the failed data",
     "A program that hangs without calling the OS can hold data indefinitely",
     "committing record data alone does not finish an unclosed new file's metadata",
     "completed browser persistence are separate stages",
   ]) assert.ok(recovery.includes(s), `recovery.md: ${s}`);
+  assert.doesNotMatch(recovery, /cross-call write coalescing is no longer promised/, "sequential writes coalesce across calls");
   assert.doesNotMatch(recovery, /Only warm boot drops a flushed line that still fails/, "warm boot retains failed acknowledged data");
   const shell = flat("docs/shell.md");
   for (const s of ["`CD NAME`", "`CD D:NAME`", "`CD ?`", "`B:GAMES>`", "`C:>`", "`CLS`", "`ECHO text`", "`PAUSE`", "`DIR /W` is the fast listing", "a file over 32 KiB on a G2M or G8M volume", "is shown at the next prompt", "BDOS 14 and comes back with no warm boot", "Power off and on gives the card's own drives",

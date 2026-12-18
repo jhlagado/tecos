@@ -19,7 +19,12 @@
 ; pending line. Light calls and other
 ; drives' writes leave them in RAM
 ; until writing moves on or a flush
-; point writes them.
+; point writes them. One write per
+; block needs no episode open: in
+; silent mode a refusal can leave
+; HKERR set after the card recovers,
+; and entry then writes partly filled
+; blocks.
 ; Nested operations inherit context.
 ; Mapped intervals use no stack. Callers
 ; must provide safe bank/interrupt

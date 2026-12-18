@@ -312,8 +312,11 @@ and run.
   There is no timed guarantee while a program retains the CPU. Ordinary
   entry passes over a logged-drive block that a sequential write is still
   filling and another drive's pending block, so a file written record by
-  record reaches the card once for each block when no flush point or write
-  failure falls between its records. BIOS `CONST` and the raw
+  record reaches the card once for each block when no failure episode is
+  already open and no flush point or write failure falls between its
+  records. In function 45's silent mode a refused write can leave its
+  episode open after the card accepts writes again, and ordinary entry then
+  writes partly filled blocks. BIOS `CONST` and the raw
   reader provide ordinary entry opportunities. `CONIN` drains pending data
   before waiting, subject to reported failures. BIOS type 0 directory writes
   are treated as data; BDOS metadata uses type 1 with data-before-directory ordering. A flush caused

@@ -117,8 +117,14 @@ HKPICK:
   or a
   ld a,b
   jp nz,CWRITE   ; episode: no hold
-  call hkHeld
-  jr z,HKPICK    ; held, pass over
+  inc a          ; L+1
+  ld hl,CPEND
+  cp (hl)
+  jr z,HKPICK    ; pending, pass over
+  inc a          ; L+2
+  ld hl,CANY
+  cp (hl)
+  jr z,HKPICK    ; filling, pass over
   ld a,b
   jp CWRITE
 HKNEW:
@@ -126,20 +132,6 @@ HKNEW:
   ret nz         ; renewed once already
   call HKRESET   ; begin another round
   jr HKPICK
-
-; Z when line A is held: CPEND names
-; it as A+1 or CANY as A+2. Change A,
-; F and HL.
-
-hkHeld:
-  inc a          ; L+1
-  ld hl,CPEND
-  cp (hl)
-  ret z          ; pending
-  inc a          ; L+2
-  ld hl,CANY
-  cp (hl)
-  ret            ; Z: filling
 
 ; Carry gives the next line in A.
 ; Skip deleted entries. Only HKONE may
@@ -199,7 +191,11 @@ HKPOINT:
 ; empty queue or one held line leaves
 ; nothing for HKONE to write, so entry
 ; service is skipped. HKPOINT shares
-; this test.
+; this test. It uses no more of the
+; caller's stack than the PUSH AF: HL
+; waits in HKSP, which HKWORK sets
+; after it and HKBENTER uses only after
+; HKENTER returns.
 HKCHECK:
   ld a,(HKBUSY)
   or a
@@ -212,10 +208,17 @@ HKCHECK:
   jr z,HKNOACT   ; nothing queued
   dec a
   jr nz,HKDO     ; two or more
+  ld (HKSP),hl   ; HL off the stack
   ld a,(HKQ)
-  push hl
-  call hkHeld
-  pop hl
+  inc a          ; L+1
+  ld hl,CPEND
+  cp (hl)
+  jr z,HKCHH     ; pending
+  inc a          ; L+2
+  ld hl,CANY
+  cp (hl)        ; Z: filling
+HKCHH:
+  ld hl,(HKSP)
   jr z,HKNOACT   ; the one line held
 HKDO:
   ld a,1

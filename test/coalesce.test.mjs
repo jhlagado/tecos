@@ -38,17 +38,18 @@ const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; //
 // ceiling for the file sums only its 128 writes and close.
 // worstOnB is the sequential write-behind ROM's measurement (7,610,833
 // before, 7,552,243 before the ABI 6.2 ROM with 2 MiB volumes). Measured in
-// this fixture: 88dc56d 7,602,993 T, the build 7,599,569 T and its MNC mutant
-// 7,605,521 T (+5,952 T, 0.078 %). The build's 3,424 T under 88dc56d are
+// this fixture: 88dc56d 7,602,993 T, the build 7,599,409 T and its MNC mutant
+// 7,605,361 T (+5,952 T, 0.078 %). The build's 3,584 T under 88dc56d are
 // four changed paths. Each BDOS 11's entry finds one held pending line and
 // skips HKWORK, where 88dc56d's HKONE wrote it: HKONE outside CWRITE 11,968
-// -> 0 T, and HKWORK's own work, less HKCHECK's held-line test, 13,120 T
+// -> 0 T, and HKWORK's own work, less HKCHECK's held-line test, 13,280 T
 // fewer. CKEY then writes the line through CPOUT and CPFLSH: CKEY outside
 // CWRITE 1,824 -> 21,248 T. HKDEL's marker rule adds 70 T to each of the 32
 // writes: CWRITE 6,963,968 -> 6,966,208 T. Before HKCHECK's test (5c9071c)
-// the build took 7,630,193 T. The cost is an exact cycle count, so B is held
+// the build took 7,630,193 T, and with the test on the caller's stack
+// (ff17c6f) 7,599,569 T. The cost is an exact cycle count, so B is held
 // to 0.05 %, below MNC's.
-const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_599_569, worstOnA: 7_806_699 };
+const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_599_409, worstOnA: 7_806_699 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
 const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
 
@@ -775,7 +776,7 @@ function onStarter(command, { logged = "B" } = {}) {
   const returning = [...prefix, 0x7d, 0x44, 0xed, 0x7b, m.sym("OLDSP") & 255, m.sym("OLDSP") >> 8, 0xc9];
   assert.deepEqual(Array.from({ length: returning.length }, (_, i) => m.read(retword + i)), returning, "the complete measured return span belongs to this ROM");
   const back = retword + returning.length - 1;
-  const t = { writes: [], fn: [], fcb: [], w21: [], commits: [], writeEntries: 0 };
+  const t = { writes: [], fn: [], fcb: [], renames: [], w21: [], commits: [], writeEntries: 0 };
   const dir = dirBlocks(image), fileName = put ? "X.COM" : "BOUNCE.COM";
   let on = false, call = null;
   const step = m.step.bind(m);
@@ -788,7 +789,9 @@ function onStarter(command, { logged = "B" } = {}) {
       }
       if (pc === entry && !call) {
         const de = (m.cpu.cpu.d << 8) | m.cpu.cpu.e;
-        call = { fn: m.cpu.cpu.c, t0: m.cycles, name: String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(de + 1 + i) & 0x7f)) };
+        const name = (o) => String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(de + o + i) & 0x7f));
+        call = { fn: m.cpu.cpu.c, t0: m.cycles, name: name(1) };
+        if (call.fn === 23) t.renames.push({ from: name(1), to: name(17), at: t.writes.length });
       }
       else if (pc === back && call) {
         if (call.fn === 21) { assert.equal(m.cpu.cpu.a, 0); t.w21.push(m.cycles - call.t0); }
@@ -872,8 +875,10 @@ function checkBounceWrites(b, logged = "B") {
     assert.equal(at.length, 2);
     const [first, second] = at.map((i) => ({ fn: b.fn[i], fcb: b.fcb[i], payload: b.commits[i].payload }));
     assert.deepEqual([first.fn, first.fcb], [16, "BOUNCE  BAS"], "the first write is the source's close");
-    assert.equal(second.fn, 16);
-    assert.notEqual(second.fcb, "BOUNCE  BAS", "the second is the output's close");
+    // BAZC closes its output under a temporary name and then renames it.
+    const output = b.renames.find((n) => n.to === "BOUNCE  COM");
+    assert.ok(output && output.at > at[1], "the output is renamed BOUNCE.COM after its close");
+    assert.deepEqual([second.fn, second.fcb], [16, output.from], "the second write is the output's close");
     assert.ok(at[1] > at[0]);
     assert.deepEqual(first.payload.subarray(0, 128), file.subarray(112 * 128, 113 * 128));
     assert.deepEqual(second.payload.subarray(0, 256), file.subarray(112 * 128), "the output's final two records");
