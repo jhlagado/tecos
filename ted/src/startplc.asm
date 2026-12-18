@@ -309,10 +309,19 @@ stPlac:
   or c
   ret z          ; No requested line:
                  ; use the file start.
+  ld de,(LoaLin)    ; The loader's note.
+  ld hl,(Length)
+  scf
+  sbc hl,de      ; Carry: none, or the
+                 ; empty line after a
+                 ; final LF.
   ld hl,0        ; Line 1 is offset 0.
                  ; One line each time,
                  ; HL at the line's
                  ; start.
+  jr c,.pw1      ; The walk decides.
+  ex de,hl       ; The line's start.
+  ld bc,1        ; Found: no walk.
 
 .pw1:
   dec bc         ; Line 1 needs no walk.

@@ -42,7 +42,7 @@
       "path": "ted/src/load.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "b43a00937c278b74d940650f93631ced58c89cf9d64c2117a140f68731d8ecfb"
+      "sha256": "2ddc344a5f56fce1819af0d39439941b3496353ed239509fc68c4938127bf708"
     },
     {
       "path": "ted/src/main.asm",
@@ -126,7 +126,7 @@
       "path": "ted/src/startplc.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "8a14bacc83c7a8020254052a5abdd2414f8101d09b3ad2df8e78f17fca921270"
+      "sha256": "e8d568b2a6be75dbcfcd7060c528255d0e5a24a65cda05534b142ed08534c7a2"
     },
     {
       "path": "ted/src/startprj.asm",
@@ -977,21 +977,21 @@
     },
     {
       "path": "ted/src/load.asm",
-      "line": 382,
+      "line": 401,
       "text": "LoaCol:   DW    0",
       "sha256": "23097ec54b6bca5b16a1c0f91fae0c9a5df8860e47e21c7f525c4930efaedd80",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 389,
+      "line": 413,
       "text": "LoaWhr:   DB    13,10,\"$\"",
       "sha256": "73e093683fc2b5ac0de880177d75cc08720f20ef404b7fcd7e55335903339b8d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 390,
+      "line": 414,
       "text": "  DS 15",
       "sha256": "86eed9d62e9ed832716059347075137339aa7b4af4ee5f8e92ad085b39393997",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -3119,70 +3119,70 @@
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 447,
+      "line": 456,
       "text": "StTplr:   DB    2,0",
       "sha256": "165fcb740d145409d1403670b099c394d5efde8de38f324fc40d56cd21d7d952",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 448,
+      "line": 457,
       "text": "StTplt:   DB    \"!\",3,\"TED\",0",
       "sha256": "e09265d7fc47c2293ba29156528295f45a60051d08dc1a28b68a81c4056976d6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 453,
+      "line": 462,
       "text": "StWatx:   DB    \"Press a key$\"",
       "sha256": "427c8fb44412767e926bf38c0ea522e4d1e7f47385ca1513fd4a6ea3c926be2d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 458,
+      "line": 467,
       "text": "StKeys:   DB    \"MAIN\",0,\"ARGS\",0,0",
       "sha256": "8eb3566e8f5ebdb7080d5a8b54d021b0597e05d9f85d7592e3cb3e00afa992c5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 464,
+      "line": 473,
       "text": "PrjTyp:   DB    \"PRJ\"",
       "sha256": "ce5e3ca13cb903622ae67f786e771562d436616d08291b6298517ef506a007a8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 469,
+      "line": 478,
       "text": "StQtyp:   DB    \"???\"",
       "sha256": "70f665ac629d8ff430e3a37abbef42af409419225b6287227e740421f1509763",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 474,
+      "line": 483,
       "text": "StMkey:   DB    \"MAIN   \",0",
       "sha256": "e756a0ad2729fc8f5a08bc33358ea8eda75589b1a0be212b06a390d359d92b23",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 480,
+      "line": 489,
       "text": "StLear:   DB    \" ; learned from \",0",
       "sha256": "b9048df5ffa5029732e3f31a125c11bcf64c40aa7eb3834a07eda370aa12b51c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 481,
+      "line": 490,
       "text": "StLend:   DB    13,10,0",
       "sha256": "b73ee7a9f7195c8d71ab9fb7804dbc60af4cdbe93465f56a52ac5c9ee63f4ed9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/startplc.asm",
-      "line": 491,
+      "line": 500,
       "text": "StPlim    EQU   staEnd+1024",
       "sha256": "5526e5c3bf3e01e2054574da54c62bff7afb54f3ae67b248aabe3d5430b9d7de",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -4301,20 +4301,6 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
-      "path": "ted/src/startplc.asm",
-      "line": 463,
-      "text": "StPnam:   DB    \"TED     PRJ\"",
-      "sha256": "f2b8bc31e34100f55042dd6367ca60097645ff165a9f19f57f8b06ba3f788f55",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "ted/src/startplc.asm",
-      "line": 486,
-      "text": "StaNt:    DB    \"TED.PRJ: \"",
-      "sha256": "1316d88415cf4e372a424662840fcc35fb57a42947c951ee19e4177d9c1ac47e",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
       "path": "ted/src/memory.asm",
       "line": 15,
       "text": "CODLIM    EQU   $2400",
@@ -4406,13 +4392,6 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
-      "path": "ted/src/load.asm",
-      "line": 14,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY",
-      "sha256": "ba3e101d4350732f82b75e72f6acf7a9ee16f05f6663b787d6f3ebf6979ce6ad",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
       "path": "ted/src/pdoc.asm",
       "line": 17,
       "text": "PDTAB0    EQU   TEXTBASE+PDMAX*5",
@@ -4445,6 +4424,34 @@
       "line": 1368,
       "text": "PdAddp:   DW    PDADD0",
       "sha256": "ebee75ad5bfa137e565e9a29f17f082fdfeea5b22a9d09df64fdab6db7621a29",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/startplc.asm",
+      "line": 472,
+      "text": "StPnam:   DB    \"TED     PRJ\"",
+      "sha256": "f2b8bc31e34100f55042dd6367ca60097645ff165a9f19f57f8b06ba3f788f55",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/startplc.asm",
+      "line": 495,
+      "text": "StaNt:    DB    \"TED.PRJ: \"",
+      "sha256": "1316d88415cf4e372a424662840fcc35fb57a42947c951ee19e4177d9c1ac47e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/load.asm",
+      "line": 14,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY",
+      "sha256": "ba3e101d4350732f82b75e72f6acf7a9ee16f05f6663b787d6f3ebf6979ce6ad",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/load.asm",
+      "line": 406,
+      "text": "LoaLin:   DW    $FFFF",
+      "sha256": "f59cec8494068f0191f2367001cb31389ec1cf2d855314c8041e05c3dbffb073",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],

@@ -42,7 +42,7 @@ loadFile:
   or a
   jr z,.scaRe
   dec a
-  jr z,loaPhyEo
+  jp z,loaPhyEo
   jp loaSto
 
 ; A record is checked in one loop, B
@@ -116,12 +116,31 @@ loadFile:
   ld (LoaPenCr),a
 
 ; An LF: the next line, whose first
-; column is the next byte.
+; column is the next byte. At the line
+; stPlac wants, its start is noted.
 
 .lf:
   inc ix
   push hl
   pop iy
+  ld de,(StLine)
+  push ix
+  ex (sp),hl     ; HL the line.
+  sbc hl,de      ; Carry is clear here.
+  ex (sp),hl
+  pop de
+  jr nz,.take    ; Not the line wanted.
+
+; Its start: the byte after this LF, as
+; an offset in the file.
+
+  push hl
+  ld de,1-Dma
+  add hl,de
+  ld de,(Length)
+  add hl,de      ; Whole records before.
+  ld (LoaLin),hl
+  pop hl
   jr .take
 
 ; A control byte: LF, TAB and CR are
@@ -380,6 +399,11 @@ loaCodEn:
 ; A refused byte's column.
 
 LoaCol:   DW    0
+
+; The start of StLine's line, or FFFFh
+; when no LF began it.
+
+LoaLin:   DW    $FFFF
 
 ; What runError prints after the error's
 ; code: the line's end alone, or a bad
