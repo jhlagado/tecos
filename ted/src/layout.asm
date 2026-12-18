@@ -58,56 +58,81 @@ layTopch:
   ret
 
 ; Count LF bytes in the half-open
-; logical range HL..DE. The caller
-; supplies line-aligned endpoints; the
-; returned BC is the number of line
-; transitions. The document byte reader
-; preserves BC, so this remains a
-; read-only cache operation even while
-; the gap is elsewhere in the arena.
+; logical range HL..DE, at most to the
+; end. Each span from docReaSp is
+; searched with CPIR, ScratchA holding
+; the range's end and ScratchB the
+; count.
+; The returned BC is the number of line
+; transitions when the caller supplies
+; line-aligned endpoints.
 ;@ROUTINE in DE,HL out BC clobbers A,DE,HL
 ; EditorLayoutCountLines
 
 layCount:
 
-  ld (ScratchA),hl
-  ld (ScratchB),de
+  ld (ScratchA),de
   ld bc,0
+  ld (ScratchB),bc
 
 ; EditorLayoutCountLinesLoop
 
 .ctlo:
 
-  ld hl,(ScratchA)
-  ld de,(ScratchB)
+  ld de,(ScratchA)
+  ex de,hl
   or a
-  sbc hl,de
-  ret z
-  ld hl,(ScratchA)
-  rst $20
-  jr c,.cten
-  cp 10
-  jr nz,.ctnx
-  inc bc
+  sbc hl,de      ; Bytes left to count.
+  jr z,.cten
+  push hl
+  push de        ; The position.
+  ex de,hl
+  call docReaSp
+  pop de
+  ex (sp),hl     ; The span's address
+                 ; kept, bytes left.
+  jr c,.ctef     ; The document's end.
+  sbc hl,bc
+  jr nc,.ctwh    ; The whole span.
+  add hl,bc
+  ld b,h         ; Only the bytes left.
+  ld c,l
+
+.ctwh:
+  ex de,hl
+  add hl,bc      ; The next position,
+  ex (sp),hl     ; kept for the next
+  ld a,10        ; span.
+
+; EditorLayoutCountLinesFind
+
+.ctfi:
+  cpir
+  jr nz,.ctnx    ; No more LFs here.
+  ld de,(ScratchB)
+  inc de
+  ld (ScratchB),de
+  jp pe,.ctfi    ; Bytes left after it.
 
 ; EditorLayoutCountLinesNext
 
 .ctnx:
-
-  ld hl,(ScratchA)
-  inc hl
-  ld (ScratchA),hl
+  pop hl
   jr .ctlo
 
 ; EditorLayoutCountLinesEnd
 
-.cten:
+.ctef:
+  pop hl
 
+.cten:
+  ld bc,(ScratchB)
   ret
 
 ; Refresh the cached zero-based line
 ; number for Top. A valid cache permits
-; counting only the crossed range. A
+; counting only the crossed range, or
+; from the start when that is nearer. A
 ; cold or invalid cache requires a count
 ; from the document's start once.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
@@ -117,17 +142,7 @@ layTopup:
 
   ld a,(LayFla)
   and 4
-  jr nz,.topVa
-  ld hl,0
-  ld de,(Top)
-  call layCount
-  ld (LayTopLi),bc
-  jr .topSe
-
-; EditorLayoutTopLineValid
-
-.topVa:
-
+  jr z,.topCo
   ld hl,(Top)
   ld de,(LayOriTo)
   or a
@@ -142,10 +157,19 @@ layTopup:
   ld (LayTopLi),hl
   jr .topSe
 
-; EditorLayoutTopLineBackward
+; EditorLayoutTopLineBackward: from the
+; start when Top is nearer it, twice
+; Top below OriginTop.
 
 .topBa:
 
+  ld hl,(Top)
+  add hl,hl
+  jr c,.topBy
+  sbc hl,de
+  jr c,.topCo
+
+.topBy:
   ld hl,(Top)
   ld de,(LayOriTo)
   call layCount
@@ -153,6 +177,16 @@ layTopup:
   or a
   sbc hl,bc
   ld (LayTopLi),hl
+  jr .topSe
+
+; EditorLayoutTopLineCold
+
+.topCo:
+
+  ld hl,0
+  ld de,(Top)
+  call layCount
+  ld (LayTopLi),bc
 
 ; EditorLayoutTopLineSet
 
