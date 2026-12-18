@@ -17,6 +17,7 @@ import { check, pinned } from "./lib/inputs.mjs";
 import { MUTANTS } from "./lib/coalesce.mjs";
 import { cacheState, fileBlock } from "./lib/cache-pending.mjs";
 import { publicContext } from "./lib/public-caller.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 import { SHELL, at, code, find, owners, pageOf, romMutant, shellCard, shellMachine, shellVariant, word } from "./lib/shell.mjs";
 
 const P = /\r\n\d*[A-P](:\S*)?>$/;
@@ -41,6 +42,13 @@ const script = (...lines) => Buffer.from(lines.map((l) => `${l}\r\n`).join("") +
 function machine({ files = {}, startup = [], shell, image = four(), opts = {} } = {}) {
   shellCard(files, { startup: ["SHELL.SVC", ...startup], image, ...(shell ? { shell } : {}) });
   return shellMachine(image, opts);
+}
+
+/** A four-drive card whose shell is A:SHELL.COM, FILES on A:, and STARTUP's lines after SHELL.COM. */
+function transientMachine({ files = {}, startup = [], opts = {} } = {}) {
+  const image = four();
+  shellCard(files, { image, startup: [] });
+  return shellMachine(withTransient(image, ...startup), opts);
 }
 
 /** How often M's PC is at PC while F runs, where TEST holds. */
@@ -434,9 +442,11 @@ test("S2-9 no file", () => {
 });
 
 test("S2-9 dir /w", () => {
-  const m = machine();
+  // The wide listing is SHELL.COM's: the resident shell hands DIR /W to a
+  // ROM that no longer lists.
+  const m = transientMachine();
   const t = run(m, "dir /w");
-  assert.match(t, /^dir \/w\r\r\n\S+\.\S+ \S+/, "the ROM's wide listing: names packed, a space apart");
+  assert.match(t, /^dir \/w\r\r\n\S+\.\S+ \S+/, "the wide listing: names packed, a space apart");
   assert.doesNotMatch(t, /free/, "no sizes and no free space");
   assert.equal(rows(t).length, 0);
   assert.match(run(m, "DIR /X"), /\r\nDIR\?\r\n/, "another switch refused");
@@ -456,10 +466,11 @@ test("S2-9 more", () => {
 
 test("S2-9 bare dir", () => {
   const image = four();
-  shellCard({}, { image, startup: [] });
+  shellCard({ "SHELL.COM": SHELL_COM }, { image, startup: [] });
   const m = shellMachine(image);
-  const t = run(m, "DIR");
-  assert.match(t, /^DIR\r\r\n\S+\.\S+ \S+/, "with no shell, the ROM's DIR: names packed");
+  assert.match(run(m, "DIR"), /^DIR\r\r\nDIR\?\r\n/, "with no shell the ROM has no DIR of its own");
+  const t = run(m, "A:SHELL.COM DIR /W");
+  assert.match(t, /^A:SHELL\.COM DIR \/W\r\r\n\r\n\S+\.\S+ \S+/, "with no shell, SHELL.COM's DIR /W run by name: names packed");
   assert.doesNotMatch(t, /free/);
   assert.equal(rows(t).length, 0);
 });
@@ -470,21 +481,20 @@ test("S2-9 bare dir", () => {
 // --- S2-10 CLS, ECHO and PAUSE ------------------------------------------------
 
 test("S2-10 cls", () => {
-  const image = four();
-  const m = machine({ image, files: { "VDP.SVC": VDP_SVC }, startup: ["VDP.SVC"], opts: { tms: true, matrix: true, glcd: false } });
+  // CLS is SHELL.COM's: the resident shell hands it to a ROM that no longer
+  // clears. The ROM's line end before each prompt leaves the top row blank.
+  const m = transientMachine({ files: { "VDP.SVC": VDP_SVC }, startup: ["VDP.SVC"], opts: { tms: true, matrix: true, glcd: false } });
   m.runUntil(() => m.ready() && quiet(m) && m.read(m.sym("CONMOD")) === 1, 900_000_000, "the VDP console");
   run(m, "ECHO one");
   run(m, "ECHO two");
   assert.ok(m.screen().filter((l) => l.trim()).length > 3);
-  at(m, "CLS", { re: /A:SYSTEM>$/ }); // the ROM's CLS: no blank line before the prompt
+  at(m, "CLS", { re: /A:SYSTEM>$/ });
   const after = m.screen().filter((l) => l.trim());
   assert.equal(after.length, 1, JSON.stringify(after));
   assert.match(after[0], /A:SYSTEM>/, "the VDP's screen holds the prompt alone");
   // GLCD.SVC's GLCD and the ROM's LCD.
-  for (const [display, startup, screen] of [["glcd", ["SHELL.SVC", "GLCD.SVC"], (n) => n.glcdScreen()], ["lcd", ["SHELL.SVC"], (n) => n.lcdScreen()]]) {
-    const g = four();
-    shellCard({ "GLCD.SVC": GLCD_SVC }, { image: g, startup });
-    const n = shellMachine(g, { matrix: true, glcd: true, noWait: true });
+  for (const [display, startup, screen] of [["glcd", ["GLCD.SVC"], (n) => n.glcdScreen()], ["lcd", [], (n) => n.lcdScreen()]]) {
+    const n = transientMachine({ files: { "GLCD.SVC": GLCD_SVC }, startup, opts: { matrix: true, glcd: true, noWait: true } });
     n.runUntil(() => n.ready() && quiet(n) && n.consoleDisplay() === display && owners(n).length === startup.length, 900_000_000, `the ${display} console`);
     n.typeMatrix("ECHO one\r");
     n.runUntil(() => n.ready(), 400_000_000, "ECHO");
@@ -1023,7 +1033,11 @@ test("S2-12 no mount.com", () => {
   }
   const basic = volume(starterImage(), "BASIC").list().map((f) => f.name);
   assert.ok(basic.includes("CAVERNS.BAS") && !basic.includes("CAVERNS.COM"), "BASIC: readers compile the supplied source");
-  assert.equal(names.length, 16); // with MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40, SHELL.COM from card 42 and no SHELL.SVC from card 43
+  // With MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40, SHELL.COM from card
+  // 42, no SHELL.SVC from card 43, and LIVE's four services, its help and
+  // LIVE.TXT from card 45.
+  assert.deepEqual(names.toSorted(), ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "DIGTONE.INC", "GLCD.SVC", "HELLO.COM", "HELLO.TBG", "LIVE.SVC", "LIVE.TXT", "LIVEDBG.HLP", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC",
+    "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "SHELL.COM", "STARTUP.CMD", "TAS.COM", "TED.COM", "TIMES.BAS", "VDP.SVC"]);
 });
 
 test("S2-12 instruction", () => {
@@ -1168,7 +1182,8 @@ test("S2-13 docs", () => {
   }
   // The brief's comments: bios.asm's above BWRITE, abi.inc's opening.
   const bios = read("src/bios.asm");
-  const at = bios.indexOf("\n\nBWRITE:");
+  const at = bios.indexOf("\n\nHKBI14:\n  call HKBENTER\n\nBWRITE:"); // BWRITE's hooked entry, which falls into it
+  assert.ok(at > 0, "BWRITE under its hooked entry");
   const bw = bios.slice(bios.lastIndexOf("\n\n", at - 1), at);
   assert.match(bw.replace(/\n; /g, " "), /A directory write's success includes card output/);
   assert.doesNotMatch(bw, /Write-through success/);

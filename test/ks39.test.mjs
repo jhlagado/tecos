@@ -144,7 +144,7 @@ test("TN_DRVR takes B = 1 or 3 alone, needs the matrix keyboard and an empty slo
     assert.deepEqual([r.carry, r.a], [1, ABI.TN_EBAD], `B = ${b}`);
   }
   assert.deepEqual(state(m), before);
-  assert.match(say(m, "DIR KEEP.*"), /^DIR KEEP\.\*\r\r\nNO FILE\r\nA(:\S*)?>$/, "the console works");
+  assert.match(say(m, "ECHO KEEP"), /^ECHO KEEP\r\r\nKEEP\r\nA(:\S*)?>$/, "the console works");
   say(m, "GLCD.SVC");
   const glcd = state(m);
   assert.notEqual(glcd[2], 0, "GLCD.SVC's table");
@@ -197,7 +197,7 @@ test("a debugger reads TPSHOW, TPDRAW and the version through abi.inc's offsets 
   assert.equal(table, at(m, "VDBLK"));
   assert.deepEqual([table + ABI.VDPTPS, table + ABI.VDPTPD], [at(m, "VDTPS"), at(m, "VDTPD")]);
   assert.equal(m.read(table + ABI.VDPVRB), ABI.VDPVER);
-  for (let i = 0; i < 30; i += 1) say(m, "DIR");
+  for (let i = 0; i < 30; i += 1) say(m, "ECHO FLIP");
   assert.equal(m.read(table + ABI.VDPTPS), m.read(at(m, "VDTPS")), "the page shown, as the console flips");
   assert.ok([0, m.read(at(m, "VDTPG"))].includes(m.read(table + ABI.VDPTPS)));
 });

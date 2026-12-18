@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 import { PUT_COM, boot, program, putBytes, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { createContainer, headerChecksum } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
@@ -12,6 +13,9 @@ const SLOW = { timeout: 900_000 };
 
 /** IMAGE with PUT.COM on A:, for a test that writes a file from the prompt. */
 const withPut = (image) => (volume(image, "A").write("PUT.COM", PUT_COM), image);
+/** IMAGE with SHELL.COM on A: too: its DIR /W, run by name, lists a drive from the bare prompt. */
+const withDir = (image) => (volume(image, "A").write("SHELL.COM", SHELL_COM), withPut(image));
+const DIRW = "A:SHELL.COM DIR /W";
 
 function noViolations(m) {
   assert.deepEqual(m.violations, [], "no writes to ROM or under the boot overlay");
@@ -43,12 +47,12 @@ test("reset from a non-default bank and a dirty latch boots cleanly, repeatedly"
 });
 
 test("warm boot by ^C keeps the drive", () => {
-  const m = boot(withPut(standardCard()));
+  const m = boot(withDir(standardCard()));
   m.command("B:");
   m.command("PUT 1 KEPT.COM");
   m.type("\x03");
   m.expect(/B(:\S*)?>$/);
-  assert.match(m.command("DIR"), /KEPT\.COM/);
+  assert.match(m.command(DIRW), /KEPT\.COM/);
   assert.equal(m.read(4), 1, "drive B: at 0004h, its user nibble zero");
   noViolations(m);
 });
@@ -164,9 +168,9 @@ test("the ROM rejects an invalid container before mounting anything", () => {
 });
 
 test("a standard-capacity card (byte addressing) works", () => {
-  const m = boot(withPut(standardCard()), { highCapacity: false });
+  const m = boot(withDir(standardCard()), { highCapacity: false });
   m.command("PUT 3 SC.COM");
-  assert.match(m.command("DIR"), /SC\.COM/);
+  assert.match(m.command(DIRW), /SC\.COM/);
   noViolations(m);
 });
 
@@ -223,7 +227,7 @@ test("cold boot packs each drive's allocation vector, DSM / 8 + 1 bytes, below t
 });
 
 test("on a card of four 8 MiB volumes the BDOS probe passes", SLOW, async () => {
-  const image = withPut(createContainer(CARDS[2].volumes));
+  const image = withDir(createContainer(CARDS[2].volumes));
   volume(image, "A").write("PROBE.COM", (await program("probe")).bytes);
   const m = boot(image);
   const out = m.command("PROBE", { maxCycles: 2_000_000_000 });
@@ -232,20 +236,21 @@ test("on a card of four 8 MiB volumes the BDOS probe passes", SLOW, async () => 
   assert.deepEqual(results.filter((r) => r.endsWith("FAIL")), []);
   m.command("D:", { prompt: /\r\nD(:\S*)?>$/ });
   m.command("PUT 2 X.COM", { prompt: /\r\nD(:\S*)?>$/ });
-  assert.match(m.command("DIR", { prompt: /\r\nD(:\S*)?>$/ }), /X\.COM/);
+  assert.match(m.command(DIRW, { prompt: /\r\nD(:\S*)?>$/ }), /X\.COM/);
   for (const d of ["A", "B", "C", "D"]) assert.deepEqual(volume(image, d).verify(), []);
   noViolations(m);
 });
 
 test("DIR with only a drive lists that drive, and a file written to a drive named is on it", () => {
-  const image = withPut(standardCard());
+  // DIR is SHELL.COM's, run by name from the bare prompt.
+  const image = withDir(standardCard());
   volume(image, "B").write("PC.DAT", new Uint8Array(128));
   const m = boot(image);
-  assert.match(m.command("DIR B:"), /PC\.DAT/, "a file the PC put on B:");
+  assert.match(m.command(`${DIRW} B:`), /PC\.DAT/, "a file the PC put on B:");
   m.command("PUT 2 B:X.COM");
-  assert.match(m.command("DIR B:"), /PC\.DAT\s+X\.COM/);
-  assert.match(m.command("DIR B:*.COM"), /X\.COM/);
-  assert.match(m.command("DIR"), /^DIR\r\r\nPUT\.COM\r\nA(:\S*)?>$/, "A: has no new file");
+  assert.match(m.command(`${DIRW} B:`), /PC\.DAT\s+X\.COM/);
+  assert.match(m.command(`${DIRW} B:*.COM`), /\r\nX\.COM\r\n/);
+  assert.match(m.command(DIRW), /\r\n\r\nSHELL\.COM PUT\.COM\r\nA(:\S*)?>$/, "A: has no new file");
   assert.equal(volume(image, "B").read("X.COM").length, 512);
   noViolations(m);
 });

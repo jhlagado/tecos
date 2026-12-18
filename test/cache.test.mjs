@@ -16,6 +16,7 @@ import { finishBarePrompt, publicContext, recoveryInput } from "./lib/public-cal
 import { MUTANTS } from "./lib/coalesce.mjs";
 import { cacheState, fileBlock, retainedBlocks } from "./lib/cache-pending.mjs";
 import { SHELL, at, pageOf, shellCard, shellMachine } from "./lib/shell.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const pattern = (n, f) => Uint8Array.from({ length: n }, (_, i) => f(i) & 0xff);
@@ -213,7 +214,8 @@ test("a file read again comes from the cache, with no card read, and the same by
   const r12 = pattern(12 * 1024, (i) => i * 13 + 5);
   volume(image, "B").write("R12.DAT", r12);
   const m = start(image);
-  cmd(m, "DIR B:"); // B: logged in: its directory scan fills every line once
+  logOn(m, "B"); // B: logged in: its directory scan fills every line once
+  logOn(m, "A");
   const t = trace(m);
   cmd(m, "READF B:R12.DAT");
   const first = t.reads;
@@ -757,8 +759,10 @@ test("descriptor byte 15 reaches no drive flag", async () => {
 });
 
 test("the harness attributes private copy writes without discarding prior or foreign errors", async () => {
-  const incoming = [...EXPAND1_WRITES], m = start(card(), { ram96: true });
-  cmd(m, "DIR B:");
+  const image = card();
+  volume(image, "A").write("SHELL.COM", SHELL_COM);
+  const incoming = [...EXPAND1_WRITES], m = start(image, { ram96: true });
+  assert.match(cmd(m, "A:SHELL.COM DIR B:"), /free on B:WORK\r\n/, "the shell's DIR walks B:'s directory");
   assert.deepEqual(m.expand1Writes, [], "the cache's own copies");
   prepareCaller(m, "DIR returned before intentional private copy");
   const source = Uint8Array.from({ length: 16 }, (_, i) => 0x41 + i);
@@ -872,7 +876,8 @@ test("function 47 drains genuinely retained blocks before loading the chained pr
       assert.ok(p.attempts.length > before && p.attempts.slice(before).every(a => !a.accepted), "ordinary entry still encountered refusal");
       released++; p.backend.accepts = () => true;
     }
-    if (m.pc === m.sym("LOADCOM")) {
+    // FINDCOM opens a command's file; LOADCOM is the transient shell's own load.
+    if (m.pc === m.sym("FINDCOM") || m.pc === m.sym("LOADCOM")) {
       publicContext(m); loads++;
       assert.equal(p.state().queue.length, 0); assert.deepEqual(image, p.expectedImage, "both known blocks are durable before any chained program load");
     }

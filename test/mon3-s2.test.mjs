@@ -12,6 +12,7 @@ import { PROGRAMS, realBuild, realProgram } from "./lib/mon3src.mjs";
 import { MON3, MON3_CEILING, PROMPT, bin, bytesAt, cardMon3, digitsOf, figures, hello3, line, mon3Sources, mon3Variant, runFor, services, word, installMon3 } from "./lib/mon3.mjs";
 import { ROM_HL_ROWS, compareRows, fixedImage, keyDown, keyUp, matrixDown, matrixUp, mon3Go, referenceHexLoad, referenceSide, routineOf, sessionSide } from "./lib/kg65.mjs";
 import { BIG16K, END, HASHES, boot, dataRecords, goTo, hexFile, inSession, lines, mon3Build, ok, pageOf, record, refused, runnable, sha, toMon3, toPrompt, tpaBytes, tpaDigest } from "./lib/mon3s2.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
 const hex2 = (n) => n.toString(16).toUpperCase().padStart(2, "0");
 
@@ -59,7 +60,8 @@ async function noCall5(svc) {
 
 /** The three exits with 0005h-0007h cleared. */
 async function bdosDamaged(svc) {
-  const files = { "R0.BIN": bin(CLEAR5, 0xc7), "J0.BIN": bin(CLEAR5, 0xc3, 0, 0), "RET.BIN": bin(CLEAR5, 0xc9), "ONE.BIN": bin(0xc9) };
+  // SHELL.COM for its DIR, which A:SHELL.COM runs from the bare prompt.
+  const files = { "R0.BIN": bin(CLEAR5, 0xc7), "J0.BIN": bin(CLEAR5, 0xc3, 0, 0), "RET.BIN": bin(CLEAR5, 0xc9), "ONE.BIN": bin(0xc9), "SHELL.COM": SHELL_COM };
   const { m } = await inSession(files, { svc });
   for (const name of ["R0.BIN", "J0.BIN"]) {
     assert.ok(ok(line(m, `LOAD ${name}`)), name);
@@ -67,7 +69,7 @@ async function bdosDamaged(svc) {
     m.type("GO\r");
     const from = m.mark;
     m.runUntil(() => m.waitingForInput() && PROMPT.test(m.text(from)), 60_000_000, `A> after ${name}`);
-    const dir = m.command("DIR");
+    const dir = m.command("A:SHELL.COM DIR /W");
     for (const f of ["MON3.SVC", ...Object.keys(files)]) assert.match(dir, new RegExp(`\\b${f.split(".")[0]}\\s+${f.split(".")[1]}\\b|\\b${f.replace(".", "\\.")}\\b`), `${name}: DIR lists ${f}`);
     assert.ok(line(m, "MON3.SVC").mon3, `${name}: and the session enters again`);
   }

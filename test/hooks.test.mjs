@@ -46,8 +46,8 @@ test("replaced CONOUT and WBOOT stay in the table across a ^C warm boot", async 
   m.expect(/\r\nA(:\S*)?>$/);
   assert.equal(m.read(0x4000), 1);
   const before = word(m, 0x4004);
-  m.command("DIR"); // built in, so HOOK.COM stays in the TPA
-  assert.match(record(m, before, 0x4004), /HOOK\.COM/, "the CCP's DIR after the warm boot writes through the replaced CONOUT");
+  m.command("ECHO STILL HOOKED"); // built in, so HOOK.COM stays in the TPA
+  assert.match(record(m, before, 0x4004), /\r\nSTILL HOOKED\r\n/, "the CCP's ECHO after the warm boot writes through the replaced CONOUT");
   m.type("\x03");
   m.expect(/\r\nA(:\S*)?>$/);
   assert.equal(m.read(0x4000), 2, "a second ^C warm boots through the replaced WBOOT");

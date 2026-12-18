@@ -24,6 +24,8 @@ import { GLCD_SVC, SHELL_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, servic
 import { run, watch } from "./lib/census.mjs";
 import { ks53Census, mon3Svc } from "./lib/mon3.mjs";
 import { flushRun } from "./lib/coalesce.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
+
 
 const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "dirty", "put"];
 const COMMANDS = [
@@ -80,13 +82,17 @@ async function consoleRun(opts, { wb = false } = {}) {
   return { ...depths(), conmod, display };
 }
 
-/** A line such as CON VDP loading VDP.SVC, on a card with the display's files. */
+/**
+ * A line such as CON VDP loading VDP.SVC, on a card with the display's files
+ * and SHELL.COM, whose DIR and TYPE a line runs by name.
+ */
 async function deepPaths(lines, opts = { tms: true, matrix: true, glcd: true }, { files = {} } = {}) {
   const { rom, symbols } = romFor();
   const image = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }]);
   const a = volume(image, "A");
   a.write("VDP.SVC", VDP_SVC);
   a.write("GLCD.SVC", GLCD_SVC);
+  a.write("SHELL.COM", SHELL_COM);
   for (const [name, bytes] of Object.entries(files)) a.write(name, bytes);
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false, ...opts });
   const depths = watch(m);
@@ -218,28 +224,29 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
     diagnostics: diagnosticRun(),
     diagnosticsLcd: diagnosticRun({ tms: true, matrix: true }, [..."HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "R", "H"]),
     conVdp: await deepPaths(["CON VDP\r"]),
-    conGlcd: await deepPaths(["CON GLCD\r", "DIR\r", "CON LCD\r", "DIR\r", "CON GLCD\r"]),
+    conGlcd: await deepPaths(["CON GLCD\r", "A:SHELL.COM DIR /W\r", "CON LCD\r", "A:SHELL.COM DIR /W\r", "CON GLCD\r"]),
     conVdpGlcd: await deepPaths(["CON VDP\r"], { matrix: true, glcd: true }),
-    vdpSvc: await deepPaths(["CON VDP\r", "DIR\r", "CON VDP 40\r", "DIR\r", "CON VDP 32\r", "DIR\r", "CON VDP 80\r"]),
+    vdpSvc: await deepPaths(["CON VDP\r", "A:SHELL.COM DIR /W\r", "CON VDP 40\r", "A:SHELL.COM DIR /W\r", "CON VDP 32\r", "A:SHELL.COM DIR /W\r", "CON VDP 80\r"]),
     recognisedReset: await resetRun(),
     romRecovery: recoveryRun(),
     romRecoveryRefusing: recoveryRun(true),
     chained: await chainRun(),
-    serialPlain: await deepPaths(["TYPE STARTUP.CMD\r", "DIR\r", "CON\r"], {}),
-    resident: await deepPaths(["RES.SVC\r", "TYPE STARTUP.CMD\r", "DIR\r", "CON\r"], {}, { files: { "RES.SVC": await service("res") } }),
+    serialPlain: await deepPaths(["A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r"], {}),
+    resident: await deepPaths(["RES.SVC\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r"], {}, { files: { "RES.SVC": await service("res") } }),
     // The ROM's scripts: STARTUP.CMD's lines at boot, then a NAME.CMD typed
     // bare and under SHELL.SVC, through TN_SCRPT, with a comment, a failing
-    // line and lines of pieces.
+    // line and lines of pieces. DIR is a shell's: bare, the ROM refuses it
+    // and SHELL.COM's is run by name, which under SHELL.SVC refuses to run.
     scripts: await deepPaths(["S\r", "SHELL.SVC\r", "S\r", "T\r"], {}, { files: {
-      "STARTUP.CMD": startupFile("ECHO boot", "DIR", "CON"),
-      "S.CMD": Buffer.from("ECHO one\r\n; a comment\r\nDIR\r\nNOSUCH\r\nCON\r\n\x1a", "latin1"),
+      "STARTUP.CMD": startupFile("ECHO boot", "A:SHELL.COM DIR /W", "CON"),
+      "S.CMD": Buffer.from("ECHO one\r\n; a comment\r\nDIR\r\nA:SHELL.COM DIR /W\r\nNOSUCH\r\nCON\r\n\x1a", "latin1"),
       "T.CMD": Buffer.from("ECHO a!DIR &CON\r\nNOSUCH &DIR!CON\r\n\x1a", "latin1"),
       "SHELL.SVC": SHELL_SVC,
     } }),
     // Enter-on-install: install and entry, re-entry, a never-ready install
     // removed, and UNLOAD; and MON3.SVC resident, then unloaded.
     ks53: await ks53Census(),
-    mon3: await deepPaths([["MON3.SVC\r", /MON3>$/], "EXIT\r", "TYPE STARTUP.CMD\r", "DIR\r", "CON\r", "UNLOAD\r"], {}, { files: { "MON3.SVC": (await mon3Svc()).file } }),
+    mon3: await deepPaths([["MON3.SVC\r", /MON3>$/], "EXIT\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r", "UNLOAD\r"], {}, { files: { "MON3.SVC": (await mon3Svc()).file } }),
     // Dirty work before each public entry, on both logged drives. Accepting
     // writes cross an extent; refused attempts retain their actual position.
     flushWriting: flushRun("writing"),

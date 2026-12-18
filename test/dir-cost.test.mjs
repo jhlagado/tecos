@@ -1,13 +1,15 @@
-// Sized DIR's cost against DIR /W on three G8M workloads, and two controls:
-// shells altered to hash every name to one bucket and to keep the legacy
-// engine. Guest cycles at 4 MHz on the serial console; emulator figures.
+// Sized DIR's cost against DIR /W on three G8M workloads, and a control: a
+// shell altered to hash every name to one bucket. Both listings are
+// SHELL.COM's, each one load of the shell from A: and one run. Guest cycles
+// at 4 MHz on the serial console; emulator figures.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createContainer } from "../tools/lib/container.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import { cacheState } from "./lib/cache-pending.mjs";
-import { SHELL, at, code, pageOf, shellCard, shellMachine, shellVariant, word } from "./lib/shell.mjs";
+import { at, code, shellCard, shellMachine } from "./lib/shell.mjs";
+import { SHELL_COM, transient, transientVariant } from "./lib/transient.mjs";
 
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -31,7 +33,7 @@ function rows(text) {
 }
 
 function checkWide(text, inserted) {
-  // DIR /W is the ROM's listing: each name a space after the last while
+  // DIR /W is the packed listing: each name a space after the last while
   // the row stays under eighty columns, no sizes and no footer.
   const lines = [];
   let row = "";
@@ -59,7 +61,7 @@ function cache(m) {
  * the count, the total and the free space. Returns the cycles, the BDOS 17,
  * 18 and 35 calls and the card reads of each timed listing.
  */
-function timed({ n = 0, large = 0, svc = SHELL, variant = null }) {
+function timed({ n = 0, large = 0, shell = SHELL_COM, variant = null }) {
   const image = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }, { geometry: "G8M", label: "WORK", mount: "B" }], { drives: 4 });
   const b = volume(image, "B"), inserted = [];
   for (let i = 0; i < large; i++) {
@@ -74,14 +76,11 @@ function timed({ n = 0, large = 0, svc = SHELL, variant = null }) {
   const marks = new Set(inserted.filter(([, bytes]) => bytes > 128).map(([name]) => hash(name)));
   const wanted = [...inserted.filter(([name]) => !marks.has(hash(name))), ...inserted.filter(([name]) => marks.has(hash(name)))];
   const freeBytes = b.freeBytes();
-  shellCard({}, { image, shell: svc.file });
+  shellCard({ "SHELL.COM": shell }, { image, shell: null, startup: ["SHELL.COM"] });
   const inputSha256 = sha(image);
   const m = shellMachine(image, { noWait: true });
-  const quiet = () => {
-    if (!m.classicBankIn || !m.ready()) return false;
-    const p = pageOf(m), s = svc.symbols;
-    return p && !word(m, p + s.LPOS) && !m.read(m.sym("SOPEN")); // the script is the ROM's
-  };
+  // The shell's own prompt, with no piece of a line and no script line left: both are the ROM's.
+  const quiet = () => m.classicBankIn && m.ready() && transient(m) && !m.read(m.sym("TSPOS")) && !m.read(m.sym("SOPEN"));
   m.runUntil(() => quiet() && PROMPT.test(m.text(0)), 2_000_000_000, "completed startup prompt");
   at(m, "B:");
   assert.ok(m.classicBankIn);
@@ -142,7 +141,7 @@ function timed({ n = 0, large = 0, svc = SHELL, variant = null }) {
     assert.equal(sha(image), inputSha256);
     return { n, large, files: inserted.length, marked: inserted.filter(([name]) => marks.has(hash(name))).length,
       dirMs: sized.record.cycles / 4000, wideMs: wide.record.cycles / 4000, ratio: sized.record.cycles / wide.record.cycles,
-      shell: { bytes: svc.file.length, sha256: sha(svc.file), variant },
+      shell: { bytes: shell.length, sha256: sha(shell), variant },
       commands: [preparation.record, wide.record, sized.record] };
   } finally { m.step = step; m.sd.readBlock = read; m.sd.commitWrite = commit; }
 }
@@ -152,7 +151,12 @@ const brief = r => ({ ...r, commands: r.commands.map(({ cacheBefore, cacheAfter,
 const sizedListing = r => r.commands[2];
 
 const WORKLOADS = [
-  { title: "S2-9 g8m time", n: 451, large: 0, cap: 2.5 }, // 2.2 before DIR /W packed its names (approved)
+  // Measured 2.18, and the one-bucket control 2.49. The cap was 2.5 while
+  // DIR /W was the ROM's (2.42, the control 2.78): as SHELL.COM's it loads the
+  // shell from A:, which puts B:'s directory out of the cache, 35 card reads
+  // a listing and 77.1M cycles where the ROM's took 69.5M. Sized DIR is as it
+  // was, 167.6M, and the control's 192.1M.
+  { title: "S2-9 g8m time", n: 451, large: 0, cap: 2.3 },
   { title: "S2-9 g8m large files", n: 251, large: 100, cap: 2.5 },
   { title: "S2-9 g8m all large", n: 0, large: 180, cap: 2.5 },
 ];
@@ -180,8 +184,8 @@ for (const item of WORKLOADS) test(item.title, { timeout: 1_800_000 }, t => {
 
 test("DIR cost control: one bucket for every name costs more than 128", { timeout: 1_800_000 }, async t => {
   const edits = [["  and $7F        ; 128 two-byte heads", "  xor a          ; one bucket"]];
-  const svc = await shellVariant(edits), base = normal(WORKLOADS[0]);
-  const result = timed({ n: 451, svc, variant: "one bucket" });
+  const shell = await transientVariant(edits), base = normal(WORKLOADS[0]);
+  const result = timed({ n: 451, shell, variant: "one bucket" });
   t.diagnostic(JSON.stringify({ control: "one bucket", normalRatio: base.ratio, overCap: result.ratio > WORKLOADS[0].cap, ...brief(result) }));
   assert.equal(sizedListing(result).searchFirst, 3, "still the table engine");
   assert.equal(sizedListing(result).size, 0);

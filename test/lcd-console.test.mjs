@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { GLCD_SVC, ROOT, TEST_CLOCK, VDP_SVC, program, romFor, standardCard, startupFile, volume, withShell } from "./lib/fixtures.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
 const INFO_COM = (await program("info")).bytes;
 const LSAV_COM = (await program("lsav")).bytes;
@@ -140,15 +141,15 @@ test("a long line wraps at 20 columns; TYPE and the shell's DIR page all four ro
 test("DIR /W on the LCD packs the names, a space between, a new row when the next won't fit, and pages four rows", () => {
   const files = { "SAMPLE.ASM": new Uint8Array(128), "TAS.COM": new Uint8Array(128), "A.B": new Uint8Array(128), "LONGNAME.TXT": new Uint8Array(128), NOTYPE: new Uint8Array(128) };
   for (let i = 0; i < 9; i += 1) files[`F${i}.DAT`] = new Uint8Array(128);
-  const image = withShell(standardCard());
+  const image = withTransient(standardCard()); // DIR /W is the transient shell's
   for (const [name, bytes] of Object.entries(files)) volume(image, "A").write(name, bytes);
   const m = board(image);
   const dir = pages(m, "DIR /W");
   for (const p of dir.pages) assert.deepEqual(p.cursor, { mode: "blink", row: 3, col: 19 }, "each page waits with the block");
   assert.deepEqual(dir.pages.map((p) => p.rows), [
-    ["SHELL.SVC", "STARTUP.CMD", "SAMPLE.ASM TAS.COM", "A.B LONGNAME.TXT"],
+    ["SHELL.COM", "STARTUP.CMD", "SAMPLE.ASM TAS.COM", "A.B LONGNAME.TXT"],
   ], "names packed two or three to a row, a 20-column row full");
-  // No summary row from ABI 6.7: the last four rows and the prompt need no pause.
+  // No summary row: the last four rows and the prompt need no pause.
   assert.deepEqual(dir.end, ["F2.DAT F3.DAT F4.DAT", "F5.DAT F6.DAT F7.DAT", "F8.DAT", "A:SYSTEM>"]);
   const rows = [...dir.pages.flatMap((p) => p.rows), "NOTYPE F0.DAT F1.DAT", ...dir.end.slice(0, 3)];
   for (let i = 0; i + 1 < rows.length; i += 1) {
@@ -158,18 +159,20 @@ test("DIR /W on the LCD packs the names, a space between, a new row when the nex
   assert.doesNotMatch(dir.text, /\[more\]|  /, "no [more], no padding");
 });
 
-test("the bare ROM's DIR on the LCD is the packed listing, paged at four rows", () => {
+test("from the bare prompt A:SHELL.COM DIR /W on the LCD is the packed listing, paged at four rows", () => {
   const image = standardCard();
   for (let i = 0; i < 12; i += 1) volume(image, "A").write(`FILE${i}.TXT`, new Uint8Array(128));
+  volume(image, "A").write("SHELL.COM", SHELL_COM);
   const m = board(image);
-  const dir = pages(m, "DIR");
+  assert.match(m.command("DIR"), /DIR\?/, "the bare ROM has no DIR");
+  const dir = pages(m, "A:SHELL.COM DIR /W");
   assert.deepEqual(dir.pages.map((p) => p.rows), [["FILE0.TXT FILE1.TXT", "FILE2.TXT FILE3.TXT", "FILE4.TXT FILE5.TXT", "FILE6.TXT FILE7.TXT"]]);
   assert.deepEqual(dir.pages[0].cursor, { mode: "blink", row: 3, col: 19 });
-  assert.deepEqual(dir.end, ["FILE8.TXT FILE9.TXT", "FILE10.TXT", "FILE11.TXT", "A:SYSTEM>"], "FILE10.TXT FILE11.TXT is 21 columns: a row each, and no summary");
+  assert.deepEqual(dir.end, ["FILE8.TXT FILE9.TXT", "FILE10.TXT", "FILE11.TXT SHELL.COM", "A:SYSTEM>"], "FILE10.TXT FILE11.TXT is 21 columns: a row each; FILE11.TXT SHELL.COM fills its 20; and no summary");
 });
 
 test("wide consoles keep [more] a row short of the screen, on a row of its own, and DIR /W packed", () => {
-  const image = withShell(standardCard());
+  const image = withTransient(standardCard()); // TYPE, DIR /W and DIR are the transient shell's
   for (let i = 0; i < 30; i += 1) volume(image, "A").write(`F${String(i).padStart(2, "0")}.DAT`, new Uint8Array(128));
   volume(image, "A").write("LINES.TXT", text(Array.from({ length: 30 }, (_, i) => `line ${i + 1}`)));
   const { rom, symbols } = romFor();
@@ -187,7 +190,7 @@ test("wide consoles keep [more] a row short of the screen, on a row of its own, 
   at = m.output.length;
   m.type("DIR /W\r");
   settle(m, at, "the prompt");
-  assert.match(m.text(at), /\r\nSHELL\.SVC STARTUP\.CMD F00\.DAT F01\.DAT F02\.DAT F03\.DAT F04\.DAT F05\.DAT F06\.DAT\r\nF07\.DAT /, "names packed a space apart, as many as fit in 80 columns");
+  assert.match(m.text(at), /\r\nSHELL\.COM STARTUP\.CMD F00\.DAT F01\.DAT F02\.DAT F03\.DAT F04\.DAT F05\.DAT F06\.DAT\r\nF07\.DAT /, "names packed a space apart, as many as fit in 80 columns");
   assert.match(m.text(at), /F29\.DAT LINES\.TXT\r\nA(:\S*)?>$/, "the last row unpadded, and no summary");
   at = m.output.length;
   m.type("DIR\r");
@@ -277,7 +280,9 @@ test("CON GLCD with no GLCD is refused and the LCD keeps the console; GLCD.SVC a
 const capture = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "lcd", "--lcd", "--", ...lines], { encoding: "utf8", timeout: 600_000 });
 const lcdOf = (out) => out.split("--- LCD\n")[1];
 
-test("TBUG on the LCD console: its entry stop and a step, a program printing while it is resident, and its quit give the console back", { skip: !process.env.TBUG_CARD }, () => {
+// TBUG left the starter card at revision 45. Its own harness supplies a card
+// in TBUG_CARD and this test is registered only then.
+if (process.env.TBUG_CARD) test("TBUG on the LCD console: its entry stop and a step, a program printing while it is resident, and its quit give the console back", () => {
   const capture = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "lcd", "--lcd", "--card", process.env.TBUG_CARD, "--", ...lines], { encoding: "utf8", timeout: 600_000 });
   const start = ["TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20"];
   const stop = capture(...start, "@fn 8");
