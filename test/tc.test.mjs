@@ -454,7 +454,9 @@ test("the tail chooses both drives, the active panel and the file under the curs
     ["TC B: C:GONE.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      >C:MORE"]],
     ["TC B: C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      >C:MORE"]],
     // D: is a valid drive with no volume on it: each of these is a plain start.
-    ...["TC D: C:", "TC B: D:", "TC D:A1.TXT C:", "TC B: D:A1.TXT", "TC D: C:C2.TXT", "TC B: B:", "TC B: B:B2.TXT", "TC Q: C:"].map((line) => [line, PLAIN]),
+    ["TC B: B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), ">B:WORK       B:WORK"]],
+    ["TC B: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
+    ...["TC D: C:", "TC B: D:", "TC D:A1.TXT C:", "TC B: D:A1.TXT", "TC D: C:C2.TXT", "TC Q: C:"].map((line) => [line, PLAIN]),
   ];
   for (const [line, want] of cases) {
     const m = tcMachine(THREE());

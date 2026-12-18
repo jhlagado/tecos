@@ -939,7 +939,7 @@ key:
   jr z,.par
   cp 'O'
   jr nz,.none
-  call more      ; F1 to E: unused
+  call more      ; F1 to F4: unused
 
 .none:
   ld a,KNONE

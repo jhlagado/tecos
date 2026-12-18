@@ -12,7 +12,8 @@ Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
 available. Put `build/tc/TC.COM` on a private card and type `TC` at
 the prompt. The one file holds the file browser and the editor.
 
-`TC B: C:` opens B: on the left and C: on the right. A file name on
+`TC B: C:` opens B: on the left and C: on the right, and `TC B: B:`
+opens B: on both. A file name on
 either one, as in `TC B: C:NOTE.TXT`, makes that panel active with the
 cursor on the file. A command line can end with `!TC` and these words
 to come back to the same place after a program. If either drive is
@@ -28,6 +29,8 @@ not mounted, Commander starts as it does with no words at all.
 | Space | Toggle a mark and advance |
 | Shift with Up, Down | Extend or shrink a marked range |
 | Escape | Cancel a question or clear marks on this panel |
+| Enter | Run a program or script, or edit any other file |
+| Shift with Enter | Run a program with parameters |
 | V, E | View or edit the file under the cursor |
 | C, M | Copy or move to the other panel |
 | R | Rename one file on this volume |
@@ -42,6 +45,24 @@ picker shows drive letters and volume labels. A volume without a drive
 needs a free mapping. If a replacement is offered, check both labels
 before pressing Enter. Escape leaves the mapping alone. Selecting a
 different volume clears that panel's marks.
+
+## Running programs
+
+Enter on a `.COM` file runs it with its panel's drive as the current
+drive. When the program ends, Commander comes back to the same two
+drives with the cursor on the program. Marks are not kept.
+
+Hold Shift and press Enter to give the program parameters. The line
+starts with the program's file name and the other panel's file, once
+that panel has been shown. Type or Backspace to change it, up to 39
+characters, then press Enter. Escape runs nothing.
+
+Enter on a `.CMD` script runs it and leaves you at the prompt, with
+or without Shift. Enter on any other file opens it in the editor.
+
+Running needs the shell to be running, which splits the command line
+at each `!`. Shift is read from the board's keyboard, so a serial
+terminal has Enter alone.
 
 ## Copying and moving
 

@@ -10,11 +10,12 @@
 ; one. D picks a panel's volume. V
 ; views and E edits the current file
 ; in the editor, where Ctrl-S saves
-; it. R renames a file, C
-; copies and M moves the marked files
-; or the current one to the other
-; panel and Backspace deletes them. Q
-; quits. A directory that fails to
+; it. R renames a file, C copies and
+; M moves the marked files or the
+; current one to the other panel and
+; Backspace deletes them. Enter runs
+; a program and comes back. Q quits.
+; A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
 ; again reads it again.
@@ -307,6 +308,13 @@ keyIn:
 ; their owners.
 
 quitKey:
+  call leave
+
+done:
+  ld sp,(SavSp)
+  ret
+
+leave:
   ld e,0         ; the CCP's mode
   ld c,45
   call BDOS
@@ -314,11 +322,7 @@ quitKey:
   ld b,1
   ld hl,LcdSave
   ld c,TN_LSAV
-  call TEC_SVC   ; text and modes
-
-done:
-  ld sp,(SavSp)
-  ret
+  jp TEC_SVC     ; text and modes
 
 ; Refuse with message DE on the
 ; caller's stack, which SavSp holds.
@@ -392,7 +396,15 @@ vols:
 .pan:
   ld ix,Pan0
   cp (ix+PDRV)
-  jr z,.take
+  jr nz,.right
+  call setPan    ; the left's
+  ld a,(Desc+14)
+
+; The right panel takes the drive
+; asked for, the left's too, or else
+; the lowest that is not the left's.
+
+.right:
   ld ix,Pan1
   ld hl,ARG2
   ld c,a
@@ -405,6 +417,9 @@ vols:
   cp (hl)
   ld a,c
   jr z,.next     ; which it has
+  ld hl,Pan0+PDRV
+  cp (hl)
+  jr z,.next     ; the left's own
   cp (ix+PDRV)   ; below the lowest?
   jr nc,.next
 
@@ -1297,140 +1312,7 @@ volName:
   ld a,l
   ret
 
-; One key from the console. An escape
-; sequence becomes one of the K codes,
-; KNONE when unknown or modified.
-
-getKey:
-  call conIn
-  cp ESC
-  ret nz
-  call escIn
-  jr c,.esc      ; Escape alone
-  ld hl,0
-  ld (KeyNum),hl    ; and KeyMod
-  cp '['
-  jr z,.param
-  cp 'O'
-  jr nz,.none
-  call escIn
-  jr c,.none
-  jr .final
-
-.param:
-  call escIn
-  jr c,.none
-  cp ';'
-  jr z,.semi
-  cp '0'
-  jr c,.final
-  cp '9'+1
-  jr nc,.final
-  sub '0'
-  ld c,a
-  ld a,(KeyNum)
-  ld b,a
-  add a,a
-  add a,a
-  add a,b
-  add a,a        ; times 10
-  add a,c
-  ld (KeyNum),a
-  jr .param
-
-.semi:
-  ld (KeyMod),a  ; a modifier
-  xor a
-  ld (KeyNum),a  ; its number next
-  jr .param
-
-; Shift, modifier 2, adds SHIFT to the
-; code of a final letter: Up and Down
-; become KSUP and KSDN, the rest keys
-; TC ignores. Other modifiers and any
-; modified ~ key are unknown.
-
-.final:
-  ld c,0
-  ld b,a
-  ld a,(KeyMod)
-  or a
-  jr z,.plain
-  ld a,(KeyNum)
-  cp 2
-  jr nz,.none    ; later steps' keys
-  ld a,b
-  cp '~'
-  jr z,.none     ; not its number
-  ld c,SHIFT
-
-.plain:
-  ld a,b
-  ld hl,FinTab
-  ld b,6
-  cp '~'
-  jr nz,.look
-  ld a,(KeyNum)
-  ld hl,TilTab
-  ld b,2
-
-.look:
-  cp (hl)
-  inc hl
-  jr z,.hit
-  inc hl
-  djnz .look
-
-.none:
-  ld a,KNONE
-  ret
-
-.hit:
-  ld a,(hl)
-  add a,c        ; Shift's
-  ret
-
-.esc:
-  ld a,ESC
-  ret
-
-; A letter in A in upper case.
-
-upper:
-  cp 'a'
-  ret c
-  cp 'z'+1
-  ret nc
-  and $5F
-  ret
-
-; Wait for a console byte.
-
-conIn:
-  ld e,$FF
-  ld c,6
-  call dosCall
-  or a
-  jr z,conIn
-  ret
-
-; A sequence's next byte. Carry when
-; none comes within 256 polls.
-
-escIn:
-  ld b,0
-
-.poll:
-  push bc
-  ld e,$FF
-  ld c,6
-  call dosCall
-  pop bc
-  or a
-  ret nz
-  djnz .poll
-  scf
-  ret
+%INCLUDE "tckey.asm"
 
 ; CGRAM, through the ports as LIVE does
 ; it. Save its 64 bytes in either entry
@@ -1567,6 +1449,8 @@ KeyTab:   DB    SPACE
   DW volKey
   DB "Q"
   DW quitKey
+  DB CR
+  DW runKey
 MoveTab:  DB    KUP
   DW upKey
   DB KDOWN
@@ -1613,6 +1497,7 @@ VolMsg:   DB    "TC: no volume"
 %INCLUDE "tcvol.asm"
 %INCLUDE "tcsave.asm"
 %INCLUDE "tcops.asm"
+%INCLUDE "tcrun.asm"
 %INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

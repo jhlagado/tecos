@@ -254,8 +254,6 @@ export const returned = (m, e) => m.runUntil(() => m.pc === e.back && m.cpu.cpu.
 
 // KG-TC4C: the file operation keys and panel state, shared by the operation tests.
 
-/** Fn with 2, 5, 6 and 8: rename, copy, move and delete. */
-
 /** Like press, with room for a long operation. */
 export function hit(m, key, mod) {
   if (typeof key === "string") {
