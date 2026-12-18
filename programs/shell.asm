@@ -72,25 +72,14 @@ typed:
   call BDOS
   ld c,47        ; submit and warm boot
   call BDOS
-  jp FAILED      ; only invalid input
+  jr FAILED      ; only invalid input
 
 %INCLUDE "../services/shellkey.asm"
 
+; Refuse the current word: an unknown
+; tool, or a built-in's refusal.
+
 HAND:
-  jr BADW        ; unknown tool
-
-; The prompt follows on the top row.
-
-cls:
-  ld de,ClsMsg
-  call PUTS
-  ld c,TN_FRESH  ; no new row next
-  call TEC_SVC
-  jr BDONE
-
-ClsMsg:   DB    27,"[H",27,"[2J$"
-
-; Refuse the current word.
 
 BADW:
   ld hl,(PIECE)  ; offending word
@@ -129,22 +118,33 @@ ERRMSG:
   call CRLF
   jr FAILED
 
+; The prompt follows on the top row.
+
+cls:
+  ld de,ClsMsg
+  call PUTS
+  ld c,TN_FRESH  ; no new row next
+  call TEC_SVC
+  jr BDONE
+
+ClsMsg:   DB    27,"[H",27,"[2J$"
+
 SHTAB:
-  DB "COPY",0
+  DB "COP",'Y'+$80
   DW CMDCOPY
-  DB "DEL",0
+  DB "DE",'L'+$80
   DW CMDERA
-  DB "SERVICES",0
+  DB "SERVICE",'S'+$80
   DW CMDSVC
-  DB "DIR",0
+  DB "DI",'R'+$80
   DW dirMode
-  DB "TYPE",0
+  DB "TYP",'E'+$80
   DW CMDTYPE
-  DB "ERA",0
+  DB "ER",'A'+$80
   DW CMDERA
-  DB "REN",0
+  DB "RE",'N'+$80
   DW CMDREN
-  DB "CLS",0
+  DB "CL",'S'+$80
   DW cls
   DB 0
 
@@ -199,13 +199,8 @@ DIRW80:
 DIRLOOP:
   inc a
   jr z,DIRDONE
-  call DRENT
-  push hl        ; keep entry base
-  ld de,10       ; system byte offset
-  add hl,de
-  bit 7,(hl)     ; t2 attribute bit
-  pop hl
-  jr nz,DIRNEXT  ; hidden
+  call DRENT     ; HL: the entry
+  jr c,DIRNEXT   ; SYS: hidden
   push hl        ; entry until DIRNAME
 
 ; C: the entry's width, as DIRNAME
@@ -305,8 +300,7 @@ PIECE     EQU   SAVSP+2
 STUBPG    EQU   PIECE+2
 LOWPG     EQU   STUBPG+1
 FCBBASE   EQU   LOWPG+1
-CCOUNT    EQU   FCBBASE+2
-DDRV      EQU   CCOUNT+2
+DDRV      EQU   FCBBASE+2
 DNUM      EQU   DDRV+1
 DTOT      EQU   DNUM+2
 DIGB      EQU   DTOT+3

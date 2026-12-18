@@ -1,8 +1,9 @@
 ; Both shells use this lookup, of the
 ; piece at PIECE in upper case. SHTAB
-; holds each keyword, zero-ended, and
-; its handler, entered with HL after
-; the word. Any other word goes to the
+; holds each keyword, its last byte
+; with bit 7 set, and its handler,
+; entered with HL after the word, and
+; ends with a zero. Any other word goes to the
 ; ROM, which runs its own commands,
 ; programs and scripts.
 
@@ -14,35 +15,17 @@ BI1:
 
 BI2:
   ld a,(de)      ; the keyword's byte
-  or a
-  jr z,BI4       ; the keyword's end
+  and $7F        ; without its end mark
   cp (hl)
   jr nz,BI3      ; another word
-  inc de         ; both match
   inc hl
-  jr BI2
-
-BI3:
-  ld a,(de)      ; past the keyword
-  inc de         ; the next byte
-  or a
-  jr nz,BI3
-  inc de         ; past its handler
-  inc de         ; the next keyword
   ld a,(de)
-  or a
-  jr nz,BI1      ; the next keyword
-  jp HAND        ; the table's end: ROM
-
-BI4:
-  ld a,(hl)
-  or a           ; zero: the word ends
-  jr z,BI5       ; the word ends here
-  cp SPACE+1
-  jr nc,BI3      ; a longer word
-
-BI5:
   inc de
+  rla            ; carry: its last byte
+  jr nc,BI2      ; more of the keyword
+  ld a,(hl)
+  cp SPACE+1     ; the word ends too?
+  jr nc,BI4      ; no: a longer word
   ld a,(de)      ; the handler, low
   ld c,a
   inc de
@@ -51,28 +34,16 @@ BI5:
   push bc        ; run by the RET
   ret            ; HL after the word
 
-; Fold a..z to upper case from HL to
-; the zero, or with FOLDW to the first
-; blank. Changes AF, C and HL.
+BI3:
+  ld a,(de)      ; past the keyword
+  inc de
+  rla            ; to its last byte
+  jr nc,BI3
 
-FOLD:
-  ld c,1         ; stop at the zero
-  jr FD0
-
-FOLDW:
-  ld c,SPACE+1   ; stop at a blank
-
-FD0:
-  ld a,(hl)
-  cp c
-  ret c          ; the end
-  cp 'a'
-  jr c,FD1       ; below 'a'
-  cp 'z'+1
-  jr nc,FD1      ; above 'z'
-  and $DF        ; fold to upper case
-  ld (hl),a
-
-FD1:
-  inc hl
-  jr FD0
+BI4:
+  inc de         ; past its handler
+  inc de         ; the next keyword
+  ld a,(de)
+  or a
+  jr nz,BI1      ; the next keyword
+  jr HAND        ; the table's end: ROM

@@ -120,12 +120,7 @@ DRN0:
   inc a          ; FFh: the end
   jp z,DRPEND    ; this pass ends
   call DRENT     ; HL: the entry
-  push hl
-  ld de,10       ; to T2
-  add hl,de
-  bit 7,(hl)     ; SYS: hidden
-  pop hl
-  jr nz,DRNEXT   ; SYS: passed over
+  jr c,DRNEXT    ; SYS: passed over
   push hl
   call HBIT
   and (hl)       ; NZ: marked
@@ -284,7 +279,9 @@ OPAGE:
   jp TEC_SVC
 
 ; HL = match A's entry in the record at
-; 0080h, A being its slot plus 1.
+; 0080h, A being its slot plus 1, and
+; carry if its T2 marks it SYS, hidden.
+; Changes DE.
 
 DRENT:
   dec a          ; from 0
@@ -294,6 +291,11 @@ DRENT:
   add a,LOW(DEFDMA)
   ld l,a
   ld h,0         ; in page zero
+  add a,10       ; to T2, in the record
+  ld e,a
+  ld d,h
+  ld a,(de)
+  rla            ; carry: SYS
   ret
 
 ; HL = the byte in HMAP of the entry at

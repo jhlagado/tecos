@@ -566,23 +566,23 @@ ERRMSG:
   call CRLF
   jr FAILED
 
-; The shell's keywords, each zero-ended
-; with its handler.
+; The shell's keywords, each ended by
+; bit 7, with its handler.
 
 SHTAB:
-  DB "COPY",0
+  DB "COP",'Y'+$80
   DW OVCOPY
-  DB "DEL",0
+  DB "DE",'L'+$80
   DW OVERA
-  DB "SERVICES",0
+  DB "SERVICE",'S'+$80
   DW OVSVC
-  DB "DIR",0
+  DB "DI",'R'+$80
   DW OVDIR
-  DB "TYPE",0
+  DB "TYP",'E'+$80
   DW OVTYP
-  DB "ERA",0
+  DB "ER",'A'+$80
   DW OVERA
-  DB "REN",0
+  DB "RE",'N'+$80
   DW OVREN
   DB 0
 
@@ -688,14 +688,12 @@ OVEND:
 ; The overlay's own variables, after
 ; its code, over the relocation list,
 ; which is done with once it runs.
-; COPY: CCOUNT its records. DIR: DDRV
-; its drive, DNUM the files shown,
-; DTOT their bytes, DPASS its pass,
-; HMAP the marked names. DIGB holds a
-; number's digits.
+; DIR: DDRV its drive, DNUM the files
+; shown, DTOT their bytes, DPASS its
+; pass, HMAP the marked names. DIGB
+; holds a number's digits.
 
-CCOUNT    EQU   OVEND
-DDRV      EQU   CCOUNT+2
+DDRV      EQU   OVEND
 DNUM      EQU   DDRV+1
 DTOT      EQU   DNUM+2
 DIGB      EQU   DTOT+3

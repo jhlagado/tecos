@@ -103,7 +103,7 @@ CPGO:
   ld de,CPNODST
   jr z,CPFAIL    ; FFh: no room
   ld hl,0        ; no records yet
-  ld (CCOUNT),hl
+  push hl        ; the count, kept here
 
 ; Read a record and write it, counting
 ; the writes, until a read fails.
@@ -117,9 +117,9 @@ CPLOOP:
   DB 21*2+1      ; write the destination
   or a           ; 0: written
   jr nz,CPWERR
-  ld hl,(CCOUNT)
+  pop hl
   inc hl         ; one more record
-  ld (CCOUNT),hl
+  push hl
   jr CPLOOP      ; the next record
 
 ; Close the destination, then print
@@ -133,9 +133,10 @@ CPDONE:
   jr z,CPFAIL    ; FFh: not closed
   ld de,CPCOPIED
   call PUTS      ; COPIED
-  ld a,(CCOUNT+1)
+  pop hl         ; the count
+  ld a,h
   call PUTHEX    ; high byte first
-  ld a,(CCOUNT)
+  ld a,l
   call PUTHEX    ; low byte
   call CRLF      ; after the count
   jp BDONE       ; code 0
