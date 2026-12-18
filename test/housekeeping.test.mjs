@@ -577,6 +577,42 @@ test("WB1 mutant: HKDEL without the marker rule holds the reused slots", () => {
   assert.throws(() => checkReusedSlots(c), error => error.code === "ERR_ASSERTION" && error.message.startsWith("the markers leave with their lines"));
 });
 
+/** Line 5 alone in the queue, CPEND and CANY set to MARKS and HKERR to ERR,
+ * then BDOS 12: whether it entered HKWORK, its card writes and its cycles. */
+function oneLine(rom, marks, err = 0) {
+  const r = fixture(rom ? { rom } : {});
+  r.seed(5, r.base, 71);
+  r.m.write(r.m.sym("CPEND"), marks[0]);
+  r.m.write(r.m.sym("CANY"), marks[1]);
+  r.m.write(r.m.sym("HKERR"), err);
+  const w = r.stats.workerEntries, { cycles } = r.api(12);
+  return { worker: r.stats.workerEntries - w, attempts: r.attempts.map(b => b - r.base), cycles };
+}
+
+function checkShortcut(rom) {
+  for (const [what, marks] of [["filling", [0, 7]], ["pending", [6, 0]]]) {
+    const c = oneLine(rom, marks);
+    assert.deepEqual([c.worker, c.attempts], [0, []], `${what}: one held line skips entry service`);
+  }
+}
+
+test("WB1 one held line queued skips entry service", (t) => {
+  checkShortcut();
+  const free = oneLine(undefined, [0, 1]);
+  assert.deepEqual([free.worker, free.attempts], [1, [0]], "a line not held is written");
+  const episode = oneLine(undefined, [0, 7], 1);
+  assert.deepEqual([episode.worker, episode.attempts], [1, [0]], "during a failure episode the held line is retried");
+  const empty = fixture().api(12).cycles, held = oneLine(undefined, [0, 7]).cycles;
+  assert.ok(held - empty < 150, `one held line: ${held} T, an empty queue ${empty} T`);
+  t.diagnostic(JSON.stringify({ empty, held, notHeld: free.cycles }));
+});
+test("WB1 mutant: HKCHECK without the shortcut enters HKWORK for one held line", (t) => {
+  const rom = MUTANTS.noshortcut().rom, c = oneLine(rom, [0, 7]);
+  assert.deepEqual(c.worker, 1);
+  t.diagnostic(JSON.stringify({ heldWithoutShortcut: c.cycles }));
+  assert.throws(() => checkShortcut(rom), error => error.code === "ERR_ASSERTION" && error.message.startsWith("filling: one held line skips entry service"));
+});
+
 test("WB1 a refused head with a held line behind it lets a third line progress", () => {
   const r = fixture();
   r.seed(5, r.base, 61);

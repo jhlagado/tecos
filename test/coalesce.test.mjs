@@ -38,15 +38,17 @@ const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; //
 // ceiling for the file sums only its 128 writes and close.
 // worstOnB is the sequential write-behind ROM's measurement (7,610,833
 // before, 7,552,243 before the ABI 6.2 ROM with 2 MiB volumes). Measured in
-// this fixture: 88dc56d 7,602,993 T, the build 7,630,193 T and its MNC mutant
-// 7,635,985 T (+5,792 T, 0.076 %). The build's 27,200 T over 88dc56d (19,360
-// over the old constant) are three changed paths. Each BDOS 11's entry tests
-// and passes over the held pending line: HKONE 11,968 -> 17,344 T, 168 T an
-// entry. Its CKEY then writes the line through CPOUT and CPFLSH, which the
-// entry wrote before: CKEY outside CWRITE 1,824 -> 21,248 T. HKDEL's marker
-// rule adds 75 T to each of the 32 writes: CWRITE 6,963,968 -> 6,966,368 T.
-// The cost is an exact cycle count, so B is held to 0.05 %, below MNC's.
-const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_630_193, worstOnA: 7_806_699 };
+// this fixture: 88dc56d 7,602,993 T, the build 7,599,569 T and its MNC mutant
+// 7,605,521 T (+5,952 T, 0.078 %). The build's 3,424 T under 88dc56d are
+// four changed paths. Each BDOS 11's entry finds one held pending line and
+// skips HKWORK, where 88dc56d's HKONE wrote it: HKONE outside CWRITE 11,968
+// -> 0 T, and HKWORK's own work, less HKCHECK's held-line test, 13,120 T
+// fewer. CKEY then writes the line through CPOUT and CPFLSH: CKEY outside
+// CWRITE 1,824 -> 21,248 T. HKDEL's marker rule adds 70 T to each of the 32
+// writes: CWRITE 6,963,968 -> 6,966,208 T. Before HKCHECK's test (5c9071c)
+// the build took 7,630,193 T. The cost is an exact cycle count, so B is held
+// to 0.05 %, below MNC's.
+const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_599_569, worstOnA: 7_806_699 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
 const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
 

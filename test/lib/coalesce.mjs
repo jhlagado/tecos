@@ -467,12 +467,25 @@ export const MUTANTS = {
       expectAt(b, i, [0x0d, 0xc0, ...call(sym("HKRESET"))]);
       put(i + 1, [0]);
     }),
-  /** MWB: HKONE writing every line it picks, held or not: its JP NZ,CWRITE, taken during a failure episode, made JP CWRITE. */
+  /** HKCHECK entering HKWORK for one held line: its JR Z,HKNOACT after the held-line test gone. */
+  noshortcut: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKCHECK") + 25;
+      expectAt(b, i, [...call(sym("HKHELD")), 0xe1, 0x28, null]);
+      put(i + 4, [0, 0]);
+    }),
+  /**
+   * MWB: no hold at entry. HKONE writes every line it picks: its JP
+   * NZ,CWRITE, taken during a failure episode, made JP CWRITE. HKCHECK
+   * enters HKWORK for one held line: its JR Z,HKNOACT gone.
+   */
   noskip: () =>
     mutant((b, at, put, sym) => {
-      const i = at("HKPICK") + 11;
+      const i = at("HKPICK") + 11, j = at("HKCHECK") + 25;
       expectAt(b, i, [0xc2, lo(sym("CWRITE")), hi(sym("CWRITE"))]);
+      expectAt(b, j, [...call(sym("HKHELD")), 0xe1, 0x28, null]);
       put(i, [0xc3]);
+      put(j + 4, [0, 0]);
     }),
   /** HKONE holding lines during a failure episode too: its JP NZ,CWRITE gone. */
   episodehold: () =>
