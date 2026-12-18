@@ -165,8 +165,10 @@ STKTOP    EQU   CFCB+36+48
 %INCLUDE "../services/shellcmd.asm"
 
 ; /W selects the compact listing, its
-; pattern after the W. Any other text
-; is DIR's pattern.
+; pattern after the W. Another switch
+; is refused, as the parser refuses a
+; slash. Any other text is DIR's
+; pattern.
 
 dirMode:
   call SKIPSP
@@ -175,7 +177,7 @@ dirMode:
   inc hl
   ld a,(hl)      ; switch letter
   cp 'W'         ; upper case tail
-  jp nz,CMDDIR   ; other: refused there
+  jp nz,OVBAD    ; other: DIR?
   inc hl         ; the pattern after /W
 
 ; DIR /W uses the search DMA record

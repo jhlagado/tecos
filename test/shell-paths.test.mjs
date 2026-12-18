@@ -212,3 +212,13 @@ test("SHELL.COM leaves ECHO's text after a utility in its case", () => {
   assert.match(t, /\r\nMixed Case\r/);
   assert.deepEqual(m.violations, []);
 });
+
+test("DIR refuses a switch other than /W under either shell, as the parser refuses a slash", () => {
+  for (const [name, make] of [["SHELL.COM", () => comCard()], ["SHELL.SVC", () => svcCard()]]) {
+    const m = shellMachine(make());
+    for (const line of ["DIR /X", "DIR /", "dir /x", "DIR /X HELLO.TXT", "DIR //W"]) says(m, line, "DIR?", 0xff00);
+    assert.match(at(m, "DIR HELLO.TXT"), ROW, name);
+    assert.equal(code(m), 0, name);
+    assert.deepEqual(m.violations, [], name);
+  }
+});
