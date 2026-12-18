@@ -59,6 +59,9 @@ below at 0100h belongs to the resident version.
 
 Older resident shells still own their input and overlay. Their
 delegated `DIR /W`, fallback listing and `CLS` lose their ROM handlers.
+With `SHELL.COM` on A, `A:SHELL.COM DIR /W` and `A:SHELL.COM CLS` run
+the transient shell's utilities under a resident shell, which keeps
+the prompt.
 
 `SHELL.SVC` is a resident service that takes over the prompt through the
 ROM's shell hook. It adds:
@@ -265,7 +268,7 @@ extension; an extensionless name has no trailing dot. The size is
 right-aligned in another eight columns. For example:
 
 ```
-SHELL.COM       2176
+SHELL.COM       2304
 SAY.COM          128
 X.DAT         128128
 ```
@@ -308,7 +311,8 @@ The ROM runs `ECHO` and `PAUSE` even before shell selection.
 The transient shell supplies `CLS`.
 
 - `CLS` sends `ESC [ H ESC [ 2 J`: the VDP's screen, the GLCD's, the LCD's or
-  the terminal's screen clears before the next prompt.
+  the terminal's screen clears before the next prompt. It then calls
+  `TN_FRESH`, so the prompt is on the top row.
 - `ECHO text` prints the text as typed. The ROM folds the rest of a line to
   upper case, but not `ECHO`'s or `PAUSE`'s text; the shell folds only a
   piece's first word to match its built-ins, and its commands fold their own

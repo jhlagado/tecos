@@ -331,9 +331,9 @@ Tecos implements ABI 5.6. The ROM and its clients use the declarations in
 | --- | --- | --- |
 | `C003h` | `ABITAB` | `"TNA"` |
 | `C006h` | `ABIMAJ` | Major version, 6 |
-| `C007h` | `ABIMIN` | Minor version, 2 |
+| `C007h` | `ABIMIN` | Minor version, 9 |
 | `C008h` | Retired entry | Returns `TN_EBAD` with carry set. |
-| `BF40h` | `TEC_SVC` | RAM jump to the dispatcher. C selects a slot from 0 to 26. Slots 1, 4, 5, 7, 8 and 15 return `TN_EBAD`. |
+| `BF40h` | `TEC_SVC` | RAM jump to the dispatcher. C selects a slot from 0 to 30. Slots 1, 4, 5, 7, 8, 15 and 26 return `TN_EBAD`. |
 
 The table ends at `C00Bh`. `abi.inc` gives each service's arguments, results, carry and stack.
 
