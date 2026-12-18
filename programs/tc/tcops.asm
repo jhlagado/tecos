@@ -128,6 +128,11 @@ opKey:
   jr .file
 
 .ok:
+  ld hl,(Did)
+  ld a,h
+  or l
+  ld a,NCANC
+  jr z,opEnd     ; every file kept
   ld a,(Op)
   or a
   ld a,NCOPY

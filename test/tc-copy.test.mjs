@@ -604,6 +604,26 @@ test("C on a batch of three whose middle name exists: N goes on, Y replaces and 
   quit(m);
 });
 
+test("C with N for every file of a batch says Cancelled with none counted and writes nothing", () => {
+  const image = card({ files: { "KEEP.DAT": KEEP, "EMPTY.DAT": OLD, "NOTE.TXT": OLD } });
+  const m = tcMachine(image);
+  launch(m);
+  press(m, KEY.SPACE);
+  press(m, KEY.SPACE); // EMPTY and NOTE marked
+  const before = image.slice();
+  const w = cardWrites(m);
+  f5(m);
+  assert.deepEqual(rows(m), replace("EMPTY.DAT"));
+  hit(m, "n");
+  assert.deepEqual(rows(m), replace("NOTE.TXT"));
+  hit(m, "n");
+  assert.equal(rows(m)[3], noteRow("Cancelled", "0/2"));
+  assert.deepEqual(marks(m, 0), [0, 1], "both marks kept");
+  assert.equal(w.blocks.length, 0);
+  assert.ok(Buffer.from(image).equals(Buffer.from(before)));
+  quit(m);
+});
+
 test("C with N on the one marked file says Cancelled, keeps its mark and writes nothing", () => {
   const image = card({ files: { "KEEP.DAT": KEEP, "NOTE.TXT": OLD } });
   const m = tcMachine(image);
@@ -622,16 +642,16 @@ test("C with N on the one marked file says Cancelled, keeps its mark and writes 
   quit(m);
 });
 
-test("C with Y on a read-only file says Read-only and leaves it, the source and no scratch", () => {
+test("C onto a read-only file says Read-only without a question and leaves it, the source and no scratch", () => {
   const image = card({ files: { "KEEP.DAT": KEEP, "NOTE.TXT": { bytes: OLD, readOnly: true } } });
   const m = tcMachine(image);
   launch(m);
   press(m, KEY.DOWN);
-  f5(m);
-  assert.deepEqual(rows(m), replace("NOTE.TXT"));
-  const t = measure(m, () => op(m, KEY.YES));
-  cost("C refused by a read-only file after Y", t);
+  const w = cardWrites(m);
+  const t = measure(m, () => f5(m));
+  cost("C refused by a read-only file", t);
   assert.equal(rows(m)[3], note("Read-only"));
+  assert.equal(w.blocks.length, 0, "nothing written and no question");
   assert.notEqual(rows(m)[2].slice(0, 5), "Left ", "no scratch named");
   assert.equal(t.bdos[23], undefined, "no rename");
   const check = () => {

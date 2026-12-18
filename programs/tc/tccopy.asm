@@ -339,10 +339,35 @@ copy:
   cp NEXIST
   scf
   ret nz         ; a failed search
+  ld a,b
+  dec a
+  rrca
+  rrca
+  rrca           ; 32 bytes an entry
+  add a,LOW(DEFDMA+9)
+  ld l,a
+  ld h,0
+  ld a,(hl)
+  rla            ; T1: a read-only file
+  ld a,NRO
+  ret c
   call askRep
   ret c          ; N or Escape
   ld a,1
   ld (Repl),a    ; Y: after the copy
+  call ask       ; the operation again
+
+; Both volumes may have changed while
+; the question waited.
+
+  call other
+  call ident
+  push af
+  call act
+  pop af
+  jp nz,.gone
+  call ident
+  jp nz,.gone
 
 .tmp:
   ld hl,Tmp
@@ -486,8 +511,7 @@ make:
   jr nz,cpFail   ; no end of file
 
 ; A replaced file goes now that its
-; copy is whole. A read-only one stays
-; and the copy is deleted.
+; copy is whole.
 
   ld a,(Repl)
   or a
@@ -500,16 +524,8 @@ make:
   call dirDo
   jr nc,.name
   or a
-  jr z,.name     ; gone already
-  cp 3
   ld a,NWRIT
-  jp nz,cpFail
-  ld hl,Tmp
-  call dstFcb
-  ld c,19
-  call dirDo
-  ld a,NRO
-  jp keep
+  jp nz,cpFail   ; not gone already
 
 ; NAME.$$$ becomes NAME.EXT, then
 ; neither may be left as it was.
@@ -910,7 +926,8 @@ flush:
 ; Search drive Dd for name HL, any
 ; extent, with the DMA at 0080h. CY: a
 ; disk error, A NREAD and the drive
-; reset. NC and Z: none, NZ: found.
+; reset. NC and Z: none, NZ: found,
+; B its entry at 0080h, 1 to 4.
 
 seek:
   push hl
@@ -925,6 +942,7 @@ seek:
   call dstDo
   inc a
   jr z,.ff
+  ld b,a
   or 1           ; NZ, NC
   ret
 

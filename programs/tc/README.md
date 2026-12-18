@@ -120,7 +120,8 @@ Commander has come back and been left again.
 4. When the destination already has a file of that name, Commander
    asks before replacing it. Y replaces it. N keeps it and goes on
    with the next marked file, which leaves the kept file marked.
-   Escape stops there. A read-only file is not replaced.
+   Escape stops there. A read-only file is refused without a
+   question.
 5. To interrupt a batch, press a key. Commander finishes the current
    file before stopping. The count shows how many completed. Review
    the remaining marks before retrying.
@@ -166,8 +167,9 @@ A filename alone cannot establish which version survived.
   been written and compared, and the copy is renamed after that. If
   a replace stops, the old file is whole or the new copy is whole
   under its scratch name, shown on the Left row. Split name after a
-  replace means the old file was only partly removed. Use the
-  scratch copy.
+  replace means the old file or the new name is only partly there.
+  The source is whole in every case, so delete what is left on the
+  destination and copy again.
 * **Quick save.** Commander verifies the scratch file before renaming
   the original to a backup. It installs the edit and removes the backup.
   Old and New describe the original and verified edit. Left identifies

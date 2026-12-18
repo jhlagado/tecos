@@ -219,15 +219,13 @@ test("M with Y replaces the destination file and removes the source, Escape keep
   for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);
   quit(m);
 
-  // A read-only B:NOTE.TXT stays after Y, and so does the source.
+  // A read-only B:NOTE.TXT is refused, and the source stays.
   const locked = card({}, { files: { "NOTE.TXT": { bytes: old, readOnly: true } } });
   m = tcMachine(locked);
   launch(m);
   mark(m, ["NOTE.TXT"]);
-  f6(m);
-  assert.deepEqual(rows(m), replace("NOTE.TXT"));
-  const u = measure(m, () => op(m, KEY.YES));
-  assert.equal(rows(m)[3], noteRow("Read-only"));
+  const u = measure(m, () => f6(m));
+  assert.equal(rows(m)[3], noteRow("Read-only"), "refused without a question");
   assert.equal(u.bdos[23], undefined, "no rename");
   assert.deepEqual(state(m, 0).marks, ["NOTE.TXT"], "the mark kept");
   quit(m);

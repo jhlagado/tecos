@@ -261,7 +261,7 @@ runPan:
   jp nameAt
 
 ; CY: Shift is down on the matrix.
-; Scr takes the eight rows.
+; Keys takes the eight rows.
 
 shiftOn:
   call modOn
