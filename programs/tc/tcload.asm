@@ -328,13 +328,18 @@ file:
 ; that fails enters it again.
 
 run:
+  call mine      ; CY: view only
   ld a,(Mode)
+  jr nc,.any
+  xor a
+
+.any:
   and 1          ; OMVIEW or OMEDIT
 
 .enter:
   ld hl,Dd
   ld b,(ix+PDRV)
-  ld (hl),b      ; TEA.CLP's drive
+  ld (hl),b      ; TC.CLP's drive
   ld hl,WsEnd
   ld bc,(Len)
   ld de,(TxtCap)
@@ -349,7 +354,7 @@ run:
   or a
   jr z,.same
   call roomy     ; room for the names
-  call nc,fresh  ; TEA.CLP was written
+  call nc,fresh  ; TC.CLP was written
 
 .same:
   pop af
@@ -361,6 +366,58 @@ run:
   ret nc         ; A: Saved
   ld a,OMMORE
   jr .enter
+
+; CY when the file in Fcb is one TC
+; keeps for itself: TC.CLP or a $$$,
+; $$0, BAK or BA0 type. It opens to
+; view and is never saved.
+
+mine:
+  ld de,ClpName
+  ld hl,Fcb+1
+  ld b,11
+  call .eq
+  scf
+  ret z          ; the clipboard
+  ld de,OwnTy
+  ld c,4
+
+.type:
+  ld hl,Fcb+9
+  ld b,3
+  call .eq       ; DE: the next type
+  scf
+  ret z
+  dec c
+  jr nz,.type
+  or a           ; NC: any other file
+  ret
+
+; Z when the B bytes at DE are those
+; at HL without their flag bits. DE
+; ends after them either way.
+
+.eq:
+  ld a,(de)
+  xor (hl)
+  and $7F
+  inc hl
+  inc de
+  jr nz,.skip
+  djnz .eq
+  ret            ; Z
+
+.skip:
+  dec b
+  jr z,.ne
+  inc de
+  jr .skip
+
+.ne:
+  inc b          ; NZ
+  ret
+
+OwnTy:    DB    "$$$$$0BAKBA0"
 
 ; Z when container volume E is still
 ; the one with the id at HL, on drive

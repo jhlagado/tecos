@@ -136,7 +136,9 @@ delete. N or Escape cancels. Deletion has no undo. File operations can lose attr
 
 ## Quick edits
 
-V and E open text that fits in the available memory. The editor
+V and E open text that fits in the available memory, about 20,000
+bytes with nothing else resident. A larger file is refused as No room
+and is left untouched. Use TED for large files. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
 It returns directly to Commander. Use the arrows to move and Ctrl
 with Up or Down for a page. Ctrl with Left or Right goes to the
@@ -156,12 +158,16 @@ selection.
 | Backspace | Delete the selected lines without copying |
 | Ctrl-Y | Delete the cursor's line or the selected lines |
 
-The clipboard is the file `TEA.CLP` on the edited file's drive, which
-LIVE uses too, so lines can go from one program to the other. It
-holds plain lines and stays after you leave. A paste takes the
+The clipboard is the file `TC.CLP` on the edited file's drive. It
+holds plain lines, each ending CR LF, and stays after you leave. A paste takes the
 text's own line ends. A clipboard that is missing, too large for the
 memory left or not plain text pastes nothing. When the clipboard
 cannot be written, Ctrl-X deletes nothing. V can select and copy.
+
+Commander keeps some files for its own work: `TC.CLP` and files of
+type `$$$`, `$$0`, `BAK` and `BA0`. E or Enter on one of these opens
+it to view only, so it is never changed or saved. Rename a file of
+your own with one of these types to edit it.
 
 Ctrl-S or Ctrl-Q saves and returns. Escape leaves unchanged text immediately.
 With edits, press Y only to discard them. After a failed save, read

@@ -394,6 +394,46 @@ test("every printable character is inserted as itself and none acts as a command
   quit(m);
 });
 
+test("TC.CLP and files of type $$$, $$0, BAK and BA0 open to view by E or Enter and are never changed", () => {
+  const own = ["TC.CLP", "N.$$$", "N.$$0", "N.BAK", "N.BA0"];
+  const files = Object.fromEntries(own.map((n) => [n, textFile(`in ${n}\n`)]));
+  for (const name of own) {
+    for (const by of [KEY.EDIT, KEY.ENTER]) {
+      const m = tcMachine(card({}, { ...files, "N.TXT": textFile("real\n") }));
+      launch(m);
+      press(m, KEY.TAB);
+      pick(m, name);
+      const before = digest(m);
+      fkey(m, by);
+      assert.ok(inEditor(m), `${name} opens`);
+      assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, pad("View: Esc returns")], `${name} by ${by}`);
+      type(m, "Z");
+      type(m, "\x13");
+      assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, pad("View only")], `${name} takes no edit and no save`);
+      key(m, KEY.ESC);
+      assert.ok(!inEditor(m));
+      assert.equal(digest(m), before, `${name}: the card byte for byte`);
+      quit(m);
+    }
+  }
+});
+
+test("a text too large for memory is refused by V and E as No room with the card unchanged", () => {
+  const big = textFile(Array.from({ length: 1500 }, (_, i) => `line ${i} of a big text`).join("\n") + "\n");
+  assert.ok(big.length > 30000);
+  for (const by of [KEY.VIEW, KEY.EDIT]) {
+    const m = tcMachine(card({}, { "BIG.TXT": big }));
+    launch(m);
+    press(m, KEY.TAB);
+    const before = digest(m);
+    fkey(m, by);
+    assert.ok(!inEditor(m));
+    assert.equal(rows(m)[3], note("No room"));
+    assert.equal(digest(m), before);
+    quit(m);
+  }
+});
+
 test("Ctrl-Q saves and leaves as Ctrl-S does, Ctrl with Left and Right go to the line's ends and then the text's, and Ctrl-G and Shift with Up or Down do nothing", () => {
   const image = card({}, { "A.TXT": textFile("abc\ndef\nghi\n") });
   const m = tcMachine(image);
