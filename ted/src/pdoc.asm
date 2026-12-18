@@ -710,13 +710,14 @@ docCheEx:
 
 ; Byte A from logical HL, below Length,
 ; in the span there and within DE
-; bytes, DE nonzero: Z with HL the bytes
-; before it, or NZ with HL the bytes
-; searched. A failed read gives Z and
-; HL 0, so the caller's match at HL
-; meets the same failure there, as a
-; match at every position would.
-;@ROUTINE in A,DE,HL out HL,zero clobbers A,carry,sign,parity,halfCarry,BC,DE
+; bytes, DE nonzero: carry with HL the
+; bytes before it, or no carry with HL
+; the bytes searched. A failed read
+; gives carry and HL 0, so the caller's
+; match at HL meets the same failure
+; there, as a match at every position
+; would.
+;@ROUTINE in A,DE,HL out HL,carry clobbers A,zero,sign,parity,halfCarry,BC,DE
 
 docSeek:
   push af
@@ -739,18 +740,21 @@ docSeek:
   ld e,c         ; The count searched.
   cpir
   ex de,hl
-  push af        ; Z: found.
-  or a
-  sbc hl,bc      ; The bytes taken.
-  pop af
-  ret nz
-  dec hl         ; Those before it.
+  jr z,.seeHi
+  or a           ; None: BC is 0, HL
+  sbc hl,bc      ; the count.
+  ret
+
+.seeHi:
+  scf            ; Those before it.
+  sbc hl,bc
+  scf
   ret
 
 .seeFa:
   pop af
   ld hl,0
-  cp a
+  scf
   ret
 
 ; Exact literal match across spans. C

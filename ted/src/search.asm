@@ -282,17 +282,20 @@ seaLoo:
   ld hl,(ScratchB)
   ld a,(QueBuf)
   call docSeek
+
+; Carry: the byte found. ScratchA loses
+; those passed, and the one found.
+
   ex de,hl
-  push af        ; Z: the byte found.
+  push af
   ld hl,(ScratchA)
-  or a
-  sbc hl,de      ; Less those passed.
+  sbc hl,de
   ld (ScratchA),hl
   ld hl,(ScratchB)
   add hl,de
   ld (ScratchB),hl
   pop af
-  jr z,.try
+  jr c,.try
 
 ; None: on from the span's end, or the
 ; document's.
@@ -300,16 +303,12 @@ seaLoo:
   ld de,(Length)
   jr seaNor
 
-; The match at the byte found, one more
-; position tried.
+; The match at the byte found, already
+; counted as tried. HL is ScratchB.
 
 .try:
-  ld hl,(ScratchA)
-  dec hl
-  ld (ScratchA),hl
   ld a,(QueLen)
   ld c,a
-  ld hl,(ScratchB)
   call repMatAt
   jr nz,seaAdv
 
