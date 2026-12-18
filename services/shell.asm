@@ -699,3 +699,8 @@ DTOT      EQU   DNUM+2
 DIGB      EQU   DTOT+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
+
+; DIR clears DNUM to HMAP's end, DCLR
+; bytes.
+
+DCLR      EQU   HMAP+16-DNUM

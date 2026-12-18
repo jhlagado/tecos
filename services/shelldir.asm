@@ -50,7 +50,7 @@ DRZ0:
 ; end cleared, DIGB with them.
 
   ld hl,DNUM
-  ld b,HMAP+16-DNUM
+  ld b,DCLR      ; DNUM to HMAP's end
 
 DRH0:
   ld (hl),a      ; cleared
