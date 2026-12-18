@@ -115,10 +115,13 @@ Commander has come back and been left again.
 1. Press Tab, choose the destination with D and check its contents.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
-3. Press C to copy or M to move. Check the count and both volumes.
-   Enter confirms and Escape cancels. An existing destination name
-   stops the operation.
-4. To interrupt a batch, press a key. Commander finishes the current
+3. Press C to copy or M to move. It starts at once and shows the
+   file or count and both volumes while it runs.
+4. When the destination already has a file of that name, Commander
+   asks before replacing it. Y replaces it. N keeps it and goes on
+   with the next marked file, which leaves the kept file marked.
+   Escape stops there. A read-only file is not replaced.
+5. To interrupt a batch, press a key. Commander finishes the current
    file before stopping. The count shows how many completed. Review
    the remaining marks before retrying.
 
@@ -159,6 +162,12 @@ A filename alone cannot establish which version survived.
   destination is complete but the source may have only some of its
   extents left. Check the destination before using Backspace on the
   remaining source. Too big refuses a file of 65,536 records or more.
+* **Replace.** The old file is removed only after the new copy has
+  been written and compared, and the copy is renamed after that. If
+  a replace stops, the old file is whole or the new copy is whole
+  under its scratch name, shown on the Left row. Split name after a
+  replace means the old file was only partly removed. Use the
+  scratch copy.
 * **Quick save.** Commander verifies the scratch file before renaming
   the original to a backup. It installs the edit and removes the backup.
   Old and New describe the original and verified edit. Left identifies

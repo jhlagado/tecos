@@ -33,6 +33,7 @@ NMANY     EQU   11
 NSAMEF    EQU   12
 NRO       EQU   13
 NEXIST    EQU   14
+NSKIP     EQU   $7F        ; never shown
 NDIRF     EQU   15
 NFULL     EQU   16
 NWRIT     EQU   17
@@ -116,41 +117,66 @@ ask:
   ld de,Scr+40
   call volTag    ; to
   call act
-  ld hl,AskMsg+15
-  jr .row
+  call lcdOut    ; shown while it runs
+  or a
+  ret
 
 .yes:
-  ld hl,DelAsk   ; Y yes  N no
+  call ynRow
 
-.row:
-  ld de,Scr+60
-  ld bc,17
-  ldir           ; Enter yes  Esc no
-  call lcdOut
+; Y is yes. N and Escape are no: CY
+; with the key in A.
 
-.key:
+yesNo:
   call getKey
   call upper
-  ld b,a
-  ld a,(Op)
-  cp 2
-  ld a,b
-  jr z,.yn
-  cp CR
-  ret z          ; NC
-  jr .esc
-
-.yn:
   cp 'Y'
   ret z          ; NC
-  cp 'N'
-  jr z,.no
-
-.esc:
   cp ESC
-  jr nz,.key
+  jr z,.no
+  cp 'N'
+  jr nz,yesNo
 
 .no:
+  scf
+  ret
+
+; Y yes  N no on the bottom row, shown.
+
+ynRow:
+  ld hl,DelAsk
+  ld de,Scr+60
+  ld bc,17
+  ldir
+  jp lcdOut
+
+; Nm is on the other panel's volume:
+; ask before replacing it. NC for Y.
+; CY: A is NSKIP for N, which keeps the
+; file and goes on, NCANC for Escape.
+
+askRep:
+  call clrScr
+  ld hl,AskMsg
+  ld de,Scr
+  ld bc,8
+  ldir           ; Replace
+  ld hl,Nm
+  call nameAt
+  call other
+  ld hl,CpMsg+8  ; on
+  ld de,Scr+20
+  call volTag
+  call act
+  call ynRow
+  call yesNo
+  ret nc
+  cp ESC
+  ld a,NCANC
+  jr z,.stop
+  ld a,NSKIP
+
+.stop:
   scf
   ret
 
@@ -243,7 +269,7 @@ copy:
   ld a,(ix+PDRV)
   ld (Sd),a
   call ident
-  jr nz,.gone
+  jp nz,.gone
   ld a,(Op)
   or a
   jr z,.vol      ; a copy only reads
@@ -305,9 +331,20 @@ copy:
 ; Neither name on the destination, in
 ; any extent, SYS or not.
 
+  xor a
+  ld (Repl),a
   ld hl,Nm
   call absent
-  ret c
+  jr nc,.tmp
+  cp NEXIST
+  scf
+  ret nz         ; a failed search
+  call askRep
+  ret c          ; N or Escape
+  ld a,1
+  ld (Repl),a    ; Y: after the copy
+
+.tmp:
   ld hl,Tmp
   call absent
   ret c
@@ -410,7 +447,7 @@ make:
   call io        ; source records
   pop bc
   call c,rdNote
-  jr c,cpFail
+  jp c,cpFail
   ld hl,WsEnd
 
 .cmp:
@@ -434,7 +471,7 @@ make:
 .bad:
   pop bc
   ld a,NBAD      ; A: a byte or result
-  jr cpFail
+  jp cpFail
 
 .ends:
   ld de,Fcb
@@ -448,9 +485,36 @@ make:
   ld a,NBAD
   jr nz,cpFail   ; no end of file
 
+; A replaced file goes now that its
+; copy is whole. A read-only one stays
+; and the copy is deleted.
+
+  ld a,(Repl)
+  or a
+  jr z,.name
+  inc a
+  ld (Repl),a    ; 2: its delete began
+  ld hl,Nm
+  call dstFcb
+  ld c,19
+  call dirDo
+  jr nc,.name
+  or a
+  jr z,.name     ; gone already
+  cp 3
+  ld a,NWRIT
+  jp nz,cpFail
+  ld hl,Tmp
+  call dstFcb
+  ld c,19
+  call dirDo
+  ld a,NRO
+  jp keep
+
 ; NAME.$$$ becomes NAME.EXT, then
 ; neither may be left as it was.
 
+.name:
   ld hl,Tmp
   call dstFcb
   ld hl,Nm
@@ -497,6 +561,9 @@ cpFail:
 .found:
   inc a          ; the drive + 1
   ld (Left),a
+  ld a,(Repl)
+  dec a
+  jr z,.old      ; its old file whole
   ld hl,Nm
   call seek
   pop bc
@@ -504,6 +571,10 @@ cpFail:
   jr c,keep
   jr z,keep
   ld a,NSPLIT
+  jr keep
+
+.old:
+  pop af
 
 ; Note A, the DMA at 0080h again.
 

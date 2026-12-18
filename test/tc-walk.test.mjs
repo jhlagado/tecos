@@ -63,9 +63,11 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.equal(rows(m)[3], ">C:SPARE      B:WORK");
   assert.deepEqual(state(m, 1).marks.sort(), ["ONE.TXT", "TWO.TXT"], "the other panel's marks kept");
   press(m, KEY.TAB);
-  hit(m, KEY.COPY);
-  assert.equal(rows(m)[0], "Copy 2 files".padEnd(20));
-  hit(m, KEY.ENTER);
+  const first = tcSym("OPONE");
+  m.enqueueInput(KEY.COPY, "matrix");
+  m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the copy's start");
+  assert.deepEqual(rows(m), ["Copy 2 files".padEnd(20), "from B:WORK".padEnd(20), "to   C:SPARE".padEnd(20), "".padEnd(20)], "shown while it copies at once");
+  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 2_000_000_000, "TC after the copy");
   assert.equal(rows(m)[3], noteRow("Copied", "2/2"));
   assert.ok(same(filesOf(image, "C")["ONE.TXT"], edited) && same(filesOf(image, "C")["TWO.TXT"], WORK["TWO.TXT"]), "both copies on SPARE");
 
@@ -78,7 +80,6 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.equal(rows(m)[3], noteRow("Renamed"));
   assert.equal(names(m, 0)[panel(m, 0).cursor], "ONE.BAK");
   hit(m, KEY.MOVE);
-  hit(m, KEY.ENTER);
   assert.equal(rows(m)[3], noteRow("Moved"));
   to(m, 0, "TWO.TXT");
   hit(m, KEY.DEL);
@@ -91,16 +92,14 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   // Copy three files from WORK and stop the batch with a key after the first.
   press(m, KEY.TAB);
   mark(m, 1, ["BIG.DAT", "ONE.TXT", "TWO.TXT"]);
-  hit(m, KEY.COPY);
   const kblast = m.sym("KBLAST"), did = tcSym("DID");
-  m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, true);
-  m.runUntil(() => m.read(kblast) === KEY.ENTER, 50_000_000, "Enter");
-  m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, false);
+  m.enqueueInput(KEY.COPY, "matrix");
+  m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the batch's start");
   m.runUntil(() => m.read(did) === 1, 2_000_000_000, "the first copy");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);
   m.runUntil(() => m.read(kblast) === KEY.ESC, 2_000_000_000, "Escape");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, false);
-  m.runUntil(() => waiting(m), 2_000_000_000, "TC");
+  m.runUntil(() => (m.pumpInput(), waiting(m)), 2_000_000_000, "TC");
   assert.equal(rows(m)[3], noteRow("Cancelled", "1/3"));
   const left = state(m, 1).marks;
   assert.equal(left.length, 2, "the two files not copied stay marked");

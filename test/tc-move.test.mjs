@@ -1,10 +1,10 @@
 // KG-TC4C: Tec Commander's M move and its batches. TC.COM, built by TAS, on
-// the ROM's LCD console with the matrix keyboard. M copies each file as C
-// does and deletes the source only after the copy is verified, closed and
-// flushed. It refuses the same volume, protection of either side and an
-// existing name with nothing written for that file. Batches of C, M and Backspace
-// show their count, stop on a failure, a failed read or a key and keep the
-// rest marked. After every completed card write of a move at least one
+// the ROM's LCD console with the matrix keyboard. M acts at once: it copies
+// each file as C does and deletes the source only after the copy is verified,
+// closed and flushed. It refuses the same volume and protection of either
+// side with nothing written for that file, and asks before replacing a name
+// already on the destination. Batches of C, M and Backspace show their count,
+// stop on a failure, a failed read or a key and keep the rest marked. After every completed card write of a move at least one
 // complete copy of each file is on the card, and a reset part way leaves it
 // readable. Emulator evidence: hardware remains separate. Each test prints
 // its measured costs as a "TC cost" line.
@@ -82,7 +82,35 @@ const tryFiles = (image, d) => {
   }
 };
 
-const f6 = (m) => hit(m, KEY.MOVE);
+/**
+ * Press the letter CH and run until TC waits again. A long copy reads no
+ * keys, so the key goes up once Tecos has it and its release is not waited for.
+ */
+function op(m, ch) {
+  m.enqueueInput(ch, "matrix");
+  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 4_000_000_000, `TC after ${JSON.stringify(ch)}`);
+}
+
+const f6 = (m) => op(m, KEY.MOVE);
+
+/** The LCD as TC starts on the first file of the operation F runs. */
+function during(m, f) {
+  const step = m.step.bind(m), at = tcSym("OPONE");
+  let seen;
+  m.step = () => {
+    if (m.pc === at) seen ??= rows(m);
+    return step();
+  };
+  try {
+    f();
+  } finally {
+    m.step = step;
+  }
+  return seen;
+}
+
+/** The Replace question for NAME on B:. */
+const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no".padEnd(20)];
 
 test("M moves marked files to the other volume, each source deleted after its verified copy, and keeps both panels", () => {
   const image = card();
@@ -93,16 +121,16 @@ test("M moves marked files to the other volume, each source deleted after its ve
   press(m, KEY.TAB);
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
   press(m, KEY.LEFT, KEY.CTRL);
-  f6(m);
-  assert.deepEqual(rows(m), ["Move 3 files".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
-  const t = measure(m, () => hit(m, KEY.ENTER));
+  let t;
+  const shown = during(m, () => (t = measure(m, () => f6(m))));
+  assert.deepEqual(shown, ["Move 3 files".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "".padEnd(20)], "shown while it runs");
   cost("M move of three small files", t);
   assert.equal(rows(m)[3], noteRow("Moved", "3/3"));
   assert.equal(t.bdos[19], 3, "one delete a file");
   assert.deepEqual(names(m, 0), ["BIG.DAT", "TC.COM"]);
   assert.deepEqual(state(m, 0), { marks: [], cursor: "BIG.DAT" });
   assert.deepEqual(state(m, 1), { marks: ["KEEP.DAT"], cursor: "KEEP.DAT" }, "B: by name");
-  const one = measure(m, () => (f6(m), hit(m, KEY.ENTER)));
+  const one = measure(m, () => f6(m));
   cost("M move of BIG.DAT, three extents", one);
   assert.equal(rows(m)[3], noteRow("Moved"));
   quit(m);
@@ -113,12 +141,11 @@ test("M moves marked files to the other volume, each source deleted after its ve
   for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);
 });
 
-test("M refuses the same volume, protection on either side and an existing name, and a batch stops there", () => {
+test("M refuses the same volume and protection on either side, and asks before replacing a name in a batch", () => {
   const one = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SOURCE }]);
   let m = tcMachine(one);
   launch(m);
   f6(m);
-  hit(m, KEY.ENTER);
   assert.equal(rows(m)[3], noteRow("Same file"));
   const cases = [
     ["source volume", { readOnly: true }, {}],
@@ -134,25 +161,82 @@ test("M refuses the same volume, protection on either side and an existing name,
     if (soft === undefined) launch(m);
     else protect(m, soft);
     const w = cardWrites(m);
-    f6(m);
-    const t = measure(m, () => hit(m, KEY.ENTER));
+    const t = measure(m, () => f6(m));
     assert.equal(rows(m)[3], noteRow("Read-only"), what);
     assert.equal(t.bdos[22], undefined, `${what}: no make`);
     assert.equal(w.blocks.length, 0);
     assert.ok(Buffer.from(image).equals(Buffer.from(before)));
   }
-  // NOTE.TXT already on B: BIN and EMPTY move, NOTE stays marked.
+  // NOTE.TXT already on B: BIN and EMPTY move, then N keeps both NOTE.TXT files and the mark.
   const image = card({}, { files: { "NOTE.TXT": data(128, 7) } });
   m = tcMachine(image);
   launch(m);
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
   f6(m);
-  hit(m, KEY.ENTER);
-  assert.equal(rows(m)[3], noteRow("Exists", "2/3"));
+  assert.deepEqual(rows(m), replace("NOTE.TXT"), "asked at the third file");
+  const w = cardWrites(m);
+  hit(m, "n");
+  assert.equal(rows(m)[3], noteRow("Moved", "2/3"));
+  assert.equal(w.blocks.length, 0, "nothing written after N");
   assert.deepEqual(state(m, 0).marks, ["NOTE.TXT"]);
   assert.ok(filesOf(image, "A")["NOTE.TXT"].equals(Buffer.from(SOURCE["NOTE.TXT"])));
   assert.ok(filesOf(image, "B")["NOTE.TXT"].equals(Buffer.from(data(128, 7))), "B:NOTE.TXT untouched");
   survives(image, ["BIN.DAT", "EMPTY.DAT", "BIG.DAT"]);
+});
+
+test("M with Y replaces the destination file and removes the source, Escape keeps both and a read-only file stays", () => {
+  const old = data(256, 7);
+  const image = card({}, { files: { "NOTE.TXT": old } });
+  let m = tcMachine(image);
+  launch(m);
+  mark(m, ["NOTE.TXT"]);
+  press(m, KEY.LEFT, KEY.CTRL);
+  press(m, KEY.SPACE); // BIG.DAT marked after it
+  f6(m);
+  assert.deepEqual(rows(m), replace("NOTE.TXT"), "BIG.DAT moved, then the question");
+  const w = cardWrites(m);
+  hit(m, KEY.ESC);
+  assert.equal(rows(m)[3], noteRow("Cancelled", "1/2"), "Escape");
+  assert.equal(w.blocks.length, 0, "nothing written after Escape");
+  assert.deepEqual(state(m, 0).marks, ["NOTE.TXT"]);
+  assert.ok(filesOf(image, "A")["NOTE.TXT"].equals(Buffer.from(SOURCE["NOTE.TXT"])), "the source kept");
+  assert.ok(filesOf(image, "B")["NOTE.TXT"].equals(Buffer.from(old)), "B:NOTE.TXT kept");
+  assert.ok(filesOf(image, "B")["BIG.DAT"].equals(Buffer.from(SOURCE["BIG.DAT"])), "BIG.DAT moved before the question");
+  // M again on the file left marked, then Y.
+  f6(m);
+  assert.deepEqual(rows(m), replace("NOTE.TXT"));
+  const t = measure(m, () => op(m, KEY.YES));
+  cost("M replacing NOTE.TXT", t);
+  assert.equal(rows(m)[3], noteRow("Moved"));
+  assert.equal(t.bdos[19], 2, "the old file deleted, then the source");
+  assert.ok(!names(m, 0).includes("NOTE.TXT"), "the source gone from the panel");
+  quit(m);
+  reboot(m);
+  assert.equal(filesOf(image, "A")["NOTE.TXT"], undefined, "the source removed");
+  assert.ok(filesOf(image, "B")["NOTE.TXT"].equals(Buffer.from(SOURCE["NOTE.TXT"])), "B:NOTE.TXT replaced");
+  assert.equal(filesOf(image, "B")["NOTE.$$$"], undefined, "no scratch left");
+  survives(image);
+  for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);
+  quit(m);
+
+  // A read-only B:NOTE.TXT stays after Y, and so does the source.
+  const locked = card({}, { files: { "NOTE.TXT": { bytes: old, readOnly: true } } });
+  m = tcMachine(locked);
+  launch(m);
+  mark(m, ["NOTE.TXT"]);
+  f6(m);
+  assert.deepEqual(rows(m), replace("NOTE.TXT"));
+  const u = measure(m, () => op(m, KEY.YES));
+  assert.equal(rows(m)[3], noteRow("Read-only"));
+  assert.equal(u.bdos[23], undefined, "no rename");
+  assert.deepEqual(state(m, 0).marks, ["NOTE.TXT"], "the mark kept");
+  quit(m);
+  reboot(m);
+  assert.ok(filesOf(locked, "A")["NOTE.TXT"].equals(Buffer.from(SOURCE["NOTE.TXT"])), "the source intact");
+  assert.ok(filesOf(locked, "B")["NOTE.TXT"].equals(Buffer.from(old)), "the old file intact");
+  assert.equal(filesOf(locked, "B")["NOTE.$$$"], undefined, "no scratch left");
+  survives(locked);
+  for (const d of ["A", "B"]) assert.deepEqual(volume(locked, d).verify(), []);
 });
 
 test("M keeps a complete copy of each file after every completed card write, and a reset part way leaves both readable", () => {
@@ -160,7 +244,6 @@ test("M keeps a complete copy of each file after every completed card write, and
   const m = tcMachine(image);
   launch(m);
   mark(m, ["BIG.DAT", "BIN.DAT"]);
-  f6(m);
   const sd = m.sd;
   const commit = sd.commitWrite.bind(sd);
   let writes = 0;
@@ -173,7 +256,7 @@ test("M keeps a complete copy of each file after every completed card write, and
       assert.ok(a[n]?.equals(want) || b[n]?.equals(want), `${n} complete after write ${writes}`);
     }
   };
-  hit(m, KEY.ENTER);
+  f6(m);
   sd.commitWrite = commit;
   assert.equal(rows(m)[3], noteRow("Moved", "2/2"));
   console.log(`TC cost M of BIG.DAT and BIN.DAT: ${writes} card writes, each checked`);
@@ -185,7 +268,6 @@ test("M keeps a complete copy of each file after every completed card write, and
     const m = tcMachine(image);
     launch(m);
     mark(m, ["BIG.DAT", "BIN.DAT"]);
-    f6(m);
     let deletes = 0, after = 0, stop = false;
     const commit = m.sd.commitWrite.bind(m.sd);
     const bdos = m.read(6) | (m.read(7) << 8);
@@ -194,14 +276,13 @@ test("M keeps a complete copy of each file after every completed card write, and
       if (deletes) after += 1;
       if ((at === "delete" && after === 1) || (at === "copy" && after === 3)) stop = true;
     };
-    const kblast = m.sym("KBLAST");
-    m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, true);
-    m.runUntil(() => m.read(kblast) === KEY.ENTER, 50_000_000, "Enter");
-    m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, false);
+    m.enqueueInput(KEY.MOVE, "matrix");
     m.runUntil(() => {
+      m.pumpInput();
       if (m.pc === bdos && m.cpu.cpu.c === 19) deletes += 1;
       return stop;
     }, 4_000_000_000, `the ${at} write`);
+    m.pending.length = 0;
     reboot(m);
     survives(image, ["BIG.DAT", "BIN.DAT"]);
     whole(image, ["BIG.DAT", "BIN.DAT"]);
@@ -217,8 +298,7 @@ test("M with writes refused at each directory write of a three-extent move leave
     launch(m);
     mark(m, ["BIG.DAT"]);
     const w = cardWrites(m, n);
-    f6(m);
-    const t = measure(m, () => hit(m, KEY.ENTER));
+    const t = measure(m, () => f6(m));
     return { image, m, w, t, r: rows(m) };
   };
   const clean = run(Infinity);
@@ -264,7 +344,6 @@ test("M with writes refused at each directory write of a three-extent move leave
       press(m, KEY.TAB);
       mark(m, ["BIG.DAT"]);
       f6(m);
-      hit(m, KEY.ENTER);
       assert.equal(rows(m)[3], noteRow("Moved"), `recovery after ${n}`);
     }
     quit(m);
@@ -281,16 +360,15 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   let m = tcMachine(image);
   launch(m);
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
-  hit(m, KEY.COPY);
-  const kblast = m.sym("KBLAST"), did = tcSym("DID");
-  m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, true);
-  m.runUntil(() => m.read(kblast) === KEY.ENTER, 50_000_000, "Enter");
-  m.tec1g.applyMatrixKey(KEY.ENTER >> 3, KEY.ENTER & 7, false);
+  // C starts the batch at once. Escape goes down as the first copy is counted.
+  const kblast = m.sym("KBLAST"), did = tcSym("DID"), first = tcSym("OPONE");
+  m.enqueueInput(KEY.COPY, "matrix");
+  m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the batch's start");
   m.runUntil(() => m.read(did) === 1, 2_000_000_000, "the first copy");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);
   m.runUntil(() => m.read(kblast) === KEY.ESC, 2_000_000_000, "Escape");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, false);
-  m.runUntil(() => waiting(m), 2_000_000_000, "TC");
+  m.runUntil(() => (m.pumpInput(), waiting(m)), 2_000_000_000, "TC");
   assert.equal(rows(m)[3], noteRow("Cancelled", "1/3"));
   assert.deepEqual(state(m, 0).marks, ["EMPTY.DAT", "NOTE.TXT"]);
   assert.deepEqual(Object.keys(filesOf(image, "B")).sort(), ["BIN.DAT", "KEEP.DAT"]);
@@ -301,9 +379,8 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   launch(m);
   mark(m, ["BIG.DAT", "NOTE.TXT"]);
   press(m, KEY.LEFT, KEY.CTRL);
-  hit(m, KEY.MOVE);
   const rd = failReads(m, (n) => n === 20); // within BIG.DAT's data
-  hit(m, KEY.ENTER);
+  f6(m);
   rd.heal();
   assert.ok(rd.failed > 0);
   assert.equal(rows(m)[3], noteRow("Read error", "0/2"));
@@ -315,23 +392,31 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
 
 test("Batches count 256, 257 and 512 marks without wrapping, and Backspace deletes 64 of 512 entries at a measured cost", () => {
   const files = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`${i}.DAT`, new Uint8Array(0)]));
+  // A: is read-only, so a copy or move stops at its first file with the count shown and nothing written.
   const image = tcCard([
-    { geometry: "G8M", label: "SYSTEM", mount: "A" },
+    { geometry: "G8M", label: "SYSTEM", mount: "A", readOnly: true },
     { geometry: "G8M", label: "WORK", mount: "B", files },
   ]);
   const m = tcMachine(image);
   launch(m);
   press(m, KEY.TAB);
   assert.equal(names(m, 1).length, 512);
+  const w = cardWrites(m);
   for (const count of [256, 257, 512]) {
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, (1 << Math.max(0, Math.min(8, count - i * 8))) - 1);
-    for (const [key, verb] of [[KEY.COPY, "Copy"], [KEY.MOVE, "Move"], [KEY.DEL, "Delete"]]) {
-      hit(m, key);
-      assert.equal(rows(m)[0], `${verb} ${count} files`.padEnd(20));
-      hit(m, KEY.ESC);
+    for (const [key, verb] of [[KEY.COPY, "Copy"], [KEY.MOVE, "Move"]]) {
+      const shown = during(m, () => op(m, key));
+      assert.equal(shown[0], `${verb} ${count} files`.padEnd(20));
+      assert.equal(rows(m)[3], noteRow("Read-only", `0/${count}`));
       assert.equal(marks(m, 1).length, count);
     }
+    hit(m, KEY.DEL);
+    assert.equal(rows(m)[0], `Delete ${count} files`.padEnd(20));
+    hit(m, KEY.ESC);
+    assert.equal(marks(m, 1).length, count);
   }
+  assert.equal(w.blocks.length, 0, "nothing written by the refused batches");
+  w.heal();
   for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, 0);
   for (let i = 0; i < 8; i++) m.write(tcSym("MRK1") + 32 + i, 0xff); // files 256 to 319
   const before = names(m, 1).slice(256, 320);
