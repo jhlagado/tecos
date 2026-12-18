@@ -14,32 +14,12 @@
 ; Then the count and bytes, free space
 ; by BDOS 46, and the drive's volume.
 
+; The pattern into CFCB, on the drive
+; named or the current one. The totals
+; and the marks start clear.
+
 CMDDIR:
-  call SKIPSP    ; to the operand
-
-; The pattern into CFCB: every name if
-; none, on the drive named or the
-; current one. The totals and the marks
-; start clear.
-
-DR0:
-  call CRLF      ; after the line, HL kept
-  ld de,CFCB     ; the pattern
-  call PARSEFCB
-  jp c,BADW      ; not a name
-  call ENDCHK    ; nothing after it
-  ld hl,CFCB+1   ; the name's first
-  ld a,(hl)
-  cp SPACE       ; none given?
-  jr nz,DR2      ; a name given
-  ld b,11
-
-DR1:
-  ld (hl),'?'    ; every name
-  inc hl
-  djnz DR1       ; all 11
-
-DR2:
+  call DIRPAT    ; the pattern
   ld a,(CFCB)    ; the drive named
   dec a          ; A: is 1, to 0
   jp p,DR3       ; a drive named
@@ -261,6 +241,31 @@ FILESM:   DB    " files, $"
 FILEM:    DB    " file, $"
 BYTESM:   DB    " bytes$"
 FREEM:    DB    " free on $"
+
+; The operand at HL, past spaces, into
+; CFCB as a pattern, every name if none,
+; after the line's CR LF. A bad name or
+; text after it is refused. DIR and
+; SHELL.COM's DIR /W share it.
+
+DIRPAT:
+  call SKIPSP    ; to the operand
+  call CRLF      ; after the line, HL kept
+  ld de,CFCB     ; the pattern
+  call PARSEFCB
+  jp c,BADW      ; not a name
+  call ENDCHK    ; nothing after it
+  ld hl,CFCB+1   ; the name's first
+  ld a,(hl)
+  cp SPACE       ; none given?
+  ret nz         ; a name given
+  ld b,11
+
+DR1:
+  ld (hl),'?'    ; every name
+  inc hl
+  djnz DR1       ; all 11
+  ret
 
 ; A row break through the pager, CR
 ; then LF. Carry: the listing stopped.

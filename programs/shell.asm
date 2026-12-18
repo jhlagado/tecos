@@ -128,27 +128,6 @@ ERRMSG:
   call CRLF
   jr FAILED
 
-; /W selects the compact listing.
-
-dirMode:
-  push hl        ; keep operand
-  call SKIPSP
-  cp '/'         ; a switch?
-  jr nz,detailed
-  inc hl
-  ld a,(hl)      ; switch letter
-  cp 'W'         ; the tail is upper case
-  jr nz,detailed    ; other: file name
-  ld (hl),SPACE  ; erase W
-  dec hl
-  ld (hl),SPACE  ; erase slash
-  pop hl
-  jp wide
-
-detailed:
-  pop hl         ; restore operand
-  jp CMDDIR
-
 SHTAB:
   DB "COPY",0
   DW CMDCOPY
@@ -182,33 +161,25 @@ STKTOP    EQU   CFCB+36+48
 %INCLUDE "../services/shelldir.asm"
 %INCLUDE "../services/shellcmd.asm"
 
+; /W selects the compact listing, its
+; pattern after the W. Any other text
+; is DIR's pattern.
+
+dirMode:
+  call SKIPSP
+  cp '/'         ; a switch?
+  jp nz,CMDDIR   ; no: the full listing
+  inc hl
+  ld a,(hl)      ; switch letter
+  cp 'W'         ; the tail is upper case
+  jp nz,CMDDIR   ; other: refused there
+  inc hl         ; the pattern after /W
+
 ; DIR /W uses the search DMA record
 ; directly. Ask TN_INFO for the width
 ; and TN_PAGE to pause at row breaks.
 
-wide:
-  call SKIPSP
-  call CRLF      ; HL kept
-  ld de,CFCB
-  call PARSEFCB
-  jp c,BADW
-  call ENDCHK    ; reject extra text
-
-  ld a,(CFCB+1)
-  cp SPACE
-
-  jr nz,DIRREADY
-
-  ld hl,CFCB+1
-  ld b,11        ; whole name/type
-  ld a,'?'       ; wildcard fill byte
-
-DIRWILD:
-  ld (hl),a
-  inc hl
-  djnz DIRWILD
-
-DIRREADY:
+  call DIRPAT    ; the pattern
   call SETDMA
   xor a
   ld (DIRCOL),a
