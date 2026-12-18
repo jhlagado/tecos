@@ -399,30 +399,22 @@ test("software protection, a changed size and a changed volume refuse before a w
   }
 });
 
-test("$$$ and BAK types take $$0 and BA0 for their scratch and backup names", () => {
-  const image = card({ "X.$$$": textFile("dollar\n"), "Y.BAK": textFile("backup\n"), "Z.$$0": KEEP, "Z.$$$": textFile("zed\n") });
+test("$$$, $$0 and BAK types open to view only, so E never saves over a scratch or backup file", () => {
+  const image = card({ "X.$$$": textFile("dollar\n"), "Y.BAK": textFile("backup\n"), "Z.$$0": textFile("zero\n"), "Z.$$$": textFile("zed\n") });
+  const before = filesOf(image);
   const m = tcMachine(image);
   launch(m);
   press(m, KEY.TAB);
-  for (const name of ["X.$$$", "Y.BAK"]) {
+  for (const name of ["X.$$$", "Y.BAK", "Z.$$0", "Z.$$$"]) {
     pick(m, name);
     f4(m);
     type(m, "+");
     ctrlS(m);
-    assert.equal(rows(m)[3], note("Saved"), name);
+    assert.equal(rows(m)[3], pad("View only"), name);
+    key(m, KEY.ESC);
+    assert.ok(!inEditor(m), name);
   }
-  const b = filesOf(image);
-  assert.ok(b["X.$$$"].equals(saved("+dollar\r\n")));
-  assert.ok(b["Y.BAK"].equals(saved("+backup\r\n")));
-  pick(m, "Z.$$$");
-  f4(m);
-  type(m, "+");
-  ctrlS(m);
-  assert.deepEqual(rows(m), ["Exists     check", "Old   B:Z.$$$", "File  B:Z.$$0", ""].map(pad));
-  key(m, KEY.SPACE);
-  key(m, KEY.ESC);
-  type(m, "y");
-  assert.deepEqual(Object.keys(filesOf(image)).sort(), ["KEEP.DAT", "OTHER.TXT", "X.$$$", "Y.BAK", "Z.$$$", "Z.$$0"]);
+  assert.deepEqual(filesOf(image), before);
   intact(image);
   quit(m);
 });
