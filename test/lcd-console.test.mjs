@@ -280,17 +280,15 @@ test("CON GLCD with no GLCD is refused and the LCD keeps the console; GLCD.SVC a
 const capture = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "lcd", "--lcd", "--", ...lines], { encoding: "utf8", timeout: 600_000 });
 const lcdOf = (out) => out.split("--- LCD\n")[1];
 
-// TBUG left the starter card at revision 45. Its own harness supplies a card
-// in TBUG_CARD and this test is registered only then.
-if (process.env.TBUG_CARD) test("TBUG on the LCD console: its entry stop and a step, a program printing while it is resident, and its quit give the console back", () => {
-  const capture = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "lcd", "--lcd", "--card", process.env.TBUG_CARD, "--", ...lines], { encoding: "utf8", timeout: 600_000 });
-  const start = ["TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20"];
-  const stop = capture(...start, "@fn 8");
-  assert.match(lcdOf(stop), /\n\x040103[ >]/, "F8 stepped SAMPLE's first instruction: PC on 0103");
-  const ran = capture(...start, "@fn 8", "@fn 5", "@run 40");
-  assert.match(ran, /A:SYSTEM>SAMPLE\nHello from Tecos\.\nScreen: 20 by 4\nBack to the prompt\.\n/, "SAMPLE printed on the console, which it sizes at 20 x 4");
-  assert.match(lcdOf(ran), /^Program ended\nFn\+0 restarts\nQ quit\n/, "TBUG's exit page holds the panel");
-  const quit = capture(...start, "@fn 8", "@fn 5", "@run 40", "@press q", "@press y", "@run 30", "ECHO DONE");
-  assert.match(lcdOf(quit), /\nA:SYSTEM>ECHO DONE\nDONE\nA:SYSTEM>\n$/, "after the quit the LCD is the console's again");
-  assert.doesNotMatch(lcdOf(quit), /Program ended|Q quit/);
+test("LIVE on the LCD console through the capture tool: its debugger takes the panel and steps, its quit question shows there, and its quit gives the console back", () => {
+  const start = ["@start LIVE HELLO", "@run 40"];
+  const stop = capture(...start);
+  assert.match(lcdOf(stop), /^\x040100>LD A,41 /, "the debugger holds the panel at HELLO's first instruction, the PC glyph (CGRAM 04h) in column 0");
+  const step = capture(...start, "@fn 8", "@run 10");
+  assert.match(lcdOf(step), /\n\x040102[ >]/, "F8 stepped it: PC on 0102");
+  const ask = capture(...start, "@press q", "@run 10");
+  assert.match(lcdOf(ask), /\nQuit LIVE\? Y\/N\n$/, "q asks on the panel's last row");
+  const quit = capture(...start, "@press q", "@run 10", "@press y", "@run 40", "ECHO DONE");
+  assert.match(lcdOf(quit), /^A:SYSTEM>LIVE HELLO\nA:SYSTEM>ECHO DONE\nDONE\nA:SYSTEM>\n$/, "after the quit the LCD is the console's again, its rows from before LIVE back");
+  assert.doesNotMatch(lcdOf(quit), /Quit LIVE|LD A,41/);
 });
