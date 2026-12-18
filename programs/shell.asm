@@ -94,8 +94,13 @@ badChar:
   jr badChar     ; next character
 
 badEnd:
-  ld e,'?'       ; mark refusal
-  call PUTC
+  ld de,QMSG     ; mark refusal
+
+; A built-in's error text at DE, then
+; FF00h.
+
+ERRMSG:
+  call PUTS      ; error text
   call CRLF
 
 FAILED:
@@ -113,11 +118,6 @@ BDONE:
   ld sp,(SAVSP)  ; discard handlers
   ret
 
-ERRMSG:
-  call PUTS      ; error text
-  call CRLF
-  jr FAILED
-
 ; The prompt follows on the top row.
 
 cls:
@@ -128,6 +128,7 @@ cls:
   jr BDONE
 
 ClsMsg:   DB    27,"[H",27,"[2J$"
+QMSG:     DB    "?$"
 
 SHTAB:
   DB "COP",'Y'+$80
