@@ -63,6 +63,12 @@ or without Shift. Enter on any other file opens it in the editor.
 Shift is read from the board's keyboard, so a serial terminal has
 Enter alone.
 
+Commander does not come back when the program stops on a disk error
+or Ctrl+C, or hands the system a command line of its own. You are
+left at the prompt on the program's drive. Type `TC` to return. A
+script named in a line you typed with Shift and Enter runs after
+Commander has come back and been left again.
+
 ## Copying and moving
 
 1. Press Tab, choose the destination with D and check its contents.

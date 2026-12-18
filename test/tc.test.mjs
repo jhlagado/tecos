@@ -288,6 +288,9 @@ test("Q gives back the screen, the prompt and every CGRAM byte the program befor
   m.typeMatrix("ECHO still here\r");
   m.runUntil(() => m.ready(), 400_000_000, "ECHO after TC");
   assert.match(rows(m).join("\n"), /\nstill here/, "the console works on");
+  launch(m); // and the disk: TC loads and lists A: again
+  assert.equal(rows(m)[3], ">A:SYSTEM     B:WORK");
+  quit(m);
   assert.deepEqual(m.violations, []);
 });
 
