@@ -35,6 +35,7 @@ const OLD_GLCD = readFileSync(resolve(ROOT, "test/fixtures/glcd-abi51/GLCD.SVC")
 
 /** A listing of one name from the bare prompt: DIR is SHELL.COM's, run by name. */
 const LIST = "A:SHELL.COM DIR /W HELLO.TXT";
+const LISTED = /\r\n\r\nHELLO\.TXT\r\n/; // its row, which the echoed command cannot give
 
 /**
  * A machine at its usable prompt, with zero trapped: pc at 0 from reset on is a
@@ -312,7 +313,7 @@ test("a failed retry asks again, and a good one reaches the prompt, the LCD blan
 const BAD = new Uint8Array(200).fill(0x55);
 for (const [name, files, opts] of [
   ["no STARTUP.CMD", {}, {}],
-  ["a file with no display line", { "STARTUP.CMD": startupFile("DIR") }, {}],
+  ["a file with no display line", { "STARTUP.CMD": startupFile("ECHO HELLO") }, {}],
   ["a missing VDP.SVC", { "STARTUP.CMD": startupFile("VDP.SVC") }, {}],
   ["a bad VDP.SVC", { "VDP.SVC": BAD, "STARTUP.CMD": startupFile("VDP.SVC") }, {}],
   ["a skip past the file", { "STARTUP.CMD": startupFile("CON TTY") }, { key: true }],
@@ -342,7 +343,7 @@ test("VDPLD returns carry when VDP.SVC won't load, and writes nothing on the LCD
 
 test("a line left without an end, and a record full to its last byte, run to a prompt on the ROM's LCD console, with no word", () => {
   const raw = (text) => Buffer.from(text, "latin1");
-  for (const [file, ran] of [[raw("VDP.SVC\x1a"), /VDP\.SVC\?/], [raw("DIR A:\r\n".repeat(15) + "\r".repeat(6) + "\r\n"), />DIR A:\r/]]) {
+  for (const [file, ran] of [[raw("VDP.SVC\x1a"), /VDP\.SVC\?/], [raw("ECHO A:\r\n".repeat(14) + "\r\n"), />ECHO A:\r+\nA:\r/]]) {
     const m = start({ "STARTUP.CMD": file });
     assert.match(m.text(0), ran, "the line runs");
     assert.deepEqual([m.read(m0(m)), m.read(m.sym("CONDEV")) & HWBWRD], [UC1, 0]);
@@ -360,7 +361,7 @@ test("the ROM's LCD console or VDP.SVC, then CON TTY in the file: the LCD shows 
 
 test("the LCD shows no word with no VDP, the console then, and with no matrix keyboard, the serial terminal the console", () => {
   for (const [opts, kind] of [[{ tms: false }, "lcd"], [{ matrix: false }, "serial"]]) {
-    const m = start({ "STARTUP.CMD": startupFile("DIR") }, opts);
+    const m = start({ "STARTUP.CMD": startupFile("ECHO HELLO") }, opts);
     assert.equal(m.consoleDisplay(), kind, JSON.stringify(opts));
     assert.equal(m.read(m.sym("CONDEV")) & HWBWRD, 0, JSON.stringify(opts));
     if (kind === "serial") assert.equal(lcdRow(m, 3), "", JSON.stringify(opts));
@@ -391,7 +392,7 @@ test("UNLOAD leaves the ROM's LCD console, on UC1: and from serial, and a warm b
   assert.equal(m.traps, 0);
   say(m, "CON UC1");
   assert.deepEqual([m.read(3) & 3, m.read(m0(m)), m.consoleDisplay()], [UC1, UC1, "lcd"], "CON UC1 takes the ROM's LCD console again");
-  assert.match(say(m, LIST), /HELLO\.TXT/);
+  assert.match(say(m, LIST), LISTED);
 });
 
 test("no matrix keyboard: reset to a prompt on serial with no file, a bad file and no vector call", () => {
@@ -400,7 +401,7 @@ test("no matrix keyboard: reset to a prompt on serial with no file, a bad file a
     assert.equal(m.traps, 0);
     assert.deepEqual([m.read(m.sym("CONMOD")), word(m, m.sym("VDVEC")), word(m, m.sym("GLVEC"))], [0, 0, 0]);
     if (files["VDP.SVC"]) assert.equal(fcbType(m), "SVC", "the loader's path, not the COM path's");
-    assert.match(m.command(LIST), /HELLO\.TXT/);
+    assert.match(m.command(LIST), LISTED);
   }
 });
 

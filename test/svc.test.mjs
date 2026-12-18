@@ -951,8 +951,8 @@ async function stackRun(depth, declared) {
   assert.equal(m.read(m.sym("CONMOD")), 1, "the service's table the console");
   m.cpu.cpu.pc = 0; // a warm boot, on the BIOS's stack
   m.runUntil(() => m.waitingForInput(), 200_000_000, "warm boot");
-  m.typeMatrix("DIR\r"); // on the BDOS's
-  m.runUntil(() => m.waitingForInput(), 200_000_000, "DIR");
+  m.typeMatrix("ECHO ON THE BDOS\r"); // on the BDOS's
+  m.runUntil(() => m.waitingForInput(), 200_000_000, "ECHO");
   return { bdos: use.bdos, bios: use.bios, ccp: use.ccp };
 }
 

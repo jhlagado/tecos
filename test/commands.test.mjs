@@ -353,14 +353,14 @@ test("SH11 the built-in DEL comes before a DEL.COM, as ERA before ERA.COM; A:DEL
 test("the CCP's printer keeps OUTCHAR's column count and ^P echo", async () => {
   const m = await machine({ "ONE.DAT": Buffer.alloc(128) });
   assert.equal(m.read(m.sym("COLUMN")), "A:SYSTEM>".length, "A:SYSTEM> counted by OUTCHAR: the CCP prints through BDOS function 2");
-  let listed = 0;
+  let listed = "";
   const step = m.step.bind(m);
   m.step = () => {
-    if (m.pc === m.sym("BLIST")) listed += 1;
+    if (m.pc === m.sym("BLIST")) listed += String.fromCharCode(m.cpu.cpu.c);
     return step();
   };
-  m.command("\x10DIR"); // ^P on, then DIR
-  assert.ok(listed > 10, `DIR's listing echoed to the list device: ${listed} characters`);
+  m.command("\x10ECHO HELLO PRINTER"); // ^P on, then a line of output
+  assert.match(listed, /\r\nHELLO PRINTER\r\n/, `ECHO's output echoed to the list device: ${JSON.stringify(listed)}`);
   m.step = step;
 });
 

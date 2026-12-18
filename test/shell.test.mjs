@@ -137,7 +137,7 @@ test("SH5 line at each prompt", () => {
   at(m, "HOOK.SVC", { re: S });
   const calls = () => hw(m, "LINES");
   let n = calls();
-  for (const line of ["CON", "B:", "A:", "", "DIR B.TXT", "SAY"]) {
+  for (const line of ["CON", "B:", "A:", "", "ECHO B.TXT", "SAY"]) {
     at(m, line, { re: S });
     assert.equal(calls(), n + 1, `one LINE call after ${JSON.stringify(line)}`);
     n = calls();
