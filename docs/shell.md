@@ -314,9 +314,10 @@ The transient shell supplies `CLS`.
   the terminal's screen clears before the next prompt. It then calls
   `TN_FRESH`, so the prompt is on the top row.
 - `ECHO text` prints the text as typed. The ROM folds the rest of a line to
-  upper case, but not `ECHO`'s or `PAUSE`'s text; the shell folds only a
-  piece's first word to match its built-ins, and its commands fold their own
-  operands.
+  upper case, but not `ECHO`'s or `PAUSE`'s text. `SHELL.COM` receives each
+  command already folded by the ROM. `SHELL.SVC` folds only a piece's first
+  word to match its built-ins, and a built-in's operand when the built-in
+  runs.
 - `PAUSE` shows `[more]`, the pager's word, and `PAUSE text` the text; either
   waits for a key. Any key goes on; ^C ends the script and the rest of the
   line, with FF00h.
