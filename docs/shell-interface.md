@@ -31,7 +31,7 @@ one takes the hook the ROM clears the transient selection and drops
 any pending pieces. While it holds the hook, `A:SHELL.COM` with or
 without a tail runs as an ordinary program: its tail keeps a leading
 space, the launch hook fires, HL is not its load end and the ROM
-makes none of the checks under [Refusals](#refusals). The standard
+does not check for an empty file or the callback shell. The standard
 shell reads that HL as a truncated file and refuses itself, so its
 utilities are not available under a resident shell. Removing the
 service leaves the recovery prompt.
@@ -150,9 +150,10 @@ instead:
 - a BDOS error exit
 - Ctrl+C at a `TN_PAGE` pause, or Ctrl+S then Ctrl+C during output
 - a write that could not be flushed at warm boot
+- a saved drive that could not be selected again at warm boot
 
-The last case also discards a line just submitted through BDOS 47. The
-unwritten data is kept for another attempt.
+The last two also discard a line just submitted through BDOS 47. An
+unwritten block is kept for another attempt.
 
 A shell that meets one of these at every prompt, for example a drive
 error, reloads without end. So does one that crashes, loops or submits

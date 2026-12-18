@@ -14,7 +14,7 @@ Everything here happens before `main` moves.
 1. `npm ci`, then `npm run inputs` to confirm every pinned application
    file. The TAS runner is prepared as the README describes.
 2. When any card file changes, bump the starter revision in
-   `tools/media.mjs` and run `node tools/starter-history.mjs --rebuild`.
+   `tools/media.mjs`. Step 4 records the new revision in the history.
 3. `npm run build` twice. Both runs print the same leading SHA-256
    digits. The size line gives the ROM bytes used and the reference
    TPA for a two-volume card.
