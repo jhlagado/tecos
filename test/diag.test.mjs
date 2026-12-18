@@ -4,7 +4,7 @@
 // Emulator evidence only: these runs prove the program's own logic, its
 // arithmetic and the SD8 safety rule, not the board.
 
-import { test, before } from "node:test";
+import { test, before, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
@@ -57,6 +57,22 @@ function csdFor(blocks, highCapacity = true) {
   return csd;
 }
 
+// A starter card and its copy are 126 MB each. Their buffers are lent from
+// a pool and taken back after each test, so the file holds a few of them
+// and not one pair for every test until the collector runs.
+const pool = [];
+const lent = [];
+function big(length) {
+  const i = pool.findIndex((b) => b.length === length);
+  const b = i < 0 ? new Uint8Array(length) : pool.splice(i, 1)[0];
+  lent.push(b);
+  return b;
+}
+const release = () => pool.push(...lent.splice(0));
+afterEach(release);
+/** A copy of IMAGE, from the pool. */
+const copyOf = (image) => (big(image.length).set(image), lent.at(-1));
+
 /** The two volumes the starter card began with (SYSTEM G1M on A, WORK G8M on
  *  B), then `free` blocks of C3h: 245,760 blocks in all, a card sold as
  *  128 MB. */
@@ -65,7 +81,7 @@ function starterCard(free = 225280) {
     { geometry: "G1M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
   ]);
-  const image = new Uint8Array(container.length + free * BLOCK).fill(0xc3);
+  const image = big(container.length + free * BLOCK).fill(0xc3);
   image.set(container);
   return { image, containerBlocks: container.length / BLOCK };
 }
@@ -239,7 +255,7 @@ test("the build keeps code below 8000h, and variables and the stack in 1000h-3FF
 
 test("a starter card passes every check, and SD8 leaves the card as it was", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const blocks = image.length / BLOCK;
   const press = (row, col, down) => ({ key: 0xff, before: (m) => m.tec1g.applyMatrixKey(row, col, down) });
   const { m, text, lines, log } = run({
@@ -297,7 +313,7 @@ test("a starter card passes every check, and SD8 leaves the card as it was", SLO
 
 test("an SDSC card, byte-addressed, passes SD8 inside Tecos's range", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const blocks = image.length / BLOCK;
   const { lines, log } = run({ cardOf: (log) => card(image, blocks, log, { highCapacity: false }), answers: { "SD8 press 8": WRITE, ...SD9 } });
   assert.match(lines.get("SD2").detail, / ocr=80000000 type=SDSC /);
@@ -312,7 +328,7 @@ test("an SDSC card, byte-addressed, passes SD8 inside Tecos's range", SLOW, () =
 
 test("SDHC block numbers above 400000h work on a 4 GB card", SLOW, () => {
   const { image: container, containerBlocks } = starterCard(0);
-  const before = Uint8Array.from(container);
+  const before = copyOf(container);
   const blocks = 7580 * 1024; // 3,974 MB: a card sold as 4 GB
   const sparse = sparseCard(container, blocks * BLOCK);
   const { lines, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: { "SD8 press 8": WRITE, ...SD9 } });
@@ -331,7 +347,7 @@ test("a fake card twice its flash is caught by the read-only probe before any wr
   // It claims 2^23 blocks and wraps at 2^22. Under the old order the middle
   // block, written before any probe, would have landed in the WORK volume.
   const { image: container, containerBlocks } = starterCard(0);
-  const before = Uint8Array.from(container);
+  const before = copyOf(container);
   const blocks = 1 << 23;
   const middle = containerBlocks + Math.floor((blocks - 2 - containerBlocks) / 2);
   assert.ok(middle % (1 << 22) >= 4096 && middle % (1 << 22) < containerBlocks, "the middle wraps into WORK");
@@ -347,7 +363,7 @@ test("a fake card twice its flash is caught by the read-only probe before any wr
 
 test("a card that wraps at 1 GiB is caught by the probe as well", SLOW, () => {
   const { image: container, containerBlocks } = starterCard(0);
-  const before = Uint8Array.from(container);
+  const before = copyOf(container);
   const blocks = 7580 * 1024;
   const sparse = sparseCard(container, blocks * BLOCK, 1 << 30);
   const { lines, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: SD9 });
@@ -363,7 +379,7 @@ test("a pattern write that reaches block 3 fails SD8 as an alias, and the block'
   // both land on block 3, though SD8 addresses only the free block. The 0-7
   // reads after the pattern write must catch it, and the restore puts it back.
   const { image: container, containerBlocks } = starterCard(0);
-  const before = Uint8Array.from(container);
+  const before = copyOf(container);
   const blocks = 240 * 1024;
   const sparse = sparseCard(container, blocks * BLOCK, 0, (b) => (b === containerBlocks ? 3 : b));
   const { lines, text, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: { "SD8 press 8": WRITE, ...SD9 } });
@@ -380,7 +396,7 @@ test("a card that wraps below the container's end is caught by a probe from bloc
   // wraps at 16,384: no power of two lies in the free range, so a probe from
   // free_from would read nothing, and every write would land in a volume.
   const { image: container, containerBlocks } = starterCard(0);
-  const before = Uint8Array.from(container);
+  const before = copyOf(container);
   const blocks = 22528;
   const sparse = sparseCard(container, blocks * BLOCK, 16384 * BLOCK);
   const { lines, text, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: { "SD8 press 8": WRITE, ...SD9 } });
@@ -413,7 +429,7 @@ for (const [name, [edit, code, reason]] of Object.entries(REJECTS)) {
   test(`SD7 rejects ${name} and SD8 writes nothing`, SLOW, () => {
     const { image, containerBlocks } = starterCard();
     edit(image);
-    const before = Uint8Array.from(image);
+    const before = copyOf(image);
     const { lines, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
     assert.equal(lines.get("SD7").detail.split(" idx=")[0], `code=${code} reason=${reason}`);
     assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=sd7" });
@@ -424,7 +440,7 @@ for (const [name, [edit, code, reason]] of Object.entries(REJECTS)) {
 
 test("SD7 rejects a volume past the card's end and SD8 writes nothing", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const { lines, log } = run({ cardOf: (log) => card(image, 16384, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
   assert.equal(lines.get("SD7").detail, "code=2Bh reason=card idx=1");
   assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=sd7" });
@@ -443,7 +459,7 @@ test("a card without a container fails SD7, and SD8 writes nothing", SLOW, () =>
 
 test("a failed pattern write is reported, the block restored, and nothing low written", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const faults = { failWrite: (n) => n === 0 };
   const { lines, text, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log, { faults }), answers: { "SD8 press 8": WRITE, ...SD9 } });
   assert.match(text, new RegExp(`# SD8 block ${containerBlocks} pattern=write:05 restore=ok tries=1 `));
@@ -455,7 +471,7 @@ test("a failed pattern write is reported, the block restored, and nothing low wr
 
 test("a restore that fails three times stops SD8 and says to restore the card", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const faults = { failWrite: (n) => n >= 1 && n <= 3 };
   const { lines, text, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log, { faults }), answers: { "SD8 press 8": WRITE, ...SD9 } });
   assert.match(text, new RegExp(`# SD8 block ${containerBlocks} pattern=ok restore=write:05 tries=3 `));
@@ -467,7 +483,7 @@ test("a restore that fails three times stops SD8 and says to restore the card", 
 
 test("a corrupted read of block 0 before SD8 writes stops it with nothing written", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   let m;
   const faults = { corrupt: (b) => b === 0 && /\r\nSD7 PASS/.test(m.serialText()) && !/SD8 /.test(m.serialText()) };
   const { lines, log } = run({
@@ -481,7 +497,7 @@ test("a corrupted read of block 0 before SD8 writes stops it with nothing writte
 
 test("AD between blocks stops SD8 cleanly, each block put back first", SLOW, () => {
   const { image, containerBlocks } = starterCard();
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const { lines, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log), answers: { "SD8 press 8": [...WRITE, 0xff, 0xff, AD], ...SD9 } });
   assert.equal(lines.get("SD8").status, "SKIP");
   assert.match(lines.get("SD8").detail, /^reason=user-abort blocks=3 fail=0 /);
@@ -495,7 +511,7 @@ test("AD between blocks stops SD8 cleanly, each block put back first", SLOW, () 
 function starterRun(options = () => ({}), edit = () => {}, onMachine = () => {}) {
   const { image, containerBlocks } = starterCard();
   edit(image);
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const r = run({ cardOf: (log, m) => (onMachine(m), card(image, image.length / BLOCK, log, options(log, m))), answers: { "SD8 press 8": WRITE, ...SD9 } });
   return { image, before, containerBlocks, ...r };
 }
@@ -538,6 +554,7 @@ test("a copy of block 0 in free space stops SD8 with nothing written, at the pro
     assert.match(text, NOTE0);
     assert.deepEqual(log.writes, []);
     assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
+    release(); // the next card in the same buffers
   }
 });
 
@@ -555,7 +572,7 @@ test("one corrupted probe read cannot hide a wrap below the container's end", SL
   // Review 03's E4: the DG-11 card, with the probe's first read of block
   // 16384 corrupted. Its second read still shows block 0.
   const { image: container, containerBlocks } = starterCard(0);
-  const before = Uint8Array.from(container);
+  const before = copyOf(container);
   const blocks = 22528;
   const sparse = sparseCard(container, blocks * BLOCK, 16384 * BLOCK);
   let m;
@@ -610,7 +627,7 @@ test("a 1.1 card of 20 volumes, with a table block, passes SD7 and SD8 stays out
   const blocks = Math.ceil((containerBlocks + 2048) / 1024) * 1024;
   const image = new Uint8Array(blocks * BLOCK).fill(0xc3);
   image.set(container);
-  const before = Uint8Array.from(image);
+  const before = copyOf(image);
   const { lines, log } = run({ cardOf: (log) => card(image, blocks, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
   assert.match(lines.get("SD7").detail, /^ver=1\.1 vols=20 /);
   assert.ok(log.reads.includes(1), "the table block was read");
@@ -632,11 +649,12 @@ test("with no card SD2 fails with Tecos's SDENOCD and the other SD checks skip",
 test("any answer but 8 then GO at SD8's question writes nothing", SLOW, () => {
   for (const answer of [[AD], [GO], [KEY8, AD]]) {
     const { image } = starterCard();
-    const before = Uint8Array.from(image);
+    const before = copyOf(image);
     const { lines, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log), answers: { "SD8 press 8": answer, "SD9 pull": [AD] } });
     assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=user" }, JSON.stringify(answer));
     assert.deepEqual(log.writes, []);
     assert.equal(Buffer.compare(image, before), 0);
+    release(); // the next answer's card in the same buffers
   }
 });
 
