@@ -442,28 +442,34 @@ ensVie:
   add hl,de
   pop de
   jr z,.wlk3     ; The cursor's line.
+  push hl
+  push de
+  call navNexLi  ; BC survives.
+  pop de
+  ex (sp),hl     ; The next line kept.
+  jr c,.wlkF     ; A failed read: stop
+                 ; there, as before.
   ex de,hl
   ld (hl),e      ; The line's start in
-  inc hl         ; its slot.
-  ld (hl),d
-  inc hl
-  push de
+  inc hl         ; its slot, once the
+  ld (hl),d      ; step from it is
+  inc hl         ; made.
   ld de,(ScratchB)
   or a
   sbc hl,de
   add hl,de
-  pop de
   jr nz,.wlk2
   ld hl,LayBou   ; Past the ring's end:
                  ; its first slot.
 
 .wlk2:
-  push hl
   ex de,hl
-  call navNexLi  ; BC survives.
-  pop de
+  pop hl
   inc bc
   jr .wlk1
+
+.wlkF:
+  pop hl
 
 ; EditorEnsureWalked: BC lines, DE the
 ; slot holding the new Top if any.
