@@ -244,17 +244,15 @@ FREEM:    DB    " free on $"
 
 ; The operand at HL, past spaces, into
 ; CFCB as a pattern, every name if none,
-; after the line's CR LF. A bad name or
+; then the line's CR LF. A bad name or
 ; text after it is refused. DIR and
 ; SHELL.COM's DIR /W share it.
 
 DIRPAT:
-  call SKIPSP    ; to the operand
-  call CRLF      ; after the line, HL kept
   ld de,CFCB     ; the pattern
-  call PARSEFCB
-  jp c,BADW      ; not a name
+  call PNAME
   call ENDCHK    ; nothing after it
+  call CRLF      ; after the line
   ld hl,CFCB+1   ; the name's first
   ld a,(hl)
   cp SPACE       ; none given?
