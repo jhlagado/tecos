@@ -474,6 +474,13 @@ export const MUTANTS = {
       expectAt(b, i, [0x2a, lo(sym("HKSP")), hi(sym("HKSP")), 0x28, null]);
       put(i + 3, [0, 0]);
     }),
+  /** HKCHECK without LD HL,(HKSP): the caller's HL is lost after the held-line test. */
+  norestore: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKCHH");
+      expectAt(b, i, [0x2a, lo(sym("HKSP")), hi(sym("HKSP")), 0x28, null]);
+      put(i, [0, 0, 0]);
+    }),
   /**
    * HKCHECK's held-line test on the caller's stack, as first built: from
    * LD (HKSP),HL to its JR Z,HKNOACT made LD A,(HKQ), PUSH HL, CALL to the

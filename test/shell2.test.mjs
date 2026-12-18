@@ -652,7 +652,7 @@ function bdos11(logged, rom) {
     (!m.symbols.has("HKDEP") || (m.read(m.sym("HKDEP")) === 1 && m.read(m.sym("HKBUSY")) === 0));
   m.runUntil(owner, 900_000_000, "actual shell input before poll profiles");
   const commandReceipts = [], sd = m.sd, commit = sd.commitWrite.bind(sd), baseStep = m.step.bind(m);
-  let phase = null;
+  let phase = null, flushes;
   const physical = () => {
     assert.ok(phase?.original); assert.ok(m.classicBankIn);
     const bank = m.expand ? m.expand[1] : m.banks[0], entries = [];
@@ -714,6 +714,7 @@ function bdos11(logged, rom) {
       const block = fileBlock(m, phase.original, record, 0x5c, "A"); if (!phase.expected.has(block)) phase.expected.set(block, new Uint8Array(512));
       phase.expected.get(block).set(phase.input, (record & 3) * 128); phase.acks.push({ record, a: m.cpu.cpu.a, cr: m.read(0x7c), block }); physical();
     }
+    if (phase?.active && phase.kind === "WK" && m.pc === m.sym("CFLUSH")) phase.flushes++;
     const pollReturn = phase?.active && ((phase.kind === "ST" && m.pc === 0x108) || (phase.kind === "WK" && m.pc === 0x118));
     if (pollReturn) {
       publicContext(m); assert.equal(m.cpu.cpu.sp, phase.sp - 2); assert.equal(m.cpu.cpu.a, 0); phase.polls++;
@@ -733,7 +734,7 @@ function bdos11(logged, rom) {
   };
   const timed = (line, kind, code) => {
     assert.ok(owner()); assert.equal(m.read(m.sym("PENDING")), 0); assert.equal(m.read(m.sym("RXFULL")), 0); assert.deepEqual(m.pending ?? [], []);
-    phase = { kind, code, entered: 0, active: false, made: false, makeWrites: 0, returned: 0, polls: 0, acks: [], expected: new Map(), allocations: new Map(), writes: [], before: Uint8Array.from(image) };
+    phase = { kind, code, entered: 0, active: false, made: false, makeWrites: 0, returned: 0, polls: 0, flushes: 0, acks: [], expected: new Map(), allocations: new Map(), writes: [], before: Uint8Array.from(image) };
     if (kind === "WK") assert.equal(volume(image, "A").find("A.DAT"), undefined);
     const start = m.cycles; m.mark = m.output.length; m.type(`${line}\r`);
     m.runUntil(owner, 900_000_000, "actual next shell input for measured command"); const cycles = m.cycles - start;
@@ -747,12 +748,12 @@ function bdos11(logged, rom) {
     const receipt = { line, kind, cycles, entered: phase.entered, returned: phase.returned, polls: phase.polls, makeWrites: phase.makeWrites,
       acknowledgements: phase.acks, initialUsedAllocations: phase.used && [...phase.used], newAllocations: [...phase.allocations], input: phase.input && Array.from(phase.input),
       dataWrites: phase.writes.map(w => w.block), cardSHA256: createHash("sha256").update(image).digest("hex"), owner: { pc: m.pc, sp: word(m, m.sym("OLDSP")), back, buffer }, text: m.text(m.mark) };
-    commandReceipts.push(receipt); phase = null; return cycles;
+    commandReceipts.push(receipt); flushes = phase.flushes; phase = null; return cycles;
   };
   try {
     if (logged === "B") { timed("B:", null, null); assert.equal(m.read(m.sym("BOOTDRV")), 1); }
     timed("A:NO", "NO", none); const a = timed("A:ST", "ST", st), b = timed("A:NO", "NO", none);
-    const worst = timed("A:WK A:A.DAT", "WK", wr), result = { nothing: Math.round((a - b) / N), worst };
+    const worst = timed("A:WK A:A.DAT", "WK", wr), result = { nothing: Math.round((a - b) / N), worst, flushes };
     console.log(JSON.stringify({ scope: "real shell 200-call and write-poll measurement", qualified: rom === QUALIFIED_POLL, logged, actualROM_SHA256: expectedROM, shellFileSHA256: createHash("sha256").update(SHELL.file).digest("hex"),
       N, commands: commandReceipts, ...result })); return result;
   } finally { m.step = baseStep; sd.commitWrite = commit; }
@@ -883,9 +884,11 @@ test("S2-11 mutant: MNC and MTW, as the bdos 11 cost sees them", { timeout: 600_
   assert.ok(nativeB.nothing - 5313 <= 360); assert.ok(nativeB.worst / 8_861_930 - 1 <= 0.001);
   assert.ok(mnc.nothing - 5313 > 360, `MNC: ${mnc.nothing} T with nothing changed`);
   assert.ok(mnc.worst / nativeB.worst - 1 > 0.001, `MNC logged on B:: ${mnc.worst} against ${nativeB.worst}`); // against this ROM's own, now under that figure
-  // A line held behind sends each status call through CKEY's CFLUSH, so MTW's
-  // second pass now costs time on A: where it once cost none.
+  // A line held behind sends a status call through CKEY's CFLUSH: the healthy
+  // write phase on A: makes 25 CFLUSH calls, 24 of them from CKEY. MTW
+  // doubles those 24, which is the 5,784 T it adds there.
   assert.ok(nativeA.worst / 9_257_751 - 1 <= 0.05); assert.equal(mtw.nothing, nativeA.nothing);
+  assert.equal(nativeA.flushes, 25); assert.equal(mtw.flushes, nativeA.flushes + 24, "MTW flushes twice for each held line");
   assert.ok(mtw.worst > nativeA.worst, `MTW logged on A:: ${mtw.worst} against ${nativeA.worst}`);
   oneShellInputPass(nativePass); assert.equal(doubled.cut.passes.length, 2);
   assert.equal(doubled.finalCardSHA256, nativePass.finalCardSHA256);

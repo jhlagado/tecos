@@ -677,7 +677,9 @@ for (const [name, fn, bound, regs] of [["INFO", 0, 6], ["GLYPH", 17, 4, { b: 0xc
 }
 // The same root services with one held line queued and no failure episode:
 // HKCHECK's shortcut takes no more of the caller's stack, and every byte
-// below the published bound is left as it was.
+// below the published bound is left as it was. KEYS gets back the HL that
+// HKCHECK parked in HKSP: its eight rows land in the caller's buffer and HL
+// returns past them.
 function heldRootStack(name, fn, bound, regs, rom) {
   const r = fixture(rom ? { rom } : {});
   r.seed(5, r.base, 71);
@@ -685,10 +687,16 @@ function heldRootStack(name, fn, bound, regs, rom) {
   r.stack.callerDeepest = 0;
   const floor = 24574 - bound, guard = Uint8Array.from({ length: floor - 24320 }, (_, i) => (i * 37 + 11) & 255);
   guard.forEach((v, i) => r.m.write(24320 + i, v));
+  for (let i = 0; i < 8; i++) r.m.write(0x5000 + i, 0xa5);
   const workers = r.stats.workerEntries;
   r.call(r.m.sym("TEC_SVC"), { c: fn, ...regs });
+  const c = r.m.cpu.cpu;
   return { name, bound, below: r.stack.callerDeepest - 2, workers: r.stats.workerEntries - workers, queue: r.queue(),
-    intact: guard.every((v, i) => r.m.read(24320 + i) === v) };
+    intact: guard.every((v, i) => r.m.read(24320 + i) === v), hl: c.h << 8 | c.l, any: r.m.read(r.m.sym("CANY")),
+    rows: Array.from({ length: 8 }, (_, i) => r.m.read(0x5000 + i)) };
+}
+function checkHeldKeys(c) {
+  assert.deepEqual([c.hl, c.rows, c.any], [0x5008, new Array(8).fill(0), 7], "KEYS: rows in the caller's buffer, HL past them, CANY kept");
 }
 function checkHeldRootStack(c) {
   assert.ok(c.below <= c.bound, `${c.name}: ${c.below} bytes below the return, published ${c.bound}`);
@@ -701,9 +709,17 @@ test("WB1 root services with one held line keep their published stack bounds", (
     assert.equal(c.workers, 0, `${name}: the shortcut skips entry service`);
     assert.deepEqual(c.queue, [5]);
     checkHeldRootStack(c);
+    if (name === "KEYS") checkHeldKeys(c);
   }
 });
-test("WB1 mutant: the held-line test on the caller's stack passes the published bounds", () => {
+test("WB1 mutant: HKCHECK without HL's restore sends KEYS's rows elsewhere", (t) => {
+  const c = heldRootStack("KEYS", 6, 4, { h: 0x50, l: 0 }, MUTANTS.norestore().rom);
+  assert.equal(c.workers, 0);
+  checkHeldRootStack(c);
+  assert.throws(() => checkHeldKeys(c), error => error.code === "ERR_ASSERTION" && error.message.startsWith("KEYS: "));
+  t.diagnostic(JSON.stringify({ hl: c.hl.toString(16), rows: c.rows, any: c.any }));
+});
+test("WB1 mutant: the held-line test on the caller's stack exceeds the published bounds", () => {
   const rom = MUTANTS.pushcall().rom;
   for (const [name, fn, bound, regs] of HELD_ROOT) {
     const c = heldRootStack(name, fn, bound, regs, rom);
