@@ -162,7 +162,8 @@ unwritten block is kept for another attempt.
 
 The ROM counts the prompt loads that follow one another with no
 submitted line between them. A line submitted through BDOS 47 clears
-the count, an empty line included. Utility loads are not counted.
+the count, an empty line included, unless the warm boot that follows
+discards it. Utility loads are not counted.
 After three such prompt loads the ROM refuses the fourth as it refuses
 an unusable file: it prints `SHELL.COM?`, sets FF00h, clears the
 selection and shows the recovery prompt. One Ctrl+C at the prompt

@@ -19,7 +19,8 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 8: resident control.
+; minor version, 9: TN_FRESH. Minor 8:
+; resident control.
 ; Minor 7: scripts in the ROM
 ; and TN_SCRPT for a shell. Minor 6:
 ; the LCD's console in the ROM, the

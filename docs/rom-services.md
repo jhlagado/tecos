@@ -1,8 +1,8 @@
 # The ROM table and the hardware services
 
-This candidate implements ABI 6.5. The ROM header at `C003h` identifies the ABI.
+This candidate implements ABI 6.9. The ROM header at `C003h` identifies the ABI.
 Call `TEC_SVC` at `BF40h` in classic RAM, with C selecting a service from
-0 to 27.
+0 to 30.
 The first nine operate the hardware. The others cover volumes, display and
 shell hooks, the service registry, glyphs, filename parsing, paging and the
 drive prompt. Slot 15 is reserved for the old font call.

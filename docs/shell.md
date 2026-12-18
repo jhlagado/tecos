@@ -45,7 +45,7 @@ place. [The replacement shell interface](shell-interface.md) states the
 entry conditions, the BDOS 47 hand-off, the eight utility names and the
 recovery behaviour, with a minimal working shell.
 
-This ROM and the starter image from revision 45 go together. The ROM
+This ROM and the starter image from revision 46 go together. The ROM
 rejects the earlier TS version 2 shell before execution, reports
 `SHELL.COM?` and leaves the recovery prompt available. Keep a backup of
 an older card.
