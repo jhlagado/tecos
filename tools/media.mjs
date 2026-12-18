@@ -21,6 +21,7 @@ import { tasAssembler, traceRom } from "./lib/tas-rom.mjs";
 import { bounceSource } from "./lib/bounce-source.mjs";
 import { compileBasic } from "./lib/games.mjs";
 import { recordStarter } from "./starter-history.mjs";
+import { tcBuild } from "./tc.mjs";
 
 import { assembleDistributionCom, assembleGlcd, assembleVdp } from "./lib/tas-distribution.mjs";
 
@@ -37,7 +38,7 @@ const PROGRAMS = [];
 // Every A: volume carries the core set, so the shell, the editor, the
 // assembler and the debugger are there whichever volume is on A:, plus the
 // files of its theme. B: is the WORK disk and C: a spare drive for any of them.
-const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TC.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
 const THEMES = [
   { label: "SYSTEM", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS", "HELLO.COM", "HELLO.TBG", "LIVE.TXT"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM", "LIVEX.COM"] },
@@ -261,6 +262,7 @@ async function main() {
     })).image,
   }));
   files.push({ name: "TED.COM", description: "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run", bytes: ted });
+  files.push({ name: "TC.COM", description: "Tec Commander: TC, two file panels with copy, move, rename, edit and run", bytes: (await tcBuild()).bytes });
   // SAMPLE.ASM, a first program for TAS, and TIMES.BAS, a first program for
   // BAZC, as CP/M text files.
   const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");

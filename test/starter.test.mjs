@@ -19,6 +19,7 @@ import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
 import { needsStarter, needsUpgrade, prepareCard } from "../host/card.mjs";
 import { RESIDENT_LINES, startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, owners, shellMachine, word } from "./lib/shell.mjs";
+import { tcBuild } from "../tools/tc.mjs";
 
 const TED = pinned("TED.COM");
 const TAS = pinned("LIVE TAS.COM");
@@ -89,6 +90,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
     "TED.COM": sha(readFileSync(TED.path)),
+    "TC.COM": sha((await tcBuild()).bytes),
     "TAS.COM": sha(readFileSync(TAS.path)),
     "BAZC.COM": sha(readFileSync(BAZC.path)),
     "BAZC.RTL": sha(readFileSync(RTL.path)),
@@ -117,7 +119,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
     "BOUNCE.COM": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da",
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TC.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
   const themes = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS", "HELLO.COM", "HELLO.TBG", "LIVE.TXT"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM", "LIVEX.COM"],
