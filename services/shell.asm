@@ -416,6 +416,37 @@ SPEND:
   ld (LPOS),hl   ; nothing follows
   ret
 
+; Past blanks, spaces and tabs, and !
+; at HL: Z at the line's end, else A
+; the first other byte.
+
+SKIPSB:
+  ld a,(hl)      ; the byte
+  cp '!'         ; ! is passed over
+  jr z,SKB1
+  cp SPACE
+  jr z,SKB1      ; a space
+  cp TAB
+  jr z,SKB1      ; a tab
+  or a           ; Z: the line's end
+  ret
+
+SKB1:
+  inc hl
+  jr SKIPSB
+
+; The zero-ended string at HL. Returns
+; HL at its zero.
+
+PUTZ:
+  ld a,(hl)      ; the next byte
+  or a
+  ret z          ; zero: the end
+  ld e,a
+  call PUTC      ; print it
+  inc hl
+  jr PUTZ
+
 %INCLUDE "shellkey.asm"
 
 HAND0:
