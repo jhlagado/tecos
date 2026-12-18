@@ -51,7 +51,7 @@ DRH0:
 ; its name's hash: such a file may hold
 ; more than one entry. The same scan
 ; keeps each name's maximum end record
-; in the table.
+; in the table, under the same hash.
 
   ld a,'?'       ; '?' as EX:
   ld (CFEX),a    ; every extent
@@ -63,25 +63,23 @@ DRH1:
   inc a
   jr z,DRH3      ; the end
   call DRENT     ; HL: the entry
-  push hl
-  call DAGADD    ; its maximum, then
-  pop hl         ; the HMAP mark
-  push hl
-  ld de,12       ; to EX
-  add hl,de
+  call DAGKEY    ; its key, A its hash
+  push hl        ; HL at EX
+  ld c,a         ; the hash
   ld a,(hl)      ; EX
   inc hl
   inc hl         ; past S1
-  ld c,(hl)      ; S2
-  pop hl
-  or c           ; EX or S2
+  or (hl)        ; EX or S2
   and $3F
   jr z,DRH2      ; a first entry
-  call HBIT      ; its name's mark
+  ld a,c
+  call HBITH     ; its name's mark
   or (hl)        ; marked
   ld (hl),a      ; set
 
 DRH2:
+  pop hl         ; at EX
+  call DAGADD    ; its maximum
   call DOSSEQ    ; BDOS 18 on CFCB
   DB 18*2+1      ; the next entry
   jr DRH1
@@ -294,25 +292,17 @@ DRENT:
   ret
 
 ; HL = the byte in HMAP of the entry at
-; HL's name, and A its bit. The hash
-; takes each of the 11 bytes, seven
-; bits, xored in after a rotate, so
+; HL's name, and A its bit, from
+; DAGKEY's hash of its 11 bytes, so
 ; names that differ only in a digit
-; fall on different marks. Changes BC.
+; fall on different marks. HBITH takes
+; the hash in A. Changes BC and DE, and
+; DKEY and DHASH.
 
 HBIT:
-  inc hl         ; past the user
-  ld b,11        ; its 11 bytes
-  xor a          ; the hash so far
+  call DAGKEY    ; A: the hash
 
-HB1:
-  rlca           ; rotated
-  ld c,a
-  ld a,(hl)      ; the name's byte
-  and $7F        ; no attribute
-  xor c
-  inc hl
-  djnz HB1
+HBITH:
   ld c,a         ; the hash
   and 7          ; the bit number
   ld b,a
@@ -670,12 +660,12 @@ DAM1:
   ldir           ; maximum, never sum
   ret
 
-; HL is an extent entry. Coalesce its
-; end record, or insert its full key.
-; Changes AF, BC, DE and HL.
+; HL is an extent entry's EX, after
+; DAGKEY. Coalesce its end record, or
+; insert its full key. Changes AF, BC,
+; DE and HL.
 
 DAGADD:
-  call DAGKEY    ; full masked key/hash
   call DAGREC    ; exact extent end
   call DAGFIND
   ld de,DCAND    ; header candidate
