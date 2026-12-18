@@ -926,7 +926,6 @@
     "CPPARSE",
     "ENDCHK",
     "DOSSEQ",
-    "PUTDEC8",
     "PUTHEX"
   ],
   "services/shellio.asm": [

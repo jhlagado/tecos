@@ -13,6 +13,8 @@
 ; last is its line end, as before.
 
 CMDSVC:
+  ld hl,0        ; NUMV's high bytes,
+  ld (NUMV+1),hl ; as PUTNT leaves them
   ld a,(LOWPG)   ; the lowest owner
 
 SV1:
@@ -34,7 +36,8 @@ SV1:
 
 SV2:
   sub h          ; the pages it owns
-  call PUTDEC8   ; then the count
+  ld (NUMV),a
+  call PUTNT     ; then the count
   pop hl         ; the owner's page
   ld l,8
   ld a,(hl)      ; the next owner
@@ -217,54 +220,6 @@ CPNODST: DB "CANNOT MAKE DEST$"
 CPWRITE: DB "WRITE ERROR$"
 CPCLOSE: DB "CLOSE ERROR$"
 CPCOPIED: DB "COPIED $"
-
-
-; A, 0 to 99, in decimal, with no
-; leading zero: a service's pages,
-; below 58. PDNZ is set once a digit is
-; printed.
-
-PUTDEC8:
-  ld b,a         ; the value
-  xor a
-  ld (PDNZ),a    ; none printed yet
-  ld a,b
-  ld c,10        ; tens first
-  call PD1       ; the tens
-  add a,'0'      ; the units
-  ld e,a         ; print it
-  jp PUTC
-
-; The digit of A in base C, printed if
-; it is not a leading zero. Returns A
-; less that digit's part.
-
-PD1:
-  ld b,'0'-1     ; the digit, from 0
-
-PD2:
-  inc b          ; one more C
-  sub c
-  jr nc,PD2      ; one more C
-  add a,c        ; one C back
-  ld c,a         ; the remainder
-  ld a,b         ; the digit
-  cp '0'
-  jr nz,PD3      ; a nonzero digit
-  ld a,(PDNZ)    ; one printed yet?
-  or a
-  ld a,c
-  ret z          ; a leading zero
-
-PD3:
-  ld e,b         ; print it
-  push bc
-  call PUTC
-  pop bc
-  ld a,1         ; so later ones show
-  ld (PDNZ),a    ; a digit printed
-  ld a,c         ; the remainder
-  ret
 
 ; A as two hex digits.
 

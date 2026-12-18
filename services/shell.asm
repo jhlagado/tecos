@@ -651,16 +651,14 @@ OVEND:
 ; The overlay's own variables, after
 ; its code, over the relocation list,
 ; which is done with once it runs.
-; COPY: CCOUNT its records. SERVICES:
-; PDNZ, a decimal digit printed. DIR:
-; DDRV its drive, DNUM the files shown,
+; COPY: CCOUNT its records. DIR: DDRV
+; its drive, DNUM the files shown,
 ; DTOT their bytes, DPASS its pass,
 ; HMAP the marked names. NUMV is a
 ; 24-bit number, DIGB its digits.
 
 CCOUNT    EQU   OVEND
-PDNZ      EQU   CCOUNT+2
-DDRV      EQU   PDNZ+1
+DDRV      EQU   CCOUNT+2
 DNUM      EQU   DDRV+1
 DTOT      EQU   DNUM+2
 NUMV      EQU   DTOT+3
