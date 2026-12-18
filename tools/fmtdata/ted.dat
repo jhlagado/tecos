@@ -42,7 +42,7 @@
       "path": "ted/src/load.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "61e4224c1ed7634103df40fb616ae426ace4420d8e137c75b79da814da33c453"
+      "sha256": "b43a00937c278b74d940650f93631ced58c89cf9d64c2117a140f68731d8ecfb"
     },
     {
       "path": "ted/src/main.asm",
@@ -977,21 +977,21 @@
     },
     {
       "path": "ted/src/load.asm",
-      "line": 374,
+      "line": 382,
       "text": "LoaCol:   DW    0",
       "sha256": "23097ec54b6bca5b16a1c0f91fae0c9a5df8860e47e21c7f525c4930efaedd80",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 381,
+      "line": 389,
       "text": "LoaWhr:   DB    13,10,\"$\"",
       "sha256": "73e093683fc2b5ac0de880177d75cc08720f20ef404b7fcd7e55335903339b8d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 382,
+      "line": 390,
       "text": "  DS 15",
       "sha256": "86eed9d62e9ed832716059347075137339aa7b4af4ee5f8e92ad085b39393997",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -4301,13 +4301,6 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
-      "path": "ted/src/load.asm",
-      "line": 14,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY",
-      "sha256": "ba3e101d4350732f82b75e72f6acf7a9ee16f05f6663b787d6f3ebf6979ce6ad",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
       "path": "ted/src/startplc.asm",
       "line": 463,
       "text": "StPnam:   DB    \"TED     PRJ\"",
@@ -4445,6 +4438,13 @@
       "line": 1364,
       "text": "PdAddp:   DW    PDADD0",
       "sha256": "ebee75ad5bfa137e565e9a29f17f082fdfeea5b22a9d09df64fdab6db7621a29",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/load.asm",
+      "line": 14,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY",
+      "sha256": "ba3e101d4350732f82b75e72f6acf7a9ee16f05f6663b787d6f3ebf6979ce6ad",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],

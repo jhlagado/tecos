@@ -271,8 +271,12 @@ loaEnd:
   pop hl
 
 ; The bytes of the record before HL join
-; Length. Carry if it passes 65,535. HL
-; and B survive; DE changes.
+; Length. Carry if it passes 65,535,
+; which only a whole record can do, and
+; only to 65,536: Length is then left
+; at 65,535, the bytes taken before the
+; one refused. HL and B survive; DE
+; changes.
 
 loaLen:
   push hl
@@ -280,6 +284,10 @@ loaLen:
   add hl,de      ; HL less Dma.
   ld de,(Length)
   add hl,de
+  jr nc,.lenSt
+  dec hl         ; 0 back to FFFFh.
+
+.lenSt:
   ld (Length),hl
   pop hl
   ret
