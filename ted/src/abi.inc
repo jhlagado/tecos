@@ -1,14 +1,14 @@
-; TEC-OS's table, ABI 5.0, for programs:
-; its 8 bytes at C003h, and the numbered
-; services behind its one jump. A
+; TEC-OS's table, ABI 6.0, for programs:
+; its ROM signature and version, and
+; the numbered services via a RAM jump.
 ; program checks for "TNA" at ABITAB and
-; for major version 5 at ABIMAJ before
-; it calls ABICALL. The TEC-OS build
+; for major version 6 at ABIMAJ before
+; it calls TEC_SVC. The TEC-OS build
 ; checks every address and number here
 ; against the ROM.
 ;
 ; The table: "TNA", the major, the
-; minor, then JP to the services. A new
+; minor. The RAM jump is at BF40h. A new
 ; major version may renumber services.
 ; A minor version only appends numbers.
 
@@ -16,7 +16,7 @@
 
 ABITAB    EQU   $C003
 
-; major version, 5
+; major version, 6
 
 ABIMAJ    EQU   $C006
 
@@ -26,7 +26,7 @@ ABIMIN    EQU   $C007
 
 ; CALL: the service numbered in C
 
-ABICALL   EQU   $C008
+TEC_SVC   EQU   $BF40
 
 ; the table's end: 8 bytes
 
