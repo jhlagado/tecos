@@ -161,7 +161,7 @@ test("REN refuses a missing or doubled = and a blank after it, and takes one dri
     };
     quiet("REN B:NEW.TXT=OLD.TXT");
     assert.match(at(m, "DIR B:NEW.TXT"), /\r\nNEW\.TXT +128\r/, name);
-    assert.match(at(m, "DIR B:OLD.TXT"), /\r\nNO FILE/, name);
+    assert.match(at(m, "DIR B:OLD.TXT"), /\r\n0 files, 0 bytes\r/, name);
     quiet("ren b:old.txt=new.txt");
     assert.match(at(m, "DIR B:OLD.TXT"), /\r\nOLD\.TXT +128\r/, `${name}: OLD's drive, NEW's`);
     quiet("ren new.txt=b:old.txt");
