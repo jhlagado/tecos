@@ -354,6 +354,7 @@ stPlac:
                  ; error.
 
 .pw8:
+  call edTopSt   ; Top and its line.
   ld a,(StCol)   ; The error's column.
   or a
   jr z,.pw9      ; No column.

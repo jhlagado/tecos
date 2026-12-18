@@ -370,7 +370,7 @@ ensVie:
   call layFinLi
   jr c,.dis
   ld b,a
-  jr .rowRe
+  jp .rowRe
 
 ; EditorEnsureDiscover
 
@@ -385,7 +385,7 @@ ensVie:
   or a
   jr z,.disco
   call layScrl
-  jr nc,.rowRe
+  jp nc,.rowRe
 
 ; EditorEnsureDiscoverCold
 
@@ -400,49 +400,126 @@ ensVie:
   ld hl,(Cursor)
   call navLinSt
   ld (ScratchA),hl
-
-; EditorEnsureVertical
-
-.ver:
   ld de,(Top)
   or a
   sbc hl,de
-  jr nc,.couRo
+  jr nc,.walk
   ld hl,(ScratchA)
-  ld (Top),hl
+  ld (Top),hl    ; Above Top: its line
+  ld b,0         ; is the top row.
+  jr .rowRe
 
-; EditorEnsureCountRows
+; EditorEnsureWalk: one pass from Top to
+; the cursor's line, n lines, holding
+; the last TexRows-1 line starts in
+; LayBou as a ring, ScratchB its end.
+; With n at most TexRows-1, Top stands
+; and the cursor is on row n. Further,
+; the new Top is the line TexRows-1
+; before the cursor's, whose start is
+; in the slot the next line would take.
 
-.couRo:
-  ld hl,(Top)
-  ld b,0
-
-; EditorEnsureRowLoop
-
-.rowLo:
-  ld de,(ScratchA)
-  push hl
-  or a
-  sbc hl,de
-  pop hl
-  jr z,.rowRe
-  call navNexLi
-  jr c,.rowRe
-  inc b
+.walk:
   ld a,(TexRows)
   dec a
-  cp b
-  jr nc,.rowLo
+  add a,a
+  ld l,a
+  ld h,0
+  ld de,LayBou
+  add hl,de
+  ld (ScratchB),hl
   ld hl,(Top)
-  call navNexLi
-  jr c,.rowRe
-  ld (Top),hl
-  ld hl,(ScratchA)
-  jr .ver
+  ld bc,0        ; The lines walked.
 
-; EditorEnsureRowReady
+; EditorEnsureWalkLine: HL a line
+; start, DE its slot.
+
+.wlk1:
+  push de
+  ld de,(ScratchA)
+  or a
+  sbc hl,de
+  add hl,de
+  pop de
+  jr z,.wlk3     ; The cursor's line.
+  ex de,hl
+  ld (hl),e      ; The line's start in
+  inc hl         ; its slot.
+  ld (hl),d
+  inc hl
+  push de
+  ld de,(ScratchB)
+  or a
+  sbc hl,de
+  add hl,de
+  pop de
+  jr nz,.wlk2
+  ld hl,LayBou   ; Past the ring's end:
+                 ; its first slot.
+
+.wlk2:
+  push hl
+  ex de,hl
+  call navNexLi  ; BC survives.
+  pop de
+  inc bc
+  jr .wlk1
+
+; EditorEnsureWalked: BC lines, DE the
+; slot holding the new Top if any.
+
+.wlk3:
+  ld a,(TexRows)
+  dec a
+  ld h,a         ; TexRows-1 for the
+  ld a,b         ; row.
+  or a
+  jr nz,.far
+  ld a,h
+  cp c
+  jr c,.far
+  ld b,c         ; Within a screen: Top
+  jr .rowRe      ; stands.
+
+; The cache comes to the old Top, then
+; past the lines from it to the new
+; one, n less TexRows-1: those lines
+; are counted once, and the layTopup
+; after .rowRe is skipped.
+
+.far:
+  push de
+  push hl
+  push bc
+  call layTopup
+  pop hl         ; n.
+  pop de
+  ld e,d
+  ld d,0         ; TexRows-1.
+  or a
+  sbc hl,de
+  ld bc,(LayTopLi)
+  add hl,bc
+  ld (LayTopLi),hl
+  ld b,e         ; Its row.
+  pop hl
+  ld e,(hl)      ; The slot: the new
+  inc hl         ; Top.
+  ld d,(hl)
+  ld (Top),de
+  jr .rowTo
+
+; EditorEnsureRowReady: B the cursor's
+; row, Top final. The top-line cache
+; follows Top before the column, whose
+; scan takes ScratchA.
 
 .rowRe:
+  push bc
+  call layTopup
+  pop bc
+
+.rowTo:
   ld a,b
   ld (CurScrRo),a
   call navCurCo
@@ -488,7 +565,7 @@ ensVie:
 .colRe:
   ld a,l
   ld (CurScrCo),a
-  jp layTopup
+  ret
 
 ; Render one visual cell in A when it
 ; lies in the horizontal viewport.

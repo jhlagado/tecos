@@ -186,10 +186,12 @@ edGoto:
   jr z,.go2
   dec de         ; lines count from 0
 
-; DE the line wanted, against Top's.
+; DE the line wanted, against Top's. It
+; stays on the stack for .goat.
 
 .go2:
 
+  push de
   push de
   call layTopup
   pop de
@@ -232,17 +234,22 @@ edGoto:
   call edFwd
 
 ; The cursor at the line, Top half a
-; screen above it.
+; screen above it. HL is the line's
+; start and BC the lines short of the
+; one wanted, past the end.
 
 .goat:
 
+  pop de
+  ex de,hl
+  or a
+  sbc hl,bc
+  ex de,hl       ; DE the line reached.
   ld (Cursor),hl
   ld a,(TexRows)
   srl a
   ld c,a
-  ld b,0
-  call edBack
-  ld (Top),hl
+  call edTop
   call navHorDo
   or a
   jp comCom
@@ -261,6 +268,67 @@ edGoto:
   xor a
   ld (Status),a
   jp comCom
+
+; Top C lines above the line at HL,
+; whose number is DE, or at the first
+; line. ^L and the start know the line
+; they reach, so a Top that moves takes
+; the top-line cache with it: LayTopLi
+; from Top's line, LayOriTo at Top, bit
+; 2 of LayFla set, and the rows cleared
+; so that layPre rebuilds them, with no
+; lines to count. The document's change
+; count is acknowledged, since the start
+; leaves it pending and layTopch would
+; drop the cache for it; ^L has none. A
+; Top already at LayOriTo keeps the
+; cache as it is.
+
+edTop:
+  ld b,0
+  push de        ; The line.
+  push bc        ; The lines back.
+  call edBack
+  ld (Top),hl
+  pop de
+  ex (sp),hl     ; Top kept, the line.
+  add hl,bc      ; Less the lines gone
+  or a           ; back, those short at
+  sbc hl,de      ; the start excepted.
+  ex de,hl
+  pop hl
+  ld bc,(LayOriTo)
+  or a
+  sbc hl,bc
+  ret z          ; Top stands.
+  add hl,bc
+  ld (LayOriTo),hl
+  ld (LayTopLi),de
+  ld hl,LayFla
+  set 2,(hl)
+  call docAckCh
+  jp layRes
+
+; The start's walk to the line asked for
+; ends at the line at HL, BC lines short
+; of StLine past the end: Top with it on
+; the bottom row, where the first draw
+; would put it. HL survives.
+
+edTopSt:
+  push hl
+  ld de,(StLine)
+  ex de,hl
+  dec hl         ; StLine counts from 1.
+  or a
+  sbc hl,bc
+  ex de,hl
+  ld a,(TexRows)
+  dec a
+  ld c,a
+  call edTop
+  pop hl
+  ret
 
 ; HL, a line start, BC lines on, or the
 ; last line.

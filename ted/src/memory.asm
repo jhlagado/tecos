@@ -524,7 +524,10 @@ LayOriHo  EQU   LayCurRo+1
 LayOriTo  EQU   LayOriHo+3
 
 ; Zero-based number of LF bytes before
-; OriginTop. Bit 2 of LayoutFlags says
+; the Top that layTopup last brought it
+; to, which is OriginTop whenever
+; layTopup runs (layout.asm states the
+; invariant). Bit 2 of LayoutFlags says
 ; this cached line count is valid.
 ; Keeping it separate from the
 ; visible-row cache lets the status line
