@@ -11,22 +11,20 @@
 
 loaCodSt:
 
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
 ; EditorLoadFile
 
 loadFile:
 
-  ld hl,1        ; The first byte is at
-                 ; line 1, column 1.
-  ld (LoaLin),hl
-  ld (LoaCol),hl
   xor a
   ld (LoaPenCr),a
+  ld ix,1        ; The first byte is on
+  ld iy,Dma-1    ; line 1, column 1.
   call docRes
   ld a,(Fcb+1)
   cp ' '
   ld a,FLAGNEW
-  jr z,loaRes    ; No name: a new,
+  jp z,loaRes    ; No name: a new,
                  ; empty buffer.
   ld c,15
   call selCal
@@ -45,64 +43,169 @@ loadFile:
   jr z,.scaRe
   dec a
   jr z,loaPhyEo
-  jr loaSto
+  jp loaSto
 
+; A record is checked in one loop, B
+; counting its bytes. IX is the line and
+; IY the column base: a byte's column is
+; its address less IY. An LF moves IY to
+; itself, so the next byte is column 1.
+; callBdos keeps IX and IY, so they last
+; from record to record. The 65,536th
+; byte is the last of the 512th record,
+; so the room is checked once a record:
+; a byte refused or ending the file
+; before it is found first, as a byte
+; at a time would find it.
 ; EditorLoadScanRecord
 
 .scaRe:
 
   ld hl,Dma
   ld b,128
+  ld a,(LoaPenCr)
+  or a
+  jr nz,.pend    ; A CR ended the last
+                 ; record.
 
-; EditorLoadByte
+; EditorLoadByte: 20h to 7Eh pass on
+; one range test.
 
 .byte:
-
   ld a,(hl)
-  cp $1A
-  jr z,loaTexEo
-  or a
-  jp z,loaNul    ; 00h may be the
-                 ; padding at the end.
-  call loaValBy
-  jr c,loaTexEr
-  push hl
-  call loaApp    ; Keeps A, the byte.
-  pop hl
-  jr c,loaCap
+  cp $7F
+  jr nc,loaBad   ; 7Fh and above.
+  cp ' '
+  jr c,.ctl      ; A control byte.
 
-; The place moves on past the byte: an
-; LF starts the next line.
-
-  ld de,(LoaCol)
-  inc de
-  cp 10
-  jr nz,.b1      ; Any other byte is one
-                 ; more column.
-  ld de,(LoaLin)
-  inc de
-  ld (LoaLin),de
-  ld de,1        ; The new line's first
-                 ; column.
-
-.b1:
-  ld (LoaCol),de
+.take:
   inc hl
   djnz .byte
+
+; The whole record is text. The next
+; record's bytes are at Dma again.
+
+.full:
+  ld de,-128
+  add iy,de
+  call loaLen
+  jr c,loaCap    ; Past 65,535 bytes.
   jr .rec
+
+.zed:
+  call loaLen
+  jr loaClo
+
+; A CR: its LF must come next, in this
+; record or the next. 00h may still be
+; padding, which loaNul refuses with
+; the CR pending.
+
+.cr:
+  ld a,1
+  ld (LoaPenCr),a
+  inc hl
+  djnz .pend
+  jr .full
+
+.pend:
+  ld a,(hl)
+  cp 10
+  jr nz,.pnot
+  xor a          ; The CR's LF.
+  ld (LoaPenCr),a
+
+; An LF: the next line, whose first
+; column is the next byte.
+
+.lf:
+  inc ix
+  push hl
+  pop iy
+  jr .take
+
+; A control byte: LF, TAB and CR are
+; text, ^Z ends the file, 00h may be
+; padding and any other is refused, as
+; is any byte but LF after a CR.
+
+.ctl:
+  cp 10
+  jr z,.lf
+  cp 9
+  jr z,.take
+  cp 13
+  jr z,.cr
+  cp $1A
+  jr z,.zed
+
+.pnot:
+  or a
+  jr nz,loaBad
+  call loaEnd
+
+; A 00h at HL, B bytes left in the
+; record with it, its column in LoaCol.
+; It ends the file only if 00h fills the
+; rest of the record and no record
+; follows; otherwise it is a bad byte,
+; at this place.
+
+loaNul:
+  ld a,(hl)
+  or a
+  jr nz,loaTexEr
+  inc hl         ; Only 00h so far:
+                 ; perhaps padding.
+  djnz loaNul
+  ld c,20        ; Read on: the end of
+                 ; the file, or more.
+  call selCal
+  or a
+  jr z,loaTexEr  ; Another record: the
+                 ; 00h was in the text.
+  dec a
+  jr z,loaTexEo  ; 1, the end: the 00h
+                 ; ended the file.
+  jr loaSto      ; Any other result
+                 ; failed to read.
+
+; EditorLoadCapacity
+
+loaCap:
+
+  ld a,ERRCAP
+  scf
+  ret
+
+; A bad byte at HL: its place, then the
+; error.
+
+loaBad:
+  call loaEnd
+
+; EditorLoadTextError
+
+loaTexEr:
+
+  call loaPla    ; The bad byte's place,
+                 ; for runError.
+  ld a,ERRTEX
+  scf
+  ret
+
+; EditorLoadPhysicalEof: a CR left
+; pending is refused where its LF would
+; be, at Dma.
+
+loaPhyEo:
+
+  ld hl,Dma
+  call loaEnd
 
 ; EditorLoadTextEof
 
 loaTexEo:
-
-  ld a,(LoaPenCr)
-  or a
-  jr nz,loaTexEr
-  jr loaClo
-
-; EditorLoadPhysicalEof
-
-loaPhyEo:
 
   ld a,(LoaPenCr)
   or a
@@ -147,24 +250,6 @@ loaNotFo:
   or a
   jr loaRes
 
-; EditorLoadTextError
-
-loaTexEr:
-
-  call loaPla    ; The bad byte's place,
-                 ; for runError.
-  ld a,ERRTEX
-  scf
-  ret
-
-; EditorLoadCapacity
-
-loaCap:
-
-  ld a,ERRCAP
-  scf
-  ret
-
 ; EditorLoadStorage
 
 loaSto:
@@ -173,118 +258,43 @@ loaSto:
   scf
   ret
 
-;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,C
-; EditorLoadValidateByte
+; The read stops at HL: its column goes
+; to LoaCol, then loaLen. Changes DE.
 
-loaValBy:
-
-  ld c,a
-  ld a,(LoaPenCr)
-  or a
-  jr z,.valOr
-  ld a,c
-  cp 10
-  jr nz,.valBa
-  xor a
-  ld (LoaPenCr),a
-  ld a,c
-  ret
-
-; EditorLoadValidateOrdinary
-
-.valOr:
-
-  ld a,c
-  cp 13
-  jr z,.valCr
-  cp 9
-  jr z,.valGo
-  cp 10
-  jr z,.valGo
-  cp 32
-  jr c,.valBa
-  cp 127
-  jr nc,.valBa
-
-; EditorLoadValidateGood
-
-.valGo:
-
-  or a
-  ret
-
-; EditorLoadValidateCr
-
-.valCr:
-
-  ld a,1
-  ld (LoaPenCr),a
-  ld a,c
-  or a
-  ret
-
-; EditorLoadValidateBad
-
-.valBa:
-
-  ld a,c
-  scf
-  ret
-
-;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
-; EditorLoadAppend
-
-loaApp:
-
-  jp docApp
-
-; A 00h at HL, B bytes left in the
-; record with it. It ends the file only
-; if 00h fills the rest of the record
-; and no record follows; otherwise it is
-; a bad byte, at this place.
-
-loaNul:
+loaEnd:
   push hl
-  push bc        ; The place, kept for a
-                 ; bad byte.
-
-.nu1:
-  ld a,(hl)
+  push iy
+  pop de
   or a
-  jr nz,.nu2     ; Something after the
-                 ; 00h: not padding.
-  inc hl
-  djnz .nu1
-  ld c,20        ; Read on: the end of
-                 ; the file, or more.
-  call selCal
-  pop bc
+  sbc hl,de
+  ld (LoaCol),hl
   pop hl
-  or a
-  jr z,loaTexEr  ; Another record: the
-                 ; 00h was in the text.
-  dec a
-  jp z,loaTexEo  ; 1, the end: the 00h
-                 ; ended the file.
-  jr loaSto      ; Any other result
-                 ; failed to read.
 
-.nu2:
-  pop bc
+; The bytes of the record before HL join
+; Length. Carry if it passes 65,535. HL
+; and B survive; DE changes.
+
+loaLen:
+  push hl
+  ld de,-Dma
+  add hl,de      ; HL less Dma.
+  ld de,(Length)
+  add hl,de
+  ld (Length),hl
   pop hl
-  jr loaTexEr
+  ret
 
-; Writes the place of the byte being
-; read into LoaWhr, for runError to
-; print after the error's code. Takes
-; LoaLin and LoaCol. Changes A, BC, DE,
-; HL.
+; Writes the refused byte's place into
+; LoaWhr, for runError to print after
+; the error's code. Takes the line in
+; IX and the column in LoaCol. Changes
+; A, BC, DE, HL.
 
 loaPla:
   ld de,LoaWhr
   ld a,'L'
-  ld hl,(LoaLin)
+  push ix
+  pop hl
   call loaFld    ; " L" and the line.
   ld a,'C'
   ld hl,(LoaCol)
@@ -359,9 +369,8 @@ loadIg:
 
 loaCodEn:
 
-; The place of the byte being read.
+; A refused byte's column.
 
-LoaLin:   DW    0
 LoaCol:   DW    0
 
 ; What runError prints after the error's

@@ -68,33 +68,6 @@ pdReset:
   xor a
   ret
 
-; Loading counts the file's bytes; they
-; stay in the file. BC and A survive. A
-; carry says the file is too long.
-;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
-; EditorDocumentAppend
-
-docApp:
-  ld hl,(Length)
-  inc hl
-  push af
-  ld a,h
-  or l
-  jr z,.appFu
-  ld (Length),hl
-  ld a,2
-  ld (DocPenCh),a
-  pop af
-  or a
-  ret
-
-; EditorDocumentAppendFull
-
-.appFu:
-  pop af
-  scf
-  ret
-
 ; Close the completed temporary file
 ; at HL and open it again for reading.
 ; Carry returns the save failure code.
