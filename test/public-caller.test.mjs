@@ -23,7 +23,33 @@ function rejectedActiveInput(r) {
   return before;
 }
 
+// The logged drive's line after a write to slot 0 is held; slot 3 releases it.
 test("RIG4 root fixture commits a real write on the next light call and preserves explicit input phases", () => {
+  const a = rig({ logged: "A" });
+  a.name("ROOT    DAT");
+  assert.notEqual(a.bdos(22, FCB).a, 0xff);
+  a.bdos(26, DMA);
+  a.put(0);
+  const start = a.t.writes.length;
+  assert.equal(a.bdos(21, FCB).a, 0);
+  assert.equal(a.t.writes.length, start, "first accepted data record remains cached");
+  const line = a.m.read(a.m.sym("HKQ"));
+  assert.equal(a.onCard(0), false);
+  assert.equal(a.bdos(12).a, 0x22);
+  assert.equal(a.t.writes.length, start, "a held line stays cached through a light call");
+  assert.deepEqual([a.m.read(a.m.sym("HKCNT")), a.m.read(a.m.sym("CANY"))], [1, line + 2]);
+  for (const record of [1, 2, 3]) { a.put(record); assert.equal(a.bdos(21, FCB).a, 0); }
+  assert.equal(a.t.writes.length, start, "the filling block stays cached");
+  assert.deepEqual([a.m.read(a.m.sym("HKCNT")), a.m.read(a.m.sym("HKQ")), a.m.read(a.m.sym("CANY"))], [1, line, 1]);
+  assert.equal(a.onCard(3), false);
+  assert.equal(a.bdos(12).a, 0x22);
+  assert.equal(a.t.writes.length, start + 1, "the next root light call supplies exactly one actual SD write");
+  assert.equal(a.m.read(a.m.sym("HKCNT")), 0);
+  for (const record of [0, 1, 2, 3]) assert.equal(a.onCard(record), true, `acknowledged record ${record} reaches its actual card block`);
+  publicContext(a.m);
+
+  // On B: logged, ROOT.DAT on A: is another drive's pending line, held
+  // through a light call until warm boot writes it.
   const r = rig();
   assert.equal(r.m.pc, r.m.sym("MLGOT"));
   assert.ok(r.normalization.cycles > 0);
@@ -35,16 +61,17 @@ test("RIG4 root fixture commits a real write on the next light call and preserve
   const beforeWrite = r.t.writes.length;
   assert.equal(r.bdos(21, FCB).a, 0);
   assert.equal(r.t.writes.length, beforeWrite, "first accepted data record remains cached");
-  assert.equal(r.m.read(r.m.sym("HKCNT")), 1);
-  assert.equal(r.onCard(0), false);
+  const pending = r.m.read(r.m.sym("HKQ"));
   assert.equal(r.bdos(12).a, 0x22);
-  assert.equal(r.t.writes.length, beforeWrite + 1, "the next root light call supplies exactly one actual SD write");
-  assert.equal(r.m.read(r.m.sym("HKCNT")), 0);
-  assert.equal(r.onCard(0), true, "the acknowledged record reaches its actual card block");
+  assert.equal(r.t.writes.length, beforeWrite, "a pending line stays cached through a light call");
+  assert.deepEqual([r.m.read(r.m.sym("HKCNT")), r.m.read(r.m.sym("CPEND")), r.m.read(r.m.sym("CANY"))], [1, pending + 1, 0]);
+  assert.equal(r.onCard(0), false);
   publicContext(r.m);
 
   const commandEntry = r.warm();
   assert.match(commandEntry, /\r\nB:WORK>$/);
+  assert.equal(r.m.read(r.m.sym("HKCNT")), 0);
+  assert.equal(r.onCard(0), true, "warm boot writes the pending line");
   assert.equal(recoveryInput(r.m), false);
   assert.match(r.m.command("CON"), /CON: TTY/);
   r.m.runUntil(() => r.m.ready(), 20_000_000, "the command's prompt");
