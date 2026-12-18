@@ -509,16 +509,33 @@ test("RIG4/5 failed head retries under one-for-one arrivals and recovers", () =>
 // ordinary entry. Each marker leaves with its line.
 const marks = (r) => [r.m.read(r.m.sym("CPEND")), r.m.read(r.m.sym("CANY"))];
 
-test("WB1 a round of held lines writes nothing and returns", () => {
-  const r = fixture();
+/** Lines 5 and 2 both held, then three entries: each entry's HKRESET
+ * calls. More than three in one entry stops the run, as a renewal loop. */
+function heldRound(rom) {
+  const r = fixture(rom ? { rom } : {});
   r.seed(5, r.base, 51);
   r.seed(2, r.base + 1, 52);
   r.m.write(r.m.sym("CPEND"), 6);
   r.m.write(r.m.sym("CANY"), 4);
-  for (let n = 0; n < 3; n++) r.api(12);
+  const renewals = [], step = r.m.step.bind(r.m);
+  let n = 0;
+  r.m.step = () => {
+    if (r.m.pc === r.m.sym("HKRESET") && ++n > 3) throw new Error("HKONE renews its round without bound");
+    return step();
+  };
+  for (let k = 0; k < 3; k++) { n = 0; r.api(12); renewals.push(n); }
+  return { r, renewals };
+}
+
+test("WB1 a round of held lines writes nothing and returns", () => {
+  const { r, renewals } = heldRound();
+  assert.deepEqual(renewals, [1, 1, 1], "one renewal an entry");
   assert.deepEqual(r.attempts, [], "both lines held");
   assert.deepEqual(r.queue(), [5, 2]);
   assert.deepEqual(marks(r), [6, 4]);
+});
+test("WB1 mutant: HKONE without its renewal bound renews a round of held lines for ever", () => {
+  assert.throws(() => heldRound(MUTANTS.renewal().rom), /HKONE renews its round without bound/);
 });
 
 /** Lines 5 and 2 held behind line 9, a pass that leaves line 9 cleans them,

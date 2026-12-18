@@ -133,13 +133,18 @@ export function rig({ rom, image = card(), budget, logged = "B" } = {}) {
     m.runUntil(() => (m.pumpInput(), at()), 400_000_000, "normal or bootstrap recovery input after warm boot");
     return m.text(mark);
   };
+  /** Start a warm boot and stop as it enters the CCP, before any console read. */
+  const toCcp = () => {
+    m.cpu.cpu.pc = 0;
+    m.runUntil(() => m.pc === m.sym("CCPENT"), 400_000_000, "the warm boot's entry to the CCP");
+  };
   /** Press reset and run to the prompt. */
   const reset = () => {
     m.reset();
     m.expect(/[A-P](:\S*)?>$/, { from: m.output.length, maxCycles: 200_000_000 });
     m.runUntil(() => m.ready(), 200_000_000, "the prompt after the reset");
   };
-  return { image, m, t, normalization, stub, bdos, svc, bios, name, put, setR, blockOf, onCard, state, pending, refuse, warm, reset };
+  return { image, m, t, normalization, stub, bdos, svc, bios, name, put, setR, blockOf, onCard, state, pending, refuse, warm, toCcp, reset };
 }
 
 /**
@@ -446,6 +451,21 @@ export const MUTANTS = {
       // LD A,NLINES; CALL CFLUSH; LD A,NLINES; JP CFLUSH
       put(tail, [0x3e, sym("NLINES"), ...call(sym("CFLUSH")), 0x3e, sym("NLINES"), ...jp(sym("CFLUSH"))]);
       put(i, [...call(tail + 0xc000), 0, 0]);
+    }),
+  /** Warm boot without its CALL CWBOOT before entering the CCP. */
+  nocwboot: () =>
+    mutant((b, at, put, sym) => {
+      const want = [...call(sym("CWBOOT")), 0x3a, lo(sym("PZDU")), hi(sym("PZDU"))];
+      const i = Buffer.from(b).indexOf(Buffer.from(want));
+      assert.ok(i > 0, "warm boot's CALL CWBOOT");
+      put(i, [0, 0, 0]);
+    }),
+  /** HKONE renewing its round without the bound: its RET NZ after DEC C gone. */
+  renewal: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKNEW");
+      expectAt(b, i, [0x0d, 0xc0, ...call(sym("HKRESET"))]);
+      put(i + 1, [0]);
     }),
   /** MWB: HKONE writing every line it picks, held or not: its JP NZ,CWRITE, taken during a failure episode, made JP CWRITE. */
   noskip: () =>

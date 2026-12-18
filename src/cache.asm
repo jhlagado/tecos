@@ -11,13 +11,14 @@
 ; a console read, a drive change, warm
 ; boot or mount change. Outer API
 ; entry also attempts one eligible
-; first-dirty line through HKENTER. It
-; passes over the held lines: the
-; logged drive's line a sequential
-; write is still filling and another
-; drive's pending line. Light calls and
-; other drives' writes leave them in
-; RAM until writing moves on or a flush
+; first-dirty line through HKENTER.
+; While HKERR is zero it passes over
+; the held lines: the logged drive's
+; line after a write to record 0, 1 or
+; 2 of its block, and another drive's
+; pending line. Light calls and other
+; drives' writes leave them in RAM
+; until writing moves on or a flush
 ; point writes them.
 ; Nested operations inherit context.
 ; Mapped intervals use no stack. Callers

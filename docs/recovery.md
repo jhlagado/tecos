@@ -28,7 +28,9 @@ that block without duplicating its entry or moving its first-dirty position.
 New-allocation writes zero the untouched records; ordinary overwrites retain
 their neighbours. A block that a sequential write is still filling is held
 until writing moves on, so a file written one record at a time reaches the
-card once for each block.
+card once for each block when no flush point or write failure falls between
+its records. The hold goes by record slot and applies only while no failure
+episode is open.
 
 **Integrity takes priority at OS calls.** Each admitted outer BDOS, hardware
 service or returning BIOS call attempts one eligible dirty block before its

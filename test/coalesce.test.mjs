@@ -36,10 +36,16 @@ const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; //
 // Qualified control's costs in this exact returned-input fixture: one empty
 // status call, and 32 write/status pairs on each logged drive. The integrity
 // ceiling for the file sums only its 128 writes and close.
-// worstOnB is the sequential write-behind ROM (7,610,833 before, 7,552,243
-// before the ABI 6.2 ROM with 2 MiB volumes): each status call's required
-// pass, not the entry, now writes the pending block. The cost is an exact
-// cycle count, so B is held to 0.05 %: the MNC mutant adds 0.076 %.
+// worstOnB is the sequential write-behind ROM's measurement (7,610,833
+// before, 7,552,243 before the ABI 6.2 ROM with 2 MiB volumes). Measured in
+// this fixture: 88dc56d 7,602,993 T, the build 7,630,193 T and its MNC mutant
+// 7,635,985 T (+5,792 T, 0.076 %). The build's 27,200 T over 88dc56d (19,360
+// over the old constant) are three changed paths. Each BDOS 11's entry tests
+// and passes over the held pending line: HKONE 11,968 -> 17,344 T, 168 T an
+// entry. Its CKEY then writes the line through CPOUT and CPFLSH, which the
+// entry wrote before: CKEY outside CWRITE 1,824 -> 21,248 T. HKDEL's marker
+// rule adds 75 T to each of the 32 writes: CWRITE 6,963,968 -> 6,966,368 T.
+// The cost is an exact cycle count, so B is held to 0.05 %, below MNC's.
 const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_630_193, worstOnA: 7_806_699 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
 const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
@@ -767,7 +773,7 @@ function onStarter(command, { logged = "B" } = {}) {
   const returning = [...prefix, 0x7d, 0x44, 0xed, 0x7b, m.sym("OLDSP") & 255, m.sym("OLDSP") >> 8, 0xc9];
   assert.deepEqual(Array.from({ length: returning.length }, (_, i) => m.read(retword + i)), returning, "the complete measured return span belongs to this ROM");
   const back = retword + returning.length - 1;
-  const t = { writes: [], fn: [], w21: [], commits: [], writeEntries: 0 };
+  const t = { writes: [], fn: [], fcb: [], w21: [], commits: [], writeEntries: 0 };
   const dir = dirBlocks(image), fileName = put ? "X.COM" : "BOUNCE.COM";
   let on = false, call = null;
   const step = m.step.bind(m);
@@ -778,7 +784,10 @@ function onStarter(command, { logged = "B" } = {}) {
         t.writeEntries++;
         assert.equal(call, null, "an independent write entry is not hidden inside an unfinished call");
       }
-      if (pc === entry && !call) call = { fn: m.cpu.cpu.c, t0: m.cycles };
+      if (pc === entry && !call) {
+        const de = (m.cpu.cpu.d << 8) | m.cpu.cpu.e;
+        call = { fn: m.cpu.cpu.c, t0: m.cycles, name: String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(de + 1 + i) & 0x7f)) };
+      }
       else if (pc === back && call) {
         if (call.fn === 21) { assert.equal(m.cpu.cpu.a, 0); t.w21.push(m.cycles - call.t0); }
         call = null;
@@ -786,6 +795,7 @@ function onStarter(command, { logged = "B" } = {}) {
       if (pc === sdw) {
         t.writes.push(word(m, lba) + word(m, lba + 2) * 0x10000);
         t.fn.push(call?.fn ?? -1);
+        t.fcb.push(call?.name ?? null);
       }
     }
     return step();
@@ -851,6 +861,21 @@ function checkBounceWrites(b, logged = "B") {
   // On a 2 MiB volume one directory entry holds the file, which now stays
   // within one 16 KiB logical extent, so the directory is committed three times.
   assert.equal(data.length, 29 + twice); assert.equal(b.writes.length - data.length, 3);
+  if (twice) {
+    // The twice-written block is the output's final block, written first by
+    // BAZC's close of its source with record 112, then with records 112 and
+    // 113 at the output's close.
+    const file = b.commits.find((c) => c.published.length === 14592).published;
+    const at = [...b.writes.keys()].filter((i) => times.get(b.writes[i]) === 2);
+    assert.equal(at.length, 2);
+    const [first, second] = at.map((i) => ({ fn: b.fn[i], fcb: b.fcb[i], payload: b.commits[i].payload }));
+    assert.deepEqual([first.fn, first.fcb], [16, "BOUNCE  BAS"], "the first write is the source's close");
+    assert.equal(second.fn, 16);
+    assert.notEqual(second.fcb, "BOUNCE  BAS", "the second is the output's close");
+    assert.ok(at[1] > at[0]);
+    assert.deepEqual(first.payload.subarray(0, 128), file.subarray(112 * 128, 113 * 128));
+    assert.deepEqual(second.payload.subarray(0, 256), file.subarray(112 * 128), "the output's final two records");
+  }
   assert.ok(b.writes.length <= 168, `${b.writes.length} BOUNCE card writes`);
 }
 
@@ -1624,7 +1649,6 @@ const HELD_WRITTEN = [
   ["BDOS 22 of another file", (r) => (r.name("Q       DAT", FCB2), r.bdos(22, FCB2)), true],
   ["BDOS 16", (r) => r.bdos(16), true],
   ...CONSOLE, ...CONIN, ...VOLUMES,
-  ["warm boot", (r) => (r.warm(), { a: 0 })],
 ];
 
 test("WB1 light calls, directory reads and an unmodified close leave the held line in RAM", () => {
@@ -1638,7 +1662,7 @@ test("WB1 light calls, directory reads and an unmodified close leave the held li
   }
 });
 
-test("WB1 a directory write, console read, close, function 48, mount and warm boot write the held line", () => {
+test("WB1 a directory write, console read, close, function 48 and mount write the held line", () => {
   for (const [what, call, directory] of HELD_WRITTEN) {
     const { r, state, block, w0 } = heldLine();
     call(r);
@@ -1650,6 +1674,31 @@ test("WB1 a directory write, console read, close, function 48, mount and warm bo
     assert.deepEqual(queueOf(r.m), []);
     assert.equal(r.m.read(r.m.sym("CANY")), 0);
   }
+});
+
+/** A warm boot after the held line, stopped as it enters the CCP: no console
+ * read has run, so only CWBOOT can have written the line. */
+function warmHeld(rom) {
+  const { r, state, block, w0 } = heldLine(rom);
+  r.toCcp();
+  return { state: state(), made: r.t.writes.slice(w0), queue: queueOf(r.m), block };
+}
+
+function checkWarmHeld(c) {
+  assert.equal(c.state, "CC", "warm boot writes the held line before the CCP starts");
+  assert.deepEqual(c.made, [c.block]);
+  assert.deepEqual(c.queue, []);
+}
+
+test("WB1 warm boot writes the held line before the CCP starts", () => {
+  checkWarmHeld(warmHeld());
+});
+test("WB1 mutant: warm boot without CWBOOT leaves the held line in RAM at the CCP", () => {
+  const c = warmHeld(MUTANTS.nocwboot());
+  assert.equal(c.state, "--");
+  assert.deepEqual(c.made, []);
+  assert.equal(c.queue.length, 1);
+  assert.throws(() => checkWarmHeld(c), (error) => error.code === "ERR_ASSERTION" && error.message.startsWith("warm boot writes the held line"));
 });
 
 /** The held line refused by a console read's pass, then a light call once the card takes writes. */
