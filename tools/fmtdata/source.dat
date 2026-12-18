@@ -18,7 +18,7 @@
       "path": "ted/src/abi.inc",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "fe68d310401ef5d6e4bb15294665e3ccd625676c130e9f3d7a6193dd471e7578"
+      "sha256": "82cdd7984ceba12365e4022b88bb1287b40efae9d091c7012338c902806152c8"
     },
     {
       "path": "ted/src/bdos.asm",
@@ -114,7 +114,7 @@
       "path": "ted/src/screen.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "5a11e5b06bd6ea88713a9305516deda88d6631430c6542cd9bba69cac27650f6"
+      "sha256": "70431323d331afb30ae54664f9806fbfa0c6ef69203527a116012dd0104d7028"
     },
     {
       "path": "ted/src/search.asm",

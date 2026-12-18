@@ -6,13 +6,6 @@
 
 ABIBAS    EQU   $C003
 
-; EditorAbiGeometry
-
-; the fixtures' name only: calls go
-; through ABICALL
-
-ABIGEO    EQU   $C008
-
 ; EditorScreenCodeStart
 
 scrCodSt:
@@ -44,15 +37,12 @@ selScr:
   ld a,(ABIMAJ)  ; Tecos's abi.inc
                  ; names the table's
                  ; bytes
-  cp 5
-
-; only ABI 5: no word is read at C008h
-
+  cp 6
   jr nz,.scrCl
   push hl
   ld c,TNINFO    ; the service by its
                  ; name in abi.inc
-  call ABICALL
+  call TEC_SVC
   pop de
   jr c,.scrh6    ; carry: the service
                  ; failed
