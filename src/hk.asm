@@ -52,7 +52,25 @@ HKSHIFT:
   ld (hl),a
   inc hl
   djnz HKSHIFT
+
+; A marker follows its line out of the
+; queue: a pending CPEND of L+1 becomes
+; 0 and a held CANY of L+2 becomes 1, so
+; a reused slot carries no hold.
 HKDEC:
+  ld a,e
+  inc a          ; L+1, pending form
+  ld hl,CPEND
+  cp (hl)
+  jr nz,HKDA
+  ld (hl),0      ; pending line gone
+HKDA:
+  inc a          ; L+2, held form
+  ld hl,CANY
+  cp (hl)
+  jr nz,HKDB
+  ld (hl),1      ; still held behind
+HKDB:
   ld hl,HKCNT
   dec (hl)
   jr nz,HKINVAL
@@ -81,14 +99,37 @@ HKDEND:
 ; Try one eligible line. A failed line stays queued; the frozen round is
 ; nevertheless advanced, so it cannot starve other work or be postponed
 ; indefinitely by new arrivals. Caller provides maskable/bank exclusion.
+; While HKERR is zero, held lines are passed over: CANY = L+2, the logged
+; drive's line still filling, and CPEND = L+1, another drive's pending
+; line. The round is renewed at most once, so a round of held lines writes
+; nothing. During a failure episode the hold is off.
 
 HKONE:
   ld a,(HKCNT)
   or a
   ret z
+  ld c,1         ; one renewal left
 HKPICK:
-  call hkNext
-  jp c,CWRITE
+  call hkNext    ; keeps BC
+  jr nc,HKNEW
+  ld b,a         ; B = line
+  ld a,(HKERR)
+  or a
+  ld a,b
+  jp nz,CWRITE   ; episode: no hold
+  inc a          ; L+1
+  ld hl,CPEND
+  cp (hl)
+  jr z,HKPICK    ; pending, pass over
+  inc a          ; L+2
+  ld hl,CANY
+  cp (hl)
+  jr z,HKPICK    ; filling, pass over
+  ld a,b
+  jp CWRITE
+HKNEW:
+  dec c
+  ret nz         ; renewed once already
   call HKRESET   ; begin another round
   jr HKPICK
 

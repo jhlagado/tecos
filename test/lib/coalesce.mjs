@@ -447,6 +447,27 @@ export const MUTANTS = {
       put(tail, [0x3e, sym("NLINES"), ...call(sym("CFLUSH")), 0x3e, sym("NLINES"), ...jp(sym("CFLUSH"))]);
       put(i, [...call(tail + 0xc000), 0, 0]);
     }),
+  /** MWB: HKONE writing every line it picks, held or not: its JP NZ,CWRITE, taken during a failure episode, made JP CWRITE. */
+  noskip: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKPICK") + 11;
+      expectAt(b, i, [0xc2, lo(sym("CWRITE")), hi(sym("CWRITE"))]);
+      put(i, [0xc3]);
+    }),
+  /** HKONE holding lines during a failure episode too: its JP NZ,CWRITE gone. */
+  episodehold: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKPICK") + 11;
+      expectAt(b, i, [0xc2, lo(sym("CWRITE")), hi(sym("CWRITE"))]);
+      put(i, [0, 0, 0]);
+    }),
+  /** HKDEL leaving CPEND and CANY naming a line that has left the queue: a JR from HKDEC past the marker rule to HKDB. */
+  stalemark: () =>
+    mutant((b, at, put, sym) => {
+      const i = at("HKDEC");
+      expectAt(b, i, [0x7b, 0x3c, 0x21, lo(sym("CPEND")), hi(sym("CPEND"))]);
+      put(i, [0x18, sym("HKDB") - sym("HKDEC") - 2]);
+    }),
   /** MN: MNFILL copying descriptor byte 15's bit 0 into the drive entry's bit 1 again, by code in the font. */
   mn: () =>
     mutant((b, at, put, sym) => {

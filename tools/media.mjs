@@ -107,7 +107,7 @@ function memoryMap(census, symbols) {
     ["CNEXT", "the next line in turn"],
     ["CWTYPE", "BIOS WRITE's type, C"],
     ["CIFF", "the flags a BIOS entry found, its interrupt state in P/V"],
-    ["CANY", "nonzero when a data line may be held behind on the logged drive"],
+    ["CANY", "nonzero when a data line may be held behind on the logged drive: line + 2 names the line a sequential write is still filling, which ordinary entry passes over, and 1 names none"],
     ["CPEND", "the pending block outside the logged drive: its line plus one, 0 for none"],
     ["HKCNT", "number of dirty first-dirty queue entries"],
     ["HKRPOS", "next position in the frozen eligibility round"],

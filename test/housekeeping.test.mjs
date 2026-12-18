@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
 import { GLCD_SVC, VDP_SVC, TEST_CLOCK, program, romFor, volume } from "./lib/fixtures.mjs";
 import { createContainer, parseContainer, findVolume } from "../tools/lib/container.mjs";
+import { MUTANTS } from "./lib/coalesce.mjs";
 // Copies run privately under the BIOS exclusion contract. The following
 // outer BDOS calls perform real SPI commits and establish their order.
 function checkQueuedRewrite(r, zeroFill, refusedEntry = false) {
@@ -55,7 +56,6 @@ function checkQueuedRewrite(r, zeroFill, refusedEntry = false) {
   const expected = new Uint8Array(512).fill(zeroFill ? 0 : 65);
   expected.fill(99, 256, 384);
   assert.deepEqual(r.m.expand[1].slice(5 * 512, 6 * 512), expected);
-  const nextBefore = Uint8Array.from(r.bytes(r.base + 1));
   if (refusedEntry) {
     assert.deepEqual(r.bytes(r.base), oldCard, "backend refusal did not commit the old payload");
     r.failed.clear();
@@ -71,15 +71,20 @@ function checkQueuedRewrite(r, zeroFill, refusedEntry = false) {
     assert.deepEqual(r.queue(), []);
     return;
   }
+  // Record 2 holds line 5 from ordinary entry: CANY names it.
   assert.equal(r.api(12).a, 34);
-  assert.deepEqual(r.attempts, [r.base]);
-  assert.deepEqual(r.queue(), [2]);
-  assert.deepEqual(r.bytes(r.base), expected, "one SD write contains the combined current block");
-  assert.deepEqual(r.bytes(r.base + 1), nextBefore);
-  r.api(12);
-  assert.deepEqual(r.attempts, [r.base, r.base + 1]);
-  assert.deepEqual(r.queue(), []);
+  assert.deepEqual(r.attempts, [r.base + 1]);
+  assert.deepEqual(r.queue(), [5]);
+  assert.deepEqual(r.bytes(r.base), oldCard, "the held line stays in RAM");
   assert.ok(r.bytes(r.base + 1).every((b) => b === 66));
+  r.api(12);
+  assert.deepEqual(r.attempts, [r.base + 1]);
+  assert.deepEqual(r.queue(), [5]);
+  // A console read's pass writes it.
+  r.call(r.m.sym("CKEY"));
+  assert.deepEqual(r.attempts, [r.base + 1, r.base]);
+  assert.deepEqual(r.queue(), []);
+  assert.deepEqual(r.bytes(r.base), expected, "one SD write contains the combined current block");
 }
 for (const zeroFill of [false, true]) {
   test(`RIG4 queued ${zeroFill ? "new-allocation zero-fill" : "ordinary"} rewrite preserves first-dirty and frozen order`, () => {
@@ -125,10 +130,10 @@ for (const mode of [0, 1]) {
     m.type("HKSTOP\r");
     m.runUntil(() => m.pc === assembled.symbols.STOP, 4e8, "deliberate guest stop");
     assert.equal(m.read(assembled.symbols.STATUS), 0);
+    // Record 0 holds its line: a light call leaves it in RAM.
     const expected = new Uint8Array(512).fill(119);
-    if (mode) expected.fill(90, 0, 128);
     assert.deepEqual(fs.read("TARGET.DAT"), expected, "card inspected before close/input/warm cleanup");
-    assert.equal(m.read(m.sym("HKCNT")), mode ? 0 : 1);
+    assert.equal(m.read(m.sym("HKCNT")), 1);
     assert.deepEqual(m.violations, []);
   });
 }
@@ -500,6 +505,79 @@ test("RIG4/5 failed head retries under one-for-one arrivals and recovers", () =>
   assert.equal(r.queue().length, 0);
   assert.ok(r.bytes(r.base).every((b) => b === 77));
 });
+// Held lines: CPEND of line + 1 and CANY of line + 2 hold a line from
+// ordinary entry. Each marker leaves with its line.
+const marks = (r) => [r.m.read(r.m.sym("CPEND")), r.m.read(r.m.sym("CANY"))];
+
+test("WB1 a round of held lines writes nothing and returns", () => {
+  const r = fixture();
+  r.seed(5, r.base, 51);
+  r.seed(2, r.base + 1, 52);
+  r.m.write(r.m.sym("CPEND"), 6);
+  r.m.write(r.m.sym("CANY"), 4);
+  for (let n = 0; n < 3; n++) r.api(12);
+  assert.deepEqual(r.attempts, [], "both lines held");
+  assert.deepEqual(r.queue(), [5, 2]);
+  assert.deepEqual(marks(r), [6, 4]);
+});
+
+/** Lines 5 and 2 held behind line 9, a pass that leaves line 9 cleans them,
+ * then their slots take new blocks: three entries. */
+function reusedSlots(rom) {
+  const r = fixture(rom ? { rom } : {});
+  r.seed(5, r.base, 51);
+  r.seed(2, r.base + 1, 52);
+  r.seed(9, r.base + 2, 53);
+  r.m.write(r.m.sym("CPEND"), 6);
+  r.m.write(r.m.sym("CANY"), 4);
+  r.call(r.m.sym("CDI"));
+  const result = r.call(r.m.sym("CFLUSH"), { a: 9 });
+  r.call(r.m.sym("CEI"));
+  assert.equal(result.flags.Z, 1);
+  assert.deepEqual(r.attempts, [r.base, r.base + 1]);
+  assert.deepEqual(r.queue(), [9], "a partial pass");
+  const cleaned = marks(r);
+  r.seed(5, r.base + 3, 54);
+  r.seed(2, r.base + 4, 55);
+  for (let n = 0; n < 3; n++) r.api(12);
+  return { r, cleaned };
+}
+
+function checkReusedSlots(c) {
+  assert.deepEqual(c.cleaned, [0, 1], "the markers leave with their lines");
+  assert.deepEqual(c.r.attempts.slice(2), [c.r.base + 2, c.r.base + 3, c.r.base + 4], "a reused slot carries no hold");
+  assert.deepEqual(c.r.queue(), []);
+}
+
+test("WB1 a slot cleaned by a partial pass and reused carries no hold", () => {
+  checkReusedSlots(reusedSlots());
+});
+test("WB1 mutant: HKDEL without the marker rule holds the reused slots", () => {
+  const c = reusedSlots(MUTANTS.stalemark().rom);
+  assert.deepEqual(c.cleaned, [6, 4]);
+  assert.deepEqual(c.r.attempts.slice(2), [c.r.base + 2]);
+  assert.deepEqual(c.r.queue(), [5, 2]);
+  assert.throws(() => checkReusedSlots(c), error => error.code === "ERR_ASSERTION" && error.message.startsWith("the markers leave with their lines"));
+});
+
+test("WB1 a refused head with a held line behind it lets a third line progress", () => {
+  const r = fixture();
+  r.seed(5, r.base, 61);
+  r.seed(2, r.base + 1, 62);
+  r.seed(17, r.base + 2, 63);
+  r.m.write(r.m.sym("CANY"), 4);
+  r.failed.add(r.base);
+  for (let n = 0; n < 3; n++) r.api(12);
+  assert.deepEqual(r.commits, [{ block: r.base, success: false }, { block: r.base + 1, success: true }, { block: r.base + 2, success: true }], "the round moves past the refused head, the hold off during the episode");
+  assert.deepEqual(r.queue(), [5]);
+  r.failed.clear();
+  r.api(12);
+  assert.deepEqual(r.queue(), []);
+  assert.ok(r.bytes(r.base).every(b => b === 61));
+  assert.ok(r.bytes(r.base + 2).every(b => b === 63));
+  assert.equal(r.m.read(r.m.sym("HKERR")), 0);
+});
+
 test("RIG4/5 required input flush is one bounded pass despite a refused head", () => {
   const r = fixture();
   for (const [i, line] of [5, 2, 17].entries()) r.seed(line, r.base + i, 60 + i);

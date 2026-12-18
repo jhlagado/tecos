@@ -217,7 +217,7 @@ function healthyProgress(rows) {
     assert.ok(line >= 0 && line < r.m.sym("NLINES"));
     const want = new Uint8Array(512);
     for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-    const old = Uint8Array.from(want); old.fill(0, 256);
+    const old = new Uint8Array(512); // ordinary entry passed over the pending block
     const before = pendingFrame(r, block, line);
     assert.equal(before.block, block);
     assert.deepEqual([before.pending, before.depth, before.busy], [line + 1, 0, 0]);
@@ -226,13 +226,13 @@ function healthyProgress(rows) {
     assert.equal(before.dirty[line], 1);
     assert.deepEqual(before.payload, want);
     assert.deepEqual(before.card, old);
-    assert.equal(r.state(), "CC-", "earlier healthy entries committed the first two records");
+    assert.equal(r.state(), "---", "earlier ordinary entries passed over the pending block");
     const w0 = r.t.writes.length;
     const result = call(r);
     const after = pendingFrame(r, block, line);
-    assert.deepEqual(r.t.writes.slice(w0), what === "nothing" ? [] : [block]);
-    assert.deepEqual(after.card, what === "nothing" ? old : want);
-    const remains = what === "nothing" || what === "a fourth record in the same block";
+    assert.deepEqual(r.t.writes.slice(w0), [], "ordinary entry passes over the pending block");
+    assert.deepEqual(after.card, old);
+    const remains = true; // every row leaves the pending block held
     assert.deepEqual(after.queue, remains ? [line] : []);
     assert.equal(after.dirty.filter(Boolean).length, remains ? 1 : 0);
     assert.equal(after.pending, remains ? line + 1 : 0);
@@ -257,7 +257,7 @@ function pendingBoundary([what, call], kind, rom, omitted = false) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = Uint8Array.from(want); old.fill(0, 256);
+  const old = new Uint8Array(512); // ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -295,7 +295,7 @@ function pendingBoundary([what, call], kind, rom, omitted = false) {
       assert.equal(atRelease.dirty.filter(Boolean).length, 1);
       assert.deepEqual(atRelease.payload, want);
       assert.deepEqual(atRelease.card, old);
-      assert.ok(attempts.length > 0 && attempts.every(a => !a.accepted), "earlier real entry/private attempts were refused");
+      assert.deepEqual(attempts, [], "ordinary entry and the safe point passed over the pending block");
       fault.on = false;
     }
     if (!cut && r.m.pc === observe) cut = { ...pendingFrame(r, block, line), attempts: attempts.slice() };
@@ -355,7 +355,7 @@ function privateWrite(kind, rom) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = Uint8Array.from(want); old.fill(0, 256);
+  const old = new Uint8Array(512).fill(0x6b); // ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -459,7 +459,7 @@ function closePublication(rom) {
   const directoryBlock = [...dirBlocks(r.image)][0] + Math.floor(offset / 512);
   const directoryWant = r.image.slice(directoryBlock * 512, (directoryBlock + 1) * 512);
   directoryWant.set(Array.from({ length: 20 }, (_, i) => r.m.read(FCB + 12 + i)), offset % 512 + 12);
-  assert.equal(r.state(), "CC-");
+  assert.equal(r.state(), "---");
   const result = r.bdos(16);
   assert.ok(result.a >= 0 && result.a <= 3);
   return { r, made: r.t.writes.slice(w0), published: volume(r.image, "A").find("P.DAT").records, directoryBlock, directoryWant, want: Uint8Array.from([0, 1, 2].flatMap(k => [...pat(k)])) };
@@ -669,9 +669,9 @@ function file16(rom) {
 
 function checkFile16(rom) {
   const f = file16(rom);
-  assert.equal(f.writes.length, 129, "128 progressing data commits and the directory after make");
+  assert.equal(f.writes.length, 33, "32 data commits, one for each block, and the directory after make");
   assert.deepEqual(new Set(f.writes.slice(0, -1)), f.data);
-  for (const block of f.data) assert.equal(f.writes.filter(b => b === block).length, 4, "each block contains four successive acknowledged record versions");
+  for (const block of f.data) assert.equal(f.writes.filter(b => b === block).length, 1, "each block reaches the card once, with all four records");
   assert.ok(f.dir.has(f.writes.at(-1)), "the directory is last");
   return f;
 }
@@ -836,19 +836,19 @@ function checkBounceWrites(b) {
   // The independently hash-checked 14,592-byte COM has 114 CP/M records:
   // 28 complete 512-byte blocks and a final block of two.
   assert.equal(times.size, 29);
-  assert.deepEqual([...times.values()].sort((a,b)=>a-b), [2,...Array(28).fill(4)],
-    "full blocks progress four acknowledged versions; the final block, of two records, twice");
+  assert.deepEqual([...times.values()].sort((a,b)=>a-b), Array(29).fill(1),
+    "each block reaches the card once");
   // On a 2 MiB volume one directory entry holds the file, which now stays
   // within one 16 KiB logical extent, so the directory is committed three times.
-  assert.equal(data.length, 114); assert.equal(b.writes.length - data.length, 3);
+  assert.equal(data.length, 29); assert.equal(b.writes.length - data.length, 3);
   assert.ok(b.writes.length <= 168, `${b.writes.length} BOUNCE card writes`);
 }
 
 function checkPutWrites(s) {
   const data = s.writes.filter(block => !s.dir.has(block)), times = new Map();
   for (const block of data) times.set(block, (times.get(block) ?? 0) + 1);
-  assert.equal(times.size, 8); assert.ok([...times.values()].every(n => n === 4));
-  assert.equal(data.length, 32); assert.equal(s.writes.length - data.length, 2);
+  assert.equal(times.size, 8); assert.ok([...times.values()].every(n => n === 1));
+  assert.equal(data.length, 8); assert.equal(s.writes.length - data.length, 2);
   assert.ok(s.writes.length <= 34, `${s.writes.length} PUT card writes`);
 }
 
@@ -906,7 +906,7 @@ function bdos40New(rom, seed = 0xe5) {
 }
 
 test("AC3 bdos 40", () => {
-  for (const seed of [0xe5, 0x6b]) assert.deepEqual(bdos40New(undefined, seed), { a: 0, first: 4, second: 1, close: 0, atClose: 2, records: 42, written: true, zeros: true, verify: [] });
+  for (const seed of [0xe5, 0x6b]) assert.deepEqual(bdos40New(undefined, seed), { a: 0, first: 4, second: 0, close: 0, atClose: 2, records: 42, written: true, zeros: true, verify: [] });
 });
 test("AC3 mutant: BWGET without CPMOVE makes no card write at BDOS 40 before the close", () => {
   assert.equal(bdos40New(MUTANTS.cpmove()).first, 0);
@@ -984,7 +984,7 @@ function refusedPrivateMove(rom) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = Uint8Array.from(want); old.fill(0, 256);
+  const old = new Uint8Array(512); // ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -1043,7 +1043,7 @@ function refusedPending(what, call, expectedReturn, rom) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const want = new Uint8Array(512);
   for (let k = 0; k < 3; k++) want.set(pat(k), k * 128);
-  const old = Uint8Array.from(want); old.fill(0, 256);
+  const old = new Uint8Array(512); // ordinary entry passed over the pending block
   const before = pendingFrame(r, block, line);
   assert.deepEqual([before.block, before.pending, before.depth, before.busy], [block, line + 1, 0, 0]);
   assert.deepEqual(before.queue, [line]);
@@ -1256,9 +1256,10 @@ test("AC6 reset discards the latest pending update and unclosed metadata", () =>
   const r = three(), block = lbaOf(r, 0), line = r.pending() - 1;
   assert.ok(line >= 0 && line < r.m.sym("NLINES"));
   const expected = new Uint8Array(512);
-  for (let k = 0; k < 2; k++) expected.set(pat(k), k * 128);
+  // No record reached the card: ordinary entry passed over the pending block.
   const before = pendingFrame(r, block, line);
-  const pending = Uint8Array.from(expected); pending.set(pat(2), 256);
+  const pending = new Uint8Array(512);
+  for (let k = 0; k < 3; k++) pending.set(pat(k), k * 128);
   assert.deepEqual(before.card, expected); assert.deepEqual(before.payload, pending);
   assert.deepEqual(before.queue, [line]); assert.equal(before.dirty[line], 1);
   r.reset();
@@ -1458,8 +1459,8 @@ function writtenBehind(rom) {
   assert.deepEqual(r.t.writes, observed.commits);
   assert.ok(made.slice(0, -1).every(block => !dir.has(block)) && dir.has(made.at(-1)), "the directory is last");
   assert.equal(r.m.text(mark), "");
-  assert.equal(beforeClose, 7, "seven earlier records progress at the next ordinary entry");
-  assert.equal(made.length, 9, "eight data versions then directory after make");
+  assert.equal(beforeClose, 1, "the first block, full, progresses at the next ordinary entry; the second, full at record 7, waits for the close");
+  assert.equal(made.length, 3, "two data blocks then directory after make");
 }
 
 test("AC8 the logged drive written behind", { timeout: 300_000 }, () => {
@@ -1520,6 +1521,154 @@ test("AC10 mutant: extra CPOUT pushes exceed CONIN's caller allowance under refu
   assert.throws(() => checkFlushStacks(runs), /CONIN with a block pending takes 24 bytes/);
   assert.equal(runs.refusing.programStack["BIOS CONIN"] - 2, 24);
   console.log(JSON.stringify({ mutatedRefusal: { bdos: runs.refusing.bdos.deepest, conin: runs.refusing.programStack["BIOS CONIN"] - 2 } }));
+});
+
+// --- Sequential write-behind ----------------------------------------------------
+
+/** Each block's count of card writes in WRITES. */
+const perBlock = (writes) => [...writes.reduce((n, b) => n.set(b, (n.get(b) ?? 0) + 1), new Map()).values()];
+
+/**
+ * P.DAT made on A:, logged on LOGGED, and records 0 to N-1 written, each
+ * followed by BDOS 12, a light call: the card writes from the first record
+ * on and the records on the card after each light call.
+ */
+function recordByRecord(rom, logged, n) {
+  const r = rig({ rom, logged });
+  r.name("P       DAT"); assert.ok(r.bdos(22).a <= 3); r.bdos(26, DMA);
+  const w0 = r.t.writes.length, seen = [];
+  for (let k = 0; k < n; k++) {
+    r.put(k); assert.equal(r.bdos(21).a, 0);
+    r.bdos(12);
+    seen.push(r.state(n));
+  }
+  return { r, w0, seen, writes: r.t.writes.slice(w0) };
+}
+
+/** C records on the card of TOTAL, then -. */
+const filled = (c, total) => "C".repeat(c).padEnd(total, "-");
+
+function checkSequential(s) {
+  const dir = dirBlocks(s.r.image);
+  assert.ok(s.writes.every((b) => !dir.has(b)), "only data blocks are written before the close");
+  assert.deepEqual(perBlock(s.writes), [1, 1, 1, 1], "each logged-drive block reaches the card once");
+  assert.deepEqual(s.seen, [...Array(16).keys()].map((k) => filled(4 * Math.floor((k + 1) / 4), 16)), "a block reaches the card at the entry after its last record");
+}
+
+test("WB1 a logged-drive block written record by record reaches the card once", () => {
+  checkSequential(recordByRecord(undefined, "A", 16));
+});
+test("WB1 mutant: HKONE without the skip writes each block four times", () => {
+  const s = recordByRecord(MUTANTS.noskip(), "A", 16);
+  assert.deepEqual(perBlock(s.writes), [4, 4, 4, 4]);
+  assert.deepEqual(s.seen, [...Array(16).keys()].map((k) => filled(k + 1, 16)));
+  assert.throws(() => checkSequential(s), (error) => error.code === "ERR_ASSERTION" && error.message.startsWith("each logged-drive block reaches the card once"));
+});
+
+function checkOtherDrive(s) {
+  assert.deepEqual(s.seen, ["--------", "--------", "--------", "--------", "CCCC----", "CCCC----", "CCCC----", "CCCC----"], "the pending block waits for the write that moves on, even when full");
+  assert.ok(s.r.bdos(16).a <= 3);
+  const writes = s.r.t.writes.slice(s.w0), dir = dirBlocks(s.r.image);
+  assert.deepEqual(writes.map((b) => dir.has(b)), [false, false, true], "two data blocks, then the directory");
+  assert.deepEqual(perBlock(writes.slice(0, 2)), [1, 1], "another drive's pending block reaches the card once");
+  assert.equal(s.r.state(8), "CCCCCCCC");
+}
+
+test("WB1 another drive's pending block reaches the card once", () => {
+  checkOtherDrive(recordByRecord(undefined, "B", 8));
+});
+test("WB1 mutant: HKONE without the skip writes another drive's pending block four times", () => {
+  const s = recordByRecord(MUTANTS.noskip(), "B", 8);
+  assert.deepEqual(perBlock(s.writes), [4, 4]);
+  assert.throws(() => checkOtherDrive(s), (error) => error.code === "ERR_ASSERTION");
+});
+
+/** Logged on A:, P.DAT made and records 0 and 1 written: its line held. */
+function heldLine(rom) {
+  const r = rig({ rom, logged: "A", budget: BOUND });
+  r.name("P       DAT"); assert.ok(r.bdos(22).a <= 3); r.bdos(26, DMA);
+  for (let k = 0; k < 2; k++) { r.put(k); assert.equal(r.bdos(21).a, 0); }
+  const any = r.m.read(r.m.sym("CANY")), line = any - 2;
+  assert.ok(line >= 0 && line < r.m.sym("NLINES"), "CANY names the line being filled");
+  // Records 0 and 1 on the card, - not, by the map taken now: a warm boot
+  // can change the FCB.
+  const at = r.blockOf(0) * 2048;
+  const state = () => [0, 1].map((k) => (same(volume(r.image, "A").data.subarray(at + k * 128, at + k * 128 + 128), pat(k)) ? "C" : "-")).join("");
+  assert.equal(state(), "--");
+  return { r, line, state, block: lbaOf(r, 0), w0: r.t.writes.length };
+}
+const queueOf = (m) => Array.from({ length: m.read(m.sym("HKCNT")) }, (_, i) => m.read(m.sym("HKQ") + i));
+
+const HELD_STAYS = [
+  ["BDOS 2", (r) => r.bdos(2, 0x41)],
+  ["BDOS 9", (r) => ([0x41, 0x24].forEach((v, i) => r.m.write(BUF + i, v)), r.bdos(9, BUF))],
+  ["BDOS 12", (r) => r.bdos(12, 0)],
+  ["BDOS 6 output", (r) => r.bdos(6, 0x41)],
+  ["the BIOS's CONST", (r) => r.bios(0x06)],
+  ...DIRECTORY,
+  CLOSE[1],
+];
+const HELD_WRITTEN = [
+  ["BDOS 22 of another file", (r) => (r.name("Q       DAT", FCB2), r.bdos(22, FCB2)), true],
+  ["BDOS 16", (r) => r.bdos(16), true],
+  ...CONSOLE, ...CONIN, ...VOLUMES,
+  ["warm boot", (r) => (r.warm(), { a: 0 })],
+];
+
+test("WB1 light calls, directory reads and an unmodified close leave the held line in RAM", () => {
+  for (const [what, call] of HELD_STAYS) {
+    const { r, line, state, w0 } = heldLine();
+    call(r);
+    assert.deepEqual(r.t.writes.slice(w0), [], `${what}: no card write`);
+    assert.equal(state(), "--", `${what}: the records stay in RAM`);
+    assert.deepEqual(queueOf(r.m), [line]);
+    assert.equal(r.m.read(r.m.sym("CANY")), line + 2, `${what}: the line still held`);
+  }
+});
+
+test("WB1 a directory write, console read, close, function 48, mount and warm boot write the held line", () => {
+  for (const [what, call, directory] of HELD_WRITTEN) {
+    const { r, state, block, w0 } = heldLine();
+    call(r);
+    const made = r.t.writes.slice(w0), dir = dirBlocks(r.image);
+    assert.equal(made[0], block, `${what}: the held block first`);
+    assert.equal(made.filter((b) => b === block).length, 1);
+    if (directory) assert.ok(dir.has(made.at(-1)), `${what}: then the directory`);
+    assert.equal(state(), "CC", `${what}: both records on the card`);
+    assert.deepEqual(queueOf(r.m), []);
+    assert.equal(r.m.read(r.m.sym("CANY")), 0);
+  }
+});
+
+/** The held line refused by a console read's pass, then a light call once the card takes writes. */
+function refusedHeld(rom) {
+  const { r, line, state, block, w0 } = heldLine(rom);
+  const f = r.refuse();
+  assert.equal(r.bdos(11, 0).a, 0);
+  assert.deepEqual(r.t.writes.slice(w0), [block], "the console read's pass tries the held line");
+  assert.deepEqual(queueOf(r.m), [line]);
+  assert.equal(r.m.read(r.m.sym("CANY")), line + 2, "a refused line keeps its marker");
+  assert.notEqual(r.m.read(r.m.sym("HKERR")), 0);
+  f.on = false;
+  r.bdos(12, 0);
+  return { r, line, state, block, made: r.t.writes.slice(w0) };
+}
+
+function checkRefusedHeld(c) {
+  assert.deepEqual(c.made, [c.block, c.block], "the next entry retries the held line during the failure episode");
+  assert.equal(c.state(), "CC");
+  assert.deepEqual(queueOf(c.r.m), []);
+  assert.equal(c.r.m.read(c.r.m.sym("HKERR")), 0, "the episode closes");
+}
+
+test("WB1 a held line refused by a required pass is retried at the next entry", { timeout: 300_000 }, () => {
+  checkRefusedHeld(refusedHeld());
+});
+test("WB1 mutant: a hold during the failure episode leaves the refused line unretried", { timeout: 300_000 }, () => {
+  const c = refusedHeld(MUTANTS.episodehold());
+  assert.deepEqual(c.made, [c.block]);
+  assert.deepEqual(queueOf(c.r.m), [c.line]);
+  assert.throws(() => checkRefusedHeld(c), (error) => error.code === "ERR_ASSERTION" && error.message.startsWith("the next entry retries the held line"));
 });
 
 // --- Docs ---------------------------------------------------------------------

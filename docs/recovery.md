@@ -26,7 +26,9 @@ avoid SD reads. Each changed block has one dirty-queue entry, identified by
 its complete absolute card-block tag. Updates already received merge into
 that block without duplicating its entry or moving its first-dirty position.
 New-allocation writes zero the untouched records; ordinary overwrites retain
-their neighbours. Tecos does not delay a ready write to await future updates.
+their neighbours. A block that a sequential write is still filling is held
+until writing moves on, so a file written one record at a time reaches the
+card once for each block.
 
 **Integrity takes priority at OS calls.** Each admitted outer BDOS, hardware
 service or returning BIOS call attempts one eligible dirty block before its
@@ -35,6 +37,19 @@ maintenance pass. The worker owns a private stack and excludes unsafe bank/SD
 spans. Console output and directory scanning have selected additional safe
 points. This is cooperative service, with no timer or wall-clock deadline.
 
+**Held lines.** Ordinary entry passes over the held lines: at most one partly
+filled data line on the logged drive and the one pending block of another
+drive. A data write to record 0, 1 or 2 of a block on the logged drive holds
+its line. A write to record 3 fills it, and a later logged-drive data write
+that names another line releases it. A released line then waits its turn in
+the round. Any number of light calls and any writes to another drive can pass
+while a line is held. Held lines reach the card at a directory write,
+including a modified close or an extent change, a console read, function48,
+a mount change, all-dirty allocation or warm boot. A directory read and an
+unmodified close write another drive's pending block but not a held
+logged-drive line. During a failure episode the hold is off, and ordinary
+entry retries every queued line in turn until the queue drains.
+
 A frozen round records the eligible first-dirty order. A failed line remains
 dirty, but the round advances so other lines can progress. New arrivals join
 the next round; continuously arriving writes cannot indefinitely postpone a
@@ -42,11 +57,9 @@ failed line's next retry. Successful writes remove their entry, invalidating
 its frozen slot before that cache line can be reused.
 
 The logged drive can keep multiple changed blocks. Other drives retain their
-existing single pending-block boundary: changing blocks flushes that pending
-block. The ordinary entry attempt now also applies between public calls, so
-four separately issued record writes can require four SD writes. Read caching
-and merging updates already received still help; cross-call write coalescing
-is no longer promised. A read-only volume continues to refuse writes.
+single pending-block boundary: a write to another block writes the pending
+block first. Read caching and merging updates already received still help. A
+read-only volume continues to refuse writes.
 
 ## Required flushes and failures
 
@@ -95,10 +108,12 @@ discards it.
 
 A successful data write can mean its record is accepted into the cache.
 An immediate application stop after that write can still leave old SD bytes.
-The next admitted light call attempts pending work; the guest-stop tests
-distinguish that case from a stop with no further API call. A program that
-hangs without calling the OS can hold data indefinitely. There is no minimum
-call cadence or background progress guarantee.
+The next admitted light call attempts eligible pending work but never a held
+line. A program that stops calling, or makes only light calls, after writing
+part of a block keeps that part in RAM, and a reset or power loss then loses
+it. The guest-stop tests check that case. A program that hangs without
+calling the OS can hold data indefinitely. There is no minimum call cadence
+or background progress guarantee.
 
 Required console input drains the queue, subject to reported errors. BIOS
 CONST and raw reader entry provide ordinary opportunities, not mandatory

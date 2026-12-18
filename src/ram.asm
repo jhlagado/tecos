@@ -359,7 +359,9 @@ SDXB: DS 1       ; LATEXP for cache line
 ; restores maskable IFF from PV. It
 ; does not save I or exclude NMI. CANY
 ; is set while a data write may be held
-; behind on the logged drive.
+; behind on the logged drive: line + 2
+; names the line a sequential write is
+; still filling, 1 holds no line.
 
 CNEXT: DS 1
 CWTYPE: DS 1

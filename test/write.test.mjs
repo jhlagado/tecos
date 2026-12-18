@@ -93,8 +93,8 @@ test("a 16 KiB save reads no data block, only the directory", () => {
   const dataWrites = new Map();
   for (const { block } of saved.slice(0, -1)) dataWrites.set(block, (dataWrites.get(block) ?? 0) + 1);
   assert.equal(dataWrites.size, 32, "the file occupies 32 card blocks");
-  assert.ok([...dataWrites.values()].every(n => n === 4), "four separately admitted record updates per card block");
-  assert.equal(counts.writes - made, 129, "after make, 128 record updates serviced across API calls, then directory metadata at close");
+  assert.ok([...dataWrites.values()].every(n => n === 1), "each card block written once, with its four records");
+  assert.equal(counts.writes - made, 33, "after make, 32 data blocks, then directory metadata at close");
 });
 
 /** The card block of record R, from the FCB's allocation map (16-bit on G1M). */

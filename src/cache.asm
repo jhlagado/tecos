@@ -11,7 +11,14 @@
 ; a console read, a drive change, warm
 ; boot or mount change. Outer API
 ; entry also attempts one eligible
-; first-dirty line through HKENTER.
+; first-dirty line through HKENTER. It
+; passes over the held lines: the
+; logged drive's line a sequential
+; write is still filling and another
+; drive's pending line. Light calls and
+; other drives' writes leave them in
+; RAM until writing moves on or a flush
+; point writes them.
 ; Nested operations inherit context.
 ; Mapped intervals use no stack. Callers
 ; must provide safe bank/interrupt
@@ -510,6 +517,10 @@ CWBK1:
 ; selects directory-last flush. Other
 ; writes, held behind, set CANY and
 ; return A=0/Z with data still dirty.
+; A write to record 0, 1 or 2 holds its
+; line, CANY = line + 2, from ordinary
+; entry. Record 3 fills it: CANY = 1,
+; held behind with no line held.
 
 CWB2:
   push af
@@ -522,8 +533,14 @@ CWB2:
   jr nz,CWCO
   rrca
   jr c,CWB3
-  ld a,1
-  ld (CANY),a    ; a line held behind
+  ld a,(BLKSLOT)
+  cp 3           ; the last record?
+  ld a,1         ; full: held behind
+  jr z,CWBH
+  add a,c
+  inc a          ; L+2: still filling
+CWBH:
+  ld (CANY),a
   xor a
   ret
 
