@@ -43,6 +43,7 @@ function card({ a = {}, avol = {}, shell = true } = {}) {
     { geometry: "G1M", label: "WORK", mount: "B", files: { ...PROGS, "NOTE.TXT": NOTE } },
     { geometry: "G1M", label: "MORE", mount: "-", files: {} },
   ]);
+  volume(image, "MORE").write("OTHER.TXT", NOTE);
   return shell ? withTransient(image) : image;
 }
 
@@ -86,7 +87,10 @@ function sound(m) {
   enter(m, "ECHO still here");
   m.runUntil(() => /still here\r\n[A-P]:\w*>$/.test(m.text(before)), 100_000_000, "ECHO at the prompt");
   launch(m, "A:TC");
-  assert.match(rows(m)[3], /A:SYSTEM/, "Commander again");
+  assert.equal(rows(m)[3], ">B:WORK     A:SYSTEM", "Commander again, from the program's drive");
+  assert.equal(rows(m)[0], row(">", "RET.COM", 128), "and the drive reads");
+  press(m, KEY.TAB);
+  assert.match(rows(m)[0], /^>[A-Z0-9]+\.[A-Z]+ +\d+$/, "the system volume reads too");
   quit(m);
   assert.deepEqual(m.violations, []);
 }
@@ -214,7 +218,7 @@ test("with the system volume read-only a program still runs and Commander return
   assert.deepEqual(m.violations, []);
 });
 
-test("a line that puts another volume on the panel's drive returns to that volume with no file under the cursor", () => {
+test("a line that puts another volume on the panel's drive returns to that volume with the cursor on its first file", () => {
   const m = machine();
   press(m, KEY.TAB);
   to(m, "RET.COM");
@@ -224,7 +228,7 @@ test("a line that puts another volume on the panel's drive returns to that volum
   const before = m.text(0).length;
   away(m);
   assert.match(m.text(before), /B:WORK>cd b:more\r\nB:MORE>A:TC A: B:RET\.COM\r\n$/);
-  assert.deepEqual(rows(m), [" No files".padEnd(20), " ".repeat(20), " ".repeat(20), " A:SYSTEM    >B:MORE"]);
+  assert.deepEqual(rows(m), [row(">", "OTHER.TXT", 128), " ".repeat(20), " ".repeat(20), " A:SYSTEM    >B:MORE"]);
   press(m, KEY.TAB);
   assert.ok(rows(m).some((r) => r.startsWith(">A1.TXT") || r.startsWith(">TC.COM") || r.startsWith(">SHELL.COM")), "the left panel lists the system volume");
   quit(m);
@@ -245,6 +249,7 @@ test("a resident service loaded before Commander is there after a launch and ret
   to(m, "RET.COM");
   away(m);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
+  assert.deepEqual([word(m, 6), owners(m)], [top, [{ page: top >> 8, name: "RES" }]], "resident while Commander runs again");
   quit(m);
   assert.equal(word(m, 6), top, "the service's page still holds the top of the TPA");
   assert.deepEqual(owners(m), [{ page: top >> 8, name: "RES" }], "and it is still the one resident");

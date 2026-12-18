@@ -323,6 +323,8 @@ test("TC.EXT past 1,024 bytes counts whole lines only, an empty command edits an
     [none, "NOTE.TXT", null],
     ["TXT=\r\nDAT=RET.COM\t$\r\n", "NOTE.TXT", null],
     ["TXT=\r\nDAT=RET.COM\t$\r\n", "A.DAT", "RET.COM B:A.DAT\r\nr"],
+    ["TXT= \t \r\n*=RET.COM $\r\n", "NOTE.TXT", null], // blanks alone are no command, and the line still takes its type
+    ["DAT= \tRET.COM $\r\n", "A.DAT", "RET.COM B:A.DAT\r\nr"], // blanks before the command are dropped
     ["DAT=JP0.COM $", "A.DAT", "JP0.COM B:A.DAT\r\nj"], // no line end, and the text's own 1Ah
     ["", "NOTE.TXT", null],
   ]) {

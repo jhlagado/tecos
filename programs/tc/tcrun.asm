@@ -412,7 +412,15 @@ assoc:
   ld a,(hl)
   cp '='
   jr nz,.skip
+
+.lead:
   inc hl
+  ld a,(hl)
+  cp SPACE
+  jr z,.lead     ; blanks before it
+  cp TAB
+  jr z,.lead
+  or a
   ret            ; NC: its command
 
 ; The line's type is shorter: the
@@ -426,7 +434,7 @@ assoc:
 .skip:
   ld a,(hl)
   cp $1A
-  jr z,.no
+  jp z,.no
   inc hl
   cp LF
   jr nz,.skip

@@ -75,8 +75,10 @@ ASM=TAS $
 The type comes first, then `=`, then the command. Each `$` becomes
 the file with its drive, as in `B:GAME.BAS`. A `*` line takes every
 type not listed above it. A line with no type before `=` takes files
-that have none. Letters match in either case. Other lines are
-ignored, and so is a line with nothing after `=`.
+that have none. Letters match in either case. Blanks before the
+command are dropped. A line with nothing after `=` keeps its type
+in the editor, which is useful above a `*` line. Other lines are
+ignored.
 
 The command runs like a program: the file's drive is made current
 and Commander comes back with the cursor on the file. Shift with Enter
@@ -91,7 +93,8 @@ file opens in the editor.
 
 The line you type can hold more commands after `!` or `&`, as at
 the prompt. A piece after `&` runs only when the one before it
-succeeded. Commander comes back after the last piece. When a piece
+succeeded. Commander comes back after the last piece, unless a
+piece ends the line as Ctrl+C or `EXIT` does. When a piece
 puts another volume on a panel's drive, that panel returns showing
 the new volume.
 
@@ -100,7 +103,10 @@ Enter alone.
 
 Commander does not come back when the program stops on a disk error
 or Ctrl+C, or hands the system a command line of its own. You are
-left at the prompt on the program's drive. Type `TC` to return. A
+left at the prompt, on the program's drive while it is mounted.
+Type `TC` to return, with its drive as in `A:TC` when it is not on
+the current drive or A:. Under a startup script the script's next
+line runs first. A
 script named in a line you typed with Shift and Enter runs after
 Commander has come back and been left again.
 
