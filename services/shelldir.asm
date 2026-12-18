@@ -14,35 +14,12 @@
 ; Then the count and bytes, free space
 ; by BDOS 46, and the drive's volume.
 
+; The pattern into CFCB, on the drive
+; named or the current one. The totals
+; and the marks start clear.
+
 CMDDIR:
-  call SKIPSP    ; to the operand
-
-; The pattern into CFCB: every name if
-; none, on the drive named or the
-; current one. The totals and the marks
-; start clear.
-
-DR0:
-  push hl        ; the operand
-  call FOLD      ; folded
-  call CRLF      ; after the line
-  pop hl
-  ld de,CFCB     ; the pattern
-  call PARSEFCB
-  jp c,BADW      ; not a name
-  call ENDCHK    ; nothing after it
-  ld hl,CFCB+1   ; the name's first
-  ld a,(hl)
-  cp SPACE       ; none given?
-  jr nz,DR2      ; a name given
-  ld b,11
-
-DR1:
-  ld (hl),'?'    ; every name
-  inc hl
-  djnz DR1       ; all 11
-
-DR2:
+  call DIRPAT    ; the pattern
   ld a,(CFCB)    ; the drive named
   dec a          ; A: is 1, to 0
   jp p,DR3       ; a drive named
@@ -53,18 +30,30 @@ DR3:
   ld (DDRV),a
   inc a          ; from 1
   ld (CFCB),a    ; named, from 1
-  call DAGINIT   ; the table empty
-  ld hl,0
-  ld (DNUM),hl   ; no file shown
-  ld (DTOT),hl   ; no bytes
-  ld a,l
-  ld (DTOT+2),a  ; DTOT 24 bits
-  ld (DPASS),a   ; pass A first
-  ld hl,HMAP
-  ld b,16        ; its 16 bytes
+
+; The table empty: its 128 bucket
+; heads null, and DNODE, just past
+; them, the next free node.
+
+  xor a
+  ld hl,DHEAD
+  ld b,a         ; 256 bytes
+
+DRZ0:
+  ld (hl),a      ; null bucket links
+  inc hl
+  djnz DRZ0      ; HL ends at DNODE
+  ld (DNEXT),hl  ; no node taken
+
+; No file shown, no bytes, pass A first
+; and no name marked: DNUM to HMAP's
+; end cleared, DIGB with them.
+
+  ld hl,DNUM
+  ld b,DCLR      ; DNUM to HMAP's end
 
 DRH0:
-  ld (hl),a      ; no name marked
+  ld (hl),a      ; cleared
   inc hl
   djnz DRH0      ; each one
 
@@ -74,7 +63,7 @@ DRH0:
 ; its name's hash: such a file may hold
 ; more than one entry. The same scan
 ; keeps each name's maximum end record
-; in the table.
+; in the table, under the same hash.
 
   ld a,'?'       ; '?' as EX:
   ld (CFEX),a    ; every extent
@@ -86,25 +75,23 @@ DRH1:
   inc a
   jr z,DRH3      ; the end
   call DRENT     ; HL: the entry
-  push hl
-  call DAGADD    ; its maximum, then
-  pop hl         ; the HMAP mark
-  push hl
-  ld de,12       ; to EX
-  add hl,de
+  call DAGKEY    ; its key, A its hash
+  push hl        ; HL at EX
+  ld c,a         ; the hash
   ld a,(hl)      ; EX
   inc hl
   inc hl         ; past S1
-  ld c,(hl)      ; S2
-  pop hl
-  or c           ; EX or S2
+  or (hl)        ; EX or S2
   and $3F
   jr z,DRH2      ; a first entry
-  call HBIT      ; its name's mark
+  ld a,c
+  call HBITH     ; its name's mark
   or (hl)        ; marked
   ld (hl),a      ; set
 
 DRH2:
+  pop hl         ; at EX
+  call DAGADD    ; its maximum
   call DOSSEQ    ; BDOS 18 on CFCB
   DB 18*2+1      ; the next entry
   jr DRH1
@@ -133,12 +120,7 @@ DRN0:
   inc a          ; FFh: the end
   jp z,DRPEND    ; this pass ends
   call DRENT     ; HL: the entry
-  push hl
-  ld de,10       ; to T2
-  add hl,de
-  bit 7,(hl)     ; SYS: hidden
-  pop hl
-  jr nz,DRNEXT   ; SYS: passed over
+  jr c,DRNEXT    ; SYS: passed over
   push hl
   call HBIT
   and (hl)       ; NZ: marked
@@ -186,19 +168,15 @@ DRN3:
   jp c,BDONE     ; stopped
   call DRNAME
   ld hl,FCBONE+33
-  call RECB      ; NUMV: its bytes
-  ld hl,NUMV     ; into DTOT
-  ld de,DTOT
-  ld b,3
-  or a           ; no carry in
-
-DRADD:
-  ld a,(de)      ; a byte of it
-  adc a,(hl)     ; DTOT plus NUMV
-  ld (de),a
-  inc hl
-  inc de
-  djnz DRADD     ; three bytes
+  call RECB      ; EHL: its bytes
+  push hl
+  ld bc,(DTOT)   ; into DTOT
+  add hl,bc
+  ld (DTOT),hl
+  ld a,(DTOT+2)
+  adc a,e        ; the high byte
+  ld (DTOT+2),a
+  pop hl
   call PUTNUM    ; eight wide
   ld de,DIGB     ; its digits
   call PUTS
@@ -218,12 +196,10 @@ DRPEND:
 ; space and the drive's volume: with
 ; none shown, "0 files, 0 bytes".
 
-  ld hl,(DNUM)   ; files shown
-  ld (NUMV),hl
-  xor a
-  ld (NUMV+2),a
   call LSTNL     ; the summary row
   jp c,BDONE     ; stopped
+  ld hl,(DNUM)   ; files shown
+  ld e,0
   call PUTNT     ; the count
   ld de,FILESM   ; plural
   ld hl,(DNUM)
@@ -236,9 +212,8 @@ DRPEND:
 DRD1:
   call PUTS      ; file or files
   ld hl,(DTOT)   ; the total
-  ld (NUMV),hl
   ld a,(DTOT+2)
-  ld (NUMV+2),a
+  ld e,a
   call PUTNT     ; the bytes
   ld de,BYTESM
   call PUTS
@@ -265,6 +240,29 @@ FILEM:    DB    " file, $"
 BYTESM:   DB    " bytes$"
 FREEM:    DB    " free on $"
 
+; The operand at HL, past spaces, into
+; CFCB as a pattern, every name if none,
+; then the line's CR LF. A bad name or
+; text after it is refused. DIR and
+; SHELL.COM's DIR /W share it.
+
+DIRPAT:
+  ld de,CFCB     ; the pattern
+  call PNAME
+  call ENDCHK    ; nothing after it
+  call CRLF      ; after the line
+  ld hl,CFCB+1   ; the name's first
+  ld a,(hl)
+  cp SPACE       ; none given?
+  ret nz         ; a name given
+  ld b,11
+
+DR1:
+  ld (hl),'?'    ; every name
+  inc hl
+  djnz DR1       ; all 11
+  ret
+
 ; A row break through the pager, CR
 ; then LF. Carry: the listing stopped.
 
@@ -281,7 +279,9 @@ OPAGE:
   jp TEC_SVC
 
 ; HL = match A's entry in the record at
-; 0080h, A being its slot plus 1.
+; 0080h, A being its slot plus 1, and
+; carry if its T2 marks it SYS, hidden.
+; Changes DE.
 
 DRENT:
   dec a          ; from 0
@@ -291,28 +291,25 @@ DRENT:
   add a,LOW(DEFDMA)
   ld l,a
   ld h,0         ; in page zero
+  add a,10       ; to T2, in the record
+  ld e,a
+  ld d,h
+  ld a,(de)
+  rla            ; carry: SYS
   ret
 
 ; HL = the byte in HMAP of the entry at
-; HL's name, and A its bit. The hash
-; takes each of the 11 bytes, seven
-; bits, xored in after a rotate, so
+; HL's name, and A its bit, from
+; DAGKEY's hash of its 11 bytes, so
 ; names that differ only in a digit
-; fall on different marks. Changes BC.
+; fall on different marks. HBITH takes
+; the hash in A. Changes BC and DE, and
+; DKEY and DHASH.
 
 HBIT:
-  inc hl         ; past the user
-  ld b,11        ; its 11 bytes
-  xor a          ; the hash so far
+  call DAGKEY    ; A: the hash
 
-HB1:
-  rlca           ; rotated
-  ld c,a
-  ld a,(hl)      ; the name's byte
-  and $7F        ; no attribute
-  xor c
-  inc hl
-  djnz HB1
+HBITH:
   ld c,a         ; the hash
   and 7          ; the bit number
   ld b,a
@@ -338,7 +335,7 @@ HB3:
   ld a,b         ; the bit
   ret
 
-; NUMV = 128 times the 24-bit count of
+; EHL = 128 times the 24-bit count of
 ; records at HL, low byte first: its
 ; bytes, below 8 MiB. Changes AF, BC,
 ; DE and HL.
@@ -354,11 +351,12 @@ RECB:
   rr d
   rr e
   rra            ; shifted right one
-  ld (NUMV),a    ; and up a byte
-  ld (NUMV+1),de
+  ld l,a         ; and up a byte
+  ld h,e
+  ld e,d
   ret
 
-; NUMV in decimal with no leading
+; EHL in decimal with no leading
 ; spaces. Changes all.
 
 PUTNT:
@@ -366,43 +364,27 @@ PUTNT:
   ex de,hl       ; DE: the first digit
   jp PUTS
 
-; NUMV into DIGB in decimal, eight wide
+; EHL into DIGB in decimal, eight wide
 ; with leading spaces, and HL at its
-; first digit. NUMV ends at zero.
+; first digit. Each digit is the
+; remainder of a division by 10 in 24
+; shifts, the quotient left in EHL and
+; the digits' pointer on the stack.
 ; Changes all.
 
 PUTNUM:
+  push hl        ; the low 16 bits
   ld hl,DIGB
-  ld de,DIGB+1
-  ld bc,7
+  ld b,8
+
+PN0:
   ld (hl),SPACE  ; eight spaces
-  ldir
-  ld a,'$'
-  ld (de),a      ; then the end
-  ex de,hl       ; HL: past the digits
+  inc hl
+  djnz PN0
+  ld (hl),'$'    ; then the end
+  ex (sp),hl     ; the pointer kept
 
 PN1:
-  push hl
-  call DIV10     ; A: the next digit
-  pop hl
-  dec hl
-  add a,'0'
-  ld (hl),a      ; right to left
-  ld a,(NUMV)
-  ld de,(NUMV+1)
-  or d
-  or e
-  jr nz,PN1      ; more digits
-  ret
-
-; NUMV divided by 10, the remainder in
-; A, by 24 shifts. Changes BC, DE and
-; HL.
-
-DIV10:
-  ld hl,(NUMV)   ; low 16 bits
-  ld a,(NUMV+2)
-  ld e,a         ; EHL: the number
   xor a          ; A: the remainder
   ld b,24        ; 24 bits
 
@@ -417,13 +399,17 @@ DV1:
 
 DV2:
   djnz DV1
-  ld (NUMV),hl   ; the quotient
-  ld c,a
-  ld a,e         ; the top byte
-  ld (NUMV+2),a
-  ld a,c         ; the remainder
+  ex (sp),hl     ; HL: the pointer
+  dec hl
+  add a,'0'
+  ld (hl),a      ; right to left
+  ex (sp),hl     ; HL: the quotient
+  ld a,h
+  or l
+  or e
+  jr nz,PN1      ; more digits
+  pop hl         ; the first digit
   ret
-
 
 ; Print FCBONE's masked filename in
 ; twelve columns: trim trailing
@@ -519,19 +505,6 @@ DHASH  EQU DCAND+3
 DLINK  EQU DHASH+1
 DHEAD  EQU DBASE+64
 DNODE  EQU DHEAD+256
-
-; Empty the table. Changes AF, BC, DE
-; and HL.
-
-DAGINIT:
-  ld hl,DHEAD
-  ld de,DHEAD+1
-  ld bc,255      ; first byte plus 255
-  ld (hl),0      ; null bucket links
-  ldir
-  ld hl,DNODE    ; no node taken
-  ld (DNEXT),hl
-  ret
 
 ; HL is an entry/FCB, before its eleven
 ; name bytes. Write DKEY and DHASH, with
@@ -670,12 +643,12 @@ DAM1:
   ldir           ; maximum, never sum
   ret
 
-; HL is an extent entry. Coalesce its
-; end record, or insert its full key.
-; Changes AF, BC, DE and HL.
+; HL is an extent entry's EX, after
+; DAGKEY. Coalesce its end record, or
+; insert its full key. Changes AF, BC,
+; DE and HL.
 
 DAGADD:
-  call DAGKEY    ; full masked key/hash
   call DAGREC    ; exact extent end
   call DAGFIND
   ld de,DCAND    ; header candidate

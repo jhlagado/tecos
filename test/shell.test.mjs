@@ -957,7 +957,7 @@ test("SH8 mutant: a skipped piece setting code 0", async () => {
 });
 
 test("SH8 mutant: the code read once per line", async () => {
-  const m = await pmWith([["  ld a,(LCOND)\n  or a\n  jr z,LNRUN     ; after !: it runs", "  ld a,(LCOND)\n  or a\n  jr z,LNRUN\n  ld a,(PDNZ)\n  or a\n  jr nz,LNRUN\n  ld a,1\n  ld (PDNZ),a"]]);
+  const m = await pmWith([["  ld a,(LCOND)\n  or a\n  jr z,LNRUN     ; after !: it runs", "  ld a,(LCOND)\n  or a\n  jr z,LNRUN\n  ld a,(DDRV)\n  or a\n  jr nz,LNRUN\n  ld a,1\n  ld (DDRV),a"]]);
   at(m, "SAY");
   assert.equal(hellos(at(m, "OK &F &TYPE HELLO.TXT")), 1);
 });

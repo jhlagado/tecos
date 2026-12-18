@@ -80,7 +80,7 @@ installs it, and a `STARTUP.CMD` that starts with `SHELL.SVC`, as starter
 cards 40 and 41 have, puts it in after every reset. A key held through reset
 skips `STARTUP.CMD`, and the bare prompt comes back.
 
-`SHELL.SVC` occupies 5 pages: a 1,280-byte allocation holding its image, 1,021
+`SHELL.SVC` occupies 5 pages: a 1,280-byte allocation holding its image, 1,013
 bytes, and 149 bytes of extra RAM. Its six commands are its overlay, read into
 the TPA when one runs ([below](#the-overlay)). Its work FCB and its 48-byte
 stack are in the TPA too, at 2240h–22FFh, between `DIR`'s table and the
@@ -268,7 +268,7 @@ extension; an extensionless name has no trailing dot. The size is
 right-aligned in another eight columns. For example:
 
 ```
-SHELL.COM       2304
+SHELL.COM       1981
 SAY.COM          128
 X.DAT         128128
 ```
@@ -314,9 +314,10 @@ The transient shell supplies `CLS`.
   the terminal's screen clears before the next prompt. It then calls
   `TN_FRESH`, so the prompt is on the top row.
 - `ECHO text` prints the text as typed. The ROM folds the rest of a line to
-  upper case, but not `ECHO`'s or `PAUSE`'s text; the shell folds only a
-  piece's first word to match its built-ins, and its commands fold their own
-  operands.
+  upper case, but not `ECHO`'s or `PAUSE`'s text. `SHELL.COM` receives each
+  command already folded by the ROM. `SHELL.SVC` folds only a piece's first
+  word to match its built-ins, and a built-in's operand when the built-in
+  runs.
 - `PAUSE` shows `[more]`, the pager's word, and `PAUSE text` the text; either
   waits for a key. Any key goes on; ^C ends the script and the rest of the
   line, with FF00h.
@@ -358,11 +359,11 @@ All three are the ROM's, at the bare prompt and under the shell alike.
 ## The overlay
 
 `DIR`, `TYPE`, `ERA`, `REN`, `COPY` and `SERVICES` are not resident. Their
-code, 1,727 bytes, is assembled for the TPA at 2300h and kept at the back of
+code, 1,545 bytes, is assembled for the TPA at 2300h and kept at the back of
 `SHELL.SVC`, from a record of its own, after the relocation data the loader
 reads; the loader ignores what follows. When one of them runs, the shell opens
 the file it was installed by, on the drive and in the user area it was read
-from, reads the overlay's 14 records into 2300h, checks that the overlay's
+from, reads the overlay's 13 records into 2300h, checks that the overlay's
 stamp is the one built with this shell, adds its own page to each byte that
 holds a resident address, and enters it. The user area and the DMA are put
 back first. Each command reads the file first: at 4 MHz on the starter card

@@ -34,7 +34,10 @@ SV1:
 
 SV2:
   sub h          ; the pages it owns
-  call PUTDEC8   ; then the count
+  ld l,a
+  ld h,0
+  ld e,h         ; EHL: the count
+  call PUTNT     ; then the count
   pop hl         ; the owner's page
   ld l,8
   ld a,(hl)      ; the next owner
@@ -52,10 +55,6 @@ SV3:
 ; same name twice is refused.
 
 CMDCOPY:
-  push hl        ; the tail
-  call FOLD      ; its names folded
-  call CRLF      ; after the line
-  pop hl
   ld de,FCBONE   ; the source FCB
   call CPNAME    ; the source
   ld de,CFCB     ; the destination's
@@ -82,15 +81,14 @@ CPSAME:
   inc hl
   inc de
   djnz CPSAME    ; all twelve
-
-CPBAD:
-  jp BADW
+  jp OVBAD       ; the same file
 
 ; Open the source, then delete and make
 ; the destination: replacing a file is
 ; destructive before copying begins.
 
 CPGO:
+  call CRLF      ; after the line
   call SETDMA    ; DMA 0080h
   call DOSSEQ
   DB 15*2+0      ; open the source
@@ -105,7 +103,7 @@ CPGO:
   ld de,CPNODST
   jr z,CPFAIL    ; FFh: no room
   ld hl,0        ; no records yet
-  ld (CCOUNT),hl
+  push hl        ; the count, kept here
 
 ; Read a record and write it, counting
 ; the writes, until a read fails.
@@ -119,9 +117,9 @@ CPLOOP:
   DB 21*2+1      ; write the destination
   or a           ; 0: written
   jr nz,CPWERR
-  ld hl,(CCOUNT)
+  pop hl
   inc hl         ; one more record
-  ld (CCOUNT),hl
+  push hl
   jr CPLOOP      ; the next record
 
 ; Close the destination, then print
@@ -135,9 +133,10 @@ CPDONE:
   jr z,CPFAIL    ; FFh: not closed
   ld de,CPCOPIED
   call PUTS      ; COPIED
-  ld a,(CCOUNT+1)
+  pop hl         ; the count
+  ld a,h
   call PUTHEX    ; high byte first
-  ld a,(CCOUNT)
+  ld a,l
   call PUTHEX    ; low byte
   call CRLF      ; after the count
   jp BDONE       ; code 0
@@ -152,48 +151,6 @@ CPWERR:
 
 CPFAIL:
   jp ERRMSG      ; code FF00h
-
-; A name at HL into the FCB at DE, as
-; CPPARSE, and refused through BADW if
-; empty or wild. CPCHK checks the FCB
-; parsed last. HL is kept.
-
-CPNAME:
-  call CPPARSE   ; parse, then check
-
-CPCHK:
-  call UNAMBIG   ; empty or wild?
-  jr c,CPBAD     ; empty or wild
-  ret
-
-; Past spaces, parse a name at HL into
-; the FCB at DE, refusing a bad one
-; through BADW. A zero drive becomes
-; the current one. Returns HL at the
-; delimiter and DE at the FCB.
-
-CPPARSE:
-  call SKIPSP
-  push de        ; keep the FCB
-  call PARSEFCB
-  pop de
-  jr c,CPBAD     ; a bad name
-  ld a,(de)      ; its drive byte
-  or a
-  ret nz         ; a drive was named
-  ld a,(CURDSK)
-  and $0F        ; the current drive
-  inc a          ; the current drive
-  ld (de),a
-  ret
-
-; Refuse text after the last name.
-
-ENDCHK:
-  call SKIPSP    ; past spaces
-  or a
-  ret z          ; the tail's end
-  jp BADW        ; refused
 
 ; BDOS by the byte after the CALL: the
 ; function times two, with bit 0 the
@@ -217,54 +174,6 @@ CPNODST: DB "CANNOT MAKE DEST$"
 CPWRITE: DB "WRITE ERROR$"
 CPCLOSE: DB "CLOSE ERROR$"
 CPCOPIED: DB "COPIED $"
-
-
-; A, 0 to 99, in decimal, with no
-; leading zero: a service's pages,
-; below 58. PDNZ is set once a digit is
-; printed.
-
-PUTDEC8:
-  ld b,a         ; the value
-  xor a
-  ld (PDNZ),a    ; none printed yet
-  ld a,b
-  ld c,10        ; tens first
-  call PD1       ; the tens
-  add a,'0'      ; the units
-  ld e,a         ; print it
-  jp PUTC
-
-; The digit of A in base C, printed if
-; it is not a leading zero. Returns A
-; less that digit's part.
-
-PD1:
-  ld b,'0'-1     ; the digit, from 0
-
-PD2:
-  inc b          ; one more C
-  sub c
-  jr nc,PD2      ; one more C
-  add a,c        ; one C back
-  ld c,a         ; the remainder
-  ld a,b         ; the digit
-  cp '0'
-  jr nz,PD3      ; a nonzero digit
-  ld a,(PDNZ)    ; one printed yet?
-  or a
-  ld a,c
-  ret z          ; a leading zero
-
-PD3:
-  ld e,b         ; print it
-  push bc
-  call PUTC
-  pop bc
-  ld a,1         ; so later ones show
-  ld (PDNZ),a    ; a digit printed
-  ld a,c         ; the remainder
-  ret
 
 ; A as two hex digits.
 
@@ -297,14 +206,13 @@ PH1:
 ; pager to its 1Ah, read into 0080h.
 
 CMDTYPE:
-  call OVARG     ; folded, PIECE moved
-  call CRLF      ; after the line, HL kept
-  ld a,(hl)
+  call OVARG     ; PIECE moved
   or a
-  jr z,TYNO      ; no name: NO FILE
+  jp z,OVNOF     ; no name: NO FILE
   ld de,FCBONE
   call CPNAME    ; one complete name
   call ENDCHK
+  call CRLF      ; after the line
   call SETDMA
   call DOSSEQ
   DB 15*2+0      ; open it
@@ -341,9 +249,11 @@ TYEND:
 ; starting Y or y deletes.
 
 CMDERA:
-  call OVARG     ; folded, PIECE moved
+  call OVARG     ; PIECE moved
   ld de,FCBONE
-  call OVPARS    ; the pattern
+  call PNAME     ; the pattern
+  call ENDCHK
+  inc de
   ld a,(de)      ; FCBONE+1
   cp SPACE
   jr z,OVBAD     ; no name
@@ -391,41 +301,78 @@ OVMSG2:
   call PUTS
   jp FAILED      ; code FF00h
 
-; The operand: the tail folded, then
-; past spaces, with PIECE at it for a
-; refusal. A is its first byte.
+; The operand: past spaces, with PIECE
+; at it for a refusal. A is its first
+; byte.
 
 OVARG:
-  push hl
-  call FOLD
-  pop hl
   call SKIPSP
   ld (PIECE),hl
   ret
 
-; A name at HL into the FCB at DE, as
-; the ROM parses it, refused if bad,
-; empty or wild. OVPARS refuses only a
-; bad name or text after it, and
-; returns DE at the FCB's name.
+; The operands' parsers. Each refuses
+; through OVBAD, a CR LF and BADW, so a
+; command prints its line's CR LF once
+; its operands are taken.
 
-OVNAME:
+; Past spaces, a name at HL into the
+; FCB at DE, refused if bad. Returns HL
+; at the delimiter and DE at the FCB.
+
+PNAME:
+  call SKIPSP
+  push de        ; keep the FCB
   call PARSEFCB
-  jr c,OVBAD
-  call UNAMBIG
-  ret nc
+  pop de
+  ret nc         ; a good name
+
+; A refusal: the line's CR LF, then the
+; word at PIECE.
 
 OVBAD:
   call CRLF      ; after the line
   jp BADW
 
-OVPARS:
-  call PARSEFCB
-  jr c,OVBAD
-  call SKIPSP
+; Refuse text after the last name. DE
+; is kept.
+
+ENDCHK:
+  call SKIPSP    ; past spaces
   or a
-  jr nz,OVBAD    ; text after it
-  ld de,FCBONE+1
+  ret z          ; the tail's end
+  jr OVBAD       ; refused
+
+; A complete name at HL into the FCB
+; at DE, as CPPARSE. CPCHK checks the
+; FCB parsed last. HL is kept.
+
+CPNAME:
+  call CPPARSE   ; parse, then check
+
+CPCHK:
+  call UNAMBIG   ; empty or wild?
+  jr c,OVBAD     ; empty or wild
+  ret
+
+; A complete name as PNAME parses it,
+; its drive as given.
+
+OVNAME:
+  call PNAME
+  jr CPCHK       ; empty or wild?
+
+; A name as PNAME parses it, a zero
+; drive made the current one.
+
+CPPARSE:
+  call PNAME
+  ld a,(de)      ; its drive byte
+  or a
+  ret nz         ; a drive was named
+  ld a,(CURDSK)
+  and $0F        ; the current drive
+  inc a          ; the current drive
+  ld (de),a
   ret
 
 ; REN NEW=OLD: two complete names with
@@ -434,25 +381,19 @@ OVPARS:
 ; NEW is CFCB, OLD FCBONE.
 
 CMDREN:
-  call OVARG     ; folded, PIECE moved
-  cp '='
-  jr z,OVBAD     ; no NEW
+  call OVARG     ; PIECE moved
   ld de,CFCB
-  call OVNAME    ; NEW
+  call OVNAME    ; NEW, = a delimiter
   ld a,(hl)
   cp '='
   jr nz,OVBAD    ; no =
   inc hl
   ld a,(hl)
   cp SPACE+1
-  jr c,OVBAD     ; no OLD
-  cp '='
-  jr z,OVBAD
+  jr c,OVBAD     ; no OLD, or a blank
   ld de,FCBONE
-  call OVNAME    ; OLD
-  call SKIPSP
-  or a
-  jr nz,OVBAD    ; text after it
+  call OVNAME    ; OLD, refused if empty
+  call ENDCHK    ; text after it
   ld hl,FCBONE
   ld a,(CFCB)
   or a

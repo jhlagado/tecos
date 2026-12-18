@@ -92,6 +92,12 @@
 // reads each record to its final page: 33 calls where the TPA load made 35,
 // the same output, and a peak of 20, not 14, the loader's own frames
 // (SVCREAD under SVCIMAGE, SVCFIND, SVCFRAME, DSPLD and CONFL).
+// When the shell was tightened the shell's ten COPY rows were retaken from
+// traces of b004697 and this build paired row by row: the same output,
+// peaks, functions, FCB bytes and texts, with two calls fewer, the 14th
+// overlay record's DMA and read, since the overlay is 13 records, and the
+// line buffer 8 bytes lower (B808h), the resident image 8 bytes smaller.
+// SHELL.COM is a block smaller, so the free space DIR prints rose 2,048.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -237,7 +243,7 @@ test("DIR's operands under the transient shell: /W packs the names, a pattern an
   const packed = "HELLO.TXT KEEP.TXT BIG.BIN SHELLC.PRL SHELLE.PRL SHELL.COM STARTUP.CMD";
   assert.equal(run(m, "DIR /W"), `DIR /W\r\r\n${packed}\r\nA:SYSTEM>`);
   assert.equal(run(m, "DIR /W *.TXT"), "DIR /W *.TXT\r\r\nHELLO.TXT KEEP.TXT\r\nA:SYSTEM>");
-  assert.equal(run(m, "DIR *.TXT"), "DIR *.TXT\r\r\n\r\nHELLO.TXT        128\r\nKEEP.TXT         128\r\n2 files, 256 bytes\r\n995328 free on A:SYSTEM\r\nA:SYSTEM>");
+  assert.equal(run(m, "DIR *.TXT"), "DIR *.TXT\r\r\n\r\nHELLO.TXT        128\r\nKEEP.TXT         128\r\n2 files, 256 bytes\r\n997376 free on A:SYSTEM\r\nA:SYSTEM>");
   const onB = run(m, "DIR /W B:").replace(/\[more\][^\r]*\r\n/g, "");
   const rows = onB.split("\r\n").slice(1, -1);
   assert.ok(rows.every((r) => r.length <= 80), "B:'s names packed within the 80 columns");

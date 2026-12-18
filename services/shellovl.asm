@@ -9,7 +9,8 @@
 ; The handlers in SHTAB: each loads the
 ; overlay and enters it with HL after
 ; its word, at its entry in the
-; overlay's table.
+; overlay's table, and the rest of the
+; piece folded to upper case.
 
 ; DIR /W is the ROM's wide listing, as
 ; with no shell: the switch blanked, the
@@ -68,6 +69,7 @@ OVTYP:
 OVLOAD:
   push hl        ; the operand
   push af        ; the entry
+  call FOLD      ; the operand folded
   ld e,$FF
   ld c,32        ; 32: the user now
   call BDOS

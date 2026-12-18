@@ -248,7 +248,7 @@ LNRUN:
   call PROMPT    ; its prompt
   ld hl,(PIECE)
   call PUTZ      ; and its echo
-  jp BUILTIN     ; run it
+  jp KEYWORD     ; run it
 
 ; The next line: the ROM's script's
 ; (TN_SCRPT), then the keyboard. A
@@ -302,7 +302,7 @@ FIRST:
   call LEAD
   jp z,HAND0     ; an empty line
   call SPLIT
-  jp BUILTIN
+  jp KEYWORD
 
 ; A line's start: past blanks and !.
 ; Z at its end, else HL at its first
@@ -416,6 +416,74 @@ SPEND:
   ld (LPOS),hl   ; nothing follows
   ret
 
+; Past blanks, spaces and tabs, and !
+; at HL: Z at the line's end, else A
+; the first other byte.
+
+SKIPSB:
+  ld a,(hl)      ; the byte
+  cp '!'         ; ! is passed over
+  jr z,SKB1
+  cp SPACE
+  jr z,SKB1      ; a space
+  cp TAB
+  jr z,SKB1      ; a tab
+  or a           ; Z: the line's end
+  ret
+
+SKB1:
+  inc hl
+  jr SKIPSB
+
+; The zero-ended string at HL. Returns
+; HL at its zero.
+
+PUTZ:
+  ld a,(hl)      ; the next byte
+  or a
+  ret z          ; zero: the end
+  ld e,a
+  call PUTC      ; print it
+  inc hl
+  jr PUTZ
+
+; Fold a..z to upper case from HL to
+; the zero, or with FOLDW to the first
+; blank. Changes AF, C and HL.
+
+FOLD:
+  ld c,1         ; stop at the zero
+  jr FD0
+
+FOLDW:
+  ld c,SPACE+1   ; stop at a blank
+
+FD0:
+  ld a,(hl)
+  cp c
+  ret c          ; the end
+  cp 'a'
+  jr c,FD1       ; below 'a'
+  cp 'z'+1
+  jr nc,FD1      ; above 'z'
+  and $DF        ; fold to upper case
+  ld (hl),a
+
+FD1:
+  inc hl
+  jr FD0
+
+; A piece's first word is folded to
+; match SHTAB, as the ROM folds its
+; words. The ROM folds the rest of a
+; piece it is handed, save ECHO's and
+; PAUSE's text, and the overlay's
+; loader folds a built-in's operand.
+
+KEYWORD:
+  ld hl,(PIECE)
+  call FOLDW     ; the word, upper case
+
 %INCLUDE "shellkey.asm"
 
 HAND0:
@@ -498,23 +566,23 @@ ERRMSG:
   call CRLF
   jr FAILED
 
-; The shell's keywords, each zero-ended
-; with its handler.
+; The shell's keywords, each ended by
+; bit 7, with its handler.
 
 SHTAB:
-  DB "COPY",0
+  DB "COP",'Y'+$80
   DW OVCOPY
-  DB "DEL",0
+  DB "DE",'L'+$80
   DW OVERA
-  DB "SERVICES",0
+  DB "SERVICE",'S'+$80
   DW OVSVC
-  DB "DIR",0
+  DB "DI",'R'+$80
   DW OVDIR
-  DB "TYPE",0
+  DB "TYP",'E'+$80
   DW OVTYP
-  DB "ERA",0
+  DB "ER",'A'+$80
   DW OVERA
-  DB "REN",0
+  DB "RE",'N'+$80
   DW OVREN
   DB 0
 
@@ -620,19 +688,19 @@ OVEND:
 ; The overlay's own variables, after
 ; its code, over the relocation list,
 ; which is done with once it runs.
-; COPY: CCOUNT its records. SERVICES:
-; PDNZ, a decimal digit printed. DIR:
-; DDRV its drive, DNUM the files shown,
-; DTOT their bytes, DPASS its pass,
-; HMAP the marked names. NUMV is a
-; 24-bit number, DIGB its digits.
+; DIR: DDRV its drive, DNUM the files
+; shown, DTOT their bytes, DPASS its
+; pass, HMAP the marked names. DIGB
+; holds a number's digits.
 
-CCOUNT    EQU   OVEND
-PDNZ      EQU   CCOUNT+2
-DDRV      EQU   PDNZ+1
+DDRV      EQU   OVEND
 DNUM      EQU   DDRV+1
 DTOT      EQU   DNUM+2
-NUMV      EQU   DTOT+3
-DIGB      EQU   NUMV+3
+DIGB      EQU   DTOT+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
+
+; DIR clears DNUM to HMAP's end, DCLR
+; bytes.
+
+DCLR      EQU   HMAP+16-DNUM

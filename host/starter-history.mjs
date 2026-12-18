@@ -986,7 +986,7 @@ export const STARTER_HISTORY = {
     "MRUN.COM": {"bytes":630,"sha256":"ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"},
     "RTC.INC": {"bytes":2787,"sha256":"5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7"},
     "SAMPLE.ASM": {"bytes":4456,"sha256":"32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"},
-    "SHELL.COM": {"bytes":2304,"sha256":"9bdad2772854d3819ea37f0c2971dd3fd1fc0ee6d3ea8d0be45427a931fdbb86"},
+    "SHELL.COM": {"bytes":1981,"sha256":"3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"},
     "SNAKE9.ASM": {"bytes":97956,"sha256":"9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"},
     "SNAKE9.BIN": {"bytes":6204,"sha256":"c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d"},
     "STARTUP.CMD": {"bytes":31,"sha256":"018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"},

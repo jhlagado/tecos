@@ -906,6 +906,10 @@
     "FIRST",
     "LEAD",
     "SPLIT",
+    "SKIPSB",
+    "PUTZ",
+    "FOLD",
+    "KEYWORD",
     "SCRCHK",
     "HAND",
     "CMDDEL",
@@ -920,11 +924,11 @@
     "CPLOOP",
     "CPDONE",
     "CPWERR",
+    "PNAME",
     "CPNAME",
     "CPPARSE",
     "ENDCHK",
     "DOSSEQ",
-    "PUTDEC8",
     "PUTHEX"
   ],
   "services/shellio.asm": [
@@ -933,12 +937,10 @@
     "SLINE",
     "SGET",
     "SKIPSP",
-    "SKIPSB",
     "PROMPT",
     "PUTC",
     "CRLF",
     "PUTS",
-    "PUTZ",
     "PUTTRIM",
     "SETDMA",
     "PGRST",
@@ -961,17 +963,16 @@
   ],
   "services/shelldir.asm": [
     "CMDDIR",
+    "DIRPAT",
     "LSTNL",
     "DRENT",
     "HBIT",
     "RECB",
     "PUTNT",
     "PUTNUM",
-    "DIV10",
     "DRNAME",
     "DRTRIM",
     "DRPART",
-    "DAGINIT",
     "DAGKEY",
     "DAGREC",
     "DAGFIND",
@@ -1002,8 +1003,7 @@
     "drvVol"
   ],
   "services/shellkey.asm": [
-    "BUILTIN",
-    "FOLD"
+    "BUILTIN"
   ],
   "src/cpm/ccpts.asm": [
     "tsSelect",

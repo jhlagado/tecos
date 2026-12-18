@@ -1,6 +1,8 @@
 ; One COM entry. Empty tail reads a
 ; line. A tool invocation gets one
-; isolated command in the CP/M tail.
+; isolated command in the CP/M tail,
+; which the ROM has folded to upper
+; case.
 
 %INCLUDE "../src/abi.inc"
 
@@ -70,23 +72,13 @@ typed:
   call BDOS
   ld c,47        ; submit and warm boot
   call BDOS
-  jp FAILED      ; only invalid input
+  jr FAILED      ; only invalid input
 
 %INCLUDE "../services/shellkey.asm"
 
+; An unknown tool is refused.
+
 HAND:
-  jr BADW        ; unknown tool
-
-; The prompt follows on the top row.
-
-cls:
-  ld de,ClsMsg
-  call PUTS
-  ld c,TN_FRESH  ; no new row next
-  call TEC_SVC
-  jr BDONE
-
-ClsMsg:   DB    27,"[H",27,"[2J$"
 
 ; Refuse the current word.
 
@@ -103,67 +95,58 @@ badChar:
   jr badChar     ; next character
 
 badEnd:
-  ld e,'?'       ; mark refusal
-  call PUTC
-  call CRLF
+  ld de,QMSG     ; mark refusal
 
-FAILED:
-  ld de,$FF00    ; failure
-
-coded:
-  ld c,108       ; publish status
-  call BDOS
-
-  ld sp,(SAVSP)  ; discard handlers
-  ret
-
-BDONE:
-  ld de,0        ; success
-  jr coded
+; A built-in's error text at DE, then
+; FF00h.
 
 ERRMSG:
   call PUTS      ; error text
   call CRLF
-  jr FAILED
 
-; /W selects the compact listing.
+FAILED:
+  ld de,$FF00    ; failure
+  ld c,108       ; publish status
+  call BDOS
 
-dirMode:
-  push hl        ; keep operand
-  call SKIPSP
-  cp '/'         ; a switch?
-  jr nz,detailed
-  inc hl
-  ld a,(hl)      ; switch letter
-  and $DF        ; W or w
-  cp 'W'
-  jr nz,detailed    ; other: file name
-  ld (hl),SPACE  ; erase W
-  dec hl
-  ld (hl),SPACE  ; erase slash
-  pop hl
-  jp wide
+; Success leaves the code at 0, as the
+; ROM set it before this piece. SAVSP
+; is the ROM's stack, its warm boot
+; return on top: any handler's frames
+; are discarded.
 
-detailed:
-  pop hl         ; restore operand
-  jp CMDDIR
+BDONE:
+  ld sp,(SAVSP)  ; discard handlers
+  ret
+
+; The prompt follows on the top row.
+
+cls:
+  ld de,ClsMsg
+  call PUTS
+  ld c,TN_FRESH  ; no new row next
+  call TEC_SVC
+  jr BDONE
+
+ClsMsg:   DB    27,"[H",27,"[2J$"
+QMSG:     DB    "?$"
 
 SHTAB:
-  DB "COPY",0
+  DB "COP",'Y'+$80
   DW CMDCOPY
-  DB "DEL",0
+  DB "DE",'L'+$80
   DW CMDERA
-  DB "SERVICES",0
+  DB "SERVICE",'S'+$80
   DW CMDSVC
-  DB "DIR",0
+  DB "DI",'R'+$80
   DW dirMode
-  DB "TYPE",0
+  DB "TYP",'E'+$80
   DW CMDTYPE
-  DB "ERA",0
+  DB "ER",'A'+$80
   DW CMDERA
-  DB "REN",0
+  DB "RE",'N'+$80
   DW CMDREN
-  DB "CLS",0
+  DB "CL",'S'+$80
   DW cls
   DB 0
 
@@ -181,36 +164,27 @@ STKTOP    EQU   CFCB+36+48
 %INCLUDE "../services/shelldir.asm"
 %INCLUDE "../services/shellcmd.asm"
 
+; /W selects the compact listing, its
+; pattern after the W. Another switch
+; is refused, as the parser refuses a
+; slash. Any other text is DIR's
+; pattern.
+
+dirMode:
+  call SKIPSP
+  cp '/'         ; a switch?
+  jp nz,CMDDIR   ; no: the full listing
+  inc hl
+  ld a,(hl)      ; switch letter
+  cp 'W'         ; upper case tail
+  jp nz,OVBAD    ; other: DIR?
+  inc hl         ; the pattern after /W
+
 ; DIR /W uses the search DMA record
 ; directly. Ask TN_INFO for the width
 ; and TN_PAGE to pause at row breaks.
 
-wide:
-  call SKIPSP
-  push hl
-  call FOLD
-  call CRLF
-  pop hl
-  ld de,CFCB
-  call PARSEFCB
-  jp c,BADW
-  call ENDCHK    ; reject extra text
-
-  ld a,(CFCB+1)
-  cp SPACE
-
-  jr nz,DIRREADY
-
-  ld hl,CFCB+1
-  ld b,11        ; whole name/type
-  ld a,'?'       ; wildcard fill byte
-
-DIRWILD:
-  ld (hl),a
-  inc hl
-  djnz DIRWILD
-
-DIRREADY:
+  call DIRPAT    ; the pattern
   call SETDMA
   xor a
   ld (DIRCOL),a
@@ -229,13 +203,8 @@ DIRW80:
 DIRLOOP:
   inc a
   jr z,DIRDONE
-  call DRENT
-  push hl        ; keep entry base
-  ld de,10       ; system byte offset
-  add hl,de
-  bit 7,(hl)     ; t2 attribute bit
-  pop hl
-  jr nz,DIRNEXT  ; hidden
+  call DRENT     ; HL: the entry
+  jr c,DIRNEXT   ; SYS: hidden
   push hl        ; entry until DIRNAME
 
 ; C: the entry's width, as DIRNAME
@@ -335,13 +304,11 @@ PIECE     EQU   SAVSP+2
 STUBPG    EQU   PIECE+2
 LOWPG     EQU   STUBPG+1
 FCBBASE   EQU   LOWPG+1
-CCOUNT    EQU   FCBBASE+2
-PDNZ      EQU   CCOUNT+2
-DDRV      EQU   PDNZ+1
+DDRV      EQU   FCBBASE+2
 DNUM      EQU   DDRV+1
 DTOT      EQU   DNUM+2
-NUMV      EQU   DTOT+3
-DIGB      EQU   NUMV+3
+DIGB      EQU   DTOT+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
 LBUF      EQU   HMAP+16
+DCLR      EQU   LBUF-DNUM
