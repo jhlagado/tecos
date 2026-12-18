@@ -12,6 +12,12 @@ Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
 available. Put `build/tc/TC.COM` on a private card and type `TC` at
 the prompt. The one file holds the file browser and the editor.
 
+`TC B: C:` opens B: on the left and C: on the right. A file name on
+either one, as in `TC B: C:NOTE.TXT`, makes that panel active with the
+cursor on the file. A command line can end with `!TC` and these words
+to come back to the same place after a program. If either drive is
+not mounted, Commander starts as it does with no words at all.
+
 Press Fn with a digit for a function key. Fn with 0 gives F10.
 
 | Key | Action |

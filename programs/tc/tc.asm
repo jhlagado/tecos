@@ -25,6 +25,8 @@
 BDOS      EQU   $0005
 CURDSK    EQU   $0004
 LOADDRV   EQU   $0050
+ARG1      EQU   $005C
+ARG2      EQU   $006C
 DEFDMA    EQU   $0080
 LF        EQU   10
 CR        EQU   13
@@ -105,6 +107,12 @@ PSIZE     EQU   29
 ; where TC came from, find both
 ; volumes, borrow the panel and its
 ; glyphs and read the first panel.
+; The tail's first two words choose
+; the left and right drives. A file
+; name on one makes its panel active
+; with the cursor on that file, so
+; PROG!TC B: C:PROG.COM comes back to
+; where PROG was started.
 
 start:
   ld hl,ABITAB
@@ -161,11 +169,44 @@ start:
   ld c,29
   call BDOS
   ld (InitRO),a
+  ld hl,ARG2
+  ld a,(hl)
+  or a
+  jr nz,.args
+  dec (hl)       ; FFh: no drive asked
+
+.args:
+  call vols
+  ld a,(Pan0+PIDX)
+  inc a
+  jr z,.plain    ; no such left
+  ld a,(ARG2)
+  inc a
+  jr z,.found    ; no right asked
+  dec a
+  dec a
+  ld hl,Pan1+PDRV
+  cp (hl)
+  jr z,.found    ; and it is there
+
+; A drive asked for is not mounted:
+; start as with no tail at all.
+
+.plain:
+  xor a
+  ld (ARG1),a
+  dec a
+  ld (ARG2),a
+  ld a,SPACE
+  ld (ARG1+1),a
+  ld (ARG2+1),a
   call vols
   ld de,VolMsg
   ld a,(Pan0+PIDX)
   inc a
   jp z,fail      ; current one unknown
+
+.found:
   ld de,DEFDMA
   ld c,26        ; entries at 0080h
   call dosCall
@@ -197,7 +238,29 @@ start:
   ld (AncOn),a   ; no range
   ld (Pend),a    ; no split rename
   ld (Place),a   ; renew: the first
-  call pick      ; the first panel
+  ld de,ARG1+1
+  ld hl,ARG2+1
+  ld a,(hl)
+  cp SPACE
+  ld a,0
+  jr z,.side     ; no name there
+  ex de,hl
+  inc a          ; the right panel
+
+.side:
+  push de
+  call pick      ; and read it
+  pop de
+  ld a,(ix+PSCN)
+  dec a
+  jr nz,main     ; not read: none
+  call look      ; the file named
+  jr c,main
+  ld b,h
+  ld c,l
+  call panFix    ; under the cursor
+  xor a
+  ld (Shown),a   ; all four rows
 
 ; Draw, then act on one key. Any key
 ; takes the orientation row off; Tab,
@@ -280,10 +343,11 @@ dosCall:
   ret
 
 ; Fill both panel records from the
-; container: panel 0 on the current
-; drive, panel 1 on the lowest other
-; mounted drive, or a second view of
-; panel 0's volume when none is. Note
+; container: panel 0 on ARG1's drive
+; or the current one, panel 1 on
+; ARG2's or the lowest other mounted
+; drive, or a second view of panel
+; 0's volume when none is. Note
 ; the identity of TC's own volume. A
 ; failed read ends the list early.
 
@@ -299,8 +363,14 @@ vols:
   call spaces    ; blank labels
   ld hl,Pan1+PLBL
   call spaces
+  ld a,(ARG1)
+  dec a          ; the drive asked for
+  cp 16
+  jr c,.left
   ld a,(CURDSK)
-  and $0F        ; the current drive
+  and $0F        ; or the current one
+
+.left:
   ld (Pan0+PDRV),a
   ld a,$FF       ; no volume found
   ld (Pan0+PIDX),a
@@ -330,6 +400,17 @@ vols:
   cp (ix+PDRV)
   jr z,.take
   ld ix,Pan1
+  ld hl,ARG2
+  ld c,a
+  inc a
+  cp (hl)
+  ld a,c
+  jr z,.take     ; the drive asked for
+  ld a,(ix+PDRV)
+  inc a
+  cp (hl)
+  ld a,c
+  jr z,.next     ; which it has
   cp (ix+PDRV)   ; below the lowest?
   jr nc,.next
 

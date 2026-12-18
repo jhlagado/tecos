@@ -426,3 +426,94 @@ faulted("first", { when: (n) => n === 1 });
 faulted("first, under the transient shell", { shell: true, when: (n) => n === 1 });
 faulted("mid-scan", { files: FULL, when: (n, count) => count >= 8 });
 faulted("mid-scan, under the transient shell", { shell: true, files: FULL, when: (n, count) => count >= 8 });
+
+// The tail: the first two words choose the left and right drives, and a file
+// name on one makes its panel active with the cursor on that file.
+
+const THREE = () => {
+  const f = () => bytes(128);
+  const six = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`B${i + 1}.TXT`, f("b")]));
+  return tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": f("a") } },
+    { geometry: "G1M", label: "WORK", mount: "B", files: six },
+    { geometry: "G1M", label: "MORE", mount: "C", files: { "C1.TXT": f("c"), "C2.TXT": f("c") } },
+  ]);
+};
+
+const PLAIN = [row(">", "A1.TXT", 128), row(" ", "TC.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), ">A:SYSTEM     B:WORK"];
+
+test("the tail chooses both drives, the active panel and the file under the cursor", () => {
+  const cases = [
+    ["TC B: C:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), ">B:WORK       C:MORE"]],
+    ["TC C: A:A1.TXT", [row(">", "A1.TXT", 128), row(" ", "TC.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), "".padEnd(20)]],
+    ["TC B:B6.TXT", [row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128), row(">", "B6.TXT", 128)]],
+    ["TC C: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
+    ["TC B:GONE.TXT", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), ">B:WORK     A:SYSTEM"]],
+    ["TC C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), ">C:MORE     A:SYSTEM"]],
+    ["TC B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), ">B:WORK     A:SYSTEM"]],
+    ["TC B: C:GONE.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      >C:MORE"]],
+    ["TC B: C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      >C:MORE"]],
+    // D: is a valid drive with no volume on it: each of these is a plain start.
+    ...["TC D: C:", "TC B: D:", "TC D:A1.TXT C:", "TC B: D:A1.TXT", "TC D: C:C2.TXT", "TC B: B:", "TC B: B:B2.TXT", "TC Q: C:"].map((line) => [line, PLAIN]),
+  ];
+  for (const [line, want] of cases) {
+    const m = tcMachine(THREE());
+    launch(m, line);
+    assert.deepEqual(rows(m), want, line);
+    quit(m);
+    assert.deepEqual(m.violations, [], line);
+  }
+});
+
+test("a restored right panel keeps its side: Tab shows the left drive asked for", () => {
+  const m = tcMachine(THREE());
+  launch(m, "TC C: B:B2.TXT");
+  press(m, KEY.TAB);
+  assert.deepEqual(rows(m), [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), ">C:MORE       B:WORK"]);
+  quit(m);
+});
+
+test("one volume: both words can name it, and a second drive asked for is a plain start", () => {
+  const one = () => tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } }]);
+  const tc = row(" ", "TC.COM", TC.bytes.length + (-TC.bytes.length & 127));
+  for (const [line, want] of [
+    ["TC A: A:TC.COM", [row(" ", "A1.TXT", 128), tc.replace(" ", ">"), "".padEnd(20), "".padEnd(20)]],
+    ["TC A: B:A1.TXT", [row(">", "A1.TXT", 128), tc, "".padEnd(20), ">A:SYSTEM   A:SYSTEM"]],
+  ]) {
+    const m = tcMachine(one());
+    launch(m, line);
+    assert.deepEqual(rows(m), want, line);
+    quit(m);
+  }
+});
+
+test("a named file on a directory that fails part way is not selected", () => {
+  // More directory blocks than the ROM caches: the scan reads the card again
+  // after the login has read them all.
+  const files = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`G${i}.DAT`, new Uint8Array(0)]));
+  const word = (m, at) => m.read(at) | (m.read(at + 1) << 8);
+  let failed = 0;
+  for (const at of [1, 31, 34, 36, 40]) {
+    const m = tcMachine(tcCard([
+      { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+      { geometry: "G8M", label: "WORK", mount: "B", files },
+    ]));
+    // Refuse reads from the ATth of the first directory scan on.
+    const start = tcSym("SCAN"), step = m.step.bind(m);
+    let fault;
+    m.step = () => {
+      if (m.pc === start && !fault) fault = failReads(m, (n) => n >= at);
+      return step();
+    };
+    launch(m, "TC B:G5.DAT");
+    m.step = step;
+    fault.heal();
+    const pan = tcSym("PAN0"), count = word(m, pan + tcSym("PCNT")), cur = word(m, pan + tcSym("PCUR"));
+    if (count === 0) {
+      failed += 1;
+      assert.equal(cur, 0, `reads refused from ${at}: no cursor`);
+      assert.equal(word(m, pan + tcSym("PTOP")), 0, `reads refused from ${at}: no top`);
+    } else assert.equal(cur, 5, `reads refused from ${at}: the file`);
+  }
+  assert.ok(failed > 0, "a directory read failed part way");
+});
