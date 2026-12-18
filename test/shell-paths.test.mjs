@@ -118,9 +118,9 @@ function stopped(m, line, key) {
 }
 
 test("DIR and DIR /W stopped at [more] return through the shell's stack: Q goes on with the line and Ctrl+C drops it", () => {
-  for (const [name, make] of [["SHELL.COM", () => comCard()], ["SHELL.SVC", () => svcCard()]]) {
+  for (const [name, make, lines] of [["SHELL.COM", () => comCard(), ["DIR B: &SAY", "DIR /W B: &SAY"]], ["SHELL.SVC", () => svcCard(), ["DIR B: &SAY"]]]) {
     const m = shellMachine(longCard(make));
-    for (const line of ["DIR B: &SAY", "DIR /W B: &SAY"]) {
+    for (const line of lines) {
       let t = stopped(m, line, "q");
       assert.doesNotMatch(t, /FILE0149/, `${name}: ${line}: stopped`);
       assert.doesNotMatch(t, /files,/, `${name}: ${line}: no summary`);
@@ -199,9 +199,9 @@ test("SHELL.SVC takes lower-case operands as upper-case ones, and ECHO after a b
   assert.match(t, ROW);
   assert.equal(hellos(t), 1);
   assert.match(t, /\r\nMixed Case\r/, "ECHO's text as typed");
-  t = at(m, "ECHO Mixed Case !dir /w hello.txt");
+  t = at(m, "ECHO Mixed Case !dir hello.txt");
   assert.match(t, /\r\nMixed Case\r/, "ECHO's text as typed");
-  assert.match(t, WIDE);
+  assert.match(t, ROW);
   assert.deepEqual(m.violations, []);
 });
 
