@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.8: TNA, major and
+; Public Tecos ABI 6.9: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -19,7 +19,8 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 8: resident control.
+; minor version, 9: TN_FRESH. Minor 8:
+; resident control.
 ; Minor 7: scripts in the ROM
 ; and TN_SCRPT for a shell. Minor 6:
 ; the LCD's console in the ROM, the
@@ -350,7 +351,15 @@ RES_LOAD EQU 0
 RES_UNLD EQU 1
 RES_TOP EQU 2
 
-TN_COUNT EQU 30
+; The next prompt takes no new row,
+; once: for a program that clears the
+; screen as it leaves. Keeps BC, DE
+; and HL. Returns A=0. Stack bound 6.
+; Added at ABI 6.9.
+
+TN_FRESH EQU 30
+
+TN_COUNT EQU 31
 
 TN_EBAD EQU 1
 

@@ -261,17 +261,10 @@ runPan:
   jp nameAt
 
 ; CY: Shift is down on the matrix.
-; Scr takes the eight rows.
+; Keys takes the eight rows.
 
 shiftOn:
-  push de
-  ld hl,Scr
-  ld c,TN_KEYS
-  push ix
-  call TEC_SVC
-  pop ix
-  pop de
-  ld a,(Scr)
+  call modOn
   rrca
   ret
 

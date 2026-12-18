@@ -12,7 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, body, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, body, filesOf, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const blank = " ".repeat(20);
 const note = (text) => ` ${text}`.padEnd(20);
@@ -47,7 +47,7 @@ function pick(m, name) {
   const want = name.includes(".") ? name.split(".")[0].padEnd(8) + name.split(".")[1].padEnd(3) : name.padEnd(11);
   const at = Array.from({ length: count }, (_, i) => String.fromCharCode(...Array.from({ length: 11 }, (_, k) => m.read(table + i * 14 + k)))).indexOf(want);
   assert.ok(at >= 0, `${name} listed`);
-  press(m, KEY.LEFT, KEY.FN); // the first file
+  press(m, KEY.LEFT, KEY.CTRL); // the first file
   for (let i = 0; i < at; i += 1) press(m, KEY.DOWN);
   return table + at * 14;
 }
@@ -79,6 +79,20 @@ const REFUSE = {
   "ENDCR.TXT": textFile("abc\r", { eol: "\n" }),
   "NOEOF.TXT": textFile("short", { eof: false }),
 };
+
+/** Ctrl with Left or Right twice: the line's end, then the text's. */
+function ends(m, arrow) {
+  key(m, arrow, KEY.CTRL);
+  key(m, arrow, KEY.CTRL);
+}
+
+/** Delete N characters to the right: Right, then Backspace. */
+function del(m, n = 1) {
+  for (let i = 0; i < n; i += 1) {
+    key(m, KEY.RIGHT);
+    type(m, "\b");
+  }
+}
 
 test("E takes text up to its 1Ah in either line-end convention and refuses anything else unentered", () => {
   const m = tcMachine(card({ "AFTER.HLP": Uint8Array.from([...textFile("index\n"), ...new Array(256).fill(0x42)]) }, { ...Object.fromEntries(Object.entries(SYNTH).map(([n, [b]]) => [n, b])), ...REFUSE }));
@@ -128,7 +142,7 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   const f = fkey(m, KEY.VIEW);
   cost("V on STARTUP.CMD", f);
   assert.deepEqual(rows(m), [...lines.slice(0, 3).map((l) => pad(l.slice(0, 20))), pad("View: Esc returns")]);
-  type(m, "zap\r\b\x07\x13");
+  type(m, "zap\r\b\x13");
   assert.equal(rows(m)[3], pad("View only"), "no change while viewing");
   key(m, KEY.DOWN);
   key(m, KEY.ESC);
@@ -168,7 +182,7 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   cost(`V on DEMO.ASM, ${demo.length / 128} records`, open);
   assert.equal(len(m), text.length);
   assert.deepEqual(rows(m), [...show(0).slice(0, 3), pad("View: Esc returns")]);
-  const end = measure(m, () => key(m, KEY.DOWN, KEY.SHIFT));
+  const end = measure(m, () => ends(m, KEY.RIGHT));
   cost("Shift-Down to the end", end);
   const last = lines.length - 1; // the empty line after the last CR LF
   assert.deepEqual(rows(m), show(last - 3), "the last four lines");
@@ -176,11 +190,11 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   const steps = [KEY.UP, KEY.UP, KEY.UP, KEY.UP, KEY.UP, KEY.DOWN].map((k) => measure(m, () => key(m, k)));
   steps.forEach((s, i) => cost(`step ${i < 5 ? "up" : "down"} ${i + 1} near the end`, s));
   assert.deepEqual(rows(m), show(last - 5), "five up scrolled two lines; one down kept them");
-  const pgUp = measure(m, () => key(m, KEY.UP, KEY.FN));
+  const pgUp = measure(m, () => key(m, KEY.UP, KEY.CTRL));
   cost("Fn-Up, four lines", pgUp);
-  const pgDn = measure(m, () => key(m, KEY.DOWN, KEY.FN));
+  const pgDn = measure(m, () => key(m, KEY.DOWN, KEY.CTRL));
   cost("Fn-Down, four lines", pgDn);
-  const top = measure(m, () => key(m, KEY.UP, KEY.SHIFT));
+  const top = measure(m, () => ends(m, KEY.LEFT));
   cost("Shift-Up to the start", top);
   assert.deepEqual(rows(m), show(0));
   assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 });
@@ -192,10 +206,10 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   pick(m, "DEMO.ASM");
   const edit = fkey(m, KEY.EDIT);
   cost("E on DEMO.ASM", edit);
-  key(m, KEY.DOWN, KEY.SHIFT);
+  ends(m, KEY.RIGHT);
   const typed = measure(m, () => type(m, "x"));
   cost("a character typed at the end", typed);
-  key(m, KEY.UP, KEY.SHIFT);
+  ends(m, KEY.LEFT);
   const first = measure(m, () => type(m, "y"));
   cost("a character typed at the start", first);
   assert.equal(rows(m)[0], pad(`y${lines[0]}`.slice(0, 20)));
@@ -222,14 +236,14 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
   fkey(m, KEY.VIEW);
   for (let i = 0; i < at; i += 1) key(m, KEY.DOWN);
   const row = cursor(m).row;
-  const end = measure(m, () => key(m, KEY.RIGHT, KEY.FN));
+  const end = measure(m, () => key(m, KEY.RIGHT, KEY.CTRL));
   cost("End of the 178-character line", end);
   // Column 178, past the last character: the view from column 160.
   assert.equal(rows(m)[row], pad(lines[at].slice(160, 180)));
   assert.deepEqual(cursor(m), { on: true, row, col: 18 });
   key(m, KEY.LEFT);
   assert.deepEqual(cursor(m), { on: true, row, col: 17 }, "the last character");
-  key(m, KEY.LEFT, KEY.FN);
+  key(m, KEY.LEFT, KEY.CTRL);
   assert.equal(rows(m)[row], pad(lines[at].slice(0, 20)), "Home: the view at column 0");
   assert.deepEqual(cursor(m), { on: true, row, col: 0 });
   key(m, KEY.ESC);
@@ -238,7 +252,7 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
   key(m, KEY.RIGHT, KEY.SHIFT);
   assert.deepEqual(cursor(m), { on: true, row: 0, col: 12 }, "twenty on: column 20 in a view from 8");
   assert.equal(rows(m)[0], long.slice(8, 28));
-  const far = measure(m, () => key(m, KEY.RIGHT, KEY.FN));
+  const far = measure(m, () => key(m, KEY.RIGHT, KEY.CTRL));
   cost("End of a 300-byte line", far);
   assert.deepEqual([rows(m)[0], rows(m)[1], cursor(m)], [pad(long.slice(288)), blank, { on: true, row: 0, col: 12 }]);
   key(m, KEY.DOWN);
@@ -292,10 +306,10 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     pick(m, name);
     fkey(m, KEY.EDIT);
     key(m, KEY.DOWN);
-    key(m, KEY.RIGHT, KEY.FN);
+    key(m, KEY.RIGHT, KEY.CTRL);
     type(m, "!");
     assert.deepEqual(rows(m).slice(0, 3), ["alpha", "beta!", "gamma"].map(pad));
-    key(m, KEY.LEFT, KEY.FN);
+    key(m, KEY.LEFT, KEY.CTRL);
     key(m, KEY.RIGHT);
     key(m, KEY.RIGHT);
     type(m, "\r");
@@ -304,19 +318,18 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     type(m, "\b");
     assert.deepEqual(rows(m).slice(0, 3), ["alpha", "beta!", "gamma"].map(pad), "Backspace joins");
     assert.deepEqual(cursor(m), { on: true, row: 1, col: 2 });
-    key(m, KEY.RIGHT, KEY.FN);
-    type(m, "\x07");
-    assert.deepEqual(rows(m).slice(0, 2), ["alpha", "beta!gamma"].map(pad), "Ctrl-G at the end joins");
-    type(m, "\x07\x07\x07");
-    assert.deepEqual(rows(m).slice(0, 2), ["alpha", "beta!ma"].map(pad), "Ctrl-G deletes");
-    key(m, KEY.UP, KEY.SHIFT);
+    key(m, KEY.RIGHT, KEY.CTRL);
+    del(m);
+    assert.deepEqual(rows(m).slice(0, 2), ["alpha", "beta!gamma"].map(pad), "Right and Backspace at the end join");
+    del(m, 3);
+    assert.deepEqual(rows(m).slice(0, 2), ["alpha", "beta!ma"].map(pad), "Right and Backspace delete");
+    ends(m, KEY.LEFT);
     type(m, "\t\b\t");
     assert.equal(rows(m)[0], pad("        alpha"), "a tab to column 8");
     assert.deepEqual(cursor(m), { on: true, row: 0, col: 8 });
     type(m, "\b\b");
     assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 }, "Backspace at the start does nothing");
-    key(m, KEY.DOWN, KEY.SHIFT);
-    type(m, "\x07");
+    ends(m, KEY.RIGHT);
     m.write(tcSym("INITRO"), 2); // B: protected as by function 28
     const got = save(m);
     const want = ["alpha", "beta!ma", ""].join(eol);
@@ -360,6 +373,54 @@ test("Ctrl-S on unchanged text returns Unchanged", () => {
   type(m, "\x13");
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Unchanged"));
+  quit(m);
+});
+
+test("every printable character is inserted as itself and none acts as a command", () => {
+  // The matrix helper types ] ` } and ~ as other characters, so they stay out.
+  const all = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i)).replace(/[\]`}~]/g, "");
+  const m = tcMachine(card({}, { "A.TXT": textFile("x\n") }));
+  launch(m);
+  press(m, KEY.TAB);
+  fkey(m, KEY.EDIT);
+  for (const ch of all) {
+    type(m, ch);
+    assert.ok(inEditor(m), `the editor after ${JSON.stringify(ch)}`);
+  }
+  type(m, "\x13");
+  assert.equal(rows(m)[3], note("Saved"));
+  const saved = filesOf(m.sdImage, "B")["A.TXT"].toString("latin1");
+  assert.equal(saved.slice(0, saved.indexOf("\x1a")), `${all}x\r\n`);
+  quit(m);
+});
+
+test("Ctrl-Q saves and leaves as Ctrl-S does, Ctrl with Left and Right go to the line's ends and then the text's, and Ctrl-G and Shift with Up or Down do nothing", () => {
+  const image = card({}, { "A.TXT": textFile("abc\ndef\nghi\n") });
+  const m = tcMachine(image);
+  launch(m);
+  press(m, KEY.TAB);
+  fkey(m, KEY.EDIT);
+  key(m, KEY.DOWN);
+  key(m, KEY.RIGHT);
+  assert.deepEqual(cursor(m), { on: true, row: 1, col: 1 });
+  key(m, KEY.RIGHT, KEY.CTRL);
+  assert.deepEqual(cursor(m), { on: true, row: 1, col: 3 }, "the line's end");
+  key(m, KEY.LEFT, KEY.CTRL);
+  assert.deepEqual(cursor(m), { on: true, row: 1, col: 0 }, "the line's start");
+  key(m, KEY.LEFT, KEY.CTRL);
+  assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 }, "then the text's start");
+  type(m, "\x07");
+  key(m, KEY.DOWN, KEY.SHIFT);
+  key(m, KEY.UP, KEY.SHIFT);
+  assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 }, "Ctrl-G and Shift with Up or Down move and change nothing");
+  key(m, KEY.RIGHT, KEY.CTRL);
+  key(m, KEY.RIGHT, KEY.CTRL);
+  type(m, "end");
+  assert.equal(rows(m)[3], pad("end"), "typed at the text's end");
+  type(m, "\x11", 2_000_000_000);
+  assert.ok(!inEditor(m));
+  assert.equal(rows(m)[3], note("Saved"));
+  assert.equal(body(volume(image, "B").read("A.TXT")), "abc\r\ndef\r\nghi\r\nend");
   quit(m);
 });
 
@@ -418,16 +479,16 @@ test("a tabbed line wider than 65535 cells never redraws its beginning at the en
   launch(m);
   fkey(m, KEY.EDIT);
   assert.equal(rows(m)[0], pad("FIRST"));
-  key(m, KEY.DOWN, KEY.SHIFT);
+  ends(m, KEY.RIGHT);
   const check = () => {
     const at = cursor(m).col;
     assert.ok(at >= 4 && at < 20);
     assert.equal(rows(m)[0], pad(" ".repeat(at - 4) + "LAST"));
   };
   check();
-  key(m, KEY.LEFT, KEY.FN);
+  key(m, KEY.LEFT, KEY.CTRL);
   key(m, KEY.TAB);
-  key(m, KEY.RIGHT, KEY.FN);
+  key(m, KEY.RIGHT, KEY.CTRL);
   check();
   key(m, KEY.ESC);
   type(m, "y");

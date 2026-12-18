@@ -46,8 +46,17 @@ function intact(image, want) {
 
 /** Move the cursor of the active panel to file I. */
 function to(m, i) {
-  press(m, KEY.LEFT, KEY.FN); // Home
+  press(m, KEY.LEFT, KEY.CTRL); // Home
   for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
+}
+
+/**
+ * Press the letter CH and run until TC waits again. A long copy reads no
+ * keys, so the key goes up once Tecos has it and its release is not waited for.
+ */
+function op(m, ch) {
+  m.enqueueInput(ch, "matrix");
+  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 4_000_000_000, `TC after ${JSON.stringify(ch)}`);
 }
 
 const f2 = (m) => press(m, KEY.RENAME);
@@ -163,9 +172,9 @@ test("R, C, M and Backspace refuse a listed name holding ?, which the BDOS would
   rename(m, "\b\b\b\b\b\b\bC.DAT");
   assert.equal(rows(m)[3], noteRow("Bad name"), "R");
   for (const key of [KEY.COPY, KEY.MOVE, KEY.DEL]) {
-    hit(m, key);
-    hit(m, key === KEY.DEL ? KEY.YES : KEY.ENTER);
-    assert.equal(rows(m)[3], noteRow("Bad name"), `key ${key}`);
+    hit(m, key); // C and M act at once
+    if (key === KEY.DEL) hit(m, KEY.YES);
+    assert.equal(rows(m)[3], noteRow("Bad name"), `key ${JSON.stringify(key)}`);
   }
   assert.equal(w.blocks.length, 0);
   assert.ok(Buffer.from(image).equals(Buffer.from(before)), "A:AAB.DAT and every other byte kept");
@@ -415,8 +424,7 @@ test("Backspace on a volume not logged in resets it after a refused read, so its
     const m = tcMachine(image);
     launch(m);
     const listed = names(m, 0);
-    hit(m, KEY.COPY);
-    hit(m, KEY.ENTER);
+    op(m, KEY.COPY);
     assert.equal(rows(m)[3], noteRow("Copied"), "BIG.DAT to B:");
     to(m, 1);
     let rd;
@@ -450,10 +458,9 @@ test("Backspace on a volume not logged in resets it after a refused read, so its
     assert.ok(left.length >= listed.length - 1 && left.includes("BIG.DAT"));
     assert.deepEqual(names(m, 0), left, `A: listed whole after read ${at} refused`);
     press(m, KEY.TAB);
-    press(m, KEY.LEFT, KEY.FN);
+    press(m, KEY.LEFT, KEY.CTRL);
     for (let k = names(m, 1).indexOf("KEEP.DAT"); k > 0; k -= 1) press(m, KEY.DOWN);
-    hit(m, KEY.COPY);
-    hit(m, KEY.ENTER);
+    op(m, KEY.COPY);
     assert.equal(rows(m)[3], noteRow("Copied"), `a copy to A: after ${at}`);
     quit(m);
     reboot(m);
@@ -500,8 +507,7 @@ test("R, C and M refuse a file of 65,536 records or more as Too big with nothing
   assert.equal(rows(m)[3], noteRow("Too big"), "R");
   assert.equal(t.bdos[23], undefined);
   for (const key of [KEY.COPY, KEY.MOVE]) {
-    hit(m, key);
-    t = measure(m, () => hit(m, KEY.ENTER));
+    t = measure(m, () => op(m, key));
     assert.equal(rows(m)[3], noteRow("Too big"), `key ${key}`);
     assert.equal(t.bdos[22], undefined, "no make");
     assert.equal(t.bdos[19], undefined, "no delete");

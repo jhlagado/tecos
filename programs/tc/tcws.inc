@@ -70,11 +70,12 @@ PNm       EQU   Pend+1
 PTmp      EQU   PNm+11
 PRecs     EQU   PTmp+11
 Place     EQU   PRecs+2
+Repl      EQU   Place+1
 
 ; The editor's workspace. Its stack's
-; deepest measured use is 16.
+; deepest measured use is 20.
 
-EdMode    EQU   Place+1
+EdMode    EQU   Repl+1
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1
@@ -92,14 +93,19 @@ Want      EQU   Col+2
 Cur       EQU   Want+2
 Len0      EQU   Cur+2
 Msg       EQU   Len0+2
-Rows      EQU   Msg+2
+SelOn     EQU   Msg+2
+SelWas    EQU   SelOn+1
+SelOff    EQU   SelWas+1
+Clip      EQU   SelOff+2
+Rows      EQU   Clip+1
 StkLo     EQU   Rows+80
-Stack     EQU   StkLo+32
+Stack     EQU   StkLo+96
 
 LcdSave   EQU   Stack
 CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
-VolL      EQU   Scr+80
+Keys      EQU   Scr+80
+VolL      EQU   Keys+8
 VolR      EQU   VolL+14
 Heads     EQU   VolR+14
 Links     EQU   Heads+256

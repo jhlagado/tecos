@@ -481,8 +481,8 @@ test("S2-9 bare dir", () => {
 // --- S2-10 CLS, ECHO and PAUSE ------------------------------------------------
 
 test("S2-10 cls", () => {
-  // CLS is SHELL.COM's: the resident shell hands it to a ROM that no longer
-  // clears. The ROM's line end before each prompt leaves the top row blank.
+  // CLS is SHELL.COM's: it clears and calls TN_FRESH, so the ROM prints no
+  // line end before the next prompt, which lands on the top row.
   const m = transientMachine({ files: { "VDP.SVC": VDP_SVC }, startup: ["VDP.SVC"], opts: { tms: true, matrix: true, glcd: false } });
   m.runUntil(() => m.ready() && quiet(m) && m.read(m.sym("CONMOD")) === 1, 900_000_000, "the VDP console");
   run(m, "ECHO one");

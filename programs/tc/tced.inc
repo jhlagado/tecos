@@ -36,15 +36,16 @@ DELCH     EQU   $7F
 
 ; Keys as key decodes them: an arrow
 ; is 80h + its final letter's offset
-; from A, Shift adds 8.
+; from A, Ctrl adds 4 and Shift 8.
 
+EKPGUP    EQU   $84
+EKPGDN    EQU   $85
+EKEND     EQU   $86
 EKHOME    EQU   $87
 EKSUP     EQU   $88
 KSDOWN    EQU   $89
 KSRIGHT   EQU   $8A
 KSLEFT    EQU   $8B
-EKPGUP    EQU   $90
-EKPGDN    EQU   $91
 
 ; A mode, HL text, BC length, DE
 ; capacity. A private stack, the LCD's
@@ -75,6 +76,8 @@ edEntry:
   pop hl
   xor a
   ld (Dirty),a
+  ld (Clip),a
+  ld (SelOn),a
   ld (Vert),a
   ld (EdLeft),a
   ld (EdLeft+1),a ; column 0 at the left
@@ -126,8 +129,13 @@ loop:
 ; insert, from space to 7Eh.
 
 do:
-  ld hl,EdKeys
   ld b,a         ; B: the key
+  ld hl,SelOn
+  ld a,(hl)
+  ld (hl),0      ; dropped unless the
+  inc hl         ; key keeps it
+  ld (hl),a      ; SelWas
+  ld hl,EdKeys
 
 .find:
   ld a,(hl)
@@ -190,24 +198,15 @@ split:
 ; Backspace joins at a line's start.
 
 rubout:
+  ld a,(SelWas)
+  or a
+  jp nz,delSpan  ; the selected lines
   ld c,0         ; no room needed
   call edRoom
   ret c          ; viewing
   call before    ; HL: where it starts
   ret z          ; at the start
   ld (Gap),hl    ; into the gap
-  jr changed
-
-; Ctrl-G deletes the character at the
-; cursor and joins at a line's end.
-
-delete:
-  ld c,0
-  call edRoom
-  ret c
-  call edAfter   ; HL: just past it
-  ret z          ; at the end
-  ld (Tail),hl   ; into the gap
   jr changed
 
 ; NC when edits may add C bytes. CY:
@@ -256,6 +255,9 @@ save:
 ; any other key edits on, unused.
 
 quit:
+  ld a,(SelWas)
+  or a
+  ret nz         ; the selection only
   ld a,(Dirty)
   or a
   jr z,edDone    ; OSSAME
@@ -351,21 +353,29 @@ pgDown:
   djnz .down
   ret
 
+; Ctrl-Left and Ctrl-Right go to the
+; line's ends, and from there to the
+; text's.
+
 toHome:
   ld hl,(Gap)
   call lineSt
+  ld de,(Gap)
+  or a
+  sbc hl,de
+  add hl,de
+  jr nz,goto     ; the line's start
+  ld hl,(Buf)
   jr goto
 
 toEnd:
   call lineEnd
-  jr goto
-
-first:
-  ld hl,(Buf)    ; Shift-Up
-  jr goto
-
-edLast:
-  ld hl,(Lim)    ; Shift-Down
+  ld de,(Tail)
+  or a
+  sbc hl,de
+  add hl,de
+  jr nz,goto     ; the line's end
+  ld hl,(Lim)
   jr goto
 
 goLeft:
@@ -759,8 +769,17 @@ show:
 .line:
   push bc
   push de
+  push hl
   call line      ; HL: the next line
+  pop bc         ; BC: this one
   pop de
+  push af
+  push hl
+  ld h,b
+  ld l,c
+  call selMark
+  pop hl
+  pop af
   pop bc
   jr c,.msg      ; the text ended
   ld a,e
@@ -975,27 +994,13 @@ key:
   jr .par
 
 .fin:
-  cp '~'
-  jr z,.tilde
   sub 'A'
-  cp 8
-  jr nc,.none    ; not A to H
-  dec c
-  jr nz,.plain   ; no modifier
   cp 4
-  jr nc,.none
-  add a,8        ; Shift with an arrow
-
-.plain:
+  jr nc,.none    ; not an arrow
   add a,$80
-  ret
-
-.tilde:
-  ld a,b
-  sub 5
-  cp 2
-  jr nc,.none    ; not a page key
-  add a,EKPGUP
+  dec c
+  jp nz,ctrlAdd  ; no modifier
+  add a,8        ; Shift with it
   ret
 
 ; Wait for a console byte.
@@ -1055,12 +1060,8 @@ EdKeys:   DB    KUP
   DW pgDown
   DB EKHOME
   DW toHome
-  DB KEND
+  DB EKEND
   DW toEnd
-  DB EKSUP
-  DW first
-  DB KSDOWN
-  DW edLast
   DB KSLEFT
   DW fastL
   DB KSRIGHT
@@ -1073,9 +1074,21 @@ EdKeys:   DB    KUP
   DW rubout
   DB DELCH
   DW rubout
-  DB 7
-  DW delete
-  DB 19
+  DB EKSUP
+  DW selUp
+  DB KSDOWN
+  DW selDown
+  DB 3           ; Ctrl-C, X, V and Y
+  DW clipCopy
+  DB 24
+  DW clipCut
+  DB 22
+  DW clipIn
+  DB 25
+  DW delSpan
+  DB 19          ; Ctrl-S and Ctrl-Q
+  DW save
+  DB 17
   DW save
   DB ESC
   DW quit

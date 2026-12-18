@@ -3,6 +3,7 @@
 // the matrix, and counters for the SD card, the BDOS and the stack while TC
 // runs.
 
+import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer, parseContainer, volumePayload } from "../../tools/lib/container.mjs";
@@ -173,6 +174,13 @@ export function failReads(m, when) {
   return t;
 }
 
+/** Run M until TC has read the matrix's modifier row for the key just pressed. */
+export function held(m) {
+  const at = tcSym("MODON");
+  m.runUntil(() => m.pc === at, 50_000_000, "TC's read of the modifier row");
+  for (let i = 0; i < 4000; i += 1) m.step();
+}
+
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
 export function press(m, key, mod, until = polling) {
   if (typeof key === "string") {
@@ -185,6 +193,7 @@ export function press(m, key, mod, until = polling) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => until(m), 100_000_000, `TC after key ${key}`);
 }
@@ -212,6 +221,18 @@ export function cardWrites(m, from = Infinity) {
     sd.delayBytes = 1;
   };
   return t;
+}
+
+/** Ctrl with the letter CH, until the editor or TC waits. */
+export function ctrl(m, ch, budget = 2_000_000_000) {
+  const c = getMatrixCombosForAscii(ch.charCodeAt(0)).find((k) => k.modifier === undefined);
+  const k = c.row * 8 + c.col, kblast = m.sym("KBLAST");
+  m.tec1g.applyMatrixKey(0, KEY.CTRL, true);
+  m.tec1g.applyMatrixKey(c.row, c.col, true);
+  m.runUntil(() => m.read(kblast) === k, 50_000_000, `Ctrl-${ch}`);
+  m.tec1g.applyMatrixKey(c.row, c.col, false);
+  m.tec1g.applyMatrixKey(0, KEY.CTRL, false);
+  m.runUntil(() => waiting(m), budget, `the editor after Ctrl-${ch}`);
 }
 
 /** Press KEY COUNT times. */
@@ -266,6 +287,7 @@ export function hit(m, key, mod) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => waiting(m), 4_000_000_000, `TC after key ${key}`);
 }

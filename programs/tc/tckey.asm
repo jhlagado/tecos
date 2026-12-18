@@ -49,11 +49,11 @@ getKey:
   ld (KeyNum),a  ; its number next
   jr .param
 
-; Shift, modifier 2, adds SHIFT to the
-; code of a final letter: Up and Down
-; become KSUP and KSDN, the rest keys
-; TC ignores. Other modifiers and any
-; modified ~ key are unknown.
+; Shift, modifier 2, adds SHIFT to an
+; arrow's code: Up and Down become
+; KSUP and KSDN, the rest keys TC
+; ignores. Other modifiers and other
+; final bytes are unknown.
 
 .final:
   ld c,0
@@ -63,21 +63,13 @@ getKey:
   jr z,.plain
   ld a,(KeyNum)
   cp 2
-  jr nz,.none    ; later steps' keys
-  ld a,b
-  cp '~'
-  jr z,.none     ; not its number
+  jr nz,.none
   ld c,SHIFT
 
 .plain:
   ld a,b
   ld hl,FinTab
-  ld b,6
-  cp '~'
-  jr nz,.look
-  ld a,(KeyNum)
-  ld hl,TilTab
-  ld b,2
+  ld b,4
 
 .look:
   cp (hl)
@@ -93,10 +85,42 @@ getKey:
 .hit:
   ld a,(hl)
   add a,c        ; Shift's
-  ret
+  inc c
+  dec c
+  ret nz
+  jr ctrlAdd     ; a plain arrow
 
 .esc:
   ld a,ESC
+  ret
+
+; The arrow in A, four higher when Ctrl
+; is held on the matrix. The ROM sends
+; a plain arrow's bytes for both.
+
+ctrlAdd:
+  push af
+  call modOn
+  pop bc         ; B: the arrow
+  rrca
+  rrca           ; CY: Ctrl
+  ld a,b
+  ret nc
+  add a,4
+  ret
+
+; The matrix's modifier row in A: bit
+; 0 Shift, bit 1 Ctrl. Keeps DE and IX.
+
+modOn:
+  push de
+  ld hl,Keys
+  ld c,TN_KEYS
+  push ix
+  call TEC_SVC
+  pop ix
+  pop de
+  ld a,(Keys)
   ret
 
 ; A letter in A in upper case.
