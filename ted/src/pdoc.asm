@@ -708,6 +708,51 @@ docCheEx:
   pop hl
   jp docRanEr
 
+; Byte A from logical HL, below Length,
+; in the span there and within DE
+; bytes, DE nonzero: Z with HL the bytes
+; before it, or NZ with HL the bytes
+; searched. A failed read gives Z and
+; HL 0, so the caller's match at HL
+; meets the same failure there, as a
+; match at every position would.
+;@ROUTINE in A,DE,HL out HL,zero clobbers A,carry,sign,parity,halfCarry,BC,DE
+
+docSeek:
+  push af
+  push de
+  call docReaSp
+  pop de
+  jr c,.seeFa
+  push hl
+  ld h,d
+  ld l,e
+  sbc hl,bc
+  pop hl
+  jr nc,.seeAl   ; The span is within.
+  ld b,d
+  ld c,e
+
+.seeAl:
+  pop af
+  ld d,b
+  ld e,c         ; The count searched.
+  cpir
+  ex de,hl
+  push af        ; Z: found.
+  or a
+  sbc hl,bc      ; The bytes taken.
+  pop af
+  ret nz
+  dec hl         ; Those before it.
+  ret
+
+.seeFa:
+  pop af
+  ld hl,0
+  cp a
+  ret
+
 ; Exact literal match across spans. C
 ; nonzero (1..64), DE stable query bytes
 ; excluding newlines. Z=match, NZ=no

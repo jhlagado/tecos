@@ -263,7 +263,14 @@ seaNor:
 
   ld (ScratchB),hl
 
-; EditorSearchLoop
+; EditorSearchLoop: ScratchB the next
+; position, ScratchA the positions left
+; to try. docSeek passes those whose
+; byte is not the query's first, a span
+; at a time, so the match is called
+; only where it can succeed. Each match
+; call moves the kept span, so the next
+; span is fetched afresh.
 
 seaLoo:
 
@@ -271,8 +278,37 @@ seaLoo:
   ld a,h
   or l
   jr z,seaNotFo
+  ex de,hl       ; At most these.
+  ld hl,(ScratchB)
+  ld a,(QueBuf)
+  call docSeek
+  ex de,hl
+  push af        ; Z: the byte found.
+  ld hl,(ScratchA)
+  or a
+  sbc hl,de      ; Less those passed.
+  ld (ScratchA),hl
+  ld hl,(ScratchB)
+  add hl,de
+  ld (ScratchB),hl
+  pop af
+  jr z,.try
+
+; None: on from the span's end, or the
+; document's.
+
+  ld de,(Length)
+  jr seaNor
+
+; The match at the byte found, one more
+; position tried.
+
+.try:
+  ld hl,(ScratchA)
   dec hl
   ld (ScratchA),hl
+  ld a,(QueLen)
+  ld c,a
   ld hl,(ScratchB)
   call repMatAt
   jr nz,seaAdv
