@@ -81,7 +81,7 @@ const REFUSE = {
 };
 
 test("E takes text up to its 1Ah in either line-end convention and refuses anything else unentered", () => {
-  const m = tcMachine(card({ "TBUG.HLP": starter("TBUG.HLP") }, { ...Object.fromEntries(Object.entries(SYNTH).map(([n, [b]]) => [n, b])), ...REFUSE }));
+  const m = tcMachine(card({ "AFTER.HLP": Uint8Array.from([...textFile("index\n"), ...new Array(256).fill(0x42)]) }, { ...Object.fromEntries(Object.entries(SYNTH).map(([n, [b]]) => [n, b])), ...REFUSE }));
   launch(m);
   const before = digest(m);
   press(m, KEY.TAB);
@@ -105,9 +105,9 @@ test("E takes text up to its 1Ah in either line-end convention and refuses anyth
     assert.equal(f.bdos[20], 1, `${name}: its record read once`);
   }
   press(m, KEY.TAB);
-  pick(m, "TBUG.HLP");
+  pick(m, "AFTER.HLP");
   const t = fkey(m, KEY.EDIT);
-  cost("E refusing TBUG.HLP, a 1Ah before more data", t);
+  cost("E refusing AFTER.HLP, a 1Ah before more data", t);
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Not text"));
   assert.equal(digest(m), before, "the card unchanged");

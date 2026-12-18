@@ -206,6 +206,22 @@ test("an & piece typed after the program runs only when it succeeds, a ! piece a
   assert.deepEqual(m.violations, []);
 });
 
+test("a line that names no program is refused by the ROM and Commander still returns", () => {
+  const m = machine();
+  press(m, KEY.TAB);
+  to(m, "RET.COM");
+  shiftEnter(m);
+  m.typeMatrix("\b".repeat(rows(m)[1].indexOf("_")) + "none.com");
+  m.runUntil(() => waiting(m), 100_000_000, "the line typed");
+  assert.equal(rows(m)[1], "none.com_".padEnd(20));
+  const before = m.text(0).length;
+  away(m);
+  assert.match(m.text(before), /B:WORK>none\.com\r\nNONE\.COM\?\r\nB:WORK>A:TC A: B:RET\.COM\r\n$/);
+  assert.ok(rows(m).includes(row(">", "RET.COM", 128)), "the cursor on the program it was on");
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
 test("with the system volume read-only a program still runs and Commander returns", () => {
   const m = machine({ avol: { readOnly: true } });
   press(m, KEY.TAB);
