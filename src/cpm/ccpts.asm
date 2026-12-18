@@ -1,14 +1,12 @@
 ; The prompt in A:SHELL.COM. A named
 ; drive must be A, a default one must
-; resolve to A. An installed service
-; owns the prompt in preference to a
-; transient. Check the opened FCB
-; before reading the first record.
+; resolve to A. Check the opened FCB
+; before reading the first record. A
+; tail runs one utility. With no tail
+; an installed service keeps the
+; prompt in preference to a transient.
 
 tsSelect:
-  ld a,(SHOWN+1)    ; resident hook?
-  or a
-  ret nz         ; it has precedence
   ld hl,CMDFCB   ; opened FCB
   ld a,(hl)      ; explicit drive?
   or a
@@ -28,10 +26,16 @@ tsDrive:
   call SKIPSP
   or a
   jr nz,tsNamed  ; explicit tool tail
+  ld a,(SHOWN+1) ; resident hook?
+  or a
+  ret nz         ; it has precedence
   call DOSSEQ
   DB 16          ; close without reading
   ld hl,STPOS
-  set 0,(hl)
+  ld a,(hl)
+  and $F3        ; no loads counted
+  or 1           ; selected
+  ld (hl),a
   jp STARTED
 
 tsNamed:
@@ -74,7 +78,7 @@ tsQueue:
   or a
   jr z,tsLeave
   rrca
-  jr c,tsTyped   ; already displayed
+  jr c,tsSub     ; already displayed
   jr tsNext
 
 tsResume:
@@ -143,6 +147,13 @@ tsLine:
   jr z,tsNext
   jr tsEcho
 
+; A submitted line ends a run of
+; prompt loads.
+
+tsSub:
+  res 2,(hl)     ; clear the count
+  res 3,(hl)
+
 tsTyped:
   xor a
   ld (STFLAG),a
@@ -182,6 +193,9 @@ tsWord:
 
 ; Internal loads preserve COMVEC.
 ; Empty tail selects interactive use.
+; STPOS bits 2 and 3 count prompt
+; loads since the last submitted
+; line. A fourth in a row is refused.
 
 tsLoad:
   ld hl,TsName
@@ -190,8 +204,14 @@ tsLoad:
   jr c,tsFail
   ld hl,STPOS
   bit 0,(hl)
-  jr nz,tsEnter
-  ld (hl),$83    ; selected, foreground
+  jr nz,tsEnter  ; a utility load
+  ld a,(hl)
+  cpl
+  and $0C        ; three already?
+  jr z,tsFail
+  ld a,(hl)
+  add a,7        ; count, selected,
+  ld (hl),a      ; foreground
   ld a,$FF
   ld (HFLAG),a
   ld hl,TsName+11

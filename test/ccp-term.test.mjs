@@ -39,7 +39,7 @@ test("CLS is the shell's: the bare prompt refuses it, and A:SHELL.COM CLS clears
   m.mark = m.output.length;
   m.type("A:SHELL.COM CLS\r");
   const out = m.expect(/A:SYSTEM>$/);
-  assert.match(out, /\x1b\[H\x1b\[2J\r\nA:SYSTEM>$/, "ESC [H ESC [2J, then the prompt");
+  assert.match(out, /\x1b\[H\x1b\[2JA:SYSTEM>$/, "ESC [H ESC [2J, then the prompt with no new row");
   m.runUntil(() => m.ready(), 200_000_000, "the prompt");
   assert.deepEqual(m.screen().filter((r) => r.trim()), ["A:SYSTEM>"], "the screen holds the prompt alone");
   assert.deepEqual(m.violations, []);
@@ -116,6 +116,6 @@ test("the history keeps the newest lines whole in its 95 bytes", () => {
 
 test("TN_PAGE and TN_PRMPT keep their ABI 5.6 selectors", () => {
   const { rom, symbols } = romFor();
-  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 8, "ABI 6.8");
+  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 9, "ABI 6.9");
   assert.deepEqual([symbols.get("TN_PAGE"), symbols.get("TN_PRMPT")], [19, 20]);
 });

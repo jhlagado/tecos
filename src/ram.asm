@@ -451,6 +451,8 @@ STFLAG: DS 1     ; FFh startup, 0 typed
 STPOS: DS 1      ; bit 7 tried startup
                  ; bit 0 shell selected
                  ; bit 1 at its prompt
+                 ; bits 2-3 its loads
+                 ; bit 4 no new row
 CHPOS: DS 1      ; bit 0 a function 47
                  ; line, bit 1 dropped
 

@@ -27,12 +27,13 @@ CTRLN     EQU   14
   ld (SAVSP),sp
   ld sp,STKTOP
   ld (STUBPG),bc
-  ld a,(DEFDMA)
+  ld hl,DEFDMA
+  ld a,(hl)      ; tail length
   or a
   jr z,typed
   ld c,a
   ld b,0
-  ld hl,DEFDMA+1
+  inc hl         ; tail text
   ld de,LBUF
   ld (PIECE),de
   ldir           ; DMA reused by tools
@@ -76,9 +77,13 @@ typed:
 HAND:
   jr BADW        ; unknown tool
 
+; The prompt follows on the top row.
+
 cls:
   ld de,ClsMsg
   call PUTS
+  ld c,TN_FRESH  ; no new row next
+  call TEC_SVC
   jr BDONE
 
 ClsMsg:   DB    27,"[H",27,"[2J$"
