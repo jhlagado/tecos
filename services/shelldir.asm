@@ -23,10 +23,7 @@ CMDDIR:
 ; start clear.
 
 DR0:
-  push hl        ; the operand
-  call FOLD      ; folded
-  call CRLF      ; after the line
-  pop hl
+  call CRLF      ; after the line, HL kept
   ld de,CFCB     ; the pattern
   call PARSEFCB
   jp c,BADW      ; not a name

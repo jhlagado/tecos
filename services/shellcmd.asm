@@ -55,10 +55,7 @@ SV3:
 ; same name twice is refused.
 
 CMDCOPY:
-  push hl        ; the tail
-  call FOLD      ; its names folded
-  call CRLF      ; after the line
-  pop hl
+  call CRLF      ; after the line, HL kept
   ld de,FCBONE   ; the source FCB
   call CPNAME    ; the source
   ld de,CFCB     ; the destination's
@@ -252,7 +249,7 @@ PH1:
 ; pager to its 1Ah, read into 0080h.
 
 CMDTYPE:
-  call OVARG     ; folded, PIECE moved
+  call OVARG     ; PIECE moved
   call CRLF      ; after the line, HL kept
   ld a,(hl)
   or a
@@ -296,7 +293,7 @@ TYEND:
 ; starting Y or y deletes.
 
 CMDERA:
-  call OVARG     ; folded, PIECE moved
+  call OVARG     ; PIECE moved
   ld de,FCBONE
   call OVPARS    ; the pattern
   ld a,(de)      ; FCBONE+1
@@ -346,14 +343,11 @@ OVMSG2:
   call PUTS
   jp FAILED      ; code FF00h
 
-; The operand: the tail folded, then
-; past spaces, with PIECE at it for a
-; refusal. A is its first byte.
+; The operand: past spaces, with PIECE
+; at it for a refusal. A is its first
+; byte.
 
 OVARG:
-  push hl
-  call FOLD
-  pop hl
   call SKIPSP
   ld (PIECE),hl
   ret
@@ -389,7 +383,7 @@ OVPARS:
 ; NEW is CFCB, OLD FCBONE.
 
 CMDREN:
-  call OVARG     ; folded, PIECE moved
+  call OVARG     ; PIECE moved
   cp '='
   jr z,OVBAD     ; no NEW
   ld de,CFCB

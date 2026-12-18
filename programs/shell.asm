@@ -1,6 +1,8 @@
 ; One COM entry. Empty tail reads a
 ; line. A tool invocation gets one
-; isolated command in the CP/M tail.
+; isolated command in the CP/M tail,
+; which the ROM has folded to upper
+; case.
 
 %INCLUDE "../src/abi.inc"
 
@@ -135,8 +137,7 @@ dirMode:
   jr nz,detailed
   inc hl
   ld a,(hl)      ; switch letter
-  and $DF        ; W or w
-  cp 'W'
+  cp 'W'         ; the tail is upper case
   jr nz,detailed    ; other: file name
   ld (hl),SPACE  ; erase W
   dec hl
@@ -187,10 +188,7 @@ STKTOP    EQU   CFCB+36+48
 
 wide:
   call SKIPSP
-  push hl
-  call FOLD
-  call CRLF
-  pop hl
+  call CRLF      ; HL kept
   ld de,CFCB
   call PARSEFCB
   jp c,BADW

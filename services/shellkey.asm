@@ -1,17 +1,12 @@
-; Both shells use this lookup. SHTAB
+; Both shells use this lookup, of the
+; piece at PIECE in upper case. SHTAB
 ; holds each keyword, zero-ended, and
 ; its handler, entered with HL after
 ; the word. Any other word goes to the
 ; ROM, which runs its own commands,
-; programs and scripts. Only the first
-; word is folded to match them: the ROM
-; folds the rest of a piece it is
-; handed, save ECHO's and PAUSE's text,
-; and a handler folds what it reads.
+; programs and scripts.
 
 BUILTIN:
-  ld hl,(PIECE)
-  call FOLDW     ; the word, upper case
   ld de,SHTAB
 
 BI1:

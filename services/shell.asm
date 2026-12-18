@@ -248,7 +248,7 @@ LNRUN:
   call PROMPT    ; its prompt
   ld hl,(PIECE)
   call PUTZ      ; and its echo
-  jp BUILTIN     ; run it
+  jp KEYWORD     ; run it
 
 ; The next line: the ROM's script's
 ; (TN_SCRPT), then the keyboard. A
@@ -302,7 +302,7 @@ FIRST:
   call LEAD
   jp z,HAND0     ; an empty line
   call SPLIT
-  jp BUILTIN
+  jp KEYWORD
 
 ; A line's start: past blanks and !.
 ; Z at its end, else HL at its first
@@ -446,6 +446,43 @@ PUTZ:
   call PUTC      ; print it
   inc hl
   jr PUTZ
+
+; Fold a..z to upper case from HL to
+; the zero, or with FOLDW to the first
+; blank. Changes AF, C and HL.
+
+FOLD:
+  ld c,1         ; stop at the zero
+  jr FD0
+
+FOLDW:
+  ld c,SPACE+1   ; stop at a blank
+
+FD0:
+  ld a,(hl)
+  cp c
+  ret c          ; the end
+  cp 'a'
+  jr c,FD1       ; below 'a'
+  cp 'z'+1
+  jr nc,FD1      ; above 'z'
+  and $DF        ; fold to upper case
+  ld (hl),a
+
+FD1:
+  inc hl
+  jr FD0
+
+; A piece's first word is folded to
+; match SHTAB, as the ROM folds its
+; words. The ROM folds the rest of a
+; piece it is handed, save ECHO's and
+; PAUSE's text, and the overlay's
+; loader folds a built-in's operand.
+
+KEYWORD:
+  ld hl,(PIECE)
+  call FOLDW     ; the word, upper case
 
 %INCLUDE "shellkey.asm"
 
