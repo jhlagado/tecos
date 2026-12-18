@@ -1,0 +1,226 @@
+// KG-TC8: the editor's line selection and its clipboard. Shift with Up or
+// Down selects whole lines, shown by a * in each row's last cell. Ctrl-C
+// copies them to TEA.CLP on the edited file's drive in LIVE's form (lines
+// ending CR LF, then 1Ah), Ctrl-X copies and deletes, Ctrl-V pastes above
+// the cursor's line with the text's own line ends, Backspace deletes a
+// selection without the clipboard, Ctrl-Y deletes the line and Escape drops
+// a selection. Emulator evidence on the LCD with the matrix keyboard.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
+import { volume } from "./lib/fixtures.mjs";
+import { KEY, body, cardWrites, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, textFile, type, waiting } from "./lib/tc.mjs";
+
+const pad = (t) => t.padEnd(20);
+const note = (t) => ` ${t}`.padEnd(20);
+const star = (t) => `${t.padEnd(19)}*`;
+const cost = (what, t) => console.log(`TC clip cost ${what}: ${JSON.stringify({ ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes })}`);
+const key = (m, k, mod) => press(m, k, mod, waiting);
+const FOUR = "one\ntwo\nthree\nfour\n";
+
+/** The bytes Commander writes to TEA.CLP for TEXT's lines. */
+function clip(text) {
+  const b = Buffer.from(`${text.replace(/\n/g, "\r\n")}\x1a`, "latin1");
+  const out = Buffer.alloc(Math.ceil(b.length / 128) * 128, 0x1a);
+  b.copy(out);
+  return out;
+}
+
+function card(b, vol = {}) {
+  return tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G8M", label: "WORK", mount: "B", files: b, ...vol },
+  ]);
+}
+
+/** Commander on IMAGE with B:NAME open by KEY, E unless given. */
+function open(image, name = "A.TXT", by = KEY.EDIT) {
+  const m = tcMachine(image);
+  launch(m);
+  press(m, KEY.TAB);
+  press(m, KEY.LEFT, KEY.CTRL);
+  for (let i = 0; i < 40 && !rows(m).some((r) => r.startsWith(`>${name}`)); i += 1) press(m, KEY.DOWN);
+  assert.ok(rows(m).some((r) => r.startsWith(`>${name}`)), `${name} under the cursor`);
+  press(m, by, undefined, waiting);
+  assert.ok(inEditor(m));
+  return m;
+}
+
+/** Ctrl with the letter CH, until the editor or TC waits. */
+function ctrl(m, ch, budget = 2_000_000_000) {
+  const c = getMatrixCombosForAscii(ch.charCodeAt(0)).find((k) => k.modifier === undefined);
+  const k = c.row * 8 + c.col, kblast = m.sym("KBLAST");
+  m.tec1g.applyMatrixKey(0, KEY.CTRL, true);
+  m.tec1g.applyMatrixKey(c.row, c.col, true);
+  m.runUntil(() => m.read(kblast) === k, 50_000_000, `Ctrl-${ch}`);
+  m.tec1g.applyMatrixKey(c.row, c.col, false);
+  m.tec1g.applyMatrixKey(0, KEY.CTRL, false);
+  m.runUntil(() => waiting(m), budget, `the editor after Ctrl-${ch}`);
+}
+
+const fileOf = (image, name) => volume(image, "B").list().some((f) => f.name === name) ? Buffer.from(volume(image, "B").read(name)) : undefined;
+
+test("Shift with Down selects lines with a * on each, Ctrl-C writes them to TEA.CLP and leaves the text unchanged", () => {
+  const image = card({ "A.TXT": textFile(FOUR) });
+  const m = open(image);
+  key(m, KEY.DOWN);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  assert.deepEqual(rows(m), [pad("one"), star("two"), star("three"), pad("four")]);
+  key(m, KEY.UP, KEY.SHIFT);
+  assert.deepEqual(rows(m), [pad("one"), star("two"), pad("three"), pad("four")], "it shrinks to the line it began on");
+  key(m, KEY.DOWN, KEY.SHIFT);
+  const t = measure(m, () => ctrl(m, "c"));
+  cost("Ctrl-C of two lines", t);
+  assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad("Copied to TEA.CLP")], "said, and the selection dropped");
+  assert.ok(fileOf(image, "TEA.CLP").equals(clip("two\nthree\n")), "TEA.CLP holds the lines");
+  key(m, KEY.ESC);
+  assert.ok(!inEditor(m), "unchanged text leaves without a question");
+  assert.ok(names(m, 1).includes("TEA.CLP"), "the panel lists the clipboard");
+  assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), "the file as it was");
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("Ctrl-X of lines selected upward, then Ctrl-V above another line: the text saved and read back after a reset", () => {
+  const image = card({ "A.TXT": textFile(FOUR) });
+  const m = open(image);
+  key(m, KEY.DOWN);
+  key(m, KEY.DOWN);
+  key(m, KEY.UP, KEY.SHIFT); // three, then two
+  assert.deepEqual(rows(m), [pad("one"), star("two"), star("three"), pad("four")]);
+  ctrl(m, "x");
+  assert.deepEqual(rows(m).slice(0, 2), [pad("one"), pad("four")], "the lines cut");
+  assert.ok(fileOf(image, "TEA.CLP").equals(clip("two\nthree\n")));
+  key(m, KEY.UP);
+  const t = measure(m, () => ctrl(m, "v"));
+  cost("Ctrl-V of two lines", t);
+  assert.deepEqual(rows(m), [pad("two"), pad("three"), pad("one"), pad("four")], "pasted above the cursor's line");
+  ctrl(m, "v");
+  assert.deepEqual(rows(m), [pad("three"), pad("two"), pad("three"), pad("one")], "and again, from the same clipboard, the cursor's line in view");
+  ctrl(m, "s");
+  assert.ok(!inEditor(m));
+  assert.equal(rows(m)[3], note("Saved"));
+  const want = "two\r\nthree\r\ntwo\r\nthree\r\none\r\nfour\r\n";
+  assert.equal(body(fileOf(image, "A.TXT")), want);
+  quit(m);
+  reboot(m);
+  assert.equal(body(fileOf(image, "A.TXT")), want, "after a reset");
+  assert.ok(fileOf(image, "TEA.CLP").equals(clip("two\nthree\n")), "the clipboard outlives the session");
+  assert.deepEqual(volume(image, "B").verify(), []);
+});
+
+test("a text with LF line ends copies as CR LF and pastes a CR LF clipboard as LF, and a last line with no end gets one", () => {
+  const image = card({ "A.TXT": textFile("x\ny\nlast", { eol: "\n" }), "TEA.CLP": clip("from\nlive") });
+  const m = open(image);
+  ctrl(m, "v");
+  assert.deepEqual(rows(m), [pad("from"), pad("live"), pad("x"), pad("y")]);
+  key(m, KEY.RIGHT, KEY.CTRL);
+  key(m, KEY.RIGHT, KEY.CTRL); // the text's end, on "last"
+  key(m, KEY.UP, KEY.SHIFT);
+  ctrl(m, "c");
+  assert.ok(fileOf(image, "TEA.CLP").equals(clip("y\nlast\n")), "CR LF in the file, and an end for the last line");
+  ctrl(m, "s");
+  assert.equal(rows(m)[3], note("Saved"));
+  assert.equal(body(fileOf(image, "A.TXT")), "from\nlive\nx\ny\nlast");
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("Backspace deletes a selection without the clipboard, Ctrl-Y deletes the line, and Escape or a plain move drops a selection", () => {
+  const image = card({ "A.TXT": textFile("a\nb\nc\nd\ne\nf\ng\n") });
+  const m = open(image);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  key(m, KEY.ESC);
+  assert.ok(inEditor(m), "Escape drops the selection and stays");
+  assert.deepEqual(rows(m), ["a", "b", "c", "d"].map(pad));
+  key(m, KEY.DOWN, KEY.SHIFT);
+  assert.deepEqual(rows(m).slice(0, 3), [pad("a"), star("b"), star("c")]);
+  key(m, KEY.DOWN);
+  assert.deepEqual(rows(m), ["a", "b", "c", "d"].map(pad), "a plain move drops it");
+  type(m, "\b"); // at d's start: joins c and d
+  assert.deepEqual(rows(m).slice(0, 3), ["a", "b", "cd"].map(pad), "Backspace with none selected deletes to the left");
+  for (let i = 0; i < 3; i += 1) key(m, KEY.DOWN, KEY.SHIFT); // cd to g, past the screen's end
+  type(m, "\b");
+  assert.deepEqual(rows(m), [pad(""), pad(""), pad(""), pad("")], "the selected lines gone, the cursor on the empty last line");
+  key(m, KEY.UP);
+  key(m, KEY.UP);
+  assert.deepEqual(rows(m), [pad("a"), pad("b"), pad(""), pad("")], "the lines before them intact");
+  key(m, KEY.DOWN);
+  ctrl(m, "y");
+  assert.deepEqual(rows(m).slice(0, 2), [pad("a"), pad("")], "Ctrl-Y deletes the cursor's line");
+  assert.equal(fileOf(image, "TEA.CLP"), undefined, "no clipboard written");
+  ctrl(m, "s");
+  assert.equal(rows(m)[3], note("Saved"));
+  assert.equal(body(fileOf(image, "A.TXT")), "a\r\n");
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("Ctrl-V with no clipboard, a clipboard that is not text or one too large pastes nothing and leaves the text unchanged", () => {
+  const big = clip(`${"x".repeat(60)}\n`.repeat(380)); // 23,560 bytes of lines
+  for (const [what, files, row] of [
+    ["none", {}, "No clipboard"],
+    ["a high byte", { "TEA.CLP": clip("good\nb\x80d\n") }, "Clipboard not text"],
+    ["a control byte", { "TEA.CLP": clip("good\nb\x01d\n") }, "Clipboard not text"],
+    ["too large", { "TEA.CLP": big }, "Text full"],
+  ]) {
+    const image = card({ "A.TXT": textFile(FOUR), ...files });
+    const before = image.slice();
+    const m = open(image);
+    key(m, KEY.DOWN);
+    const w = cardWrites(m);
+    ctrl(m, "v", 4_000_000_000);
+    assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad(row)], what);
+    key(m, KEY.ESC);
+    assert.ok(!inEditor(m), `${what}: the text counts as unchanged`);
+    assert.equal(w.blocks.length, 0, `${what}: nothing written`);
+    assert.ok(Buffer.from(image).equals(Buffer.from(before)), `${what}: the card unchanged`);
+    quit(m);
+    assert.deepEqual(m.violations, [], what);
+  }
+});
+
+test("a clipboard that cannot be written says so: Ctrl-X deletes nothing on a read-only volume or with writes refused", () => {
+  for (const [what, vol, refuse] of [["a read-only volume", { readOnly: true }, false], ["refused writes", {}, true]]) {
+    const image = card({ "A.TXT": textFile(FOUR) }, vol);
+    const m = open(image);
+    key(m, KEY.DOWN, KEY.SHIFT);
+    const w = cardWrites(m, refuse ? 0 : Infinity);
+    ctrl(m, "x", 4_000_000_000);
+    w.heal();
+    assert.equal(rows(m)[3], pad("Clipboard not saved"), what);
+    assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("two"), pad("three")], `${what}: the lines kept`);
+    key(m, KEY.ESC);
+    assert.ok(!inEditor(m), `${what}: the text unchanged`);
+    quit(m);
+    reboot(m);
+    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), `${what}: the file as it was`);
+    assert.equal(fileOf(image, "TEA.CLP"), undefined, `${what}: no clipboard left`);
+    assert.deepEqual(volume(image, "B").verify(), [], what);
+  }
+});
+
+test("V selects and copies, and refuses Ctrl-X, Ctrl-V, Ctrl-Y and Backspace on a selection", () => {
+  const image = card({ "A.TXT": textFile(FOUR), "TEA.CLP": clip("old\n") });
+  const m = open(image, "A.TXT", KEY.VIEW);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  for (const ch of ["x", "v", "y"]) {
+    ctrl(m, ch);
+    assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad("View only")], `Ctrl-${ch}`);
+    key(m, KEY.UP, KEY.CTRL);
+    key(m, KEY.DOWN, KEY.SHIFT);
+  }
+  type(m, "\b");
+  assert.equal(rows(m)[3], pad("View only"), "Backspace");
+  assert.ok(fileOf(image, "TEA.CLP").equals(clip("old\n")), "the clipboard untouched so far");
+  key(m, KEY.UP, KEY.CTRL);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  ctrl(m, "c");
+  assert.ok(fileOf(image, "TEA.CLP").equals(clip("one\ntwo\n")), "Ctrl-C copies while viewing");
+  key(m, KEY.ESC);
+  assert.ok(!inEditor(m));
+  assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))));
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});

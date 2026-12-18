@@ -143,6 +143,26 @@ with Up or Down for a page. Ctrl with Left or Right goes to the
 line's end, and from there to the start or end of the text. Enter
 splits a line and Backspace deletes to the left.
 
+Hold Shift and press Up or Down to select whole lines, from the
+line you began on to the cursor's line. Each selected row shows `*`
+in its last column. Escape, a plain arrow or typing drops the
+selection.
+
+| Key | Action |
+| --- | --- |
+| Ctrl-C | Copy the selected lines, or the cursor's line |
+| Ctrl-X | Copy them, then delete them |
+| Ctrl-V | Paste above the cursor's line |
+| Backspace | Delete the selected lines without copying |
+| Ctrl-Y | Delete the cursor's line or the selected lines |
+
+The clipboard is the file `TEA.CLP` on the edited file's drive, which
+LIVE uses too, so lines can go from one program to the other. It
+holds plain lines and stays after you leave. A paste takes the
+text's own line ends. A clipboard that is missing, too large for the
+memory left or not plain text pastes nothing. When the clipboard
+cannot be written, Ctrl-X deletes nothing. V can select and copy.
+
 Ctrl-S or Ctrl-Q saves and returns. Escape leaves unchanged text immediately.
 With edits, press Y only to discard them. After a failed save, read
 the recovery screen before pressing a key to return to the edited text.

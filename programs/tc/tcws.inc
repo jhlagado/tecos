@@ -93,9 +93,13 @@ Want      EQU   Col+2
 Cur       EQU   Want+2
 Len0      EQU   Cur+2
 Msg       EQU   Len0+2
-Rows      EQU   Msg+2
+SelOn     EQU   Msg+2
+SelWas    EQU   SelOn+1
+SelOff    EQU   SelWas+1
+Clip      EQU   SelOff+2
+Rows      EQU   Clip+1
 StkLo     EQU   Rows+80
-Stack     EQU   StkLo+32
+Stack     EQU   StkLo+96
 
 LcdSave   EQU   Stack
 CgBuf     EQU   LcdSave+81

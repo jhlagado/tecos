@@ -76,6 +76,8 @@ edEntry:
   pop hl
   xor a
   ld (Dirty),a
+  ld (Clip),a
+  ld (SelOn),a
   ld (Vert),a
   ld (EdLeft),a
   ld (EdLeft+1),a ; column 0 at the left
@@ -127,8 +129,13 @@ loop:
 ; insert, from space to 7Eh.
 
 do:
-  ld hl,EdKeys
   ld b,a         ; B: the key
+  ld hl,SelOn
+  ld a,(hl)
+  ld (hl),0      ; dropped unless the
+  inc hl         ; key keeps it
+  ld (hl),a      ; SelWas
+  ld hl,EdKeys
 
 .find:
   ld a,(hl)
@@ -191,6 +198,9 @@ split:
 ; Backspace joins at a line's start.
 
 rubout:
+  ld a,(SelWas)
+  or a
+  jp nz,delSpan  ; the selected lines
   ld c,0         ; no room needed
   call edRoom
   ret c          ; viewing
@@ -245,6 +255,9 @@ save:
 ; any other key edits on, unused.
 
 quit:
+  ld a,(SelWas)
+  or a
+  ret nz         ; the selection only
   ld a,(Dirty)
   or a
   jr z,edDone    ; OSSAME
@@ -756,8 +769,17 @@ show:
 .line:
   push bc
   push de
+  push hl
   call line      ; HL: the next line
+  pop bc         ; BC: this one
   pop de
+  push af
+  push hl
+  ld h,b
+  ld l,c
+  call selMark
+  pop hl
+  pop af
   pop bc
   jr c,.msg      ; the text ended
   ld a,e
@@ -1052,6 +1074,18 @@ EdKeys:   DB    KUP
   DW rubout
   DB DELCH
   DW rubout
+  DB EKSUP
+  DW selUp
+  DB KSDOWN
+  DW selDown
+  DB 3           ; Ctrl-C, X, V and Y
+  DW clipCopy
+  DB 24
+  DW clipCut
+  DB 22
+  DW clipIn
+  DB 25
+  DW delSpan
   DB 19          ; Ctrl-S and Ctrl-Q
   DW save
   DB 17
