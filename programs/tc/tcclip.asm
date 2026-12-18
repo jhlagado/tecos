@@ -2,10 +2,10 @@
 ; clipboard, included by tc.asm. Shift
 ; with Up or Down selects whole lines
 ; from the line it began on to the
-; cursor's. The clipboard is TEA.CLP
-; on the edited file's drive, as LIVE
-; keeps it: lines ending CR LF, then
-; 1Ah.
+; cursor's. The clipboard is TC.CLP
+; on the edited file's drive, in the
+; form LIVE keeps: lines ending CR LF,
+; then 1Ah.
 
 ; Shift with Up or Down: keep the
 ; selection or begin one here, then
@@ -106,7 +106,7 @@ cutAt:
   ld (Top),de    ; the top row went too
   jp changed
 
-; Ctrl-C copies the lines to TEA.CLP.
+; Ctrl-C copies the lines to TC.CLP.
 ; Ctrl-X deletes them once it is
 ; written.
 
@@ -121,7 +121,7 @@ clipCut:
   ret c
   jr cutAt
 
-; The lines to TEA.CLP. NC: HL their
+; The lines to TC.CLP. NC: HL their
 ; start. CY: not written, and said.
 
 clipOut:
@@ -228,7 +228,7 @@ clipPut:
   scf
   ret
 
-; A new TEA.CLP in place of any old
+; A new TC.CLP in place of any old
 ; one, the DMA at 0080h. CY: none made.
 
 clipNew:
@@ -257,7 +257,7 @@ clipNew:
   add a,1        ; CY: FFh, none made
   ret
 
-; Ctrl-V pastes TEA.CLP's lines above
+; Ctrl-V pastes TC.CLP's lines above
 ; the cursor's line with the text's own
 ; line ends. Too much, or a byte that
 ; is not text, pastes nothing.
@@ -438,8 +438,8 @@ selMark:
   pop de
   ret
 
-ClpName:  DB    "TEA     CLP"
-ClipTx:   DB    "Copied to TEA.CLP   "
+ClpName:  DB    "TC      CLP"
+ClipTx:   DB    "Copied to TC.CLP    "
 ClipNo:   DB    "Clipboard not saved "
 ClipNone: DB    "No clipboard        "
 ClipBad:  DB    "Clipboard not text  "

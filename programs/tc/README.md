@@ -156,9 +156,8 @@ selection.
 | Backspace | Delete the selected lines without copying |
 | Ctrl-Y | Delete the cursor's line or the selected lines |
 
-The clipboard is the file `TEA.CLP` on the edited file's drive, which
-LIVE uses too, so lines can go from one program to the other. It
-holds plain lines and stays after you leave. A paste takes the
+The clipboard is the file `TC.CLP` on the edited file's drive. It
+holds plain lines, each ending CR LF, and stays after you leave. A paste takes the
 text's own line ends. A clipboard that is missing, too large for the
 memory left or not plain text pastes nothing. When the clipboard
 cannot be written, Ctrl-X deletes nothing. V can select and copy.
