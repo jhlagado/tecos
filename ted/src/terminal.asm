@@ -366,8 +366,15 @@ trmRot:
   ld a,(TexRows)
   dec a
   ld c,a
-  ld b,0
   ld a,d
+
+; Rotate the C+1 entries from HL the
+; same way. C is at least 1.
+;@ROUTINE in A,C,HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
+
+trmRotn:
+
+  ld b,0
   cp 4
   jr nz,.rodn
   ld a,(hl)
@@ -623,30 +630,18 @@ trmLmv:
   dec a
   sub e
   ld c,a
-  ld b,0
+  ld a,(TrmKb)
+  sub 'M'-4      ; M: 4, up
+  call trmRotn
+
+; Deleted, K's slot went last; inserted,
+; the last row's came to K: either is
+; then blank.
+
   ld a,(TrmKb)
   cp 'M'
-  jr z,.lmup
-  add hl,bc      ; inserted: the last
-  ld a,(hl)      ; row's slot comes to
-  ld d,h         ; K, blank
-  ld e,l
-  dec hl
-  lddr
-  ld (de),a
   ld a,(TrmFr)
-  jr .lmbl
-
-; EditorTerminalLineMoveUp
-
-.lmup:
-
-  ld a,(hl)      ; deleted: K's slot
-  ld d,h         ; goes last, blank
-  ld e,l
-  inc hl
-  ldir
-  ld (de),a
+  jr nz,.lmbl
   ld a,(TexRows)
   dec a
 

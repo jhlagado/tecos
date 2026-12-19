@@ -246,35 +246,10 @@ rmPres:
   dec a
   sub e
   jr z,.mark
-  ld b,0
-  push bc
-  ld b,c
-  ld c,a
-  ld a,b
-  ld b,0
-  cp 4
-  jr z,.mRUp
-  add hl,bc      ; down: the last slot
-  ld a,(hl)      ; comes to row J
-  ld d,h
-  ld e,l
-  dec hl
-  lddr
-  ld (de),a
-  pop bc
-  jr .mark
-
-; EditorRowMoveRotateUp
-
-.mRUp:
-
-  ld a,(hl)      ; up: row J's slot
-  ld d,h         ; goes last
-  ld e,l
-  inc hl
-  ldir
-  ld (de),a
-  pop bc
+  ld b,a         ; down: the last slot
+  ld a,c         ; comes to row J; up:
+  ld c,b         ; row J's goes last
+  call trmRotn
 
 ; Mark rows J to the last text row.
 
