@@ -24,23 +24,28 @@ test("each file is read: the second differing is found", () => {
   assert.equal(faults(row, [["build", bytes], ["dist", Buffer.from("TAZ")]])[0].slice(0, 5), "dist:");
 });
 
-const sym = (resend, stplim) => `0000 WARMBOOT\n${resend} RESEND\n2400 CODLIM\n${stplim} STPLIM\n35EA TEXTBASE\n`;
+const sym = (stplim, wor = "6000") => `0000 WARMBOOT\n0100 CODEBASE\n3000 IMGEND\n${stplim} STPLIM\n4000 TRMSHA\n${wor} WOREND\n6000 TEXTBASE\n`;
+const IMAGE = 0x2f00;
 
 test("TED's partition within its limits passes, at each limit too", () => {
-  assert.deepEqual(limits(sym("238D", "347A")), []);
-  assert.deepEqual(limits(sym("2400", "35EA")), []);
+  assert.deepEqual(limits(sym("3000"), IMAGE), []);
+  assert.deepEqual(limits(sym("3FFF", "6000"), IMAGE), []);
 });
 
-test("a resident part past CODLIM fails", () => {
-  const got = limits(sym("2401", "347A"));
+test("TED.PRJ's room into the shadow state fails", () => {
+  const got = limits(sym("4000"), IMAGE);
   assert.equal(got.length, 1);
-  assert.match(got[0], /RESEND 2401h is past CODLIM 2400h/);
+  assert.match(got[0], /STPLIM 4000h reaches TRMSHA 4000h/);
 });
 
-test("THOR.PRJ's room past TEXTBASE fails", () => {
-  assert.match(limits(sym("238D", "35EB"))[0], /STPLIM 35EBh is past TEXTBASE 35EAh/);
+test("a workspace past TEXTBASE fails", () => {
+  assert.match(limits(sym("3000", "6001"), IMAGE)[0], /WOREND 6001h is past TEXTBASE 6000h/);
+});
+
+test("an image longer than the map fails", () => {
+  assert.match(limits(sym("3000"), IMAGE + 1)[0], /^image: 12033 bytes, the map's IMGEND - CODEBASE is 12032$/);
 });
 
 test("a missing symbol fails", () => {
-  assert.deepEqual(limits("2400 CODLIM\n347A STPLIM\n35EA TEXTBASE\n"), ["ted.sym: no RESEND"]);
+  assert.deepEqual(limits("0100 CODEBASE\n3000 IMGEND\n347A STPLIM\n4000 TRMSHA\n35EA TEXTBASE\n", IMAGE), ["ted.sym: no WOREND"]);
 });

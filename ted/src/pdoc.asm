@@ -12,10 +12,8 @@
 
 ; PDMAX, PDPAGE and PDSLOTS are in
 ; ted.asm, ahead of memory.asm. The
-; added text starts at PDADD0.
-
-PDTAB0    EQU   TEXTBASE+PDMAX*5
-PDADD0    EQU   PDTAB0+PDSLOTS*PDPAGE
+; added text starts at PDADD0, in
+; ram.asm.
 
 ; Set the arena from TEXTBASE to HL: the
 ; piece table, the page slots, then the

@@ -494,7 +494,19 @@ StLend:   DB    13,10,0
 
 StaNt:    DB    "TED.PRJ: "
 
+; The COM ends here. entry clears the
+; RAM from here to TEXTBASE.
+; EditorImageEnd
+
+imgEnd:
+
 ; EditorStartEnd
 
 staEnd:
 StPlim    EQU   staEnd+1024
+
+; The bytes entry clears after the
+; first, from the image's end to the
+; text.
+
+CLRLEN    EQU   TEXTBASE-imgEnd-1

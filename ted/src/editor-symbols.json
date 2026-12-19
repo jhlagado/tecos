@@ -33,7 +33,6 @@
   "EditorClearHome": "CleHom",
   "EditorCodeBase": "CODEBASE",
   "EditorCodeEnd": "codeEnd",
-  "EditorCodeLimit": "CODLIM",
   "EditorCodeStart": "codSta",
   "EditorColumnHigh": "ColHig",
   "EditorColumns": "Columns",
@@ -435,6 +434,7 @@
   "EditorReplaceMatchAt": "repMatAt",
   "EditorReplacePrompt": "RepPro",
   "EditorResidentEnd": "resEnd",
+  "EditorImageEnd": "imgEnd",
   "EditorStartEnd": "staEnd",
   "EditorReverseOff": "RevOff",
   "EditorRun": "run",
@@ -587,6 +587,5 @@
   "EditorTransactionFcb": "TraFcb",
   "EditorTransientStart": "traSta",
   "EditorWorkspaceBase": "WORBAS",
-  "EditorWorkspaceEnd": "WOREND",
-  "EditorWorkspaceLimit": "WORLIM"
+  "EditorWorkspaceEnd": "WOREND"
 }

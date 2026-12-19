@@ -1,20 +1,13 @@
-; The start-up part, in the shadow
-; screens, past the workspace in
-; the COM.
-
-  DS WORLIM-$    ; The COM's filler, up
-                 ; to the workspace's
-                 ; end.
-
-; The resident document code, past the
-; workspace and before the screens.
+; The resident document code follows
+; the resident data. The start-up part
+; follows it, where the shadow screens
+; will be.
 
 %INCLUDE "pdoc.asm"
 %INCLUDE "rowmove.asm"
 %INCLUDE "sel.asm"
 %INCLUDE "edits.asm"
-  DS (WORLIM+PDSIZE-$)>>15
-  DS WORLIM+PDSIZE-$
+%INCLUDE "ram.asm"
 
 ; The startup overlay uses the future
 ; shadow-screen storage. run calls it

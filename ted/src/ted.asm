@@ -4,12 +4,6 @@
 ; the start-up overlay, before
 ; startplc.asm's end of the overlay.
 
-; The document is kept on the card:
-; pdoc.asm, after the workspace. The
-; room it takes there.
-
-PDSIZE    EQU   $0F00
-
 ; At most 400 pieces, and four 512-byte
 ; slots of the file.
 

@@ -37,11 +37,17 @@ full, TED says `Full`, and a Save empties both.
 
 ## Memory
 
-The workspace is at 2400h. The document code follows the workspace, with
-the moved rows (`rowmove.asm`), the selection and clipboard (`sel.asm`) and
-the editing keys (`edits.asm`), in `PDSIZE`, 3.75 KB; the screens come
-after it, and the arena starts at 44EAh: the pieces, the four page slots,
-then the added text.
+`TED.COM` holds only code and initialised data, end to end from 0100h: the
+resident code and data, then the document code with the moved rows
+(`rowmove.asm`), the selection and clipboard (`sel.asm`) and the editing keys
+(`edits.asm`), then the start-up overlay. The shadow screens begin where the
+document code ends, so the overlay runs once from them and reads `TED.PRJ`
+into the 1,025 bytes after it. The shadow state and the workspace follow the
+screens, and the arena starts at `TEXTBASE`: the pieces, the four page slots,
+then the added text. `ram.asm` gives these addresses and `dist/ted.sym` holds
+their values. TED clears everything from the image's end to `TEXTBASE` first,
+so each variable outside the image starts at 0. A byte of resident or
+document code saved is a byte more room for text.
 
 ## Speed
 

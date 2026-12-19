@@ -19,6 +19,10 @@ maiCodSt:
 ; switch is a warm boot. A TPA too small
 ; for the minimum arena returns to the
 ; CCP before editor workspace is used.
+; The RAM past the image is cleared
+; next, before anything reads it. No
+; RST is used before rstIn sets the
+; slots.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
 ; EditorEntry
 
@@ -28,6 +32,16 @@ entry:
   or a
   sbc hl,de
   jr c,.mem
+
+; Every byte from the image's end to the
+; text starts at 0: the workspace and
+; each variable kept out of the image.
+
+  ld hl,imgEnd
+  ld de,imgEnd+1
+  ld bc,CLRLEN
+  ld (hl),0
+  ldir
   ld sp,(BDOSVEC)
   ld hl,(BDOSVEC)
   ld de,STASIZ

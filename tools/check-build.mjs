@@ -2,9 +2,10 @@
 // A built COM against build.json: the bytes and hash recorded there, in build/ and
 // in dist. A byte that differs fails the build. After a change to the source,
 // --record writes the new figures into build.json. For TED it also reads
-// build/ted/ted.sym: the resident part must end by the workspace, RESEND <=
-// CODLIM, and THOR.PRJ's room after the start-up overlay by the text, STPLIM
-// <= TEXTBASE.
+// build/ted/ted.sym: TED.PRJ's 1,025-byte room after the start-up overlay
+// must end by the shadow state, STPLIM+1 <= TRMSHA, the workspace by the
+// text, WOREND <= TEXTBASE, and the image must end where the map says,
+// IMGEND - CODEBASE bytes.
 //
 //   node tools/check-build.mjs [TAS|TED] [--record]
 
@@ -24,15 +25,17 @@ export function faults(row, files) {
   return out;
 }
 
-/** The faults of TED's memory partition, from the text of its ted.sym. */
-export function limits(sym) {
+/** The faults of TED's memory partition, from the text of its ted.sym and the image's length. */
+export function limits(sym, bytes) {
   const at = new Map(sym.trim().split(/\r?\n/).map((l) => l.trim().split(/\s+/)).map(([a, n]) => [n, parseInt(a, 16)]));
   const hex = (v) => `${v.toString(16).toUpperCase().padStart(4, "0")}h`;
   const out = [];
-  for (const [end, limit, what] of [["RESEND", "CODLIM", "the resident part runs into the workspace"], ["STPLIM", "TEXTBASE", "THOR.PRJ's room runs into the text"]]) {
-    if (!at.has(end) || !at.has(limit)) out.push(`ted.sym: no ${at.has(end) ? limit : end}`);
-    else if (at.get(end) > at.get(limit)) out.push(`ted.sym: ${end} ${hex(at.get(end))} is past ${limit} ${hex(at.get(limit))}: ${what}`);
-  }
+  const need = ["STPLIM", "TRMSHA", "WOREND", "TEXTBASE", "IMGEND", "CODEBASE"].filter((n) => !at.has(n));
+  if (need.length) return need.map((n) => `ted.sym: no ${n}`);
+  if (at.get("STPLIM") + 1 > at.get("TRMSHA")) out.push(`ted.sym: STPLIM ${hex(at.get("STPLIM"))} reaches TRMSHA ${hex(at.get("TRMSHA"))}: TED.PRJ's room runs into the shadow state`);
+  if (at.get("WOREND") > at.get("TEXTBASE")) out.push(`ted.sym: WOREND ${hex(at.get("WOREND"))} is past TEXTBASE ${hex(at.get("TEXTBASE"))}: the workspace runs into the text`);
+  const want = at.get("IMGEND") - at.get("CODEBASE");
+  if (bytes !== want) out.push(`image: ${bytes} bytes, the map's IMGEND - CODEBASE is ${want}`);
   return out;
 }
 
@@ -44,7 +47,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const row = (build.artifacts[`${name}.COM`] ??= { built: `tools/build-${name.toLowerCase()}.sh`, bytes: 0, sha256: "" });
   const files = [`build/${name.toLowerCase()}/${name}.COM`, `dist/${name}.COM`].map((n) => [n, readFileSync(resolve(ROOT, n))]);
   // A partition past its limits is never recorded.
-  const broken = name.startsWith("TED") ? limits(readFileSync(resolve(ROOT, `build/${name.toLowerCase()}/${name.toLowerCase()}.sym`), "latin1")) : [];
+  const broken = name.startsWith("TED") ? limits(readFileSync(resolve(ROOT, `build/${name.toLowerCase()}/${name.toLowerCase()}.sym`), "latin1"), files[0][1].length) : [];
   for (const f of broken) console.error(f);
   if (broken.length) process.exit(1);
   if (process.argv.includes("--record")) {

@@ -17,6 +17,7 @@
     "prjfiles.asm",
     "project.asm",
     "prologue.asm",
+    "ram.asm",
     "replace.asm",
     "rowmove.asm",
     "save.asm",
