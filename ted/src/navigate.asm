@@ -15,18 +15,14 @@ moveLeft:
   or l
   jr z,bufBou
   dec hl
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   cp 10
   jr nz,.lefSt
   ld a,h
   or l
   jr z,.lefSt
   dec hl
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   cp 13
   jr z,.lefSt
   inc hl
@@ -44,9 +40,7 @@ moveLeft:
 movRig:
 
   ld hl,(Cursor)
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   jr c,bufBou
   inc hl
   cp 13
@@ -139,9 +133,7 @@ movEnd:
   pop hl
   jr z,.end1     ; an empty line
   dec hl
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   cp 13
   jr z,.end1
   inc hl
@@ -335,9 +327,7 @@ navLinSt:
 .lins2:
 
   dec hl
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   cp 10
   jr nz,.lins1
   inc hl
@@ -430,11 +420,9 @@ navCurc1:
   sbc hl,bc
   pop hl
   jr z,.colDo
-  push hl
   push de
-  call bufBytAt
+  rst $20
   pop de
-  pop hl
   jr c,.colDo
   cp 9
   jr z,.colTa
@@ -514,9 +502,7 @@ navOffFo:
 .offLo:
 
   ld (ScratchC),hl
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   ret c
   cp 10
   ret z

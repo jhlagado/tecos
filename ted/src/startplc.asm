@@ -377,11 +377,9 @@ stPlac:
                  ; line's start.
   jr z,.pw9
   push bc
-  push hl
-  call bufBytAt  ; A the byte at HL,
+  rst $20        ; A the byte at HL,
                  ; carry at the text's
                  ; end.
-  pop hl
   pop bc
   jr c,.pw9      ; The text's end.
   cp 13          ; The CR ends the line.
@@ -410,18 +408,13 @@ stCrlf:
   or l
   ret z          ; Offset 0 has nothing
                  ; before it.
-  push hl        ; bufBytAt doesn't keep
-                 ; HL.
-  call bufBytAt  ; A the byte at the
+  rst $20        ; A the byte at the
                  ; cursor.
-  pop hl
   cp 10
   ret nz         ; Only an LF can follow
                  ; a CR.
   dec hl         ; The byte before it.
-  push hl
-  call bufBytAt
-  pop hl
+  rst $20
   cp 13
   ret z          ; The LF has its CR: HL
                  ; stays at the CR.

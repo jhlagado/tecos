@@ -62,8 +62,8 @@ rstImg:
 
 ; RST 4, 0020h: docReaBy.
 
+  push hl
   ld de,(Length)
-  or a
   jp docReaBy
   DS rstImg+32-$
 

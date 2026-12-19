@@ -34,13 +34,11 @@ edEnter:
   pop de
   pop hl
   jr nc,.ent2    ; at the cursor
-  push hl
   push de
   push bc
   rst $20
   pop bc
   pop de
-  pop hl
   cp ' '
   jr z,.ent3
   cp 9
@@ -470,9 +468,7 @@ edBlk:
 .blkou:
 
   ld b,0
-  push hl
   rst $20
-  pop hl
   cp ' '
   jr nz,.blko1
   inc b

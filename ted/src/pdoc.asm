@@ -153,16 +153,18 @@ pdBind:
   ret
 
 ; docReaBy reads the byte at logical HL.
-; On success, A holds the byte and HL
-; its address in RAM. EOF or a range
-; error sets carry. BC survives.
-;@ROUTINE in HL out A,HL,carry,zero clobbers sign,parity,halfCarry,DE
+; On success, A holds the byte. EOF or a
+; range error sets carry. HL and BC
+; survive.
+;@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorDocumentReadByte
 
-; RST 4's slot holds LD DE,(Length)
-; and OR A, then jumps here.
+; RST 4's slot holds PUSH HL and LD
+; DE,(Length), then jumps here. Every
+; exit pops HL.
 
 docReaBy:
+  or a
   sbc hl,de
   jr nc,.reab1
   add hl,de
@@ -182,6 +184,7 @@ docReaBy:
   ld hl,(PdLp)
   add hl,de
   ld a,(hl)
+  pop hl
   or a
   ret
 
@@ -204,12 +207,14 @@ docReaBy:
   pop bc
   jr c,.reab1
   ld a,(hl)
+  pop hl
   or a
   ret
 
 ; EditorDocumentReadByteEnd
 
 .reab1:
+  pop hl
   scf
   ret
 

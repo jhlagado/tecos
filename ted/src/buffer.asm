@@ -59,18 +59,14 @@ bufBac:
   or l
   jp z,bufBou
   dec hl
-  push hl
   rst $20
-  pop hl
   cp 10
   jr nz,.bacOn
   ld a,h
   or l
   jr z,.bacOn
   dec hl
-  push hl
   rst $20
-  pop hl
   cp 13
   jr z,.bacTw
   inc hl
@@ -171,14 +167,6 @@ bufBou:
   ld a,STABOU
   ld (Status),a
   scf
-  ret
-
-;@ROUTINE in HL out A,HL,carry,zero clobbers sign,parity,halfCarry,DE
-; EditorBufferByteAt
-
-bufBytAt:
-
-  rst $20
   ret
 
 ; EditorBufferCodeEnd

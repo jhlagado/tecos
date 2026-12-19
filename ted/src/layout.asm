@@ -402,11 +402,10 @@ layNexLi:
   ld a,h
   or l
   jr z,.nexEn
-  push hl
   dec hl
   rst $20
+  inc hl
   cp 10
-  pop hl
   jr nz,.nexEn
 
 ; EditorLayoutNextHit
@@ -516,9 +515,7 @@ layGetRo:
   jr z,.endRe
   ld hl,(LayRowEn)
   dec hl
-  push hl
   rst $20
-  pop hl
   cp 10
   jr nz,.endRe
   ld (LayRowEn),hl
@@ -528,9 +525,7 @@ layGetRo:
   jr z,.endRe
   ld hl,(LayRowEn)
   dec hl
-  push hl
   rst $20
-  pop hl
   cp 13
   jr nz,.endRe
   ld (LayRowEn),hl
@@ -635,9 +630,7 @@ layGetRo:
   pop hl
   jr z,.bact1
   dec hl
-  push hl
   rst $20
-  pop hl
   cp 9
   jr z,.bact1
   inc b
