@@ -276,9 +276,7 @@ async function main() {
   files.push({ name: "BAZC.COM", description: "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM", bytes: baza });
   files.push({ name: "BAZ.COM", description: "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED", bytes: pinnedBytes("BAZ.COM") });
   files.push({ name: "BAZC.RTL", description: "BAZC's runtime library, which it copies into each program", bytes: rtl });
-  // The pinned example's font access
-  // is adapted to the glyph service
-  // before conversion to CP/M text.
+  // The pinned Bounce, as CP/M text.
   const bounce = Buffer.from(pinnedBytes("BOUNCE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
   // The pinned Game of Life, as CP/M text.

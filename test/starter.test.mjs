@@ -257,6 +257,22 @@ test("the web page's card is the starter card, byte for byte, its instruction na
     assert.ok(!volume(card, label).list().some((f) => f.name === "DEMO.COM"), `no DEMO.COM on ${label}: TAS DEMO makes it`);
 });
 
+// Port 01h's bit 7 drives the speaker (src/layout.asm). Counts the times
+// a write changes it.
+function speakerOf(m) {
+  const write = m.cpu.hardware.ioWrite;
+  const speaker = { toggles: 0, bit: null };
+  m.cpu.hardware.ioWrite = (port, value) => {
+    if ((port & 0xff) === 1) {
+      const bit = value & 0x80;
+      if (speaker.bit !== null && bit !== speaker.bit) speaker.toggles += 1;
+      speaker.bit = bit;
+    }
+    write(port, value);
+  };
+  return speaker;
+}
+
 // BAZ 3fd4237's BOUNCE.BAS as the pinned BAZC compiles it.
 const BOUNCE_COM = { bytes: 14080, sha256: "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e" };
 
@@ -282,12 +298,7 @@ function bounceRound(card) {
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
   assert.equal(com.length, BOUNCE_COM.bytes, "BOUNCE.COM's length");
   assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the pinned BAZC compiles it");
-  const writePort = m.cpu.hardware.ioWrite;
-  let heardTone = false;
-  m.cpu.hardware.ioWrite = (port, value) => {
-    if ((port & 0xff) === 1 && value === 0xc0) heardTone = true;
-    writePort(port, value);
-  };
+  const speaker = speakerOf(m);
   m.enqueueInput("bounce\r", "matrix");
   m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
   run(150_000_000);
@@ -340,13 +351,34 @@ function bounceRound(card) {
   assert.deepEqual(text(vdp().registers), console40, "the console's VDP mode back");
   assert.ok(onVdp(m), "the VDP is the console again");
   assert.ok(m.screen().some((l) => /^THANKS FOR PLAYING\. SCORE/.test(l)), "on the console's screen");
-  assert.ok(!heardTone, "BOUNCE is silent until BAZ BASIC has a sound design");
+  assert.equal(speaker.toggles, 0, "BOUNCE is silent until BAZ BASIC has a sound design");
   assert.deepEqual(m.violations, []);
 }
 
 test("on the card, BAZC BOUNCE compiles, BOUNCE takes Graphics I with sprites, W/A/S/D and the arrow keys move the ship, ESC [ Z moves nothing, and Q gives the display back at A>", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   check(BOUNCE);
   bounceRound(starter().on("BASIC"));
+});
+
+// BAZ, the interpreter, runs the card's BOUNCE.BAS as far as its title.
+test("on the card, BAZ BOUNCE takes Graphics I, loads the ROM's font through service 17 and draws its title, silently", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
+  const m = boot(starter().on("BASIC"), VIEWER);
+  const speaker = speakerOf(m);
+  const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
+  const title = " BAZ BASIC ON THE VDP ";
+  const drawn = (s) => Buffer.from(s.vram.slice(0x1802, 0x1802 + title.length)).toString("latin1") === title;
+  m.enqueueInput("baz bounce\r", "matrix");
+  m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
+  for (let n = 0; n < 60 && !drawn(vdp()); n++) {
+    const end = m.cycles + 10_000_000;
+    m.runUntil(() => m.cycles >= end, 11_000_000, "interpreted BOUNCE");
+  }
+  const s = vdp();
+  assert.ok(drawn(s), "the title in the name table");
+  assert.deepEqual(Array.from(s.registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I with 16 x 16 sprites");
+  assert.deepEqual(Array.from(s.vram.slice(0x100, 0x400)), Array.from(fontBytes(ROOT)), "the ROM's font at 0100h, glyph by glyph through service 17");
+  assert.equal(speaker.toggles, 0, "silent");
+  assert.deepEqual(m.violations, []);
 });
 
 // The card holds the demo as source only: TAS DEMO makes the pinned
