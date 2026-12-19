@@ -14,15 +14,12 @@ Everything here happens before `main` moves.
 1. `npm ci`, then `npm run inputs` to confirm every pinned application
    file. The TAS runner is prepared as the README describes.
 2. When any card file changes, bump the starter revision in
-   `tools/media.mjs`. Before that, record the outgoing revision with
-   its commit: `node tools/starter-history.mjs --rebuild <commit>`,
-   where the commit is the one that published it. Step 4 records the
-   new revision in the history.
+   `tools/media.mjs`.
 3. `npm run build` twice. Both runs print the same leading SHA-256
    digits. The size line gives the ROM bytes used and the reference
    TPA for a two-volume card.
 4. `npm run media` writes `dist/`. It also rewrites generated
-   documents and `host/starter-history.mjs`. Commit those changes.
+   documents. Commit those changes.
 5. `shasum -a 256 dist/tecos.rom dist/starter.img` gives the two
    hashes that every later step compares against.
 6. `node tools/tecvol.mjs verify dist/starter.img` lists each volume
