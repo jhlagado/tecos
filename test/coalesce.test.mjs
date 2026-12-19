@@ -829,10 +829,9 @@ function onStarter(command, { logged = "B" } = {}) {
   if (put) {
     assert.equal(file.length, 4096); assert.deepEqual(file, putBytes(16), "all sixteen pages hold PUT's known bytes");
   } else {
-    assert.match(text, /COM written\r\n/); assert.equal(file.length, 14592);
-    // Starter 38: BOUNCE.BAS from BAZ 14a6982, which names the "VDP" record
-    // (888071568f835023... from 28b7747's "PICO").
-    assert.equal(sha(file), "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da", "the complete pinned compiler result");
+    assert.match(text, /COM written\r\n/); assert.equal(file.length, 14080);
+    // BOUNCE.BAS from BAZ 3fd4237, its font through ROM 17.
+    assert.equal(sha(file), "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e", "the complete pinned compiler result");
   }
   for (const c of t.commits) {
     assert.ok(c.published.length <= file.length);
@@ -854,23 +853,23 @@ function onStarter(command, { logged = "B" } = {}) {
 function checkBounceWrites(b, logged = "B") {
   const data = b.writes.map((block, i) => [block, b.fn[i]]).filter(([block]) => !b.dir.has(block));
   const times = data.reduce((n, [block]) => n.set(block, (n.get(block) ?? 0) + 1), new Map());
-  // The independently hash-checked 14,592-byte COM has 114 CP/M records:
-  // 28 complete 512-byte blocks and a final block of two. Logged on B:,
+  // The independently hash-checked 14,080-byte COM has 110 CP/M records:
+  // 27 complete 512-byte blocks and a final block of two. Logged on B:,
   // A:'s final block is the pending block when BAZC closes its unmodified
   // source between those two records, and that close writes it, so it
   // reaches the card twice. Logged on A:, that close leaves the held line.
   const twice = logged === "A" ? 0 : 1;
-  assert.equal(times.size, 29);
-  assert.deepEqual([...times.values()].sort((a,b)=>a-b), [...Array(29 - twice).fill(1), ...Array(twice).fill(2)],
+  assert.equal(times.size, 28);
+  assert.deepEqual([...times.values()].sort((a,b)=>a-b), [...Array(28 - twice).fill(1), ...Array(twice).fill(2)],
     "each block reaches the card once, the final block twice logged on B:");
   // On a 2 MiB volume one directory entry holds the file, which now stays
   // within one 16 KiB logical extent, so the directory is committed three times.
-  assert.equal(data.length, 29 + twice); assert.equal(b.writes.length - data.length, 3);
+  assert.equal(data.length, 28 + twice); assert.equal(b.writes.length - data.length, 3);
   if (twice) {
     // The twice-written block is the output's final block, written first by
-    // BAZC's close of its source with record 112, then with records 112 and
-    // 113 at the output's close.
-    const file = b.commits.find((c) => c.published.length === 14592).published;
+    // BAZC's close of its source with record 108, then with records 108 and
+    // 109 at the output's close.
+    const file = b.commits.find((c) => c.published.length === 14080).published;
     const at = [...b.writes.keys()].filter((i) => times.get(b.writes[i]) === 2);
     assert.equal(at.length, 2);
     const [first, second] = at.map((i) => ({ fn: b.fn[i], fcb: b.fcb[i], payload: b.commits[i].payload }));
@@ -880,8 +879,8 @@ function checkBounceWrites(b, logged = "B") {
     assert.ok(output && output.at > at[1], "the output is renamed BOUNCE.COM after its close");
     assert.deepEqual([second.fn, second.fcb], [16, output.from], "the second write is the output's close");
     assert.ok(at[1] > at[0]);
-    assert.deepEqual(first.payload.subarray(0, 128), file.subarray(112 * 128, 113 * 128));
-    assert.deepEqual(second.payload.subarray(0, 256), file.subarray(112 * 128), "the output's final two records");
+    assert.deepEqual(first.payload.subarray(0, 128), file.subarray(108 * 128, 109 * 128));
+    assert.deepEqual(second.payload.subarray(0, 256), file.subarray(108 * 128), "the output's final two records");
   }
   assert.ok(b.writes.length <= 168, `${b.writes.length} BOUNCE card writes`);
 }

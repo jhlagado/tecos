@@ -17,7 +17,6 @@ import { pinnedBytes as readPinnedBytes } from "./lib/pins.mjs";
 import { PROFILES } from "./build.mjs";
 import { pageZeroDeclarations } from "./lib/media-source.mjs";
 import { tasAssembler, traceRom } from "./lib/tas-rom.mjs";
-import { bounceSource } from "./lib/bounce-source.mjs";
 import { tcBuild } from "./tc.mjs";
 
 import { assembleDistributionCom, assembleGlcd, assembleVdp } from "./lib/tas-distribution.mjs";
@@ -280,7 +279,7 @@ async function main() {
   // The pinned example's font access
   // is adapted to the glyph service
   // before conversion to CP/M text.
-  const bounce = Buffer.from(bounceSource(ROOT).toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
+  const bounce = Buffer.from(pinnedBytes("BOUNCE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
   // The pinned Game of Life, as CP/M text.
   const life = Buffer.from(pinnedBytes("LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");

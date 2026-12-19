@@ -14,7 +14,6 @@ import assert from "node:assert/strict";
 import { GLCD_SVC, VDP_SVC, ROOT, boot, starterOn, volume, SHELL_SVC } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { fontBytes } from "../tools/lib/font.mjs";
-import { bounceSource } from "../tools/lib/bounce-source.mjs";
 import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
@@ -39,10 +38,8 @@ const PAGE_SKIP = TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || B
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
-// The starter adapts the pinned LF
-// example to the glyph service, then
-// holds it as CP/M text.
-const bounceText = () => Buffer.from(bounceSource(ROOT).toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
+// The pinned LF Bounce source, held as CP/M text.
+const bounceText = () => Buffer.from(readFileSync(BOUNCE.path, "latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 // The pinned LF Life source, held as CP/M text.
 const lifeText = () => Buffer.from(readFileSync(LIFE.path, "latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 
@@ -121,8 +118,11 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
     BASIC: ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
   };
-  // BAZ 14a6982's BOUNCE.BAS adapted (0a2dfa81... from 28b7747's, which named the PICO).
-  assert.equal(sha(bounceText()), "6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a", "the adapted CP/M source pin");
+  // BAZ 3fd4237's BOUNCE.BAS as it is: the font through ROM 17, and no call
+  // to the retired ROM 4 or ROM 15.
+  const bounce = Buffer.from(volume(card, "BASIC").read("BOUNCE.BAS", { text: true })).toString("latin1");
+  assert.match(bounce, /DEF CALL gl = ROM 17\b/, "the glyph service");
+  assert.doesNotMatch(bounce, /\bROM\s*(4|15)\b/, "no call to ROM 4 or ROM 15");
   assert.equal(volume(card, "A").list().length, core.length + themes.SYSTEM.length, "SYSTEM is on A:");
   for (const label of [...Object.keys(themes), "WORK"]) {
     const shells = volume(card, label).list().filter(f => f.name.startsWith("SHELL."));
@@ -257,6 +257,9 @@ test("the web page's card is the starter card, byte for byte, its instruction na
     assert.ok(!volume(card, label).list().some((f) => f.name === "DEMO.COM"), `no DEMO.COM on ${label}: TAS DEMO makes it`);
 });
 
+// BAZ 3fd4237's BOUNCE.BAS as the pinned BAZC compiles it.
+const BOUNCE_COM = { bytes: 14080, sha256: "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e" };
+
 // BOUNCE.BAS, Baza's CALL demonstration, on a card as the Viewer runs it: the
 // VDP at 40 columns and the matrix keyboard. What it checks follows
 // Baza's tools/qualify-call-demo.mjs.
@@ -277,8 +280,8 @@ function bounceRound(card) {
   keys("bazc bounce\r", "BAZC's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
   assert.match(m.text(mark), /COM written\r\n/);
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
-  assert.equal(com.length, 14592, "adapted BOUNCE.COM's length");
-  assert.equal(sha(com), "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da", "adapted BOUNCE.COM as the pinned BAZC compiles it");
+  assert.equal(com.length, BOUNCE_COM.bytes, "BOUNCE.COM's length");
+  assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the pinned BAZC compiles it");
   const writePort = m.cpu.hardware.ioWrite;
   let heardTone = false;
   m.cpu.hardware.ioWrite = (port, value) => {
@@ -337,25 +340,13 @@ function bounceRound(card) {
   assert.deepEqual(text(vdp().registers), console40, "the console's VDP mode back");
   assert.ok(onVdp(m), "the VDP is the console again");
   assert.ok(m.screen().some((l) => /^THANKS FOR PLAYING\. SCORE/.test(l)), "on the console's screen");
-  assert.ok(heardTone, "BOUNCE still drives the speaker after ROM 4 was retired");
+  assert.ok(!heardTone, "BOUNCE is silent until BAZ BASIC has a sound design");
   assert.deepEqual(m.violations, []);
 }
 
 test("on the card, BAZC BOUNCE compiles, BOUNCE takes Graphics I with sprites, W/A/S/D and the arrow keys move the ship, ESC [ Z moves nothing, and Q gives the display back at A>", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   check(BOUNCE);
   bounceRound(starter().on("BASIC"));
-});
-
-test("BAZ BOUNCE drives the speaker without ROM 4", { skip: PAGE_SKIP }, () => {
-  const m = boot(starter().on("BASIC"), VIEWER);
-  const writePort = m.cpu.hardware.ioWrite;
-  let heardTone = false;
-  m.cpu.hardware.ioWrite = (port, value) => {
-    if ((port & 0xff) === 1 && value === 0xc0) heardTone = true;
-    writePort(port, value);
-  };
-  m.enqueueInput("baz bounce\r", "matrix");
-  m.runUntilChecked(() => (m.pumpInput(), heardTone), 600_000_000, "interpreted BOUNCE's first beep");
 });
 
 // The card holds the demo as source only: TAS DEMO makes the pinned
