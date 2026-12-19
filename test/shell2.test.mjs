@@ -1018,7 +1018,7 @@ test("S2-12 volumes", () => {
   for (let i = 0; i < 6; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.deepEqual(volume(card, "B").list(), [], "B: empty");
   // Every A: volume holds the core set, and each its theme.
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TC.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TC.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP"];
   const theme = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS", "HELLO.COM", "HELLO.TBG", "LIVE.TXT"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM", "LIVEX.COM"],
@@ -1043,9 +1043,10 @@ test("S2-12 no mount.com", () => {
   const basic = volume(starterImage(), "BASIC").list().map((f) => f.name);
   assert.ok(basic.includes("CAVERNS.BAS") && !basic.includes("CAVERNS.COM"), "BASIC: readers compile the supplied source");
   // With MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40, SHELL.COM from card
-  // 42, no SHELL.SVC from card 43, and LIVE's four services, its help and
-  // LIVE.TXT from card 45.
-  assert.deepEqual(names.toSorted(), ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "DIGTONE.INC", "GLCD.SVC", "HELLO.COM", "HELLO.TBG", "LIVE.SVC", "LIVE.TXT", "LIVEDBG.HLP", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC",
+  // 42, no SHELL.SVC from card 43, LIVE.TXT from card 45 and the split
+  // LIVE's services and LIVE.HLP on the Preview card.
+  assert.deepEqual(names.toSorted(), ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "DIGTONE.INC", "GLCD.SVC", "HELLO.COM", "HELLO.TBG", "LIVE.HLP", "LIVE.SVC", "LIVE.TXT", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC",
+    "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVESAV.SVC",
     "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "SHELL.COM", "STARTUP.CMD", "TAS.COM", "TC.COM", "TED.COM", "TIMES.BAS", "VDP.SVC"]);
 });
 

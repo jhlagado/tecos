@@ -79,7 +79,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
-    ...Object.fromEntries(["LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
+    ...Object.fromEntries(["LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
       const pin = pinned(name);
       check(pin);
       return [name, sha(readFileSync(pin.path))];
@@ -119,7 +119,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
     "BOUNCE.COM": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da",
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TC.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TC.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP"];
   const themes = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS", "HELLO.COM", "HELLO.TBG", "LIVE.TXT"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM", "LIVEX.COM"],
@@ -1094,7 +1094,8 @@ for (const display of ["lcd", "vdp", "glcd"]) {
       wait(/0100>LD A,41.*DEBUG/);
       assert.ok(top() < before);
       key(40);
-      wait(/>LD A,41.*EDIT/);
+      // The Editor marks its selected line with the LCD's right arrow, 7Eh.
+      wait(/~LD A,41.*EDIT/);
       key(12);
       wait(/DEBUG/);
       key(52);

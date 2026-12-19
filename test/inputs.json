@@ -233,53 +233,103 @@
     },
     "LIVE.SVC": {
       "env": "LIVE_SVC",
-      "default": "../tecos-live/build/candidate/files/LIVE.SVC",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVE.SVC",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/LIVE.SVC",
-      "bytes": 829,
-      "sha256": "ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"
+      "default": "preview/live-split/LIVE.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVE.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVE.SVC",
+      "bytes": 608,
+      "sha256": "5ee56e0f837cc56859b9c31b1ca14959d084674ba37674d6b5c100d8d6e685a0"
     },
     "LIVEDBG.SVC": {
       "env": "LIVEDBG_SVC",
-      "default": "../tecos-live/build/candidate/files/LIVEDBG.SVC",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEDBG.SVC",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/LIVEDBG.SVC",
-      "bytes": 12612,
-      "sha256": "07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"
+      "default": "preview/live-split/LIVEDBG.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEDBG.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEDBG.SVC",
+      "bytes": 12778,
+      "sha256": "9ef4fcf078e09ae636e64faa9a8db9c83b06533d9ea725dac32a31ac546dddea"
     },
     "LIVEED.SVC": {
       "env": "LIVEED_SVC",
-      "default": "../tecos-live/build/candidate/files/LIVEED.SVC",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEED.SVC",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/LIVEED.SVC",
-      "bytes": 13044,
-      "sha256": "fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"
+      "default": "preview/live-split/LIVEED.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEED.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEED.SVC",
+      "bytes": 7993,
+      "sha256": "53ba1da6f0f5aec421b907ac9c589d28b82fc8e62a497b547a75f2a05bfc6133"
+    },
+    "LIVEOV1.SVC": {
+      "env": "LIVEOV1_SVC",
+      "default": "preview/live-split/LIVEOV1.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEOV1.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEOV1.SVC",
+      "bytes": 3678,
+      "sha256": "504b214c661c549a2f5977a34fd4fe6c9985dbb6b28ef71429e1ca712211e91f"
+    },
+    "LIVEOV2.SVC": {
+      "env": "LIVEOV2_SVC",
+      "default": "preview/live-split/LIVEOV2.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEOV2.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEOV2.SVC",
+      "bytes": 3706,
+      "sha256": "e0cbcf791a26a8a936e0859403cfe9a7a63ef41216d4957111fdc44b66e55411"
+    },
+    "LIVEOV3.SVC": {
+      "env": "LIVEOV3_SVC",
+      "default": "preview/live-split/LIVEOV3.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEOV3.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEOV3.SVC",
+      "bytes": 2373,
+      "sha256": "7b39dbd47fcf3470dcb3ad912335b4cc381dc00b20ad923799ac351db9b8cbdc"
+    },
+    "LIVEOV4.SVC": {
+      "env": "LIVEOV4_SVC",
+      "default": "preview/live-split/LIVEOV4.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEOV4.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEOV4.SVC",
+      "bytes": 3131,
+      "sha256": "8a2a2ee629218fbd338f779646c00a3a181501911ef1e3fcb5034781bcc2498b"
     },
     "LIVEDSK.SVC": {
       "env": "LIVEDSK_SVC",
-      "default": "../tecos-live/build/candidate/files/LIVEDSK.SVC",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEDSK.SVC",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/LIVEDSK.SVC",
-      "bytes": 11375,
-      "sha256": "5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"
+      "default": "preview/live-split/LIVEDSK.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVEDSK.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVEDSK.SVC",
+      "bytes": 12454,
+      "sha256": "9ac465bb1318fcdb931a65288c912253c0f260932cb994da7da50901ae62d0ae"
     },
-    "LIVEDBG.HLP": {
-      "env": "LIVEDBG_HLP",
-      "default": "../tecos-live/build/candidate/files/LIVEDBG.HLP",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/LIVEDBG.HLP",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/LIVEDBG.HLP",
-      "bytes": 6528,
-      "sha256": "caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"
+    "LIVESAV.SVC": {
+      "env": "LIVESAV_SVC",
+      "default": "preview/live-split/LIVESAV.SVC",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVESAV.SVC",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVESAV.SVC",
+      "bytes": 7194,
+      "sha256": "b65365bafad77f1693b087199a6d9394d0d301c4de843efcba960d43080beadc"
+    },
+    "LIVE.HLP": {
+      "env": "LIVE_HLP",
+      "default": "preview/live-split/LIVE.HLP",
+      "source": "tecos-live 4b55452 split build, Tecos 83a31a5, preview/live-split/LIVE.HLP",
+      "repo": "jhlagado/tecos",
+      "commit": "83a31a5b5ed2ae596558731b88cc17e1f19166c9",
+      "path": "preview/live-split/LIVE.HLP",
+      "bytes": 6656,
+      "sha256": "73a37ceaca6bc903335c23d59f2663017c3a8dc3c066264b387adc6040af7a03"
     },
     "LIVEX.COM": {
       "env": "LIVEX_COM",
