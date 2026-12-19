@@ -169,8 +169,11 @@ current starter card's and writes the display line into its `STARTUP.CMD`
 starter card, by label, a `.COM`, `.SVC`, `.HLP` or `.RTL` file the starter
 card ships is written where the card lacks it or holds other bytes. Sources,
 text files, `STARTUP.CMD`, LIVE's `HELLO.COM` and `HELLO.TBG`, read-only
-files and the user's own files are left as they are. A program that doesn't
-fit is skipped, and the page's note names it. A `SHELL.SVC` its user erased
+files and the user's own files are left as they are, so a developer keeps a
+build of their own, `TED.COM` say, by marking it read-only. A program that doesn't
+fit is skipped, and the page's note names it. A card with two volumes named
+alike but for case keeps its programs as they are, and the note says why. A
+card that can't take the display's line still gets its programs. A `SHELL.SVC` its user erased
 stays erased. To boot to the bare CCP, remove the shell line from `STARTUP.CMD`.
 Type `A:SHELL.COM` to start it again. Cards that already use `SHELL.SVC`
 keep their own copy and startup choice. Files can be copied onto and off the card from the page,

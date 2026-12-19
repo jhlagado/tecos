@@ -19,6 +19,8 @@ import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
 import { prepareCard } from "../host/card.mjs";
+import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
+import { format } from "../tools/lib/format.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 import { tcBuild } from "../tools/tc.mjs";
@@ -682,6 +684,103 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
   assert.deepEqual(got, { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
   assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(padded(OLD)), "ASM's TED.COM as it was");
   assert.ok(bytesOf(card, "BASIC", "BAZC.COM")?.equals(shipped("BASIC", "BAZC.COM")), "BASIC's BAZC.COM put back");
+});
+
+test("the web host: a card with two volumes named alike but for case is left as it is, with a note", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }, { geometry: "G2M", label: "SPARE", mount: "B" }]);
+  // createContainer takes labels in capitals: B:'s is made lower case by hand.
+  card.set(Buffer.from("system     ", "latin1"), descriptorAt(1) + format.descriptor.fields.label.offset);
+  const sum = headerChecksum(card.subarray(0, format.blockBytes));
+  card[format.header.fields.checksum.offset] = sum & 0xff;
+  card[format.header.fields.checksum.offset + 1] = sum >> 8;
+  assert.deepEqual(parseContainer(card).volumes.map((v) => v.label), ["SYSTEM", "system"], "the card parses");
+  volume(card, "A").write("TED.COM", OLD);
+  const before = Uint8Array.from(card);
+  assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: "This card has two volumes named SYSTEM, so its programs weren't updated.", changed: false });
+  sameImage(card, before, "nothing written to either");
+});
+
+test("the web host: a card that can't take the display's line still gets its programs, and keeps the note", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  // A read-only STARTUP.CMD that needs the VDP's line: the line is refused, TED.COM brought up to date.
+  let card = Uint8Array.from(starter().card);
+  volume(card, "ASM").write("TED.COM", OLD);
+  const system = volume(card, "SYSTEM");
+  const startup = startupOf(card);
+  system.write("STARTUP.CMD", system.read("STARTUP.CMD"), { readOnly: true });
+  let got = prepareCard(card, "tms", "40", starter().card);
+  assert.deepEqual([got.note, got.changed], [null, true]);
+  assert.match(got.problem ?? "", /STARTUP\.CMD is read-only/);
+  assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(shipped("ASM", "TED.COM")), "ASM's TED.COM the starter's");
+  assert.equal(startupOf(card), startup, "STARTUP.CMD as it was");
+  // A full SYSTEM with no VDP.SVC: the VDP is refused and VDP.SVC named, TED.COM brought up to date.
+  card = Uint8Array.from(starter().card);
+  volume(card, "ASM").write("TED.COM", OLD);
+  const full = volume(card, "SYSTEM");
+  full.erase("VDP.SVC");
+  full.write("FILL.DAT", new Uint8Array(full.freeBytes()));
+  got = prepareCard(card, "tms", "40", starter().card);
+  assert.deepEqual(got, { problem: "This card has no VDP.SVC: it boots as its STARTUP.CMD says. A new starter card has it.", note: "No room to update SYSTEM:VDP.SVC.", changed: true });
+  assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(shipped("ASM", "TED.COM")), "ASM's TED.COM the starter's");
+});
+
+test("the web host: a Node Buffer changes only when the result says so, and as a Uint8Array does", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  /** The starter card with a read-only STARTUP.CMD, which refuses the VDP's line. */
+  const refusing = () => {
+    const card = Uint8Array.from(starter().card);
+    const system = volume(card, "SYSTEM");
+    system.write("STARTUP.CMD", system.read("STARTUP.CMD"), { readOnly: true });
+    return card;
+  };
+  const still = Buffer.from(refusing());
+  const before = Buffer.from(still);
+  assert.equal(prepareCard(still, "tms", "40", starter().card).changed, false);
+  assert.ok(still.equals(before), "nothing to change: the Buffer as it was");
+  const plain = refusing();
+  volume(plain, "ASM").write("TED.COM", OLD);
+  const buffer = Buffer.from(plain);
+  assert.deepEqual(prepareCard(buffer, "tms", "40", starter().card), prepareCard(plain, "tms", "40", starter().card));
+  assert.ok(buffer.equals(Buffer.from(plain)), "the Buffer and the Uint8Array the same card");
+});
+
+test("the web host: the refresh leaves another user's copy and an unpaired HELLO.TBG alone", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = Uint8Array.from(starter().card);
+  const asm = volume(card, "ASM");
+  asm.erase("TED.COM");
+  asm.write("TED.COM", OLD, { user: 1 });
+  const system = volume(card, "SYSTEM");
+  system.erase("HELLO.COM");
+  system.write("HELLO.TBG", OLD);
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: true });
+  assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(shipped("ASM", "TED.COM")), "user 0's TED.COM the starter's");
+  assert.ok(Buffer.from(volume(card, "ASM").read("TED.COM", { user: 1 })).equals(padded(OLD)), "user 1's TED.COM its own");
+  assert.equal(volume(card, "SYSTEM").find("HELLO.COM"), undefined, "no HELLO.COM put back");
+  assert.ok(bytesOf(card, "SYSTEM", "HELLO.TBG")?.equals(padded(OLD)), "HELLO.TBG as the user left it");
+});
+
+test("the web host: a program a full directory can't take is skipped and named", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = Uint8Array.from(starter().card);
+  const asm = volume(card, "ASM");
+  asm.erase("TED.COM");
+  for (let i = 0; ; i += 1) {
+    try {
+      asm.write(`F${String(i).padStart(4, "0")}.DAT`, new Uint8Array(0)); // an entry and no block
+    } catch (e) {
+      assert.match(e.message, /directory full/);
+      break;
+    }
+  }
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
+  assert.equal(volume(card, "ASM").find("TED.COM"), undefined);
+});
+
+test("the web host: a power on that only brings programs up to date is a change, and the next is none", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = Uint8Array.from(starter().card);
+  assert.equal(prepareCard(card, "tms", "40", starter().card).changed, true, "the display's line");
+  volume(card, "ASM").write("TED.COM", OLD);
+  const startup = startupOf(card);
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: true }, "TED.COM alone");
+  assert.equal(startupOf(card), startup, "the line already right");
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "nothing left to do");
 });
 
 // Each mutant breaks one of the refresh's promises, and that promise's check

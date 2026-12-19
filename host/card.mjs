@@ -66,15 +66,23 @@ export function cardProblem(image, display) {
   return null;
 }
 
-/** IMAGE's volumes by label, each a CpmVolume. */
+/** IMAGE's volumes by label, each a CpmVolume, and the labels that differ only in case. */
 function volumesOf(image) {
-  const info = parseContainer(image);
-  return new Map(info.volumes.map((v) => [v.label.toUpperCase(), new CpmVolume(volumePayload(image, v), v.g, { readOnly: v.readOnly })]));
+  const out = new Map();
+  const clash = [];
+  for (const v of parseContainer(image).volumes) {
+    const key = v.label.toUpperCase();
+    if (out.has(key)) clash.push(v.label);
+    out.set(key, new CpmVolume(volumePayload(image, v), v.g, { readOnly: v.readOnly }));
+  }
+  return { volumes: out, clash };
 }
 
 // The files the page keeps current: the starter card's programs and
-// services. Sources, text, STARTUP.CMD and LIVE's HELLO project, which its
-// user edits, are the user's, as is every file the starter card doesn't ship.
+// services, on user 0. Sources, text, STARTUP.CMD and LIVE's HELLO project,
+// which its user edits, are the user's, as is every file the starter card
+// doesn't ship. A program marked read-only is the user's too: a developer
+// keeps their own build of TED.COM, say, by marking it read-only.
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
 
@@ -83,14 +91,16 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 /**
  * Write STARTER's programs and services onto IMAGE, on each volume of the
  * same label, where the card lacks one or holds other bytes. A read-only
- * file or volume is left alone, and one that doesn't fit is skipped. The
- * count written and the names that didn't fit.
+ * file or volume is left alone, and one that doesn't fit is skipped. A card
+ * with two labels alike but for case is left alone. The count written and
+ * the note, if any.
  */
 function refresh(image, starter) {
-  const card = volumesOf(image);
+  const { volumes: card, clash } = volumesOf(image);
+  if (clash.length) return { wrote: 0, note: `This card has two volumes named ${clash[0].toUpperCase()}, so its programs weren't updated.` };
   let wrote = 0;
   const full = [];
-  for (const [label, from] of volumesOf(starter)) {
+  for (const [label, from] of volumesOf(starter).volumes) {
     const to = card.get(label);
     if (!to || to.readOnly) continue;
     for (const { name } of from.list({ user: 0 })) {
@@ -107,33 +117,48 @@ function refresh(image, starter) {
       }
     }
   }
-  return { wrote, full };
+  return { wrote, note: full.length ? `No room to update ${full.join(", ")}.` : null };
 }
 
 /**
  * Ready the card for DISPLAY at WIDTH: the problem, if any, a note, and
  * whether the card changed. Given STARTER, the current starter card, its
  * programs and services are brought up to date first (refresh), and the
- * note names any that didn't fit. Then STARTUP.CMD's first lines are set for
- * the display. Nothing else on the card changes.
+ * note names any that weren't. Then STARTUP.CMD's first lines are set for
+ * the display. The two steps stand apart: a card that can't take the
+ * display's line still gets its programs. Nothing else on the card changes.
  */
 export function prepareCard(image, display, width = 80, starter = null) {
-  // The change is made on a copy, and reaches the card only when made: a
-  // read-only STARTUP.CMD leaves the card as it was, and it boots so.
-  const staged = image.slice();
+  // Each step works on its own copy, never a view of IMAGE, which changes
+  // only at the end and only if a step changed something.
+  let card = Uint8Array.from(image);
+  let wrote = 0;
+  let note = null;
+  if (starter) {
+    const copy = Uint8Array.from(card);
+    try {
+      ({ wrote, note } = refresh(copy, starter));
+      card = copy;
+    } catch {
+      // A card the refresh can't read: the display step says why.
+    }
+  }
+  let problem = null;
+  let line = false;
+  const copy = Uint8Array.from(card);
   try {
-    const { wrote, full } = starter ? refresh(staged, starter) : { wrote: 0, full: [] };
-    const problem = cardProblem(staged, display);
-    if (problem) return { problem, note: null, changed: false };
-    const changed = setDisplayLine(staged, display, width) || wrote > 0;
-    if (changed) image.set(staged);
-    return { problem: null, note: full.length ? `No room to update ${full.join(", ")}.` : null, changed };
+    problem = cardProblem(copy, display);
+    if (!problem && (line = setDisplayLine(copy, display, width))) card = copy;
   } catch (e) {
     // The user's read-only mark on STARTUP.CMD stands: write refuses it (KE-AR10),
     // and the page says so rather than force it.
-    if (e instanceof CpmError && /STARTUP\.CMD is read-only$/.test(e.message)) return { problem: "This card's STARTUP.CMD is read-only, so the page can't set its display line; it boots as it is", note: null, changed: false };
-    return { problem: `This card couldn't be prepared for the page (${e.message}), so it boots as it is.`, note: null, changed: false };
+    problem = e instanceof CpmError && /STARTUP\.CMD is read-only$/.test(e.message)
+      ? "This card's STARTUP.CMD is read-only, so the page can't set its display line; it boots as it is"
+      : `This card couldn't be prepared for the page (${e.message}), so it boots as it is.`;
   }
+  const changed = wrote > 0 || line;
+  if (changed) image.set(card);
+  return { problem, note, changed };
 }
 
 /**
