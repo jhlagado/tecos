@@ -22,17 +22,18 @@ beside the ROM and on the starter card. `HELLO3.ASM` is its source-only
 example, from `test/programs/hello3.asm`, and the starter card ships it on
 its ASM volume. `TAS HELLO3 HELLO3.BIN` builds the image that MON-3 loads at
 4000h (`test/starter.test.mjs`). On the starter card the shipped standalone
-service runs it: `MON3.SVC` installs the service and returns to the Tecos
-prompt, and `MRUN HELLO3.BIN` loads the image and runs it.
+service runs it from ASM: `CD A:ASM` puts the volume on A:, `MON3.SVC`
+installs the service and returns to the Tecos prompt, and `MRUN HELLO3.BIN`
+loads the image and runs it.
 
 ## What the service is for
 
 Use `MON3.SVC` to run finished MON-3 programs on Tecos. For example, with
 Snake9 built by `TAS SNAKE9 SNAKE9.BIN`, enter this service, then type
-`LOAD SNAKE9.BIN` and `GO` at `MON3>`. On the starter card's ASM volume the
-shipped standalone service does the same without a monitor prompt:
-`MON3.SVC` installs it and returns to the Tecos prompt, and
-`MRUN SNAKE9.BIN` loads the game and runs it. A BIN normally loads at 4000h. The load
+`LOAD SNAKE9.BIN` and `GO` at `MON3>`. On the starter card the shipped
+standalone service does the same without a monitor prompt: after `CD A:ASM`,
+`TAS SNAKE9 SNAKE9.BIN` builds the game, `MON3.SVC` installs the service and
+returns to the Tecos prompt, and `MRUN SNAKE9.BIN` loads the game and runs it. A BIN normally loads at 4000h. The load
 commands below also cover explicit addresses and Intel HEX files.
 Use the original MON-3 ROM when you need to develop or single-step
 a MON-3 program.
