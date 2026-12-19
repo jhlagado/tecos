@@ -614,20 +614,6 @@ selXtr:
   or a
   ret
 
-; The clipboard's type, and the state.
+; The clipboard's type.
 
 SelTyp:   DB    "CLP"
-SelOn:    DB    0
-SelShf:   DB    0
-SelCr:    DB    0
-SelDp:    DB    0
-SelXp:    DB    0
-SelX1:    DB    0
-SelX2:    DB    0
-SelAnc:   DW    0
-SelOld:   DW    0
-SelLo:    DW    0
-SelHi:    DW    0
-SelDlo:   DW    0
-SelDhi:   DW    0
-SelP:     DW    0

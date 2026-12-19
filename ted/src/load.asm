@@ -396,19 +396,7 @@ loadIg:
 
 loaCodEn:
 
-; A refused byte's column.
-
-LoaCol:   DW    0
-
 ; The start of StLine's line, or FFFFh
 ; when no LF began it.
 
 LoaLin:   DW    $FFFF
-
-; What runError prints after the error's
-; code: the line's end alone, or a bad
-; byte's place before it, as
-; " L12 C5". It holds the longest place.
-
-LoaWhr:   DB    13,10,"$"
-  DS 15

@@ -572,7 +572,97 @@ SesRec    EQU   HelpPg+1
 MainNm    EQU   SesRec+128
 StLine    EQU   MainNm+11
 LdrVl     EQU   StLine+1
-WOREND    EQU   StLine+2
+
+; The document code's variables, after
+; the workspace's fixed order.
+
+; The pieces in use, and the added text.
+
+PdNp      EQU   StLine+2
+PdTop     EQU   PdNp+2
+
+; The kept span: logical start, length
+; and address. Length 0 keeps none.
+
+PdLs      EQU   PdTop+2
+PdLn      EQU   PdLs+2
+PdLp      EQU   PdLn+2
+
+; The last piece found: index and start.
+
+PdCi      EQU   PdLp+2
+PdCs      EQU   PdCi+2
+
+; Scratch for a search, a split and a
+; page.
+
+PdP       EQU   PdCs+2
+PdOff     EQU   PdP+2
+PdFi      EQU   PdOff+2
+PdFs      EQU   PdFi+2
+PdFe      EQU   PdFs+2
+PdFo      EQU   PdFe+2
+PdT       EQU   PdFo+2
+PdA       EQU   PdT+2
+PdB       EQU   PdA+2
+PdK       EQU   PdB+2
+PdN       EQU   PdK+2
+PdPg      EQU   PdN+2
+PdNext    EQU   PdPg+1
+
+; Each slot's page, high byte FFh for
+; none.
+
+PdTag     EQU   PdNext+1
+
+; The original file, open for reading.
+
+PdFcb     EQU   PdTag+8
+
+; The old row starts, the old row count,
+; the end of the removed bytes, the
+; length change, and the rows found.
+
+RmOld     EQU   PdFcb+36
+RmOcnt    EQU   RmOld+2*MAXROW
+RmOk      EQU   RmOcnt+1
+RmScr     EQU   RmOk+1
+RmBot     EQU   RmScr+1
+RmEnd     EQU   RmBot+1
+RmDel     EQU   RmEnd+2
+RmAt      EQU   RmDel+2
+RmI       EQU   RmAt+2
+RmJ       EQU   RmI+1
+
+; The selection's state.
+
+SelOn     EQU   RmJ+1
+SelShf    EQU   SelOn+1
+SelCr     EQU   SelShf+1
+SelDp     EQU   SelCr+1
+SelXp     EQU   SelDp+1
+SelX1     EQU   SelXp+1
+SelX2     EQU   SelX1+1
+SelAnc    EQU   SelX2+1
+SelOld    EQU   SelAnc+2
+SelLo     EQU   SelOld+2
+SelHi     EQU   SelLo+2
+SelDlo    EQU   SelHi+2
+SelDhi    EQU   SelDlo+2
+SelP      EQU   SelDhi+2
+
+; The block's state.
+
+EdOut     EQU   SelP+2
+EdLo      EQU   EdOut+1
+EdHi      EQU   EdLo+2
+EdL1      EQU   EdHi+2
+EdP       EQU   EdL1+2
+EdN       EQU   EdP+2
+
+; The end of the workspace.
+
+WOREND    EQU   EdN+2
 
 ; EditorTextBase
 

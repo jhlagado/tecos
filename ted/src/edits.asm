@@ -580,14 +580,7 @@ edBlk:
   pop af
   jp comCom
 
-; The prompt, Tab's two spaces, and the
-; block's state.
+; The prompt, and Tab's two spaces.
 
 EdLpro:   DB    "Line: ",0
 EdTwo:    DB    "  "
-EdOut:    DB    0
-EdLo:     DW    0
-EdHi:     DW    0
-EdL1:     DW    0
-EdP:      DW    0
-EdN:      DW    0

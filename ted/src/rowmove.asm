@@ -357,18 +357,3 @@ rmBotr:
   ld (DisRow),a
   or a
   ret
-
-; The old row starts, the old row count,
-; the end of the removed bytes, the
-; length change, and the rows found.
-
-RmOld:    DS    2*MAXROW
-RmOcnt:   DB    0
-RmOk:     DB    0
-RmScr:    DB    0
-RmBot:    DB    0
-RmEnd:    DW    0
-RmDel:    DW    0
-RmAt:     DW    0
-RmI:      DB    0
-RmJ:      DB    0

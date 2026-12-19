@@ -435,7 +435,7 @@
   "EditorReplacePrompt": "RepPro",
   "EditorResidentEnd": "resEnd",
   "EditorImageEnd": "imgEnd",
-  "EditorStartEnd": "staEnd",
+  "EditorStartEnd": "StaEnd",
   "EditorReverseOff": "RevOff",
   "EditorRun": "run",
   "EditorRunError": "runError",

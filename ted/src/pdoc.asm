@@ -41,7 +41,6 @@ docRes:
   ld (DocPenCh),a
   xor a
   ld (DocChaFl),a
-  ld (PdOpen),a
 
 ; Nothing cached: no span, no piece
 ; cursor, no page.
@@ -126,8 +125,6 @@ pdBind:
   ld hl,0
   ld (PdNp),hl
   ld (PdTop),hl
-  xor a
-  ld (PdOpen),a
   ld hl,(Length)
   ld a,h
   or l
@@ -140,7 +137,6 @@ pdBind:
   ld bc,24
   ldir
   ld a,1
-  ld (PdOpen),a
   ld (PdNp),a
   ld hl,(PdTabp)
   xor a
@@ -1364,47 +1360,3 @@ docAliEr:
 PdTabp:   DW    TEXTBASE
 PdCbuf:   DW    PDTAB0
 PdAddp:   DW    PDADD0
-
-; The pieces in use, and the added text.
-
-PdNp:     DW    0
-PdTop:    DW    0
-PdOpen:   DB    0
-
-; The kept span: logical start, length
-; and address. Length 0 keeps none.
-
-PdLs:     DW    0
-PdLn:     DW    0
-PdLp:     DW    0
-
-; The last piece found: index and start.
-
-PdCi:     DW    0
-PdCs:     DW    0
-
-; Scratch for a search, a split and a
-; page.
-
-PdP:      DW    0
-PdOff:    DW    0
-PdFi:     DW    0
-PdFs:     DW    0
-PdFe:     DW    0
-PdFo:     DW    0
-PdT:      DW    0
-PdA:      DW    0
-PdB:      DW    0
-PdK:      DW    0
-PdN:      DW    0
-PdPg:     DB    0
-PdNext:   DB    0
-
-; Each slot's page, high byte FFh for
-; none.
-
-PdTag:    DS    8
-
-; The original file, open for reading.
-
-PdFcb:    DS    36

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { faults, limits } from "../check-build.mjs";
+import { faults, fills, limits } from "../check-build.mjs";
 
 const bytes = Buffer.from("TAS");
 const row = { bytes: 3, sha256: createHash("sha256").update(bytes).digest("hex") };
@@ -48,4 +48,13 @@ test("an image longer than the map fails", () => {
 
 test("a missing symbol fails", () => {
   assert.deepEqual(limits("0100 CODEBASE\n3000 IMGEND\n347A STPLIM\n4000 TRMSHA\n35EA TEXTBASE\n", IMAGE), ["ted.sym: no WOREND"]);
+});
+
+test("an RST slot's alignment is the only DS allowed", () => {
+  assert.deepEqual(fills([["start.asm", "rstImg:\n  jp x\n  DS rstImg+8-$\n"]]), []);
+});
+
+test("a DS in the image fails, labelled or not", () => {
+  const got = fills([["pdoc.asm", "PdTag:    DS    8\n  DS 15 ; room\nPdN:      DW    0\n"]]);
+  assert.deepEqual(got, ["pdoc.asm:1: DS 8 is fill in the image", "pdoc.asm:2: DS 15 is fill in the image"]);
 });

@@ -44,7 +44,7 @@ stProm:
 
 .pm1:
   push hl
-  ld de,staEnd
+  ld de,StaEnd
   or a
   sbc hl,de      ; The text's length so
                  ; far.
@@ -98,7 +98,7 @@ stProm:
   inc a          ; 255: no directory
                  ; room.
   jp z,.pfai
-  ld hl,staEnd   ; Writes from the
+  ld hl,StaEnd   ; Writes from the
                  ; text's start. One
                  ; record each time
                  ; round, until StPend.
@@ -311,7 +311,7 @@ stTool:
 ; Changes A, DE, HL.
 
 stPnl:
-  ld hl,staEnd   ; Compares DE with the
+  ld hl,StaEnd   ; Compares DE with the
                  ; room's start.
   or a
   sbc hl,de

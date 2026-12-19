@@ -225,7 +225,7 @@ stPrj:
   ld (hl),' '
   inc hl
   djnz .pr0
-  ld hl,staEnd   ; An empty file ends
+  ld hl,StaEnd   ; An empty file ends
                  ; where the room
                  ; starts.
 
@@ -240,7 +240,7 @@ stPrj:
   ld a,1
   ld (StPhas),a  ; A rewrite renames any
                  ; old file.
-  ld hl,staEnd   ; Records go here one
+  ld hl,StaEnd   ; Records go here one
                  ; after another. Each
                  ; pass reads a record:
                  ; HL says where.
@@ -303,7 +303,7 @@ stPrj:
   ld de,Dma      ; The usual Dma, for
                  ; the session's turn.
   call setDma
-  ld hl,staEnd   ; Now the lines, from
+  ld hl,StaEnd   ; Now the lines, from
                  ; the text's start.
   ld de,0        ; The line number,
                  ; counted from 1. Each

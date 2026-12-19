@@ -5,12 +5,14 @@
 // build/ted/ted.sym: TED.PRJ's 1,025-byte room after the start-up overlay
 // must end by the shadow state, STPLIM+1 <= TRMSHA, the workspace by the
 // text, WOREND <= TEXTBASE, and the image must end where the map says,
-// IMGEND - CODEBASE bytes.
+// IMGEND - CODEBASE bytes. The image holds no DS fill: a variable is placed
+// by EQU past the image, and the only DS in ted/src aligns an RST slot in
+// the start-up's copy of them, DS rstImg+N-$.
 //
 //   node tools/check-build.mjs [TAS|TED] [--record]
 
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,6 +41,18 @@ export function limits(sym, bytes) {
   return out;
 }
 
+/** The DS lines of TED's sources, each [file, text], that put fill into the image. */
+export function fills(sources) {
+  const out = [];
+  for (const [file, text] of sources) {
+    text.split(/\r?\n/).forEach((line, i) => {
+      const m = line.replace(/;.*/, "").match(/^(?:[A-Za-z_.][\w.]*:?)?\s+DS\s+(.*?)\s*$/i);
+      if (m && !/^rstImg\+\d+-\$$/.test(m[1])) out.push(`${file}:${i + 1}: DS ${m[1]} is fill in the image`);
+    });
+  }
+  return out;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const path = resolve(ROOT, "build.json");
@@ -47,7 +61,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const row = (build.artifacts[`${name}.COM`] ??= { built: `tools/build-${name.toLowerCase()}.sh`, bytes: 0, sha256: "" });
   const files = [`build/${name.toLowerCase()}/${name}.COM`, `dist/${name}.COM`].map((n) => [n, readFileSync(resolve(ROOT, n))]);
   // A partition past its limits is never recorded.
-  const broken = name.startsWith("TED") ? limits(readFileSync(resolve(ROOT, `build/${name.toLowerCase()}/${name.toLowerCase()}.sym`), "latin1"), files[0][1].length) : [];
+  const src = resolve(ROOT, "ted/src");
+  const sources = () => readdirSync(src).filter((f) => f.endsWith(".asm")).sort().map((f) => [f, readFileSync(resolve(src, f), "latin1")]);
+  const broken = name.startsWith("TED") ? [...limits(readFileSync(resolve(ROOT, `build/${name.toLowerCase()}/${name.toLowerCase()}.sym`), "latin1"), files[0][1].length), ...fills(sources())] : [];
   for (const f of broken) console.error(f);
   if (broken.length) process.exit(1);
   if (process.argv.includes("--record")) {

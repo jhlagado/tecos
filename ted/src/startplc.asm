@@ -494,16 +494,96 @@ StLend:   DB    13,10,0
 
 StaNt:    DB    "TED.PRJ: "
 
+; What runError prints after the error's
+; code: the line's end alone, or a bad
+; byte's place before it, as
+; " L12 C5". Its 15 bytes past
+; the image hold the longest place.
+
+LoaWhr:   DB    13,10,"$"
+
 ; The COM ends here. entry clears the
 ; RAM from here to TEXTBASE.
 ; EditorImageEnd
 
 imgEnd:
 
+; Variables of the start-up, past the
+; image and LoaWhr's room, all gone
+; with the overlay. entry clears them.
+
+; The end of the name in the tail.
+
+StWend    EQU   imgEnd+15
+
+; TED.PRJ's bad line,
+; 0 while it is valid.
+
+StBad     EQU   StWend+2
+
+; The line being read in TED.PRJ.
+
+StPno     EQU   StBad+2
+
+; The end of TED.PRJ's text in memory.
+
+StPend    EQU   StPno+2
+
+; The error's column, 0 for none.
+
+StCol     EQU   StPend+2
+
+; A bit for each key the file has given.
+
+StSeen    EQU   StCol+1
+
+; 1 when TED.PRJ exists.
+
+StPhas    EQU   StSeen+1
+
+; 1 restores the place,
+; 2 goes to the error.
+
+StRest    EQU   StPhas+1
+
+; The keys added to the file so far.
+
+StCoun    EQU   StRest+1
+
+; 1 when TED.ERR was there to read.
+
+StErrf    EQU   StCoun+1
+
+; The message for the first draw.
+
+StSta     EQU   StErrf+1
+
+; 1 when the tail named a file.
+
+StTail0   EQU   StSta+1
+
+; TED.PRJ's ARGS value, 0 for none.
+
+StaRgs    EQU   StTail0+1
+
+; The tail's drive,
+; 1 for A:, 0 for none.
+
+StDrvt    EQU   StaRgs+2
+
+; MAIN's drive, likewise.
+
+StMdrv    EQU   StDrvt+1
+
+; A refused byte's column.
+
+LoaCol    EQU   StMdrv+1
+
+; TED.PRJ's room follows them.
 ; EditorStartEnd
 
-staEnd:
-StPlim    EQU   staEnd+1024
+StaEnd    EQU   LoaCol+2
+StPlim    EQU   StaEnd+1024
 
 ; The bytes entry clears after the
 ; first, from the image's end to the
