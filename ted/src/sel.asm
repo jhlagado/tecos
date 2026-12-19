@@ -370,21 +370,13 @@ selRea:
 
 .re5:
 
-  ld (DocInp),hl
+  push hl
   ld l,c
   ld h,0
   ld (DocIns),hl
-  ld hl,0
-  ld (DocRem),hl
-  ld hl,(Cursor)
-  ld (DocSta),hl
-  call docSpl
+  pop hl
+  call bufInsCu
   jr c,.reF
-  ld hl,(Cursor)
-  ld de,(DocIns)
-  add hl,de
-  ld (Cursor),hl
-  call bufCha
 
 ; EditorSelectionReadNext
 

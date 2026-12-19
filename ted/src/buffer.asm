@@ -36,13 +36,22 @@ bufIns:
 ; Only a successful splice moves it.
 
 bufInsAt:
+  call bufInsCu
+  ret nc
+  jr bufDocFa
+
+; The same with no failure status:
+; carry and docSpl's A when it fails.
+;@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
+
+bufInsCu:
   ld (DocInp),hl
   ld hl,0
   ld (DocRem),hl
   ld hl,(Cursor)
   ld (DocSta),hl
   call docSpl
-  jr c,bufDocFa
+  ret c
   ld hl,(Cursor)
   ld de,(DocIns)
   add hl,de
