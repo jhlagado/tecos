@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, body, cardWrites, ctrl, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, body, cardWrites, ctrl, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const pad = (t) => t.padEnd(20);
 const note = (t) => ` ${t}`.padEnd(20);
@@ -243,6 +243,65 @@ test("a clipboard copy with block writes refused from each write leaves the old 
   }
   console.log(`TC clip refused writes: ${JSON.stringify({ writes: n, kept, made, scratch })}`);
   assert.ok(kept > 0 && n > 2);
+});
+
+test("typing over a selection in a full text replaces it, because the selected bytes are given back first", () => {
+  const text = "aaaa\nbbbb\ncccc\n".replace(/\n/g, "\r\n");
+  const image = card({ "A.TXT": textFile("aaaa\nbbbb\ncccc\n") });
+  const m = tcMachine(image);
+  launch(m);
+  const ceiling = tcSym("WSEND") + text.length + 1, bdos = m.read(6) | (m.read(7) << 8);
+  [0xc3, bdos & 0xff, bdos >> 8].forEach((b, i) => m.write(ceiling + i, b));
+  m.write(6, ceiling & 0xff);
+  m.write(7, ceiling >> 8);
+  press(m, KEY.TAB);
+  press(m, KEY.EDIT, undefined, waiting);
+  assert.ok(inEditor(m));
+  type(m, "y");
+  type(m, "y");
+  assert.equal(rows(m)[3], pad("Text full"), "the text is full");
+  key(m, KEY.DOWN, KEY.SHIFT); // the first two lines
+  type(m, "X");
+  assert.deepEqual(rows(m), [pad("X"), pad("cccc"), pad(""), pad("")], "replaced with no refusal");
+  key(m, KEY.ESC);
+  type(m, "y");
+  quit(m);
+});
+
+test("a clipboard of two extents with writes refused from each write says so and never loses both the old clipboard and the new lines", () => {
+  const line = (i) => `${String(i).padStart(3, "0")} ${"x".repeat(244)}`;
+  const text = Array.from({ length: 68 }, (_, i) => line(i)).join("\n") + "\n";
+  const old = clip("old\n"), fresh = clip(text);
+  assert.ok(fresh.length > 16384, "more than one extent");
+  const read = (image, name) => { try { return fileOf(image, name); } catch { return null; } };
+  const seen = { kept: 0, made: 0, scratch: 0, split: 0 };
+  for (let n = 0; ; n += n < 30 ? 6 : 1) {
+    const image = card({ "A.TXT": textFile(text), "TC.CLP": old }, { geometry: "G1M" });
+    const m = open(image);
+    for (let i = 0; i < 67; i += 1) key(m, KEY.DOWN, KEY.SHIFT);
+    const w = cardWrites(m, n);
+    ctrl(m, "c", 8_000_000_000);
+    const said = rows(m)[3];
+    w.heal();
+    reboot(m);
+    const now = read(image, "TC.CLP"), tmp = read(image, "TC.$$$");
+    if (now?.equals(old)) seen.kept += 1;
+    else if (now?.equals(fresh)) seen.made += 1;
+    else if (now === undefined && tmp?.equals(fresh)) seen.scratch += 1;
+    else {
+      assert.ok(now !== undefined && tmp !== undefined, `write ${n}: part under each name, none lost without a trace`);
+      seen.split += 1;
+    }
+    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(text))), `write ${n}: the text's file`);
+    if (!w.refused) {
+      assert.equal(said, pad("Copied to TC.CLP"));
+      break;
+    }
+    assert.equal(said, pad("Clipboard not saved"), `write ${n}`);
+    assert.ok(n < 80, "the copy ends");
+  }
+  console.log(`TC clip two extents: ${JSON.stringify(seen)}`);
+  assert.ok(seen.kept > 0 && seen.made === 1);
 });
 
 test("Ctrl-V with no clipboard, a clipboard that is not text or one too large pastes nothing and leaves the text unchanged", () => {
