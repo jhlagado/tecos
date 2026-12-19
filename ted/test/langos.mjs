@@ -104,6 +104,11 @@ const FAILSRC = (text) => `${head}${write("ERRFCB", "ERRREC")}${tail}DONE: DB "1
 ERRREC: DB "${text}",13,10
  DS 128-${text.length + 2}
 `;
+// A failure whose record holds BYTES, then CR LF.
+const FAILBYTES = (bytes) => `${head}${write("ERRFCB", "ERRREC")}${tail}DONE: DB "1 error",13,10,"$"
+ERRREC: DB ${[...bytes, 13, 10].join(",")}
+ DS ${126 - bytes.length}
+`;
 const GOODSRC = `${head}
  LD HL,5CH
  LD DE,OUTFCB
@@ -130,6 +135,10 @@ const STAND = {
   fail: await stand(FAILSRC("HELLO.BAS:3:1: SYNTAX ERROR")),
   baz: await stand(`${head}${tail}DONE: DB "HI FROM BAZ",13,10,"$"\n`, "BAZ"),
   bazFail: await stand(FAILSRC("HELLO.BAS:3:1: SYNTAX ERROR"), "BAZ"),
+  // LF, BEL, ESC and a byte with bit 7 set inside the text, and the
+  // same text without them.
+  noisy: await stand(FAILBYTES([...Buffer.from("HELLO.BAS:3:1: BAD"), 10, 88, 7, 89, 27, 90, 0xc1, ...Buffer.from("END")])),
+  quiet: await stand(FAILBYTES([...Buffer.from("HELLO.BAS:3:1: BADXYZEND")])),
 };
 
 let current = null;
@@ -167,7 +176,7 @@ function burst(m, s, what, done = () => true) {
 }
 
 /** A card with TED, TAS, BAZC and FILES on A:, booted, with TED started on NAME. */
-function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {}) {
+function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {}, width = 80) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("TED.COM", ted);
@@ -177,7 +186,7 @@ function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {})
   for (const [n, b] of Object.entries(extra)) a.write(n, b);
   for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
-  const m = boot(image, { tms: true, width: 80, matrix: true, ramFill: RAMFILL });
+  const m = boot(image, { tms: true, width, matrix: true, ramFill: RAMFILL });
   current = m;
   const r = { m, image, mark: 0 };
   r.since = () => m.text(r.mark);
@@ -247,6 +256,33 @@ cases.push({
     return { status: r.status().trim(), cursor: word(r.m, CURSOR) };
   },
   expect: (x) => /L3 C1/.test(x.status) && x.cursor === LINE3,
+});
+
+// 2d. The status row shows a diagnostic's printable bytes only: its
+// LF, BEL, ESC and a byte with bit 7 set are left out. At 80 and 32
+// columns, after the failed build and again after a key, the screen is
+// the one the same text without them gives.
+cases.push({
+  id: "diagnostic-controls",
+  run(ted) {
+    const x = {};
+    for (const width of [80, 32]) {
+      const seen = {};
+      for (const kind of ["noisy", "quiet"]) {
+        const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND[kind], {}, () => {}, width);
+        r.at();
+        burst(r.m, F9, "the failed build's return", () => back(r) && /BAD/.test(r.m.screen().join("\n")));
+        const after = r.m.screen().join("\n"), status = r.status().trim();
+        burst(r.m, "\x1b[B", "a key");
+        seen[kind] = { after, status, key: r.m.screen().join("\n") };
+      }
+      x[`same${width}`] = seen.noisy.after === seen.quiet.after && seen.noisy.key === seen.quiet.key;
+      x[`status${width}`] = seen.noisy.status;
+      x[`quiet${width}`] = seen.quiet.status;
+    }
+    return x;
+  },
+  expect: (x) => x.same80 && x.same32 && /BADXYZEND/.test(x.quiet80),
 });
 
 // 2c. F3 opens another file; F3 again offers the previous file's name,
