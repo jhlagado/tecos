@@ -246,13 +246,8 @@ savWriRg:
 ; EditorSaveStageRecord
 
 .staRe:
-  ld hl,Dma
-  ld de,Dma+1
-  ld bc,127
-  ld (hl),$1A
-  ldir
+  call savZfl
   ld hl,(ScratchA)
-  ld de,Dma
   ld bc,(ScratchC)
   call docReaRa
   ret c
@@ -286,6 +281,18 @@ savWriRe:
   or a
   ret z
   scf
+  ret
+
+; Fill Dma with ^Z, DE at it.
+;@ROUTINE out DE clobbers parity,halfCarry,BC,HL
+
+savZfl:
+  ld hl,Dma
+  ld de,Dma+1
+  ld bc,127
+  ld (hl),$1A
+  ldir
+  ld de,Dma
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL

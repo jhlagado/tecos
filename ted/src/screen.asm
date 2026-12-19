@@ -886,8 +886,7 @@ staDecPl:
 .declo:
   ld a,(ScratchB)
   ld hl,(ScratchA)
-  or a
-  sbc hl,de
+  rst $28
   sbc a,c
   jr c,.decDi
   inc b

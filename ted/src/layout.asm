@@ -369,8 +369,7 @@ layNexLi:
 
   ld de,(Length)
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.nexLo
   jr nz,.nexMi

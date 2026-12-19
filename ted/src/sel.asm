@@ -227,12 +227,7 @@ selWri:
   ld a,e
   and 127
   jr nz,.wrCl
-  ld hl,Dma
-  ld de,Dma+1
-  ld bc,127
-  ld (hl),$1A
-  ldir
-  ld de,Dma
+  call savZfl
   call setDma
   call savWriRe
   jr c,.abort
@@ -520,8 +515,7 @@ selRow:
   call layBou1
   pop bc
   pop de
-  or a
-  sbc hl,de
+  rst $28
   jr z,.rw3
   jr nc,.rw2
 
