@@ -1041,6 +1041,45 @@ export const STARTER_HISTORY = {
     "TIMES.BAS": {"bytes":625,"sha256":"ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"},
     "VDP.SVC": {"bytes":834,"sha256":"02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"}
    }
+  },
+  {
+   "revision": "47",
+   "commit": null,
+   "files": {
+    "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
+    "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
+    "BAZC.RTL": {"bytes":13824,"sha256":"7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"},
+    "BOUNCE.BAS": {"bytes":5609,"sha256":"6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a"},
+    "CAVERNS.BAS": {"bytes":28256,"sha256":"c508d80c02f39df13a57341f76eadd45d68487cc73dc93c7a6ef03d909a9e1fe"},
+    "CAVERNS.TXT": {"bytes":4764,"sha256":"0a67a20be50761128e03cd7971cfcd4f55660933a2fbbe2119af65b69de4bbd5"},
+    "DEMO.ASM": {"bytes":15221,"sha256":"b438b5a7d5fbc730fa63e96e56449d965258a6069384d0568981a334f5f19a34"},
+    "DIGTONE.INC": {"bytes":898,"sha256":"0117f23c95fb344ebd386a65bae8d6eb0bbed55aa9c05a207f0d48e9d43c9a05"},
+    "GLCD.SVC": {"bytes":1003,"sha256":"5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e"},
+    "HELLO.COM": {"bytes":128,"sha256":"d6fc457c8cb3de2bfbcd3c7159dbfcaf5a705b45ec3e7b02c4c229dca5997f00"},
+    "HELLO.TBG": {"bytes":384,"sha256":"bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa"},
+    "HELLO3.ASM": {"bytes":2166,"sha256":"08e5d993162d869a82017fdd9aba201088417f154cc5821e0363b41860026ac8"},
+    "LIFE.ASM": {"bytes":6547,"sha256":"877468fa5d0643314fb11ffa0c6f48595aeba5527acde233349faa67ae25bbe1"},
+    "LIFE.BAS": {"bytes":3488,"sha256":"586c7c586130dd2c5f5c2cb3682ceec2f86aa1f75375094f5d27bf9d13a53520"},
+    "LIVE.SVC": {"bytes":829,"sha256":"ccff6ae099345266bb65ce45b78d9673bf37615cb731cdb44513bfce0e6eac00"},
+    "LIVEDBG.HLP": {"bytes":6528,"sha256":"caee4eca67ba34876c0de7fa9d82525b2e8c9adfd92fc8643c518b30e4cd8efe"},
+    "LIVEDBG.SVC": {"bytes":12612,"sha256":"07e7a580a4de5b4f4592d99010c41a07be19e9620bcc041e78e81e2177659f22"},
+    "LIVEDSK.SVC": {"bytes":11375,"sha256":"5d1f9a1433938c6548608adbb616e454b801a58dc84ed1979cadaec9861e02d0"},
+    "LIVEED.SVC": {"bytes":13044,"sha256":"fb62ff0e65091b02fe2c82d60cbb04163b96a6b91e2aa051dee0d193279b795f"},
+    "LIVEX.COM": {"bytes":13849,"sha256":"0b09bbf470318ab1998385a6fd388e39fe19c4fd3ee93d739121bf4ea635832a"},
+    "M3DEMO.ASM": {"bytes":313,"sha256":"fc930e5757ce8321e624f84a1e8a088e0b074266d0a75b36dbcb845894277c77"},
+    "MON3.SVC": {"bytes":3093,"sha256":"9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"},
+    "MRUN.COM": {"bytes":630,"sha256":"ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"},
+    "RTC.INC": {"bytes":2787,"sha256":"5f14b656af6e0f69819e0488a3e1cebc577aa65a721944deefa9dd6e300d9ed7"},
+    "SAMPLE.ASM": {"bytes":4456,"sha256":"32568d80d1ac97ef18ea8bbbdc0c88f01b2d397996b0aeeef2b3900f2c0c21e9"},
+    "SHELL.COM": {"bytes":1981,"sha256":"3fce6a8db2493c6a987cfbc1df098f9a067b3df9046cc6b8b2bd8fb7d1b8cc13"},
+    "SNAKE9.ASM": {"bytes":97956,"sha256":"9528ea653fc615f1975a31489b427fc17f9217e033ab8448a64f3d9d9801d887"},
+    "STARTUP.CMD": {"bytes":31,"sha256":"018c14bb70b66d09c9ec09a56a19c0d64cbe55f1876e9407668831e24169632e"},
+    "TAS.COM": {"bytes":13911,"sha256":"d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"},
+    "TC.COM": {"bytes":10312,"sha256":"c379a90f056a84fe529d381900dbd32ff5993c6653a53daab61b28620f419a1e"},
+    "TED.COM": {"bytes":16254,"sha256":"e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"},
+    "TIMES.BAS": {"bytes":625,"sha256":"ae26e9662fb93f583d5bd8f844a298c1adc724d211929a38a57b54013bb5972b"},
+    "VDP.SVC": {"bytes":834,"sha256":"02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380"}
+   }
   }
  ]
 };

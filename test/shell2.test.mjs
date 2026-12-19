@@ -999,7 +999,7 @@ test("S2-12 four drives", () => {
   const card = starterImage();
   const info = parseContainer(card);
   assert.deepEqual([info.minor, info.drives], [1, 4], "container 1.1, the drives field 4");
-  assert.equal(card.length, 13_631_488);
+  assert.equal(card.length, 9_437_184, "the first 1 MiB and four 2 MiB volumes");
   assert.equal(starterRecipe().drives, 4, "the recipe asks for them");
 });
 
@@ -1011,20 +1011,16 @@ test("S2-12 volumes", () => {
     ["WORK", "G2M", "B"],
     ["ASM", "G2M", null],
     ["BASIC", "G2M", null],
-    ["MON3", "G2M", null],
-    ["GAMES", "G2M", null],
   ]);
   assert.equal(info.drives, 4, "four drives: A:, B: and the spares C: and D:");
-  for (let i = 0; i < 6; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
+  for (let i = 0; i < 4; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.deepEqual(volume(card, "B").list(), [], "B: empty");
-  // Every A: volume holds the core set, and each its theme.
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
+  // Every A: volume holds the core, and each its own files (KD-527).
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TC.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
   const theme = {
-    SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS", "HELLO.COM", "HELLO.TBG", "LIVE.TXT"],
-    ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM", "LIVEX.COM"],
-    BASIC: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "LIFE.BAS", "LIFE.ASM", "CAVERNS.BAS", "CAVERNS.TXT"],
-    MON3: ["MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN", "HELLO3.ASM", "M3DEMO.ASM"],
-    GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"],
+    SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
+    ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
+    BASIC: ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
   };
   for (const [label, files] of Object.entries(theme))
     assert.deepEqual(volume(card, label).list().map((f) => f.name).sort(), [...core, ...files].sort(), `${label}'s files`);
@@ -1034,19 +1030,18 @@ test("S2-12 no mount.com", () => {
   const names = volume(starterImage(), "A").list().map((f) => f.name);
   assert.ok(!names.includes("MOUNT.COM"));
   assert.ok(!starterRecipe().components.some((c) => c.name === "MOUNT.COM"));
-  for (const n of ["SHELL.COM", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "BAZC.COM", "MON3.SVC"]) assert.ok(names.includes(n), `A: still holds ${n}`);
+  for (const n of ["SHELL.COM", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "MON3.SVC"]) assert.ok(names.includes(n), `A: still holds ${n}`);
+  assert.ok(volume(starterImage(), "BASIC").list().some((f) => f.name === "BAZC.COM"), "BASIC holds BAZC.COM");
   assert.ok(!names.includes("SHELL.SVC"), "SHELL.COM the one shell, since card 43");
-  for (const label of ["ASM", "MON3"]) {
-    const on = volume(starterImage(), label).list().map((f) => f.name);
-    assert.ok(on.includes("HELLO3.ASM") && !on.includes("HELLO3.BIN"), `${label}: HELLO3 as source only`);
-  }
+  const asm = volume(starterImage(), "ASM").list().map((f) => f.name);
+  assert.ok(asm.includes("HELLO3.ASM") && !asm.includes("HELLO3.BIN"), "ASM: HELLO3 as source only");
   const basic = volume(starterImage(), "BASIC").list().map((f) => f.name);
   assert.ok(basic.includes("CAVERNS.BAS") && !basic.includes("CAVERNS.COM"), "BASIC: readers compile the supplied source");
-  // With MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40, SHELL.COM from card
-  // 42, no SHELL.SVC from card 43, and LIVE's four services, its help and
-  // LIVE.TXT from card 45.
-  assert.deepEqual(names.toSorted(), ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "DIGTONE.INC", "GLCD.SVC", "HELLO.COM", "HELLO.TBG", "LIVE.SVC", "LIVE.TXT", "LIVEDBG.HLP", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC",
-    "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "SHELL.COM", "STARTUP.CMD", "TAS.COM", "TED.COM", "TIMES.BAS", "VDP.SVC"]);
+  // GLCD.SVC from card 40, SHELL.COM from card 42, no SHELL.SVC from card
+  // 43, LIVE's four services and its help from card 45, TC.COM from card 46,
+  // and the core of card 47, with no BAZ, BAZC or LIVE.TXT.
+  assert.deepEqual(names.toSorted(), ["DIGTONE.INC", "GLCD.SVC", "HELLO.COM", "HELLO.TBG", "LIVE.SVC", "LIVEDBG.HLP", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC",
+    "LIVEX.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "SHELL.COM", "STARTUP.CMD", "TAS.COM", "TC.COM", "TED.COM", "VDP.SVC"]);
 });
 
 test("S2-12 instruction", () => {
@@ -1088,43 +1083,12 @@ async function recipeCard(recipe) {
 test("S2-12 mutant: the recipe without drives leaves C: without a slot, and CD of WORK onto it is refused", async () => {
   const run2 = async (recipe) => {
     const m = shellMachine(await recipeCard(recipe));
-    run(m, "CD B:GAMES");
+    run(m, "CD B:BASIC");
     return run(m, "CD C:WORK");
   };
   assert.match(await run2(starterRecipe()), /\r\nC:WORK\r\n/, "the card's recipe: WORK goes on C:");
   const { drives, ...without } = starterRecipe();
   assert.match(await run2(without), /\r\nCD FAILED\r\n/);
-});
-
-test("S2-12 old card upgraded", async () => {
-  const { prepareCard } = await import("../host/card.mjs");
-  const starter = starterImage();
-  // A card of before the shell: SYSTEM and WORK, WORK's byte 15 set as the old
-  // recipe set it, the starter's files but the shell, that time's MON3.SVC.
-  const old = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }, { geometry: "G8M", label: "WORK", mount: "B" }]);
-  old[descriptorAt(1) + 15] = 1;
-  const sum = headerChecksum(old.subarray(0, 512));
-  [old[20], old[21]] = [sum & 0xff, sum >> 8];
-  const a = volume(old, "A");
-  const s = volume(starter, "A");
-  for (const f of s.list()) if (!["SHELL.SVC", "SHELL.COM", "STARTUP.CMD"].includes(f.name)) a.write(f.name, s.read(f.name));
-  const OLD_MON3 = JSON.parse(readFileSync(new URL("./fixtures/mon3-55f0171.json", import.meta.url), "utf8"));
-  a.write("MON3.SVC", Buffer.from(OLD_MON3.file, "base64"));
-  a.write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"));
-  a.write("NOTES.TXT", Buffer.from("my own notes\r\n\x1a", "latin1"));
-  const got = prepareCard(old, "tms", "40", starter);
-  assert.equal(got.problem, null);
-  assert.equal(got.changed, true);
-  const upgraded = volume(old, "A");
-  const files = upgraded.list().map((f) => f.name);
-  assert.ok(files.includes("SHELL.COM") && !files.includes("SHELL.SVC"), "the starter card's one shell, SHELL.COM");
-  assert.match(Buffer.from(upgraded.read("STARTUP.CMD")).toString("latin1"), /^SHELL\.COM\r\n/, "first in STARTUP.CMD");
-  const m = boot(old, { tms: true, matrix: true, width: 40 });
-  const t = m.command("CD ?", { prompt: P });
-  assert.match(t, /\r\nSYSTEM +A:\r\nWORK +B:\r\nA:SYSTEM>$/, "this stage's shell, the old card's two volumes");
-  assert.equal(pageOf(m), 0, "the transient shell: no resident page");
-  assert.equal(m.read(m.sym("DRVTAB") + 8 + 7), 0, "B:'s flags 0");
-  assert.ok(Buffer.from(volume(old, "A").read("NOTES.TXT")).toString("latin1").startsWith("my own notes"), "its files kept");
 });
 
 // --- S2-13 The docs ----------------------------------------------------------------

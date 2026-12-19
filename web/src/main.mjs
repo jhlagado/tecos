@@ -4,7 +4,7 @@
 
 import { Machine, symbolsFromD8 } from "../../host/machine.mjs";
 import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
-import { needsUpgrade, prepareCard } from "../../host/card.mjs";
+import { prepareCard } from "../../host/card.mjs";
 import { parseContainer, volumePayload } from "../../tools/lib/container.mjs";
 import { CpmVolume } from "../../tools/lib/cpmfs.mjs";
 import { buildRecipe } from "../../tools/lib/recipe.mjs";
@@ -85,16 +85,15 @@ async function powerOnNow() {
   // cannot write the card while it is
   // prepared, as at a real power-off.
   state.machine = null;
-  // A card from before the shell, or from an older starter card, takes the
-  // starter card's files: the recipe says whether it needs them.
-  let starter = null;
+  // A card whose files differ from the starter card's is offered a new
+  // starter card; the page changes only its display line.
+  let recipe = null;
   try {
-    const recipe = await starterRecipe();
-    if (needsUpgrade(state.card, recipe)) starter = await starterCard(recipe);
+    recipe = await starterRecipe();
   } catch {
-    // No starter card to hand: the card gets its display line alone.
+    // No recipe to hand: the card gets its display line alone.
   }
-  const { problem, note, changed } = prepareCard(state.card, state.display, state.width, starter);
+  const { problem, note, changed } = prepareCard(state.card, state.display, state.width, recipe);
   if (changed) state.cardDirty = true;
   const { rom, symbols } = await loadRom();
   state.machine = new Machine({

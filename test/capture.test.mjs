@@ -10,11 +10,11 @@ import { resolve } from "node:path";
 import { ROOT, VDP_SVC, program, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
 
-test("capture follows named prompts after a drive change and CD A:, then GAMES's own startup after reset", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "B:", "A:", "CD A:GAMES", "@reset"], { encoding: "utf8", timeout: 120_000 });
+test("capture follows named prompts after a drive change and CD A:, then BASIC's own startup after reset", () => {
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "B:", "A:", "CD A:BASIC", "@reset"], { encoding: "utf8", timeout: 120_000 });
   assert.match(out, /B:WORK>A:/);
-  assert.match(out, /A:GAMES>\n/);
-  assert.match(out, /A: GAMES *\n[^]*A:GAMES>SHELL\.COM\n[^]*A:GAMES>\n$/, "the reset keeps GAMES on A:, whose STARTUP.CMD starts the transient shell");
+  assert.match(out, /A:BASIC>\n/);
+  assert.match(out, /A: BASIC *\n[^]*A:BASIC>SHELL\.COM\n[^]*A:BASIC>\n$/, "the reset keeps BASIC on A:, whose STARTUP.CMD starts the transient shell");
 });
 
 test("@press sends a key and goes on without a prompt: D, I, R, then Return run DIR (KB-25)", () => {
