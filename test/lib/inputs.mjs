@@ -44,3 +44,35 @@ export function pinned(name) {
 export function check(input) {
   if (input.problem) throw new Error(input.problem);
 }
+
+/**
+ * Inputs a test reads together, as one: skipped while any of them is, failing
+ * check() on the first problem, at the first input's path.
+ */
+export function together(...inputs) {
+  const skip = inputs.map((i) => i.skip).find(Boolean) ?? false;
+  return { path: inputs[0].path, skip, problem: inputs.map((i) => i.problem).find(Boolean) };
+}
+
+const tables = new Map();
+
+/**
+ * The address of LABEL in the pinned symbol file SYM, which holds one
+ * "HHHH NAME" line a label, as TAS writes it. Undefined while SYM is skipped
+ * or fails its pin, so that check() reports it first.
+ */
+export function address(sym, label) {
+  if (sym.skip || sym.problem) return undefined;
+  let table = tables.get(sym.path);
+  if (!table) {
+    table = new Map();
+    for (const line of readFileSync(sym.path, "latin1").split(/\r?\n/).filter(Boolean)) {
+      const [, hex, name] = line.match(/^([0-9A-F]{4}) (\S+)$/) ?? [];
+      if (!name) throw new Error(`${sym.path}: not a symbol line: ${line}`);
+      table.set(name, parseInt(hex, 16));
+    }
+    tables.set(sym.path, table);
+  }
+  if (!table.has(label)) throw new Error(`${sym.path} has no ${label}`);
+  return table.get(label);
+}

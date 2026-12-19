@@ -13,7 +13,7 @@ import { createContainer, descriptorAt, headerChecksum, parseContainer } from ".
 import { Machine } from "./lib/machine.mjs";
 import { GLCD_SVC, VDP_SVC, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
 import { mon3Svc } from "./lib/mon3.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+import { address, check, pinned, together } from "./lib/inputs.mjs";
 import { MUTANTS } from "./lib/coalesce.mjs";
 import { cacheState, fileBlock } from "./lib/cache-pending.mjs";
 import { publicContext } from "./lib/public-caller.mjs";
@@ -903,7 +903,8 @@ test("S2-11 mutant: MNC and MTW, as the bdos 11 cost sees them", { timeout: 600_
 // VDP at 80 columns, as measured on A: coalescing's ROM. The qualified ROM's
 // VDP console is its own, CON PICO 80; this build's is VDP.SVC, CON VDP 80.
 const TED_BASE = { type100: 14243.6, down40: 3740.2, save: 855.8 };
-const TED = pinned("TED.COM");
+const TED_SYM = pinned("TED ted.sym");
+const TED = together(pinned("TED.COM"), TED_SYM);
 
 /** Same editor, card and keys on each ROM; measure only at the editor's read loop. */
 function tedCost(selected) {
@@ -920,7 +921,11 @@ function tedCost(selected) {
   m.bootText = m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 80_000_000 });
   m.runUntil(() => m.ready(), 200_000_000, "the first input request");
   assert.equal(createHash("sha256").update(Uint8Array.from({ length: 0x4000 }, (_, i) => m.read(0xc000 + i))).digest("hex"), createHash("sha256").update(selected.rom).digest("hex"));
-  const readLoop = 0x2176, inputReturn = 0x217e, wrapperReturn = 0x112, cursor = 0x24ca, length = cursor - 2; // TED 6d316cb (716ce03: 20DCh): the read loop, REABYTLO, at 2176h, the cursor at 24CAh (build/ted/ted.sym)
+  // TED's read loop, REABYTLO, its cursor and its length move with each build,
+  // so they come from its symbol file. The input request returns 8 bytes into
+  // the read loop, after its call to TED's BDOS wrapper at 010Bh, which the
+  // two byte checks below hold; the wrapper's own return is 112h.
+  const readLoop = address(TED_SYM, "REABYTLO"), inputReturn = readLoop + 8, wrapperReturn = 0x112, cursor = address(TED_SYM, "CURSOR"), length = address(TED_SYM, "LENGTH");
   assert.deepEqual(editor.slice(0xb, 0x17), Uint8Array.from([0xdd, 0xe5, 0xfd, 0xe5, 0xcd, 5, 0, 0xfd, 0xe1, 0xdd, 0xe1, 0xc9]));
   assert.deepEqual(editor.slice(readLoop - 0x100, readLoop - 0x100 + 12), Uint8Array.from([0x11, 0xff, 0, 0x0e, 6, 0xcd, 0x0b, 1, 0xb7, 0x28, 0xf5, 0xc9]));
   const owner = () => {
@@ -980,11 +985,11 @@ function tedCost(selected) {
 test("S2-11 ted cost", { skip: TED.skip, timeout: 900_000 }, (t) => {
   const qualified = tedCost(QUALIFIED_POLL), current = tedCost(romFor());
   t.diagnostic(JSON.stringify({ qualified, current }));
-  // TED 6d316cb (ABI 6, 64 KB documents) on the qualified ABI 5 ROM, which has
-  // no RAM service entry: 19,889.88325, 4813.0355 and 848.71575. The typing
-  // check stays against TED dbcffc1's 15,062.795 there, so the slower old-ROM
-  // figure loosens nothing.
-  assert.deepEqual(qualified, { type100: 19_889.88325, down40: 4813.0355, save: 848.71575 }); // TED 716ce03: 19,889.103, 4880.988 and 848.708; before TED 716ce03: 15,062.795, 3874.30625 and 849.0035; TED dbcffc1 on the qualified ROM (9cbb955: 14,740.1025, 3844.23675 and 850.48475); TED 9cbb955 on the qualified ROM, its document on the card and its rows moved by ESC [ L and M (444cf3e: 14,672.73225, 3820.24775 and 849.96825; 28d9cc7: 14,308.53575, 3777.948 and 858.9065); its routine heads in RST 1 to RST 5 (70ff3df: 14,246.481, 3742.94325 and 858.75025; dc0cd0f: 14,245.581, 3742.44325 and 858.707; d97a5b2: save 858.5635; e5b72f4 and cf5460c: down40 3742.13325)
+  // TED 1d09f4f (ABI 6, 64 KB documents, its workspace after its screens) on
+  // the qualified ABI 5 ROM, which has no RAM service entry: 19,056.69375,
+  // 4658.2025 and 847.07625. The typing check stays against TED dbcffc1's
+  // 15,062.795 there, so the slower old-ROM figure loosens nothing.
+  assert.deepEqual(qualified, { type100: 19_056.69375, down40: 4658.2025, save: 847.07625 }); // TED 6d316cb: 19,889.88325, 4813.0355 and 848.71575; TED 716ce03: 19,889.103, 4880.988 and 848.708; before TED 716ce03: 15,062.795, 3874.30625 and 849.0035; TED dbcffc1 on the qualified ROM (9cbb955: 14,740.1025, 3844.23675 and 850.48475); TED 9cbb955 on the qualified ROM, its document on the card and its rows moved by ESC [ L and M (444cf3e: 14,672.73225, 3820.24775 and 849.96825; 28d9cc7: 14,308.53575, 3777.948 and 858.9065); its routine heads in RST 1 to RST 5 (70ff3df: 14,246.481, 3742.94325 and 858.75025; dc0cd0f: 14,245.581, 3742.44325 and 858.707; d97a5b2: save 858.5635; e5b72f4 and cf5460c: down40 3742.13325)
   assert.ok(current.type100 / 15_062.795 - 1 <= 0.05, `typing: ${current.type100} ms against TED dbcffc1 on the qualified ROM, 15,062.795`);
   assert.ok(current.down40 <= 4148.962, `movement: ${current.down40} ms`); // VDP.SVC drawing the VDP console in place of the ROM (KD-485): 1.03 ms more over 40 downs, the qualified ROM's figure the same; 4147.932 before; TED dbcffc1, 30 ms more over 40 downs (0.7%) on both ROMs; 4117.9025 before; the keys' tails in one scanned table, 0.47 ms more over 40 keys (47 T-states a key) as the ROM's later code moves; 4117.4325 before; TED 9cbb955, 69 ms slower over 40 arrows (1.7%) than 28d9cc7, as on the qualified ROM (444cf3e: 4093.4435); the ROM's Fn and Shift arrow tests add about 0.4 ms; 4048.42225 before; 4013.4175 before TED 28d9cc7, 35 ms slower over 40 arrows (0.9%), its RST calls; 4012.9175 before TED 70ff3df, 0.5 ms slower on both ROMs; 4012.4675 before TED d97a5b2 (0.31 ms on the qualified ROM) and the Fn tail pointer (0.14 ms over 40 arrows)
   assert.ok(current.save <= 1686.94425, `save: ${current.save} ms`); // VDP.SVC on A: (KD-485), which moves NOTES.TXT and adds a directory entry: 3.65 ms more; the qualified ROM's save, with VDP.SVC put on its card too, rose 12.7 ms; 1683.291 before; 1683.13475 before TED 28d9cc7, 0.16 ms slower; 1683.0915 before TED 70ff3df, 0.043 ms slower on both ROMs; 1682.95425 before TED dc0cd0f, 0.14 ms slower on both ROMs

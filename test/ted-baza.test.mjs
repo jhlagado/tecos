@@ -5,8 +5,9 @@
 // last TIMES.COM kept byte for byte; a project on B: builds with A:'s BAZC,
 // which finds BAZC.RTL on the drive it was loaded from. Emulator evidence. TED.COM,
 // BAZC.COM and BAZC.RTL are pinned inputs (test/inputs.json), the starter
-// card's bytes (test/starter.test.mjs), with BAZ.COM for F5. The first
-// test runs under the resident SHELL.SVC and the transient A:SHELL.COM.
+// card's bytes (test/starter.test.mjs), with BAZ.COM for F5 and TED's symbol
+// file for its cursor. The first test runs under the resident SHELL.SVC and
+// the transient A:SHELL.COM.
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -14,16 +15,17 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ROOT, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+import { address, check, pinned, together } from "./lib/inputs.mjs";
 import { reloads, transient, withTransient } from "./lib/transient.mjs";
 
-const TED = pinned("TED.COM");
+const SYM = pinned("TED ted.sym");
+const TED = together(pinned("TED.COM"), SYM);
 const BAZC = pinned("BAZC.COM");
 const RTL = pinned("BAZC.RTL");
 const BAZ = pinned("BAZ.COM");
 const SKIP = TED.skip || BAZC.skip || RTL.skip || BAZ.skip;
 const SOURCE = readFileSync(resolve(ROOT, "programs/TIMES.BAS"), "utf8");
-const CURSOR = 0x24ca; // the cursor's offset in TED's text (test/ted.test.mjs)
+const CURSOR = address(SYM, "CURSOR"); // the cursor's offset in TED's text, from its symbol file (test/ted.test.mjs)
 const LIMIT = 100_000_000; // each step's cycles: a stall fails in seconds, naming the step
 const BAD = "95 PRINT (";
 // TED's text holds CR LF: line 10 starts after nine lines and their ends.

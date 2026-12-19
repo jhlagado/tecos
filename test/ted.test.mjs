@@ -1,10 +1,10 @@
 // TED, the editor of the other study's tools, on Tecos: it edits, saves and
 // reopens a file at every console's size, opens at a line, and runs the round
 // of F9, ^T D and F5 with TAS, under the resident SHELL.SVC and the
-// transient A:SHELL.COM. Emulator evidence. TED.COM and TAS.COM are
-// pinned inputs (test/inputs.json). CURSOR and TEXCAP are TED's own words,
-// from the listing of TED's build (build/ted/ted.sym); the workspace at 2400h
-// holds them, and the pin's hash holds the build.
+// transient A:SHELL.COM. Emulator evidence. TED.COM, its symbol file and
+// TAS.COM are pinned inputs (test/inputs.json). CURSOR, LENGTH and TEXCAP
+// are TED's own words, read by label from the symbol file of the same TED
+// build, since its workspace moves with each build.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -13,13 +13,15 @@ import assert from "node:assert/strict";
 import { ROOT, SHELL_SVC, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { displayFiles, RESIDENT_LINES, startupBytes } from "../tools/lib/starter.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+import { address, check, pinned, together } from "./lib/inputs.mjs";
 import { reloads, transient, withTransient } from "./lib/transient.mjs";
 
-const TED = pinned("TED.COM");
+const SYM = pinned("TED ted.sym");
+const TED = together(pinned("TED.COM"), SYM);
 const TAS = pinned("TAS.COM");
-const CURSOR = 0x24ca; // the cursor's offset in the text
-const TEXCAP = 0x2551; // the room for edits in RAM (TED dbcffc1's build/ted/ted.sym, as 9cbb955's)
+const CURSOR = address(SYM, "CURSOR"); // the cursor's offset in the text
+const LENGTH = address(SYM, "LENGTH"); // the document's length
+const TEXCAP = address(SYM, "TEXCAP"); // the room for edits in RAM
 const NOTES = "hello\nsecond line\n";
 const EDITED = "hello\nYsecond line\n";
 // Line 2 fails: 256 doesn't fit A. A ';' typed at the error's column makes it a comment.
@@ -292,7 +294,6 @@ test("TED B:HELLO.ASM from A: opens B:'s file, and F9 builds it on B: with A:'s 
 // TED keeps its document on the card and only its edits in RAM, so a file
 // is not bounded by the TPA: up to 65,535 bytes, its offsets being 16-bit.
 // TEXCAP is the room left for the edits.
-const LENGTH = CURSOR - 2; // the document's length
 const bigFile = (bytes) => {
   const line = Buffer.from("x".repeat(62) + "\r\n", "latin1");
   return Buffer.concat(Array.from({ length: bytes / 64 }, () => line));
