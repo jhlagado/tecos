@@ -60,7 +60,7 @@ globalThis.__ccpTraceModel = {
 once('import { test } from "node:test";', 'const test = globalThis.__ccpTraceModel.register;');
 once('return { input, output, calls, peak: log.peak() };',
   'return { input, output, calls, peak: log.peak(), trace: log.calls() };');
-once('  assert.deepEqual(m.violations, []);', `  globalThis.__ccpTraceModel.capture({ rows, violations: [...m.violations], romSymbols: Object.fromEntries(m.symbols), shellTable: m.read(m.sym("SHOWN")) | (m.read(m.sym("SHOWN") + 1) << 8), serviceHeadPage: m.read(m.sym("SVCHEAD")) });
+once('  assert.deepEqual(m.violations, []);', `  globalThis.__ccpTraceModel.capture({ rows, violations: [...m.violations], romSymbols: Object.fromEntries(m.symbols), serviceHeadPage: m.read(m.sym("SVCHEAD")) });
   assert.deepEqual(m.violations, []);`);
 source = source.replace(/from (["'])(\.[^"']+)\1/g, (_whole, _quote, specifier) =>
   `from ${JSON.stringify(pathToFileURL(resolve(dirname(path), specifier)).href)}`);
@@ -75,14 +75,7 @@ try {
   assert.equal(captures.length, 3, 'every original group produced complete rows');
   assert.deepEqual(captures.map(c => c.rows.length), [49, 10, 1]);
   const url = relative => pathToFileURL(resolve(root, relative)).href;
-  const { romFor, SHELL_SVC } = await import(url('test/lib/fixtures.mjs'));
-  const { makeSvc } = await import(url('tools/lib/svc.mjs'));
-  const shell = await makeSvc(resolve(root, 'services/shell.asm'), { work: resolve(root, 'build/svc') });
-  assert.equal(sha(shell.file), sha(SHELL_SVC), 'captured shell and symbol map agree');
-  for (const capture of captures) {
-    capture.shellBase = capture.shellTable ? capture.shellTable - shell.symbols.TABLE : null;
-    if (capture.shellBase !== null) assert.equal(capture.shellBase & 255, 0, 'installed shell base is page aligned');
-  }
+  const { romFor } = await import(url('test/lib/fixtures.mjs'));
   verify(); verifyHost();
   writeFileSync(out, JSON.stringify({
     classification: 'paired-trace model, not a test pass', pin, clean: true,
@@ -92,8 +85,7 @@ try {
     inputManifestSha256: sha(inputBytes), inputPins,
     tasSha256, tasHostPin: hostPin, tasHostTrackedClean: true,
     fixtureSha256: sha(readFileSync(resolve(root, 'test/fixtures/ccp-operands.json'))),
-    romSha256: sha(romFor().rom), shellSha256: sha(SHELL_SVC),
-    shellSymbolsOffsets: shell.symbols, captures, exceptions,
+    romSha256: sha(romFor().rom), captures, exceptions,
   }, null, 2) + '\n');
   verify(); verifyHost();
 } finally {

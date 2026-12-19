@@ -1,4 +1,4 @@
-; SHELL.SVC's input and output: the
+; SHELL.COM's input and output: the
 ; prompt and console helpers. Included
 ; by shell.asm.
 

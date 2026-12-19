@@ -1,4 +1,4 @@
-; Both shells use this lookup, of the
+; The shell's built-in lookup, of the
 ; piece at PIECE in upper case. SHTAB
 ; holds each keyword, its last byte
 ; with bit 7 set, and its handler,

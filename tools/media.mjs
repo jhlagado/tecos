@@ -140,10 +140,7 @@ below four 64-byte allocation-vector slots, a page, including the spare
 drives C: and D:.
 The startup shell, SHELL.COM, takes no resident pages, so the word stays
 there until a service loads: B600h, leaving 46,336 bytes, with the VDP's
-driver and B500h, 46,080, with the GLCD's. The resident SHELL.SVC, which
-only a card from an earlier starter holds, takes five pages more: B400h,
-45,824, alone, B100h, 45,056, with the VDP's driver and B000h, 44,800,
-with the GLCD's.
+driver and B500h, 46,080, with the GLCD's.
 The two-volume reference card, with no drives field, instead has
 ${hex(census.ram.cards.twoVolume.entry)} and ${census.ram.cards.twoVolume.tpa} bytes bare. The word at 0001h points into the RAM BIOS table at
 ${hex(census.ram.ramBios)}.

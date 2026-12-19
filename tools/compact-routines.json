@@ -891,29 +891,7 @@
     "WORD",
     "NUM"
   ],
-  "services/shell.asm": [
-    "INIT",
-    "REMOVE",
-    "ENTRY",
-    "LINE",
-    "LN2",
-    "NEXT",
-    "TYPED",
-    "FIRST",
-    "LEAD",
-    "SPLIT",
-    "SKIPSB",
-    "PUTZ",
-    "FOLD",
-    "KEYWORD",
-    "SCRCHK",
-    "HAND",
-    "CMDDEL",
-    "BADW",
-    "FAILED",
-    "CMDSCR"
-  ],
-  "services/shellcmd.asm": [
+  "programs/shellcmd.asm": [
     "CMDSVC",
     "CMDCOPY",
     "CPGO",
@@ -927,7 +905,7 @@
     "DOSSEQ",
     "PUTHEX"
   ],
-  "services/shellio.asm": [
+  "programs/shellio.asm": [
     "STOPEN",
     "SOPENF",
     "SLINE",
@@ -947,17 +925,7 @@
     "HSTART",
     "HSTO"
   ],
-  "services/shellcd.asm": [
-    "CMDCD",
-    "VWALKQ",
-    "LBLADR",
-    "DRVLBL",
-    "PUTDRV",
-    "CMDCLS",
-    "CMDECHO",
-    "CMDPAU"
-  ],
-  "services/shelldir.asm": [
+  "programs/shelldir.asm": [
     "CMDDIR",
     "DIRPAT",
     "LSTNL",
@@ -977,13 +945,6 @@
     "DAGGET",
     "DAGWILD"
   ],
-  "services/shellovl.asm": [
-    "PARSEFCB",
-    "UNAMBIG",
-    "OVDIR",
-    "OVLOAD",
-    "OVBACK"
-  ],
   "src/cpm/ccpdir.asm": [
     "RCMDCD",
     "RPUTCDN",
@@ -998,7 +959,7 @@
     "RCFAILR",
     "drvVol"
   ],
-  "services/shellkey.asm": [
+  "programs/shellkey.asm": [
     "BUILTIN"
   ],
   "src/cpm/ccpts.asm": [

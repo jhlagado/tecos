@@ -1,14 +1,13 @@
-; SHELL.SVC's built-ins that left the
-; ROM: SERVICES and COPY, in the
-; overlay. Included by shell.asm, whose
-; loader enters each handler with HL
-; after its word.
+; SHELL.COM's built-ins SERVICES and
+; COPY, with the helpers they share.
+; Included by shell.asm, which enters
+; each handler with HL after its word.
 
 ; SERVICES: each resident from the
-; lowest owner, B at LINE, upward: its
+; lowest owner, B at entry, upward: its
 ; header's name and its pages, up to
 ; the next owner or the stub's page, C
-; at LINE. Each line starts with CR LF,
+; at entry. Each line starts with CR LF,
 ; so the ROM's blank line after the
 ; last is its line end, as before.
 
@@ -441,8 +440,8 @@ NOFIL:    DB    "NO FILE$"
 EXIST:    DB    "FILE EXISTS$"
 ALLQ:     DB    "ALL (Y/N)?$"
 
-; Overlay only, from here: the parser,
-; the FCB check and the name printer.
+; The parser, the FCB check and the
+; name printer.
 
 ; The ROM's name parser, TN_PARSE: the
 ; name at HL into the 36-byte FCB at

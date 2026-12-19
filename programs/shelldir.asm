@@ -1,10 +1,9 @@
-; SHELL.SVC's DIR, with each file's size
+; SHELL.COM's DIR, with each file's size
 ; in bytes, and the numbers it prints.
-; Included by shell.asm, whose LINE
-; enters CMDDIR with HL after its word.
+; Included by shell.asm, which enters
+; CMDDIR with HL after its word.
 
-; DIR /W, the ROM's wide listing, goes
-; to the ROM before the overlay. DIR
+; DIR /W is shell.asm's own. DIR
 ; [d:][name] lists each match not
 ; hidden, one a row: its name and its
 ; size, the maximum end record times
@@ -244,7 +243,7 @@ FREEM:    DB    " free on $"
 ; CFCB as a pattern, every name if none,
 ; then the line's CR LF. A bad name or
 ; text after it is refused. DIR and
-; SHELL.COM's DIR /W share it.
+; DIR /W share it.
 
 DIRPAT:
   ld de,CFCB     ; the pattern

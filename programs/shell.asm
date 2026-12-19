@@ -74,7 +74,7 @@ typed:
   call BDOS
   jr FAILED      ; only invalid input
 
-%INCLUDE "../services/shellkey.asm"
+%INCLUDE "shellkey.asm"
 
 ; An unknown tool is refused.
 
@@ -160,9 +160,9 @@ CFCB      EQU   DBASE+$2140
 CFEX      EQU   CFCB+12
 STKTOP    EQU   CFCB+36+48
 
-%INCLUDE "../services/shellio.asm"
-%INCLUDE "../services/shelldir.asm"
-%INCLUDE "../services/shellcmd.asm"
+%INCLUDE "shellio.asm"
+%INCLUDE "shelldir.asm"
+%INCLUDE "shellcmd.asm"
 
 ; /W selects the compact listing, its
 ; pattern after the W. Another switch
