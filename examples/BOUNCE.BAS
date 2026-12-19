@@ -1,9 +1,9 @@
 10 REM Bounce: sprites on the VDP from BAZ BASIC
 20 REM Tap A left, D right, W up or S down, or use the
 25 REM arrow keys. Q quits
-30 REM The ROM services: video claims the screen,
-40 REM tone beeps and the font gives its address
-50 DEF CALL vi = ROM 3: DEF CALL bp = ROM 4: DEF CALL ft = ROM 15
+30 REM The ROM services: video claims the screen
+40 REM and glyph unpacks one character's rows
+50 DEF CALL vi = ROM 3: DEF CALL gl = ROM 17
 60 REM The VDP console's entries: register,
 70 REM fill VRAM and copy RAM to VRAM
 80 DEF CALL vr = "VDP", 3, 8: DEF CALL vf = "VDP", 3, 9
@@ -14,8 +14,9 @@
 130 FOR i = 0 TO 7: READ v: CALL vr, b = i, a = v: NEXT
 140 DATA 0, 194, 6, 128, 0, 54, 7, 1
 150 CALL vf, hl = 0, de = 16384, a = 0
-160 REM The ROM's font for characters 32 to 127
-170 CALL ft: f = REG("HL"): CALL vw, hl = 256, de = f, bc = 768
+160 REM The ROM's font for characters 32 to 127, a glyph at a time
+170 g$ = "12345678": FOR c% = 32 TO 127: CALL gl, b = c%, hl = g$
+175 CALL vw, hl = 256 + 8 * (c% - 32), de = g$, bc = 8: NEXT
 180 REM Two stars, characters 1 and 2, and a brick, 8
 190 p$ = "": FOR i = 1 TO 16: READ v: p$ = p$ + CHR$(v): NEXT
 200 CALL vw, hl = 8, de = p$, bc = 16
@@ -64,19 +65,19 @@
 572 IF x%(i%) < 8 THEN 580
 574 IF x%(i%) <= 232 THEN 590
 580 dx%(i%) = 0 - dx%(i%): x%(i%) = x%(i%) + dx%(i%)
-585 x%(i%) = x%(i%) + dx%(i%): CALL bp, b = 40, de = 30
+585 x%(i%) = x%(i%) + dx%(i%)
 590 y%(i%) = y%(i%) + dy%(i%)
 592 IF y%(i%) < 8 THEN 600
 594 IF y%(i%) <= 168 THEN 605
 600 dy%(i%) = 0 - dy%(i%): y%(i%) = y%(i%) + dy%(i%)
-602 y%(i%) = y%(i%) + dy%(i%): CALL bp, b = 50, de = 30
+602 y%(i%) = y%(i%) + dy%(i%)
 605 REM A ball falling onto the ship is caught
 606 IF dy%(i%) <= 0 THEN 620
 608 d% = x%(i%) - px%: IF d% < 0 THEN d% = 0 - d%
 610 IF d% >= 14 THEN 620
 612 d% = y%(i%) - py%: IF d% < 0 THEN d% = 0 - d%
 614 IF d% >= 14 THEN 620
-616 dy%(i%) = 0 - dy%(i%): sc% = sc% + 1: GOSUB 800: CALL bp, b = 20, de = 80
+616 dy%(i%) = 0 - dy%(i%): sc% = sc% + 1: GOSUB 800
 620 ad% = a%(i%): CALL vf, hl = ad%, de = 1, a = y%(i%)
 625 ad% = ad% + 1: CALL vf, hl = ad%, de = 1, a = x%(i%)
 630 NEXT

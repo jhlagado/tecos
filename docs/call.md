@@ -14,12 +14,12 @@ statements in the language. `examples/BOUNCE.BAS` is a complete example.
 ```
 
 - **`ROM n`** is the Tecos service numbered n, 0 to 255, called through
-  the ABI 6 RAM entry at BF40h with n in C. The services include 3
-  `VIDEO`, 4 `TONE`, 5 `JOY`, 6 `KEYS` and 17 `TNGLYPH` (Tecos
+  the ABI 6 RAM entry at BF40h with n in C. The services include 0
+  `TN_INFO`, 3 `TN_VIDEO`, 6 `TN_KEYS` and 17 `TN_GLYPH` (Tecos
   `docs/rom-services.md`).
 - **`"NAME",version,entry`** is entry number `entry`, counting from 0, in
   the entry table of the service record NAME, of that version or later.
-  The ROM's `TNFIND` service finds the record when the `DEF CALL` runs. If
+  The ROM's `TN_FIND` service finds the record when the `DEF CALL` runs. If
   there is none, the `DEF CALL` stops the program with UNDEF'D FUNCTION.
   The VDP console's record is `VDP`. Its entries 8 to 11 write a VDP
   register, fill VRAM, copy RAM to VRAM and copy VRAM to RAM.
@@ -72,7 +72,8 @@ seen. An error that `ON ERROR` traps changes nothing.
 ## Results: REG
 
 ```basic
-120 CALL jo: j = REG("B")
+110 DEF CALL nf = ROM 0
+120 CALL nf: f = REG("B")
 ```
 
 After a `CALL`, `REG("r")` is the value the routine left in register r:
