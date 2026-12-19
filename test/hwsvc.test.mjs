@@ -10,7 +10,6 @@ import { resolve } from "node:path";
 import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
 import { ABI, ROOT, boot, program, romFor, standardCard } from "./lib/fixtures.mjs";
 import { fontGlyphs } from "../tools/lib/font.mjs";
-import { bounceTone } from "../tools/lib/bounce-source.mjs";
 
 const HWSVC = romFor().symbols.get("TEC_SVC");
 // The hardware selectors; 1, 4, 5, 7 and 8 are retired (ABI 6.2) and refuse.
@@ -171,12 +170,6 @@ function outs(m, fn) {
 }
 
 const localIO = await program("localio");
-test("BOUNCE embeds the same PlayTone bytes as the native programs", () => {
-  const first = localIO.symbols.PLAYTONE - 0x0100;
-  const end = localIO.symbols.RTCCLOCK - 0x0100;
-  assert.deepEqual(bounceTone, Array.from(localIO.bytes.subarray(first, end)));
-});
-
 function linked(m, name, args) {
   put(m, 0x0100, localIO.bytes);
   return svc(m, 255, { ...args, entry: localIO.symbols[name] });

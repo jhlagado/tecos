@@ -18,7 +18,9 @@ function launch(image) {
   return m;
 }
 
-const image = starterOn("GAMES", Uint8Array.from(readFileSync("dist/starter.img")));
+// The card ships Caverns as source: the audit takes the built game.
+const image = starterOn("BASIC", Uint8Array.from(readFileSync("dist/starter.img")));
+volume(image, "A").write("CAVERNS.COM", readFileSync("programs/CAVERNS.COM"));
 const m = launch(image);
 assert.match(keys(m, "restore"), /No valid saved game/);
 assert.match(keys(m, "take compass"), /compass/i);

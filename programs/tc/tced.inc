@@ -162,6 +162,11 @@ do:
 ; Insert character A.
 
 insert:
+  ld b,a
+  ld a,(SelWas)
+  or a
+  ld a,b
+  jp nz,typeOver ; over the lines
   push af
   ld c,1         ; one byte of room
   call edRoom

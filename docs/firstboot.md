@@ -44,26 +44,29 @@ Type each command on the keyboard and press Enter.
 | Step | Type | You should see |
 | --- | --- | --- |
 | 1 | Put the card in, then switch on. | `Tecos 0.1 for TEC-1G`, then the prompt `A:SYSTEM>`. With a GLCD, the screen moves to the GLCD. |
-| 2 | `DIR` | A list of files, among them `SAMPLE.ASM`, `TIMES.BAS` and `TAS.COM`. |
-| 3 | `TYPE TIMES.BAS` | A short BASIC program. |
-| 4 | `TAS SAMPLE` | The assembler runs and returns to `A:SYSTEM>`. |
-| 5 | `DIR` | `SAMPLE.COM` is now in the list. |
-| 6 | `SAMPLE` | `Hello from Tecos.`, the screen's size (`Screen: 20 by 4` on the LCD), a line on the LCD, `123456` on the 7-segment digits, and a beep. |
-| 7 | `BAZC TIMES` | The BASIC compiler runs and returns to `A:SYSTEM>`. |
-| 8 | `TIMES` | It asks for your name and a number, then prints that number's times table. |
-| 9 | `B:` | The prompt changes to `B:WORK>`. |
-| 10 | `COPY A:SAMPLE.ASM B:` | The prompt comes back. |
-| 11 | `DIR` | `SAMPLE.ASM` on B:. |
-| 12 | Switch off, wait five seconds, switch on. | `Tecos 0.1 for TEC-1G` and `A:SYSTEM>` again. |
-| 13 | `DIR` | `SAMPLE.COM` and `TIMES.COM` are still there. |
-| 14 | `B:` then `DIR` | `SAMPLE.ASM` is still on B:. |
+| 2 | `DIR` | A list of files, among them `SAMPLE.ASM`, `TAS.COM` and `TED.COM`. |
+| 3 | `TAS SAMPLE` | The assembler runs and returns to `A:SYSTEM>`. |
+| 4 | `DIR` | `SAMPLE.COM` is now in the list. |
+| 5 | `SAMPLE` | `Hello from Tecos.`, the screen's size (`Screen: 20 by 4` on the LCD), a line on the LCD, `123456` on the 7-segment digits, and a beep. |
+| 6 | `CD A:BASIC` | The prompt changes to `A:BASIC>`. |
+| 7 | `TYPE TIMES.BAS` | A short BASIC program. |
+| 8 | `BAZC TIMES` | The BASIC compiler runs and returns to `A:BASIC>`. |
+| 9 | `TIMES` | It asks for your name and a number, then prints that number's times table. |
+| 10 | `CD A:SYSTEM` | The prompt changes back to `A:SYSTEM>`. |
+| 11 | `B:` | The prompt changes to `B:WORK>`. |
+| 12 | `COPY A:SAMPLE.ASM B:` | The prompt comes back. |
+| 13 | `DIR` | `SAMPLE.ASM` on B:. |
+| 14 | Switch off, wait five seconds, switch on. | `Tecos 0.1 for TEC-1G` and `A:SYSTEM>` again. |
+| 15 | `DIR` | `SAMPLE.COM` is still there. |
+| 16 | `CD A:BASIC` then `DIR` | `TIMES.COM` is still there. |
+| 17 | `B:` then `DIR` | `SAMPLE.ASM` is still on B:. |
 
 **With a GLCD**, two more:
 
 | Step | Type | You should see |
 | --- | --- | --- |
-| 15 | `CON LCD` | The prompt moves to the LCD. |
-| 16 | `CON GLCD` | The prompt moves back to the GLCD. |
+| 18 | `CON LCD` | The prompt moves to the LCD. |
+| 19 | `CON GLCD` | The prompt moves back to the GLCD. |
 
 ## Sending the results
 

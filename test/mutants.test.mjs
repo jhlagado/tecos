@@ -1,6 +1,7 @@
 // The mutant harness credits a mutant's catch only to a test that passes on the
 // tree unmutated (KE-162), and finds a mutant's text in the one source that
-// holds it when its file has gone (KS38's moves). A tree of two files stands
+// holds it when its file has gone (KS38's moves), and refuses a mutant whose
+// text stands nowhere. A tree of two files stands
 // in for Tecos: a build that does nothing, and a test file with one test that
 // always fails and one that only the mutant breaks.
 
@@ -42,5 +43,7 @@ test("a test failing on the unmutated tree catches nothing, is named as not cred
   // And so is one whose tests all fail unmutated, whatever the mutant does.
   writeFileSync(resolve(tree, "test/y.test.mjs"), 'import { test } from "node:test";\ntest("stale", () => { throw new Error("stale"); });\n');
   await assert.rejects(mutate(tree, resolve(dir, "work"), [{ name: "no judge", edits: [text("src/value.asm", "GOOD", "BAD")], tests: ["test/y.test.mjs"] }]), /mutant no judge: no test of test\/y\.test\.mjs passes/);
+  // A mutant whose text stands nowhere is an error, named, never a quiet pass.
+  await assert.rejects(mutate(tree, resolve(dir, "work"), [{ name: "gone", edits: [text("tools/build.mjs", "ABSENT", "X")], tests: ["test/x.test.mjs"] }]), /tools\/build\.mjs: "ABSENT" found 0 times/);
   rmSync(dir, { recursive: true });
 });

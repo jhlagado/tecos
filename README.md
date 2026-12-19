@@ -35,8 +35,8 @@ not yet run on a physical board.
 
 On SYSTEM, type `LIVE HELLO` to debug the supplied example or `LIVE MARK`
 to create a project. Press E to edit, Esc to return to Debug, S to save
-and Q to quit. Keep the COM and TBG files together. The ASM volume
-includes LIVEX for exporting assembly. The starter uses the TAS build
+and Q to quit. Keep the COM and TBG files together. Every A: volume holds
+LIVEX for exporting assembly. The starter uses the TAS build
 that writes LIVE metadata. The ROM build keeps its own assembler pin.
 
 ## Build and test
@@ -161,28 +161,21 @@ screen, the GLCD or the LCD and type on the matrix keyboard; after `CON TTY`,
 type in the serial terminal instead. The card lives in the browser's IndexedDB and survives reloads.
 "New starter card" builds one from `starter.recipe.json`, checking every
 file's SHA-256: the same card as `dist/starter.img`, for there is one card.
-At power on the page brings a card made from an older starter card up to
-date and keeps its user's own files (`needsUpgrade` and `prepareCard` in
-`host/card.mjs`). On each volume the card shares with the starter card, by
-label, a file the starter card ships that the card lacks is added; one byte
-for byte an earlier starter card's is replaced; one its user changed, or
-marked read-only, is kept, and the page's note names it with the files added
-and replaced. `STARTUP.CMD` is left to the page's display line, and every
-other file is the user's. Which bytes an earlier starter card held is in
-`host/starter-history.mjs`, built from git history by `node
-tools/starter-history.mjs --rebuild` (starter card 27 on) and brought up to
-date by `npm run media` for the card it builds. So a card from starter card 39
-gets the `GLCD.SVC` that `CON GLCD` loads and the current `VDP.SVC`. A card
-saved before the shell, with neither shell file and either no `MON3.SVC` or the
-pre-shell version, also gets the starter card's `SHELL.COM`, and its
-`MON3.SVC` in place of the old one. `SHELL.COM` goes first in its
-`STARTUP.CMD`, and the card's later lines there, which the ROM alone never
-ran, now run under the shell. On a newer card a shell file its user erased
-stays erased. To boot to the bare CCP, remove the shell line from
-`STARTUP.CMD`. Type `A:SHELL.COM` to start it again. A card that already names
-a shell in `STARTUP.CMD` keeps its own copy and startup choice. If the files can't all be written, for a full volume or
-directory, none is, the card gets its display line alone and the page says
-why. Files can be copied onto and off the card from the page,
+At power on the page brings the card's programs and services up to the
+current starter card's and writes the display line into its `STARTUP.CMD`
+(`prepareCard` in `host/card.mjs`). On each writable volume the card shares
+with the starter card, by label, a `.COM`, `.SVC`, `.HLP` or `.RTL` file the
+starter card ships is written in user area 0 where the card lacks it or holds
+other bytes. Files in other user areas are left alone. A file that can't be
+read or written is skipped, and the note names it. Sources,
+text files, `STARTUP.CMD`, LIVE's `HELLO.COM` and `HELLO.TBG`, read-only
+files and the user's own files are left as they are, so a developer keeps a
+build of their own, `TED.COM` say, by marking it read-only. A program that doesn't
+fit is skipped, and the page's note names it. A card with two volumes named
+alike but for case keeps its programs as they are, and the note says why. A
+card that can't take the display's line still gets its programs. To boot to
+the bare CCP, remove the shell line from `STARTUP.CMD`. Type `A:SHELL.COM` to
+start it again. Files can be copied onto and off the card from the page,
 which resets the TEC-1G so CP/M sees the change.
 
 ## Cards
@@ -219,10 +212,19 @@ the transient shell, `SHELL.COM` ([docs/shell.md](docs/shell.md)), which adds
 `TYPE`, `ERA`, `REN`, `COPY`, `DEL` (another name for `ERA`), `SERVICES`,
 which lists the services loaded, `DIR` with each file's size, and lines of
 several commands. `EXIT` returns to the ROM's prompt and `A:SHELL.COM` starts
-it again. The starter card has four drives:
-A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
-each with the shell, `VDP.SVC`, `GLCD.SVC` and TED; B: holds WORK, the
-2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
+it again. The starter card has four drives.
+A: holds a bootable volume, SYSTEM at boot, ASM or BASIC, each with the same
+core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`, `MON3.SVC` and
+`MRUN.COM`, TAS, TED, TC, and LIVE's services, help and `LIVEX.COM`. SYSTEM
+adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example. ASM holds
+the assembly examples `SAMPLE.ASM`, `DEMO.ASM`, `LIFE.ASM` and `SNAKE9.ASM`,
+the MON-3 examples `HELLO3.ASM` and `M3DEMO.ASM`, and the includes they use.
+BASIC holds BAZ, BAZC and its runtime with the sources `TIMES.BAS`,
+`LIFE.BAS`, `BOUNCE.BAS` and `CAVERNS.BAS`, and `CAVERNS.TXT`. Every
+program built from a source on the card is built there by its user. Apart
+from `CAVERNS.TXT`, the adventure's rules and commands, every file on the
+card is source, a program or a service.
+B: holds WORK, the 2 MiB work disk, and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command
 name tries the current drive, then A:, for a COM file, so programs on A: run
 from B:. These commands work at the bare ROM prompt too, and each themed
@@ -241,7 +243,7 @@ same `!` and `&`, so a project's `ARGS X &Y` gives Fn+5's program the tail
 `SAMPLE.ASM` on the starter card is a first program to build and read:
 `TAS SAMPLE` assembles it and `SAMPLE` runs it, printing the screen's size,
 writing the LCD, lighting the digits and beeping through the ROM's services by
-`abi.inc`'s names. `TIMES.BAS` beside it is a first BASIC program, with its
+`abi.inc`'s names. `TIMES.BAS` on BASIC is a first BASIC program, with its
 keywords in capitals and its names in lower case: it asks a name and a number
 and prints that number's times table.
 `BAZC TIMES` compiles it with the card's `BAZC.COM` and `BAZC.RTL` and `TIMES`
@@ -251,26 +253,27 @@ runs Caverns' 26.8 KB source with the five-page resident shell of earlier
 cards and stops a statement it
 doesn't run yet with `NOT IMPLEMENTED`.
 
-The starter card also includes the author-refined Caverns BASIC source and
-`CAVERNS.TXT`. Select `CON VDP 80`, compile with `BAZC CAVERNS`, then run
-`CAVERNS`. Its executable is created by the user; the separate assembly
-comparison remains development-only. [Caverns](docs/caverns.md) records the
+BASIC holds Caverns' author-refined BASIC source and `CAVERNS.TXT`.
+There, select `CON VDP 80`, compile with `BAZC CAVERNS`, then run
+`CAVERNS`. The separate assembly comparison remains development-only. [Caverns](docs/caverns.md) records the
 current rules, qualification and provenance.
 
-`DEMO.ASM` is a tour of the hardware: `TAS DEMO` builds
+`DEMO.ASM` on ASM is a tour of the hardware: `TAS DEMO` builds
 `DEMO.COM` and `DEMO` runs it, showing the LCD, the 7-segment digits, the
 8 × 8 LEDs and the VDP in Graphics I, and `TED DEMO.ASM` reads it.
 
 The standalone `MON3.SVC` supplies BIN and Intel HEX loading and the MON-3
 `RST 10h` API for a compatible runner. Installing it returns to the Tecos
-prompt. Build the source-only example
-with `TAS HELLO3 HELLO3.BIN`. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
+prompt. On ASM, build the source-only example with
+`TAS HELLO3 HELLO3.BIN`. There, `TAS SNAKE9 SNAKE9.BIN` builds Snake9, and
+`MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
 for its client interface.
 
-`BOUNCE.BAS` is Baza's sprite
+`BOUNCE.BAS` on BASIC is Baza's sprite
 game: `BAZC BOUNCE` compiles it, showing a spinner while it works, and
 `BOUNCE` takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
-or the arrow keys, to steer the ship, and Q gives the display back. A BASIC
+or the arrow keys, to steer the ship, and Q gives the display back. The
+game is silent, by design, until BAZ BASIC has a sound design. A BASIC
 program that has claimed the display and stops on an error gives it back
 first, so its message shows. A command that names a `.COM` file runs it, and
 `NAME.SVC` installs a service.

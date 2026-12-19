@@ -106,7 +106,7 @@ and RESTORE cost no turns.
 STARTING THE GAME
 -----------------
 
-From the Tecos SYSTEM volume, type:
+On the Tecos BASIC volume, type:
 
   CON VDP 80
   BAZC CAVERNS

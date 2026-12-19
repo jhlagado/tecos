@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {ROOT,boot,volume} from '../test/lib/fixtures.mjs';
+import {ROOT,boot,starterOn,volume} from '../test/lib/fixtures.mjs';
 import {runtimeFooter} from './caverns-scenario.mjs';
 const read=p=>fs.readFileSync(ROOT+'/'+p),json=p=>JSON.parse(read(p));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -22,7 +22,7 @@ for(const room of full.rooms){
 const otherData=rows.filter(l=>Number(l.split(' ')[0])>=map.labels.EXIT_DATA).map(l=>l.replace(/^\d+ /,''));assert.ok(otherData.every(l=>l.startsWith('DATA ')));
 const source=prefix.concat([...roomData,...otherData].map((s,i)=>`${(prefix.length+i+1)*10} ${s}`)).join('\n')+'\n';
 fs.mkdirSync(ROOT+'/build/caverns',{recursive:true});fs.writeFileSync(ROOT+'/build/caverns/CAVFULL.BAS',source);
-const image=new Uint8Array(read('dist/starter.img')),a=volume(image,'A');
+const image=starterOn('BASIC'),a=volume(image,'A'); // BAZC is on the BASIC volume
 assert.equal(sha(a.read('BAZC.COM')),fixture.compilerSha256);assert.equal(sha(a.read('BAZC.RTL')),fixture.librarySha256);
 a.write('CAVFULL.BAS',Buffer.from(source),{text:true});
 const m=boot(image,{tms:true,matrix:true,width:80});m.enqueueInput('bazc cavfull\r','matrix');m.runUntilChecked(()=>{m.pumpInput();return !m.pending?.length&&m.ready();},800_000_000,'compile full-room control');assert.match(m.text(),/COM written/);assert.deepEqual(m.violations,[]);

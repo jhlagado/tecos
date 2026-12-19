@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {ROOT,boot,volume} from '../test/lib/fixtures.mjs';
+import {boot,starterOn,volume} from '../test/lib/fixtures.mjs';
 const [report,compilerDir,out]=process.argv.slice(2);
 assert.ok(out,'usage: COMPILER_BUILD.json COMPILER_DIR OUTPUT_DIR');
 const build=JSON.parse(readFileSync(report));
@@ -13,7 +13,7 @@ const compiler=readFileSync(resolve(compilerDir,'BAZC.COM')),rtl=readFileSync(re
 assert.equal(sha(compiler),build.compilerSha256);assert.equal(sha(rtl),build.librarySha256);
 mkdirSync(out,{recursive:true});const results=[];
 for(const name of ['TIMES','BOUNCE']){
- const image=new Uint8Array(readFileSync(ROOT+'/dist/starter.img')),a=volume(image,'A');
+ const image=starterOn('BASIC'),a=volume(image,'A'); // the BASIC volume holds the sources
  a.write('BAZC.COM',compiler);a.write('BAZC.RTL',rtl);
  const m=boot(image,{tms:true,matrix:true,width:80});
  m.enqueueInput('bazc '+name.toLowerCase()+'\r','matrix');

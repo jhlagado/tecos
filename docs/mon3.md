@@ -19,15 +19,21 @@ MON-3, the TEC-1G's own monitor, under Tecos. The MON-3 it follows is
 `jhlagado/debug80-tec1g-mon3` at `000c052`, whose ROM is the pinned
 `MON3.BIN` the tests compare it with (`test/inputs.json`). The old media build placed it
 beside the ROM and on the starter card. `HELLO3.ASM` is its source-only
-example, from `test/programs/hello3.asm`. First run `TAS HELLO3 HELLO3.BIN`
-on the card to build the image that MON-3 loads at 4000h
-(`test/starter.test.mjs`).
+example, from `test/programs/hello3.asm`, and the starter card ships it on
+its ASM volume. `TAS HELLO3 HELLO3.BIN` builds the image that MON-3 loads at
+4000h (`test/starter.test.mjs`). On the starter card the shipped standalone
+service runs it from ASM: `CD A:ASM` puts the volume on A:, `MON3.SVC`
+installs the service and returns to the Tecos prompt, and `MRUN HELLO3.BIN`
+loads the image and runs it.
 
 ## What the service is for
 
-Use `MON3.SVC` to run finished MON-3 programs on Tecos. For example,
-enter `MON3.SVC`, then type `LOAD SNAKE9.BIN` and `GO` at `MON3>` on
-the historical Viewer starter card. A BIN normally loads at 4000h. The load
+Use `MON3.SVC` to run finished MON-3 programs on Tecos. For example, with
+Snake9 built by `TAS SNAKE9 SNAKE9.BIN`, enter this service, then type
+`LOAD SNAKE9.BIN` and `GO` at `MON3>`. On the starter card the shipped
+standalone service does the same without a monitor prompt: after `CD A:ASM`,
+`TAS SNAKE9 SNAKE9.BIN` builds the game, `MON3.SVC` installs the service and
+returns to the Tecos prompt, and `MRUN SNAKE9.BIN` loads the game and runs it. A BIN normally loads at 4000h. The load
 commands below also cover explicit addresses and Intel HEX files.
 Use the original MON-3 ROM when you need to develop or single-step
 a MON-3 program.
@@ -45,10 +51,12 @@ go`, and the 8×8 picture still while paused and moving after keypad 6.
 
 ## Install and enter
 
+This service, built from `services/mon3.asm` and on a card's A: drive:
+
 ```text
-A:SYSTEM>TAS HELLO3 HELLO3.BIN
+A>TAS HELLO3 HELLO3.BIN
 ...
-A:SYSTEM>MON3.SVC
+A>MON3.SVC
 
 MON3>LOAD HELLO3.BIN
 
@@ -56,7 +64,7 @@ MON3>GO
 ...
 MON3>EXIT
 
-A:SYSTEM>
+A>
 ```
 
 `MON3.SVC` installs the service if it isn't in, and enters it: its execution

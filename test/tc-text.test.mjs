@@ -377,14 +377,16 @@ test("Ctrl-S on unchanged text returns Unchanged", () => {
 });
 
 test("every printable character is inserted as itself and none acts as a command", () => {
-  // The matrix helper types ] ` } and ~ as other characters, so they stay out.
-  const all = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i)).replace(/[\]`}~]/g, "");
+  // The board types ] ` } and ~ with Fn, which the matrix helper's map lacks.
+  const FN = { "}": 0x3e, "]": 0x11, "`": 0x0e, "~": 0x3f };
+  const all = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 32 + i));
   const m = tcMachine(card({}, { "A.TXT": textFile("x\n") }));
   launch(m);
   press(m, KEY.TAB);
   fkey(m, KEY.EDIT);
   for (const ch of all) {
-    type(m, ch);
+    if (FN[ch]) key(m, FN[ch], KEY.FN);
+    else type(m, ch);
     assert.ok(inEditor(m), `the editor after ${JSON.stringify(ch)}`);
   }
   type(m, "\x13");

@@ -1,13 +1,12 @@
 // Observe vector restoration before warm boot can clear stale jumps.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {ROOT,boot,volume,startupFile} from './lib/fixtures.mjs';
+import {boot,volume,startupFile,starterOn} from './lib/fixtures.mjs';
 import {transient} from './lib/transient.mjs';
 const vectors=m=>Array.from({length:6},(_,i)=>Array.from({length:3},(_,j)=>m.read(8+i*8+j)));
 
 test('Baza calls Tecos through the RAM vector, interpreted and compiled', () => {
-  const image = new Uint8Array(readFileSync(ROOT + '/dist/starter.img'));
+  const image = starterOn('BASIC'); // BAZ and BAZC are on the BASIC volume
   const a = volume(image, 'A');
   a.write('NATIVE.BAS', Buffer.from(
     '10 DEF CALL ii = ROM 0\n20 CALL ii\n30 PRINT "STATUS";REG("A")\n40 END\n',
@@ -42,7 +41,7 @@ function ctrlC(m){
  m.runUntilChecked(()=>m.read(m.sym('KBLAST'))===255,100_000_000,'Ctrl+C release');
 }
 for(const mode of ['input','paused FF output'])test('Baza gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
- const image=new Uint8Array(readFileSync(ROOT+'/dist/starter.img')),a=volume(image,'A');
+ const image=starterOn('BASIC'),a=volume(image,'A'); // BAZC is on the BASIC volume
  a.write('STARTUP.CMD',startupFile('SHELL.COM')); // the ROM's GLCD console needs no file
  a.write('BREAKIN.BAS',Buffer.from(mode==='input'?'10 INPUT a$\n20 PRINT a$\n':'10 PRINT CHR$(255);\n20 GOTO 10\n'),{text:true});
  const m=boot(image,{matrix:true});

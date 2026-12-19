@@ -4,7 +4,7 @@
 
 import { Machine, symbolsFromD8 } from "../../host/machine.mjs";
 import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
-import { needsUpgrade, prepareCard } from "../../host/card.mjs";
+import { prepareCard } from "../../host/card.mjs";
 import { parseContainer, volumePayload } from "../../tools/lib/container.mjs";
 import { CpmVolume } from "../../tools/lib/cpmfs.mjs";
 import { buildRecipe } from "../../tools/lib/recipe.mjs";
@@ -63,6 +63,9 @@ async function starterCard(recipe = null) {
   return buildRecipe(recipe ?? (await starterRecipe()), fetchBytes);
 }
 
+// The starter card a power on brings programs up to date from, and its recipe.
+let current = null;
+
 // ---- Machine lifecycle ------------------------------------------------------
 
 // The card is changed by one thing at a time: a power on's preparation, which
@@ -85,12 +88,14 @@ async function powerOnNow() {
   // cannot write the card while it is
   // prepared, as at a real power-off.
   state.machine = null;
-  // A card from before the shell, or from an older starter card, takes the
-  // starter card's files: the recipe says whether it needs them.
+  // The card's programs and services are brought up to the current starter
+  // card's, built once for each recipe the site serves.
   let starter = null;
   try {
     const recipe = await starterRecipe();
-    if (needsUpgrade(state.card, recipe)) starter = await starterCard(recipe);
+    const key = JSON.stringify(recipe);
+    if (current?.key !== key) current = { key, card: await starterCard(recipe) };
+    starter = current.card;
   } catch {
     // No starter card to hand: the card gets its display line alone.
   }

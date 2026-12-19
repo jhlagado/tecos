@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {ROOT,boot,volume} from '../test/lib/fixtures.mjs';
+import {ROOT,boot,starterOn,volume} from '../test/lib/fixtures.mjs';
 const buildPath=process.argv[2]??ROOT+'/../baza/build/runtime-build.json';
 const br=JSON.parse(fs.readFileSync(buildPath));
 const compilerDir=process.argv[3]??dirname(buildPath);
@@ -45,7 +45,8 @@ for(let i=3;i+4<runtime-256;i++){
  const later=b[i]===0xd7&&lines.has(b.readUInt16LE(i+1))&&b[i+3]>0;
  if(legacy||compact||first||later){hooks++;contextBytes+=legacy?9:compact?7:first?3:4;}
 }
-const image=new Uint8Array(fs.readFileSync(ROOT+'/dist/starter.img'));
+// BASIC holds CAVERNS.BAS: the audit compiles it there.
+const image=starterOn('BASIC');
 for(const name of ['BAZC.COM','BAZC.RTL']){
  const bytes=fs.readFileSync(resolve(compilerDir,name));
  assert.equal(createHash('sha256').update(bytes).digest('hex'),name.endsWith('.COM')?f.compilerSha256:f.librarySha256);

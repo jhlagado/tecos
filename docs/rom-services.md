@@ -71,11 +71,10 @@ notice in the middle of its draw. `GLCD.SVC` draws each glyph
 through the same routine, and the VDP's driver loads its patterns with it. Serial and the LCD
 need no font.
 
-The starter card carries a Tecos adaptation of the pinned Baza BOUNCE
-example. Its font setup calls service 17 for each character from 32 to 127
-through an eight-byte string buffer. Media generation checks the upstream
-file's hash before changing those lines and converting it to CP/M text.
-The upstream source and compiler pins remain unchanged.
+The starter card carries the pinned Baza BOUNCE example as it is, converted
+to CP/M text. Its font setup calls service 17 for each character from 32 to
+127 through an eight-byte string buffer, and it calls neither service 4 nor
+service 15. It is silent, by design, until BAZ BASIC has a sound design.
 
 **`GLCD.SVC`** is the GLCD's console again from ABI 6.6 (KD-488): `TN_DRVR`
 takes `UC1:` once more, whose table with none installed is the ROM's LCD
@@ -254,10 +253,11 @@ earlier characters when a later write times out. BC and DE are preserved.
 
 Selector 26 was `TN_FILE`, one-record file I/O, at ABI 6.2 and 6.3. ABI
 6.4 retires it, and it returns `TN_EBAD` with carry: it is library code over
-the BDOS, not operating system. A program assembles in `FILEREC.INC` from the
-card's ASM volume instead, which takes the same registers and modes (reads,
-writes, and the checked modes with a byte sum at offsets 126 and 127) and
-leaves the error mode 0 and the DMA `0080h`.
+the BDOS, not operating system. A program assembles in `FILEREC.INC`
+instead, which takes the same registers and modes (reads, writes, and the
+checked modes with a byte sum at offsets 126 and 127) and leaves the error
+mode 0 and the DMA `0080h`. It is in `programs/` in the Tecos sources, not
+on the starter card.
 
 ABI 6.3 adds selector 27, `TN_LSAV`, which saves and restores the character
 LCD for a debugger. HL points to 81 bytes: the four 20-byte rows and the

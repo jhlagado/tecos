@@ -1,4 +1,4 @@
-// LIFE.ASM, the BASIC volume's Life in Z80 assembly: TAS LIFE builds it
+// LIFE.ASM, the ASM volume's Life in Z80 assembly: TAS LIFE builds it
 // on the card, each generation it shows follows Life's rules, and Q
 // gives the display back with the count.
 
@@ -16,10 +16,10 @@ test("LIFE.ASM fits the editor and 40 columns", () => {
   assert.ok(!SOURCE.includes("\t"), "spacing is independent of tab stops");
 });
 
-test("TAS LIFE on BASIC builds LIFE, which keeps Life's rules and gives the display back", { timeout: 900_000 }, () => {
+test("TAS LIFE on ASM builds LIFE, which keeps Life's rules and gives the display back", { timeout: 900_000 }, () => {
   // The VDP's console, VDP.SVC by the card's STARTUP.CMD: with no GLCD the
   // ROM's console is not the GLCD's, so the line makes CRT the console.
-  const m = boot(starterOn("BASIC"), { tms: true, matrix: true, glcd: false });
+  const m = boot(starterOn("ASM"), { tms: true, matrix: true, glcd: false });
   assert.equal(m.read(m.sym("CONMOD")), 1, "CRT:, VDP.SVC's");
   const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
   const screen = () => m.screen().map((l) => l.trimEnd());

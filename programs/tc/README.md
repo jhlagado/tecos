@@ -9,8 +9,10 @@ or move. Press Tab to see the destination.
 ## Standalone use
 
 Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
-available. Put `build/tc/TC.COM` on a private card and type `TC` at
-the prompt. The one file holds the file browser and the editor.
+available. `TC.COM` is on every boot volume of the starter card, so
+type `TC` at the prompt. To try a build of your own, put
+`build/tc/TC.COM` on a card. The one file holds the file browser and
+the editor.
 
 `TC B: C:` opens B: on the left and C: on the right, and `TC B: B:`
 opens B: on both. A file name on
@@ -147,8 +149,9 @@ splits a line and Backspace deletes to the left.
 
 Hold Shift and press Up or Down to select whole lines, from the
 line you began on to the cursor's line. Each selected row shows `*`
-in its last column. Escape, a plain arrow or typing drops the
-selection.
+in its last column. Escape or a plain arrow drops the selection. A
+character typed with lines selected replaces them with a line that
+holds it.
 
 | Key | Action |
 | --- | --- |
@@ -162,7 +165,12 @@ The clipboard is the file `TC.CLP` on the edited file's drive. It
 holds plain lines, each ending CR LF, and stays after you leave. A paste takes the
 text's own line ends. A clipboard that is missing, too large for the
 memory left or not plain text pastes nothing. When the clipboard
-cannot be written, Ctrl-X deletes nothing. V can select and copy.
+cannot be written, Ctrl-X deletes nothing and the old clipboard
+stays, because the new one is written as `TC.$$$` first and takes
+the name afterwards. If the card fails at that last step, Commander
+says Clipboard not saved and the lines are in `TC.$$$`. A clipboard
+too large for one directory entry may then be partly under each
+name, so copy the lines again. V can select and copy.
 
 Commander keeps some files for its own work: `TC.CLP` and files of
 type `$$$`, `$$0`, `BAK` and `BA0`. E or Enter on one of these opens

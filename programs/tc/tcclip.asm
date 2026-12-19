@@ -185,6 +185,8 @@ clipOut:
   jr nz,.eof     ; not a whole record
   call seal
   jr c,clipErr
+  call clipSwap
+  jr c,clipDrop  ; the old one stays
   ld hl,ClipTx
   ld (Msg),hl
   ld hl,(SelOff)
@@ -195,7 +197,9 @@ clipOut:
 
 clipErr:
   call seal
-  ld hl,ClpName
+
+clipDrop:
+  ld hl,ClpTmp
   call dstFcb
   ld c,19
   call dirDo
@@ -204,6 +208,81 @@ clipSay:
   ld hl,ClipNo
   ld (Msg),hl
   scf
+  ret
+
+; The written TC.$$$ takes TC.CLP's
+; name once any old one is gone. CY:
+; the old one cannot go. A rename
+; that fails leaves the lines in
+; TC.$$$, or past one extent under
+; both names, and says so to the
+; caller's caller.
+
+clipSwap:
+  ld hl,ClpName
+  call dstFcb
+  ld c,19
+  call dirDo
+  jr nc,.name
+  or a
+  scf
+  ret nz
+
+.name:
+  ld hl,ClpTmp
+  call dstFcb
+  ld hl,ClpName
+  ld de,Dst+17
+  ld bc,11
+  ldir
+  ld c,23
+  call dirDo
+  ret nc
+  pop hl         ; not to clipOut: the
+  jp clipSay     ; lines stay in TC.$$$
+
+; A character typed with lines selected
+; replaces them with a line holding it.
+
+typeOver:
+  push af
+  ld c,0
+  call edRoom
+  jr c,.no       ; viewing
+  call span      ; HL: their start
+  push hl
+  ex de,hl
+  ld hl,(Tail)
+  or a
+  sbc hl,de      ; the gap without them
+  ld a,(Eol)
+  inc a
+  ld e,a         ; it and a line end
+  ld d,0
+  sbc hl,de
+  pop hl
+  jr c,.full
+  call cutAt
+  ld a,(Eol)
+  ld hl,(Tail)
+  dec hl
+  ld (hl),LF     ; after the cursor
+  dec a
+  jr z,.end
+  dec hl
+  ld (hl),CR
+
+.end:
+  ld (Tail),hl
+  pop af
+  jp put
+
+.full:
+  ld hl,FullMsg
+  ld (Msg),hl
+
+.no:
+  pop af
   ret
 
 ; Byte A to the record at DE, written
@@ -228,8 +307,9 @@ clipPut:
   scf
   ret
 
-; A new TC.CLP in place of any old
-; one, the DMA at 0080h. CY: none made.
+; A new TC.$$$ for the lines, the DMA
+; at 0080h. Any old TC.CLP stays until
+; it is written. CY: none made.
 
 clipNew:
   ld a,(Dd)
@@ -240,7 +320,7 @@ clipNew:
   ld de,DEFDMA
   ld c,26
   call dosCall
-  ld hl,ClpName
+  ld hl,ClpTmp
   call dstFcb
   ld c,19
   call dirDo
@@ -250,7 +330,7 @@ clipNew:
   ret nz         ; it cannot go
 
 .make:
-  ld hl,ClpName
+  ld hl,ClpTmp
   call dstFcb
   ld c,22
   call dstDo
@@ -439,6 +519,7 @@ selMark:
   ret
 
 ClpName:  DB    "TC      CLP"
+ClpTmp:   DB    "TC      $$$"
 ClipTx:   DB    "Copied to TC.CLP    "
 ClipNo:   DB    "Clipboard not saved "
 ClipNone: DB    "No clipboard        "

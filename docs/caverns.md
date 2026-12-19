@@ -6,11 +6,10 @@ for the previous reconciliation. The [current prose increment](caverns-prose-con
 recovers creature scenes and applies a measured concision pass; see its exact
 qualification record before treating it as the public Viewer version.
 
-The starter card's GAMES volume holds **CAVERNS.COM**, compiled from
-**CAVERNS.BAS** by the pinned BAZC when the card is built, and its BASIC
-volume holds the source with BAZC and **CAVERNS.TXT**. `CD A:GAMES` then
-`CAVERNS` plays it. At the Tecos prompt, `TYPE CAVERNS.TXT` shows the legend of Svartalfheim
-and the instructions. Rebuild the BASIC game with BAZC, after `CD A:BASIC`:
+The starter card's BASIC volume holds **CAVERNS.BAS** with BAZC and
+**CAVERNS.TXT**, and no compiled game. Type `CD A:BASIC` to put BASIC on A:.
+There, `TYPE CAVERNS.TXT` shows the legend of Svartalfheim and the
+instructions, and BAZC builds the game for you to play:
 
 ```
 CON VDP 80
@@ -19,8 +18,8 @@ CAVERNS
 ```
 
 The current executable is **37,888 bytes**, including its selected runtime.
-Compilation and play work with the shell and the VDP's driver resident (TPA 44,800 bytes); no UNLOAD
-is needed. BAZC.RTL is required for compilation, not beside the running game.
+Compilation and play work with the shell and the VDP's driver resident; no
+UNLOAD is needed. BAZC.RTL is required for compilation, not beside the running game.
 Use the VDP console at 80 columns and matrix keyboard input, as tested.
 Physical TEC-1G qualification remains outstanding.
 
