@@ -492,65 +492,30 @@ trmFlu:
   ld c,a
   jp trmGo
 
-; On Tecos's console, when the first
-; and last text rows were both written
-; and the wanted text rows are the shown
-; ones moved up or down a line, move the
-; terminal's rows instead of redrawing
-; them: one line delete or insert at the
-; top of the scroll region, which is the
-; text rows, so the status row stays
-; put. The shown screen moves the same
-; way and the rows are then compared as
-; usual, which leaves only
-; the new line to draw.
+; On Tecos's console, when trmMove left
+; TrmHint for a view moved up or down a
+; line, move the terminal's rows instead
+; of redrawing them: one line delete or
+; insert at the top of the scroll
+; region, which is the text rows, so the
+; status row stays put. The shown screen
+; moves the same way and the rows are
+; then compared as usual, which leaves
+; only the new line to draw.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalScroll
 
 trmScrl:
 
-  ld a,(TrmIch)
-  or a
-  ret z
   ld a,(TexRows)
   dec a
   ret z
-  ld e,a
-  ld d,0
-  ld hl,ScrDir
-  ld b,(hl)
-  add hl,de
-  ld a,(hl)
-  or b
-  ret z          ; neither end written
-  ld a,(TrmHint)
-  or a
-  jr nz,.schi
-  ld a,(hl)
-  and b
-  ret z          ; a moved picture
-                 ; writes both ends
-
-; EditorTerminalScrollHinted
-
-.schi:
-
   ld hl,TrmHint
   ld a,(hl)
   ld (hl),0
   or a
-  jr nz,.scgo    ; the presenter moved
-                 ; the text itself
-  ld de,$0001    ; want rows 0.. against
-                 ; shown rows 1..
-  call trmRcmp
-  ld a,4
-  jr z,.scgo
-  ld de,$0100    ; want rows 1.. against
-                 ; shown rows 0..
-  call trmRcmp
-  ret nz
-  ld a,5
+  ret z          ; the view kept its
+                 ; place
 
 ; EditorTerminalScrollGo
 
@@ -600,42 +565,6 @@ trmScbr:
   ld (de),a
   inc de
   djnz .scblo
-  ret
-
-; Z when the T-1 wanted rows from row D
-; equal the shown rows from row E.
-;@ROUTINE in DE out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL
-; EditorTerminalRowsCompare
-
-trmRcmp:
-
-  ld a,(TexRows)
-  dec a
-  ld b,a
-
-; EditorTerminalRowsCompareLoop
-
-trmRclo:
-
-  push bc
-  push de
-  ld a,e
-  ld c,0
-  call trmRws    ; DE = shown row E
-  pop hl
-  push hl
-  ld a,h
-  call trmWad    ; HL = wanted row D
-  ld a,(Columns)
-  ld b,a
-  call trmSamb
-  pop de
-  pop bc
-  ret nz
-  inc d
-  inc e
-  djnz trmRclo
-  xor a          ; every row the same
   ret
 
 ; On Tecos's console, when rmPres moved
