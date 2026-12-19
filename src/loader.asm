@@ -143,8 +143,6 @@ svcCore:
   call SVCIN
   ret c
 
-SVCNX:
-
 ; Allocate pages with base >= SVCFLOOR.
 
   ld hl,(LOADBUF+DXTR)
@@ -244,7 +242,6 @@ svcPut:
   call svcBase   ; reads may clobber IY
   ld c,(iy+DSIZ)
   ld b,(iy+DSIZ+1)
-svcExChk:
   ld hl,DHLEN+2
   or a
   call SVCIN     ; magic must fit inside image
@@ -735,7 +732,6 @@ REGF2:
 
 ; Return A = SVCGEN with carry clear.
 
-REGGEN:
   ld a,(SVCGEN)  ; changes on removal
   or a           ; carry clear: found
   ret

@@ -301,8 +301,6 @@ CONSHOW:
 CONSH2:
   ld a,c
   call CONNM     ; the word
-
-CONSH3:
   ld de,CRLFMSG
   call PUTSTR
   jp MAINLOOP
@@ -500,7 +498,6 @@ PARFLD:
   inc hl
   djnz PARFLD    ; bounded field copy
 
-PARSKIP:
   call FCBEND
   ret z          ; exactly full succeeds
 

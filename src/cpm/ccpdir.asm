@@ -93,8 +93,6 @@ RCN2:
 
 RCN3:
   call ENDCHK    ; nothing after it
-
-RCN4:
   call RVWALKQ   ; RCDIDX and RCDON
   ld a,(RCDIDX)  ; found?
   or a
@@ -198,7 +196,6 @@ RVW1:
 
 ; Compare the label with RCDNAME.
 
-RVW2:
   ld hl,RDSLBL
   ld de,RCDNAME
   ld b,11

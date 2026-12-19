@@ -477,8 +477,6 @@ MAKEZERO:
 ; success. FCB/mark changes precede the
 ; write and are not rolled back here.
 
-MAKECOPY:
-
   ld hl,(MATCHPTR)
   ld a,(USERNO)
   ld (hl),a

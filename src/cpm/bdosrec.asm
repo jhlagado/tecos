@@ -524,7 +524,6 @@ RECSHFT:
   djnz RECSHFT
   ld a,l         ; block index in map
 
-BLOCKIDX:
   ld c,a
   ld hl,(DPBPTR)
   ld de,6

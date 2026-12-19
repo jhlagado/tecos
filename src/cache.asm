@@ -573,7 +573,6 @@ CWB3:
   call z,CWRITE
   ret z
 
-CWBX:
   call CDROP
   or 1
   ret

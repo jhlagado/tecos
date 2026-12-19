@@ -439,7 +439,6 @@ SVCF1:
   or l           ; both conditions zero
   jp nz,BADCMD
 
-SVCOK:
   jp STARTED     ; normal newline entry
 
 ; Load a COM image. A blank type tries
@@ -640,7 +639,6 @@ ENDCHK:
 CMDPARSE:
   ld de,CMDFCB
 
-FCBPARSE:
   call PARSEFCB
   ret nc         ; valid parse
 

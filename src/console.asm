@@ -405,7 +405,6 @@ BCONOUT:
   rrca
   ret c
 
-BCOSER:
   ld a,c
 
 ; Transmit raw A as 8N2, saving the byte

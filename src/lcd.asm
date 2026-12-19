@@ -450,7 +450,6 @@ LCRST:
 ; its address, no cursor. Changes
 ; AF/BC/HL.
 
-LCPAINT:
   ld b,0
 
 .row:
