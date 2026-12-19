@@ -25,7 +25,26 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
   when the card is built, with `SNAKE9.BIN` and `MON3.SVC`. `TAS DEMO` builds
   `DEMO.ASM` into the demo, and `TAS HELLO3 HELLO3.BIN` builds the
   source-only example, then `MON3.SVC`, `LOAD HELLO3.BIN` and `GO` run a
-  MON-3 program that writes the LCD (KD-277).
+  MON-3 program that writes the LCD (KD-277). Starter card 47 (KD-527)
+  replaces these volumes and lists, below.
+- A tidy starter card (KD-527, starter card 47): four volumes, SYSTEM on
+  A:, WORK on B:, and ASM and BASIC for A:. SYSTEM, ASM and BASIC each hold
+  the core set, `STARTUP.CMD`, `SHELL.COM`, `VDP.SVC`, `GLCD.SVC`,
+  `MON3.SVC`, `MRUN.COM`, `TAS.COM`, `TED.COM`, `TC.COM` and LIVE's
+  `LIVE.SVC`, `LIVEED.SVC`, `LIVEDBG.SVC`, `LIVEDSK.SVC`, `LIVEDBG.HLP` and
+  `LIVEX.COM`, and WORK holds nothing. SYSTEM adds `SAMPLE.ASM`,
+  `DIGTONE.INC`, `HELLO.COM` and `HELLO.TBG`. ASM adds `SAMPLE.ASM`,
+  `DIGTONE.INC`, `DEMO.ASM`, `RTC.INC`, `LIFE.ASM`, `HELLO3.ASM`,
+  `M3DEMO.ASM` and `SNAKE9.ASM`. BASIC adds `BAZ.COM`, `BAZC.COM`,
+  `BAZC.RTL`, `TIMES.BAS`, `LIFE.BAS`, `BOUNCE.BAS`, `CAVERNS.BAS` and
+  `CAVERNS.TXT`. Nothing on the card is compiled from a source it ships:
+  `TAS SNAKE9 SNAKE9.BIN`, `BAZC CAVERNS` and `BAZC BOUNCE` build the games
+  where their sources are. The card holds no text file but source, apart
+  from `CAVERNS.TXT`, the adventure's rules and commands. TED's build key
+  runs BAZC from A:, so BASIC is built from TED with the BASIC volume on A:.
+  The page no longer upgrades a card from an earlier starter card: a card
+  whose shipped files differ from the starter card's is offered a new
+  starter card.
 - Drives and volumes (KD-298, KD-299): `CD` selects a named directory on any
   of the three drives, including at the bare ROM prompt; the shell prompt shows
   that selection; `DIR` gives each file's
