@@ -88,7 +88,6 @@ bufBac:
 
 .bacAp:
 
-  ld (DocSta),hl
   call bufDelAt
   ret c
   ld hl,(DocSta)
@@ -117,19 +116,14 @@ bufDel:
 bufDelSp:
 
   ld hl,(Cursor)
-  ld (DocSta),hl
 
-; EditorBufferDeleteAt
+; Delete A bytes at logical HL.
 
 bufDelAt:
 
-  ld l,a
-  ld h,0
-  ld (DocRem),hl
-  ld hl,0
-  ld (DocIns),hl
-  ld (DocInp),hl
-  call docSpl
+  ld e,a
+  ld d,0
+  call bufDelRg
   jr nc,bufCha
 
 ; EditorBufferDocumentFailure
@@ -158,6 +152,19 @@ bufCha:
   xor a
   ld (Status),a
   ret
+
+; Delete DE bytes at logical HL through
+; docSpl, its result returned as it is.
+;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
+
+bufDelRg:
+
+  ld (DocSta),hl
+  ld (DocRem),de
+  ld hl,0
+  ld (DocIns),hl
+  ld (DocInp),hl
+  jp docSpl
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry
 ; EditorBufferBoundary

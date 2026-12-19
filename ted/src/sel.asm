@@ -122,16 +122,11 @@ selDel:
   or a
   ret z
   push de
-  ld hl,(SelLo)
-  ld (DocSta),hl
-  ex de,hl
   ld hl,(SelHi)
+  ld de,(SelLo)
   rst $28
-  ld (DocRem),hl
-  ld hl,0
-  ld (DocIns),hl
-  ld (DocInp),hl
-  call docSpl
+  ex de,hl
+  call bufDelRg
   pop de
   ret c          ; kept: Z and carry
   xor a
@@ -217,61 +212,35 @@ selWri:
   inc a
   scf
   ret z          ; the directory full
+  ld hl,(SelHi)
+  ld de,(SelLo)
+  rst $28
+  ex de,hl
+  push de
+  call savWriRg  ; the last record
+  pop de         ; ^Z-filled
+  jr c,.abort
+
+; A whole last record, or none, gets a
+; record of ^Z after it.
+
+  ld a,e
+  and 127
+  jr nz,.wrCl
+  ld hl,Dma
+  ld de,Dma+1
+  ld bc,127
+  ld (hl),$1A
+  ldir
   ld de,Dma
   call setDma
-  ld hl,(SelLo)
-  ld (SelP),hl
-
-; Fill a record from the selection.
-
-.wr1:
-
-  ld de,Dma
-  ld b,128
-
-; EditorSelectionWriteByte
-
-.wr2:
-
-  ld hl,(SelP)
-  push de
-  ld de,(SelHi)
-  or a
-  sbc hl,de
-  pop de
-  jr nc,.wr4     ; the end: ^Z fills
-  push bc
-  push de
-  ld hl,(SelP)
-  rst $20
-  pop de
-  pop bc
-  jr c,.abort    ; no byte to copy
-  ld (de),a
-  inc de
-  ld hl,(SelP)
-  inc hl
-  ld (SelP),hl
-  djnz .wr2
   call savWriRe
   jr c,.abort
-  jr .wr1
 
-; EditorSelectionWriteEnd
+; EditorSelectionWriteClose
 
-.wr4:
+.wrCl:
 
-  ld a,26
-
-; EditorSelectionWritePad
-
-.wr5:
-
-  ld (de),a
-  inc de
-  djnz .wr5
-  call savWriRe
-  jr c,.abort
   ld c,16
   rst $18
   inc a

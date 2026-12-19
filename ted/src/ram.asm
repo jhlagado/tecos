@@ -623,11 +623,10 @@ SelLo     EQU   SelOld+2
 SelHi     EQU   SelLo+2
 SelDlo    EQU   SelHi+2
 SelDhi    EQU   SelDlo+2
-SelP      EQU   SelDhi+2
 
 ; The block's state.
 
-EdOut     EQU   SelP+2
+EdOut     EQU   SelDhi+2
 EdLo      EQU   EdOut+1
 EdHi      EQU   EdLo+2
 EdL1      EQU   EdHi+2

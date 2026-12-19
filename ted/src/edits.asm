@@ -110,13 +110,9 @@ edDln:
   pop de
   rst $28
   jp z,comUns    ; nothing to delete
-  ld (DocRem),hl
-  ld (DocSta),de
-  push de
-  ld hl,0
-  ld (DocIns),hl
-  ld (DocInp),hl
-  call docSpl
+  ex de,hl
+  push hl
+  call bufDelRg
   pop hl
   jr c,.fail
   ld (Cursor),hl
@@ -478,18 +474,15 @@ edBlk:
   ld a,b
   or a
   jr z,.blknx
-  ld hl,(EdP)
-  ld (DocSta),hl
   ld l,b
   ld h,0
-  ld (DocRem),hl
   ld de,(EdN)
   add hl,de
   ld (EdN),hl
-  ld hl,0
-  ld (DocIns),hl
-  ld (DocInp),hl
-  call docSpl
+  ld e,b
+  ld d,0
+  ld hl,(EdP)
+  call bufDelRg
   jr c,.blkf
 
 ; The line before, until the first.

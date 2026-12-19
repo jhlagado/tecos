@@ -195,9 +195,15 @@ savReqAb:
 
 savWriCo:
   ld hl,0
+  ld de,(Length)
+
+; Write DE bytes from logical HL to
+; TraFcb, the last record ^Z-filled.
+;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+
+savWriRg:
   ld (ScratchA),hl
-  ld hl,(Length)
-  ld (ScratchB),hl
+  ld (ScratchB),de
 
 ; EditorSaveRecordLoop
 

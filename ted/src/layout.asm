@@ -273,14 +273,15 @@ layFinOl:
   ld a,(LayFla)
   and 1
   jr z,.finMi
-  xor a
-  ld (LayInd),a
+  ld a,(LayRowCo)
+  ld b,a         ; B: the rows
+  ld c,0         ; C: the row tried
 
 ; EditorLayoutFindLoop
 
 .finLo:
 
-  ld a,(LayInd)
+  ld a,c
   call layBou1
   ld de,(LayScaPo)
   rst $28
@@ -291,7 +292,7 @@ layFinOl:
 
 .finNe:
 
-  ld a,(LayInd)
+  ld a,c
   inc a
   call layBou1
   ld de,(LayScaPo)
@@ -302,18 +303,16 @@ layFinOl:
 ; Equal next-boundary belongs to the
 ; following logical line.
 
-  ld a,(LayInd)
+  ld a,c
   inc a
-  ld b,a
-  ld a,(LayRowCo)
   cp b
   jr nz,.finAd
-  ld a,(LayInd)
+  ld a,c
   call layBou1
   ld de,(LayScaPo)
   rst $28
   jr z,layFinHi
-  ld hl,(LayScaPo)
+  ex de,hl
   dec hl
   rst $20
   cp 10
@@ -324,11 +323,8 @@ layFinOl:
 
 .finAd:
 
-  ld a,(LayInd)
-  inc a
-  ld (LayInd),a
-  ld b,a
-  ld a,(LayRowCo)
+  inc c
+  ld a,c
   cp b
   jr nz,.finLo
 
@@ -350,9 +346,9 @@ layFinIm:
 
 layFinHi:
 
-  ld a,(LayInd)
+  ld a,c
   call layBou1
-  ld a,(LayInd)
+  ld a,c
   pop bc
   or a
   ret
@@ -950,30 +946,35 @@ layAdjSi:
   or a
   sbc hl,de
   ld (LayDel),hl
+  ld b,h
+  ld c,l         ; BC: the delta
   ld a,(LayFir)
-  inc a
-  ld (LayInd),a
+  ld e,a
+  ld a,(LayRowCo)
+  sub e          ; A: rows to move
+  ld l,e
+  ld h,0
+  add hl,hl
+  ld de,LayBou+2
+  add hl,de
 
 ; EditorLayoutAdjustBoundary
 
 .adjBo:
 
-  ld a,(LayInd)
-  call layBou1
-  ld de,(LayDel)
-  add hl,de
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
   ex de,hl
-  ld a,(LayInd)
-  call layWriBo
-  ld a,(LayInd)
-  ld b,a
-  ld a,(LayRowCo)
-  cp b
-  jr z,.adja1
-  ld a,b
-  inc a
-  ld (LayInd),a
-  jr .adjBo
+  add hl,bc
+  ex de,hl
+  ld (hl),d
+  dec hl
+  ld (hl),e
+  inc hl
+  inc hl
+  dec a
+  jr nz,.adjBo
 
 ; EditorLayoutAdjustAnchors
 
