@@ -7,6 +7,7 @@
 // column on the status row. One JSON line per case; exit 1 if one fails.
 
 import { readFileSync } from "node:fs";
+import { RAMFILL } from "./tedsym.mjs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -42,7 +43,7 @@ function open(ted, body) {
   a.write("TED.COM", ted);
   a.write("T.TXT", Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
-  const m = boot(image, { tms: true, width: 80, matrix: true });
+  const m = boot(image, { tms: true, width: 80, matrix: true, ramFill: RAMFILL });
   m.runUntil(() => m.waitingForInput() && m.screen().some((l) => /A(:[^>]*)?>/.test(l)), LIMIT, "the prompt");
   keys(m, "ted t.txt\r", () => /L1 C1/.test(m.screen()[23]));
   const status = () => m.screen()[23];

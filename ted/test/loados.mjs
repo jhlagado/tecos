@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { tedAddrs } from "./tedsym.mjs";
+import { RAMFILL, tedAddrs } from "./tedsym.mjs";
 
 const TECOS = process.env.TECOS;
 if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
@@ -40,7 +40,7 @@ function start(ted, name, body, { text = false } = {}) {
   a.write("TED.COM", ted);
   a.write(name, body, { text });
   const raw = Buffer.from(volume(image, "A").read(name));
-  const m = boot(image, { tms: true, width: 80, matrix: true });
+  const m = boot(image, { tms: true, width: 80, matrix: true, ramFill: RAMFILL });
   current = m;
   const mark = m.output.length;
   m.typeMatrix(`ted ${name.toLowerCase()}\r`);

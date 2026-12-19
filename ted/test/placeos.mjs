@@ -9,6 +9,7 @@
 // a later image's screen differs from the reference's.
 
 import { readFileSync } from "node:fs";
+import { RAMFILL } from "./tedsym.mjs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -44,7 +45,7 @@ function first(ted, body, lineNo) {
   a.write("TED.COM", ted);
   a.write("T.TXT", Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
-  const m = boot(image, { tms: true, width: 80, matrix: true });
+  const m = boot(image, { tms: true, width: 80, matrix: true, ramFill: RAMFILL });
   m.runUntil(() => m.ready?.() !== false && m.waitingForInput() && m.screen().some((l) => /A(:[^>]*)?>/.test(l)), LIMIT, "the prompt");
   m.enqueueInput(`ted t.txt ${lineNo}\r`, "matrix");
   m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && /TED +T\.TXT/.test(m.screen()[23])), LIMIT, `open at ${lineNo}`);

@@ -16,7 +16,7 @@
 // named then, does not delete TED.ERR, and a later one does.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tedAddrs } from "./tedsym.mjs";
+import { RAMFILL, tedAddrs } from "./tedsym.mjs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -177,7 +177,7 @@ function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {})
   for (const [n, b] of Object.entries(extra)) a.write(n, b);
   for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
-  const m = boot(image, { tms: true, width: 80, matrix: true });
+  const m = boot(image, { tms: true, width: 80, matrix: true, ramFill: RAMFILL });
   current = m;
   const r = { m, image, mark: 0 };
   r.since = () => m.text(r.mark);
