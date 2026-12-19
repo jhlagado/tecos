@@ -221,6 +221,8 @@ rmPres:
 
   ld (RmJ),a
   ld e,a
+  ld a,c         ; for trmLmv
+  ld (TrmLmh),a
   ld d,0
   ld hl,TrmWmap
   add hl,de

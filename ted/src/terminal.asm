@@ -1,9 +1,10 @@
-; Shadow screen. While it is on,
-; presentation output is not sent:
-; outByt feeds this interpreter of the
-; editor's own terminal subset, which
-; draws into the wanted screen and marks
-; the rows it writes. Before the editor
+; Shadow screen. While it is on, the
+; presenter does not send its output:
+; it moves its cursor with trmAt, writes
+; cells with trmChr and erases with
+; trmEl and trmCls, all into the wanted
+; screen, marking the rows it writes.
+; Before the editor
 ; waits for a key, trmFlu compares each
 ; marked row with the shown screen,
 ; sends only the span that differs, uses
@@ -124,20 +125,21 @@ trmOff:
   ld (TrmSha),a
   ret
 
-; Interpret one presentation byte in E.
-;@ROUTINE in E out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
+; Write the byte in A at the
+; presentation's cursor: a character
+; goes into its cell, clipped at
+; Columns, with TrmAtt's reverse video;
+; CR and LF move the cursor; the bell is
+; sent at once. Other controls are left
+; out.
+;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalPut
 
-trmPut:
+trmChr:
 
-  ld a,(TrmEsc)
-  or a
-  jr nz,trmSeq
-  ld a,e
+  ld e,a
   cp ' '
   jr nc,.chr
-  cp 27
-  jr z,.escst
   cp 13
   jr z,.cr
   cp 10
@@ -146,14 +148,6 @@ trmPut:
   ret nz
   ld c,6
   jp callBdos
-
-; EditorTerminalEscapeStart
-
-.escst:
-
-  ld a,1
-  ld (TrmEsc),a
-  ret
 
 ; EditorTerminalCarriageReturn
 
@@ -178,7 +172,6 @@ trmPut:
 ; row, so the cell address is worked out
 ; once after each cursor move
 ; and then advanced.
-; EditorTerminalCharacter
 
 .chr:
 
@@ -227,123 +220,40 @@ trmMark:
   ld (hl),1
   ret
 
-; Escape sequences. TrmEsc is 1 after
-; ESC, 2 in the first parameter
-; and 3 in the second.
-; EditorTerminalSequence
-
-trmSeq:
-
-  cp 1
-  jr nz,.parb
-  ld a,e
-  cp '['
-  ld a,0
-  jr nz,.setst
-  ld (TrmPar),a
-  ld (TrmPa2),a
-  ld a,2
-
-; EditorTerminalSetState
-
-.setst:
-
-  ld (TrmEsc),a
-  ret
-
-; EditorTerminalParameterByte
-
-.parb:
-
-  ld a,e
-  sub '0'
-  cp 10
-  jr nc,.nodig
-  ld d,a
-  ld hl,TrmPar
-  ld a,(TrmEsc)
-  cp 2
-  jr z,.pard
-  inc hl
-
-; EditorTerminalParameterDigit
-
-.pard:
-
-  ld a,(hl)
-  add a,a
-  ld c,a
-  add a,a
-  add a,a
-  add a,c
-  add a,d
-  ld (hl),a
-  ret
-
-; EditorTerminalNotDigit
-
-.nodig:
-
-  ld a,e
-  cp ';'
-  ld a,3
-  jr z,.setst
-  xor a
-  ld (TrmEsc),a
-  ld a,e
-  cp 'H'
-  jr z,.pos
-  cp 'J'
-  jr z,.cls
-  cp 'K'
-  jr z,.el
-  cp 'm'
-  ret nz
-  ld a,(TrmPar)
-  cp 7
-  ld a,$80
-  jr z,.satt
-  xor a
-
-; EditorTerminalSetAttribute
-
-.satt:
-
-  ld (TrmAtt),a
-  ret
-
-; EditorTerminalPosition
-
-.pos:
-
-  ld a,(TrmPar)
-  or a
-  jr z,.posr
-  dec a
-
+; Move the presentation's cursor to row
+; A, column 0.
+;@ROUTINE in A out A,HL clobbers carry,zero,sign,parity,halfCarry
 ; EditorTerminalPositionRow
 
-.posr:
+trmAt0:
 
-  ld (TrmRow),a
-  ld a,(TrmPa2)
-  or a
-  jr z,.posc
-  dec a
+  ld l,a
+  ld h,0
 
-; EditorTerminalPositionColumn
+; Move it to row L, column H.
+;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry
+; EditorTerminalPosition
 
-.posc:
+trmAt:
 
-  ld (TrmCol),a
+  ld (TrmRow),hl
   xor a
   ld (TrmPv),a
   ret
 
+; Plain video, the cursor home, and the
+; wanted screen blank with every row
+; marked, as CleHom leaves it.
+;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalClearScreen
 
-.cls:
+trmCls:
 
+  xor a
+  ld (TrmAtt),a
+  ld l,a
+  ld h,a
+  call trmAt
   ld hl,ScrWan
   ld de,ScrWan+1
   ld bc,MAXCOL*MAXROW-1
@@ -361,9 +271,12 @@ trmSeq:
   djnz .clsma
   ret
 
+; Erase from the cursor to the row's
+; end, as ESC [ K does.
+;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalEraseLine
 
-.el:
+trmEl:
 
   ld a,(TrmCol)
   ld c,a
@@ -725,114 +638,52 @@ trmRclo:
   xor a          ; every row the same
   ret
 
-; On Tecos's console, when a line came
-; or went inside the text rows, as Enter
-; or joining two lines does, move the
-; terminal's rows below it with one
-; line insert or delete, as trmScrl does
-; for the whole screen. The first marked
-; row F and the one after are tried as
-; the row K where it happened; the last
-; text row must be marked, as a moved
-; picture marks it.
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; On Tecos's console, when rmPres moved
+; the wanted rows below row K a line,
+; down for a line that came at K, as
+; Enter makes, or up for one that went,
+; as joining two lines does, move the
+; terminal's rows below it the same way
+; with one line insert or delete, as
+; trmScrl does for the whole screen.
+; rmPres leaves K in RmJ and 5 or 4 in
+; TrmLmh.
+;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalLineMove
 
 trmLmv:
 
+  ld hl,TrmLmh
+  ld a,(hl)
+  ld (hl),0
+  or a
+  ret z          ; no line moved
+  ld c,a
   ld a,(TrmIch)
   or a
   ret z
   ld a,(TexRows)
   cp 3
   ret c
-  ld b,a
-  ld c,0
-  ld hl,ScrDir
-
-; EditorTerminalLineMoveFirst
-
-.lmf1:
-
-  ld a,(hl)
-  or a
-  jr nz,.lmf2
-  inc hl
-  inc c
-  djnz .lmf1
-  ret            ; no row marked
-
-; EditorTerminalLineMoveFound
-
-.lmf2:
-
-  ld a,(TexRows)
   dec a
-  ld e,a
-  ld d,0
-  ld hl,ScrDir
-  add hl,de
-  ld a,(hl)
-  or a
-  ret z          ; last row not written
-  push bc
-  ld a,c
-  call trmLmk
-  pop bc
+  ld hl,RmJ
+  sub (hl)
+  ret z          ; no row below K
   ret c
-  ld a,c
-  inc a
-
-; Try row A as K: carry when the rows
-; from K were moved.
-;@ROUTINE in A out A,carry clobbers zero,sign,parity,halfCarry,BC,DE,HL
-; EditorTerminalLineMoveAt
-
-trmLmk:
-
+  ld b,(hl)
+  ld a,b
   ld (TrmFr),a
-  ld b,a
-  ld a,(TexRows)
-  dec a
-  sub b
-  jr z,.lmno
-  jr c,.lmno
-  ld b,a         ; rows below K
-  push bc
-  ld a,(TrmFr)
-  ld c,0
-  call trmRws
-  ld a,(Columns)
-  ld b,a
-  call trmSamb
-  pop bc
-  jr z,.lmno     ; row K is shown as
-                 ; wanted: no move
-  push bc
-  ld a,(TrmFr)
-  ld e,a
-  ld d,a
-  inc d          ; wanted K+1.. against
-  call trmRclo   ; shown K..: inserted
-  pop bc
-  ld a,'L'
-  jr z,.lmgo
-  ld a,(TrmFr)
-  ld d,a
-  ld e,a
-  inc e          ; wanted K.. against
-  call trmRclo   ; shown K+1..: deleted
-  jr nz,.lmno
+  ld a,c
+  cp 4
   ld a,'M'
+  jr z,.lmgo
+  ld a,'L'
 
 ; EditorTerminalLineMoveGo
 
 .lmgo:
 
   ld (TrmKb),a
-  ld a,(TrmFr)
-  ld b,a
-  ld a,(TrmKb)
   call trmLine
   ld a,(TrmFr)
   ld e,a
@@ -874,16 +725,7 @@ trmLmk:
 
 .lmbl:
 
-  call trmScbr
-  scf
-  ret
-
-; EditorTerminalLineMoveNo
-
-.lmno:
-
-  or a
-  ret
+  jp trmScbr
 
 ; Send ESC [ A at row B, column 1:
 ; insert (L) or delete (M) a line there.

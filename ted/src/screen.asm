@@ -142,8 +142,7 @@ presBody:
 .noSc:
   cp 3
   jr nz,.par
-  ld de,CleHom
-  call outTex
+  call trmCls
   xor a
   ld (DisStaVa),a
   ld b,0
@@ -175,17 +174,8 @@ presBody:
 ; EditorDisplayRowLoop
 
 .rowLo:
-  ld de,CurPre
-  call outTex
   ld a,(DisRow)
-  inc a
-  call outDec
-  ld a,';'
-  call outByt
-  ld a,'1'
-  call outByt
-  ld a,'H'
-  call outByt
+  call trmAt0
   ld a,(DisRow)
   call layGetRo
   jr c,.blaRo
@@ -204,8 +194,7 @@ presBody:
 ; EditorDisplayBlankRow
 
 .blaRo:
-  ld de,EraLin
-  call outTex
+  call trmEl
 
 ; EditorDisplayNextRow
 
@@ -239,8 +228,6 @@ presBody:
   ld de,(DisLasCu)
   rst $28
   jr nz,.refSt
-  ld de,CurPre
-  call outTex
   jp posCur
 
 ; EditorDisplayRefreshStatus
@@ -589,7 +576,7 @@ renCel:
   cp d
   jr nc,.celAd
   ld a,(ScratchC)
-  call outByt
+  call trmChr
   ld hl,(RenCou)
   inc hl
   ld (RenCou),hl
@@ -943,22 +930,19 @@ staFil:
 ; EditorStatusFilled
 
 .fil1:
-  ld de,RevOff
-  call outTex
-  jp posCur
+  xor a
+  ld (TrmAtt),a
+  jr posCur
 
 ;@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusBegin
 
 staBeg:
   push de
-  ld de,CurPre
-  call outTex
   ld a,(TexRows)
-  inc a
-  call outDec
-  ld de,StaPos
-  call outTex
+  call trmAt0
+  ld a,$80       ; Reverse video.
+  ld (TrmAtt),a
   ld hl,0
   ld (RenCou),hl
   pop de
@@ -1057,7 +1041,7 @@ staByt:
   or a
   ret nz
   ld a,c
-  jp outByt
+  jp trmChr
 
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusHexNibble
@@ -1071,61 +1055,17 @@ staHexNi:
 ; EditorPositionCursor
 
 posCur:
-  ld a,(CurScrRo)
-  inc a
-  ld (ScratchA),a
-  ld a,(CurScrCo)
-  inc a
-  ld (ScratchA+1),a
-  ld a,(ScratchA)
-  call outDec
-  ld a,';'
-  call outByt
-  ld a,(ScratchA+1)
-  call outDec
-  ld a,'H'
-  jr outByt
+  ld hl,(CurScrRo)
+  jp trmAt
 
-;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
-; EditorOutputDecimal
-
-outDec:
-  ld b,0
-
-; EditorOutputDecimalLoop
-
-.decLo:
-  cp 10
-  jr c,.decRe
-  sub 10
-  inc b
-  jr .decLo
-
-; EditorOutputDecimalReady
-
-.decRe:
-  ld (ScratchC),a
-  ld a,b
-  or a
-  jr z,.decOn
-  add a,'0'
-  call outByt
-
-; EditorOutputDecimalOnes
-
-.decOn:
-  ld a,(ScratchC)
-  add a,'0'
-  jr outByt
-
+; A to the console at once. The
+; presenter writes the shadow screen
+; with trmChr instead.
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorOutputByte
 
 outByt:
   ld e,a
-  ld a,(TrmSha)
-  or a
-  jp nz,trmPut
   ld c,6
   jp callBdos
 

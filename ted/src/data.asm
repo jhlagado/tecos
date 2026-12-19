@@ -66,29 +66,6 @@ Newline:
 
 CleHom:   DB    27,"[r",27,"[0m",27,"[2J",27,"[H","$"
 
-; The end of a cursor move to the status
-; row, and reverse video on.
-; EditorStatusPosition
-
-StaPos:   DB    ";1H",27,"[7m","$"
-
-; Reverse video off, and the start of
-; the next cursor move.
-; EditorReverseOff
-
-RevOff:   DB    27,"[0m",27,"[","$"
-
-; The start of every cursor move.
-; EditorCursorPrefix
-
-CurPre:   DB    27,"[","$"
-
-; Erases from the cursor to the end of
-; the row.
-; EditorEraseLine
-
-EraLin:   DB    27,"[K","$"
-
 ; Opens the status row. The screen code
 ; skips its five bytes to drop the name.
 ; EditorStatusPrefix

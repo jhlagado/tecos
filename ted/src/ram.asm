@@ -40,23 +40,11 @@ TrmCol    EQU   TrmRow+1
 
 TrmAtt    EQU   TrmCol+1
 
-; EditorTerminalEscape
-
-TrmEsc    EQU   TrmAtt+1
-
-; EditorTerminalParameter
-
-TrmPar    EQU   TrmEsc+1
-
-; EditorTerminalSecond
-
-TrmPa2    EQU   TrmPar+1
-
 ; Where the terminal's cursor is, and
 ; its attribute.
 ; EditorPhysicalRow
 
-PhyRow    EQU   TrmPa2+1
+PhyRow    EQU   TrmAtt+1
 
 ; EditorPhysicalColumn
 
@@ -71,7 +59,7 @@ PhyAtt    EQU   PhyCol+1
 ; shadow starts.
 ; EditorTerminalStateBytes
 
-TRMSTAN   EQU   9
+TRMSTAN   EQU   6
 
 ; Row flush scratch: the row, its wanted
 ; cells, the first differing cell, one
@@ -116,13 +104,19 @@ TrmIch    EQU   TrmKb+1
 
 TrmSav    EQU   TrmIch+1
 
-; M or L when the presenter moved the
+; 4 or 5 when the presenter moved the
 ; text up or down a line and the flush
 ; should move the terminal's rows
 ; without comparing; 0 otherwise.
 ; EditorTerminalMoveHint
 
 TrmHint   EQU   TrmSav+6
+
+; 5 or 4 when rmPres moved the wanted
+; rows below RmJ down or up a line, for
+; trmLmv; 0 otherwise.
+
+TrmLmh    EQU   TrmHint+1
 
 ; Which buffer row holds each screen
 ; row: want rows use slots 0-23 and
@@ -132,7 +126,7 @@ TrmHint   EQU   TrmSav+6
 ; must follow the want map.
 ; EditorTerminalWantMap
 
-TrmWmap   EQU   TrmHint+1
+TrmWmap   EQU   TrmLmh+1
 
 ; EditorTerminalShownMap
 
