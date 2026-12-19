@@ -237,8 +237,7 @@ presBody:
   jr nz,.refSt
   ld hl,(Cursor)
   ld de,(DisLasCu)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.refSt
   ld de,CurPre
   call outTex
@@ -325,8 +324,7 @@ ensVie:
 
   ld hl,(Top)
   ld de,(LayOriTo)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.dis
 
 ; A cursor at or past the start of the
@@ -341,16 +339,14 @@ ensVie:
   ld hl,TexRows
   cp (hl)
   jr nz,.look
-  rst $28
+  call layBou1
   ld de,(Length)
-  or a
-  sbc hl,de
+  rst $28
   jr nc,.look
   add hl,de
   ex de,hl
   ld hl,(Cursor)
-  or a
-  sbc hl,de
+  rst $28
   jr nc,.dis
 
 ; EditorEnsureLookup
@@ -391,8 +387,7 @@ ensVie:
   call navLinSt
   ld (ScratchA),hl
   ld de,(Top)
-  or a
-  sbc hl,de
+  rst $28
   jr nc,.walk
   ld hl,(ScratchA)
   ld (Top),hl    ; Above Top: its line
@@ -427,8 +422,7 @@ ensVie:
 .wlk1:
   push de
   ld de,(ScratchA)
-  or a
-  sbc hl,de
+  rst $28
   add hl,de
   pop de
   jr z,.wlk3     ; The cursor's line.
@@ -445,8 +439,7 @@ ensVie:
   ld (hl),d      ; step from it is
   inc hl         ; made.
   ld de,(ScratchB)
-  or a
-  sbc hl,de
+  rst $28
   add hl,de
   jr nz,.wlk2
   ld hl,LayBou   ; Past the ring's end:
@@ -495,8 +488,7 @@ ensVie:
   pop de
   ld e,d
   ld d,0         ; TexRows-1.
-  or a
-  sbc hl,de
+  rst $28
   ld bc,(LayTopLi)
   add hl,bc
   ld (LayTopLi),hl
@@ -544,8 +536,7 @@ ensVie:
 ; Hor = column-(width-1).
 
   dec de
-  or a
-  sbc hl,de
+  rst $28
   ld (Hor),hl
   ld a,c
   sbc a,0

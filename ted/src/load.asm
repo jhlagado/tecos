@@ -284,8 +284,7 @@ loaEnd:
   push hl
   push iy
   pop de
-  or a
-  sbc hl,de
+  rst $28
   ld (LoaCol),hl
   pop hl
 

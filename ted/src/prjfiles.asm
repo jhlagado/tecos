@@ -135,8 +135,7 @@ comOpn:
                  ; can't take.
   ex de,hl
   ld de,Dma+1
-  or a
-  sbc hl,de
+  rst $28
   ld a,l         ; The text's length.
   ld (Dma),a
 

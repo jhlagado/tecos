@@ -20,7 +20,8 @@
 
 ; Writes RST 1 to RST 5 for TED's most
 ; called routines, each call one byte
-; where a CALL is three. They are the
+; where a CALL is three, and RST 5's
+; whole 16-bit compare. They are the
 ; running program's: TED saves nothing,
 ; and the warm boot it ends with, or
 ; the one a chain goes through, sweeps
@@ -31,13 +32,14 @@
 rstIn:
   ld hl,rstImg
   ld de,$0008
-  ld bc,40
+  ld bc,36       ; Through RST 5's RET.
   ldir
   ret
 
 ; The five slots as TED puts them: each
 ; routine's first instructions, or all
-; of TRACAL, then a jump on.
+; of TRACAL, then a jump on, and the
+; compare whole.
 
 rstImg:
 
@@ -67,13 +69,13 @@ rstImg:
   jp docReaBy
   DS rstImg+32-$
 
-; RST 5, 0028h: layBou1.
+; RST 5, 0028h: HL less DE, carry clear
+; first. HL is the difference; the
+; flags are SBC's.
 
-  add a,a
-  ld e,a
-  ld d,0
-  jp layBou1
-  DS rstImg+40-$
+  or a
+  sbc hl,de
+  ret
 
 ; staRtup validates the command tail
 ; before file access or build-result
@@ -622,8 +624,7 @@ stTail:
   ld hl,(StWend)
   ld de,COMSTA   ; The tail's start, to
                  ; take from the end.
-  or a
-  sbc hl,de      ; The name's end less
+  rst $28        ; The name's end less
                  ; the tail's start.
   ld a,l
   ld (COMLEN),a  ; preCom sees the name

@@ -28,8 +28,7 @@ laySav:
   add hl,de
   ld (RmEnd),hl
   ld hl,(DocChaIn)
-  or a
-  sbc hl,de
+  rst $28
   ld (RmDel),hl
   ld a,1
   ld (RmOk),a
@@ -67,13 +66,11 @@ rmScrl:
   jr z,.mScNo    ; the edit on row 0
   ld hl,(RmOld+2)
   ld de,(Top)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.mScNo
   ld hl,(DocChaSt)
   ld de,(RmOld+2)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.mScNo    ; the edit above it
   ld hl,RmOld+2
   ld de,RmOld
@@ -145,8 +142,7 @@ rmPres:
   ret nc         ; no old row there
   call rmOlda
   ld de,(RmEnd)
-  or a
-  sbc hl,de
+  rst $28
   jr nc,.fj1
   ld hl,RmJ
   inc (hl)
@@ -319,11 +315,10 @@ rmNewt:
   cp (hl)
   jr nc,.new1
   push bc
-  rst $28
+  call layBou1
   pop bc
   ld de,(RmAt)
-  or a
-  sbc hl,de
+  rst $28
   ld a,b
   ret
 

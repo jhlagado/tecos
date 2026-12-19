@@ -106,8 +106,7 @@ selDmg:
 selOrd:
 
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   ret c
   ex de,hl
@@ -127,8 +126,7 @@ selDel:
   ld (DocSta),hl
   ex de,hl
   ld hl,(SelHi)
-  or a
-  sbc hl,de
+  rst $28
   ld (DocRem),hl
   ld hl,0
   ld (DocIns),hl
@@ -490,8 +488,7 @@ selEol:
   ret z
   ld hl,(LayRowEn)
   ld de,(Length)
-  or a
-  sbc hl,de
+  rst $28
   ret nc         ; the last line's end
   ld hl,(LayRowEn)
   call selIn
@@ -559,7 +556,7 @@ selRow:
   jr nc,.rw2
   push de
   push bc
-  rst $28
+  call layBou1
   pop bc
   pop de
   or a

@@ -276,8 +276,7 @@ stPlac:
 ; The saved top.
 
   ld hl,(SesVtp)
-  or a
-  sbc hl,de      ; Compares the two.
+  rst $28        ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
   jr c,.pla1     ; A top before the
@@ -336,8 +335,7 @@ stPlac:
   push de        ; DE holds the line's
                  ; start.
   ld de,(Length)
-  or a
-  sbc hl,de      ; Compares HL with the
+  rst $28        ; Compares HL with the
                  ; length.
   add hl,de      ; Leaves HL and the
                  ; zero flag from SBC.
@@ -426,8 +424,7 @@ stClmp:
 ; The text's length.
 
   ld de,(Length)
-  or a
-  sbc hl,de      ; Compares the two.
+  rst $28        ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
   ret c          ; Before the end: it

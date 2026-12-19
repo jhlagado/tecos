@@ -289,8 +289,7 @@ pdSlo1:
   call pdFind
   ld hl,(PdP)
   ld de,(PdFs)
-  or a
-  sbc hl,de
+  rst $28
   ld (PdOff),hl  ; The offset in the
                  ; piece.
   ld ix,(PdFe)
@@ -336,18 +335,15 @@ pdSlo1:
   ld (PdLp),hl   ; The byte's address.
   ld (PdT),de
   ld hl,PDPAGE
-  or a
-  sbc hl,de      ; Left in the page.
+  rst $28        ; Left in the page.
   push hl
   ld l,(ix+3)
   ld h,(ix+4)
   ld de,(PdOff)
-  or a
-  sbc hl,de      ; Left in the piece.
+  rst $28        ; Left in the piece.
   pop de
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.sfil1
   ex de,hl       ; The page ends first.
@@ -361,8 +357,7 @@ pdSlo1:
   ld hl,(PdLs)
   ld de,(PdP)
   ex de,hl
-  or a
-  sbc hl,de
+  rst $28
   ld b,h
   ld c,l         ; P less the span's
   ld hl,(PdLn)   ; start.
@@ -608,8 +603,7 @@ docReaRa:
   push hl
   ld h,b
   ld l,c
-  or a
-  sbc hl,de
+  rst $28
   jr c,.rear2
   ld b,d
   ld c,e
@@ -858,8 +852,7 @@ docSpl:
   ret c
   ld hl,(Length)
   ld de,(DocRem)
-  or a
-  sbc hl,de
+  rst $28
   ld de,(DocIns)
   add hl,de
   jp c,docCapEr
@@ -1077,13 +1070,11 @@ pdEdit:
 
   ld hl,(PdNp)
   ld de,(PdK)
-  or a
-  sbc hl,de
+  rst $28
   ld de,(PdB)
   add hl,de
   ld de,(PdA)
-  or a
-  sbc hl,de
+  rst $28
   ld b,h
   ld c,l         ; Pieces to remove.
   ld hl,(PdA)
@@ -1129,8 +1120,7 @@ pdEdit:
   ld d,(ix+4)
   add hl,de
   ld de,(PdTop)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.enew
   ld l,(ix+3)
   ld h,(ix+4)
@@ -1172,8 +1162,7 @@ pdEdit:
 pdSplit:
   ld (PdP),hl
   ld de,(Length)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.spl1
   ld hl,(PdNp)   ; The end.
   ret
@@ -1182,8 +1171,7 @@ pdSplit:
   call pdFind
   ld hl,(PdP)
   ld de,(PdFs)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.spl2
   ld hl,(PdFi)   ; A piece starts here.
   ret
@@ -1218,8 +1206,7 @@ pdSplit:
   ld l,(ix+3)
   ld h,(ix+4)
   ld de,(PdOff)
-  or a
-  sbc hl,de
+  rst $28
   ex de,hl
   pop hl
   ld (hl),e
@@ -1247,8 +1234,7 @@ pdOpens:
   ex de,hl
   pop hl
   push hl
-  or a
-  sbc hl,de
+  rst $28
   inc hl         ; Bytes to move.
   ld b,h
   ld c,l

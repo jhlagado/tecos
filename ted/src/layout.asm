@@ -42,8 +42,7 @@ layTopch:
   jr nc,.topIn
   ld hl,(DocChaSt)
   ld de,(Top)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.topIn
   jr z,.topIn
   ret
@@ -168,8 +167,7 @@ layTopup:
   jr z,.topCo
   ld hl,(Top)
   ld de,(LayOriTo)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.topSe
   jr c,.topBa
   ld hl,(LayOriTo)
@@ -225,10 +223,10 @@ layTopup:
 ;@ROUTINE in A out A,HL clobbers carry,zero,sign,parity,halfCarry,DE
 ; EditorLayoutBoundary
 
-; RST 5's slot holds ADD A,A, LD E,A
-; and LD D,0, then jumps here.
-
 layBou1:
+  add a,a
+  ld e,a
+  ld d,0
   ld hl,LayBou
   add hl,de
   ld e,(hl)
@@ -283,10 +281,9 @@ layFinOl:
 .finLo:
 
   ld a,(LayInd)
-  rst $28
+  call layBou1
   ld de,(LayScaPo)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.finNe
   jr nz,.finMi
 
@@ -296,10 +293,9 @@ layFinOl:
 
   ld a,(LayInd)
   inc a
-  rst $28
+  call layBou1
   ld de,(LayScaPo)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.finAd
   jr nz,layFinHi
 
@@ -313,10 +309,9 @@ layFinOl:
   cp b
   jr nz,.finAd
   ld a,(LayInd)
-  rst $28
+  call layBou1
   ld de,(LayScaPo)
-  or a
-  sbc hl,de
+  rst $28
   jr z,layFinHi
   ld hl,(LayScaPo)
   dec hl
@@ -356,7 +351,7 @@ layFinIm:
 layFinHi:
 
   ld a,(LayInd)
-  rst $28
+  call layBou1
   ld a,(LayInd)
   pop bc
   or a
@@ -392,7 +387,7 @@ layNexLi:
   call layFinLi
   jr c,.nexMi
   inc a
-  rst $28
+  call layBou1
   push hl
   ld de,(Length)
   or a
@@ -503,11 +498,11 @@ layGetRo:
   jp z,.blaAb
   jp c,.blaAb
   ld a,b
-  rst $28
+  call layBou1
   ld (ScratchA),hl
   ld a,(LayInd)
   inc a
-  rst $28
+  call layBou1
   ld (LayRowEn),hl
   ld de,(ScratchA)
   or a
@@ -777,8 +772,7 @@ layCurc1:
   jr z,.curLo
   ld hl,(LayCur)
   ld de,(Cursor)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.curCa
 
 ; EditorLayoutCursorLocate
@@ -897,7 +891,7 @@ layBui:
 .buiRo:
 
   ld a,(LayInd)
-  rst $28
+  call layBou1
   call navNexLi
   push af
   ex de,hl
@@ -965,7 +959,7 @@ layAdjSi:
 .adjBo:
 
   ld a,(LayInd)
-  rst $28
+  call layBou1
   ld de,(LayDel)
   add hl,de
   ex de,hl
@@ -1092,7 +1086,7 @@ layScrl:
   ld hl,TexRows
   cp (hl)
   jr nz,.scUp
-  rst $28
+  call layBou1
   ld de,(ScratchA)
   or a
   sbc hl,de
@@ -1117,7 +1111,7 @@ layScrl:
   ld a,(TexRows)
   dec a
   push af
-  rst $28
+  call layBou1
   ld de,LayFla   ; the half-shifted
                  ; cache must not
                  ; supply lookups
@@ -1299,8 +1293,7 @@ layPre:
 
   ld hl,(Top)
   ld de,(LayOriTo)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.cheHo
   ld a,3
   ld (LayDam),a
@@ -1334,8 +1327,7 @@ layPre:
   call ensVie
   ld hl,(Top)
   ld de,(LayOriTo)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.colBu
   call rmScrl    ; one line, as Enter on
                  ; the bottom row moves
@@ -1363,8 +1355,7 @@ layPre:
   jr nz,.horCh
   ld hl,(Hor)
   ld de,(LayOriHo)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.pre1
 
 ; EditorLayoutHorizontalChanged
@@ -1386,8 +1377,7 @@ layPre:
   jr nz,.horCh
   ld hl,(Hor)
   ld de,(LayOriHo)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.horCh
 
 ; EditorLayoutNormalize

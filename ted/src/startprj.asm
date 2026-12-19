@@ -248,8 +248,7 @@ stPrj:
 .pr1:
   ld de,StPlim   ; The room's limit,
                  ; 1,024 bytes.
-  or a
-  sbc hl,de      ; Compares HL with the
+  rst $28        ; Compares HL with the
                  ; limit.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.

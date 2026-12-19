@@ -128,8 +128,7 @@ movEnd:
   jr c,.end2
   dec hl         ; the LF
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr z,.end1     ; an empty line
   dec hl
@@ -171,14 +170,12 @@ movPgdn:
   call navLinSt
   call navPgbk   ; the last page's top
   pop de
-  or a
-  sbc hl,de
+  rst $28
   add hl,de
   jr nc,.pgd2    ; before it: a page
   ld de,(Top)
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr nc,.pgd1
   ex de,hl       ; Top was past it

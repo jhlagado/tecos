@@ -249,8 +249,7 @@ seaAdv:
 seaNor:
 
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.staRe
   sbc hl,hl

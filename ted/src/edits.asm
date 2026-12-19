@@ -29,8 +29,7 @@ edEnter:
   push hl
   push de
   ld de,(Cursor)
-  or a
-  sbc hl,de
+  rst $28
   pop de
   pop hl
   jr nc,.ent2    ; at the cursor
@@ -109,8 +108,7 @@ edDln:
 .dln1:
 
   pop de
-  or a
-  sbc hl,de
+  rst $28
   jp z,comUns    ; nothing to delete
   ld (DocRem),hl
   ld (DocSta),de
@@ -194,12 +192,10 @@ edGoto:
   call layTopup
   pop de
   ld hl,(LayTopLi)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.gofw     ; below Top
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr nc,.go0     ; nearer the start
   ld b,h
@@ -224,8 +220,7 @@ edGoto:
 
   ld hl,(LayTopLi)
   ex de,hl
-  or a
-  sbc hl,de
+  rst $28
   ld b,h
   ld c,l
   ld hl,(Top)
@@ -291,8 +286,8 @@ edTop:
   pop de
   ex (sp),hl     ; Top kept, the line.
   add hl,bc      ; Less the lines gone
-  or a           ; back, those short at
-  sbc hl,de      ; the start excepted.
+  rst $28        ; back, those short at
+                 ; the start excepted.
   ex de,hl
   pop hl
   ld bc,(LayOriTo)
@@ -420,15 +415,13 @@ edBlk:
   ld (EdL1),hl
   ld hl,(EdHi)
   ld de,(EdLo)
-  or a
-  sbc hl,de
+  rst $28
   ld hl,(EdHi)
   jr z,.blk2     ; one place
   push hl
   call navLinSt
   pop de
-  or a
-  sbc hl,de
+  rst $28
   ex de,hl
   jr nz,.blk2
   dec hl         ; column 1: the line
@@ -505,8 +498,7 @@ edBlk:
 
   ld hl,(EdP)
   ld de,(EdL1)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.blkdo
   ld hl,(EdP)
   dec hl
@@ -544,12 +536,10 @@ edBlk:
 
 .blkd2:
 
-  or a
-  sbc hl,de
+  rst $28
   ld de,(EdL1)
   push hl
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr nc,.blkd3
   ex de,hl       ; not before the line

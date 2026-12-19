@@ -45,8 +45,7 @@ stProm:
 .pm1:
   push hl
   ld de,StaEnd
-  or a
-  sbc hl,de      ; The text's length so
+  rst $28        ; The text's length so
                  ; far.
   ld a,l         ; Only the low bits
                  ; count.
@@ -70,8 +69,7 @@ stProm:
 ; One more, so carry means it fits.
 
   ld de,StPlim+1
-  or a
-  sbc hl,de      ; 1,024 bytes are
+  rst $28        ; 1,024 bytes are
                  ; allowed, no more.
   jp nc,.pfai    ; Over 1,024 bytes: the
                  ; keys stay pending.
@@ -108,8 +106,7 @@ stProm:
 ; The end of what's to go.
 
   ld de,(StPend)
-  or a
-  sbc hl,de      ; Compares the two.
+  rst $28        ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
   jr nc,.pm4     ; All written.
@@ -313,8 +310,7 @@ stTool:
 stPnl:
   ld hl,StaEnd   ; Compares DE with the
                  ; room's start.
-  or a
-  sbc hl,de
+  rst $28
   ret z          ; An empty file has no
                  ; last line.
   dec de         ; Looks at the byte
