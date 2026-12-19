@@ -14,12 +14,22 @@
     "TED.COM": {
       "env": "TED_COM",
       "default": "../ted/dist/TED.COM",
-      "source": "jhlagado/ted 6d316cb, dist/TED.COM",
+      "source": "jhlagado/ted 1d09f4f, dist/TED.COM",
       "repo": "jhlagado/ted",
-      "commit": "6d316cb3b246ff2e815c1b855010f7b2186e8227",
+      "commit": "1d09f4f07c956783195267f878a19e2c8d51175b",
       "path": "dist/TED.COM",
-      "bytes": 16254,
-      "sha256": "e5351bcb61ed11861b121800d3cafa96c661a27768c75849d8857bde6e2b57ed"
+      "bytes": 14441,
+      "sha256": "b33aded0305948bd852df39d34a46435b2f76166836f011ededc26fe9c32020a"
+    },
+    "TED ted.sym": {
+      "env": "TED_SYM",
+      "default": "../ted/dist/ted.sym",
+      "source": "jhlagado/ted 1d09f4f, dist/ted.sym",
+      "repo": "jhlagado/ted",
+      "commit": "1d09f4f07c956783195267f878a19e2c8d51175b",
+      "path": "dist/ted.sym",
+      "bytes": 9680,
+      "sha256": "8f942f4f066fda96c2c1970e955a8b0b3a74a139a348afc5bc0ea17348ddcd66"
     },
     "BAZC.COM": {
       "env": "BAZC_COM",
@@ -313,13 +323,13 @@
     },
     "LIVE TAS.COM": {
       "env": "LIVE_TAS_COM",
-      "default": "../tecos-live/build/candidate/files/TAS.COM",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/TAS.COM",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/TAS.COM",
-      "bytes": 13911,
-      "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+      "default": "../tas/dist/TAS.COM",
+      "source": "jhlagado/tas d8a28e6, dist/TAS.COM",
+      "repo": "jhlagado/tas",
+      "commit": "d8a28e692a669a2c6d536887901083275ed6a2a0",
+      "path": "dist/TAS.COM",
+      "bytes": 13260,
+      "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
     }
   }
 }
