@@ -584,14 +584,14 @@ PdN       EQU   PdK+2
 PdPg      EQU   PdN+2
 PdNext    EQU   PdPg+1
 
-; Each slot's page, high byte FFh for
-; none.
+; Each slot's page, FFh for none. A
+; page, offset/512, is at most 127.
 
 PdTag     EQU   PdNext+1
 
 ; The original file, open for reading.
 
-PdFcb     EQU   PdTag+8
+PdFcb     EQU   PdTag+PDSLOTS
 
 ; The old row starts, the old row count,
 ; the end of the removed bytes, the

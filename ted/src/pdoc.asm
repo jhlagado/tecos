@@ -50,8 +50,6 @@ pdForge:
   ld hl,$FFFF
   ld (PdTag),hl
   ld (PdTag+2),hl
-  ld (PdTag+4),hl
-  ld (PdTag+6),hl
   ret
 
 ; Edits invalidate the saved span and
@@ -383,15 +381,7 @@ pdLoad:
 .load1:
   ld a,(PdPg)
   cp (hl)
-  jr nz,.load2
-  inc hl
-  ld a,(hl)
-  dec hl
-  or a
   jp z,.loadh    ; Already there.
-
-.load2:
-  inc hl
   inc hl
   inc b
   ld a,b
@@ -402,15 +392,11 @@ pdLoad:
   inc a
   and PDSLOTS-1
   ld (PdNext),a
-  ld a,b
-  add a,a
-  ld e,a
+  ld e,b
   ld d,0
   ld hl,PdTag
   add hl,de
   ld (hl),$FF    ; Unknown while read.
-  inc hl
-  ld (hl),$FF
   push hl
   push bc
   call pdSlot
@@ -451,10 +437,7 @@ pdLoad:
   pop bc
   pop hl
   ld a,(PdPg)
-  dec hl
   ld (hl),a
-  inc hl
-  ld (hl),0
   call pdSlot
   or a
   ret
