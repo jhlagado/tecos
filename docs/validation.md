@@ -54,9 +54,30 @@ percent: opening a 400-line file 0.03%, 60 lines of scrolling 0.76%, 40
 typed keys 0.61%, in guest cycles.
 `runError` prints the place from `LoaWhr` in the overlay, which is intact when
 a start fails.
-The workspace, and so `Cursor` and the text's room, did not move.
+The workspace, and so `Cursor` and the text's room, did not move then.
+
+The tidied layout of December 2026 changed three of these facts. `RST 5`
+now holds the 16-bit compare, `or a`, `sbc hl,de` and `ret`, which most
+compares outside the hot loops and the document checks reach in one byte,
+and `layBou1` is an ordinary call. `RST 4` enters
+`docReaBy` with `Length` in DE, and `docReaBy` keeps HL on every exit.
+`rstIn` still writes all five slots, 40 bytes, so no byte of `0008h` to
+`002Fh` keeps what RAM held. The image now holds only code and initialised
+data, end to end from `0100h`: the resident and document code, then the
+start-up overlay, which runs once from the area the shadow screens use
+afterwards and reads `TED.PRJ` into the 1,025 bytes after it. The workspace
+and every zero-initialised variable lie past the screens, before the text,
+and `entry` clears them before anything reads them. `LENGTH`, `CURSOR` and
+`TEXCAP` keep their offsets from the workspace base, `WORBAS`, and the tests
+read their addresses from the `ted.sym` beside the image. Every byte of
+resident or document code saved now shrinks the file by one byte and raises
+`TexCap` by one.
 `tools/check-build.mjs TED` reads `build/ted/ted.sym` and fails the build,
-before any record, if `resEnd` passes `CODLIM` or `StPlim` passes `TEXTBASE`.
+before any record, if `StPlim`, the end of `TED.PRJ`'s room, reaches the
+first shadow-state byte `TrmSha`, if the workspace's end `WOREND` passes
+`TEXTBASE`, if the image's length is not `IMGEND` less `CODEBASE`, or if a
+source in `ted/src` holds a `DS` fill other than an RST slot's
+`DS rstImg+N-$`.
 `ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
 as the historical baseline only.
 
