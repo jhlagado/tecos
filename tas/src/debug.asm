@@ -59,6 +59,8 @@ dbgPut:
   ld (DBGP),hl   ; Its successor.
   pop hl
   ret nz
+
+dbgFlush:
   push hl        ; The caller's
                  ; registers wait over
                  ; the write.
@@ -172,14 +174,18 @@ sumAt:
   ret
 
 ; dbgPad fills the current record
-; with zeros.
+; with zeros. Returns the next record
+; number in HL.
 
 dbgPad:
   ld a,(DBGP)    ; The buffer's start
                  ; shows it empty.
   cp DBGBUF&255
-  ret z          ; An empty buffer needs
-                 ; nothing.
+  jr nz,.pad
+  ld hl,(DBRECS)
+  ret
+
+.pad:
   xor a          ; A zero byte.
   call dbgPut    ; dbgPut writes the
                  ; record when it fills.
@@ -225,42 +231,38 @@ namTyp:
   ldir
   ret
 
-; binAdd merges the one record at HL
-; into the sort's bins, where bin n
-; holds a sorted list of 2^n records or
-; nothing: the same steps as adding 1 to
-; a binary count, each carry being a
-; merge. Changes all registers.
+; Add the records of list HL to the
+; sort. Bin n holds a sorted list of
+; 2^n records or nothing. Adding one
+; record works like a binary increment.
+; Each carry merges two lists.
 
-binAdd:
-  ld (hl),0      ; A list of one.
-  inc hl         ; The link's high byte
-                 ; too.
+reAdd:
+  ld a,h
+  or l
+  ret z
+  ld e,(hl)      ; Save the rest of the
+  ld (hl),0      ; list and detach one
+  inc hl         ; record.
+  ld d,(hl)
   ld (hl),0
-  dec hl         ; HL at the record
-                 ; again.
+  dec hl
+  push de
   ex de,hl       ; DE is the carry.
   ld hl,SBINS    ; HL at bin 0.
 
 .bin:
-  ld a,(hl)      ; This bin's list.
-  inc hl         ; Both bytes of the
-                 ; head: zero is empty.
-  or (hl)
-  jr z,.put      ; Empty: the carry
-                 ; stops here.
-  ld a,(hl)      ; The bin's list, high
-                 ; byte.
-  ld (hl),0      ; The bin is emptied as
-                 ; it is read.
-  dec hl         ; Down to the link's
-                 ; low byte.
-  ld c,(hl)      ; C is its low byte.
-  ld (hl),0      ; And that byte is
-                 ; cleared too.
-  push hl        ; The bin's place waits
-                 ; over the merge.
-  ld h,a         ; HL is the bin's list.
+  ld c,(hl)
+  inc hl
+  ld b,(hl)
+  ld a,b
+  or c
+  jr z,.put      ; Empty bin.
+  ld (hl),0      ; Clear it before
+  dec hl         ; carrying the merged
+  ld (hl),0      ; list to the next.
+  push hl
+  ld h,b
   ld l,c
   call merge     ; Merged with the
                  ; carry, it is the
@@ -276,7 +278,8 @@ binAdd:
                  ; this bin.
   dec hl
   ld (hl),e      ; Low byte too.
-  ret
+  pop hl
+  jr reAdd
 
 ; merge merges the sorted lists at HL
 ; and DE by unsigned value, either of
@@ -285,87 +288,66 @@ binAdd:
 ; alone, so sorting needs no memory but
 ; the bins. Changes A, BC and DE.
 
-; keyAt moves HL to the sort's key, at
-; MKOFF in the record. Changes A.
-
-keyAt:
-  ld a,(MKOFF)
-  add a,l
-  ld l,a
-  adc a,h
-  sub l
-  ld h,a
-  ret
-
 merge:
-  ld bc,MHEAD    ; MHEAD acts as a link
-                 ; before the first.
-  ld (MTAIL),bc  ; The first record
-                 ; links in there.
+  ld bc,MHEAD    ; BC points to the link
+                 ; for the next record.
 
 .loop:
   ld a,h
-  or l           ; A zero head: empty.
-  jr z,.deres    ; HL's list has run
-                 ; out.
+  or l
+  jr z,.right    ; Only DE remains.
   ld a,d
-  or e           ; A zero head: empty.
-  jr z,.link     ; So has DE's: both end
-                 ; the same way.
-  push hl        ; Each list's place
-                 ; waits over the
-                 ; compare.
+  or e
+  jr z,.link     ; Only HL remains.
+  push bc
+  push hl
   push de
-  call keyAt     ; BC takes the key of
-  ld c,(hl)      ; HL's first record.
+  ld a,(MKOFF)   ; Same key offset in
+  ld c,a         ; both records.
+  ld b,0
+  add hl,bc
+  ex de,hl
+  add hl,bc
+  ld a,(de)
+  ld c,a
+  inc de
+  ld a,(de)
+  ld b,a         ; BC is the left key.
+  ld a,(hl)
+  sub c
   inc hl
-  ld b,(hl)
-  ex de,hl       ; HL takes the key of
-  call keyAt     ; DE's.
-  call nextHL    ; HL is its value.
-  or a           ; Carry if DE's first
-                 ; is the smaller.
-  sbc hl,bc
-  pop de
-  pop hl
-  jr nc,.take    ; Of equal keys, HL's
-                 ; first: the sort keeps
-                 ; their order.
-  ex de,hl       ; DE's is taken, and
-  call .step     ; the lists change
-  ex de,hl       ; back.
-  jr .loop
+  ld a,(hl)
+  sbc a,b        ; Carry selects the
+  pop de         ; right list. Ties go
+  pop hl         ; to the left.
+  pop bc
+  jr nc,.take
+  ex de,hl
 
 .take:
-  call .step
-  jr .loop       ; On until a list runs
-                 ; out.
+  ld a,l         ; Append HL. Keep the
+  ld (bc),a      ; carry until the two
+  inc bc         ; lists are back in
+  ld a,h         ; their original order.
+  ld (bc),a
+  ld b,h
+  ld c,l
+  ld a,(hl)      ; Follow its link.
+  inc hl
+  ld h,(hl)
+  ld l,a
+  jr nc,.loop
+  ex de,hl
+  jr .loop
 
-.step:
-  call .tie      ; The chosen record
-                 ; joins the result.
-  ld (MTAIL),hl  ; Its link is where the
-                 ; next one goes.
-  jp nextHL      ; HL moves along its
-                 ; list.
-
-.deres:
-  ex de,hl       ; What is left of the
-                 ; other list.
+.right:
+  ex de,hl
 
 .link:
-  call .tie      ; The rest joins the
-                 ; result whole.
-  ld hl,(MHEAD)  ; The whole list.
-  ret
-
-.tie:
-  ld bc,(MTAIL)  ; Link the result's
-                 ; last record to HL.
-  ld a,l
-  ld (bc),a
-  inc bc         ; The other byte of the
-                 ; link.
+  ld a,l         ; Attach the remaining
+  ld (bc),a      ; list in one step.
+  inc bc
   ld a,h
   ld (bc),a
+  ld hl,(MHEAD)
   ret

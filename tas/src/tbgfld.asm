@@ -303,7 +303,7 @@ tsFld:
 
 .lh:
   ld hl,TOKS+10
-  jp fdAdd
+  jr fdAdd
 
 ; fdHead adds the field's offset and its
 ; form A with its kind; fdHd the offset
@@ -1092,24 +1092,21 @@ dbgGlob:
   call tsScope
   call splEnd
   call dbgPad
-  ld hl,(DBRECS)    ; The privates.
-  ld (SECF+2),hl
+  ld (SECF+2),hl    ; The privates.
   ld a,'P'
   call splCopy
   call dbgPad
-  ld hl,(DBRECS)    ; The index.
-  ld (SECF+4),hl
+  ld (SECF+4),hl    ; The index.
   ld a,'I'
   call splCopy
   call dbgPad
+  ld (SECF+6),hl
   ld de,SPLFCB   ; The spool goes.
   ld c,FBDEL
   call BDOS
 
 ; The names, by number.
 
-  ld hl,(DBRECS)
-  ld (SECF+6),hl
   ld a,RNUM
   call gSort
   push hl        ; The list, again for
@@ -1125,7 +1122,7 @@ dbgGlob:
   call nmEnt
   push hl
   ld hl,NMBUF
-  ld b,16
+  ld bc,16
   call dbgBlk
   pop hl
 
@@ -1149,8 +1146,7 @@ dbgGlob:
 ; number, each with its number and the
 ; label and data flags.
 
-  ld de,(DBRECS)
-  ld (SECF+8),de
+  ld (SECF+8),hl
   pop hl
   ld a,RVAL
   call reSort
@@ -1194,12 +1190,11 @@ dbgGlob:
   pop hl
   call nextHL
   jr nz,.val
-  jr .head
 
 .head:
   call dbgPad
   ld hl,TxtTDbg
-  ld b,5
+  ld bc,5
   call dbgBlk
   ld a,(TBGC)    ; Comments?
   and 1
@@ -1225,7 +1220,8 @@ dbgGlob:
   ld a,4
   ld hl,(TPOS)
   ld bc,(TPOS+2)
-  ld de,(SECF)
+  ld de,0        ; Statements start at
+                 ; record zero.
   call .ent
   ld a,3
   ld hl,(PBASE)
@@ -1282,14 +1278,38 @@ dbgGlob:
 TxtTDbg:
   DB "TDBG",3
 
-; dbgBlk writes B bytes from HL.
+; Copy BC bytes from HL. DBGBUF ends
+; at 0100h. Flush each full record and
+; leave the last partial one in place.
 
 dbgBlk:
-  ld a,(hl)
-  call dbgPut
-  inc hl
-  djnz dbgBlk
+  ld a,b
+  or c
+  ret z
+  ld de,(DBGP)
+  push hl
+  ld h,d
+  ld l,e
+  add hl,bc      ; End of this copy.
+  ld a,h
+  or a
+  jr nz,.full
+  pop hl
+  ldir
+  ld (DBGP),de
   ret
+
+.full:
+  dec h          ; HL counts the bytes
+  ex (sp),hl     ; beyond this record.
+  xor a
+  sub e          ; Room up to 0100h.
+  ld c,a
+  ld b,0
+  ldir
+  call dbgFlush
+  pop bc
+  jr dbgBlk
 
 ; gSort gives HL the global records in
 ; order of the word at offset A: each
@@ -1326,23 +1346,6 @@ reSort:
   call binClr
   pop hl
   call reAdd
-  jr binAll
-
-; reAdd puts every record of list HL
-; into the sort's bins.
-
-reAdd:
-  ld a,h
-  or l
-  ret z
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  dec hl
-  push de
-  call binAdd
-  pop hl
-  jr reAdd
 
 ; binAll merges the bins into one list,
 ; HL.

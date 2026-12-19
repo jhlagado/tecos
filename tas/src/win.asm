@@ -70,14 +70,14 @@ slide:
 ; They join the image's sum as
 ; they leave.
 
-  ld de,(IMGBASE)
+  ld de,IMAGE
   push bc
   call sumImg
   pop bc
 
 ; Write from the window's start.
 
-  ld de,(IMGBASE)
+  ld de,IMAGE
 
 .rec:
   call wRec      ; wRec keeps BC and DE.
@@ -93,12 +93,7 @@ slide:
   or c           ; Done when no bytes
                  ; remain.
   jr nz,.rec
-  ex de,hl       ; The tail starts after
-                 ; what was written.
-  push hl        ; HL is where the tail
-                 ; starts.
-  ld hl,(PTR)
-  pop de
+  ld hl,(PTR)    ; DE starts the tail.
   or a           ; Bytes from there to
                  ; the cursor.
   sbc hl,de
@@ -115,7 +110,7 @@ slide:
 
 ; To the window's first byte.
 
-  ld de,(IMGBASE)
+  ld de,IMAGE
   ldir           ; Move the tail to the
                  ; window's start.
   dec de         ; DE stopped past the
@@ -151,22 +146,22 @@ slide:
 FULLAL    EQU   slide
 
 ; orgOf gives HL the window's first
-; address: IMGBASE less DELTA. Changes
+; address: IMAGE less DELTA. Changes
 ; BC.
 
 orgOf:
-  ld hl,(IMGBASE)
+  ld hl,IMAGE
   ld bc,(DELTA)
   or a
   sbc hl,bc      ; HL is that address.
   ret
 
 ; lenOf gives HL the window's length:
-; PTR less IMGBASE. Changes DE.
+; PTR less IMAGE. Changes DE.
 
 lenOf:
   ld hl,(PTR)
-  ld de,(IMGBASE)
+  ld de,IMAGE
   or a
   sbc hl,de
   ret
@@ -454,7 +449,7 @@ wcBase:
 
 ; The window starts with that record.
 
-  ld hl,(IMGBASE)
+  ld hl,IMAGE
   ld (hl),a      ; The high byte is the
                  ; record's first byte.
   ret
@@ -581,8 +576,6 @@ fullFil:
 ; file's start.
 
 outHook:
-  call hxEnd     ; Before DELTA or final
-                 ; record padding moves.
   ld hl,(WRECN)  ; Records written?
   ld a,h
   or l
@@ -590,11 +583,11 @@ outHook:
                  ; is in memory.
   call wWrap     ; Check the final
                  ; cursor as well.
-  ld hl,(IMGBASE)
+  ld hl,IMAGE
   ld de,(WBASE)
   or a           ; DE is the file's
                  ; first address.
-  sbc hl,de      ; Now IMGBASE less
+  sbc hl,de      ; Now IMAGE less
                  ; DELTA is that
                  ; address.
   ld (DELTA),hl
@@ -608,13 +601,8 @@ outTail:
 
 ; Whole records from the window's start?
 
-  ld a,(IMGBASE)
-  ld b,a         ; Low bytes are enough
-                 ; for a place in a
-                 ; record.
   ld a,(PTR)
-  sub b          ; Seven bits show how
-                 ; far into a record.
+  sub LOW(IMAGE)    ; Offset in record.
   and RECLEN-1
   jr z,.go
   ld hl,(PTR)    ; A zero pads the last
@@ -629,7 +617,7 @@ outTail:
 
 ; Records from the window's start.
 
-  ld de,(IMGBASE)
+  ld de,IMAGE
 
 .rec:
   ld hl,(PTR)

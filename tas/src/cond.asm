@@ -23,9 +23,7 @@ pctOth:
   dec a
   jp nz,erDir    ; Any number but 3 is
                  ; no directive here.
-  call closeIf
-  jp oneEnd      ; Only a comment may
-                 ; follow.
+  jp closeIf
 
 PpWords:
   ISTR "IF"
@@ -140,10 +138,10 @@ doIf:
   or e
   push af        ; A is the condition
                  ; for later.
-  ld a,(IFLEVEL)
-  inc a          ; One more condition
-                 ; open.
-  ld (IFLEVEL),a
+  push hl
+  ld hl,IFLEVEL
+  inc (hl)       ; One more open.
+  ld a,(hl)
   cp 17          ; Sixteen levels at
                  ; most.
   jp nc,erDeep
@@ -151,12 +149,10 @@ doIf:
 ; A new bit 0: this level has had
 ; no %ELSE.
 
-  ld de,(IFMASK)
-  ex de,hl
-  add hl,hl      ; The mask moves up by
-                 ; one.
-  ex de,hl
-  ld (IFMASK),de
+  ld hl,(IFMASK)
+  add hl,hl
+  ld (IFMASK),hl
+  pop hl
   pop af         ; True: the branch runs
                  ; as ordinary source.
   jp nz,oneEnd
@@ -263,9 +259,7 @@ skip:
                  ; ordinary source.
 
 .endif:
-  call closeIf
-  jp oneEnd      ; Only a comment may
-                 ; follow.
+  jr closeIf
 
 .pass:
   push bc
@@ -320,11 +314,13 @@ closeIf:
 
 ; The mask's bit for this level goes.
 
-  ld de,(IFMASK)
-  srl d
-  rr e
-  ld (IFMASK),de
-  ret
+  ex de,hl       ; Keep the source.
+  ld hl,IFMASK+1
+  srl (hl)
+  dec hl
+  rr (hl)
+  ex de,hl
+  jp oneEnd      ; Check the line end.
 
 ; eofHook checks a file's end: every
 ; condition it opened must have closed.

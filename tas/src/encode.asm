@@ -160,6 +160,8 @@ doIns:
   inc hl
   pop bc         ; The form count again.
   djnz .form     ; Each form in turn.
+
+badForm:
   jp erForm      ; No form fits: the
                  ; operands are invalid.
 
@@ -183,7 +185,7 @@ ixPair:
                  ; has one.
   cp b           ; Two prefixes must be
                  ; the same register.
-  jp nz,erForm   ; IX beside IY.
+  jr nz,badForm  ; IX beside IY.
   ret            ; The same prefix twice
                  ; is allowed.
 
@@ -206,7 +208,7 @@ ixPair:
                  ; it may be a pair.
   ld a,(hl)      ; The register's code.
   cp 6           ; Code 6 is (HL).
-  jp z,erForm    ; (HL) cannot stand
+  jr z,badForm   ; (HL) cannot stand
                  ; beside an index
                  ; register.
   ret            ; Any other byte
@@ -218,7 +220,7 @@ ixPair:
                  ; pairs are allowed.
   ld a,(hl)      ; The pair's code.
   cp 2           ; Code 2 is HL.
-  jp z,erForm    ; HL cannot stand
+  jr z,badForm   ; HL cannot stand
                  ; beside an index
                  ; register.
   ret            ; Any other pair is

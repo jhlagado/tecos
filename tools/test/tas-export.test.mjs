@@ -60,3 +60,44 @@ test("case-only source variants are ambiguous for root and include lookup", () =
   assert.throws(() => cpmNames(["A.ASM", "a.asm"]), /ambiguous CP.M source name/);
   assert.throws(() => cpmNames(["long-component.asm", "Long-component.asm"]), /ambiguous CP.M source name/);
 });
+
+test("SVC sorts forward and known marks and terminates exact 255-byte gaps", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "tas-export-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = [
+    "ORG 100H", "DB 'D',4,0,1", "DW 0,0,0,0", "DB 0,0,0", "DW 0",
+    'DB "GAPS    "', "INIT: DW REMOVE", "DS 253", "DW INIT", "DS 508",
+    "DW REMOVE", "REMOVE: RET", 'DEPS: DB 1,"OTHER   "', ""
+  ].join("\n");
+  writeFileSync(join(dir, "T.ASM"), source);
+  const r = await assemble({ dir, root: "T.ASM", out: "T.SVC" });
+  assert.equal(r.code, 0, r.console);
+  const image = Buffer.from(r.bytes);
+  assert.equal(image.readUInt16LE(6), 793);
+  assert.equal(image.readUInt16LE(10), 6);
+  assert.equal(image.readUInt16LE(25), 792);
+  assert.equal(image.readUInt16LE(280), 25);
+  assert.equal(image.readUInt16LE(790), 792);
+  assert.deepEqual([...image.subarray(793 + 9)], [2, 255, 0, 255, 255, 0]);
+});
+
+test("TBG statement blocks cross disk records and the 64 KiB boundary", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "tas-export-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const line = "  DB " + Array(60).fill("1").join(",") + "\n";
+  writeFileSync(join(dir, "T.ASM"), line.repeat(360));
+  const r = await assemble({ dir, root: "T.ASM" });
+  assert.equal(r.code, 0, r.console);
+  const dbg = Buffer.from(r.dbg);
+  const header = dbg.subarray(-128);
+  assert.equal(header[16], 4);
+  assert.equal(header.readUInt16LE(18), 0);
+  // Each DB field gives its byte offset, byte kind and decimal style.
+  const fields = Array.from({ length: 60 }, (_, index) => [index, 0x30, 0]).flat();
+  const record = Buffer.from([183, 1, 60, ...fields]);
+  let pos = dbg[0]; // Skip the root filename.
+  for (let i = 0; i < 360; i++, pos += record.length) {
+    assert.deepEqual(dbg.subarray(pos, pos + record.length), record);
+  }
+  assert.equal(header.readUInt32LE(20), pos + dbg[pos]); // Include the file end.
+});

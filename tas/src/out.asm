@@ -4,7 +4,7 @@
 ; requested output. A failed build
 ; preserves earlier output files.
 
-; output writes the image IMGBASE up to
+; output writes the image IMAGE up to
 ; PTR, once all source has been
 ; assembled. A driver has its last step
 ; first. A .COM must start at 0100h,
@@ -40,9 +40,9 @@ output:
 
 .span:
   call lenOf     ; HL is the length, DE
-                 ; IMGBASE.
+                 ; IMAGE.
   ex de,hl       ; DE has the length, HL
-                 ; IMGBASE.
+                 ; IMAGE.
   ld bc,(DELTA)
   or a
   sbc hl,bc      ; HL is the first

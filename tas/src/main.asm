@@ -112,55 +112,24 @@ start:
   call defType   ; Default if no type
                  ; was given.
 
-; A DBG source would be overwritten.
-
-  ld hl,FRAMES+9
-  call noType
-  call fcb2Q     ; Is there a second
-                 ; name on the line?
-  ld hl,FCB1     ; Without one the
-                 ; output has the
-                 ; source's name.
-  jr z,.outn
-  ld hl,FCB2     ; With one the output
-                 ; takes that name.
-
-.outn:
-  ld de,OUTFCB
-  ld bc,9
-  ldir           ; Drive and eight bytes
-                 ; of name.
-
-; The output's type comes next.
-
-  ld de,OUTFCB+9
   call fcb2Q
-  jr nz,.typ     ; A second name has its
-                 ; own type.
-  ld a,' '
-  ld (de),a      ; No second name:
-                 ; blank, for defType
-                 ; below.
-  jr .dflt
+  ld hl,FCB2     ; Copy a named output
+  ld bc,12       ; with its type.
+  jr nz,.copy
+  ld hl,FCB1     ; Otherwise copy only
+  ld c,9         ; the source name and
+                 ; drive.
 
-.typ:
-  ld hl,FCB2+9   ; The second name's
-                 ; type.
-  call mv3
+.copy:
+  ld de,OUTFCB
+  ldir           ; Z still means there
+  ld hl,OUTFCB+9    ; was no output name.
+  jr nz,.type
+  ld (hl),' '    ; Supply the default.
 
-.dflt:
-
-; An output with no type is a .COM.
-
-  ld hl,OUTFCB+9
+.type:
   ld de,TXTCOM
-  call defType   ; Blank becomes COM.
-
-; DBG or a work type would lose
-; the output.
-
-  ld hl,OUTFCB+9
-  call noType
+  call defType
 
 ; The type SVC alone selects a
 ; driver build; HEX selects Intel HEX.
@@ -183,9 +152,6 @@ start:
                  ; after the workspace.
   ld (PTR),hl
 
-; The window starts there too.
-
-  ld (IMGBASE),hl
   ld hl,IMGD100  ; The first byte is at
                  ; 0100h until an ORG.
   ld (DELTA),hl
@@ -200,13 +166,18 @@ start:
   jr newLine     ; And so to the
                  ; statement loop.
 
-; noType rejects the type at HL if it is
-; DBG or starts with $, the types of the
-; debug file and of the work files,
-; which would take the file's place.
+; Fill a blank type at HL from DE.
+; Reject the debug and work types so
+; neither file can replace the other.
 
-noType:
+defType:
   ld a,(hl)
+  cp ' '
+  jr nz,.check
+  ex de,hl       ; Defaults are safe.
+  jp mv3
+
+.check:
   cp '$'         ; $$O, $$D, $$H: work
                  ; files.
   jr z,.bad
@@ -218,21 +189,6 @@ noType:
 .bad:
   jp erUse       ; Refused, with the
                  ; usage line.
-
-; defType gives a three-byte type field
-; a default if it is blank. Takes HL at
-; the field and DE at the default.
-; Leaves a given type alone. Changes A,
-; BC, DE and HL.
-
-defType:
-  ld a,(hl)      ; A given type starts
-                 ; with a non-blank.
-  cp ' '
-  ret nz
-  ex de,hl       ; HL at the default, DE
-                 ; at the field.
-  jp mv3
 
 ; outTypQ returns FFh if OUTFCB's type
 ; matches DE, else 0.

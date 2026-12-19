@@ -1,11 +1,10 @@
 ; A .SVC. Each byte to relocate is
 ; listed as it is settled, whenever that
-; is, and at the end the list becomes a
-; bitmap, so that order and duplicates
-; cannot matter. A marked byte has 1
-; taken off, which makes the image for
-; page 0, and the gaps between marked
-; bytes are written after the image.
+; is. At the end the list is sorted by
+; address, duplicates are skipped, each
+; marked byte has 1 taken off for page
+; 0, and the gaps between marked bytes
+; are written after the image.
 
 ; markF applies the relocation rules to
 ; one field. Takes A the field's kind, B
@@ -65,22 +64,20 @@ markF:
                  ; address.
   call alloc     ; The heap holds the
                  ; nodes.
-  ld bc,(MARKS)  ; The node links to the
-                 ; old head.
+  ex de,hl       ; DE: node, HL: marked
+                 ; byte's address.
+  ld c,l
+  ld b,h         ; BC: address, kept by
+                 ; linkHead.
+  ld hl,MARKS
+  call linkHead  ; The list's head moves
+                 ; to this node.
+  inc hl
+  inc hl         ; Then the address of
+                 ; the marked byte.
   ld (hl),c
   inc hl
   ld (hl),b
-  inc hl         ; Then the address of
-                 ; the marked byte.
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  dec hl         ; HL back at the node's
-                 ; start.
-  dec hl
-  dec hl
-  ld (MARKS),hl  ; The list's head moves
-                 ; to this node.
   ret
 
 ; Per field: kind 0 in the low two bits.
@@ -130,10 +127,10 @@ lookSym:
 
 ; drvFin turns the image into a driver.
 ; Fills in the header from INIT, REMOVE
-; and DEPS, builds the bitmap under the
-; heap, takes 1 from each marked byte,
-; and leaves the gap list after the
-; file, with PTR at its end.
+; and DEPS, sorts the mark list, takes 1
+; from each marked byte, and leaves the
+; gap list after the file, with PTR at
+; its end.
 
 drvFin:
   ld hl,(DELTA)  ; A driver is assembled
@@ -155,7 +152,7 @@ drvFin:
                  ; a header.
   or a
   sbc hl,de
-  jp c,erRel     ; Too short to be a
+  jr c,.erRel    ; Too short to be a
                  ; driver.
   ld hl,TXTREM
   call lookSym   ; Offset, in DE.
@@ -180,7 +177,7 @@ drvFin:
   ld hl,(DRVN)
   or a
   sbc hl,de
-  jp c,erRel     ; DEPS must lie inside
+  jr c,.erRel    ; DEPS must lie inside
                  ; what was assembled.
   ld (DRVN),de   ; The image ends at
                  ; DEPS.
@@ -199,10 +196,13 @@ drvFin:
   jr z,.deps
   add hl,de      ; Carry: a whole entry
                  ; was there.
-  jp nc,erRel    ; No carry: less than
+  jr nc,.erRel   ; No carry: less than
                  ; an entry remained.
   inc c          ; C counts the entries.
   jr .dep
+
+.erRel:
+  jp erRel
 
 .deps:
   ld a,c
@@ -218,148 +218,56 @@ drvFin:
 ; Offset 6: header and image.
 
   ld (IMAGE+6),hl
-  ld de,8        ; A byte of bitmap for
-                 ; each eight of image.
-  add hl,de      ; HL+8 over 8 is a safe
-                 ; size.
-  call shr3      ; Over eight.
-  push hl        ; The size, kept for
-                 ; clearing below.
-  ld b,h
-  ld c,l         ; BC bytes more from
-                 ; the heap.
-  call alloc     ; The bitmap sits under
-                 ; the heap.
+  ld de,IMAGE
+  add hl,de      ; Exclusive end of the
+  ld (DRVN),hl   ; image in memory.
+  ld hl,(MARKS)  ; Sort marks by byte
+  ld a,2         ; address, using SBINS
+  call reSort    ; on the idle WBUF.
+  ld de,(PTR)    ; Append gaps here.
+  ld bc,IMAGE+DHLEN-1
 
-; Gaps grow up from the file towards it.
-
-  ld (BITMAP),hl
-  pop bc         ; BC is the size.
-  ld d,h
-  ld e,l
-  inc de         ; DE one ahead of HL
-                 ; for a ripple clear.
-  ld (hl),0      ; The first byte seeds
-                 ; the clear.
-  dec bc
-  ld a,b
-  or c           ; One byte long:
-                 ; nothing to ripple.
-  jr z,.walk
-  ldir           ; Zero through the map.
-
-.walk:
-  ld hl,(MARKS)  ; The newest mark
-                 ; first; order is no
-                 ; matter.
+; BC holds the previous address. The
+; first gap starts at the header's end.
 
 .mark:
-  ld a,h         ; For each listed byte,
-                 ; set its bit.
-  or l           ; A zero link ends the
-                 ; list.
-  jr z,.gaps
-  ld e,(hl)
+  push hl        ; Check before the
+  ld hl,(HEAPLO)    ; first gap and after
+                    ; each one.
+  dec h          ; One page covers the
+  or a           ; longest possible gap
+  sbc hl,de      ; in the TPA.
+  pop hl
+  jp c,erFull
+  ld a,h
+  or l
+  jr z,.fin
+  push hl        ; Keep the node until
+  inc hl         ; its gap is written.
   inc hl
-  ld d,(hl)      ; The next node, kept
-                 ; on the stack.
-  inc hl
-  push de        ; The list's next node.
-  ld e,(hl)
-  inc hl         ; The byte's memory
-                 ; address.
-  ld d,(hl)
-  ld hl,IMGNEG   ; The byte's offset in
-                 ; the image.
-  add hl,de      ; HL is the offset.
-  push hl
-  ld de,DHLEN    ; None may fall in the
-                 ; header.
+  call nextHL    ; HL is the address.
+  push de
+  ld de,IMAGE+DHLEN
   or a
   sbc hl,de
-  jp c,erRel     ; Header bytes are
+  jr c,.erRel    ; Header bytes are
                  ; never relocated.
-  pop hl
-  push hl
-  ld de,(DRVN)   ; Nor past the image,
-                 ; in the dependencies.
+  add hl,de
+  ld de,(DRVN)
   or a
   sbc hl,de
-  jp nc,erRel    ; Dependencies are
+  jr nc,.erRel   ; Dependencies are
                  ; never relocated.
-  pop hl
-  call bitAt     ; The bitmap's byte,
-                 ; and the bit in it.
-  ld a,$80       ; The bit to set,
-                 ; rotated from bit 7.
-
-.bit:
-  rlca           ; One rotation per bit
-                 ; number, plus one.
-  djnz .bit
-  or (hl)        ; A duplicate just sets
-                 ; the same bit.
-  ld (hl),a
-  pop hl         ; Back to the next
-                 ; node.
-  jr .mark
-
-.gaps:
-  ld hl,(PTR)    ; The gaps go straight
-                 ; after the file.
-  ld (OUTP),hl   ; OUTP walks the gap
-                 ; list as it is built.
-  ld hl,DHLEN-1  ; Offset 24 is the
-                 ; header's last byte.
-
-; The first gap counts from it.
-
-  ld (DRVLAST),hl
-  ld hl,DHLEN    ; Scan from the image's
-                 ; first byte.
-
-.scan:
-  ld de,(DRVN)   ; Scan each byte of the
-                 ; image for its bit.
+  add hl,de
+  pop de         ; Output cursor.
   push hl
   or a
-  sbc hl,de
-  pop hl
-  jr nc,.fin     ; Past the end: all
-                 ; scanned.
-  push hl
-  call bitAt     ; HL that byte in the
-                 ; bitmap, B the bit.
-  ld a,(hl)
-
-.tst:
-  rrca           ; The last RRCA leaves
-                 ; the bit in carry.
-  djnz .tst
-  pop hl         ; HL back at the
-                 ; offset.
-  jr nc,.nextb   ; No carry: not marked,
-                 ; next byte.
-  push hl
-  ld de,IMAGE
-  add hl,de      ; HL at the marked byte
-                 ; in the image.
-  dec (hl)       ; 1 less: assembled at
-                 ; 0100h, for page 0.
-  pop hl         ; HL is the offset
-                 ; again.
-
-; The gap from the last marked byte.
-
-  ld de,(DRVLAST)
-
-; This byte is the new last.
-
-  ld (DRVLAST),hl
-  push hl
-  or a
-  sbc hl,de
-  ld de,(OUTP)
+  sbc hl,bc      ; Gap from the last.
+  pop bc         ; Address for next gap.
+  jr z,.next     ; Skip duplicates.
+  ld a,(bc)
+  dec a          ; From page 1 to 0.
+  ld (bc),a
 
 .big:
   ld a,h         ; Each 255 of a gap is
@@ -376,71 +284,30 @@ drvFin:
   ld a,255
   ld (de),a
   inc de
-  ld bc,0-255
-  add hl,bc      ; 255 is subtracted and
-                 ; the loop tries again.
+  inc hl         ; Subtract 255 by
+  dec h          ; adding 1 less 256.
   jr .big
 
 .small:
   ld (de),a
   inc de         ; A gap below 255 ends
                  ; the entry.
-  ld (OUTP),de   ; The list pointer
-                 ; moves.
 
-; The gaps must not meet the bitmap.
-
-  ld hl,(BITMAP)
-  dec h
-  or a
-  sbc hl,de
-  jp c,erFull
-  pop hl         ; The offset again.
-
-.nextb:
-  inc hl         ; On to the next image
-                 ; byte.
-  jr .scan
+.next:
+  pop hl
+  call nextHL
+  jr .mark
 
 .fin:
-  ld hl,(OUTP)
-  ld de,(PTR)    ; The list began at the
-                 ; file's end.
+  ld hl,(PTR)
+  ld (PTR),de    ; New end of file.
+  ex de,hl
   or a
-  sbc hl,de
+  sbc hl,de      ; Gap list length.
 
 ; Offset 10: the gaps' length.
 
   ld (IMAGE+10),hl
-  ld hl,(OUTP)
-  ld (PTR),hl    ; The file now ends
-                 ; after the gaps.
-  ret
-
-; bitAt takes offset HL: HL its byte in
-; the bitmap, and B one more than its
-; bit's number within that byte.
-
-bitAt:
-  ld a,l
-  and 7
-  ld b,a
-  inc b
-  call shr3      ; Eight offsets a byte.
-  ld de,(BITMAP)
-  add hl,de
-  ret
-
-; shr3 divides HL by eight.
-
-shr3:
-  ld a,3
-
-.bit:
-  srl h
-  rr l
-  dec a
-  jr nz,.bit
   ret
 
 TXTREM:   DB    "REMOVE",0

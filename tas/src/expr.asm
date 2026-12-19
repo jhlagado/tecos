@@ -32,10 +32,12 @@ expr:
   ret z
   inc a          ; FFh becomes zero if
                  ; it is a negative.
-  jp nz,erRng
+  jr nz,.range
   bit 7,d        ; FFh on top needs bit
                  ; 15: down to -32768.
   ret nz
+
+.range:
   jp erRng
 
 .fwd:
@@ -48,10 +50,10 @@ expr:
   sbc a,a        ; A is the sign, spread
                  ; over a byte.
   cp d
-  jp nz,erRng    ; The middle byte must
+  jr nz,.range   ; The middle byte must
                  ; be the sign.
   cp c
-  jp nz,erRng
+  jr nz,.range
   ret
 
 ; exprCon evaluates an expression that

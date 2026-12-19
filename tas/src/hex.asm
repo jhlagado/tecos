@@ -62,17 +62,6 @@ hxGap:
   pop af
   ret
 
-; Save the true end before outHook
-; rebases DELTA or outTail pads records.
-
-hxEnd:
-  ld a,(HEXMODE)
-  or a
-  ret z
-  call here
-  ld (HXENDAD),de
-  ret
-
 ; hxWrite replaces the closed binary
 ; work file with a closed HEX work file.
 ; The public target and DBG stay intact
@@ -101,12 +90,10 @@ hxWrite:
   call orgOf     ; The image's origin.
   ld (HXADDR),hl
   ex de,hl
-  ld hl,(HXENDAD)
+  ld hl,(DBGENDA)   ; End before padding.
   or a
   sbc hl,de
   ld (HXLEFT),hl
-  ld hl,(HXHEAD)
-  ld (HXGAPP),hl
 
 .next:
   ld hl,(HXLEFT)
@@ -115,7 +102,7 @@ hxWrite:
   jr z,.eof
   ld bc,16       ; At most 16 bytes a
   call .min      ; record.
-  ld hl,(HXGAPP)
+  ld hl,(HXHEAD)
   ld a,h
   or l
   jr z,.emit
@@ -131,12 +118,12 @@ hxWrite:
   ld a,h
   or l
   jr nz,.clamp
-  ld hl,(HXGAPP)    ; At a gap: step
+  ld hl,(HXHEAD)    ; At a gap: step
                     ; past it.
   ld e,(hl)
   inc hl
   ld d,(hl)
-  ld (HXGAPP),de
+  ld (HXHEAD),de
   inc hl
   inc hl
   inc hl

@@ -192,25 +192,6 @@ spl16:
   pop bc
   ret
 
-; tPut adds A to the statements and
-; counts it. Keeps all registers but A
-; and the flags.
-
-tPut:
-  push hl
-  ld hl,TPOS
-  inc (hl)
-  jr nz,.put
-  inc hl
-  inc (hl)
-  jr nz,.put
-  inc hl
-  inc (hl)
-
-.put:
-  pop hl
-  jp dbgPut
-
 ; hdByte adds A to the record's head;
 ; hdWord adds HL. Both keep all
 ; registers but A.
@@ -329,61 +310,46 @@ tsText:
 ; Changes all registers.
 
 tsRec:
-  ld hl,(HDP)
-  ld de,HDBUF
-  or a
-  sbc hl,de
-  ld b,l         ; B: the head's bytes.
+  ld a,(HDP)
+  sub LOW(HDBUF)
+  ld c,a         ; BC counts the head.
+  ld b,0
   ld hl,(FLDP)
   ld de,FLDBUF
   or a
-  sbc hl,de      ; HL: the fields'.
-  push hl
-  ld e,b
-  ld d,0
-  add hl,de      ; HL: the body's.
+  sbc hl,de
+  push hl        ; Field count.
+  add hl,bc
+  inc hl         ; Include the length.
   ld a,h
   or a
   jr nz,.long
   ld a,l
-  cp 255
-  jr nc,.long
-  inc a          ; Its length, this byte
-                 ; too.
-  call tPut
-  jr .head
+  call dbgPut
+  jr .count
 
 .long:
-  xor a          ; 0, then a word.
-  call tPut
+  xor a          ; Zero and a word.
+  call dbgPut
   inc hl
   inc hl
-  inc hl
-  ld a,l
-  call tPut
-  ld a,h
-  call tPut
+  call dbgWord
+
+.count:
+  ld de,(TPOS)   ; Count the whole
+  add hl,de      ; record once.
+  ld (TPOS),hl
+  jr nc,.head
+  ld hl,TPOS+2
+  inc (hl)
 
 .head:
   ld hl,HDBUF
-
-.hd:
-  ld a,(hl)
-  call tPut
-  inc hl
-  djnz .hd
-  pop bc         ; The fields' bytes.
+  call dbgBlk
+  pop bc
   ld hl,FLDBUF
-
-.fd:
-  ld a,b
-  or c
-  jp z,tsClr     ; Both start again.
-  ld a,(hl)
-  call tPut
-  inc hl
-  dec bc
-  jr .fd
+  call dbgBlk
+  jp tsClr
 
 ; tsMark notes that the next line's
 ; records start here, after a record
@@ -700,7 +666,6 @@ maskOf:
   push hl
   ld hl,1        ; L: the bit, H: the
                  ; mask.
-  ld h,0
 
 .char:
   ld a,(de)

@@ -75,8 +75,6 @@ alloc:
 ; the record and A its flags.
 
 lookup:
-  ld c,0         ; No length key: the
-                 ; name's end is bit 7.
   ld a,(PRIVF)   ; A private name uses
                  ; its own list.
   or a
@@ -98,15 +96,7 @@ lookup:
   ld (BUCKET),hl
 
 .walk:
-  ld a,(hl)      ; HL at a link: the
-                 ; record it points to,
-                 ; or 0.
-  inc hl         ; HL takes the next
-                 ; record's address.
-  ld h,(hl)
-  ld l,a
-  or h           ; A zero link ends the
-                 ; chain.
+  call nextHL    ; Follow the link.
   jr z,.new
   call nameEq    ; Z: this record is the
                  ; name.
@@ -120,11 +110,9 @@ lookup:
   add a,RNAME
   ld b,0         ; B is 0: BC is the
                  ; record's size.
-  push bc        ; The key is kept over
-                 ; alloc.
   ld c,a
   call alloc
-  pop bc         ; C is the key again.
+  ld c,0         ; Global flags.
   ex de,hl       ; The new record goes
                  ; at the bucket's head.
   ld hl,(BUCKET)
@@ -171,16 +159,13 @@ lookP:
   jr z,recFlag
   call nextHL    ; On to the next
   jr nz,.walk    ; private record.
-  jr .new
 
 .new:
-  push bc        ; A new block, from the
-                 ; pool if one is free.
   ld hl,VFREE
   ld bc,PRIVSZ   ; Blocks have room for
                  ; the longest name.
   call allocF
-  pop bc         ; C is the key again.
+  ld c,FLPRIV    ; Private flags.
   ld de,(PRIVH)
   ld (hl),e      ; This block's next is
                  ; the old head.
@@ -203,15 +188,10 @@ lookP:
   ld de,(PUNDEF)
   inc de
   ld (PUNDEF),de
-  ld a,c         ; Its flags mark it
-                 ; private until then.
-  or FLPRIV
-  ld c,a
 
-; recFill fills a new record at HL with
-; key C: an empty pending chain and the
-; name from NAMBUF. Goes on to return
-; its flags.
+; recFill sets flags C, an empty chain
+; and the name from NAMBUF in record HL.
+; Returns the flags in A.
 
 recFill:
   push hl
@@ -282,33 +262,35 @@ nameLen:
 ; nameEq compares the record at HL with
 ; NAMBUF: Z if the same. Each character
 ; is compared, and the record's name
-; must end where NAMBUF's does.
-; Keeps HL.
+; must end where NAMBUF's does. NAMBUF
+; lies within one page. Keeps HL.
 
 nameEq:
   push hl
   ld de,RNAME
   add hl,de      ; HL at the name in the
-  ex de,hl       ; record, DE there.
-  ld hl,NAMBUF
+                 ; record.
+  ld de,NAMBUF
   ld a,(NAMLEN)
   ld b,a
 
 .loop:
-  ld a,(de)
-  and $7F        ; Without its end bit.
-  cp (hl)        ; NAMBUF's character.
-  jr nz,.out     ; Different: no match.
-  ld a,(de)
-  add a,a        ; The end bit to carry.
-  jr c,.end      ; The name ends here.
+  ld a,(de)      ; NAMBUF's character.
+  xor (hl)       ; 0 for the same, 80h
+                 ; for the same and
+                 ; last.
+  jr nz,.diff
   inc hl
-  inc de
+  inc e          ; NAMBUF stays within
+                 ; one page.
   djnz .loop
-  or 1           ; NZ: the record's name
+  inc a          ; NZ: the record's name
   jr .out        ; is longer.
 
-.end:
+.diff:
+  cp $80         ; The same, at the
+                 ; record's last?
+  jr nz,.out     ; A real difference.
   dec b          ; Z: NAMBUF ends too.
 
 .out:

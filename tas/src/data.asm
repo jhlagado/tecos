@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3500
+BSS0      EQU   $3400
 
 ; The class table: a page.
 
@@ -39,13 +39,9 @@ WNLIMH    EQU   WTOPH-WNKEEP
 
 PTR       EQU   WTOP+2
 
-; The image's first byte, in memory.
-
-IMGBASE   EQU   PTR+2
-
 ; Memory less address.
 
-DELTA     EQU   IMGBASE+2
+DELTA     EQU   PTR+2
 
 ; The heap's low end.
 
@@ -135,29 +131,17 @@ DEFV      EQU   FORMP+2
 
 UNDEFR    EQU   DEFV+2
 
-; The writer's pointer.
-
-OUTP      EQU   UNDEFR+2
-
 ; A driver's marks.
 
-MARKS     EQU   OUTP+2
+MARKS     EQU   UNDEFR+2
 
-; Their bitmap.
+; The driver's image bytes, then end.
 
-BITMAP    EQU   MARKS+2
-
-; The driver's image bytes.
-
-DRVN      EQU   BITMAP+2
-
-; The last mark's offset.
-
-DRVLAST   EQU   DRVN+2
+DRVN      EQU   MARKS+2
 
 ; A number's end.
 
-NUMEND    EQU   DRVLAST+2
+NUMEND    EQU   DRVN+2
 
 ; A forward addend.
 
@@ -343,13 +327,9 @@ DBGENDA   EQU   DBGSUM+2
 
 MHEAD     EQU   DBGENDA+2
 
-; The link its next record goes in.
-
-MTAIL     EQU   MHEAD+2
-
 ; Files met so far.
 
-NPARTS    EQU   MTAIL+2
+NPARTS    EQU   MHEAD+2
 
 ; Labels waiting for their class, HEX
 ; state, spinner and TBG scalars share
@@ -361,12 +341,10 @@ HEXMODE   EQU   WAITN+2*WAIT_MAX
 HXREADY   EQU   HEXMODE+1
 HXHEAD    EQU   HXREADY+1
 HXTAIL    EQU   HXHEAD+2
-HXENDAD   EQU   HXTAIL+2
-HXADDR    EQU   HXENDAD+2
+HXADDR    EQU   HXTAIL+2
 HXLEFT    EQU   HXADDR+2
 HXPOS     EQU   HXLEFT+2
-HXGAPP    EQU   HXPOS+2
-HXREC     EQU   HXGAPP+2
+HXREC     EQU   HXPOS+2
 HXSUM     EQU   HXREC+2
 HXOP      EQU   HXSUM+1
 SPINTICK  EQU   HXOP+2
@@ -582,13 +560,15 @@ THEX      EQU   TADD+2
 
 NDIG      EQU   THEX+1
 
-; A name record.
+; At a scope boundary the field tokens
+; are dead. A private or global name
+; uses the first 16 of their 30 bytes.
 
-NMBUF     EQU   NDIG+1
+NMBUF     EQU   TOKS
 
 ; An include's path.
 
-PATHS     EQU   NMBUF+16
+PATHS     EQU   NDIG+1
 
 ; The depth before it.
 
@@ -598,13 +578,14 @@ DEP0      EQU   PATHS+2
 
 DBRECS    EQU   DEP0+1
 
-; Each section's first record.
+; The section starts follow the sort
+; bins in the idle source window.
 
-SECF      EQU   DBRECS+2
+SECF      EQU   SBINS+SBINCNT*2
 
 ; The spool's units copied.
 
-SPTAG     EQU   SECF+10
+SPTAG     EQU   DBRECS+2
 
 ; The statement's fields.
 
@@ -629,7 +610,3 @@ IMGD100   EQU   IMAGE-$0100
 ; What start-up clears.
 
 BSSLEN    EQU   IMAGE-BSS0
-
-; A memory address to an offset.
-
-IMGNEG    EQU   0-IMAGE

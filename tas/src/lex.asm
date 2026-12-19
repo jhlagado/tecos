@@ -224,7 +224,7 @@ charLit:
   inc hl
   cp $27         ; An empty literal is
                  ; refused.
-  jp z,erStr
+  jr z,badStr
   cp '\\'        ; A backslash starts an
                  ; escape.
   jr nz,.plain
@@ -234,10 +234,10 @@ charLit:
 .plain:
   cp ' '         ; A plain character
                  ; must be printable.
-  jp c,erStr
+  jr c,badStr
   cp $7F         ; DEL and above are
                  ; refused.
-  jp nc,erStr
+  jr nc,badStr
 
 .close:
   ld e,a         ; The value is one
@@ -248,7 +248,7 @@ charLit:
                  ; character, then the
                  ; apostrophe.
   cp $27
-  jp nz,erStr
+  jr nz,badStr
   ld bc,0        ; Absolute, top byte
                  ; zero.
   ret
@@ -264,7 +264,7 @@ escape:
   inc hl
   cp 'x'         ; \xHH is the two-digit
                  ; form.
-  jr z,.hex
+  jr z,escHex
   push hl        ; Search the table with
                  ; A kept.
   ld c,7         ; ESCTAB has seven
@@ -277,19 +277,21 @@ escape:
                  ; gives Z, tested after
                  ; INC.
   inc hl
-  jr z,.hit
+  jr z,escHit
   inc hl
   dec c          ; Count down the pairs.
   jr nz,.next
+
+badStr:
   jp erStr
 
-.hit:
+escHit:
   ld a,(hl)      ; The byte the selector
                  ; stands for.
   pop hl
   ret
 
-.hex:
+escHex:
   call hex1
   add a,a        ; High digit up to the
                  ; high nibble.
@@ -309,7 +311,7 @@ hex1:
   inc hl
   call hexDig
   ret c
-  jp erStr
+  jr badStr
 
 ; hexDig turns A into a hex digit 0..15
 ; with carry set, or NC if not one.
@@ -368,14 +370,14 @@ string:
   jr z,.end
   dec b          ; B has counted down to
                  ; the limit.
-  jp z,erStr
+  jr z,badStr
   cp ' '         ; A control byte, or
                  ; the line's end.
-  jp c,erStr     ; Either leaves the
+  jr c,badStr    ; Either leaves the
                  ; string unterminated.
   cp $7F         ; DEL and above are
                  ; refused.
-  jp nc,erStr
+  jr nc,badStr
   cp '\\'        ; A backslash starts an
                  ; escape.
   jr nz,.put

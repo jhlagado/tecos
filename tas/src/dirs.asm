@@ -36,16 +36,16 @@ doOrg:
 
 ; Same as the start: nothing yet.
 
-  ld bc,(IMGBASE)
+  ld bc,IMAGE
   or a
   sbc hl,bc
   jr nz,.later   ; Bytes exist: the
                  ; slower path.
 
 ; No: address DE will be at
-; memory IMGBASE.
+; memory IMAGE.
 
-  ld hl,(IMGBASE)
+  ld hl,IMAGE
   or a
   sbc hl,de      ; DELTA is memory less
                  ; address.
