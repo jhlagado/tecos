@@ -274,7 +274,8 @@ for its client interface.
 `BOUNCE.BAS` on BASIC is Baza's sprite
 game: `BAZC BOUNCE` compiles it, showing a spinner while it works, and
 `BOUNCE` takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
-or the arrow keys, to steer the ship, and Q gives the display back. A BASIC
+or the arrow keys, to steer the ship, and Q gives the display back. The
+game is silent, by design, until BAZ BASIC has a sound design. A BASIC
 program that has claimed the display and stops on an error gives it back
 first, so its message shows. A command that names a `.COM` file runs it, and
 `NAME.SVC` installs a service.
