@@ -169,11 +169,27 @@ rmPres:
   jr z,.hit
   ld a,(RmJ)
   or a
-  ret z
+  jr z,.fjn
   dec a
   call rmNewt
   ld c,4         ; a line went: rows
-  ret nz         ; move up
+  jr z,.hit      ; move up
+
+; Old row J began where the removed
+; bytes ended, as the lower line of a
+; join does, and now goes on in the row
+; above: the next old row is tried.
+
+.fjn:
+
+  ld a,(RmJ)
+  call rmOlda
+  ld de,(RmEnd)
+  rst $28
+  ret nz
+  ld hl,RmJ
+  inc (hl)
+  jr .fj
 
 ; Row I = A matches: C 5 down, 4 up, 0
 ; in place.

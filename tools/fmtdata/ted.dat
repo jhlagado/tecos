@@ -174,7 +174,7 @@
       "path": "ted/src/rowmove.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "b81b91b1c3663130abbe4a760e0f873d8b88396d8b891b35fd07b9038ddee9bf"
+      "sha256": "a2a0cc3a60ec5bf6193f99829db1182532ca8cb7c7ddf1799acc4afdaf793785"
     },
     {
       "path": "ted/src/sel.asm",
@@ -2292,21 +2292,21 @@
     },
     {
       "path": "ted/src/rowmove.asm",
-      "line": 294,
+      "line": 310,
       "text": ";@ROUTINE in A out HL clobbers A,carry,zero,sign,parity,halfCarry,DE",
       "sha256": "ba32f11c1f4da688f42e8b7e2d495e4828dc36bccb21f64125fb6f8914dbcc4c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/rowmove.asm",
-      "line": 311,
+      "line": 327,
       "text": ";@ROUTINE in A out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "3b6e09bc57dbdfb6d26c7c9324f043ae615456da3451a030438ad4da10a4ff51",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/rowmove.asm",
-      "line": 342,
+      "line": 358,
       "text": ";@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry",
       "sha256": "785faaf8c1af58f00ef2229e251593b6e9d82cdd7c3970f4b955a4be561b30f0",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -3149,13 +3149,6 @@
       "line": 230,
       "text": "ComTyp:   DB    \"COM\"",
       "sha256": "e268bbef2467f67f0d95a834932f59b07438a603b096ad052c06c1272bdd01a1",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "ted/src/rowmove.asm",
-      "line": 48,
-      "text": ";@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "3cb219d6829681405aea578632b2289bb36b995f6f93f8b2f3664bef7b5aa13c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
@@ -4340,6 +4333,13 @@
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
+    },
+    {
+      "path": "ted/src/rowmove.asm",
+      "line": 48,
+      "text": ";@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "3cb219d6829681405aea578632b2289bb36b995f6f93f8b2f3664bef7b5aa13c",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],
   "exceptions": [
@@ -5273,7 +5273,7 @@
     },
     {
       "path": "ted/src/rowmove.asm",
-      "line": 294,
+      "line": 310,
       "text": ";@ROUTINE in A out HL clobbers A,carry,zero,sign,parity,halfCarry,DE",
       "sha256": "ba32f11c1f4da688f42e8b7e2d495e4828dc36bccb21f64125fb6f8914dbcc4c",
       "reason": "exact original machine annotation",
@@ -5281,7 +5281,7 @@
     },
     {
       "path": "ted/src/rowmove.asm",
-      "line": 311,
+      "line": 327,
       "text": ";@ROUTINE in A out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "3b6e09bc57dbdfb6d26c7c9324f043ae615456da3451a030438ad4da10a4ff51",
       "reason": "exact original machine annotation",
@@ -5289,7 +5289,7 @@
     },
     {
       "path": "ted/src/rowmove.asm",
-      "line": 342,
+      "line": 358,
       "text": ";@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry",
       "sha256": "785faaf8c1af58f00ef2229e251593b6e9d82cdd7c3970f4b955a4be561b30f0",
       "reason": "exact original machine annotation",
