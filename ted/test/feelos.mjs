@@ -57,9 +57,10 @@ function run(ted) {
   let t = m.cycles;
   keys(m, "ted src.asm\r", () => /L1 C1/.test(m.screen()[23]));
   const out = { bytes: source.length, open: +((m.cycles - t) / 4e6).toFixed(2) };
-  // before(i) sends the untimed keys that set up the ith timed key.
-  const timed = (name, list, before) => {
-    const ms = list.map((k, i) => { before?.(i); const c = m.cycles; burst(m, k); return (m.cycles - c) / 4000; }).sort((x, y) => x - y);
+  // before(i) sends the untimed keys that set up the ith timed key, and
+  // after(i) checks what it did, both outside the time.
+  const timed = (name, list, before, after) => {
+    const ms = list.map((k, i) => { before?.(i); const c = m.cycles; burst(m, k); const t = (m.cycles - c) / 4000; after?.(i); return t; }).sort((x, y) => x - y);
     const at = (f) => +ms[Math.min(ms.length - 1, Math.floor(f * ms.length))].toFixed(1);
     out[name] = { keys: ms.length, median: at(0.5), p90: at(0.9), max: at(1), totalS: +(ms.reduce((x, y) => x + y, 0) / 1000).toFixed(2) };
   };
@@ -76,11 +77,19 @@ function run(ted) {
   timed("up100", Array(100).fill(UP));
   timed("pageDown", Array(4).fill("\x1b[6~"));
   timed("pageUp", Array(4).fill("\x1b[5~"));
+  if (LINES < 310) throw new Error("joinAfterSplit needs LINES of at least 310");
+  const lines = source.split(/\r?\n/);
+  const want = (n, c) => { if (!new RegExp(`L${n} C${c} `).test(m.screen()[23])) throw new Error(`joinAfterSplit: want L${n} C${c}, have ${m.screen()[23].trim()}`); };
   timed("joinAfterSplit", Array(3).fill("\b"), (i) => {
     burst(m, "\x0c");
     burst(m, `${289 + 8 * i}\r`);
     burst(m, RIGHT.repeat(6));
     burst(m, "\r");
+    want(290 + 8 * i, 1);
+  }, (i) => {
+    want(289 + 8 * i, 7);
+    const text = lines[288 + 8 * i].slice(0, 79).trimEnd();
+    if (!m.screen().some((l) => l.trimEnd() === text)) throw new Error(`joinAfterSplit: line ${289 + 8 * i} not restored`);
   });
   out.status = m.screen()[23].trim();
   return out;
