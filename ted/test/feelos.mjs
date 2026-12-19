@@ -3,9 +3,13 @@
 // Opens a source file of LINES lines (640 by default, about 20 KB), arrows
 // down half of them, types a 40-character line and Enter on the bottom row,
 // then Enter and joins in mid-screen, moves left and right, arrows down to
-// the end and back up 100 lines, then pages down and up. Prints one JSON line per COM with guest
-// milliseconds at 4 MHz for each kind of key: the median, the slowest tenth
-// and the slowest, and the total.
+// the end and back up 100 lines, then pages down and up. Last, three times,
+// it goes to a comment line with ^L, splits it with Enter after "; Part"
+// and joins it again with Backspace, only the Backspace timed: the line
+// above the join keeps text, so no row starts where the joined one went.
+// Prints one JSON line per COM with guest milliseconds at 4 MHz for each
+// kind of key: the median, the slowest tenth and the slowest, and the
+// total.
 
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -53,8 +57,9 @@ function run(ted) {
   let t = m.cycles;
   keys(m, "ted src.asm\r", () => /L1 C1/.test(m.screen()[23]));
   const out = { bytes: source.length, open: +((m.cycles - t) / 4e6).toFixed(2) };
-  const timed = (name, list) => {
-    const ms = list.map((k) => { const c = m.cycles; burst(m, k); return (m.cycles - c) / 4000; }).sort((x, y) => x - y);
+  // before(i) sends the untimed keys that set up the ith timed key.
+  const timed = (name, list, before) => {
+    const ms = list.map((k, i) => { before?.(i); const c = m.cycles; burst(m, k); return (m.cycles - c) / 4000; }).sort((x, y) => x - y);
     const at = (f) => +ms[Math.min(ms.length - 1, Math.floor(f * ms.length))].toFixed(1);
     out[name] = { keys: ms.length, median: at(0.5), p90: at(0.9), max: at(1), totalS: +(ms.reduce((x, y) => x + y, 0) / 1000).toFixed(2) };
   };
@@ -71,6 +76,12 @@ function run(ted) {
   timed("up100", Array(100).fill(UP));
   timed("pageDown", Array(4).fill("\x1b[6~"));
   timed("pageUp", Array(4).fill("\x1b[5~"));
+  timed("joinAfterSplit", Array(3).fill("\b"), (i) => {
+    burst(m, "\x0c");
+    burst(m, `${289 + 8 * i}\r`);
+    burst(m, RIGHT.repeat(6));
+    burst(m, "\r");
+  });
   out.status = m.screen()[23].trim();
   return out;
 }
