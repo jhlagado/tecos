@@ -214,8 +214,9 @@ clipSay:
 ; name once any old one is gone. CY:
 ; the old one cannot go. A rename
 ; that fails leaves the lines in
-; TC.$$$ and says so to the caller's
-; caller.
+; TC.$$$, or past one extent under
+; both names, and says so to the
+; caller's caller.
 
 clipSwap:
   ld hl,ClpName
@@ -245,12 +246,22 @@ clipSwap:
 
 typeOver:
   push af
+  ld c,0
+  call edRoom
+  jr c,.no       ; viewing
+  call span      ; HL: their start
+  push hl
+  ex de,hl
+  ld hl,(Tail)
+  or a
+  sbc hl,de      ; the gap without them
   ld a,(Eol)
   inc a
-  ld c,a         ; it and a line end
-  call edRoom
-  jr c,.no       ; viewing or full
-  call span
+  ld e,a         ; it and a line end
+  ld d,0
+  sbc hl,de
+  pop hl
+  jr c,.full
   call cutAt
   ld a,(Eol)
   ld hl,(Tail)
@@ -265,6 +276,10 @@ typeOver:
   ld (Tail),hl
   pop af
   jp put
+
+.full:
+  ld hl,FullMsg
+  ld (Msg),hl
 
 .no:
   pop af
