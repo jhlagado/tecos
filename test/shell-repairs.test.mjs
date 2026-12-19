@@ -97,7 +97,7 @@ test("a shell that warm boots with a line drop at every prompt reaches SHELL.COM
   assert.deepEqual(m.violations, []);
 });
 
-test("after CLS the prompt is on the top row of the serial, VDP and GLCD consoles, and the next command still gets its new row", () => {
+test("after CLS the prompt is on the top row of the serial, VDP, GLCD and LCD consoles, and the next command still gets its new row", () => {
   // Serial: nothing between the clear and the prompt.
   const s = shellMachine(card());
   at(s, "ECHO one");

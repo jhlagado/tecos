@@ -1,10 +1,9 @@
 ; Numbered services: CALL TEC_SVC with
 ; C=number and B/DE/HL=arguments. See
 ; docs/rom-services.md and abi.inc.
-; Hardware 0-8, hook 12, the shell hook
-; 16 and glyphs 17 are here. Volume and
-; registry calls have their own results
-; and effects.
+; Hardware 0-8, hook 12 and glyphs 17
+; are here. Volume and registry calls
+; have their own results and effects.
 ; Hardware/font/hook use resident state
 ; and caller stack in the classic bank.
 ; No BDOS call. IX/IY, alternates and

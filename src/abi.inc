@@ -5,8 +5,7 @@
 ; renumber services. A minor appends
 ; services. An interface may also change
 ; in place with the version fields
-; unchanged, as the shell hook was
-; appended at 5.1. The ROM includes these
+; unchanged. The ROM includes these
 ; declarations before emitting the
 ; table. The build checks its bytes and
 ; addresses.

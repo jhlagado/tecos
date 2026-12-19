@@ -747,7 +747,7 @@ SCRO1:
 ; The record is read again at each line,
 ; since commands and programs use
 ; LOADBUF and the DMA between lines.
-; TN_SCRIPT for a shell. Changes all.
+; Changes all.
 
 SCRLINE:
   ld a,(SOPEN)

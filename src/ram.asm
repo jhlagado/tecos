@@ -478,7 +478,6 @@ HKSP: DS 2
 HKGRD: DS 2
 HKSTKB: DS 56
 HKSTKT:
-HIFREE:
 
 ; Relocated page-zero console state.
 ; Access requires the classic bank. INFO

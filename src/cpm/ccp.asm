@@ -627,14 +627,12 @@ ENDCHK:
   ret z          ; zero: no extra word
   jr BADCMD
 
-; Parse a reference from HL. CMDPARSE
-; sets DE=CMDFCB. FCBPARSE takes DE
-; explicitly and calls PARSEFCB. If
-; PARSEFCB returns carry, FCBPARSE
-; enters BADCMD. Otherwise return with
-; HL at the delimiter. Empty/ambiguous
-; names need separate UNAMBIG
-; validation.
+; Parse a reference from HL into
+; CMDFCB through PARSEFCB. If PARSEFCB
+; returns carry, enter BADCMD. Otherwise
+; return with HL at the delimiter.
+; Empty/ambiguous names need separate
+; UNAMBIG validation.
 
 CMDPARSE:
   ld de,CMDFCB

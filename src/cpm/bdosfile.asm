@@ -441,8 +441,8 @@ FNMAKE:
 ; clear RC plus the 16-byte map. Leave
 ; CR/random bytes unchanged.
 ; ADVEXT/RANDMISS retain their chosen
-; module. Continue at MAKECOPY. Any
-; register may change.
+; module, then copy the entry below.
+; Any register may change.
 
 MAKEFCB:
   ld a,3         ; mode 3: free slot

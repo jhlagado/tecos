@@ -1001,8 +1001,6 @@ svcFrame:
   ld a,(hl)
   and CDGLC+CDVDC
   ret nz
-
-CONSET:
   ld a,b         ; field and active mode
   jp CONSW
 
