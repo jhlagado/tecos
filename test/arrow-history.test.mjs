@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {boot,program,standardCard,volume,withShell} from './lib/fixtures.mjs';
+import {boot,program,standardCard,volume} from './lib/fixtures.mjs';
+import {transient,withTransient} from './lib/transient.mjs';
 import {lineText,waitLine} from './lib/line.mjs';
 
 function held(m){
@@ -10,10 +11,10 @@ function held(m){
  return lineText(m);
 }
 function setup(board){
- const image=withShell(standardCard(),...(board==='vdp'?['CON VDP 40']:[]));
+ const image=withTransient(standardCard(),...(board==='vdp'?['CON VDP 40']:[]));
  const m=boot(image,{width:40,tms:board==='vdp',matrix:board!=='serial'});
  m.runUntil(()=>m.ready(),200_000_000,'shell input');
- assert.notEqual(m.read(m.sym('SHOWN'))|(m.read(m.sym('SHOWN')+1)<<8),0);
+ assert.ok(transient(m),'SHELL.COM holds the prompt');
  assert.equal(m.read(m.sym('CONMOD')),{serial:0,vdp:1,glcd:3}[board]);
  return m;
 }
@@ -65,8 +66,8 @@ test('a line of 93 characters is kept and recalled whole, and one of 94 is not k
  assert.deepEqual(m.violations,[]);
 });
 
-test('program line input ignores arrows with populated resident shell history',async()=>{
- const image=withShell(standardCard());
+test('program line input ignores arrows with populated shell history',async()=>{
+ const image=withTransient(standardCard());
  volume(image,'A').write('LINE.COM',(await program('line')).bytes);
  const m=boot(image);
  m.command('ECHO HISTORY');

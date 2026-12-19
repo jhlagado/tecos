@@ -14,7 +14,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ROOT, boot, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { ROOT, boot, standardCard, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { TIMES_COM, check, pinned } from "./lib/inputs.mjs";
 
@@ -62,20 +63,29 @@ const code = (m) => m.read(m.sym("PRGCODE")) | (m.read(m.sym("PRGCODE") + 1) << 
  */
 const SLOTS6 = [0x08, 0x10, 0x18, 0x20, 0x28, 0x30];
 const six = (m) => SLOTS6.map((s) => Array.from({ length: 8 }, (_, i) => m.read(s + i)));
+// SHELL.COM hands each line to the ROM by BDOS 47, whose warm boot sweeps
+// RST 1 to 6, so the JPs go in as the next program starts at 0100h, after
+// that sweep. HELD is what RST 1 holds once they are in.
 function holdRst1(m, seen = [], planted = []) {
   const abicall = m.sym("TEC_SVC");
-  SLOTS6.forEach((s, k) => {
-    const to = k === 0 ? abicall : abicall + 0x10 * k;
-    [0xc3, to & 0xff, to >> 8].forEach((b, i) => m.write(s + i, b));
-  });
-  planted.push(...six(m));
-  const held = planted[0].slice(0, 3);
+  const held = [0xc3, abicall & 0xff, abicall >> 8];
   const sweep = m.sym("PZSWP"), prev = m.mvWatch;
   const rst1 = () => [0, 1, 2].map((i) => m.read(0x08 + i));
-  let changed = false;
+  let swept = false, changed = false;
   m.mvWatch = (pc) => {
-    changed ||= rst1().some((v, i) => v !== held[i]);
-    if (pc === sweep && changed) seen.push(six(m));
+    if (!planted.length) {
+      if (pc === sweep) swept = true;
+      else if (swept && pc === 0x100) {
+        SLOTS6.forEach((s, k) => {
+          const to = k === 0 ? abicall : abicall + 0x10 * k;
+          [0xc3, to & 0xff, to >> 8].forEach((b, i) => m.write(s + i, b));
+        });
+        planted.push(...six(m));
+      }
+    } else {
+      changed ||= rst1().some((v, i) => v !== held[i]);
+      if (pc === sweep && changed) seen.push(six(m));
+    }
     prev?.(pc);
   };
   return held;
@@ -147,7 +157,7 @@ test("BAZC builds TIMES on Tecos, and TIMES runs at 40 columns and returns to th
 
 test("with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console", { skip: BAZC.skip || RTL.skip, timeout: 900_000 }, () => {
   // No GLCD, so the VDP.SVC line loads it and makes the VDP the console, at 40 columns.
-  const m = boot(withShell(card(), "VDP.SVC"), { tms: true, matrix: true, glcd: false });
+  const m = boot(withTransient(card(), "VDP.SVC"), { tms: true, matrix: true, glcd: false });
   assert.ok(m.videoConsole(), "the VDP is the console");
   const head = m.read(m.sym("SVCHEAD")) << 8; // SERVICES is the shell's: the owner list read here
   assert.equal(String.fromCharCode(...Array.from({ length: 4 }, (_, i) => m.read(head + 17 + i))), "VDP ", "VDP.SVC loaded");
@@ -158,14 +168,14 @@ test("with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it comp
   const rst1 = () => [0, 1, 2].map((i) => m.read(0x08 + i));
   let taken;
   const run = buildAndRun(m, () => {
-    if (!taken && rst1().some((b, i) => b !== held[i])) taken = rst1();
+    if (!taken && planted.length && rst1().some((b, i) => b !== held[i])) taken = rst1();
   });
   assert.ok(taken, "BAZC took RST 1 while it compiled");
   assert.deepEqual(seen[0], planted, "RST 1 to 6, all eight bytes each, as planted when BAZC's warm boot swept");
   assert.deepEqual(six(m), SLOTS6.map(() => [0, 0, 0, 0, 0, 0, 0, 0xc9]), "RST 1 to 6 swept after BAZC and TIMES");
   assert.ok(run.includes(RUN.join("\r\n") + "\r\n"), run);
   assert.ok(m.videoConsole(), "the VDP is still the console");
-  keys(m, "dir times.*\r", "DIR", () => m.ready()); // the resident shell's own listing
+  keys(m, "dir times.*\r", "DIR", () => m.ready()); // SHELL.COM's listing
   const g = m.screen();
   assert.ok(g.some((l) => l.includes("TIMES.BAS")) && g.some((l) => l.includes("TIMES.COM")), g.join("\n"));
   assert.equal(g.filter((l) => l.trim()).at(-1), "A:SYSTEM>", "the VDP's prompt");
@@ -175,7 +185,7 @@ test("with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it comp
 // KD-262 item 3: a failed compile sets the return code FF00h, as TAS does, so
 // an & piece after it is skipped under the shell (test/chain.test.mjs).
 test("a failed compile's return code stops a chained line: BAZC BAD &TIMES runs no TIMES, and BAZC TIMES &TIMES does", { skip: BAZC.skip || RTL.skip, timeout: 900_000 }, () => {
-  const image = withShell(card());
+  const image = withTransient(card());
   volume(image, "A").write("BAD.BAS", Buffer.from("10 PRINT (\n"), { text: true });
   const m = boot(image, { tms: true, matrix: true });
   let mark = m.output.length;
@@ -202,7 +212,7 @@ test("a compile onto a read-only drive fails with return code FF00h, gives back 
   ]));
   const c = volume(image, "C");
   c.write("TIMES.BAS", Buffer.from(SOURCE), { text: true });
-  const m = boot(withShell(image), { tms: true, matrix: true });
+  const m = boot(withTransient(image), { tms: true, matrix: true });
   const seen = [], planted = [];
   const held = holdRst1(m, seen, planted);
   const rst1 = () => [0, 1, 2].map((i) => m.read(0x08 + i));
@@ -211,7 +221,7 @@ test("a compile onto a read-only drive fails with return code FF00h, gives back 
   m.enqueueInput("bazc c:times &type c:times.bas\r", "matrix");
   m.runUntilChecked(() => {
     m.pumpInput();
-    taken ||= rst1().some((b, i) => b !== held[i]);
+    taken ||= planted.length > 0 && rst1().some((b, i) => b !== held[i]);
     return !m.pending?.length && m.waitingForInput() && m.ready() && /A(:\S*)?>$/.test(m.text(mark));
   }, LIMIT, "the failed compile and the prompt");
   const out = m.text(mark);

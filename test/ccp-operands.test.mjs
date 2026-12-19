@@ -106,7 +106,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer } from "../tools/lib/container.mjs";
-import { VDP_SVC, ROOT, boot, startupFile, volume, withShell } from "./lib/fixtures.mjs";
+import { VDP_SVC, ROOT, boot, startupFile, volume } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
 
 const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/ccp-operands.json"), "utf8"));
@@ -224,15 +224,6 @@ test("the built-ins' operands keep their output, BDOS calls and stack", { timeou
   const m = boot(await card());
   const rows = reading(m, bare);
   const deep = rows.filter((r, i) => r.peak > bare[i].peak);
-  assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
-});
-
-test("SH11 COPY's operands keep their output and stack under the shell", { timeout: 300_000 }, async () => {
-  const shelled = FIXTURE.inputs.filter((r) => r.shell);
-  assert.equal(shelled.length, 10);
-  const m = boot(withShell(await card()));
-  const rows = reading(m, shelled);
-  const deep = rows.filter((r, i) => r.peak > shelled[i].peak);
   assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
 });
 

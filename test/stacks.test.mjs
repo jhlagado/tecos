@@ -20,11 +20,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
-import { GLCD_SVC, SHELL_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, service, startupFile, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, service, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
 import { run, watch } from "./lib/census.mjs";
 import { ks53Census, mon3Svc } from "./lib/mon3.mjs";
 import { flushRun } from "./lib/coalesce.mjs";
-import { SHELL_COM } from "./lib/transient.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
 
 const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "dirty", "put"];
@@ -68,7 +68,7 @@ async function consoleRun(opts, { wb = false } = {}) {
   // COPY and the paged TYPE are the shell's: it holds the prompt, and on a
   // VDP board runs CON VDP 40 after its own line, loading VDP.SVC; with
   // DISPLAY glcd, GLCD.SVC.
-  withShell(image, ...(opts.tms && opts.matrix ? ["CON VDP 40"] : []));
+  withTransient(image, ...(opts.tms && opts.matrix ? ["CON VDP 40"] : []));
   withDisplay(image, { tms: false, matrix: false, ...opts });
   delete opts.display;
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false, ...opts });
@@ -159,7 +159,7 @@ async function chainRun() {
   for (const n of ["probe", "line", "put"]) a.write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
   a.write("CHAIN.COM", Uint8Array.from([...(await program("chain")).bytes, ...Buffer.from("PROBE!DIR B: &DIR\0", "latin1")]));
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1}\r\n`).join("") + "\x1a", "latin1"));
-  withShell(image);
+  withTransient(image);
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true });
   const depths = watch(m);
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
@@ -234,14 +234,13 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
     serialPlain: await deepPaths(["A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r"], {}),
     resident: await deepPaths(["RES.SVC\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r"], {}, { files: { "RES.SVC": await service("res") } }),
     // The ROM's scripts: STARTUP.CMD's lines at boot, then a NAME.CMD typed
-    // bare and under SHELL.SVC, through TN_SCRPT, with a comment, a failing
-    // line and lines of pieces. DIR is a shell's: bare, the ROM refuses it
-    // and SHELL.COM's is run by name, which under SHELL.SVC refuses to run.
-    scripts: await deepPaths(["S\r", "SHELL.SVC\r", "S\r", "T\r"], {}, { files: {
+    // bare and under SHELL.COM, with a comment, a failing line and lines of
+    // pieces. DIR is a shell's: bare, the ROM refuses it and SHELL.COM's is
+    // run by name.
+    scripts: await deepPaths(["S\r", "SHELL.COM\r", "S\r", "T\r"], {}, { files: {
       "STARTUP.CMD": startupFile("ECHO boot", "A:SHELL.COM DIR /W", "CON"),
       "S.CMD": Buffer.from("ECHO one\r\n; a comment\r\nDIR\r\nA:SHELL.COM DIR /W\r\nNOSUCH\r\nCON\r\n\x1a", "latin1"),
       "T.CMD": Buffer.from("ECHO a!DIR &CON\r\nNOSUCH &DIR!CON\r\n\x1a", "latin1"),
-      "SHELL.SVC": SHELL_SVC,
     } }),
     // Enter-on-install: install and entry, re-entry, a never-ready install
     // removed, and UNLOAD; and MON3.SVC resident, then unloaded.
@@ -275,7 +274,7 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
   );
   census.runs = runs;
   census.workload =
-    "From reset: PROBE, TERM, TERM S, INSDEL, REGION, FLIP, VIDMODE, COPY of 20000 bytes A: to B:, DIR, PUT, TYPE, ERA, a paged TYPE, the line editor, ^C, a BDOS error on a read-only drive, a select error; on the serial console, the VDP (VDP.SVC at 40 columns), the ROM's LCD console and GLCD.SVC's GLCD; on the serial console logged on B:, written behind, adding a PUT and a COPY to B: and a file left unclosed for warm boot to write; the diagnostic console without a card, on serial and on a VDP and matrix board, on the ROM's LCD console, scrolling; CON VDP loading VDP.SVC on a board with both displays, and on an LCD board, where its INIT refuses; CON GLCD loading GLCD.SVC on a board with both displays, then CON LCD and CON GLCD again; VDP.SVC through CON VDP, CON VDP 40, 32 and 80; a recognised reset with a remapped A:; STARTUP.CMD's lines at boot and a NAME.CMD typed bare and under SHELL.SVC, with a comment, a failing line and lines of pieces; bare CD query, changed selection and failed-prerequisite paths; lines of pieces under SHELL.SVC, typed and from function 47, with an & piece after a failure, a BDOS error and ^C; enter-on-install installing, re-entering and removing a never-ready install; and MON3.SVC resident and unloaded; dirty work on A: before each public entry for BDOS 1, 6 input, 10 and 11, a BIOS CONIN, BDOS 17 and 48, MOUNT, a B: write and the next block, logged on B: and on A:; accepting runs prove an extent crossing, while refusal runs retain actual write statuses and positions. COPY and the paged TYPE run under SHELL.SVC. An NMI at each new depth where 0066h holds RETN.";
+    "From reset: PROBE, TERM, TERM S, INSDEL, REGION, FLIP, VIDMODE, COPY of 20000 bytes A: to B:, DIR, PUT, TYPE, ERA, a paged TYPE, the line editor, ^C, a BDOS error on a read-only drive, a select error; on the serial console, the VDP (VDP.SVC at 40 columns), the ROM's LCD console and GLCD.SVC's GLCD; on the serial console logged on B:, written behind, adding a PUT and a COPY to B: and a file left unclosed for warm boot to write; the diagnostic console without a card, on serial and on a VDP and matrix board, on the ROM's LCD console, scrolling; CON VDP loading VDP.SVC on a board with both displays, and on an LCD board, where its INIT refuses; CON GLCD loading GLCD.SVC on a board with both displays, then CON LCD and CON GLCD again; VDP.SVC through CON VDP, CON VDP 40, 32 and 80; a recognised reset with a remapped A:; STARTUP.CMD's lines at boot and a NAME.CMD typed bare and under SHELL.COM, with a comment, a failing line and lines of pieces; bare CD query, changed selection and failed-prerequisite paths; lines of pieces under SHELL.COM, typed and from function 47, with an & piece after a failure, a BDOS error and ^C; enter-on-install installing, re-entering and removing a never-ready install; and MON3.SVC resident and unloaded; dirty work on A: before each public entry for BDOS 1, 6 input, 10 and 11, a BIOS CONIN, BDOS 17 and 48, MOUNT, a B: write and the next block, logged on B: and on A:; accepting runs prove an extent crossing, while refusal runs retain actual write statuses and positions. COPY and the paged TYPE run under SHELL.COM. An NMI at each new depth where 0066h holds RETN.";
   mkdirSync(resolve(ROOT, "build"), { recursive: true });
   writeFileSync(resolve(ROOT, "build/stack-census.json"), JSON.stringify(census, null, 2) + "\n");
   console.log(JSON.stringify(census));

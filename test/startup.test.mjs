@@ -1,5 +1,5 @@
 // A:STARTUP.CMD at cold boot: the ROM runs every line, with or without
-// SHELL.SVC, the keypad's skip, and a card with VDP.SVC on boards with and
+// SHELL.COM, the keypad's skip, and a card with VDP.SVC on boards with and
 // without a VDP. The lines with no shell are tested at the end. Emulator
 // evidence.
 
@@ -9,17 +9,17 @@ import { resolve } from "node:path";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { SHELL_COM } from "./lib/transient.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { ABI, GLCD_SVC, VDP_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, GLCD_SVC, VDP_SVC, MARKS, ROOT, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
-/** A machine at reset with FILES on A:; with SHELL, SHELL.SVC there and first in STARTUP.CMD. */
+/** A machine at reset with FILES on A:; with SHELL, SHELL.COM there and first in STARTUP.CMD. */
 function start(files, { key = false, shell = false, rom, ...opts } = {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("HELLO.TXT", Buffer.from("hello\r\n\x1a", "latin1"));
   for (const [name, bytes] of Object.entries({ ...MARKS, ...files })) a.write(name, bytes);
   if (shell) {
-    a.write("SHELL.SVC", SHELL_SVC);
-    a.write("STARTUP.CMD", Buffer.concat([Buffer.from("SHELL.SVC\r\n", "latin1"), Buffer.from(files["STARTUP.CMD"] ?? "\x1a")]));
+    a.write("SHELL.COM", SHELL_COM);
+    a.write("STARTUP.CMD", Buffer.concat([Buffer.from("SHELL.COM\r\n", "latin1"), Buffer.from(files["STARTUP.CMD"] ?? "\x1a")]));
   }
   if (rom) {
     const m = new Machine({ ...rom, sdImage: image, clock: TEST_CLOCK, ...opts });
@@ -39,8 +39,8 @@ test("each line runs, echoed, and a failing one prints its message; a warm boot 
   const m = start({ "STARTUP.CMD": startupFile("NOSUCH", "", "TYPE 3", "TYPE HELLO.TXT") }, { shell: true });
   prompt(m);
   const text = m.text(0);
-  assert.match(text, /A(:\S*)?>NOSUCH\r\r\nNOSUCH\?/);
-  assert.match(text, /A(:\S*)?>TYPE HELLO.TXT\r\r\n/);
+  assert.match(text, /A(:\S*)?>NOSUCH\r\nNOSUCH\?/);
+  assert.match(text, /A(:\S*)?>TYPE HELLO.TXT\r\n/);
   assert.equal(marked(m), 3);
   const mark = m.output.length;
   m.cpu.cpu.pc = 0;
@@ -309,7 +309,7 @@ for (const [name, lines] of [
     const f = start({ "SAY.COM": SAY, "STARTUP.CMD": startupFile(...lines) }, { shell: true });
     const fromFile = trace(f);
     prompt(f);
-    fromFile.shift(); // SHELL.SVC's own line
+    fromFile.shift(); // SHELL.COM's own line
     const t = start({ "SAY.COM": SAY, "STARTUP.CMD": raw("\x1a") }, { shell: true });
     prompt(t);
     const byHand = trace(t);

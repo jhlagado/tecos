@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
-import { SHELL_COM } from "./lib/transient.mjs";
-import { PUT_COM, boot, program, putBytes, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
+import { PUT_COM, boot, program, putBytes, romFor, standardCard, volume } from "./lib/fixtures.mjs";
 import { createContainer, headerChecksum } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
 
@@ -256,7 +256,7 @@ test("DIR with only a drive lists that drive, and a file written to a drive name
 });
 
 test("text and binary files cross between the PC and Tecos, and survive power loss", SLOW, async () => {
-  const image = withShell(withPut(standardCard())); // TYPE, REN and ERA are the shell's
+  const image = withTransient(withPut(standardCard())); // TYPE, REN and ERA are the shell's
   const a = volume(image, "A");
   const binary = new Uint8Array(5000).map((_, i) => (i * 37 + 11) & 0xff);
   a.write("COPY.COM", (await program("copy")).bytes);

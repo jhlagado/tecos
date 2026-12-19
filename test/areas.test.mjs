@@ -15,22 +15,22 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
-import { AREA_COM, ROOT, TEST_CLOCK, boot, romFor, service, standardCard, volume, withShell } from "./lib/fixtures.mjs";
-import { SHELL_COM } from "./lib/transient.mjs";
+import { AREA_COM, ROOT, TEST_CLOCK, boot, romFor, service, standardCard, volume } from "./lib/fixtures.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
 const SAY3 = Uint8Array.from([0x1e, 0x33, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints 3
 const HELLO = Buffer.from("hello\r\n\x1a", "latin1");
 const code = (m) => m.read(m.sym("PRGCODE")) | (m.read(m.sym("PRGCODE") + 1) << 8);
 const names = (m, user) => volume(m.sdImage, "A").list({ user }).map((f) => f.name).sort();
 
-/** A card with AREA.COM and HELLO.TXT in area 0 of A:, and ONLY3.COM in area 3; with SHELL, the shell too. */
+/** A card with AREA.COM and HELLO.TXT in area 0 of A:, and ONLY3.COM in area 3; with SHELL, SHELL.COM started by STARTUP.CMD too. */
 function card({ shell = false } = {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("AREA.COM", AREA_COM);
   a.write("HELLO.TXT", HELLO);
   a.write("ONLY3.COM", SAY3, { user: 3 });
-  return shell ? withShell(image) : image;
+  return shell ? withTransient(image) : image;
 }
 
 /** A machine at its prompt on ROM, with SYMBOLS. */
@@ -153,15 +153,14 @@ test("a service whose INIT or REMOVE sets area 3 leaves the prompt in area 0: th
 // rows, each measured as below.
 const WAS = {
   used: 15856,
-  path: { bare: { warm: 84569, program: 112340 }, shell: { warm: 184379, program: 117644 } },
+  path: { bare: { warm: 84569, program: 112340 } },
 };
-// The owner approved 6 ms at 4 MHz for
-// this shell launch path only.
-const BARE_SEARCH_PRICE = { rom: 64, shell: 256, launch: 24_000 };
+// The bare search's approved ROM bytes.
+const BARE_SEARCH_PRICE = { rom: 64 };
 // The owner approved COMVEC's test on every COM launch, bare and under the
 // shell (34 T-states measured), on 24 November 2026.
 const COMVEC_PRICE = { launch: 34 };
-const MAIN = { tpa: { twoVolume: 47237, starter: 46533 }, shelled: 42752 };
+const MAIN = { tpa: { twoVolume: 47237, starter: 46533 } };
 // The owner raised the ROM's cap for EXRMV and the CCP's primitives on 26
 // November 2026: the pager, the history, CLS and the prompt's volume, with
 // back-tab, 416 bytes of ROM and 144 of fixed RAM; the bare prompt prints its
@@ -184,10 +183,7 @@ test("USER-removal savings remain after the approved bare-search ROM and RAM cos
   assert.ok(census.rom.used - BARE_SEARCH_PRICE.rom - CCP_PRICE.rom - LCD_STATE_PRICE.rom < WAS.used, `${census.rom.used} bytes used including ${BARE_SEARCH_PRICE.rom} approved lookup bytes, the CCP's ${CCP_PRICE.rom} and ABI 6.3's LCD state ${LCD_STATE_PRICE.rom}`);
   for (const row of ["twoVolume", "starter"]) assert.ok(census.ram.cards[row].tpa + CCP_PRICE.tpa + SERVICE_ENTRY_PRICE.tpa + LCD_STATE_PRICE.tpa + GLCD_PRICE.tpa >= MAIN.tpa[row], `${row}: TPA ${census.ram.cards[row].tpa}, the CCP's ${CCP_PRICE.tpa} approved, the service entry's ${SERVICE_ENTRY_PRICE.tpa}, the LCD state's ${LCD_STATE_PRICE.tpa} and the GLCD's ${GLCD_PRICE.tpa}`);
   const top = (m) => m.read(6) | (m.read(7) << 8);
-  const bare = top(boot(card())), shelled = top(boot(card({ shell: true })));
-  const pages = (bare >> 8) - (shelled >> 8);
-  assert.ok(pages <= 18, `SHELL.SVC takes ${pages} pages from the TPA, no more than 18`);
-  assert.ok(shelled - 0x100 + BARE_SEARCH_PRICE.shell >= MAIN.shelled, `the TPA under the shell on the two-volume card: ${shelled - 0x100}`);
+  assert.equal(top(boot(card({ shell: true }))), top(boot(card())), "SHELL.COM takes no page from the TPA");
 });
 
 /** T-states from a warm boot's first instruction to the prompt, and from a typed command to its program's first instruction. */
@@ -207,26 +203,17 @@ function path(m) {
   return { warm, program: m.cycles - from };
 }
 
-test("the ordinary command path retains warm-prompt bounds and the approved shell launch allowance", (t) => {
-  const now = {}, kept = {};
-  for (const shell of [false, true]) {
-    const image = () => {
-      const made = standardCard();
-      volume(made, "A").write("X.COM", Uint8Array.from([0xc9]));
-      return shell ? withShell(made) : made;
-    };
-    now[shell ? "shell" : "bare"] = path(boot(image()));
-    kept[shell ? "shell" : "bare"] = path(before(image()));
-  }
-  t.diagnostic(JSON.stringify({ now, was: WAS.path, kept }));
-  for (const k of ["bare", "shell"]) {
-    const label = k === "bare" ? CCP_PRICE.warm : 0; // the shell's prompt showed the volume already
-    assert.ok(now[k].warm <= WAS.path[k].warm + label, `${k}: ${now[k].warm} T-states from a warm boot to the prompt, ${WAS.path[k].warm} before, plus ${label} approved`);
-    const allowance = (k === "shell" ? BARE_SEARCH_PRICE.launch : 0) + CCP_PRICE.program + COMVEC_PRICE.launch; // the ROM keeps the shell's lines too
-    assert.ok(now[k].program <= WAS.path[k].program + allowance, `${k}: ${now[k].program} T-states from a typed command to the program, ${WAS.path[k].program} before plus ${allowance} approved`);
-  }
+test("the ordinary command path retains its warm-prompt bounds", (t) => {
+  const image = () => {
+    const made = standardCard();
+    volume(made, "A").write("X.COM", Uint8Array.from([0xc9]));
+    return made;
+  };
+  const now = path(boot(image())), kept = path(before(image()));
+  t.diagnostic(JSON.stringify({ now, was: WAS.path.bare, kept }));
+  assert.ok(now.warm <= WAS.path.bare.warm + CCP_PRICE.warm, `${now.warm} T-states from a warm boot to the prompt, ${WAS.path.bare.warm} before, plus ${CCP_PRICE.warm} approved`);
+  const allowance = CCP_PRICE.program + COMVEC_PRICE.launch;
+  assert.ok(now.program <= WAS.path.bare.program + allowance, `${now.program} T-states from a typed command to the program, ${WAS.path.bare.program} before plus ${allowance} approved`);
   // The ROM kept from before, which sets the area at each entry, is over the bare figure to the prompt.
-  // It is before ABI 5.4, so it refuses the shell and comes up bare with the file on the card.
-  assert.ok(kept.bare.warm > WAS.path.bare.warm, `the ROM kept from before is over that figure to the prompt: ${kept.bare.warm}`);
-  assert.ok(Math.abs(kept.shell.warm - kept.bare.warm) < 100, `the ROM kept from before refuses the shell: ${kept.shell.warm}`);
+  assert.ok(kept.warm > WAS.path.bare.warm, `the ROM kept from before is over that figure to the prompt: ${kept.warm}`);
 });

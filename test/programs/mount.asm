@@ -2,7 +2,7 @@
 ;   MOUNT           lists the card's volumes
 ;   MOUNT B: NAME   the volume labelled NAME, found through describe
 ;   MOUNT B: 5      the volume at container index 5, as the list numbers them
-;   MOUNT B:        unmounts B: (A: is never left empty)
+;   MOUNT B:        asks service 10, retired at ABI 6.10, to unmount B:
 ; Prints the drive and label, even when already mounted, or a generic failure.
 %INCLUDE "../../src/abi.inc"
 
@@ -47,7 +47,7 @@ ABIOK:
         JR      NZ,WHICH
         LD      A,(DRIVE)
 	LD	B,A
-	LD	C,TN_UNMNT
+	LD	C,10		; retired at ABI 6.10: refused
 	CALL	TEC_SVC
         OR      A
         LD      DE,NOUNM

@@ -1,24 +1,22 @@
-// The transient prompt for application tests: A:SHELL.COM from
-// programs/shell.asm in SHELL.SVC's place, and the evidence that a machine
-// runs it rather than a resident shell.
+// The shell for application tests: A:SHELL.COM from programs/shell.asm, and
+// the evidence that a machine runs it.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { assembleProgram } from "../../tools/lib/assemble.mjs";
-import { transientShell } from "../../tools/transient.mjs";
+import { transientShell } from "../../tools/lib/starter.mjs";
 import { ROOT, startupFile, volume } from "./fixtures.mjs";
 
-export const SHELL_COM = await transientShell();
+export const SHELL_COM = await transientShell(ROOT);
 
-// SHELL.COM's sources: programs/shell.asm and the handlers it shares with SHELL.SVC.
-const SOURCES = ["programs/shell.asm", "services/shellkey.asm", "services/shellio.asm", "services/shelldir.asm", "services/shellcmd.asm"];
+// SHELL.COM's sources: programs/shell.asm and the files it includes.
+const SOURCES = ["programs/shell.asm", "programs/shellkey.asm", "programs/shellio.asm", "programs/shelldir.asm", "programs/shellcmd.asm"];
 
 /**
  * SHELL.COM with EDITS, each [old, new] standing once in its sources
- * together: a mutant, built beside the build (as test/lib/shell.mjs's
- * shellVariant is for SHELL.SVC).
+ * together: a mutant, built beside the build.
  */
 export async function transientVariant(edits) {
   const files = Object.fromEntries(SOURCES.map((n) => [n, readFileSync(resolve(ROOT, n), "utf8")]));
@@ -56,12 +54,5 @@ export function reloads(m) {
   return () => n;
 }
 
-/** The names of M's resident services, lowest page first (as test/lib/shell.mjs's owners). */
-function residents(m) {
-  const out = [];
-  for (let p = m.read(m.sym("SVCHEAD")); p; p = m.read((p << 8) + 8)) out.push(String.fromCharCode(...Array.from({ length: 8 }, (_, i) => m.read((p << 8) + 17 + i))).trim());
-  return out;
-}
-
-/** True when M's prompt is the transient: STPOS bit 0 set and no SHELL page resident. */
-export const transient = (m) => (m.read(m.sym("STPOS")) & 1) === 1 && !residents(m).includes("SHELL");
+/** True when M's prompt is SHELL.COM's: STPOS bit 0 set. */
+export const transient = (m) => (m.read(m.sym("STPOS")) & 1) === 1;

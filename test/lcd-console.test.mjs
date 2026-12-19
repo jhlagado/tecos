@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
-import { GLCD_SVC, ROOT, TEST_CLOCK, VDP_SVC, program, romFor, standardCard, startupFile, volume, withShell } from "./lib/fixtures.mjs";
+import { GLCD_SVC, ROOT, TEST_CLOCK, VDP_SVC, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
 const INFO_COM = (await program("info")).bytes;
@@ -18,7 +18,7 @@ const LSAV_COM = (await program("lsav")).bytes;
 
 /** A card with the shell, both display services, INFO.COM, LSAV.COM and FILES, and STARTUP.CMD's LINES after the shell's. */
 function card(lines = [], files = {}) {
-  const image = withShell(standardCard(), ...lines);
+  const image = withTransient(standardCard(), ...lines);
   const a = volume(image, "A");
   a.write("VDP.SVC", VDP_SVC);
   a.write("GLCD.SVC", GLCD_SVC);
@@ -89,7 +89,7 @@ test("a long line wraps at 20 columns; TYPE and the shell's DIR page all four ro
   const long = "abcdefghijklmnopqrstuvwxyz0123";
   const files = { "LONG.TXT": text([long]), "LINES.TXT": text(Array.from({ length: 9 }, (_, i) => `line ${i + 1}`)) };
   for (let i = 0; i < 8; i += 1) files[`F${i}.DAT`] = new Uint8Array(128);
-  const image = withShell(standardCard());
+  const image = withTransient(standardCard());
   for (const [name, bytes] of Object.entries(files)) volume(image, "A").write(name, bytes);
   const m = board(image);
   m.command("TYPE LONG.TXT");
@@ -119,7 +119,7 @@ test("a long line wraps at 20 columns; TYPE and the shell's DIR page all four ro
   assert.equal(dir.pages.length, 3, "a blank row, twelve files and the summary's rows, four rows a page");
   for (const p of dir.pages) assert.deepEqual(p.cursor, { mode: "blink", row: 3, col: 19 });
   assert.deepEqual(dir.pages.map((p) => p.rows.map((r) => r.slice(0, 11).trim())), [
-    ["", "SHELL.SVC", "STARTUP.CMD", "LONG.TXT"],
+    ["", "SHELL.COM", "STARTUP.CMD", "LONG.TXT"],
     ["LINES.TXT", "F0.DAT", "F1.DAT", "F2.DAT"],
     ["F3.DAT", "F4.DAT", "F5.DAT", "F6.DAT"],
   ], "the first page the shell's blank row and three files, then four files a page");

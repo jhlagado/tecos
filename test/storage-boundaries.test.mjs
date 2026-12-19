@@ -44,7 +44,7 @@ function privateCall(m, name, regs = {}) {
   return runCall(m, name, regs);
 }
 // The volume services by their old operation: 0 mount, 1 unmount, 2 describe; drive C.
-const svc = (m, a, c = 1, e = 2) => call(m, 'TEC_SVC', { b: c, c: [ABI.TN_MOUNT, ABI.TN_UNMNT, ABI.TN_DESC][a], e, h: 0x50, l: 0 });
+const svc = (m, a, c = 1, e = 2) => call(m, 'TEC_SVC', { b: c, c: [ABI.TN_MOUNT, 10, ABI.TN_DESC][a], e, h: 0x50, l: 0 });
 function writeRecord(m, drive, sector, value) {
   privateCall(m, 'BSELDSK', { c: drive });
   word(m, 'DSKTRK', 2); word(m, 'DSKSEC', sector); word(m, 'DSKDMA', 0x4000);
@@ -119,8 +119,9 @@ for (const dirty of [false, true]) {
   });
 }
 
-for (const op of [0, 1]) {
-  test(`failed flush aborts ${op ? 'unmount' : 'mount'} without publishing mapping or descriptor changes`, () => {
+{
+  const op = 0; // mount: service 10, UNMOUNT, is retired at ABI 6.10
+  test('failed flush aborts mount without publishing mapping or descriptor changes', () => {
     const { m, image } = start();
     writeRecord(m, 1, 0, 0x6b);
     const table = bytes(m, m.sym('DRVTAB'), 36);
@@ -270,13 +271,14 @@ function mounted(m, d) {
   const dph = m.cpu.cpu.h << 8 | m.cpu.cpu.l;
   return { entry, dpb: dph ? bytes(m, m.read(dph + 10) | m.read(dph + 11) << 8, 15) : null };
 }
-test("MOUNT, UNMOUNT and DESCRIBE preserve their 24-byte public stack bound and results with six or all lines dirty before entry (A3, KE-AR3)", (t) => {
+test("MOUNT and DESCRIBE preserve their 24-byte public stack bound and results with six or all lines dirty before entry (A3, KE-AR3)", (t) => {
   const deepest = {};
   const partial = {}; // result with six dirty lines before public entry
-  // B: is left dirty, logged so that its lines are held behind: UNMOUNT takes
-  // B: away, MOUNT puts OTHER on C:, DESCRIBE reads OTHER's descriptor.
+  // B: is left dirty, logged so that its lines are held behind: MOUNT puts
+  // OTHER on C:, DESCRIBE reads OTHER's descriptor. Service 10, UNMOUNT, is
+  // retired at ABI 6.10.
   for (const every of [false, true])
-    for (const [name, op, drive, index] of [['UNMOUNT', 1, 1, 0], ['MOUNT', 0, 2, 2], ['DESCRIBE', 2, 0, 2]]) {
+    for (const [name, op, drive, index] of [['MOUNT', 0, 2, 2], ['DESCRIBE', 2, 0, 2]]) {
       const { m, image } = start({ ram96: true, logged: "B" });
       const n = every ? m.sym('NLINES') : 6;
       for (let block = 0; block < n; block += 1) writeAt(m, 4 * block, 0x40 + block);
@@ -318,7 +320,7 @@ test("MOUNT, UNMOUNT and DESCRIBE preserve their 24-byte public stack bound and 
 });
 
 for (const failure of ['none', 'head', 'all']) {
-  for (const [name, op, drive, index, handler] of [['MOUNT', 0, 2, 2, 'VSMNT'], ['UNMOUNT', 1, 1, 0, 'VSUNM'], ['DESCRIBE', 2, 0, 2, 'VSDSC']]) {
+  for (const [name, op, drive, index, handler] of [['MOUNT', 0, 2, 2, 'VSMNT'], ['DESCRIBE', 2, 0, 2, 'VSDSC']]) {
     test(`root ${name}, ${failure} backend refusal, preserves pressure results, data and public stack bound`, { timeout: 300_000 }, (t) => {
       const { m, image } = start({ ram96: true, logged: 'B' });
       const { before, oldCard } = seedPressure(m, image);
@@ -353,10 +355,8 @@ for (const failure of ['none', 'head', 'all']) {
       assert.equal(handlerStates[0].depth, 1);
       assert.equal(handlerStates[0].busy, 0);
       assert.equal(handlerStates[0].queue.length, failure === 'none' ? m.sym('NLINES') - 1 : m.sym('NLINES'), 'ordinary entry acts before the functional handler');
-      if (op !== 1) {
-        assert.ok(allocations.length > 0, 'descriptor work really reaches cache allocation');
-        assert.equal(allocations[0].queue.length, failure === 'none' ? m.sym('NLINES') - 1 : m.sym('NLINES'));
-      }
+      assert.ok(allocations.length > 0, 'descriptor work really reaches cache allocation');
+      assert.equal(allocations[0].queue.length, failure === 'none' ? m.sym('NLINES') - 1 : m.sym('NLINES'));
       const succeeds = failure === 'none' || (op === 2 && failure === 'head');
       assert.equal(result, succeeds ? 0 : ABI.TN_EBAD);
       assert.equal(m.cpu.cpu.flags.C, succeeds ? 0 : 1);
@@ -377,8 +377,6 @@ for (const failure of ['none', 'head', 'all']) {
       } else if (op === 0) {
         assert.equal(m.read(m.sym('DRVIDX') + 2), index + 1);
         assert.equal(m.read(m.sym('DRVTAB') + 2 * 8 + 6), parseContainer(image).volumes[index].geometry);
-      } else if (op === 1) {
-        assert.ok(bytes(m, m.sym('DRVTAB') + 8, 8).every(v => v === 0));
       } else {
         const descriptor = Array.from(image.subarray(32 + index * 32, 64 + index * 32));
         descriptor[14] = 0xff;

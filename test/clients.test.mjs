@@ -39,11 +39,11 @@ for (const [line, word] of Object.entries(WORDS)) {
   }
 }
 
-test("MOUNT lists and unmounts on major 6", async () => {
+test("MOUNT lists on major 6, and its unmount is refused at ABI 6.10", async () => {
   const m = await machine();
   assert.match(m.command("MOUNT"), /^00 SYSTEM +G1M A:\r\n01 WORK +G8M B:\r\n/m);
   assert.match(m.command("MOUNT X:"), /^MOUNT \[D: \[NAME or INDEX\]\]/m, "a bad drive gets the usage line");
-  assert.match(m.command("MOUNT B:"), /B:/);
+  assert.match(m.command("MOUNT B:"), /\r\nCannot unmount\r\n/, "service 10 refused");
   assert.deepEqual(m.violations, []);
 });
 
@@ -115,7 +115,7 @@ test("a program's digest covers what it includes, nested", () => {
 });
 
 test("abi.inc's numbers reach the tests by name", () => {
-  assert.deepEqual([ABI.TN_INFO, ABI.TN_MOUNT, ABI.TN_LIST, ABI.TN_SHELL, ABI.TN_GLYPH, ABI.TN_COUNT, ABI.HWBWRD, ABI.VDPREG, ABI.VDPRD], [0, 9, 14, 16, 17, 31, 0x80, 16, 22]);
+  assert.deepEqual([ABI.TN_INFO, ABI.TN_MOUNT, ABI.TN_FIND, ABI.TN_GLYPH, ABI.TN_COUNT, ABI.HWBWRD, ABI.VDPREG, ABI.VDPRD], [0, 9, 13, 17, 31, 0x80, 16, 22]);
 });
 
 // ABI 3's binaries, which a stored card might hold and which test no major,

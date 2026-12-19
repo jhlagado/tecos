@@ -5,7 +5,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { boot, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { boot, standardCard, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 import { lineText } from "./lib/line.mjs";
 
 const UP = "\x1b[A";
@@ -37,7 +38,7 @@ function lines(m) {
 }
 
 function session(lines_) {
-  const m = boot(withShell(standardCard()), { ram96: true });
+  const m = boot(withTransient(standardCard()), { ram96: true });
   for (const l of lines_) m.command(l);
   return m;
 }
@@ -84,7 +85,7 @@ test("SH11 over many lines the ring wraps and every recall is a whole line", () 
     while (t.length < len) t += "abcdefghijklmnopqrstuvwxyz0123456789"[rnd(36)];
     typed.push(t);
   }
-  const m = boot(withShell(standardCard()), { ram96: true });
+  const m = boot(withTransient(standardCard()), { ram96: true });
   const stored = [];
   for (const t of typed) {
     m.command(t);
@@ -117,7 +118,7 @@ test("SH11 a program's function 10 ignores Up and its line is not stored", () =>
   com.set([0x11, 0x80, 0x01, 0x0e, 0x0a, 0xcd, 0x05, 0x00, 0xc9]);
   com[0x80] = 20;
   volume(image, "A").write("ASK.COM", com);
-  const m = boot(withShell(image), { ram96: true });
+  const m = boot(withTransient(image), { ram96: true });
   m.command("dir");
   m.mark = m.output.length;
   m.type("ask\r");

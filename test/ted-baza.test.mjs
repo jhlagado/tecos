@@ -5,15 +5,15 @@
 // last TIMES.COM kept byte for byte; a project on B: builds with A:'s BAZC,
 // which finds BAZC.RTL on the drive it was loaded from. Emulator evidence. TED.COM,
 // BAZC.COM and BAZC.RTL are pinned inputs (test/inputs.json), the starter
-// card's bytes (test/starter.test.mjs), with BAZ.COM for F5. The first
-// test runs under the resident SHELL.SVC and the transient A:SHELL.COM.
+// card's bytes (test/starter.test.mjs), with BAZ.COM for F5. Each test runs
+// under the transient A:SHELL.COM.
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ROOT, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { ROOT, boot, fnPress, standardCard, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { reloads, transient, withTransient } from "./lib/transient.mjs";
 
@@ -54,8 +54,8 @@ function fkey(m, d, what, done = () => true) {
   keys(m, "", what, done);
 }
 
-/** A card with the starter's TED, BAZC and BAZC.RTL on A:, and TIMES.BAS on DRIVE; SHELL.SVC, or with TRANS A:SHELL.COM, holds the prompt, so TED's chained lines come back to it. */
-function card(drive, trans = false) {
+/** A card with the starter's TED, BAZC and BAZC.RTL on A:, and TIMES.BAS on DRIVE; A:SHELL.COM holds the prompt, so TED's chained lines come back to it. */
+function card(drive) {
   check(TED);
   check(BAZC);
   check(RTL);
@@ -67,11 +67,11 @@ function card(drive, trans = false) {
   a.write("BAZC.RTL", bytes(RTL));
   a.write("BAZ.COM", bytes(BAZ));
   volume(image, drive).write("TIMES.BAS", Buffer.from(SOURCE), { text: true });
-  return (trans ? withTransient : withShell)(image);
+  return withTransient(image);
 }
 
-for (const trans of [false, true]) test(`TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line, under ${trans ? "the transient A:SHELL.COM" : "SHELL.SVC"}`, { skip: SKIP, timeout: 1_800_000 }, () => {
-  const image = card("A", trans);
+test("TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line, under the transient A:SHELL.COM", { skip: SKIP, timeout: 1_800_000 }, () => {
+  const image = card("A");
   const m = boot(image, { tms: true, matrix: true });
   const loads = reloads(m);
   let mark = m.output.length;
@@ -81,9 +81,9 @@ for (const trans of [false, true]) test(`TED on TIMES.BAS: F9 builds with BAZC a
   const chained = (d, what, done) => {
     const n = loads();
     fkey(m, d, what, done);
-    if (trans) assert.equal(loads(), n, `${what}: no intervening shell load`);
+    assert.equal(loads(), n, `${what}: no intervening shell load`);
   };
-  assert.equal(transient(m), trans, "the prompt's shell");
+  assert.ok(transient(m), "the prompt's shell");
   keys(m, "ted times.bas\r", "TED", () => /TED +TIMES\.BAS/.test(status()));
 
   mark = m.output.length;
@@ -99,7 +99,7 @@ for (const trans of [false, true]) test(`TED on TIMES.BAS: F9 builds with BAZC a
   fkey(m, 5, "TIMES's first question", () => /WHAT IS YOUR NAME\? $/.test(since()));
   const n = loads();
   keys(m, "TEC\r7\r", "the table and the wait", () => /Press a key/.test(since()));
-  if (trans) assert.equal(loads(), n, "BAZ's end bypasses A:SHELL.COM");
+  assert.equal(loads(), n, "BAZ's end bypasses A:SHELL.COM");
   assert.match(since(), /A(:\S*)?>A:BAZ TIMES\.BAS\r\nHELLO FROM BASIC ON Tecos\.\r\n[^]* 12 X 7  = 84 \r\n[^]*GOODBYE, TEC!\r\n[^]*A(:\S*)?>A:TED\r\n/, "F5 ran TIMES.BAS under A:'s BAZ, then TED");
   assert.doesNotMatch(since(), /BAZC TIMES/, "F5 interprets the source: no build")
   keys(m, " ", "TED again", () => /L1 C1/.test(status()));
@@ -120,7 +120,7 @@ for (const trans of [false, true]) test(`TED on TIMES.BAS: F9 builds with BAZC a
   assert.equal(sha(image, "A", "TIMES.COM"), good, "the failed compile leaves the last TIMES.COM as it was");
   assert.deepEqual(names(image, "A"), before, "no temporary file left, and no TED.ERR once TED has it");
   keys(m, "\x11", "the prompt", () => /A(:\S*)?>$/.test(since()));
-  assert.equal(transient(m), trans, "the prompt's shell at the end");
+  assert.ok(transient(m), "the prompt's shell at the end");
   assert.deepEqual(m.violations, []);
 });
 

@@ -5,12 +5,13 @@
 
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {boot,program,romFor,standardCard,volume,withShell} from './lib/fixtures.mjs';
+import {boot,program,romFor,standardCard,volume} from './lib/fixtures.mjs';
+import {withTransient} from './lib/transient.mjs';
 import {Machine} from './lib/machine.mjs';
 import {lineBuffer,lineCount,lineText,waitLine} from './lib/line.mjs';
 
 function fixture(shell=false,matrix=false){
- return boot(shell?withShell(standardCard()):standardCard(),{tms:matrix,matrix,width:80});
+ return boot(shell?withTransient(standardCard()):standardCard(),{tms:matrix,matrix,width:80});
 }
 
 function held(m){

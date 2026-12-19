@@ -14,7 +14,7 @@ function installedState(m){
  return {
   entry:word(m,6),ceiling:word(m,m.sym("PZTOP")),
   owner:m.read(m.sym("SVCHEAD")),generation:m.read(m.sym("SVCGEN")),
-  registry:word(m,m.sym("REGHEAD")),shell:word(m,m.sym("SHOWN")),
+  registry:word(m,m.sym("REGHEAD")),
   glcd:word(m,m.sym("GLVEC")),glcdPresent:m.read(m.sym("CONDEV"))&4,
   ioByte:m.read(3),mode:m.read(m.sym("CONMOD")),
   geometry:word(m,m.sym("VWID")),claim:m.read(m.sym("VCLAIM")),

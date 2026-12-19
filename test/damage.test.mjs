@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
-import { PUT_COM, TEST_CLOCK, boot, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { PUT_COM, TEST_CLOCK, boot, romFor, standardCard, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 const SECTOR = 512;
 
@@ -39,7 +40,7 @@ test("a block past the end of A:'s directory leaves the prompt reachable", () =>
 });
 
 test("the file with that block says Bad Sector when it's read, and ERA takes it", () => {
-  const m = start(damaged(withShell(standardCard()))); // TYPE and ERA are the shell's
+  const m = start(damaged(withTransient(standardCard()))); // TYPE and ERA are the shell's
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 300_000_000 });
   m.runUntil(() => m.ready(), 200_000_000, "the first input request");
   assert.match(m.command("DIR BAD.TXT"), /BAD\.TXT/);

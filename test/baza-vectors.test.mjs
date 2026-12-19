@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ROOT,SHELL_SVC,boot,volume,startupFile} from './lib/fixtures.mjs';
+import {ROOT,boot,volume,startupFile} from './lib/fixtures.mjs';
+import {transient} from './lib/transient.mjs';
 const vectors=m=>Array.from({length:6},(_,i)=>Array.from({length:3},(_,j)=>m.read(8+i*8+j)));
 
 test('Baza calls Tecos through the RAM vector, interpreted and compiled', () => {
@@ -42,11 +43,10 @@ function ctrlC(m){
 }
 for(const mode of ['input','paused FF output'])test('Baza gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
  const image=new Uint8Array(readFileSync(ROOT+'/dist/starter.img')),a=volume(image,'A');
- a.write('SHELL.SVC',SHELL_SVC); // the resident shell, which the starter card no longer holds
- a.write('STARTUP.CMD',startupFile('SHELL.SVC')); // the ROM's GLCD console needs no file
+ a.write('STARTUP.CMD',startupFile('SHELL.COM')); // the ROM's GLCD console needs no file
  a.write('BREAKIN.BAS',Buffer.from(mode==='input'?'10 INPUT a$\n20 PRINT a$\n':'10 PRINT CHR$(255);\n20 GOTO 10\n'),{text:true});
  const m=boot(image,{matrix:true});
- assert.notEqual(m.read(m.sym('SVCHEAD')),0,'shell service loaded');
+ assert.ok(transient(m),'SHELL.COM holds the prompt');
  const original=vectors(m),exits=[];
  const step=m.step.bind(m);m.step=()=>{
   if(!exits.length&&(m.pc===0||m.pc===m.sym('WBOOTR')))exits.push(vectors(m));
@@ -67,6 +67,7 @@ for(const mode of ['input','paused FF output'])test('Baza gives restart vectors 
  }
  assert.equal(exits.length,1,'one normal warm-boot entry');
  assert.deepEqual(exits[0],original,'program restored vectors before warm boot could mask a defect');
- assert.match(drive(m,'services\r',()=>m.ready()),/SHELL/i);
+ drive(m,'services\r',()=>m.ready());
+ assert.ok(transient(m),'SHELL.COM holds the prompt again');
  assert.deepEqual(m.violations,[]);
 });

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
 import { Machine } from "./lib/machine.mjs";
-import { GLCD_SVC, PUT_COM, TEST_CLOCK, boot, fnDigit, program, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { GLCD_SVC, PUT_COM, TEST_CLOCK, boot, fnDigit, program, romFor, standardCard, volume } from "./lib/fixtures.mjs";
 import { rig } from "./lib/warmboot.mjs";
 import { withTransient } from "./lib/transient.mjs";
 
@@ -213,7 +213,7 @@ function settle(m, at, what) {
 }
 
 test("SH11 TYPE pauses at each full screen of the 8-row GLCD, the pause its bottom-right cell inverted, and can be stopped", () => {
-  const image = withShell(standardCard());
+  const image = withTransient(standardCard());
   volume(image, "A").write("LINES.TXT", Buffer.from(numberedLines(20)), { text: true });
   const m = boot(image, { matrix: true, display: "glcd" }); // GLCD.SVC after the shell
   m.runUntil(() => m.ready() && m.consoleDisplay() === "glcd", 400_000_000, "the GLCD's prompt");
@@ -232,7 +232,7 @@ test("SH11 TYPE pauses at each full screen of the 8-row GLCD, the pause its bott
 });
 
 test("SH11 TYPE fills a 24-row, 40-column screen before pausing, and long lines count as wrapped", () => {
-  const image = withShell(standardCard(), "CON VDP 40");
+  const image = withTransient(standardCard(), "CON VDP 40");
   const long = "x".repeat(70);
   volume(image, "A").write("WIDE.TXT", Buffer.from(`${long}\n${numberedLines(40)}`), { text: true });
   const m = boot(image, { tms: true, matrix: true, width: 40 });

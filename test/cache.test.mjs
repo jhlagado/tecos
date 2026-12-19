@@ -10,13 +10,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer, findVolume, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
-import { PUT_COM, ROOT, TEST_CLOCK, boot, program, putBytes, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { PUT_COM, ROOT, TEST_CLOCK, boot, program, putBytes, romFor, standardCard, volume } from "./lib/fixtures.mjs";
+import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { rig } from "./lib/warmboot.mjs";
 import { finishBarePrompt, publicContext, recoveryInput } from "./lib/public-caller.mjs";
 import { MUTANTS } from "./lib/coalesce.mjs";
 import { cacheState, fileBlock, retainedBlocks } from "./lib/cache-pending.mjs";
-import { SHELL, at, pageOf, shellCard, shellMachine } from "./lib/shell.mjs";
-import { SHELL_COM } from "./lib/transient.mjs";
+import { at, shellCard, shellMachine } from "./lib/shell.mjs";
+import { SHELL_COM, transient, withTransient } from "./lib/transient.mjs";
+
+// SHELL.COM's symbols, for where its prompt reads a line.
+const COM = (await assembleProgram(resolve(ROOT, "programs/shell.asm"))).symbols;
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const pattern = (n, f) => Uint8Array.from({ length: n }, (_, i) => f(i) & 0xff);
@@ -231,7 +235,7 @@ test("real commands preserve historical block order without increasing write tra
     const image = await load(standardCard(), ["wbtest", "sum", "put"], { "DATA.BIN": DATA });
     // COPY is the shell's, where the old ROM's was the CCP's. Both cards hold the
     // shell's files, so that their blocks lie where they do for each ROM.
-    withShell(image);
+    withTransient(image);
     const sourceData = Uint8Array.from(volume(image, "A").read("DATA.BIN"));
     const expectedData = new Uint8Array(Math.ceil(DATA.length / 128) * 128); expectedData.set(DATA);
     assert.deepEqual(sourceData, expectedData, "complete prepared source including record padding");
@@ -275,7 +279,7 @@ test("real commands preserve historical block order without increasing write tra
 });
 
 test("logged WORK preserves PUT, COPY and programme bytes within the measured write budget", async () => {
-  const image = withShell(await load(card(), ["wbtest", "sum", "put"], { "DATA.BIN": DATA })); // COPY is the shell's
+  const image = withTransient(await load(card(), ["wbtest", "sum", "put"], { "DATA.BIN": DATA })); // COPY is the shell's
   const m = start(image);
   const t = trace(m);
   const put = putBytes(16);
@@ -305,7 +309,7 @@ test("logged WORK preserves PUT, COPY and programme bytes within the measured wr
 });
 
 test("at every card write while a file is erased and its blocks reused, the volume verifies and no entry names another file's data", async () => {
-  const image = await load(withShell(card()), ["put"]); // ERA is the shell's
+  const image = await load(withTransient(card()), ["put"]); // ERA is the shell's
   let cuts = 0;
   const problems = [];
   const fill = { "F1.DAT": 0xa1, "F2.DAT": 0xb2 };
@@ -546,7 +550,7 @@ const card3 = (wb = true) => {
 };
 
 test("failed data publication retains the block through warm boot and refuses drive reassignment until recovery", async () => {
-  const image = await load(withShell(card3()), ["put"]); let cuts = 0; // ERA is the shell's
+  const image = await load(withTransient(card3()), ["put"]); let cuts = 0; // ERA is the shell's
   const problems = [], fill = { "F1.DAT": 0xa1, "F2.DAT": 0xb2 };
   const check = img => {
     cuts++;
@@ -561,7 +565,7 @@ test("failed data publication retains the block through warm boot and refuses dr
   const allocation = fs.find("F1.DAT").entries[0].slots[0][1];
   const expectedFirst = descriptor.start + allocation * fs.blockBytes / 512;
   cmd(m, "ERA B:F1.DAT"); assert.equal(fs.find("F1.DAT"), undefined);
-  cmd(m, "UNLOAD"); // the bare prompt again, which the rest observes
+  cmd(m, "EXIT"); // the bare prompt again, which the rest observes
   let bad = null, blocked = true, refusals = 0;
   failing(m, (block, payload) => {
     if (bad === null && payload.every(v => v === 0xb2)) bad = block;
@@ -1324,7 +1328,7 @@ test("a refused close retains acknowledged data through warm boot without publis
 // pending coalesced line. Outer API entry attempts pending work, console
 // reads drain changed lines, metadata publishes after data, and a drive
 // change requests a flush. These rows run on a four-drive card,
-// bare or under SHELL.SVC; each mutant is the build's ROM patched.
+// bare or under SHELL.COM; each mutant is the build's ROM patched.
 
 const four = () =>
   createContainer(
@@ -1374,10 +1378,10 @@ function refusing(m) {
   return f;
 }
 
-/** A four-drive card with FILES on A:, booted under ROM (the build's when not given), bare or with SHELL.SVC: the machine, its card writes and a run to the prompt. */
+/** A four-drive card with FILES on A:, booted under ROM (the build's when not given), bare or with SHELL.COM: the machine, its card writes and a run to the prompt. */
 function wbMachine(files, { rom, bare = false, image = four() } = {}) {
   const writes = { n: 0 };
-  shellCard(files, { startup: bare ? [] : ["SHELL.SVC"], image });
+  shellCard(files, { startup: bare ? [] : ["SHELL.COM"], image });
   const m = shellMachine(image, { ...(rom ?? {}), onSdWrite: () => (writes.n += 1) });
   return { m, writes, image, run: (l) => at(m, l, { re: ANY_PROMPT }) };
 }
@@ -1466,10 +1470,10 @@ function wkSession(line, { logged = "A", pre = [], rom, target, defaultDrive = l
   let beforeEntry = null;
   const step = m.step.bind(m);
   m.step = () => {
-    if (m.pc === 0x100) {
+    // SHELL.COM is loaded at 0100h too, for each prompt: only WK's own entry counts.
+    if (m.pc === 0x100 && bytes.every((v, i) => m.read(0x100 + i) === v)) {
       publicContext(m); entered++;
       assert.equal(entered, 1); programmeSP = m.cpu.cpu.sp;
-      assert.deepEqual(Uint8Array.from({ length: bytes.length }, (_, i) => m.read(0x100 + i)), bytes);
     }
     if (entered && refuseUntilInput && m.pc === 0x100 + pre.length) {
       publicContext(m); assert.equal(m.cpu.cpu.sp, programmeSP); assert.equal(m.cpu.cpu.a, 0);
@@ -1864,20 +1868,13 @@ test("S2-4 mutant: MDIR, a directory write off the logged drive not flushing fir
 /** Observe actual bare or shell command input without consuming a key. */
 function countedPrompts(m, { bare, errorMode = 0xff }) {
   const sym = m.symbols;
-  const shellBase = bare ? 0 : pageOf(m), shellInput = shellBase + SHELL.symbols.LBUF;
-  const expectedInputSP = bare ? sym.get("CSTKTOP") - 2 : SHELL.symbols.STKTOP + 0x100 - 2; // the shell's stack, in the TPA
+  const shellInput = COM.LBUF;
+  const expectedInputSP = bare ? sym.get("CSTKTOP") - 2 : COM.STKTOP - 2; // SHELL.COM's stack, in the TPA
   const expectedInputBuffer = bare ? sym.get("CMDBUF") : shellInput;
-  if (bare) assert.equal(word(m, sym.get("SHOWN")), 0);
-  else {
-    assert.ok(shellBase > 0); assert.equal(word(m, sym.get("SHOWN")), shellBase + SHELL.symbols.TABLE);
-    assert.equal(m.read(shellBase), 0xc3);
-    assert.equal(word(m, shellBase + 1), sym.get("BENTRY"), "the loader installs the real BDOS page entry");
-    assert.equal(m.read(shellBase + 3), 1);
-    assert.equal(word(m, shellBase + 4), SHELL.symbols.REMOVE, "the installed removable header keeps its relative REMOVE offset");
-    assert.equal(String.fromCharCode(...Array.from({ length: 8 }, (_, i) => m.read(shellBase + 17 + i))), "SHELL   ");
-    const prompt = shellBase + SHELL.symbols.PROMPT;
-    assert.deepEqual(Array.from({ length: 16 }, (_, i) => m.read(shellBase + SHELL.symbols.TYPED + i)),
-      [0xcd, lo(prompt), hi(prompt), 0x3e, 127, 0x32, lo(shellInput), hi(shellInput), 0x11, lo(shellInput), hi(shellInput), 0x0e, 10, 0xcd, 5, 0]);
+  assert.equal(transient(m), !bare, "SHELL.COM selected, or the bare prompt");
+  if (!bare) {
+    assert.deepEqual(Array.from({ length: 14 }, (_, i) => m.read(COM.typed + i)),
+      [0xcd, lo(COM.PROMPT), hi(COM.PROMPT), 0x11, lo(shellInput), hi(shellInput), 0x3e, 127, 0x12, 0x0e, 10, 0xcd, 5, 0], "SHELL.COM's line read");
   }
   assert.equal(word(m, sym.get("FNTAB") + 20), sym.get("FNLINE"));
   let inputCall = null, inputCalls = 0;
@@ -1892,7 +1889,7 @@ function countedPrompts(m, { bare, errorMode = 0xff }) {
         assert.equal(m.read(back), 0x18);
         const displacement = m.read(back + 1);
         assert.equal((back + 2 + (displacement < 128 ? displacement : displacement - 256)) & 0xffff, sym.get("MLGOT"));
-      } else assert.equal(back, shellBase + SHELL.symbols.TYPED + 16);
+      } else assert.equal(back, COM.typed + 14);
       inputCall = { id: ++inputCalls, sp: m.cpu.cpu.sp, back, buffer, entered: false, textAtEntry: m.text(m.mark) };
     }
     if (inputCall && !inputCall.entered && m.pc === sym.get("FNLINE")) {

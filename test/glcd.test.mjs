@@ -37,7 +37,8 @@ import { Machine } from "./lib/machine.mjs";
 import { lineCount, linePos, lineText } from "./lib/line.mjs";
 import {substituteHistoricalFont} from "./lib/historical-font.mjs";
 import { callTimes, runLine } from "./lib/call-time.mjs";
-import { GLCD_SYMBOLS, ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
+import { GLCD_SYMBOLS, ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 const referenceBytes = readFileSync(resolve(ROOT, "test/glcd-screens.json"));
 assert.equal(createHash("sha256").update(referenceBytes).digest("hex"),"70929e904a126ff020c33043f151522038cc79b973809073ecfca9d33f405ff4","the historical command list and oracle, with the DIR, PUT, navigation and editing screens retaken");
@@ -53,7 +54,7 @@ async function card() {
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1}\r\n`).join("") + "\x1a", "latin1"));
   // The shell, as on the starter card: the workload's COPY and [more] are its.
   // withDisplay adds GLCD.SVC and its line after the shell's.
-  return withDisplay(withShell(image), { matrix: true, display: "glcd" });
+  return withDisplay(withTransient(image), { matrix: true, display: "glcd" });
 }
 
 /** A GLCD board at its first prompt on GLCD.SVC's console; or, with matrix
@@ -310,7 +311,7 @@ test("GLCD.SVC's console's time: a character no slower than from the table, a ro
   const a = volume(image, "A");
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1} of the text file\r\n`).join("") + "\x1a", "latin1"));
   a.write("HASH.TXT", Buffer.from(Array.from({ length: 12 }, () => `${"#".repeat(21)}\r\n`).join("") + "\x1a", "latin1"));
-  withDisplay(withShell(image), { matrix: true, display: "glcd" }); // TYPE is the shell's
+  withDisplay(withTransient(image), { matrix: true, display: "glcd" }); // TYPE is the shell's
   const { rom, symbols } = romFor();
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, matrix: true, glcd: true });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });

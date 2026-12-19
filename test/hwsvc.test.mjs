@@ -284,7 +284,7 @@ test("a volume or driver hook refusal is TN_EBAD with carry, and nothing changes
   const drives = () => Array.from({ length: 4 }, (_, d) => m.read(m.sym("DRVIDX") + d));
   const before = drives();
   fails(svc(m, ABI.TN_DESC, { de: 40, hl: BUF }), ABI.TN_EBAD); // an index past the table
-  fails(svc(m, ABI.TN_UNMNT, { b: 0 }), ABI.TN_EBAD); // A: is never left empty
+  fails(svc(m, 10, { b: 1 }), ABI.TN_EBAD); // UNMOUNT, retired at ABI 6.10
   fails(svc(m, ABI.TN_MOUNT, { b: 1, de: 0 }), ABI.TN_EBAD); // SYSTEM is on A: already
   assert.deepEqual(drives(), before);
   fails(svc(m, ABI.TN_DRVR, { b: 1, hl: 0x3000 }), ABI.TN_EBAD); // CRT:'s table is the ROM's (KS39)
@@ -376,7 +376,7 @@ test("TN_FONT, 15, is refused from ABI 5.2: TN_EBAD with carry, HL and DE as pas
   assert.equal(r.hl, 0x1234, "HL unchanged");
   assert.equal(r.de, 0x5678, "DE unchanged");
   assert.deepEqual(Array.from({ length: 0x0f00 - 0x0100 }, (_, i) => m.read(0x0100 + i)), tpa, "0100h-0EFFh unchanged");
-  assert.equal(m.read(0xc007), 9, "ABI minor 9");
+  assert.equal(m.read(0xc007), 10, "ABI minor 10");
 });
 
 test("hardware services: stack depths", () => {
@@ -402,15 +402,15 @@ test("every service keeps IY, and all but MOUNT, UNMOUNT and DESCRIBE keep IX an
   const calls = [
     ["TN_INFO", {}], ["TN_LCD", { b: 3, hl: BUF }], ["TN_VIDEO", { b: 1 }], ["TN_VIDEO", { b: 0 }],
     ["TN_KEYS", { hl: BUF }],
-    ["TN_DESC", { de: 2, hl: BUF }], ["TN_UNMNT", { b: 1 }], ["TN_MOUNT", { b: 1, de: 1 }],
-    ["TN_DRVR", { b: 1, hl: 0x3000 }], ["TN_FIND", { b: 1, de: BUF + 0x40 }], ["TN_LIST", { b: 0 }],
+    ["TN_DESC", { de: 2, hl: BUF }], ["TN_MOUNT", { b: 1, de: 1 }],
+    ["TN_DRVR", { b: 1, hl: 0x3000 }], ["TN_FIND", { b: 1, de: BUF + 0x40 }],
   ];
   for (const [name, regs] of calls) {
     const read = set();
     svc(m, ABI[name], regs);
     const after = read();
     assert.equal(after.iy, kept.iy, `${name} keeps IY`);
-    if (["TN_MOUNT", "TN_UNMNT", "TN_DESC"].includes(name)) continue; // abi.inc lets these change IX and the alternates
+    if (["TN_MOUNT", "TN_DESC"].includes(name)) continue; // abi.inc lets these change IX and the alternates
     assert.deepEqual(after, kept, `${name} keeps IX, IY and the alternates`);
   }
   assert.deepEqual(m.violations, []);

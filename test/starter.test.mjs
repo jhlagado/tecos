@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GLCD_SVC, VDP_SVC, ROOT, boot, starterOn, volume, SHELL_SVC } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, ROOT, boot, starterOn, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { fontBytes } from "../tools/lib/font.mjs";
 import { bounceSource } from "../tools/lib/bounce-source.mjs";
@@ -17,7 +17,7 @@ import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
 import { needsStarter, needsUpgrade, prepareCard } from "../host/card.mjs";
-import { RESIDENT_LINES, startupBytes, transientShell } from "../tools/lib/starter.mjs";
+import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, owners, shellMachine, word } from "./lib/shell.mjs";
 import { tcBuild } from "../tools/tc.mjs";
 
@@ -153,7 +153,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   assert.deepEqual(Object.keys(want).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "every card file on some volume");
   assert.deepEqual(volume(card, "B").list(), [], "B: is empty");
   assert.equal(recipe.widths, undefined, "no drivers' widths in the recipe");
-  for (const name of ["SHELL.SVC", "PICO.SVC", "PICO40.SVC", "PICO32.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
+  for (const name of ["PICO.SVC", "PICO40.SVC", "PICO32.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
 });
 
 test("the starter card boots, and CD ? lists its volumes", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -191,9 +191,8 @@ test("each bootable volume starts the transient SHELL.COM with nothing resident,
   }
 });
 
-test("a separately installed SHELL.SVC can still be loaded and unloaded", { skip: PAGE_SKIP }, () => {
+test("the starter's SHELL.COM leaves the whole TPA, EXIT leaves it and A:SHELL.COM starts it again", { skip: PAGE_SKIP }, () => {
   const image = Uint8Array.from(starter().card);
-  volume(image, "A").write("SHELL.SVC", SHELL_SVC);
   const m = shellMachine(image);
   const top = word(m, 6);
   assert.equal(top - 0x100, 47157, "the starter's bare TPA");
@@ -202,12 +201,6 @@ test("a separately installed SHELL.SVC can still be loaded and unloaded", { skip
   assert.equal(m.read(m.sym("STPOS")) & 1, 0);
   assert.match(at(m, "ECHO one!ECHO two"), twice, "the bare CCP after EXIT");
   assert.equal(word(m, 6), top);
-  at(m, "SHELL.SVC");
-  assert.deepEqual(owners(m).map((o) => o.name), ["SHELL"], "SHELL.SVC by name");
-  assert.equal(word(m, 6), (top & 0xff00) - 0x500, "its five pages");
-  assert.match(at(m, "ECHO one!ECHO two"), twice, "and its chaining");
-  at(m, "UNLOAD");
-  assert.equal(word(m, 6), top, "UNLOAD gives them back");
   at(m, "A:SHELL.COM");
   assert.match(at(m, "ECHO one!ECHO two"), twice, "A:SHELL.COM starts the transient shell again");
   assert.deepEqual(owners(m), []);
@@ -222,7 +215,6 @@ test("on each display the starter's SHELL.COM leaves only the driver resident: V
     [{}, "lcd", [], null],
   ]) {
     const image = Uint8Array.from(starter().card);
-    volume(image, "A").write("SHELL.SVC", SHELL_SVC);
     const m = shellMachine(image, { matrix: true, ...opts, noWait: true });
     settled(m, owner.length, display);
     const why = JSON.stringify(opts);
@@ -233,10 +225,6 @@ test("on each display the starter's SHELL.COM leaves only the driver resident: V
     at(m, "EXIT");
   assert.equal(m.read(m.sym("STPOS")) & 1, 0);
     assert.deepEqual(owners(m).map((o) => o.name), owner, `${why}: EXIT keeps the driver`);
-    at(m, "SHELL.SVC");
-    assert.deepEqual(owners(m).map(o => o.name), ["SHELL", ...owner]);
-    at(m, "UNLOAD");
-    assert.deepEqual(owners(m).map(o => o.name), owner);
     assert.equal(word(m, 6), top ?? word(m, m.sym("STUBAD")));
     assert.deepEqual(m.violations, []);
   }
@@ -615,7 +603,7 @@ test("on SYSTEM, TED SAMPLE.ASM opens the file in place, and a line typed at the
 });
 
 // A card the Viewer saved before the shell landed: the starter card's files of
-// that time, with no SHELL.SVC, a MON3.SVC that installs without being
+// that time, with no shell, a MON3.SVC that installs without being
 // entered, and the startup line the page wrote then for the VDP at 40 columns,
 // CON PICO 40, which the page now takes out for its CON VDP line. Its VDP.SVC
 // is today's starter card's.
@@ -677,7 +665,7 @@ test("the web host: a card saved before the shell gets the starter's SHELL.COM a
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
 });
 
-test("the web host: a current card needs no upgrade and is unchanged by the starter's files, one whose SHELL.SVC the user erased stays without it, and a MON3.SVC the user chose stays", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+test("the web host: a current card needs no upgrade and is unchanged by the starter's files, and a MON3.SVC the user chose stays", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
   const card = Uint8Array.from(starter().card);
   assert.equal(needsStarter(card), false, "no starter card fetched for it");
   assert.equal(needsUpgrade(card, starter().recipe), false, "its recipe says so");
@@ -689,15 +677,7 @@ test("the web host: a current card needs no upgrade and is unchanged by the star
   const ready = card.slice();
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false });
   sameImage(card, ready, "byte for byte");
-  volume(card, "A").write("SHELL.SVC", SHELL_SVC);
-  volume(card, "A").erase("SHELL.SVC");
-  assert.equal(needsStarter(card), false, "standalone MON3 identifies a current card");
-  assert.equal(needsUpgrade(card, starter().recipe), false, "an erased SHELL.SVC is the user's choice");
-  const erased = filesOf(card, "A");
-  assert.equal(prepareCard(card, "tms", "40", starter().card).note, null);
-  assert.equal(volume(card, "A").find("SHELL.SVC"), undefined, "its newer MON3.SVC says it is a current card: no SHELL.SVC put back");
-  assert.equal(filesOf(card, "A")["MON3.SVC"], erased["MON3.SVC"]);
-  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line after the card's own SHELL.COM, with no SHELL.SVC put back");
+  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line after the card's own SHELL.COM");
 
   // The historical MON3.SVC, which no starter card held: the user's choice, kept.
   const chosen = Uint8Array.from(ready);
@@ -708,20 +688,7 @@ test("the web host: a current card needs no upgrade and is unchanged by the star
   sameImage(chosen, kept, "its own MON3.SVC");
 });
 
-// A card the Viewer saved from starter card 41: every bootable volume with
-// SHELL.SVC first in STARTUP.CMD and no SHELL.COM.
-function card41() {
-  const card = Uint8Array.from(starter().card);
-  for (const label of BOOTABLE) {
-    const v = volume(card, label);
-    v.erase("SHELL.COM");
-    v.write("SHELL.SVC", SHELL_SVC);
-    v.write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
-  }
-  return card;
-}
-
-test("display changes respect bare CCP, shell aliases and erased resident shells", { skip: PAGE_SKIP }, () => {
+test("display changes respect the bare CCP and the shell's aliases", { skip: PAGE_SKIP }, () => {
   const fresh = starter().card;
   for (const line of ["", "SHELL", "A:SHELL", "SHELL.", "A:SHELL.", "a:shell.com"]) {
     const image = Uint8Array.from(fresh);
@@ -729,37 +696,9 @@ test("display changes respect bare CCP, shell aliases and erased resident shells
     prepareCard(image, "tms", 40, fresh);
     assert.equal(startupOf(image), (line ? line + "\r\n" : "") + "CON VDP 40\r\n");
   }
-  const old = card41();
-  volume(old, "A").write("STARTUP.CMD", startupBytes(["SHELL"]));
-  prepareCard(old, "tms", 40, fresh);
-  assert.equal(startupOf(old), "SHELL.SVC\r\nCON VDP 40\r\n");
-  for (const [image, prefix] of [[card41(), ""], [starterOn("BASIC", Uint8Array.from(fresh)), "SHELL.COM\r\n"]]) {
-    if (prefix) volume(image, "A").write("SHELL.SVC", SHELL_SVC);
-    volume(image, "A").erase("SHELL.SVC");
-    const result = prepareCard(image, "tms", 40, fresh);
-    assert.equal(result.problem, null);
-    assert.doesNotMatch(result.note ?? "", /before the shell/);
-    assert.equal(volume(image, "A").find("SHELL.SVC"), undefined);
-    assert.equal(startupOf(image), prefix + "CON VDP 40\r\n");
-  }
 });
 
-test("the web host: a card from starter card 41 keeps its resident shell at startup and gains SHELL.COM, and a new starter card keeps SHELL.COM first", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
-  const { STARTER_HISTORY } = await import("../host/starter-history.mjs");
-  const was = STARTER_HISTORY.starters.find((s) => s.revision === "41").files;
-  assert.equal(sha(startupBytes(RESIDENT_LINES)), was["STARTUP.CMD"].sha256, "card 41's STARTUP.CMD");
-  assert.equal(was["SHELL.COM"], undefined, "card 41 had no SHELL.COM");
-  const card = card41();
-  assert.equal(needsUpgrade(card, starter().recipe), true, "SHELL.COM is a shipped file it lacks");
-  const got = prepareCard(card, "tms", "40", starter().card);
-  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's SHELL.COM. Its other files are as they were.");
-  for (const label of BOOTABLE) assert.ok(volume(card, label).find("SHELL.COM"), `SHELL.COM on ${label}`);
-  assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n", "its own choice, the resident shell, first");
-  const old = shellMachine(card, { tms: true, matrix: true, noWait: true });
-  old.runUntil(() => old.ready() && owners(old).length === 2 && old.consoleDisplay() === "vdp", 900_000_000, "card 41's prompt");
-  assert.deepEqual(owners(old).map((o) => o.name), ["VDP", "SHELL"], "the resident shell and the driver");
-  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
-
+test("the web host: a new starter card keeps SHELL.COM first, with only the driver resident", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   const fresh = Uint8Array.from(starter().card);
   assert.deepEqual(prepareCard(fresh, "tms", "40"), { problem: null, note: null, changed: true });
   assert.equal(startupOf(fresh), "SHELL.COM\r\nCON VDP 40\r\n", "the new card's choice, the transient shell, first");

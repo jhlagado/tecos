@@ -19,7 +19,7 @@ export function matrixInputState(m) {
 }
 
 /** Owned ordinary bare video boot/completed-type phases only. Custom BIOS
- * input/status hooks, shell lines and pre-held/queued keys are unsupported.
+ * input/status hooks and pre-held/queued keys are unsupported.
  * CONTROLENTER selects a real Ctrl-M combination to exercise modifier cleanup.
  */
 export function finishBareVideoPrompt(m, { controlEnter = false } = {}) {
@@ -27,7 +27,6 @@ export function finishBareVideoPrompt(m, { controlEnter = false } = {}) {
     m.ready() && m.classicBankIn,
     "waiting classic video prompt required",
   );
-  assert.equal(word(m, m.sym("SHOWN")), 0, "bare prompt only");
   assert.equal(m.read(m.sym("CONMOD")) & 1, 1, "video/matrix console required");
   assert.equal(m.lineBuf, m.sym("CMDBUF"));
   assert.equal(m.read(m.sym("CMDLEN")), 0);

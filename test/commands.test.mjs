@@ -14,18 +14,18 @@ import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
 import { execFile as executableService } from "./lib/mon3.mjs";
 import { at as shellAt } from "./lib/shell.mjs";
 import { SHELL_COM, withTransient } from "./lib/transient.mjs";
-import { AREA_COM, PUT_COM, ROOT, TEST_CLOCK, abi5Declarations, asPinned, beforeLcdApi, boot, marked, putBytes, service, romFor, standardCard, startupFile, volume, withDisplay, withMarks, withShell, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { AREA_COM, PUT_COM, ROOT, TEST_CLOCK, abi5Declarations, asPinned, beforeLcdApi, boot, marked, putBytes, service, romFor, standardCard, startupFile, volume, withDisplay, withMarks, beforeLcdConsole } from "./lib/fixtures.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const SAY = Uint8Array.from([0x1e, 0x43, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints C
 
-/** A machine with RES.SVC and FILES on A:; with SHELL, booted with SHELL.SVC holding the prompt. */
+/** A machine with RES.SVC and FILES on A:; with SHELL, booted with SHELL.COM holding the prompt. */
 async function machine(files = {}, { shell = false, ...opts } = {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("RES.SVC", await service("res"));
   for (const [n, b] of Object.entries(files)) a.write(n, b);
-  if (shell) withShell(image);
+  if (shell) withTransient(image);
   return boot(image, opts);
 }
 
@@ -80,7 +80,7 @@ test("startup lines go on after ^C at a program", async () => {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("WAIT.COM", WAIT);
-  withShell(withMarks(image, 3), "WAIT", "TYPE 3"); // the shell runs the lines after its own
+  withTransient(withMarks(image, 3), "WAIT", "TYPE 3"); // the shell runs the lines after its own
   const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK });
   m.expect(/WAIT\r/, { from: 0, maxCycles: 200_000_000 });
   m.type("\x03");
@@ -142,7 +142,7 @@ test("a ROM built-in name is never shadowed by a same-named script: TYPE, ERA, R
     const m = await machine({ [`${name}.CMD`]: startupFile("ECHO SCRIPT_RAN") }, { shell: true });
     assert.match(shellAt(m, `${name}.CMD`), /SCRIPT_RAN/, `${name}.CMD still names the script`);
     assert.doesNotMatch(shellAt(m, name.toLowerCase()), /SCRIPT_RAN/, `${name.toLowerCase()} in lower case reaches the ROM's built-in`);
-    assert.doesNotMatch(shellAt(m, name), /SCRIPT_RAN/, `${name} typed bare reaches the ROM's built-in (UNLOAD removes the shell, so it goes last)`);
+    assert.doesNotMatch(shellAt(m, name), /SCRIPT_RAN/, `${name} typed bare reaches the ROM's built-in`);
     assert.deepEqual(m.violations, []);
   }
 });
@@ -395,6 +395,7 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
+  // ABI 6.10: the resident shell's hook and services 10, 14, 16 and 28 out (16,368 and 16 before).
   // Sequential write-behind: held lines, HKCHECK's held-line shortcut and HKDEL's marker rule add 84 bytes (16,284 and 100 before).
   // ABI 6.9: TN_FRESH, the history recall kept to its buffer and the count of prompt loads (16,245 and 139 before).
   // ABI 6.8: DIR and CLS out, SHELL.COM's; the line splitter, native chains and the direct service loader in (16,252 and 132 before).
@@ -405,13 +406,13 @@ test("SH1 rom figure", () => {
   // ABI 6.6 (KD-488): the LCD's console in the ROM, the GLCD's in GLCD.SVC (16,211 and 173 before).
   // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before);
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
-  assert.deepEqual([used, free], [16368, 16], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16183, 201], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6
   // abi.inc differs from before the hook by TN_SHELL's, TN_GLYPH's, COMVEC's, TN_PARSE's and EXRMV's blocks and TN_COUNT alone.
   const abi = asPinned(prePico(readText("src/abi.inc")));
-  const block = abi.match(/; SHELL: [\s\S]*?\nTNSHELL EQU 16\n\n/)[0];
+  const block = abi.match(/; Selector 16, once SHELL,[\s\S]*?\nTNSHELL EQU 16\n\n/)[0];
   const glyph = abi.match(/; GLYPH: [\s\S]*?\nTNGLYPH EQU 17\n\n/)[0];
   const comvec = abi.match(/\n; The armed COM launch[\s\S]*?\nCOMVEC EQU \$[0-9A-F]+\n/)[0];
   const parse = abi.match(/; PARSE: [\s\S]*?\nTNPARSE EQU 18\n\n/)[0];

@@ -13,9 +13,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
-import { RESIDENT_LINES, displayFiles, startupBytes } from "../tools/lib/starter.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
-import { ABI, GLCD_SVC, SHELL_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { displayFiles } from "../tools/lib/starter.mjs";
+import { ABI, GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const CRT = 1;
@@ -72,17 +72,6 @@ function find(m, least, name = "VDP     ") {
   return abi(m, ABI.TN_FIND, { b: least, de: 0x2000 });
 }
 
-/** The registry's records, newest first, through TN_LIST. */
-function records(m) {
-  const out = [];
-  for (let b = 0; b < 16; b += 1) {
-    const r = abi(m, ABI.TN_LIST, { b });
-    if (r.carry) break;
-    out.push(r.hl);
-  }
-  return out;
-}
-
 test("on a board with both displays and no file the banner, volumes and prompt are on the ROM's LCD console; with no matrix keyboard the console is serial", () => {
   const m = start(standardCard(), { glcd: true });
   assert.deepEqual(m.lcdScreen(), ["Tecos 0.1 for TEC-1G", "A: SYSTEM", "B: WORK", "A:SYSTEM>"]);
@@ -94,17 +83,19 @@ test("on a board with both displays and no file the banner, volumes and prompt a
   assert.match(serial.serialText(), /Tecos 0\.1 for TEC-1G\r\nA: SYSTEM/);
 });
 
-test("TN_FIND finds VDP.SVC's record VDP at version 4, its table VDBLK, and TN_LIST returns its record, the only one", () => {
+test("TN_FIND finds VDP.SVC's record VDP at version 4 and its table VDBLK, and service 14, retired at ABI 6.10, is refused", () => {
   const m = start(card());
   assert.equal(find(m, ABI.VDPWVER).carry, 1, "no record before VDP.SVC loads");
-  assert.deepEqual(records(m), [], "and none listed");
+  assert.equal(word(m, m.sym("REGHEAD")), 0, "and none in the registry");
   say(m, "VDP.SVC");
   assert.notEqual(m.read(m.sym("SVCHEAD")), 0, "loaded");
   const found = find(m, ABI.VDPVER);
   assert.deepEqual([found.carry, found.hl], [0, at(m, "VDBLK")]);
   assert.equal(find(m, ABI.VDPVER + 1).carry, 1, "and no higher");
   assert.equal(find(m, ABI.VDPWVER, "PICO    ").carry, 1, "no PICO record");
-  assert.deepEqual(records(m), [at(m, "VDREC")], "VDP.SVC's record, the only one");
+  assert.equal(word(m, m.sym("REGHEAD")), at(m, "VDREC"), "VDP.SVC's record, the only one");
+  const list = abi(m, 14, { b: 0 });
+  assert.deepEqual([list.carry, list.a], [1, ABI.TN_EBAD], "LIST refused");
 });
 
 test("VDP.SVC loaded and unloaded leaves REGHEAD at 0: the ROM has no record", () => {
@@ -228,32 +219,3 @@ test("the starter's display files: SHELL.COM resident in no page, VDP.SVC's thre
   assert.equal(word(g, 6), stub - 0x0400, "GLCD.SVC's 4 pages");
 });
 
-test("the resident shell's startup lines: VDP.SVC's three pages below the shell where a VDP answers, GLCD.SVC giving way to it; GLCD.SVC's four on a GLCD board; the shell alone on an LCD board", async () => {
-  const files = await displayFiles(ROOT);
-  const image = () => {
-    const i = standardCard();
-    for (const f of files) volume(i, "A").write(f.name, f.bytes);
-    volume(i, "A").write("SHELL.SVC", SHELL_SVC); // the test's: no new starter card holds it
-    volume(i, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
-    return i;
-  };
-  const name = (m, page) => String.fromCharCode(...Array.from({ length: 5 }, (_, i) => m.read((page << 8) + 17 + i)));
-  const serial = boot(standardCard());
-  const stub = word(serial, 6) & 0xff00;
-  const lcd = start(image(), { tms: false });
-  const head = lcd.read(lcd.sym("SVCHEAD"));
-  assert.equal(name(lcd, head), "SHELL", "the shell loaded");
-  assert.equal(lcd.consoleDisplay(), "lcd", "the ROM's LCD console: both display lines passed quietly");
-  assert.equal(word(lcd, 6), stub - 0x0500, "the shell's 5 pages below the stub's page (8 at ABI 6.2, 9 at 5.6, 11 before)");
-  for (const glcd of [false, true]) {
-    const vdp = start(image(), { glcd });
-    const low = vdp.read(vdp.sym("SVCHEAD"));
-    assert.equal(name(vdp, low), "VDP  ", `glcd ${glcd}: VDP.SVC the lowest resident`);
-    assert.deepEqual([vdp.consoleDisplay(), vdp.read(vdp.sym("VWID"))], ["vdp", 40], `glcd ${glcd}: and the console, at 40 columns`);
-    assert.equal(word(vdp, 6), stub - 0x0500 - 0x0300, `glcd ${glcd}: VDP.SVC's 3 pages below the shell's 5, GLCD.SVC's line passing quietly`);
-  }
-  const glcd = start(image(), { tms: false, glcd: true });
-  assert.equal(name(glcd, glcd.read(glcd.sym("SVCHEAD"))), "GLCD ", "GLCD.SVC the lowest resident");
-  assert.deepEqual([glcd.consoleDisplay(), glcd.read(glcd.sym("VWID"))], ["glcd", 21]);
-  assert.equal(word(glcd, 6), stub - 0x0500 - 0x0400, "GLCD.SVC's 4 pages below the shell's 5");
-});

@@ -1,7 +1,7 @@
 // Optional external observation. No product imports and no instruction execution here.
 export class RulerError extends Error {}
 export const requireReading = (ok, message) => { if (!ok) throw new RulerError(message); };
-const APIs = ['BREAD','BWRITE','CLOOK','CTAKE','CFILL','CWRITE','CRDREC','CWRREC','CFLALL','CFLUSH','CWBOOT','VFLUSH','SDREAD','SDWRITE','SPIR','SDCMD','SDRBLK','SDWBLK','MVCOPY','MNBLK','VMNT','VUNM'];
+const APIs = ['BREAD','BWRITE','CLOOK','CTAKE','CFILL','CWRITE','CRDREC','CWRREC','CFLALL','CFLUSH','CWBOOT','VFLUSH','SDREAD','SDWRITE','SPIR','SDCMD','SDRBLK','SDWBLK','MVCOPY','MNBLK','VMNT'];
 const CALL = new Set([0xcd,0xc4,0xcc,0xd4,0xdc,0xe4,0xec,0xf4,0xfc]);
 export const BUCKETS = ['payload-shift','payload-bookkeeping','read-token-wait','write-response-wait','write-busy-wait','other-sd','cache-lookup','cache-state','copy-clear','other-storage','console-input','other-unattributed'];
 const u16=(m,a)=>m.read(a)|(m.read((a+1)&65535)<<8);
@@ -61,7 +61,6 @@ export class Observer {
     if(this.active.some(a=>a.name==='BDOS'&&a.function===48))return 'bdos48';
     if(names.includes('CWBOOT'))return 'warmboot';
     if(callers.some(r=>r?.file==='volsvc.asm'&&r.line===259))return 'mount';
-    if(callers.some(r=>r?.file==='volsvc.asm'&&r.line===333))return 'unmount';
     if(names.includes('CFLUSH'))return 'directory-other-data';
     if(names.includes('CTAKE'))return 'dirty-eviction';
     if(names.includes('BWRITE'))return (this.m.read(this.m.sym('CWTYPE'))&3)===1?'directory-own':'through-data';

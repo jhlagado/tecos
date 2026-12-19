@@ -1,20 +1,23 @@
 // TED, the editor of the other study's tools, on Tecos: it edits, saves and
 // reopens a file at every console's size, opens at a line, and runs the round
-// of F9, ^T D and F5 with TAS, under the resident SHELL.SVC and the
-// transient A:SHELL.COM. Emulator evidence. TED.COM and TAS.COM are
+// of F9, ^T D and F5 with TAS, under the shell, A:SHELL.COM. Emulator evidence. TED.COM and TAS.COM are
 // pinned inputs (test/inputs.json). CURSOR and TEXCAP are TED's own words,
 // from the listing of TED's build (build/ted/ted.sym); the workspace at 2400h
 // holds them, and the pin's hash holds the build.
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ROOT, SHELL_SVC, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
-import { displayFiles, RESIDENT_LINES, startupBytes } from "../tools/lib/starter.mjs";
-import { createContainer } from "../tools/lib/container.mjs";
+import { ROOT, TEST_CLOCK, boot, fnPress, romFor, standardCard, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
+import { displayFiles } from "../tools/lib/starter.mjs";
+import { createContainer, parseContainer } from "../tools/lib/container.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { reloads, transient, withTransient } from "./lib/transient.mjs";
+import { Machine } from "./lib/machine.mjs";
+import { cacheState } from "./lib/cache-pending.mjs";
+import { publicContext } from "./lib/public-caller.mjs";
 
 const TED = pinned("TED.COM");
 const TAS = pinned("TAS.COM");
@@ -138,7 +141,7 @@ test("a byte TED refuses stops it with EDIT error 03 and the byte's line and col
  * DRIVE: the CCP looks for a command on the current drive only. With TRANS,
  * the prompt is A:SHELL.COM, absent during TED's chains.
  */
-function round({ drive = "A", tms = true, trans = false }) {
+function round({ drive = "A", tms = true }) {
   check(TED);
   check(TAS);
   const image = standardCard();
@@ -146,19 +149,19 @@ function round({ drive = "A", tms = true, trans = false }) {
   d.write("TED.COM", tedBytes());
   d.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
   d.write("HELLO.ASM", Buffer.from(BAD), { text: true });
-  (trans ? withTransient : withShell)(image); // TED's chained lines come back to the shell
+  withTransient(image); // TED's chained lines come back to the shell
   const m = boot(image, tms ? { tms: true, matrix: true } : {});
   const loads = reloads(m);
   let mark = m.output.length;
   const since = () => m.text(mark);
   const status = () => (tms ? m.screen()[23] : since().split("\x1b[24;1H").at(-1));
-  /** F<D> until DONE; under the transient, its chain bypasses A:SHELL.COM. */
+  /** F<D> until DONE; its chain bypasses A:SHELL.COM. */
   const chained = (d, what, done) => {
     const n = loads();
     fkey(m, d, what, done);
-    if (trans) assert.equal(loads(), n, `${what}: no intervening shell load`);
+    assert.equal(loads(), n, `${what}: no intervening shell load`);
   };
-  assert.equal(transient(m), trans, "the prompt's shell");
+  assert.ok(transient(m), "the prompt's shell");
   if (drive !== "A") keys(m, `${drive}:\r`, "the drive", () => new RegExp(`${drive}(:\\S*)?>$`).test(since()));
   keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
 
@@ -180,22 +183,14 @@ function round({ drive = "A", tms = true, trans = false }) {
   keys(m, " ", "TED again", () => /L2 C3/.test(status()));
   assert.equal(word(m, CURSOR), 13, "the same place as before F5");
   keys(m, "\x11", "the prompt", () => new RegExp(`${drive}(:\\S*)?>$`).test(since()));
-  assert.equal(transient(m), trans, "the prompt's shell after the round");
+  assert.ok(transient(m), "the prompt's shell after the round");
   assert.deepEqual(m.violations, []);
   const names = volume(image, drive).list().map((f) => f.name);
   for (const n of ["HELLO.COM", "HELLO.TBG", "TED.PRJ", "TED.SES"]) assert.ok(names.includes(n), `${n} on ${drive}:`);
 }
 
-test("the round on A: with the VDP: F9 at the error, the fix, F5", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
-  round({ drive: "A" });
-});
-
-test("the round on B:, written behind, with the VDP", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
-  round({ drive: "B" });
-});
-
 test("the transient shell stays out of the TED round on B:", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
-  round({ drive: "B", trans: true });
+  round({ drive: "B" });
 });
 
 test("the round on A: with a serial terminal", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
@@ -203,7 +198,7 @@ test("the round on A: with a serial terminal", { skip: TED.skip || TAS.skip, tim
 });
 
 test("the round on A: with the VDP under the transient A:SHELL.COM", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
-  round({ drive: "A", trans: true });
+  round({ drive: "A" });
 });
 
 // A HELLO.COM from an earlier build that prints X: F5 on a source that fails
@@ -215,7 +210,7 @@ const STALE = Uint8Array.of(0x0e, 2, 0x1e, 0x58, 0xcd, 5, 0, 0xc9);
  * TED opens at the error; after the fix F5 builds and runs HELLO, and a key
  * reopens the saved file at the same place. TRANS as for round.
  */
-function directRun(trans) {
+function directRun() {
   check(TED);
   check(TAS);
   const image = standardCard();
@@ -224,19 +219,19 @@ function directRun(trans) {
   a.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
   a.write("HELLO.ASM", Buffer.from(BAD), { text: true });
   a.write("HELLO.COM", STALE);
-  (trans ? withTransient : withShell)(image);
+  withTransient(image);
   const m = boot(image, { tms: true, matrix: true });
   const loads = reloads(m);
   let mark = m.output.length;
   const since = () => m.text(mark);
   const status = () => m.screen()[23];
-  assert.equal(transient(m), trans, "the prompt's shell");
+  assert.ok(transient(m), "the prompt's shell");
   keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
 
   mark = m.output.length;
   let n = loads();
   fkey(m, 5, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
-  if (trans) assert.equal(loads(), n, "the failed F5 bypasses A:SHELL.COM");
+  assert.equal(loads(), n, "the failed F5 bypasses A:SHELL.COM");
   assert.doesNotMatch(since(), />HELLO\b|Press a key/, "the stale HELLO.COM does not run");
   assert.equal(word(m, CURSOR), 12, "at line 2, column 2: the error's place");
   assert.deepEqual(volume(image, "A").read("HELLO.COM").subarray(0, STALE.length), STALE, "the failed build leaves HELLO.COM as it was");
@@ -245,23 +240,19 @@ function directRun(trans) {
   mark = m.output.length;
   n = loads();
   fkey(m, 5, "the program and the wait", () => /Press a key/.test(since()));
-  if (trans) assert.equal(loads(), n, "the good F5 bypasses A:SHELL.COM");
+  assert.equal(loads(), n, "the good F5 bypasses A:SHELL.COM");
   assert.match(since(), /HELLO\.COM written/, "F5 builds first");
   assert.match(since(), /A(:\S*)?>HELLO\r\nHI\r\n/, "the new HELLO ran");
   assert.equal(text(image, "A", "HELLO.ASM"), FIXED, "F5 saves first");
   keys(m, " ", "TED again", () => /L2 C3/.test(status()) && m.screen()[1].startsWith(" ;LD A,256"));
   assert.equal(word(m, CURSOR), 13, "the same place as before F5");
   keys(m, "\x11", "the prompt", () => /A(:\S*)?>$/.test(since()));
-  assert.equal(transient(m), trans, "the prompt's shell at the end");
+  assert.ok(transient(m), "the prompt's shell at the end");
   assert.deepEqual(m.violations, []);
 }
 
-test("F5 on a failing source with a stale HELLO.COM runs nothing, then builds and runs once fixed, under SHELL.SVC", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
-  directRun(false);
-});
-
-test("F5 does the same under the transient A:SHELL.COM", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
-  directRun(true);
+test("F5 on a failing source with a stale HELLO.COM runs nothing, then builds and runs once fixed, under A:SHELL.COM", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+  directRun();
 });
 
 test("TED B:HELLO.ASM from A: opens B:'s file, and F9 builds it on B: with A:'s TAS", { skip: TED.skip || TAS.skip, timeout: 600_000 }, () => {
@@ -272,7 +263,7 @@ test("TED B:HELLO.ASM from A: opens B:'s file, and F9 builds it on B: with A:'s 
   a.write("TED.COM", tedBytes());
   a.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
   volume(image, "B").write("HELLO.ASM", Buffer.from(BAD), { text: true });
-  const m = boot(withShell(image), { tms: true, matrix: true });
+  const m = boot(withTransient(image), { tms: true, matrix: true });
   const status = () => m.screen()[23];
   keys(m, "ted b:hello.asm\r", "TED on B:'s file", () => /TED .*HELLO\.ASM/.test(status()));
   let mark = m.output.length;
@@ -298,10 +289,10 @@ const bigFile = (bytes) => {
   return Buffer.concat(Array.from({ length: bytes / 64 }, () => line));
 };
 
-test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under both shells", { skip: TED.skip, timeout: 900_000 }, async () => {
+test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under the shell", { skip: TED.skip, timeout: 900_000 }, async () => {
   check(TED);
   const files = await displayFiles(ROOT);
-  for (const resident of [true, false]) for (const board of [{ glcd: false }, { tms: true, matrix: true, glcd: true }]) {
+  for (const board of [{ glcd: false }, { tms: true, matrix: true, glcd: true }]) {
     const image = createContainer(
       [
         { geometry: "G1M", label: "SYSTEM", mount: "A" },
@@ -314,17 +305,15 @@ test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under both s
     );
     const a = volume(image, "A");
     for (const f of files) a.write(f.name, f.bytes);
-    if (resident) a.write("SHELL.SVC", SHELL_SVC); // the test's: no new starter card holds it
-    if (resident) a.write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     a.write("TED.COM", tedBytes());
     a.write("BIG.TXT", bigFile(64_000));
     a.write("HUGE.TXT", bigFile(65_664));
     const m = boot(image, board);
-    assert.equal(transient(m), !resident);
+    assert.ok(transient(m));
     const where = board.tms ? "on a board with both" : "with no display";
     keys(m, "ted big.txt\r", "TED on the 64,000-byte file", () => /TED +BIG\.TXT/.test(m.text(0)));
     assert.equal(word(m, LENGTH), 64_000, `the whole file ${where}`);
-    const floor = resident ? 21_830 : 23_110;
+    const floor = 23_110;
     assert.ok(word(m, TEXCAP) >= floor, `${word(m, TEXCAP)} bytes for edits ${where}, at least ${floor}`);
     let mark = m.output.length;
     keys(m, "\x11", "the prompt", () => /A(:\S*)?>$/.test(m.text(mark)));
@@ -334,16 +323,14 @@ test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under both s
   }
 });
 
-test("TED edit capacity with MON3 and both shell choices on serial and GLCD", { skip: TED.skip, timeout: 900_000 }, () => {
+test("TED edit capacity with MON3 under the shell on serial and GLCD", { skip: TED.skip, timeout: 900_000 }, () => {
   check(TED);
   const P = /\r\n\d*[A-P](:\S*)?>$/;
-  for (const resident of [true, false]) for (const [board, via] of [[{ glcd: false }, "serial"], [{ matrix: true, glcd: true }, "matrix"]]) {
+  for (const [board, via] of [[{ glcd: false }, "serial"], [{ matrix: true, glcd: true }, "matrix"]]) {
     const image = new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img")));
-    if (resident) volume(image, "A").write("SHELL.SVC", SHELL_SVC);
-    if (resident) volume(image, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
-    const floor = resident ? 17_222 : 18_502;
+    const floor = 18_502;
     const m = boot(image, board);
-    assert.equal(transient(m), !resident);
+    assert.ok(transient(m));
     const type = (line, done, what) => {
       const mark = m.output.length;
       m.enqueueInput(line, via);
@@ -364,7 +351,7 @@ test("C:TED from B: edits B:'s file, and F9 runs C:'s TAS and comes back to C:'s
   c.write("TED.COM", tedBytes());
   c.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
   volume(image, "B").write("HELLO.ASM", Buffer.from(BAD), { text: true });
-  const m = boot(withShell(image), { tms: true, matrix: true });
+  const m = boot(withTransient(image), { tms: true, matrix: true });
   const status = () => m.screen()[23];
   let mark = m.output.length;
   keys(m, "b:\r", "the drive", () => /B(:\S*)?>$/.test(m.text(mark)));
@@ -420,7 +407,7 @@ for (const [args, tail, what] of [
     a.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
     a.write("HELLO.ASM", Buffer.from(ECHO), { text: true });
     a.write("TED.PRJ", Buffer.from(`MAIN   HELLO.ASM\nARGS   ${args}\n`), { text: true });
-    const m = boot(withShell(image), { tms: true, matrix: true });
+    const m = boot(withTransient(image), { tms: true, matrix: true });
     const status = () => m.screen()[23];
     keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
     const mark = m.output.length;
@@ -433,3 +420,107 @@ for (const [args, tail, what] of [
     assert.deepEqual(m.violations, []);
   });
 }
+
+// TED's cost against the qualified ROM, from the shell's second stage: no
+// shell runs, only the editor at its read loop.
+
+const QUALIFIED_POLL = (() => {
+  const asset = JSON.parse(readFileSync(new URL("./fixtures/rom-qualified-shell2.json", import.meta.url), "utf8"));
+  assert.equal(asset.sourceCommit, "be50c71c85af55f2a8f5132824c41a4ef2cf7fda");
+  const rom = Buffer.from(asset.rom, "base64"), entries = Object.entries(asset.symbols).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  assert.equal(createHash("sha256").update(rom).digest("hex"), "a65b6e4523b5f7bab612810370ec13d4c0056deeab574acda80ef9a8e5d358d1");
+  assert.equal(createHash("sha256").update(JSON.stringify(entries)).digest("hex"), "9d86c0e1825833902eacfeb749612c3d0ef2c9d73f6cc71545f52924a82210e1");
+  assert.ok(!Object.hasOwn(asset.symbols, "HKDEP"));
+  return Object.freeze({ rom, symbols: new Map(entries) });
+})();
+
+// TED's typing, moving and saving before write-behind followed the logged
+// drive, in milliseconds at 4 MHz: TED on a 60-line file on A: on the
+// VDP at 80 columns, as measured on A: coalescing's ROM. The qualified ROM's
+// VDP console is its own, CON PICO 80; this build's is VDP.SVC, CON VDP 80.
+const TED_BASE = { type100: 14243.6, down40: 3740.2, save: 855.8 };
+
+/** Same editor, card and keys on each ROM; measure only at the editor's read loop. */
+function tedCost(selected) {
+  check(TED);
+  const image = standardCard(), lines = Array.from({ length: 60 }, (_, i) => `line ${i} of the file, some text to show`);
+  const initialText = lines.join("\n") + "\n", editedText = "x".repeat(100) + initialText;
+  const initialBytes = Buffer.from(initialText.replace(/\n/g, "\r\n")), editedBytes = Buffer.from(editedText.replace(/\n/g, "\r\n"));
+  const editor = new Uint8Array(readFileSync(TED.path)), a = volume(image, "A");
+  a.write("TED.COM", editor); a.write("NOTES.TXT", Buffer.from(initialText), { text: true });
+  if (selected === QUALIFIED_POLL) a.write("STARTUP.CMD", startupFile("CON PICO 80"));
+  else withDisplay(image, { tms: true, width: 80, matrix: true });
+  const originalFiles = new Map(volume(image, "A").list().filter(f => f.name !== "NOTES.TXT").map(f => [f.name, volume(image, "A").read(f.name)]));
+  const m = new Machine({ ...selected, sdImage: image, tms: true, matrix: true, clock: TEST_CLOCK });
+  m.bootText = m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 80_000_000 });
+  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
+  assert.equal(createHash("sha256").update(Uint8Array.from({ length: 0x4000 }, (_, i) => m.read(0xc000 + i))).digest("hex"), createHash("sha256").update(selected.rom).digest("hex"));
+  const readLoop = 0x2176, inputReturn = 0x217e, wrapperReturn = 0x112, cursor = 0x24ca, length = cursor - 2; // TED 6d316cb (716ce03: 20DCh): the read loop, REABYTLO, at 2176h, the cursor at 24CAh (build/ted/ted.sym)
+  assert.deepEqual(editor.slice(0xb, 0x17), Uint8Array.from([0xdd, 0xe5, 0xfd, 0xe5, 0xcd, 5, 0, 0xfd, 0xe1, 0xdd, 0xe1, 0xc9]));
+  assert.deepEqual(editor.slice(readLoop - 0x100, readLoop - 0x100 + 12), Uint8Array.from([0x11, 0xff, 0, 0x0e, 6, 0xcd, 0x0b, 1, 0xb7, 0x28, 0xf5, 0xc9]));
+  const owner = () => {
+    if (!m.classicBankIn || !m.waitingForInput() || m.read(m.sym("ERRMODE")) !== 0) return false;
+    if (m.symbols.has("HKDEP") && (m.read(m.sym("HKDEP")) !== 1 || m.read(m.sym("HKBUSY")) !== 0)) return false;
+    const saved = word(m, m.sym("OLDSP")); return word(m, saved) === wrapperReturn && word(m, saved + 6) === inputReturn;
+  };
+  const sd = m.sd, commit = sd.commitWrite.bind(sd), step = m.step.bind(m), committed = Uint8Array.from(image), writes = [], keysSeen = [];
+  const descriptor = parseContainer(image).volumes.find(v => v.drive === "A"); assert.ok(descriptor);
+  let phase = "load", entered = 0;
+  sd.commitWrite = () => {
+    assert.ok(phase === "load" || phase === "save", "typing and navigation do not write the card");
+    const { start, buffer } = sd.writeState, block = start / 512, payload = Uint8Array.from(buffer);
+    assert.ok(block >= descriptor.start && block < descriptor.start + descriptor.length);
+    commit(); assert.equal(sd.pendingResponse[0], 0x05); committed.set(payload, start); assert.deepEqual(image, committed);
+    writes.push({ phase, block, payloadBase64: Buffer.from(payload).toString("base64") });
+  };
+  m.step = () => {
+    if (m.pc === 0x100) { publicContext(m); assert.equal(++entered, 1); assert.deepEqual(Uint8Array.from({ length: editor.length }, (_, i) => m.read(0x100 + i)), editor); }
+    return step();
+  };
+  const key = (s, what) => {
+    assert.ok(owner()); assert.deepEqual(m.pending ?? [], []); const start = m.cycles;
+    m.enqueueInput(s, "matrix"); m.runUntil(() => (m.pumpInput(), !m.pending?.length && owner()), 2_000_000_000, what);
+    const cycles = m.cycles - start;
+    keysSeen.push({ key: s.charCodeAt(0), cycles, pc: m.pc, savedSP: word(m, m.sym("OLDSP")), callerReturn: word(m, word(m, m.sym("OLDSP")) + 6), cursor: word(m, cursor), length: word(m, length), status: m.screen()[23] });
+    assert.deepEqual(image, committed); assert.deepEqual(m.violations, []); return cycles;
+  };
+  try {
+    m.typeMatrix("ted notes.txt\r");
+    m.runUntilChecked(() => owner() && m.screen()[0].startsWith("line 0"), 800_000_000, "the actual editor read-loop input");
+    assert.equal(entered, 1); assert.deepEqual([m.read(m.sym("VWID")), m.read(m.sym("VHGT"))], [80, 24]);
+    assert.equal(word(m, cursor), 0); assert.equal(word(m, length), initialBytes.length);
+    assert.equal(Buffer.from(volume(image, "A").read("NOTES.TXT", { text: true })).toString(), initialText);
+    const loadedCard = Uint8Array.from(image); let type100 = 0, down40 = 0; phase = "type";
+    for (let i = 0; i < 100; i++) { type100 += key("x", "an inserted character at the editor read loop"); assert.equal(word(m, cursor), i + 1); assert.equal(word(m, length), initialBytes.length + i + 1); }
+    assert.deepEqual(image, loadedCard); phase = "down";
+    for (let i = 0; i < 40; i++) down40 += key("\x04", "down at the editor read loop");
+    const lineStart = 100 + lines.slice(0, 40).reduce((sum, line) => sum + line.length + 2, 0);
+    assert.ok(word(m, cursor) >= lineStart && word(m, cursor) <= lineStart + lines[40].length); assert.equal(word(m, length), editedBytes.length);
+    assert.match(m.screen()[23], /L41 C/); assert.deepEqual(image, loadedCard);
+    phase = "save"; const save = key("\x13", "save completed at the editor read loop");
+    const fs = volume(image, "A"), saved = fs.read("NOTES.TXT");
+    assert.equal(Buffer.from(fs.read("NOTES.TXT", { text: true })).toString(), editedText);
+    assert.deepEqual(saved.slice(0, editedBytes.length), new Uint8Array(editedBytes)); assert.ok(saved.slice(editedBytes.length).length > 0); assert.ok(saved.slice(editedBytes.length).every(byte => byte === 0x1a));
+    for (const [name, bytes] of originalFiles) assert.deepEqual(fs.read(name), bytes);
+    assert.ok(!fs.list().some(file => /\.(\$\$\$|BAK)$/.test(file.name))); assert.deepEqual(fs.verify(), []);
+    assert.equal(word(m, length), editedBytes.length); assert.ok(owner()); assert.deepEqual(image, committed);
+    const bank = m.expand ? m.expand[1] : m.banks[0]; assert.ok(Array.from(bank.slice(m.sym("CDIRTY") - 0x8000, m.sym("CDIRTY") - 0x8000 + m.sym("NLINES"))).every(byte => byte === 0));
+    if (m.symbols.has("HKDEP")) assert.deepEqual(cacheState(m).queue, []);
+    assert.deepEqual(m.violations, []); const ms = { type100: type100 / 4000, down40: down40 / 4000, save: save / 4000 };
+    console.log(JSON.stringify({ scope: "paired known-content TED editor cost", qualified: selected === QUALIFIED_POLL, actualROM_SHA256: createHash("sha256").update(selected.rom).digest("hex"), editorSHA256: createHash("sha256").update(editor).digest("hex"), inputText: initialText, expectedText: editedText, keys: keysSeen, writes, finalFiles: fs.list().map(file => ({ name: file.name, records: file.records, sha256: createHash("sha256").update(fs.read(file.name)).digest("hex") })), finalCardSHA256: createHash("sha256").update(image).digest("hex"), ms }));
+    return ms;
+  } finally { sd.commitWrite = commit; m.step = step; }
+}
+
+test("TED's typing, movement and save cost against the qualified ROM", { skip: TED.skip, timeout: 900_000 }, (t) => {
+  const qualified = tedCost(QUALIFIED_POLL), current = tedCost(romFor());
+  t.diagnostic(JSON.stringify({ qualified, current }));
+  // TED 6d316cb (ABI 6, 64 KB documents) on the qualified ABI 5 ROM, which has
+  // no RAM service entry: 19,889.88325, 4813.0355 and 848.71575. The typing
+  // check stays against TED dbcffc1's 15,062.795 there, so the slower old-ROM
+  // figure loosens nothing.
+  assert.deepEqual(qualified, { type100: 19_889.88325, down40: 4813.0355, save: 848.71575 }); // TED 716ce03: 19,889.103, 4880.988 and 848.708; before TED 716ce03: 15,062.795, 3874.30625 and 849.0035; TED dbcffc1 on the qualified ROM (9cbb955: 14,740.1025, 3844.23675 and 850.48475); TED 9cbb955 on the qualified ROM, its document on the card and its rows moved by ESC [ L and M (444cf3e: 14,672.73225, 3820.24775 and 849.96825; 28d9cc7: 14,308.53575, 3777.948 and 858.9065); its routine heads in RST 1 to RST 5 (70ff3df: 14,246.481, 3742.94325 and 858.75025; dc0cd0f: 14,245.581, 3742.44325 and 858.707; d97a5b2: save 858.5635; e5b72f4 and cf5460c: down40 3742.13325)
+  assert.ok(current.type100 / 15_062.795 - 1 <= 0.05, `typing: ${current.type100} ms against TED dbcffc1 on the qualified ROM, 15,062.795`);
+  assert.ok(current.down40 <= 4148.962, `movement: ${current.down40} ms`); // VDP.SVC drawing the VDP console in place of the ROM (KD-485): 1.03 ms more over 40 downs, the qualified ROM's figure the same; 4147.932 before; TED dbcffc1, 30 ms more over 40 downs (0.7%) on both ROMs; 4117.9025 before; the keys' tails in one scanned table, 0.47 ms more over 40 keys (47 T-states a key) as the ROM's later code moves; 4117.4325 before; TED 9cbb955, 69 ms slower over 40 arrows (1.7%) than 28d9cc7, as on the qualified ROM (444cf3e: 4093.4435); the ROM's Fn and Shift arrow tests add about 0.4 ms; 4048.42225 before; 4013.4175 before TED 28d9cc7, 35 ms slower over 40 arrows (0.9%), its RST calls; 4012.9175 before TED 70ff3df, 0.5 ms slower on both ROMs; 4012.4675 before TED d97a5b2 (0.31 ms on the qualified ROM) and the Fn tail pointer (0.14 ms over 40 arrows)
+  assert.ok(current.save <= 1686.94425, `save: ${current.save} ms`); // VDP.SVC on A: (KD-485), which moves NOTES.TXT and adds a directory entry: 3.65 ms more; the qualified ROM's save, with VDP.SVC put on its card too, rose 12.7 ms; 1683.291 before; 1683.13475 before TED 28d9cc7, 0.16 ms slower; 1683.0915 before TED 70ff3df, 0.043 ms slower on both ROMs; 1682.95425 before TED dc0cd0f, 0.14 ms slower on both ROMs
+});

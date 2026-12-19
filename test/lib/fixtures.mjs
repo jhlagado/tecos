@@ -35,7 +35,7 @@ export const beforeLcdApi = (text) => text.replace(
   /^; Character LCD operations,[\s\S]*?\nTNLSTR EQU 25\n\n/m, "",
 ).replace(/^; One-record file I\/O,[\s\S]*?\nTNFILE EQU 26\n\n/m, "")
   .replace(/^; LCD state for a debugger,[\s\S]*?\nTNLSAV EQU 27\n\n/m, "")
-  .replace(/^; SCRIPT: the open script's[\s\S]*?\nTNSCRPT EQU 28\n\n/m, "")
+  .replace(/^; Selector 28, once SCRIPT,[\s\S]*?\nTNSCRPT EQU 28\n\n/m, "")
   .replace(/TNCOUNT EQU 2[6789]/, "TNCOUNT EQU 22");
 
 /**
@@ -186,21 +186,6 @@ export const GLCD_SVC = glcdBuild.file;
 /** GLCD.SVC's symbols, each an offset from the first page it is loaded at. */
 export const GLCD_SYMBOLS = glcdBuild.symbols;
 
-/** SHELL.SVC, the resident shell, built from services/shell.asm. */
-export const SHELL_SVC = (await makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") })).file;
-
-/**
- * IMAGE with SHELL.SVC on A: and a STARTUP.CMD of SHELL.SVC, then LINES, so
- * that it boots with the shell holding the prompt: the shell runs the lines
- * after its own, which the ROM alone would not.
- */
-export function withShell(image, ...lines) {
-  const a = volume(image, "A");
-  a.write("SHELL.SVC", SHELL_SVC);
-  a.write("STARTUP.CMD", startupFile("SHELL.SVC", ...lines));
-  return image;
-}
-
 
 /**
  * The three type bytes in the CCP's FCB after M's last command. A name the
@@ -237,7 +222,7 @@ export function withDisplay(image, { tms = false, matrix = false, width = 80, di
   // A shell's STARTUP.CMD runs every line: add the display's after the others
   // unless one already names it.
   const lines = Buffer.from(a.read("STARTUP.CMD")).toString("latin1").split("\x1a")[0].split(/\r?\n/).filter(Boolean);
-  if (/^SHELL\.(?:COM|SVC)$/i.test(lines[0] ?? "") && !lines.some((l) => named.test(l))) {
+  if (/^SHELL\.COM$/i.test(lines[0] ?? "") && !lines.some((l) => named.test(l))) {
     a.write("STARTUP.CMD", startupFile(...lines, line));
   }
   return image;

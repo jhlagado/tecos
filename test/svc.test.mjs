@@ -11,7 +11,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { checkInterfaces, DHLEN, encoders, makeSvc, onDisk } from "../tools/lib/svc.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { ABI, ROOT, TEST_CLOCK, boot, fcbType, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { ABI, ROOT, TEST_CLOCK, boot, fcbType, romFor, standardCard, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 import { finishBarePrompt, publicContext, recoveryInput } from "./lib/public-caller.mjs";
 import { finishBareVideoPrompt } from "./lib/video-public-caller.mjs";
 
@@ -147,14 +148,19 @@ function bench(m, { direct = false } = {}) {
     put(0x300, [...Buffer.from(name.padEnd(8), "latin1")]);
     return call(m.sym("TEC_SVC"), { b: least, c: 13, d: 3, e: 0 });
   };
-  const nth = (i) => call(m.sym("TEC_SVC"), { b: i, c: 14 });
+  /** The registry's records, counted along REGHEAD's links. */
+  const records = () => {
+    let n = 0;
+    for (let at = word(m.sym("REGHEAD")); at && n < 600; at = word(at)) n += 1;
+    return n;
+  };
   const head = () => m.read(m.sym("SVCHEAD")) << 8;
   const finishInput = () => {
     const receipt = completeInput(m);
     completions.push(receipt);
     return receipt;
   };
-  return { m, word, poke, put, call, load, unload, prompt, warmBoot, continueWarm, find, nth, head, directContext, finishInput, completions };
+  return { m, word, poke, put, call, load, unload, prompt, warmBoot, continueWarm, find, records, head, directContext, finishInput, completions };
 }
 
 async function machine(opts = {}) {
@@ -249,8 +255,7 @@ for (const width of [80, 40, 32]) {
   assert.equal(t.call(f.hl).a, 1);
   assert.equal(t.call(f.hl).a, 2);
   assert.equal(t.find("DEMO", 3).carry, 1, "below the least version");
-  assert.equal(t.nth(0).carry, 0);
-  assert.equal(t.nth(1).carry, 1);
+  assert.equal(t.records(), 1, "one record");
   t.prompt();
   t.unload();
   assert.equal(t.word(6), stub);
@@ -307,7 +312,7 @@ test("the older registry follows a service's last record, so every record stays 
   t.load((await svc({ RECNAME: '"OLDER   "' })).file);
   t.load((await svc({ V_TWO: 1 })).file);
   for (const name of ["DEMO", "SECOND", "OLDER"]) assert.equal(t.find(name).carry, 0, name);
-  assert.deepEqual([0, 1, 2, 3].map((i) => t.nth(i).carry), [0, 0, 0, 1]);
+  assert.equal(t.records(), 3);
 });
 
 test("a record whose end leaves the service's pages is refused", async () => {
@@ -320,18 +325,17 @@ test("a record whose end leaves the service's pages is refused", async () => {
   assert.equal(t.word(t.m.sym("REGHEAD")), 0);
 });
 
-test("enumerate returns the record itself and the generation", async () => {
+test("service 14, once LIST, is refused at ABI 6.10, and FIND still returns the generation", async () => {
   const t = await machine();
   t.load((await svc()).file);
   t.prompt();
   t.unload();
   t.finishInput();
   t.load((await svc()).file);
-  const n = t.nth(0);
-  assert.equal(n.hl, t.word(t.m.sym("REGHEAD")));
-  assert.equal(Buffer.from([2, 3, 4, 5].map((i) => t.m.read(n.hl + i))).toString(), "DEMO");
-  assert.equal(n.a, 1, "one removal so far");
-  assert.equal(t.find("DEMO").a, 1);
+  const n = t.call(t.m.sym("TEC_SVC"), { b: 0, c: 14 });
+  assert.deepEqual([n.carry, n.a], [1, ABI.TN_EBAD], "refused");
+  assert.equal(Buffer.from([2, 3, 4, 5].map((i) => t.m.read(t.word(t.m.sym("REGHEAD")) + i))).toString(), "DEMO");
+  assert.equal(t.find("DEMO").a, 1, "one removal so far");
 });
 
 test("the final record needs no following read", async () => {
@@ -351,8 +355,7 @@ test("a chain of 255 records is taken and 256 is refused", async () => {
   const t = await machine();
   const r = t.load((await svc({ V_CHAIN: 1, CHAINB: 255, XTRA: 3400 })).file);
   assert.equal(r.carry, 0);
-  assert.equal(t.nth(254).carry, 0);
-  assert.equal(t.nth(255).carry, 1);
+  assert.equal(t.records(), 255);
   const u = await machine();
   const s = u.load((await svc({ V_CHAIN: 1, CHAINB: 0, XTRA: 3400 })).file);
   assert.deepEqual([s.carry, s.rc], [1, 1]);
@@ -360,7 +363,7 @@ test("a chain of 255 records is taken and 256 is refused", async () => {
 
 // KE-AR4: the registry, VDP.SVC's record with the other services', holds at
 // most 256 records, all that TN_FIND walks; a service that would pass that is
-// refused. Counted by walking REGHEAD's links, since TN_LIST's index is a byte.
+// refused. Counted by walking REGHEAD's links.
 // The ROM has no record since KD-485: the board's CON VDP startup line loads
 // VDP.SVC, whose record, the first loaded, is the registry's last.
 const vdpBoard = async () => bench(boot(standardCard(), { tms: true, matrix: true }), { direct: true });
@@ -391,9 +394,6 @@ test("a service whose records would take the registry past 256 is refused, and t
   const names = registry(t);
   assert.deepEqual([names.length, names[128]], [129, "VDP"]);
   assert.equal(t.find("VDP").carry, 0, "TN_FIND: VDP");
-  assert.equal(t.nth(0).carry, 0, "TN_LIST: the first service's newest");
-  assert.equal(t.nth(128).carry, 0, "TN_LIST: the last, VDP");
-  assert.equal(t.nth(129).carry, 1, "TN_LIST: past it");
   t.prompt();
   assert.doesNotMatch(t.unload(), /UNLOAD\?/);
   assert.deepEqual(registry(t), ["VDP"], "UNLOAD took the first service's records");
@@ -493,7 +493,6 @@ test("INIT returning 0 installs a service with no records", async () => {
   assert.equal(t.load((await svc({ V_NONE: 1 })).file).carry, 0);
   assert.notEqual(t.head(), 0);
   assert.equal(t.word(t.m.sym("REGHEAD")), 0);
-  assert.equal(t.nth(0).carry, 1);
 });
 
 test("REMOVE calling the removal by its ROM address is refused, and UNLOAD goes on", async () => {
@@ -535,16 +534,16 @@ test("an old NAME.DRV is rejected without loading a service", async () => {
 });
 
 test("SH11 SERVICES lists each service and its pages, the newest first, with none and after UNLOAD", async () => {
-  const image = withShell(standardCard()); // SERVICES is the shell's, and lists it
+  const image = withTransient(standardCard()); // SERVICES is the shell's, which takes no pages
   volume(image, "A").write("OK.SVC", (await svc()).file);
   volume(image, "A").write("TWO.SVC", (await svc({ HDRNAME: '"TWO     "', XTRA: 300 })).file);
   const t = bench(boot(image));
-  assert.match(t.m.command("SERVICES"), /^SERVICES\r\r\nSHELL 5\r\nA(:\S*)?>$/, "the shell alone");
+  assert.match(t.m.command("SERVICES"), /^SERVICES\r\r\nA(:\S*)?>$/, "none");
   t.m.command("OK.SVC");
   t.m.command("TWO.SVC");
-  assert.match(t.m.command("SERVICES"), /TWO 2\r\nDEMO 1\r\nSHELL 5\r\n/);
+  assert.match(t.m.command("SERVICES"), /TWO 2\r\nDEMO 1\r\nA(:\S*)?>$/);
   t.m.command("UNLOAD");
-  assert.match(t.m.command("SERVICES"), /SERVICES\r\r\nDEMO 1\r\nSHELL 5\r\n/);
+  assert.match(t.m.command("SERVICES"), /SERVICES\r\r\nDEMO 1\r\nA(:\S*)?>$/);
 });
 
 test("a demonstration file is 60 bytes: a 25-byte header, 31 of image, 4 of relocation", async () => {
@@ -806,14 +805,13 @@ test("the scan can't see a VDVEC-style vector: INIT failed, pages freed, the vec
   assert.deepEqual(x.differs(), expected, "only the independently predicted return record and dangling vector changed");
 });
 
-test("a program that makes a link a cycle can't loop find or enumerate", async () => {
+test("a program that makes a link a cycle can't loop find", async () => {
   const t = await machine();
   t.load((await svc()).file);
   const rec = t.word(t.m.sym("REGHEAD"));
   t.poke(rec, rec);
   const f = t.find("ABSENT");
   assert.deepEqual([f.back, f.carry], [true, 1]);
-  assert.equal(t.nth(255).back, true);
 });
 
 test("a resident that keeps a pointer past removal runs into freed pages, and the generation tells it", async () => {
@@ -1211,7 +1209,7 @@ test("a file claiming RST 1 says NAME.SVC? at the prompt and installs nothing", 
 // Nothing a service needs lies below (0006h).
 for (const opts of [{}, { tms: true, matrix: true }]) {
   test(`SH11 a program setting SP from (0006h) leaves SERVICES and UNLOAD working, ${opts.tms ? "VDP" : "serial"}`, async () => {
-    const image = withShell(standardCard()); // SERVICES is the shell's
+    const image = withTransient(standardCard()); // SERVICES is the shell's
     const a = volume(image, "A");
     a.write("ONE.SVC", (await svc({ HDRNAME: '"ONE     "', RECNAME: '"ONE     "' })).file);
     a.write("TWO.SVC", (await svc({ HDRNAME: '"TWO     "', RECNAME: '"TWO     "' })).file);
@@ -1236,8 +1234,8 @@ for (const opts of [{}, { tms: true, matrix: true }]) {
       // board's CON VDP line loads after the shell.
       assert.equal(m.videoConsole(), true, "VDP.SVC's console");
       say("SERVICES");
-      assert.match(m.screen().join("\n"), /TWO +\d+\s+ONE +\d+\s+VDP +3\s+SHELL +5\s+A(:\S*)?>/, "the loaded two, VDP.SVC and the shell");
-    } else assert.match(say("SERVICES"), /TWO +\d+\r\nONE +\d+\r\nSHELL 5\r\n/);
+      assert.match(m.screen().join("\n"), /TWO +\d+\s+ONE +\d+\s+VDP +3\s+A(:\S*)?>/, "the loaded two and VDP.SVC");
+    } else assert.match(say("SERVICES"), /TWO +\d+\r\nONE +\d+\r\nA(:\S*)?>$/);
     assert.doesNotMatch(say("UNLOAD"), /UNLOAD\?/);
     assert.doesNotMatch(say("UNLOAD"), /UNLOAD\?/);
     say("KEEP.SVC");

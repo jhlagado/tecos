@@ -1,17 +1,22 @@
 // Sized DIR's observable contract, bounded workspace and failure paths.
 // Expected values come from explicit directory records and an independent
 // public BDOS caller. These are emulator tests, not board measurements.
-import { test, after } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { createContainer } from "../tools/lib/container.mjs";
-import { GLCD_SVC, VDP_SVC, volume } from "./lib/fixtures.mjs";
-import { SHELL, GUARDS, shellCard, shellMachine, shellVariant, pageOf, at, code, word } from "./lib/shell.mjs";
+import { assembleProgram } from "../tools/lib/assemble.mjs";
+import { GLCD_SVC, ROOT, VDP_SVC, volume } from "./lib/fixtures.mjs";
+import { shellCard, shellMachine, at, code, word } from "./lib/shell.mjs";
+import { transient, transientVariant } from "./lib/transient.mjs";
 
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
-GUARDS.on = true;
-after(() => {
-  for (const guard of GUARDS.machines) assert.ok(guard.read() <= 36, `private shell stack used ${guard.read()} of 48`);
-});
+// SHELL.COM's symbols: the table at DBASE, its next free node at DBASE+2,
+// the first node 140h above, 16 bytes a name, then CFCB and the stack.
+const COM = await assembleProgram(resolve(ROOT, "programs/shell.asm"));
+const { DBASE, CFCB, STKTOP } = COM.symbols;
+const DNEXT = DBASE + 2;
+const nodes = (n) => DBASE + 0x140 + n * 16;
 
 function rawEntry(v, i, { name, ex = 0, s1 = 0, s2 = 0, rc = 0, user = 0, system = false, attributes = [] }) {
   const [base, ext = ""] = name.split(".");
@@ -28,10 +33,10 @@ function rawEntry(v, i, { name, ex = 0, s1 = 0, s2 = 0, rc = 0, user = 0, system
 /**
  * A four-drive card with SYSTEM on A: and WORK, of GEOMETRY, on B:, whose
  * directory starts with ENTRIES as raw entries and then holds BFILES. FILES
- * go on A: with the shell, SVC's file; VARIANT says SVC is an altered shell.
+ * go on A: with SHELL.COM, or COM, an altered SHELL.COM, in its place.
  * The machine at its first prompt, the image and B:'s volume.
  */
-function fresh({ geometry = "G8M", entries = [], files = {}, bFiles = {}, svc = SHELL, variant = false, startup = ["SHELL.SVC"], opts = {} } = {}) {
+function fresh({ geometry = "G8M", entries = [], files = {}, bFiles = {}, com = null, startup = ["SHELL.COM"], opts = {} } = {}) {
   const image = createContainer([
     { geometry: "G1M", label: "SYSTEM", mount: "A" },
     { geometry, label: "WORK", mount: "B" },
@@ -39,12 +44,12 @@ function fresh({ geometry = "G8M", entries = [], files = {}, bFiles = {}, svc = 
   const b = volume(image, "B");
   entries.forEach((entry, i) => rawEntry(b, i, entry));
   for (const [name, bytes] of Object.entries(bFiles)) b.write(name, bytes);
-  shellCard(files, { image, shell: svc.file, startup });
+  shellCard(files, { image, startup });
+  if (com) volume(image, "A").write("SHELL.COM", com);
   const m = shellMachine(image, { ...opts, noWait: true });
   m.runUntil(() => {
     if (!m.classicBankIn || !m.ready()) return false;
-    const p = pageOf(m), s = svc.symbols;
-    return p && !word(m, p + s.LPOS) && !m.read(m.sym("SOPEN")) && PROMPT.test(m.text(0));
+    return transient(m) && !m.read(m.sym("SOPEN")) && PROMPT.test(m.text(0));
   }, 2_000_000_000, "the completed startup prompt");
   assert.deepEqual(m.violations, []);
   return { m, image, b };
@@ -104,24 +109,17 @@ function list(m, line = "DIR B:", { via = "serial", hook } = {}) {
   }
 }
 
-// The TPA past the table, but for CFCB, the shell's stack and the overlay's
-// records at 2300h, which DIR reads in before it runs: the first address
-// that changed, or -1. (The shell's TPA symbols are header offsets.)
+// The TPA above SHELL.COM's table, FCB and stack: the first address that
+// changed, or -1.
 function tableGuard(m) {
-  const end = word(m, 6), ov = SHELL.overlay, ovEnd = ov.base + ov.records * 128;
-  const s = SHELL.symbols, cfcb = s.CFCB + 0x100, stkBot = s.STKBOT + 0x100, stkTop = s.STKTOP + 0x100;
-  assert.ok(m.classicBankIn && end >= ovEnd && cfcb === 0x2240 && stkTop === ov.base);
-  const used = a => (a >= cfcb && a < cfcb + 36) || (a >= stkBot && a < stkTop) || (a >= ov.base && a < ovEnd);
-  // The shell waits for the line on its stack, so the stack keeps its bytes.
-  for (let a = 0x100; a < end; a++) if (a < stkBot || a >= stkTop) m.write(a, 0xa5);
+  const end = word(m, 6);
+  assert.ok(m.classicBankIn && end > STKTOP && CFCB === nodes(512) && STKTOP === CFCB + 36 + 48);
+  for (let a = STKTOP; a < end; a++) m.write(a, 0xa5);
   const outside = () => {
-    for (let a = 0x2240; a < end; a++) if (!used(a) && m.read(a) !== 0xa5) return a;
+    for (let a = STKTOP; a < end; a++) if (m.read(a) !== 0xa5) return a;
     return -1;
   };
-  return () => {
-    assert.equal(outside(), -1, "table and overlay never reach the rest of the TPA");
-    assert.ok([0x100, 0x101, ...Array.from({ length: 0x2b }, (_, i) => 0x115 + i)].every(a => m.read(a) === 0xa5), "unused header bytes remain untouched");
-  };
+  return () => assert.equal(outside(), -1, "the table never reaches the rest of the TPA");
 }
 
 function hash(name) {
@@ -142,7 +140,7 @@ function colliding(n) {
 
 test("DIR table: filename and size fields remain twenty columns", () => {
   // A blank inside a name or a type is part of it: only the padding at the right is dropped.
-  const want = [["SHELL.SVC", 128], ["ABCDEFGH.XYZ", 256], ["README", 384], ["A B.C D", 512]];
+  const want = [["SHELL.COM", 128], ["ABCDEFGH.XYZ", 256], ["README", 384], ["A B.C D", 512]];
   const { m } = fresh({ entries: want.map(([name, bytes]) => ({ name, rc: bytes / 128 })) });
   const r = list(m);
   assert.deepEqual(pairs(r.text), want);
@@ -227,7 +225,7 @@ test("DIR table: fast path starts three searches and never BDOS 35", () => {
   assert.deepEqual(pairs(r.text), [["BIG.DAT", 40960]]);
   assert.equal(r.counters.searchFirst, 3);
   assert.equal(r.counters.size, 0);
-  assert.equal(word(m, 0x102), 0x250, "one name in the table");
+  assert.equal(word(m, DNEXT), nodes(1), "one name in the table");
 });
 
 test("DIR table: all 512 colliding keys stay within the reservation", { timeout: 900_000 }, t => {
@@ -235,7 +233,7 @@ test("DIR table: all 512 colliding keys stay within the reservation", { timeout:
   const { m } = fresh({ entries }), check = tableGuard(m), r = list(m);
   check();
   assert.deepEqual(pairs(r.text), names.map((name, i) => [name, (128 + (i & 127)) * 128]));
-  assert.equal(word(m, 0x102), 0x2240, "512 names: the table full");
+  assert.equal(word(m, DNEXT), nodes(512), "512 names: the table full");
   t.diagnostic(JSON.stringify({ scope: "functional maximal-chain observation", files: 512, cycles: r.cycles, counters: r.counters }));
   assert.equal(r.counters.searchFirst, 3);
   assert.equal(r.counters.size, 0);
@@ -254,12 +252,12 @@ test("DIR table mutant: without the maximum, a file is sized by its first entry 
   const normal = list(fresh({ geometry: "G1M", entries }).m);
   assert.deepEqual(pairs(normal.text), right);
   assert.equal(normal.counters.size, 0, "from the table, not BDOS 35");
-  const first = await shellVariant([["  jr nc,DAGMAX   ; coalesce same key", "  ret nc"]]);
-  const kept = list(fresh({ geometry: "G1M", entries, svc: first, variant: true }).m);
+  const first = await transientVariant([["  jr nc,DAGMAX   ; coalesce same key", "  ret nc"]]);
+  const kept = list(fresh({ geometry: "G1M", entries, com: first }).m);
   assert.deepEqual(pairs(kept.text), [["LATER.DAT", 16384], ["EARLY.DAT", 33920]], "the first entry met");
   assert.equal(kept.counters.size, 0);
-  const last = await shellVariant([["  ret c          ; candidate was smaller\n", ""]]);
-  const taken = list(fresh({ geometry: "G1M", entries, svc: last, variant: true }).m);
+  const last = await transientVariant([["  ret c          ; candidate was smaller\n", ""]]);
+  const taken = list(fresh({ geometry: "G1M", entries, com: last }).m);
   assert.deepEqual(pairs(taken.text), [["LATER.DAT", 33920], ["EARLY.DAT", 16384]], "the last entry met");
   assert.equal(taken.counters.size, 0);
 });
@@ -303,13 +301,13 @@ test("DIR table: no name and 511 names stay within the reservation", { timeout: 
     assert.deepEqual(pairs(r.text), []);
     assert.match(r.text, /\r\n0 files, 0 bytes\r\n/);
     assert.equal(r.result, 0);
-    assert.equal(word(m, 0x102), 0x240, "no name in the table");
+    assert.equal(word(m, DNEXT), nodes(0), "no name in the table");
   }
   const names = Array.from({ length: 511 }, (_, i) => `N${String(i).padStart(4, "0")}.DAT`);
   const { m } = fresh({ entries: names.map((name, i) => ({ name, ex: 1, rc: i & 127 })) }), check = tableGuard(m), r = list(m);
   check();
   assert.deepEqual(pairs(r.text), names.map((name, i) => [name, (128 + (i & 127)) * 128]));
-  assert.equal(word(m, 0x102), 0x2230, "511 names: one node's room left");
+  assert.equal(word(m, DNEXT), nodes(511), "511 names: one node's room left");
   assert.equal(r.counters.searchFirst, 3);
   assert.equal(r.counters.size, 0);
 });
@@ -329,9 +327,9 @@ test("DIR table: rows and the screen's pause on the LCD, the GLCD and the VDP", 
   const want = [...small.filter(f => !marked(f)), ...small.filter(marked), big];
   const whole = new Set(want.map(([name, bytes]) => name.padEnd(12) + String(bytes).padStart(8)));
   for (const [label, opts, screen, startup, files, console] of [
-    ["LCD", { matrix: true }, m => m.lcdScreen(), ["SHELL.SVC"], {}, 3],
-    ["GLCD", { matrix: true, glcd: true }, m => m.glcdScreen(), ["SHELL.SVC", "GLCD.SVC"], { "GLCD.SVC": GLCD_SVC }, 3],
-    ["VDP", { tms: true, matrix: true }, m => m.screen(), ["SHELL.SVC", "CON VDP 40"], { "VDP.SVC": VDP_SVC }, 1],
+    ["LCD", { matrix: true }, m => m.lcdScreen(), ["SHELL.COM"], {}, 3],
+    ["GLCD", { matrix: true, glcd: true }, m => m.glcdScreen(), ["SHELL.COM", "GLCD.SVC"], { "GLCD.SVC": GLCD_SVC }, 3],
+    ["VDP", { tms: true, matrix: true }, m => m.screen(), ["SHELL.COM", "CON VDP 40"], { "VDP.SVC": VDP_SVC }, 1],
   ]) {
     const { m } = fresh({ geometry: "G1M", entries, files, startup, opts });
     assert.equal(m.read(m.sym("CONMOD")), console, `${label} is the console`);
@@ -365,7 +363,9 @@ test("DIR table: rows and the screen's pause on the LCD, the GLCD and the VDP", 
 });
 
 test("DIR table: valid sparse and large files agree with public BDOS 35", t => {
-  const s35 = Uint8Array.from([0x11, 0x5c, 0, 0x0e, 35, 0xcd, 5, 0, 0xc9]);
+  // BDOS 35, its result copied to 7000h-7002h: SHELL.COM's next load parses
+  // its own empty tail into 005Ch.
+  const s35 = Uint8Array.from([0x11, 0x5c, 0, 0x0e, 35, 0xcd, 5, 0, 0x2a, 0x7d, 0, 0x22, 0, 0x70, 0x3a, 0x7f, 0, 0x32, 2, 0x70, 0xc9]);
   const sparse = Uint8Array.from([0x11, 0x5c, 0, 0x0e, 22, 0xcd, 5, 0, 0x21, 0xe8, 3, 0x22, 0x7d, 0, 0xaf, 0x32, 0x7f, 0,
     0x11, 0x5c, 0, 0x0e, 34, 0xcd, 5, 0, 0x11, 0x5c, 0, 0x0e, 16, 0xcd, 5, 0, 0xc9]);
   const { m } = fresh({ files: { "S35.COM": s35, "SP.COM": sparse }, bFiles: {
@@ -377,7 +377,7 @@ test("DIR table: valid sparse and large files agree with public BDOS 35", t => {
   const observed = [];
   for (const [name, bytes] of pairs(r.text)) {
     at(m, `S35 B:${name}`);
-    const records = m.read(0x7d) | m.read(0x7e) << 8 | m.read(0x7f) << 16;
+    const records = m.read(0x7000) | m.read(0x7001) << 8 | m.read(0x7002) << 16;
     assert.equal(bytes, records * 128, name);
     observed.push({ name, bytes, records });
   }
@@ -386,8 +386,8 @@ test("DIR table: valid sparse and large files agree with public BDOS 35", t => {
 
 test("DIR table: a synthetic NMI return frame fits the private stack", t => {
   const names = colliding(8), entries = names.map((name, i) => ({ name, ex: 1, rc: i }));
-  // The shell's stack is in the TPA: its symbols there are header offsets.
-  const { m } = fresh({ entries }), p = pageOf(m), s = SHELL.symbols, bottom = s.STKBOT + 0x100, top = s.STKTOP + 0x100;
+  // SHELL.COM's 48-byte stack lies above its FCB.
+  const { m } = fresh({ entries }), bottom = CFCB + 36, top = STKTOP, imageEnd = 0x100 + COM.bytes.length;
   const originalStep = m.step.bind(m), read = m.cpu.hardware.memRead, tick = m.cpu.hardware.ioTick;
   const registers = () => Object.fromEntries(["a", "b", "c", "d", "e", "h", "l", "ix", "iy"].map(key => [key, m.cpu.cpu[key]]).concat([["flags", { ...m.cpu.cpu.flags }]]));
   let active = false, requested = 0, entered = 0, returned = 0, normalLow = top, low = top, pending = null, current = null;
@@ -399,7 +399,7 @@ test("DIR table: a synthetic NMI return frame fits the private stack", t => {
     // The runtime calls this after execute(), before delivering the event.
     // Request at this SAME boundary, not after another instruction can pop.
     const sp = m.cpu.cpu.sp, pc = m.pc;
-    if (!active && m.classicBankIn && pc >= p + s.DRNAME && pc < p + s.IMGEND) assert.ok(sp >= bottom && sp <= top, "helper owns its private stack");
+    if (!active && m.classicBankIn && pc >= COM.symbols.DRNAME && pc < imageEnd) assert.ok(sp >= bottom && sp <= top, "helper owns its private stack");
     if (!active && m.classicBankIn && sp >= bottom && sp < normalLow && pc !== 0x66 && pc !== 0x67) {
       assert.equal(pending, null);
       pending = { normalSp: sp, resumePc: pc, registers: registers(), vectorBytes: [read(0x66), read(0x67)] };

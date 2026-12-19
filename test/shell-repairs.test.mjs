@@ -1,16 +1,13 @@
 // The shell repairs: a history recall kept to the caller's buffer, three
-// prompt loads in a row with no line leaving the shell, an explicit
-// A:SHELL.COM utility under a resident shell, and the prompt on the top row
-// after CLS. Emulator evidence.
+// prompt loads in a row with no line leaving the shell, and the prompt on the
+// top row after CLS. Emulator evidence.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { transientShell } from "../tools/transient.mjs";
 import { GLCD_SVC, VDP_SVC, program } from "./lib/fixtures.mjs";
 import { lineBuffer, lineCount, lineText, waitLine } from "./lib/line.mjs";
-import { at, code, owners, shellCard, shellMachine, word } from "./lib/shell.mjs";
+import { at, code, owners, shellCard, shellMachine } from "./lib/shell.mjs";
 
-const shell = await transientShell();
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
 const TOP = /A:SYSTEM>$/;
 const said = (text) => (text.match(/\nSAY\r/g) ?? []).length;
@@ -19,8 +16,8 @@ const selected = (m) => stpos(m) & 1;
 /** The prompt loads counted since the last submitted line, STPOS bits 2 and 3. */
 const loads = (m) => (stpos(m) >> 2) & 3;
 
-/** A card that starts SHELL.COM, with no SHELL.SVC on it. */
-const card = (files = {}, startup = ["SHELL.COM"]) => shellCard({ "SHELL.COM": shell, ...files }, { startup, shell: null });
+/** A card that starts SHELL.COM. */
+const card = (files = {}, startup = ["SHELL.COM"]) => shellCard(files, { startup });
 
 /** Type LINE, which ends in CLS, and run to the prompt that follows the clear. The text since. */
 function cleared(m, line) {
@@ -97,35 +94,6 @@ test("a shell that warm boots with a line drop at every prompt reaches SHELL.COM
   ctrlC(m);
   assert.deepEqual([selected(m), loads(m)], [1, 3], "two more prompt loads keep the shell");
   assert.equal(said(at(m, "SAY!SAY")), 2);
-  assert.deepEqual(m.violations, []);
-});
-
-test("A:SHELL.COM DIR /W and A:SHELL.COM CLS run under a resident SHELL.SVC, which keeps its prompt and its state", () => {
-  const m = shellMachine(shellCard({ "SHELL.COM": shell }));
-  const state = () => ({ owners: owners(m), stpos: stpos(m), hook: word(m, m.sym("SHOWN")), entry: word(m, 6) });
-  const before = state();
-  assert.deepEqual(before.owners.map((o) => o.name), ["SHELL"]);
-  assert.equal(before.stpos, 0x80);
-  for (const name of ["A:SHELL.COM", "SHELL", "SHELL."]) {
-    const wide = at(m, `${name} DIR /W HELLO.TXT`);
-    assert.match(wide, /\nHELLO\.TXT\r/, name);
-    assert.doesNotMatch(wide, /SHELL\.COM\?/, name);
-    assert.equal(code(m), 0, name);
-    assert.deepEqual(state(), before, name);
-  }
-  assert.match(cleared(m, "A:SHELL.COM CLS"), /\x1b\[H\x1b\[2J/);
-  assert.equal(code(m), 0);
-  assert.deepEqual(state(), before, "after CLS");
-  // The resident shell still reads the prompt's lines and runs its own commands.
-  assert.match(at(m, "TYPE HELLO.TXT"), /hello\r\nthere/);
-  assert.equal(said(at(m, "SAY!SAY")), 2);
-  // With no tail the resident shell keeps the prompt.
-  at(m, "A:SHELL.COM");
-  assert.deepEqual(state(), before, "no tail: nothing selected");
-  at(m, "UNLOAD");
-  assert.deepEqual(owners(m), []);
-  assert.equal(word(m, m.sym("SHOWN")), 0, "the hook released");
-  assert.equal(said(at(m, "SAY!SAY")), 2, "the ROM's prompt");
   assert.deepEqual(m.violations, []);
 });
 

@@ -34,15 +34,11 @@ export function publicContext(m) {
  * Supported callers own their input: ordinary boot or completed type()
  * handshakes, with no outstanding direct queueSerial() input. The runtime's
  * native serial queue/in-flight state is private, so the checks below do
- * not claim to measure that state. Older maps without SHOWN are unsupported;
- * their command-only controls do not use this helper.
+ * not claim to measure that state.
  */
 export function finishBarePrompt(m) {
   assert.ok(m.ready(), "normalization requires an actual waiting prompt");
   assert.ok(m.classicBankIn, "prompt must be in the classic bank");
-  const shown = m.symbols.get("SHOWN");
-  assert.notEqual(shown, undefined, "this helper does not support older maps without SHOWN");
-  assert.equal(word(m, shown), 0, "bare prompt only; no shell input");
   assert.equal(m.read(m.sym("CONMOD")), 0, "serial prompt only");
   const saved = word(m, m.sym("OLDSP"));
   assert.equal(saved, m.sym("CSTKTOP") - 2, "ordinary CCP BDOS 10 owns the input");

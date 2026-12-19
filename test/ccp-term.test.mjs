@@ -1,14 +1,14 @@
 // The CCP's terminal primitives at the bare prompt, with no shell selected:
 // the volume in the prompt, the pager for TYPE and DIR, and the history for
-// ^W, ^N, Up and Down. SHELL.SVC uses the same ones (shell.test.mjs). CLS and
-// DIR are SHELL.COM's, which A:SHELL.COM runs once from the bare prompt.
+// ^W, ^N, Up and Down. CLS and DIR are SHELL.COM's, which A:SHELL.COM runs
+// once from the bare prompt.
 // Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PUT_COM, boot, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { PUT_COM, boot, romFor, standardCard, volume } from "./lib/fixtures.mjs";
 import { lineText } from "./lib/line.mjs";
-import { SHELL_COM } from "./lib/transient.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
 const LONG = Buffer.from(Array.from({ length: 40 }, (_, i) => `line ${i}\r\n`).join("") + "\x1a", "latin1");
 const PROMPT = /\r\n[A-P]:\S*>$/;
@@ -46,7 +46,7 @@ test("CLS is the shell's: the bare prompt refuses it, and A:SHELL.COM CLS clears
 });
 
 // TYPE and DIR are the shell's, and each pages through TN_PAGE: TYPE from
-// SHELL.SVC's prompt, DIR /W as A:SHELL.COM runs it from the bare prompt. On
+// SHELL.COM's prompt, DIR /W as A:SHELL.COM runs it from the bare prompt. On
 // a screen a page is all its rows, the pause its bottom-right cell inverted.
 for (const [name, setup, run, shell] of [
   ["the shell's TYPE", (a) => a.write("L.TXT", LONG), "TYPE L.TXT", true],
@@ -55,7 +55,7 @@ for (const [name, setup, run, shell] of [
   test(`${name} pauses at a full 24-row screen; a key goes on, and Q stops`, () => {
     const image = standardCard();
     setup(volume(image, "A"));
-    const m = boot(shell ? withShell(image) : image, { matrix: true, tms: true, width: 40 });
+    const m = boot(shell ? withTransient(image) : image, { matrix: true, tms: true, width: 40 });
     m.runUntil(() => m.ready(), 200_000_000, "the prompt");
     const at = m.output.length;
     m.type(`${run}\r`);
@@ -116,6 +116,6 @@ test("the history keeps the newest lines whole in its 95 bytes", () => {
 
 test("TN_PAGE and TN_PRMPT keep their ABI 5.6 selectors", () => {
   const { rom, symbols } = romFor();
-  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 9, "ABI 6.9");
+  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 10, "ABI 6.10");
   assert.deepEqual([symbols.get("TN_PAGE"), symbols.get("TN_PRMPT")], [19, 20]);
 });

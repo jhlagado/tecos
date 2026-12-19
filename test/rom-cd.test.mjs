@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
-import { boot, romFor, SHELL_SVC, startupFile, volume } from "./lib/fixtures.mjs";
-import { at, code, pageOf, word } from "./lib/shell.mjs";
+import { boot, romFor } from "./lib/fixtures.mjs";
+import { at, code, find, romMutant, shellCard, shellMachine, word } from "./lib/shell.mjs";
 
 const card = () => createContainer([
   { geometry: "G1M", label: "SYSTEM", mount: "A" },
@@ -113,35 +113,125 @@ test("RIG3 bare CD retains its selection when a data-prerequisite flush fails", 
   assert.equal(selections(guest)[3], 5);
 });
 
-test("RIG3 reset recovery restores SYSTEM and loads SHELL", () => {
-  const image = card(), a = volume(image, "A");
-  a.write("SHELL.SVC", SHELL_SVC);
-  a.write("STARTUP.CMD", startupFile("SHELL.SVC"));
+test("RIG3 reset recovery restores SYSTEM and starts SHELL.COM again", () => {
+  const image = shellCard({}, { image: card() });
   const m = boot(image);
-  assert.ok(pageOf(m));
+  assert.equal(m.read(m.sym("STPOS")) & 1, 1, "SHELL.COM selected");
   command(m, "CD A:GAMES", /A:GAMES>$/);
   const mark = m.output.length;
   m.reset();
   m.runUntil(() => m.ready() && /\r\nA:\S*>$/.test(m.text(mark)), 900_000_000, "bare CCP after reset");
-  assert.equal(pageOf(m), 0);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0, "a recognised reset keeps GAMES on A:, which has no SHELL.COM");
   assert.equal(selections(m)[0], 4);
   command(m, "CD ?", /SYSTEM/);
   command(m, "CD A:SYSTEM", /^\r\nA:SYSTEM>$/);
   assert.equal(m.read(4) >> 4, 0);
   assert.equal(selections(m)[0], 1);
-  const bare = word(m, 6);
-  command(m, "SHELL.SVC", /A:SYSTEM>$/);
-  assert.ok(pageOf(m));
-  assert.equal(((bare & 0xff00) - word(m, 6)) >> 8, 5, "the shell's five pages");
-  // The shell's five pages below the bare entry's page from ABI 6.7, its
-  // stack in the TPA and scripts in the ROM (eight before: 44,288).
-  // The bare entry: B635h since ABI 6.6,
-  // the ROM's LCD console's 119 fewer bytes of state and CCP stack than the
-  // GLCD's taking it above B600h again (B5BEh and 44,032 at ABI 6.5, the ROM's
-  // GLCD console's 114 more bytes of state taking it below B600h; B630h and
-  // 44,288 before; nine pages at ABI 5.6; eleven: 43,520).
-  assert.equal(word(m, 6) - 256, 45056);
+  command(m, "A:SHELL.COM", /A:SYSTEM>$/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 1, "SHELL.COM by name");
   const powered = boot(image);
   assert.equal(selections(powered)[0], 1, "power cycle uses the card defaults");
-  assert.ok(pageOf(powered));
+  assert.equal(powered.read(powered.sym("STPOS")) & 1, 1, "and SHELL.COM again");
+});
+
+// The ROM's CD, scripts and prompt under SHELL.COM, from the shell's second
+// stage: each line is SHELL.COM's, handed to the ROM through function 47.
+
+const P = /\r\n\d*[A-P](:\S*)?>$/;
+const script = (...lines) => Buffer.from(lines.map((l) => `${l}\r\n`).join("") + "\x1a", "latin1");
+/** The four-drive card with SHELL.COM, FILES on A:, and STARTUP's lines after SHELL.COM; OPTS for the machine. */
+const shell = ({ files = {}, startup = [], image = card(), opts = {} } = {}) =>
+  shellMachine(shellCard(files, { image, startup: ["SHELL.COM", ...startup] }), opts);
+const run = (m, line) => at(m, line, { re: P });
+/** No ROM script open and no piece of a line left. */
+const quiet = (m) => !m.read(m.sym("SOPEN")) && !m.read(m.sym("TsPos"));
+/** Type LINE and run until it and every line it started are done. */
+function runAll(m, line) {
+  m.mark = m.output.length;
+  m.type(`${line}\r`);
+  m.runUntil(() => m.ready() && quiet(m) && P.test(m.text(m.mark)), 900_000_000, line);
+  return m.text(m.mark);
+}
+/** How often M's PC is at PC while F runs. */
+function hits(m, pc, f) {
+  let n = 0;
+  const step = m.step.bind(m);
+  m.step = () => {
+    if (m.pc === pc) n += 1;
+    return step();
+  };
+  try {
+    f();
+  } finally {
+    m.step = step;
+  }
+  return n;
+}
+
+test("S2-6 CD A: takes another volume onto A: and back under SHELL.COM", () => {
+  const m = shell();
+  run(m, "B:");
+  assert.match(run(m, "CD A:WORK"), /\r\nWORK is on B:\r\n/);
+  run(m, "CD B:GAMES");
+  assert.match(run(m, "CD A:WORK"), /\r\nA:WORK\r\n/);
+  assert.match(run(m, "SAY"), /\r\nSAY\?\r\n/, "a command on SYSTEM is gone with it");
+  run(m, "CD A:SYSTEM");
+  assert.doesNotMatch(run(m, "SAY"), /SAY\?/, "and back");
+});
+
+test("S2-7 CD of the script's own drive is refused and the script goes on", () => {
+  const m = shell({ files: { "G.CMD": script("CD A:GAMES", "ECHO after", "CD D:GAMES", "ECHO done") } });
+  const t = runAll(m, "G.CMD");
+  assert.match(t, /CD\?\r\n[\s\S]*after\r\n[\s\S]*D:GAMES\r\n[\s\S]*done\r\n/);
+  assert.match(run(m, "CD"), /\r\nA:SYSTEM\r\n/);
+});
+
+/** A script of more than one record that changes drive: what of it runs, on ROM (a mutant's image and symbols). */
+function driveChangeScript(rom) {
+  const lines = ["ECHO one", "B:", ...Array.from({ length: 4 }, (_, i) => `; ${"-".repeat(60)} ${i}`), "ECHO two", "A:"];
+  return runAll(shell({ files: { "S.CMD": script(...lines) }, opts: rom ?? {} }), "S.CMD");
+}
+
+test("S2-7 a script that changes drive reads every line from its own drive", () => {
+  assert.match(driveChangeScript(), /one\r\n[\s\S]*B:WORK>[\s\S]*two\r\n[\s\S]*A:SYSTEM>$/);
+});
+
+test("S2-7 mutant: M5, the script's FCB left on drive 0, reads its next record from the new drive", () => {
+  // CMDSCR's JR NZ,CMDS1 made JR: a NAME.CMD with no drive keeps drive 0.
+  const rom = romMutant((b, at) => { b[find(b, at("CMDSCR"), [0x7e, 0xb7, 0x20, null], 24) + 2] = 0x18; });
+  assert.doesNotMatch(driveChangeScript(rom), /two\r\n/);
+});
+
+test("S2-7 mutant: without the script-drive refusal, CD of the script's own drive is taken", () => {
+  // RCDNAM's JP Z,BADCMD after CP B made NOPs.
+  const rom = romMutant((b, at) => {
+    const i = find(b, at("RCDNAM"), [0xb8, 0xca, null, null], 32);
+    b.fill(0, i + 1, i + 4);
+  });
+  const m = shell({ files: { "G.CMD": script("CD A:GAMES", "ECHO after") }, opts: rom });
+  assert.doesNotMatch(runAll(m, "G.CMD"), /CD\?/);
+});
+
+test("S2-7 CD in STARTUP.CMD", () => {
+  const m = shell({ startup: ["CD C:GAMES", "ECHO after"], opts: { noWait: true } });
+  m.runUntil(() => m.ready() && quiet(m) && P.test(m.text(0)), 900_000_000, "the startup file's end");
+  assert.match(m.text(0), /C:GAMES\r\n[\s\S]*after\r\n/);
+});
+
+test("S2-8 the prompt shows the drive and its volume, and d:> for a blank label", () => {
+  const m = shell();
+  assert.match(m.text(0), /\r\nA:SYSTEM>$/, "the first prompt");
+  run(m, "B:");
+  run(m, "CD GAMES");
+  assert.match(m.text(m.mark), /\r\nB:GAMES>$/);
+  // A drive with no volume: its label blank in the ROM's table (ABI 5.6).
+  for (let i = 0; i < 11; i += 1) m.write(m.sym("RLBL") + 11 + i, 0x20);
+  assert.match(run(m, ""), /\r\nB:>$/, "d:>");
+});
+
+test("S2-8 no prompt reads the volume labels, and CD alone reads the five and is refused the sixth", () => {
+  const m = shell();
+  const desc = m.sym("VSDSC");
+  assert.equal(hits(m, desc, () => ["ECHO a", "", "B:", "DIR"].forEach((l) => run(m, l))), 0);
+  assert.equal(hits(m, desc, () => run(m, "CD")), 6);
 });

@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
-import { boot, volume, withShell } from "./lib/fixtures.mjs";
+import { boot, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 /** SYSTEM on A:, WORK on B: with a file on each. */
 function card() {
@@ -48,7 +49,7 @@ test("function 46: each drive's free records, three bytes at the DMA address, as
 });
 
 test("the shell's DIR footer, from function 46, is the free space in bytes", () => {
-  const image = withShell(card());
+  const image = withTransient(card());
   const m = boot(image);
   for (const letter of ["A", "B"]) {
     const free = volume(image, letter).freeBytes();

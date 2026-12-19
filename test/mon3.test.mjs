@@ -11,7 +11,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { makeSvc, packSvc } from "../tools/lib/svc.mjs";
-import { GLCD_SVC, VDP_SVC, PUT_COM, ROOT, abi5Declarations, asPinned, beforeLcdApi, SHELL_SVC, TEST_CLOCK, putBytes, romFor, startupFile, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, PUT_COM, ROOT, abi5Declarations, asPinned, beforeLcdApi, TEST_CLOCK, putBytes, romFor, startupFile, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 import { TIMES_COM, check, pinned } from "./lib/inputs.mjs";
 import { cacheState } from "./lib/cache-pending.mjs";
 import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
@@ -175,7 +176,7 @@ test("KG58 rom cap", () => {
   assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(asPinned(prePico(abi.toString("utf8")))).replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 21")), "utf8")), BASELINE.abi, "abi.inc preserves the ABI 5.6 declarations");
   assert.match(abi.toString("latin1"), /^SVCFMT EQU 4\b/m, "SVCFMT 4");
   const { rom, symbols } = romFor();
-  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 9], "ABI 6.9");
+  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 10], "ABI 6.10");
   const m = machine(card());
   // ABI 6.5: the ROM's GLCD console's 209 bytes of the BIOS's state in place
   // of the VDP's 96, from the BDOS entry's base.
@@ -387,8 +388,8 @@ test("KG59 name rule", async () => {
   const g = boot({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC") }, { matrix: true, tms: true, glcd: false });
   const [pg] = pages(g);
   assert.deepEqual(bytesAt(g, (pg << 8) + 25, 16), asLoaded(pg), "VDP.SVC by its startup line");
-  const p = boot({ "VDP.SVC": VDP_SVC, "GLCD.SVC": GLCD_SVC, "SHELL.SVC": SHELL_SVC, "STARTUP.CMD": startupFile("SHELL.SVC", "GLCD.SVC", "VDP.SVC") }, { matrix: true, tms: true, glcd: true });
-  assert.deepEqual(services(p).map((l) => l.split(" ")[0]), ["GLCD", "SHELL"], "on UC1:, GLCD.SVC's console, the startup line gives way");
+  const p = boot({ "VDP.SVC": VDP_SVC, "GLCD.SVC": GLCD_SVC, "SHELL.COM": SHELL_COM, "STARTUP.CMD": startupFile("SHELL.COM", "GLCD.SVC", "VDP.SVC") }, { matrix: true, tms: true, glcd: true });
+  assert.deepEqual(services(p).map((l) => l.split(" ")[0]), ["GLCD"], "on UC1:, GLCD.SVC's console, the startup line gives way");
   p.command("CON VDP");
   const [pp] = pages(p);
   assert.deepEqual(bytesAt(p, (pp << 8) + 25, 16), asLoaded(pp), "VDP.SVC by CON VDP");
@@ -448,7 +449,7 @@ test("KG59 startup quiet path", async () => {
 
 // MON3.SVC from STARTUP.CMD: the board boots to MON3>, and EXIT leaves it as
 // MON3.SVC typed at the first A> and EXIT do. On the VDP's board the line
-// follows CON VDP 40's, which loads VDP.SVC, with SHELL.SVC first to run the
+// follows CON VDP 40's, which loads VDP.SVC, with SHELL.COM first to run the
 // lines after the first; on the GLCD the console is the ROM's.
 for (const [board, opts, files, startup] of [
   ["VDP", { matrix: true, tms: true, width: 40 }, { "VDP.SVC": VDP_SVC }, "CON VDP 40"],
@@ -456,8 +457,8 @@ for (const [board, opts, files, startup] of [
 ]) {
   test(`KG59 startup line enters, ${board}`, async () => {
     const svc = await mon3File();
-    const lines = startup ? ["SHELL.SVC", startup, "MON3.SVC"] : ["MON3.SVC"];
-    const shell = startup ? { "SHELL.SVC": SHELL_SVC } : {};
+    const lines = startup ? ["SHELL.COM", startup, "MON3.SVC"] : ["MON3.SVC"];
+    const shell = startup ? { "SHELL.COM": SHELL_COM } : {};
     const image = card({ ...files, ...shell, "MON3.SVC": svc, "STARTUP.CMD": startupFile(...lines) });
     const names = () => volume(image, "A").list().map((f) => [f.name, f.records]);
     const before = names();
@@ -468,7 +469,7 @@ for (const [board, opts, files, startup] of [
     const exit = line(m, "EXIT");
     assert.ok(!exit.mon3, "EXIT leaves MON3>");
     assert.match(exit.out, /\r\nA(:\S*)?>$/);
-    const typedOne = machine(card({ ...files, ...shell, "MON3.SVC": svc, ...(startup ? { "STARTUP.CMD": startupFile("SHELL.SVC", startup) } : {}) }), opts);
+    const typedOne = machine(card({ ...files, ...shell, "MON3.SVC": svc, ...(startup ? { "STARTUP.CMD": startupFile("SHELL.COM", startup) } : {}) }), opts);
     assert.ok(line(typedOne, "MON3.SVC").mon3);
     assert.ok(!line(typedOne, "EXIT").mon3);
     assert.deepEqual(bytesAt(m, 0, 0x50), bytesAt(typedOne, 0, 0x50), "page zero as with the line typed");
@@ -677,13 +678,13 @@ test("KG59 duplicates unchanged", async () => {
   assert.equal(services(g).length, 1);
   // Twice in startup lines, after the shell's, which runs them: quiet with
   // GLCD.SVC's console on UC1:, refused off UC1:, the first having taken it.
-  const two = startupFile("SHELL.SVC", "VDP.SVC", "VDP.SVC");
-  const p = boot({ "VDP.SVC": VDP_SVC, "GLCD.SVC": GLCD_SVC, "SHELL.SVC": SHELL_SVC, "STARTUP.CMD": startupFile("SHELL.SVC", "GLCD.SVC", "VDP.SVC", "VDP.SVC") }, { matrix: true, tms: true, glcd: true });
+  const two = startupFile("SHELL.COM", "VDP.SVC", "VDP.SVC");
+  const p = boot({ "VDP.SVC": VDP_SVC, "GLCD.SVC": GLCD_SVC, "SHELL.COM": SHELL_COM, "STARTUP.CMD": startupFile("SHELL.COM", "GLCD.SVC", "VDP.SVC", "VDP.SVC") }, { matrix: true, tms: true, glcd: true });
   assert.doesNotMatch(p.text(), /VDP\.SVC\?/, "CON: on UC1:: quiet");
   assert.equal(code(p), 0);
-  const q = boot({ "VDP.SVC": VDP_SVC, "SHELL.SVC": SHELL_SVC, "STARTUP.CMD": two }, { matrix: true, tms: true, glcd: false });
+  const q = boot({ "VDP.SVC": VDP_SVC, "SHELL.COM": SHELL_COM, "STARTUP.CMD": two }, { matrix: true, tms: true, glcd: false });
   assert.match(q.text(), /VDP\.SVC\?/, "CON: off UC1:: VDP.SVC?");
-  assert.deepEqual(services(q).map((l) => l.split(" ")[0]), ["VDP", "SHELL"]);
+  assert.deepEqual(services(q).map((l) => l.split(" ")[0]), ["VDP"]);
   // A service claiming RST 7, twice: the slot holds its JP, so refused.
   const claim = (await demoSvc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81 })).file;
   const c = boot({ "CLAIM.SVC": claim });
@@ -1622,7 +1623,6 @@ const INACTIVE = {
   "test/svc.test.mjs": ["a jump into a service is kept over warm boot, and RST 38h reaches a kept 0038h"],
   "test/times.test.mjs": ["with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console"],
   "test/ted-baza.test.mjs": [
-    "TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line, under SHELL.SVC",
     "TED on TIMES.BAS: F9 builds with BAZC and comes back clean, F5 runs TIMES.BAS under BAZ, and a syntax error brings TED back on its line, under the transient A:SHELL.COM",
     "a project on B: builds with A:'s BAZC, which finds BAZC.RTL on its load drive",
   ],
@@ -1705,12 +1705,6 @@ test("KG68 docs agree", async () => {
   assert.ok(mon3.includes(`word at \`0006h\` to \`B935h\`, so \`MON3.SVC\` takes it to \`${h4(bare)}\` and the TPA from 47,157 bytes to **${tpa(bare)}**`), "(0006h) and the TPA under the transient shell");
   assert.ok(mon3.includes(`it is \`${h4(bare - 0x300)}\`, a TPA of **${tpa(bare - 0x300)}**`), "and with VDP.SVC too");
   assert.ok(mon3.includes(`\`${h4(bare - 0x400)}\`, **${tpa(bare - 0x400)}**`), "or with GLCD.SVC");
-  // With the resident shell: (0006h) is B400h with SHELL.SVC alone on a
-  // starter card that holds it, its five pages, as shell2.test measures it.
-  const shellTop = 0xb400;
-  const withMon3 = shellTop - cardPages * 0x100;
-  assert.ok(mon3.includes(`from \`${h4(shellTop)}\` to \`${h4(withMon3)}\` and the TPA from ${tpa(shellTop)} bytes to ${tpa(withMon3)}`), "(0006h) and the TPA with the resident shell");
-  assert.ok(mon3.includes(`it is \`${h4(withMon3 - 0x300)}\`, ${tpa(withMon3 - 0x300)}, or \`${h4(withMon3 - 0x400)}\`, ${tpa(withMon3 - 0x400)}`), "and with VDP.SVC or GLCD.SVC too");
   const src = mon3Text();
   const equ = (n) => Number(new RegExp(`^${n} EQU \\$([0-9A-F]+)`, "m").exec(src)[1].replace(/^/, "0x"));
   assert.ok(mon3.includes(`| SP | ${h4(equ("MON3_SP") - 2)}, holding the return address ${h4(equ("GO_RET"))} |`), "GO's SP and return");

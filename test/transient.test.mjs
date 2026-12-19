@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { transientShell, transientStarter } from "../tools/transient.mjs";
-import { GLCD_SVC, VDP_SVC, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { transientShell } from "../tools/lib/starter.mjs";
+import { GLCD_SVC, ROOT, VDP_SVC, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
 import { lineCount, lineMax } from "./lib/line.mjs";
 import { program } from "./lib/fixtures.mjs";
-import { LINEP, at, chain, code, owners, shellCard, shellMachine, word } from "./lib/shell.mjs";
+import { LINEP, at, chain, code, find, owners, romMutant, shellCard, shellMachine, word } from "./lib/shell.mjs";
+import { transientVariant } from "./lib/transient.mjs";
+import { createContainer } from "../tools/lib/container.mjs";
 
-const shell = await transientShell();
+const shell = await transientShell(ROOT);
 const tas = pinned("TAS.COM");
 const said = text => (text.match(/\nSAY\r/g) ?? []).length;
 
@@ -82,14 +84,11 @@ test("COPY, detailed DIR, REN, TYPE, DEL and wide DIR work across drives", () =>
   assert.equal(said(at(m, "COPY MISSING.TXT B: &SAY")), 0);
 });
 
-test("the shell leaves five more pages with each display installed and EXIT retains the driver", () => {
+test("the shell takes no resident page with each display installed and EXIT retains the driver", () => {
   for (const [display, file, opts] of [["GLCD", GLCD_SVC, { matrix: true, glcd: true }], ["VDP", VDP_SVC, { matrix: true, tms: true }]]) {
     const driver = display + ".SVC";
-    const boot = name => shellMachine(card({ [driver]: file }, [name, driver]), opts);
-    const old = boot("SHELL.SVC");
-    const m = boot("SHELL.COM");
+    const m = shellMachine(card({ [driver]: file }, ["SHELL.COM", driver]), opts);
     const top = word(m, 6);
-    assert.equal(top - word(old, 6), 1280);
     const before = owners(m);
     assert.deepEqual(before.map(o => o.name), [display]);
     assert.match(at(m, "SERVICES"), new RegExp(display + " +[0-9]"));
@@ -129,26 +128,13 @@ test("TAS assembles, runs and reopens a COM, then a failed build skips the old e
   assert.match(at(shellMachine(image.slice()), "GOOD"), /\nWORKING\r/);
 });
 
-test("the starter boots without installing SHELL.SVC and npm run transient leaves it unchanged", () => {
-  const starter = readFileSync(new URL("../dist/starter.img", import.meta.url));
-  const image = transientStarter(starter, shell);
-  assert.ok(Buffer.from(image).equals(starter), "the standard card already selects SHELL.COM");
+test("the starter boots with SHELL.COM and nothing resident", () => {
+  const image = readFileSync(new URL("../dist/starter.img", import.meta.url));
   const m = shellMachine(image);
   assert.ok(m.text(0).endsWith("A:SYSTEM>"));
   assert.deepEqual(owners(m), []);
   assert.doesNotMatch(m.text(0), /(?:GLCD|VDP)\.SVC\?/);
   assert.match(at(m, "TYPE MISSING.TXT !ECHO ready"), /\nready\r/);
-});
-
-test("the transient tool converts a resident-shell card on each volume with STARTUP.CMD", () => {
-  const image = standardCard([{ geometry: "G1M", label: "OTHER" }]);
-  for (const label of ["A", "OTHER"]) volume(image, label).write("STARTUP.CMD", startupFile(label === "A" ? "SHELL.SVC" : " A:SHELL.SVC ", "TYPE HELLO.TXT"));
-  const card = transientStarter(image, shell);
-  for (const label of ["A", "OTHER"]) {
-    assert.equal(Buffer.from(volume(card, label).read("STARTUP.CMD")).toString("latin1").split("\x1a")[0], "SHELL.COM\r\nTYPE HELLO.TXT\r\n", label);
-    assert.ok(Buffer.from(volume(card, label).read("SHELL.COM").subarray(0, shell.length)).equals(Buffer.from(shell)), label);
-  }
-  assert.ok(Buffer.from(transientStarter(card, shell)).equals(Buffer.from(card)), "a second pass changes nothing");
 });
 
 test("a native chain finishes before attempting to restore a damaged prompt", () => {
@@ -167,7 +153,7 @@ test("a native chain finishes before attempting to restore a damaged prompt", ()
   }
 });
 
-test("a resident hook takes precedence and resetting discards a pending suffix", () => {
+test("resetting discards a pending suffix", () => {
   const m = shellMachine(card({ "LINE.COM": LINEP }));
   m.type("LINE!SAY\r");
   m.runUntil(() => m.waitingForInput() && lineMax(m) === 20, 100_000_000, "LINE");
@@ -175,11 +161,6 @@ test("a resident hook takes precedence and resetting discards a pending suffix",
   m.reset();
   m.runUntil(() => m.ready(), 200_000_000, "cold prompt");
   assert.equal(said(m.text(0)), 0);
-  assert.equal(said(at(m, "SAY!SAY")), 2);
-  assert.equal(said(at(m, "SHELL.SVC!SAY")), 0);
-  assert.deepEqual(owners(m).map(o => o.name), ["SHELL"]);
-  at(m, "UNLOAD");
-  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
   assert.equal(said(at(m, "SAY!SAY")), 2);
 });
 
@@ -247,7 +228,6 @@ test("STARTUP.CMD loads drivers and COMs even if the selected shell is missing",
   for (const present of [true, false]) {
     const image = shellCard({
       "SHELL.COM": present ? shell : null,
-      "SHELL.SVC": null,
       "VDP.SVC": VDP_SVC,
       "NEXT.COM": chain("SAY"),
     }, { startup: ["SHELL.COM", "VDP.SVC", "NEXT.COM", "SAY!SAY", "F &SAY", "SAY.COM"] });
@@ -321,7 +301,7 @@ test("a TS2 shell cannot report a successful copy by returning at 0100h", () => 
 test("a minimal replacement shell needs only BDOS 2, 9, 10, 26, 47 and 108", async () => {
   const min = (await program("minshell")).bytes;
   assert.equal(min.length, 99, "one record");
-  const image = shellCard({ "SHELL.COM": min, "RUN.CMD": startupFile("SAY", "SAY") }, { startup: ["SHELL.COM"], shell: null });
+  const image = shellCard({ "SHELL.COM": min, "RUN.CMD": startupFile("SAY", "SAY") }, { startup: ["SHELL.COM"] });
   const m = shellMachine(image, { noWait: true });
   // Every BDOS call made from the replacement's own image while it is loaded.
   const calls = new Set(), step = m.step.bind(m);
@@ -369,4 +349,187 @@ test("a minimal replacement shell needs only BDOS 2, 9, 10, 26, 47 and 108", asy
   }
   assert.deepEqual(owners(m), []);
   assert.deepEqual(m.violations, []);
+});
+
+// DIR with each file's size, PAUSE in a script and a program's tail, from
+// the shell's second stage, on the starter card's four drives.
+
+const P = /\r\n\d*[A-P](:\S*)?>$/;
+const script = (...lines) => Buffer.from(lines.map(l => `${l}\r\n`).join("") + "\x1a", "latin1");
+/** The starter card's volumes on four drives: SYSTEM A:, WORK B:, PROJECTS C:, GAMES and SPARE on none. */
+const four = () => createContainer([
+  { geometry: "G1M", label: "SYSTEM", mount: "A" },
+  { geometry: "G8M", label: "WORK", mount: "B" },
+  { geometry: "G1M", label: "PROJECTS", mount: "C" },
+  { geometry: "G1M", label: "GAMES" },
+  { geometry: "G1M", label: "SPARE" },
+], { drives: 4 });
+/** A four-drive card with SHELL.COM (or SHELL, a variant), FILES on A: and STARTUP's lines after SHELL.COM. */
+const machine = ({ files = {}, startup = [], image = four(), shell: com = shell, opts = {} } = {}) =>
+  shellMachine(shellCard({ ...files, "SHELL.COM": com }, { image, startup: ["SHELL.COM", ...startup] }), opts);
+const run = (m, line) => at(m, line, { re: P });
+const quiet = m => !m.read(m.sym("SOPEN")) && !m.read(m.sym("TsPos"));
+
+// SP: makes the FCB's file and writes its record 1000 by BDOS 34, then
+// closes it: a sparse file. S35: BDOS 35 on the FCB.
+const SP = Uint8Array.from([0x11, 0x5c, 0x00, 0x0e, 22, 0xcd, 0x05, 0x00, 0x21, 0xe8, 0x03, 0x22, 0x7d, 0x00, 0xaf, 0x32, 0x7f, 0x00,
+  0x11, 0x5c, 0x00, 0x0e, 34, 0xcd, 0x05, 0x00, 0x11, 0x5c, 0x00, 0x0e, 16, 0xcd, 0x05, 0x00, 0xc9]);
+// The shell's next load parses its own empty tail into 005Ch, so S35 copies
+// the result to 7000h-7002h, above anything SHELL.COM touches.
+const S35 = Uint8Array.from([0x11, 0x5c, 0x00, 0x0e, 35, 0xcd, 0x05, 0x00, 0x2a, 0x7d, 0x00, 0x22, 0x00, 0x70, 0x3a, 0x7f, 0x00, 0x32, 0x02, 0x70, 0xc9]);
+const bdos35 = (m, name) => (run(m, `S35 ${name}`), m.read(0x7000) | (m.read(0x7001) << 8) | (m.read(0x7002) << 16));
+/**
+ * DIR's rows as [name.type, size], past the pager's [more] and its erasing.
+ * A row is twenty columns: the name in twelve, the size in eight. A line
+ * that looks like a row and isn't that wide fails here, so no row is lost.
+ */
+function rows(t) {
+  const found = [];
+  for (const l of t.replaceAll("[more]\r      \r", "").split(/\r\n|\r/)) {
+    const spaced = /^[^:>\x00-\x1f]*\S[^:>\x00-\x1f]* +\d+$/.test(l);
+    const touching = /^[^ .:>\x00-\x1f]{1,8}\.[^ .:>\x00-\x1f]{3}\d+$/.test(l);
+    if (!spaced && !touching) continue;
+    assert.equal(l.length, 20, `a row's width: ${JSON.stringify(l)}`);
+    assert.match(l.slice(12), /^ *\d{1,8}$/, "the size's eight columns");
+    found.push([l.slice(0, 12).trimEnd(), +l.slice(12)]);
+  }
+  return found;
+}
+
+/** Type LINE and run to the prompt, answering each [more] with a space. */
+function listing(m, line) {
+  m.mark = m.output.length;
+  m.type(`${line}\r`);
+  const more = () => /\[more\]$/.test(m.text(m.mark));
+  for (;;) {
+    m.runUntil(() => (m.waitingForInput() && more()) || (m.ready() && P.test(m.text(m.mark))), 20_000_000_000, line);
+    if (!more()) return m.text(m.mark);
+    const len = m.output.length;
+    m.type(" ");
+    m.runUntil(() => m.output.length > len + 12, 400_000_000, "[more]");
+  }
+}
+
+/** The starter card's A: files, a sparse file and BIG.DAT of four G8M entries on B:, under SHELL (a variant's file). */
+function sized(com) {
+  const image = four();
+  const a = volume(image, "A");
+  const starter = new Uint8Array(readFileSync(new URL("../dist/starter.img", import.meta.url)));
+  const s = volume(starter, "A");
+  for (const f of s.list()) a.write(f.name, s.read(f.name));
+  volume(image, "B").write("BIG.DAT", new Uint8Array(100 * 1024).fill(2));
+  const m = machine({ image, files: { "SP.COM": SP, "S35.COM": S35 }, shell: com });
+  run(m, "SP X.DAT");
+  return m;
+}
+
+test("S2-9 DIR's sizes are BDOS 35's", () => {
+  const m = sized();
+  const list = rows(listing(m, "DIR"));
+  assert.ok(list.length > 15, `${list.length} rows`);
+  for (const [name, size] of list) assert.equal(size, bdos35(m, name) * 128, name);
+  assert.deepEqual(rows(run(m, "DIR X.DAT")), [["X.DAT", 128128]], "the sparse file");
+  assert.equal(bdos35(m, "X.DAT") * 128, 128128);
+  assert.deepEqual(rows(run(m, "DIR B:BIG.DAT")), [["BIG.DAT", 102400]], "four G8M entries");
+});
+
+test("S2-9 mutant: the marks pass left out sizes the sparse file and BIG.DAT from their first entries", async () => {
+  const m = sized(await transientVariant([["  or (hl)        ; marked\n  ld (hl),a      ; set", "  or (hl)        ; marked\n  nop"]]));
+  assert.notDeepEqual(rows(run(m, "DIR X.DAT")), [["X.DAT", 128128]]);
+  assert.notDeepEqual(rows(run(m, "DIR B:BIG.DAT")), [["BIG.DAT", 102400]]);
+});
+
+test("S2-9 DIR's summary counts the rows and sums their sizes", () => {
+  const m = sized();
+  const t = listing(m, "DIR");
+  const list = rows(t);
+  // After [more] the pager returns to column 0 with a CR alone.
+  const sum = /\r\n?(\d+) files, (\d+) bytes\r\n/.exec(t);
+  assert.ok(sum, t.slice(-120));
+  assert.deepEqual([+sum[1], +sum[2]], [list.length, list.reduce((s, [, n]) => s + n, 0)], "the count and the rows' sum");
+  assert.match(run(m, "DIR X.DAT"), /\r\n1 file, 128128 bytes\r\n/, "singular for one");
+});
+
+test("S2-9 DIR's free space is the card's, with the drive's volume", () => {
+  const m = sized();
+  assert.match(listing(m, "DIR"), /\r\n\d+ free on A:SYSTEM\r\n/);
+  // B: as the PC wrote it, untouched since: BDOS 46's records times 128 are the card's free blocks.
+  const free = /\r\n(\d+) free on B:WORK\r\n/.exec(run(m, "DIR B:BIG.DAT"));
+  assert.ok(free, "the drive's volume");
+  assert.equal(+free[1], volume(m.sdImage, "B").freeBytes(), "the card's free bytes");
+});
+
+/** WORK on B: with F00.DAT to F29.DAT of 200 bytes, a hidden HID.SYS and BIG.DAT of 100 KiB. */
+function onB() {
+  const image = four();
+  const b = volume(image, "B");
+  for (let i = 0; i < 30; i += 1) b.write(`F${String(i).padStart(2, "0")}.DAT`, new Uint8Array(200).fill(1));
+  b.write("HID.SYS", new Uint8Array(300), { system: true });
+  b.write("BIG.DAT", new Uint8Array(100 * 1024).fill(2));
+  return machine({ image });
+}
+
+test("S2-9 DIR takes a pattern and a drive, passes over a hidden file and pauses at [more]", () => {
+  const m = onB();
+  const t = run(m, "DIR b:f1?.dat");
+  assert.equal(rows(t).length, 10);
+  assert.ok(rows(t).every(([n, s]) => /^F1\d\.DAT$/.test(n) && s === 256), t);
+  assert.match(t, /\r\n10 files, 2560 bytes\r\n/);
+  assert.match(run(m, "DIR B:HID.SYS"), /\r\n0 files, 0 bytes\r\n/, "a SYS file is passed over");
+  assert.ok(!rows(listing(m, "DIR B:*.*")).some(([n]) => n === "HID.SYS"));
+  m.mark = m.output.length;
+  m.type("DIR B:\r");
+  m.runUntil(() => /\[more\]$/.test(m.text(m.mark)), 400_000_000, "[more]");
+  const before = rows(m.text(m.mark)).length;
+  m.type(" ");
+  m.runUntil(() => m.ready() && P.test(m.text(m.mark)), 400_000_000, "the end");
+  assert.ok(before >= 20 && before < 31, `${before} rows before [more]`);
+  assert.match(m.text(m.mark), /\r\n31 files, /);
+});
+
+test("S2-9 DIR with no match succeeds with no file", () => {
+  const m = machine();
+  assert.match(run(m, "DIR *.ZZZ"), /\r\n0 files, 0 bytes\r\n[\d,]+ free on A:/);
+  assert.equal(code(m), 0, "an empty listing succeeds");
+  assert.match(run(m, "DIR C:"), /\r\n0 files, 0 bytes\r\n[\d,]+ free on C:/, "an empty drive");
+});
+
+/** P.CMD's PAUSE (TEXT after it if given) then ECHO two, answered with KEY: the text and the code. */
+function pause(key, { text = "", opts } = {}) {
+  const m = machine({ files: { "P.CMD": script("ECHO one", `PAUSE${text}`, "ECHO two") }, opts });
+  m.mark = m.output.length;
+  m.type("P.CMD\r");
+  const prompt = text ? new RegExp(`${text.trim()}$`) : /\[more\]$/;
+  m.runUntil(() => prompt.test(m.text(m.mark)), 400_000_000, "PAUSE");
+  m.type(key);
+  m.runUntil(() => m.ready() && quiet(m) && P.test(m.text(m.mark)), 900_000_000, "after PAUSE");
+  return { text: m.text(m.mark), code: code(m) };
+}
+
+test("S2-10 PAUSE in a script waits at [more] or its text and goes on at a key", () => {
+  const r = pause("x");
+  assert.match(r.text, /one\r\n[\s\S]*PAUSE[\s\S]*\[more\][\s\S]*two\r\nA:SYSTEM>$/);
+  assert.equal(r.code, 0);
+  assert.match(pause("x", { text: " Change the card" }).text, /\r\nChange the card[\s\S]*two\r\n/, "PAUSE text shows the text");
+});
+
+test("S2-10 ^C at PAUSE ends the script with FF00h", () => {
+  const r = pause("\x03");
+  assert.doesNotMatch(r.text, /two/);
+  assert.equal(r.code, 0xff00);
+});
+
+test("S2-10 mutant: MP, PAUSE ignoring ^C, runs the script's next line", () => {
+  // The ROM's PAUSE: CP 3 after its key made CP FFh.
+  const rom = romMutant((b, at) => { b[find(b, at("PAU1"), [0xfe, 0x03, 0xc2], 24) + 1] = 0xff; });
+  assert.match(pause("\x03", { opts: rom }).text, /two\r\n/);
+});
+
+test("S2-10 a program's tail is folded to upper case", () => {
+  // TL copies its tail at 0080h to 4000h.
+  const TL = Uint8Array.from([0x21, 0x80, 0x00, 0x11, 0x00, 0x40, 0x01, 0x80, 0x00, 0xed, 0xb0, 0xc9]);
+  const m = machine({ files: { "TL.COM": TL } });
+  run(m, "tl hello World");
+  const tail = String.fromCharCode(...Array.from({ length: m.read(0x4000) }, (_, i) => m.read(0x4001 + i)));
+  assert.equal(tail, " HELLO WORLD");
 });

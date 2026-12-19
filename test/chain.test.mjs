@@ -1,4 +1,4 @@
-// The chained command line under SHELL.SVC: a line, typed,
+// The chained command line under SHELL.COM: a line, typed,
 // from STARTUP.CMD or from BDOS function 47, split at ! and at an & after a
 // blank, its rest kept by the shell over each program's warm boot; a piece
 // after & run only after a command that did not fail; ^C, a BDOS error's exit
@@ -9,8 +9,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { SHELL, pageOf } from "./lib/shell.mjs";
-import { MARKS, PUT_COM, TEST_CLOCK, boot, marked, program, romFor, standardCard, startupFile, volume, withShell } from "./lib/fixtures.mjs";
+import { MARKS, PUT_COM, TEST_CLOCK, boot, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
 
@@ -28,11 +28,11 @@ export const chainTo = (text) => chainWith([...raw(text), 0]);
 /** The marker files these tests type: few enough that DIR lists A: without a pause. */
 const USED = Object.fromEntries([0, 2, 3, 4, 5, 6, 7].map((n) => [n, MARKS[n]]));
 
-/** A card with the test's programs and marker files on A:, FILES, and a STARTUP.CMD of SHELL.SVC then STARTUP's lines. */
+/** A card with the test's programs and marker files on A:, FILES, and a STARTUP.CMD of SHELL.COM then STARTUP's lines. */
 function card(files = {}, image = standardCard(), startup = []) {
   const a = volume(image, "A");
   for (const [n, b] of Object.entries({ "SAY.COM": SAY, "RC.COM": RC, "LINE.COM": LINE, ...USED, ...files })) a.write(n, b);
-  return withShell(image, ...startup);
+  return withTransient(image, ...startup);
 }
 
 const chpos = (m) => m.read(m.sym("CHPOS"));
@@ -437,13 +437,10 @@ test("SH8 a reset clears the rest of the line", () => {
   const from = m.output.length;
   m.type("LINE!SAY\r");
   m.runUntil(() => m.waitingForInput() && m.text(from).endsWith("LINE!SAY\r\r\n"), 200_000_000, "LINE's input");
-  const lpos = () => { const p = pageOf(m); return p ? m.read(p + SHELL.symbols.LPOS) | (m.read(p + SHELL.symbols.LPOS + 1) << 8) : 0; };
-  assert.notEqual(lpos(), 0, "the shell holds the rest");
   m.reset();
   m.runUntil(() => idle(m, from), 400_000_000, "the prompt after the reset");
   assert.equal(count(m.text(from), /\nSAY\r/g), 0);
   assert.equal(chpos(m), 0);
-  assert.equal(lpos(), 0, "the shell installed afresh");
 });
 
 /** What X.COM, 128 bytes of RET, finds at 0100h and in the tail when it starts. */

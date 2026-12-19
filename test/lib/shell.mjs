@@ -1,7 +1,6 @@
-// The shell's test library: SHELL.SVC and its variants, the probe shell
-// HOOK.SVC, cards that boot with them, and the run to a prompt with nothing
-// of a line or a script left. test/shell.test.mjs and the moved tests share
-// it.
+// The shell's test library: the code setters and small programs, cards that
+// boot with SHELL.COM, and the run to a prompt with nothing of a line or a
+// script left. test/shell.test.mjs and the moved tests share it.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -10,35 +9,9 @@ import { resolve } from "node:path";
 import { makeSvc } from "../../tools/lib/svc.mjs";
 import { Machine } from "./machine.mjs";
 import { ROOT, TEST_CLOCK, program, romFor, standardCard, startupFile, volume } from "./fixtures.mjs";
+import { SHELL_COM } from "./transient.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const SOURCES = ["shell.asm", "shellcmd.asm", "shellio.asm", "shellkey.asm", "shelldir.asm", "shellovl.asm"];
-
-/** SHELL.SVC from services/shell.asm: { file, symbols (offsets from the header), image }. */
-export const shellSvc = () => makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") });
-
-/**
- * SHELL.SVC with EDITS, each [old, new] standing once in the shell's sources
- * together: a mutant, built beside the build.
- */
-export async function shellVariant(edits) {
-  const files = Object.fromEntries(SOURCES.map((n) => [n, readFileSync(resolve(ROOT, "services", n), "utf8")]));
-  for (const [old, now] of edits) {
-    const hits = SOURCES.filter((n) => files[n].includes(old));
-    const count = hits.reduce((k, n) => k + files[n].split(old).length - 1, 0);
-    assert.equal(count, 1, `the edit's text stands once: ${old}`);
-    files[hits[0]] = files[hits[0]].replace(old, now);
-  }
-  const dir = resolve(ROOT, "build/shell-variants", sha(JSON.stringify(edits)).slice(0, 16));
-  mkdirSync(dir, { recursive: true });
-  for (const [n, text] of Object.entries(files)) writeFileSync(resolve(dir, n), text.replace('%INCLUDE "../src/abi.inc"', `%INCLUDE "${resolve(ROOT, "src/abi.inc")}"`));
-  return makeSvc(resolve(dir, "shell.asm"), { work: resolve(ROOT, "build/svc") });
-}
-
-/** HOOK.SVC, the probe shell, from test/programs/shhook.asm, with DEFS. */
-export const hookSvc = (defs = {}) => makeSvc(resolve(ROOT, "test/programs/shhook.asm"), { defs, work: resolve(ROOT, "build/svc") });
-
-export const SHELL = await shellSvc();
 export const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 
 // Programs that set a code and return: FF00h, 0, 1, FFFEh and FFFFh (BDOS 108
@@ -57,13 +30,12 @@ export function chain(text) {
 export const HELLO = Buffer.from("hello\r\nthere\r\n\x1a", "latin1");
 
 /**
- * A card with SHELL.SVC (or SHELL's file), the code setters, SAY.COM and
- * HELLO.TXT on A:, FILES, and STARTUP.CMD of STARTUP's lines (none: no
- * file).
+ * A card with SHELL.COM, the code setters, SAY.COM and HELLO.TXT on A:,
+ * FILES, and STARTUP.CMD of STARTUP's lines (none: no file).
  */
-export function shellCard(files = {}, { startup = ["SHELL.SVC"], shell = SHELL.file, image = standardCard() } = {}) {
+export function shellCard(files = {}, { startup = ["SHELL.COM"], image = standardCard() } = {}) {
   const a = volume(image, "A");
-  for (const [n, b] of Object.entries({ "SHELL.SVC": shell, ...CODES, "SAY.COM": SAY, "HELLO.TXT": HELLO, ...files })) if (b) a.write(n, b);
+  for (const [n, b] of Object.entries({ "SHELL.COM": SHELL_COM, ...CODES, "SAY.COM": SAY, "HELLO.TXT": HELLO, ...files })) if (b) a.write(n, b);
   if (startup?.length) a.write("STARTUP.CMD", startupFile(...startup));
   return image;
 }
@@ -76,54 +48,12 @@ export function owners(m) {
 }
 
 /** The page of the resident named NAME, 0 for none, as an address. */
-export const pageOf = (m, name = "SHELL") => (owners(m).find((o) => o.name === name)?.page ?? 0) << 8;
-
-/**
- * SHELL.SVC's own 48-byte stack, STKBOT to STKTOP, in the TPA between DIR's
- * table and the overlay (KD-494). With GUARDS.on, each machine shellMachine
- * makes is watched at each instruction: while the shell's pages or the ROM
- * run with SP in that stack, the depth below STKTOP is kept, and each entry's
- * read() gives the deepest. A program's own frames there are not counted,
- * since its code runs in the TPA. Only the build's SHELL.SVC is watched: a
- * variant's stack may lie elsewhere.
- */
-export const GUARDS = { on: false, machines: [] };
-
-function guarded(m) {
-  const g = { m, deepest: 0 };
-  // The symbols are offsets from the header, assembled at 0100h.
-  const base = SHELL.symbols.STKBOT + 0x100, top = SHELL.symbols.STKTOP + 0x100;
-  const size = SHELL.file[6] | (SHELL.file[7] << 8); // the image's bytes, from the header
-  // The build's SHELL.SVC takes its stack with LD SP,STKTOP; a variant laid
-  // out otherwise has none such.
-  const known = (p) => {
-    for (let a = p; a < p + size; a += 1) if (m.read(a) === 0x31 && m.read(a + 1) === (top & 0xff) && m.read(a + 2) === top >> 8) return true;
-    return false;
-  };
-  // The shell's page, read from the registry again every 4,096 steps on its stack.
-  let page = 0, ours = false, n = 0;
-  const step = m.step.bind(m);
-  m.step = () => {
-    const sp = m.cpu.cpu.sp;
-    if (sp >= base && sp < top) {
-      if ((n++ & 4095) === 0) {
-        const p = pageOf(m);
-        if (p !== page) (page = p), (ours = p !== 0 && known(p));
-      }
-      const pc = m.pc;
-      if (ours && ((pc >= page && pc < page + size) || pc >= 0xc000)) g.deepest = Math.max(g.deepest, top - sp);
-    }
-    return step();
-  };
-  g.read = () => g.deepest;
-  GUARDS.machines.push(g);
-}
+export const pageOf = (m, name) => (owners(m).find((o) => o.name === name)?.page ?? 0) << 8;
 
 /** A machine with ROM (default the build's) on IMAGE, run to its first prompt unless NOWAIT. */
 export function shellMachine(image, { rom, symbols, noWait = false, ...opts } = {}) {
   const built = romFor();
   const m = new Machine({ rom: rom ?? built.rom, symbols: symbols ?? built.symbols, sdImage: image, clock: TEST_CLOCK, ...opts });
-  if (GUARDS.on) guarded(m);
   if (!noWait) m.runUntil(() => m.ready(), 900_000_000, "the first prompt");
   return m;
 }

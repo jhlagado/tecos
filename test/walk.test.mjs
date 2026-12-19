@@ -1,4 +1,4 @@
-// The build walk under SHELL.SVC: TED X.ASM!TAS X &X typed once, with
+// The build walk under SHELL.COM: TED X.ASM!TAS X &X typed once, with
 // the shipped TED and TAS, on the VDP and matrix keyboard. TED opens X.ASM and ^Q leaves it; TAS
 // assembles it. A source that fails leaves TAS's message on the screen, and its
 // FF00h skips the & piece, so the stale X.COM can't run; one that assembles runs
@@ -8,7 +8,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boot, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { boot, standardCard, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 
 const TAS = pinned("TAS.COM");
@@ -27,7 +28,7 @@ export function walk(source) {
   a.write("TED.COM", new Uint8Array(readFileSync(TED.path)));
   a.write("X.ASM", Buffer.from(source), { text: true });
   a.write("X.COM", Uint8Array.from([0xc9]));
-  const m = boot(withShell(image), { tms: true, matrix: true });
+  const m = boot(withTransient(image), { tms: true, matrix: true });
   const from = m.output.length;
   m.typeMatrix(`${LINE}\r`);
   m.runUntilChecked(() => m.waitingForInput() && m.screen()[0] === "ORG $100", 800_000_000, "TED's first screen");

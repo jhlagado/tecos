@@ -10,7 +10,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ABI, PUT_COM, ROOT, SHELL_SVC, abi5Declarations, asPinned, beforeLcdApi, boot, putBytes, romFor, standardCard, starterOn, volume, withShell, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { ABI, PUT_COM, ROOT, abi5Declarations, asPinned, beforeLcdApi, boot, putBytes, romFor, standardCard, starterOn, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { recoveryInput } from "./lib/public-caller.mjs";
 import { BUF, DMA, FCB, FCB2, FCB3, MUTANTS, backlog, card, closed8, dirBlocks, flushRun, pat, rig, same, three } from "./lib/coalesce.mjs";
@@ -73,9 +74,8 @@ test("AC12 version fields", () => {
   assert.match(inc, /^SVCFMT EQU 4$/m);
   assert.equal(ABI.TN_COUNT, 31);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 9], "TNA 6.9 with the RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 10], "TNA 6.10 with the RAM entry");
   assert.match(readText("tools/build.mjs"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
-  assert.deepEqual([...SHELL_SVC.subarray(25, 28)], [0x45, 0x58, 1], "the execution record's version byte stays 1");
 });
 
 // --- The ROM, RAM and TPA --------------------------------------------------
@@ -147,8 +147,7 @@ const CLOSE = [
 const VOLUMES = [
   ["BDOS 48", (r) => r.bdos(48, 0)],
   ["MOUNT C: ARCHIVE", (r) => r.svc(9, 2, 2)],
-  ["unmount B:", (r) => r.svc(10, 1, 0)],
-];
+]; // service 10, UNMOUNT, is retired at ABI 6.10
 
 /** Full-drain boundaries start with eight acknowledged blocks, not the single
  * latest update left by healthy ordinary-entry progress. */
@@ -165,7 +164,6 @@ function fullDrainCall([what, call], rom) {
   assert.equal(result.a, what === "BDOS 1" || what === "the BIOS's CONIN" ? 0x78 : 0, `${what}: the functional result`);
   if (what === "BDOS 10") assert.deepEqual([r.m.read(BUF + 1), r.m.read(BUF + 2)], [1, 0x78], "the counted input is returned intact");
   if (what === "MOUNT C: ARCHIVE") assert.equal(r.m.read(r.m.sym("DRVIDX") + 2), 3);
-  if (what === "unmount B:") assert.equal(r.m.read(r.m.sym("DRVIDX") + 1), 0);
   assert.deepEqual([after.depth, after.busy], [0, 0], "the public call returns to its outer caller");
   return { what, r, before, after, made, entry };
 }
@@ -505,7 +503,7 @@ test("AC2 private same-block merge and next-block prerequisite", () => {
   for (const kind of ["same", "next"]) checkPrivateWrite(privateWrite(kind));
 });
 test("AC2 private other-drive prerequisite preserves its neighbours", () => checkPrivateWrite(privateWrite("other")));
-test("AC2 function 48, mount and unmount", () => fullDrainRows(VOLUMES));
+test("AC2 function 48 and mount", () => fullDrainRows(VOLUMES));
 
 /** After three records, a warm boot started by GO: the card and its writes when it enters the CCP. */
 function warmRow(go) {
@@ -1161,7 +1159,6 @@ function keepsBlock(rom) {
   for (const [what, call, a] of [
     ["BDOS 48", (r) => r.bdos(48, 0), 0xff],
     ["MOUNT C: ARCHIVE", (r) => r.svc(9, 2, 2), ABI.TN_EBAD],
-    ["unmount B:", (r) => r.svc(10, 1, 0), ABI.TN_EBAD],
   ]) {
     const r = three({ rom, budget: BOUND });
     const drives = drvtab(r);
@@ -1178,7 +1175,7 @@ function keepsBlock(rom) {
   }
 }
 
-test("AC5 function 48, mount and unmount keep the block", { timeout: 300_000 }, () => keepsBlock());
+test("AC5 function 48 and mount keep the block", { timeout: 300_000 }, () => keepsBlock());
 test("AC5 CFLALL alias retains failures; actual discard fault loses acknowledged ownership", { timeout: 300_000 }, () => {
   keepsBlock(MUTANTS.cflall());
   checkRetainedPending(refusedPending("BDOS 48", r => r.bdos(48, 0), 0xff));
@@ -1510,7 +1507,7 @@ function writtenBehind(rom) {
 test("AC8 the logged drive written behind", { timeout: 300_000 }, () => {
   writtenBehind();
   // COPY, TYPE and DIR under the shell with data on A: and a copy on B:.
-  const image = withShell(card());
+  const image = withTransient(card());
   const data = Uint8Array.from({ length: 6000 }, (_, i) => (i * 7 + 1) & 0xff);
   const text = Array.from({ length: 12 }, (_, i) => `line ${i + 1}`).join("\r\n") + "\r\n";
   volume(image, "A").write("DATA.BIN", data);

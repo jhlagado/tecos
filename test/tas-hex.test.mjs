@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createContainer } from "../tools/lib/container.mjs";
-import { standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { standardCard, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { card, machine, line, word, bytesAt } from "./lib/mon3.mjs";
 import { goTo, mon3Build, ok, toMon3 } from "./lib/mon3s2.mjs";
@@ -57,28 +58,29 @@ async function target(source, stem, constrained, initialFiles = {}) {
   for (const [name, bytes] of Object.entries(initialFiles)) volume(image, "A").write(name, bytes);
   volume(image, "A").write(`${stem}.ASM`, Buffer.from(source, "ascii"), { text: true });
   // The shell's STARTUP.CMD gets withDisplay's CON VDP 80 line, which loads VDP.SVC.
-  if (constrained) image = withShell(image);
+  if (constrained) image = withTransient(image);
   const m = machine(image, { tms: constrained, matrix: constrained });
   if (constrained) {
     assert.ok(line(m, "MON3.SVC").mon3);
     assert.equal(line(m, "GO 0").mon3, false); // leaves with MON3.SVC installed
     assert.notEqual(word(m, m.sym("VDVEC")), 0, "VDP.SVC is CRT's driver");
-    assert.equal(word(m, 6), 0x9b00, "shell, VDP.SVC and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap; 9800h since KD-488, the BIOS's console state 119 bytes smaller putting this card's stub a page higher; 9B00h with the five-page shell (ABI 6.7)
+    assert.equal(word(m, 6), 0xa000, "VDP.SVC and MON3 remain resident, SHELL.COM in no page"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap; 9800h since KD-488, the BIOS's console state 119 bytes smaller putting this card's stub a page higher; 9B00h with the five-page shell (ABI 6.7); A000h with SHELL.COM
   }
   return { m, image, svc };
 }
 
 // The native compiler reserves 400 bytes below its actual TPA top. Sample
 // its user stack and real BDOS entries only while it runs, from its entry at
-// 0100h to its warm boot: the shell's own stack is in the TPA too, at 2300h.
+// 0100h to its warm boot. SHELL.COM is loaded at 0100h again after it, so
+// only the first program run after the line counts.
 // OS private stacks lie above that top and keep their own qualification.
 function compile(m, command) {
   const top = word(m, 6), original = m.step.bind(m), entry = m.sym("BENTRY");
-  let low = top, samples = 0, bdos = 0, running = false;
+  let low = top, samples = 0, bdos = 0, running = false, done = false;
   m.step = () => {
     const sp = m.cpu.cpu.sp & 0xffff;
-    if (m.pc === 0x100) running = true;
-    else if (m.pc === 0) running = false;
+    if (m.pc === 0x100 && !done) running = true;
+    else if (m.pc === 0 && running) { running = false; done = true; }
     if (running && sp >= 0x100 && sp <= top) {
       low = Math.min(low, sp); samples++;
       if (m.pc === entry) bdos++;
@@ -107,7 +109,7 @@ function loadOnly(m, command, base) {
   return result;
 }
 
-for (const constrained of [false, true]) test(`pinned TAS HEX runs in MON3 at original and overridden bases${constrained ? " with shell and VDP.SVC resident" : ""}`, { skip: TAS.skip, timeout: 900_000 }, async () => {
+for (const constrained of [false, true]) test(`pinned TAS HEX runs in MON3 at original and overridden bases${constrained ? " with SHELL.COM, and VDP.SVC resident" : ""}`, { skip: TAS.skip, timeout: 900_000 }, async () => {
   const { m, image } = await target(PIC, "PIC", constrained);
   assert.match(compile(m, "TAS PIC PIC.HEX"), /PIC\.HEX written/);
   const raw = Buffer.from(volume(image, "A").read("PIC.HEX")), hex = parse(raw);

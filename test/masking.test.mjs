@@ -160,7 +160,7 @@ test("the erratum: CDI and MVCOPY keep interrupts on when P/V is false", () => {
     return 0x0070;
   })();
   assert.equal(erratum(m, cdi, {}, read), true, "CDI and CEI");
-  // HACC went with the history ring, which is SHELL.SVC's, in its own pages.
+  // HACC went with the resident shell's history ring.
   m.write(m.sym("XMDST"), 0);
   m.write(m.sym("XMSRC"), 0);
   assert.equal(erratum(m, m.sym("MVCOPY"), { h: 0x40, l: 0, d: 0x41, e: 0, b: 0, c: 1 }, read), true, "MVCOPY");

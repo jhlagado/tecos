@@ -12,7 +12,8 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import { Machine } from "./lib/machine.mjs";
-import { ABI, MARKS, ROOT, TEST_CLOCK, VDP_SVC, marked as lastMark, service, romFor, startupFile, volume, SHELL_SVC } from "./lib/fixtures.mjs";
+import { ABI, MARKS, ROOT, TEST_CLOCK, VDP_SVC, marked as lastMark, service, romFor, startupFile, volume } from "./lib/fixtures.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { createContainer, descriptorAt, headerChecksum, tableSum } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
@@ -77,9 +78,9 @@ function callAt(m, addr, regs) {
   Object.assign(cpu, saved, { flags });
   return a;
 }
-/** The volume services, as a program calls them, by the old operation: 0 mount, 1 unmount, 2 describe, on drive C. Their BDOS call needs the program's exit after it. */
+/** The volume services, as a program calls them, by the old operation: 0 mount, 1 unmount (service 10, retired at ABI 6.10), 2 describe, on drive C. Their BDOS call needs the program's exit after it. */
 const volSvc = (m, a, c, e = 0) => {
-  const r = callAt(m, m.sym("TEC_SVC"), { b: c, c: [ABI.TN_MOUNT, ABI.TN_UNMNT, ABI.TN_DESC][a], e });
+  const r = callAt(m, m.sym("TEC_SVC"), { b: c, c: [ABI.TN_MOUNT, 10, ABI.TN_DESC][a], e });
   warm(m);
   return r;
 };
@@ -147,20 +148,17 @@ test("all four drives are kept: a remapped D:", () => {
   assert.deepEqual(idx(m), [1, 2, 3, 5]);
 });
 
-// The shell's DIR gives a drive's free space; a reset leaves no service, so
-// each listing loads it from A: first.
+// The shell's DIR gives a drive's free space: A:SHELL.COM runs it once
+// from the bare prompt.
 function shellDir(m, line) {
-  m.command("SHELL.SVC");
-  const text = m.command(line);
-  m.command("UNLOAD");
-  return text;
+  return m.command(`A:SHELL.COM ${line}`);
 }
 const free = (text) => Number(/(\d+) free on/.exec(text)[1]);
 
 test("a selected volume of another geometry than the drive's default gets its own DPH", () => {
   const vols = [{ geometry: "G8M", label: "SYSTEM", mount: "A" }, VOLUMES[1], VOLUMES[2]];
   const image = card(vols);
-  for (const v of ["SYSTEM", "ALT"]) [volume(image, v).write("HELLO.TXT", new Uint8Array(128)), volume(image, v).write("SHELL.SVC", SHELL_SVC)];
+  for (const v of ["SYSTEM", "ALT"]) [volume(image, v).write("HELLO.TXT", new Uint8Array(128)), volume(image, v).write("SHELL.COM", SHELL_COM)];
   const m = machine(image);
   const big = shellDir(m, "DIR");
   assert.equal(mountOn(m, 0, 2), 0);
@@ -175,7 +173,7 @@ test("a drive other than A: selected with another geometry than its default's ge
   const vols = [VOLUMES[0], { geometry: "G8M", label: "WORK", mount: "B" }, VOLUMES[2]];
   const image = card(vols);
   for (const v of ["WORK", "ALT"]) volume(image, v).write("HELLO.TXT", new Uint8Array(128));
-  volume(image, "SYSTEM").write("SHELL.SVC", SHELL_SVC);
+  volume(image, "SYSTEM").write("SHELL.COM", SHELL_COM);
   const m = machine(image);
   const big = shellDir(m, "DIR B:");
   assert.equal(mountOn(m, 1, 2), 0);
@@ -193,9 +191,11 @@ test("a warm boot keeps the selection", () => {
   assert.deepEqual(idx(m), [3, 2, 0, 0]);
 });
 
-test("a drive unmounted before a reset stays so, and can be mounted after it", () => {
-  const m = machine();
-  assert.equal(volSvc(m, 1, 1), 0);
+test("a drive the card leaves empty stays so across a reset, and can be mounted after it; service 10 is refused", () => {
+  const full = machine();
+  assert.equal(volSvc(full, 1, 1), ABI.TN_EBAD, "UNMOUNT, retired at ABI 6.10");
+  assert.deepEqual(idx(full), [1, 2, 0, 0], "B: kept");
+  const m = machine(card([VOLUMES[0], { ...VOLUMES[1], mount: "-" }, VOLUMES[2], VOLUMES[3]], { drives: 2 }));
   assert.deepEqual(idx(m), [1, 0, 0, 0]);
   const top = word(m, 6);
   reset(m);
@@ -596,7 +596,7 @@ test("startup runs once per reset from the selected A:, at user 0", () => {
 
 test("startup isn't reopened by a program's exit, ^C or a warm boot, and pending lines go on across an exit", () => {
   // The shell runs the lines after its own.
-  const m = remapped(startupCard(["SHELL.SVC", "SAY", "ECHO #3"], { "SAY.COM": SAY, "SHELL.SVC": SHELL_SVC }));
+  const m = remapped(startupCard(["SHELL.COM", "SAY", "ECHO #3"], { "SAY.COM": SAY, "SHELL.COM": SHELL_COM }));
   const text = reset(m);
   assert.equal(lineCount(text, "ECHO #3"), 1, "the line after the program's exit");
   m.command("SAY");

@@ -49,7 +49,7 @@ export function qualifyAccounts({rt,input,machine,fixture,boot,rpc,pattern,rejec
   function record(id,m,obs,expected){const reading=obs.snapshot();obs.detach();validateCauses(reading,expected);
     const wrong=structuredClone(reading);for(const key of Object.keys(wrong.counts))if(/^cause\..*\.SDWRITE\.(completed|failed)$/.test(key))delete wrong.counts[key];wrong.counts['cause.wrong-constant.SDWRITE.completed']=wrong.counts['SDWRITE.attempt'];
     controls.push(rejectReading(`wrong-flush-cause-${id}`,()=>validateCauses(wrong,expected)));causes.push({id,expected,reading});return reading;}
-  for(const id of ['through-data','dirty-eviction','directory','warmboot','mount','unmount']){
+  for(const id of ['through-data','dirty-eviction','directory','warmboot','mount']){
     const m=fresh();const obs=new Observer(m,input.rows,{mode:'detailed'});
     let expected;
     if(id==='through-data'){writeRecord(m,0,128);expected={'cause.through-data.SDWRITE.completed':1};}
@@ -59,7 +59,6 @@ export function qualifyAccounts({rt,input,machine,fixture,boot,rpc,pattern,rejec
       if(id==='directory'){writeRecord(m,1,0,1);expected={'cause.directory-other-data.SDWRITE.completed':1,'cause.directory-own.SDWRITE.completed':1};}
       if(id==='warmboot'){requireReading(rpc(m,'CWBOOT').z,'warm flush failed');expected={'cause.warmboot.SDWRITE.completed':1};}
       if(id==='mount'){requireReading(!rpc(m,'VSMNT',{bc:0x0100,de:2}).carry,'mount flush failed');expected={'cause.mount.SDWRITE.completed':1};}
-      if(id==='unmount'){requireReading(!rpc(m,'VSUNM',{bc:0x0100}).carry,'unmount flush failed');expected={'cause.unmount.SDWRITE.completed':1};}
     }
     record(id,m,obs,expected);
   }

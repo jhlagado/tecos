@@ -1,30 +1,19 @@
-// SHELL.SVC's COPY, moved from the CCP: to a drive alone, never onto
-// itself, and as COPY.COM in every other case. Each run
-// boots with the shell holding the prompt, from a fresh card:
-// SYSTEM on A:, WORK on B: as on the starter card, ARCHIVE on C:, read-only.
-// The logged drive is written behind and the others coalesce. The TPA is
-// filled with a pattern before the command and must hold it, but for the
-// overlay's records, which the shell reads in at 2300h, and the shell's work
-// FCB and stack at 2240h-22FFh, live at its prompt; then ^C warm
-// boots, so every line reaches the card, before the card is read. Emulator
-// evidence.
+// SHELL.COM's COPY, moved from the CCP: to a drive alone, never onto
+// itself, and as COPY.COM in every other case. Each run boots with SHELL.COM
+// holding the prompt, from a fresh card: SYSTEM on A:, WORK on B: as on the
+// starter card, ARCHIVE on C:, read-only. The logged drive is written behind
+// and the others coalesce. ^C warm boots, so every line reaches the card,
+// before the card is read. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createContainer } from "../tools/lib/container.mjs";
-import { boot, program, volume, withShell } from "./lib/fixtures.mjs";
-import { SHELL } from "./lib/shell.mjs";
-
-/** The overlay's records in the TPA: [first, past the last]. */
-const OVERLAY = [SHELL.overlay.base, SHELL.overlay.base + SHELL.overlay.records * 128];
-/** The shell's work FCB and stack in the TPA, live at its prompt: [CFCB, STKTOP]. */
-const LIVE = [SHELL.symbols.CFCB + 0x100, SHELL.symbols.STKTOP + 0x100];
-const kept = (a) => (a < OVERLAY[0] || a >= OVERLAY[1]) && (a < LIVE[0] || a >= LIVE[1]);
+import { boot, program, volume } from "./lib/fixtures.mjs";
+import { withTransient } from "./lib/transient.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const pattern = (n, seed) => Uint8Array.from({ length: n }, (_, i) => (i * 7 + seed * 31 + (i >> 7)) & 0xff);
-const tpaByte = (a) => (a * 13 + (a >> 8) * 7 + 0x5a) & 0xff;
 const SIZES = [0, 1, 128, 157, 300];
 const copyCom = (await program("copy")).bytes;
 
@@ -46,7 +35,7 @@ function card() {
   for (const d of ["A", "B"]) for (const n of SIZES) volume(image, d).write(`S${n}.DAT`, pattern(n * 128, n + d.charCodeAt(0)));
   b.write("E157.DAT", pattern(300 * 128, 99));
   a.write("XCOPY.COM", copyCom);
-  return withShell(image);
+  return withTransient(image);
 }
 
 /** LINE's output: the lines after its own, without the next prompt. */
@@ -64,20 +53,16 @@ function run(m, line) {
   return lines.slice(at + 1).join("\n").trim();
 }
 
-/** On a fresh card: the SETUP lines, then LINE with the TPA watched, then ^C. */
+/** On a fresh card: the SETUP lines, then LINE, then ^C. */
 function trial(line, setup = []) {
   const image = card();
   const m = boot(image);
   for (const s of setup) run(m, s);
   const before = sha(image);
-  const TPA = [0x0100, m.read(6) | (m.read(7) << 8)]; // below the shell's pages
-  for (let a = TPA[0]; a < TPA[1]; a += 1) if (a < LIVE[0] || a >= LIVE[1]) m.write(a, tpaByte(a));
   const text = run(m, line);
-  let tpaChanged = 0;
-  for (let a = TPA[0]; a < TPA[1]; a += 1) if (kept(a) && m.read(a) !== tpaByte(a)) tpaChanged += 1;
   run(m, "\x03");
   assert.deepEqual(m.violations, []);
-  return { image, text, tpaChanged, unchanged: sha(image) === before };
+  return { image, text, unchanged: sha(image) === before };
 }
 
 const read = (image, d, n, user = 0) => Buffer.from(volume(image, d).read(n, { user }));
@@ -95,7 +80,6 @@ for (const [line, from, to, full] of [
     assert.equal(t.text, ref.text);
     assert.deepEqual(read(t.image, ...to), read(card(), ...from), "byte for byte");
     assert.equal(sha(t.image), sha(ref.image), "the card as the full name leaves it");
-    assert.equal(t.tpaChanged, 0, "the TPA kept");
   });
 
 for (const [name, line, setup] of [
@@ -114,7 +98,6 @@ for (const [name, line, setup] of [
     const t = trial(line, setup);
     assert.equal(t.text, "COPY?");
     assert.ok(t.unchanged, "the card byte for byte, after ^C");
-    assert.equal(t.tpaChanged, 0, "the TPA kept");
   });
 
 for (const [line, setup, from, to] of [
@@ -125,7 +108,6 @@ for (const [line, setup, from, to] of [
     const t = trial(line, setup);
     assert.equal(t.text, "COPIED 000C");
     assert.deepEqual(read(t.image, ...to), read(t.image, ...from));
-    assert.equal(t.tpaChanged, 0, "the TPA kept");
   });
 
 test("SH11 after B: and A:, a plain name is on A: again: a copy works, and one onto itself is refused", () => {
@@ -148,7 +130,7 @@ for (const [line, to] of [
     assert.deepEqual(read(t.image, "A", to), read(t.image, "A", "X.DAT"));
   });
 
-test("SH11 every other case leaves the card and prints as COPY.COM does, with the TPA kept", () => {
+test("SH11 every other case leaves the card and prints as COPY.COM does", () => {
   const cases = [];
   for (const n of SIZES) cases.push(`S${n}.DAT D${n}.DAT`, `S${n}.DAT B:D${n}.DAT`, `B:S${n}.DAT A:D${n}.DAT`);
   cases.push("S157.DAT B:E157.DAT", "NONE.DAT D.DAT", "S1.DAT C:D1.DAT");
@@ -158,7 +140,6 @@ test("SH11 every other case leaves the card and prints as COPY.COM does, with th
     const c = trial(`XCOPY ${args}`);
     assert.equal(b.text, c.text, `COPY ${args}: the text`);
     assert.equal(sha(b.image), sha(c.image), `COPY ${args}: the card`);
-    assert.equal(b.tpaChanged, 0, `COPY ${args}: the TPA kept`);
   }
 });
 
@@ -171,7 +152,7 @@ test("SH11 on a write error COPY closes the destination: the records that fit ar
   c.write("FILL.DAT", pattern(c.freeBytes() - 4096, 5));
   const room = c.freeBytes();
   volume(image, "A").write("BIG.DAT", pattern(room + 4096, 6));
-  const m = boot(withShell(image));
+  const m = boot(withTransient(image));
   assert.equal(run(m, "COPY BIG.DAT C:DST.DAT"), "WRITE ERROR");
   run(m, "\x03");
   assert.deepEqual(m.violations, []);
