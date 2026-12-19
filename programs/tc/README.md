@@ -167,7 +167,8 @@ text's own line ends. A clipboard that is missing, too large for the
 memory left or not plain text pastes nothing. When the clipboard
 cannot be written, Ctrl-X deletes nothing and the old clipboard
 stays, because the new one is written as `TC.$$$` first and takes
-the name afterwards. V can select and copy.
+the name afterwards. If the card fails at that last step the lines
+are whole in `TC.$$$`. V can select and copy.
 
 Commander keeps some files for its own work: `TC.CLP` and files of
 type `$$$`, `$$0`, `BAK` and `BA0`. E or Enter on one of these opens

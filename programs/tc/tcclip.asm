@@ -212,7 +212,10 @@ clipSay:
 
 ; The written TC.$$$ takes TC.CLP's
 ; name once any old one is gone. CY:
-; the old one cannot go.
+; the old one cannot go. A rename
+; that fails leaves the lines in
+; TC.$$$ and says so to the caller's
+; caller.
 
 clipSwap:
   ld hl,ClpName
@@ -232,14 +235,19 @@ clipSwap:
   ld bc,11
   ldir
   ld c,23
-  jp dirDo
+  call dirDo
+  ret nc
+  pop hl         ; not to clipOut: the
+  jp clipSay     ; lines stay in TC.$$$
 
 ; A character typed with lines selected
 ; replaces them with a line holding it.
 
 typeOver:
   push af
-  ld c,3         ; it and a line end
+  ld a,(Eol)
+  inc a
+  ld c,a         ; it and a line end
   call edRoom
   jr c,.no       ; viewing or full
   call span

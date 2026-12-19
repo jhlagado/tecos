@@ -214,6 +214,37 @@ test("the clipboard is written as TC.$$$ first: an old TC.CLP stays when the new
   assert.deepEqual(volume(image, "B").verify(), []);
 });
 
+test("a clipboard copy with block writes refused from each write leaves the old clipboard or the new lines whole, never neither", () => {
+  const old = clip("old\n"), fresh = clip("one\n");
+  let n = 0, kept = 0, made = 0, scratch = 0;
+  for (;; n += 1) {
+    const image = card({ "A.TXT": textFile(FOUR), "TC.CLP": old });
+    const m = open(image);
+    const w = cardWrites(m, n);
+    ctrl(m, "c", 4_000_000_000);
+    const said = rows(m)[3];
+    w.heal();
+    reboot(m);
+    const now = fileOf(image, "TC.CLP"), tmp = fileOf(image, "TC.$$$");
+    if (now?.equals(old)) kept += 1;
+    else if (now?.equals(fresh)) made += 1;
+    else {
+      assert.equal(now, undefined, `write ${n}: no partial clipboard`);
+      assert.ok(tmp?.equals(fresh), `write ${n}: the lines whole in TC.$$$`);
+      scratch += 1;
+    }
+    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), `write ${n}: the text's file`);
+    if (!w.refused) {
+      assert.equal(said, pad("Copied to TC.CLP"));
+      break;
+    }
+    assert.equal(said, pad("Clipboard not saved"), `write ${n}`);
+    assert.ok(n < 40, "the copy ends");
+  }
+  console.log(`TC clip refused writes: ${JSON.stringify({ writes: n, kept, made, scratch })}`);
+  assert.ok(kept > 0 && n > 2);
+});
+
 test("Ctrl-V with no clipboard, a clipboard that is not text or one too large pastes nothing and leaves the text unchanged", () => {
   const big = clip(`${"x".repeat(60)}\n`.repeat(380)); // 23,560 bytes of lines
   for (const [what, files, row] of [
