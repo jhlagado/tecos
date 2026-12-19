@@ -144,6 +144,107 @@ test("Backspace deletes a selection without the clipboard, Ctrl-Y deletes the li
   assert.deepEqual(m.violations, []);
 });
 
+test("a character typed with lines selected replaces them with a line holding it, in either line-end convention", () => {
+  const image = card({ "A.TXT": textFile(FOUR), "L.TXT": textFile("a\nb\nlast", { eol: "\n" }) });
+  let m = open(image);
+  key(m, KEY.DOWN);
+  key(m, KEY.DOWN, KEY.SHIFT); // two and three
+  type(m, "X");
+  assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("X"), pad("four")], "one line in their place");
+  type(m, "Y");
+  assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("XY"), pad("four")], "the cursor after the character");
+  ctrl(m, "s");
+  assert.equal(rows(m)[3], note("Saved"));
+  assert.equal(body(fileOf(image, "A.TXT")), "one\r\nXY\r\nfour\r\n");
+  quit(m);
+  m = open(image, "L.TXT");
+  key(m, KEY.DOWN);
+  key(m, KEY.DOWN);
+  key(m, KEY.UP, KEY.SHIFT); // last, with no line end, and b
+  type(m, "\t");
+  type(m, "Z");
+  ctrl(m, "s");
+  assert.equal(rows(m)[3], note("Saved"));
+  assert.equal(body(fileOf(image, "L.TXT")), "a\n\tZ\n", "a tab replaces too, and the line gets the text's end");
+  quit(m);
+  m = open(image, "A.TXT", KEY.VIEW);
+  key(m, KEY.DOWN, KEY.SHIFT);
+  type(m, "Q");
+  assert.deepEqual(rows(m), [pad("one"), pad("XY"), pad("four"), pad("View only")], "V replaces nothing");
+  key(m, KEY.ESC);
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("the clipboard is written as TC.$$$ first: an old TC.CLP stays when the new one cannot be written or it is read-only, and a stale TC.$$$ goes", () => {
+  const old = clip("old\n");
+  const free = volume(card({ "A.TXT": textFile(FOUR), "TC.CLP": old }), "B").freeBytes();
+  let image = card({ "A.TXT": textFile(FOUR), "TC.CLP": old, "FILL.DAT": new Uint8Array(free).fill(7) });
+  let m = open(image);
+  ctrl(m, "x", 4_000_000_000);
+  assert.equal(rows(m)[3], pad("Clipboard not saved"), "a full disk");
+  assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("two"), pad("three")], "nothing cut");
+  key(m, KEY.ESC);
+  quit(m);
+  reboot(m);
+  assert.ok(fileOf(image, "TC.CLP").equals(old), "the old clipboard byte for byte");
+  assert.equal(fileOf(image, "TC.$$$"), undefined, "no scratch left");
+  assert.deepEqual(volume(image, "B").verify(), []);
+
+  image = card({ "A.TXT": textFile(FOUR), "TC.CLP": { bytes: old, readOnly: true } });
+  m = open(image);
+  ctrl(m, "c", 4_000_000_000);
+  assert.equal(rows(m)[3], pad("Clipboard not saved"), "a read-only clipboard");
+  key(m, KEY.ESC);
+  quit(m);
+  reboot(m);
+  assert.ok(fileOf(image, "TC.CLP").equals(old));
+  assert.equal(fileOf(image, "TC.$$$"), undefined, "no scratch left");
+  assert.deepEqual(volume(image, "B").verify(), []);
+
+  image = card({ "A.TXT": textFile(FOUR), "TC.CLP": old, "TC.$$$": textFile("stale\n") });
+  m = open(image);
+  ctrl(m, "c", 4_000_000_000);
+  assert.equal(rows(m)[3], pad("Copied to TC.CLP"));
+  key(m, KEY.ESC);
+  quit(m);
+  reboot(m);
+  assert.ok(fileOf(image, "TC.CLP").equals(clip("one\n")), "the new clipboard");
+  assert.equal(fileOf(image, "TC.$$$"), undefined, "the stale scratch gone");
+  assert.deepEqual(volume(image, "B").verify(), []);
+});
+
+test("a clipboard copy with block writes refused from each write leaves the old clipboard or the new lines whole, never neither", () => {
+  const old = clip("old\n"), fresh = clip("one\n");
+  let n = 0, kept = 0, made = 0, scratch = 0;
+  for (;; n += 1) {
+    const image = card({ "A.TXT": textFile(FOUR), "TC.CLP": old });
+    const m = open(image);
+    const w = cardWrites(m, n);
+    ctrl(m, "c", 4_000_000_000);
+    const said = rows(m)[3];
+    w.heal();
+    reboot(m);
+    const now = fileOf(image, "TC.CLP"), tmp = fileOf(image, "TC.$$$");
+    if (now?.equals(old)) kept += 1;
+    else if (now?.equals(fresh)) made += 1;
+    else {
+      assert.equal(now, undefined, `write ${n}: no partial clipboard`);
+      assert.ok(tmp?.equals(fresh), `write ${n}: the lines whole in TC.$$$`);
+      scratch += 1;
+    }
+    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), `write ${n}: the text's file`);
+    if (!w.refused) {
+      assert.equal(said, pad("Copied to TC.CLP"));
+      break;
+    }
+    assert.equal(said, pad("Clipboard not saved"), `write ${n}`);
+    assert.ok(n < 40, "the copy ends");
+  }
+  console.log(`TC clip refused writes: ${JSON.stringify({ writes: n, kept, made, scratch })}`);
+  assert.ok(kept > 0 && n > 2);
+});
+
 test("Ctrl-V with no clipboard, a clipboard that is not text or one too large pastes nothing and leaves the text unchanged", () => {
   const big = clip(`${"x".repeat(60)}\n`.repeat(380)); // 23,560 bytes of lines
   for (const [what, files, row] of [
