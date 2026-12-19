@@ -52,68 +52,41 @@ arith2:
 ; produce VK_ERR.
 
 kindOp:
-  ld a,(KL)
-  add a,a        ; Index the pair of
-                 ; kinds as
-                 ; left*4+right.
-  add a,a
-  ld c,a
-  ld a,(KR)      ; The right kind fills
-                 ; the low two bits.
-  or c
-  ld c,a
-  ld a,(OPX)     ; Which table depends
-                 ; on the operator.
-  ld hl,KTABP    ; Each table lists the
-                 ; pairs allowed.
+  ld a,(OPX)
   cp 5
-  jr z,.scan     ; Add has its own list
-                 ; of pairs.
-  ld hl,KTABM
+  jr z,.pm
   cp 6
-  jr z,.scan     ; And so has subtract.
+  jr nz,.bad
 
-.bad:
-  ld a,VK_ERR    ; Not listed, or not +
-                 ; or -.
+.pm:
+  ld b,a         ; 5 (+) or 6 (-).
+  ld a,(KR)
+  ld c,a
+  ld a,(KL)
+  inc c          ; KR of 0 gives KL for
+  dec c          ; both + and -.
+  jr z,.set
+  bit 0,b        ; Bit 0 set for +.
+  jr z,.sub
+  or a           ; Add: KL=0 keeps KR.
+  ret z
+  jr .bad
+
+.sub:
+  cp c           ; Equal non-err kinds
+  jr nz,.bad     ; cancel to absolute.
+  cp VK_ERR
+  jr z,.bad
+  xor a
   jr .set
 
-.scan:
-  ld a,(hl)      ; Each entry: the pair,
-                 ; then the resulting
-                 ; kind.
-  inc hl
-  inc a          ; FFh ends the list.
-  jr z,.bad
-  dec a
-  cp c
-  ld a,(hl)      ; Keep the result
-                 ; ready; LD spares the
-                 ; flags.
-  inc hl
-  jr nz,.scan
+.bad:
+  ld a,VK_ERR
 
 .set:
   ld (KR),a      ; This is the kind of
                  ; the whole operation.
   ret
-
-; A pair of kinds, then the kind of
-; the sum.
-
-KTABP:    DB    1,VK_REL
-  DB 4,VK_REL
-  DB 2,VK_HIGH
-  DB 8,VK_HIGH
-  DB $FF
-
-; The same, for a difference.
-
-KTABM:    DB    4,VK_REL
-  DB 8,VK_HIGH
-  DB 5,VK_ABS
-  DB 10,VK_ABS
-  DB $FF
 
 ; fwdOp combines a forward value with a
 ; known one. Only symbol+constant,
@@ -417,12 +390,29 @@ absV:
                  ; likewise.
   ld hl,VR
   call m,neg3
-  ld hl,0        ; VA and VQ are next to
-                 ; each other.
-  ld (VA),hl     ; VA and VQ start at
-                 ; zero together.
-  ld (VA+2),hl
-  ld (VA+4),hl
+  ld de,VA       ; VA and VQ start at
+  ld b,6         ; zero together.
+  jp clrB
+
+; vaOp applies opcode A (ADC or SBC)
+; between VA and (HL) into VA. Leaves
+; carry from the top byte.
+
+vaOp:
+  ld (.op),a
+  ld de,VA
+  ld b,3
+  or a
+
+.loop:
+  ld a,(de)
+
+.op:
+  adc a,(hl)
+  ld (de),a
+  inc hl
+  inc de
+  djnz .loop
   ret
 
 ; opMul multiplies magnitudes by shift
@@ -440,22 +430,9 @@ opMul:
   rra            ; RRA moves bit 0 into
                  ; carry.
   jr nc,.skip
-  ld hl,VA
-  ld de,VL       ; VL has been doubled
-                 ; once per bit so far.
-  ld b,3         ; Add VL into the sum,
-                 ; all three bytes.
-  or a
-
-.add:
-  ld a,(de)      ; Carry-free start for
-                 ; a 24-bit add.
-  adc a,(hl)
-  ld (hl),a
-  inc hl
-  inc de
-  djnz .add      ; All three bytes,
-                 ; carrying.
+  ld hl,VL       ; Add VL into VA, all
+  ld a,$8E       ; three bytes.
+  call vaOp
   jp c,erRng     ; Carry past bit 23 of
                  ; the sum.
 
@@ -564,35 +541,16 @@ divide:
   ld hl,VQ       ; VQ makes room for the
                  ; new quotient bit.
   call shl3
-  ld hl,VA       ; Trial subtraction
-                 ; into VT.
-  ld de,VR
-  ld b,3
-  ld iy,VT       ; IY walks the trial
-                 ; bytes.
-  or a
+  ld hl,VR       ; Try VA - VR in place.
+  ld a,$9E       ; Opcode of SBC A,(HL).
+  call vaOp
+  jr nc,.set     ; No borrow: it fit.
+  ld hl,VR       ; Borrow: restore VA.
+  ld a,$8E       ; Opcode of ADC A,(HL).
+  call vaOp
+  jr .next
 
-.sub:
-  ld a,(hl)
-  ex de,hl       ; The divisor is at DE;
-                 ; swap to subtract it.
-  sbc a,(hl)
-  ex de,hl
-  ld (iy+0),a
-  inc hl         ; Each pointer moves to
-                 ; the next byte up.
-  inc de
-  inc iy
-  djnz .sub      ; All three bytes,
-                 ; borrowing.
-  jr c,.next     ; Borrow: VA is still
-                 ; less than the
-                 ; divisor.
-  ld hl,VT       ; Subtraction fits.
-                 ; VT holds the new
-                 ; remainder.
-  ld de,VA
-  call mv3
+.set:
   ld hl,VQ       ; And the new quotient
                  ; bit is 1.
   set 0,(hl)

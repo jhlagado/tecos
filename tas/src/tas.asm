@@ -46,6 +46,8 @@
 ; source costs no pending references for
 ; them. A negative size here is an
 ; error, which says the code has reached
-; BSS0 and BSS0 must move up a page.
+; BSS0 or the page scalars have reached
+; NAMBUF.
 
   DS (BSS0-$)>>15
+  DS (NAMBUF-(HDP+2))>>15

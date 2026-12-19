@@ -54,10 +54,9 @@ dbgPut:
   push hl
   ld hl,(DBGP)   ; The next free byte.
   ld (hl),a
-  inc l
+  inc l          ; 128 bytes held when L
+                 ; wraps to zero.
   ld (DBGP),hl   ; Its successor.
-  ld a,l         ; 128 bytes held?
-  or a
   pop hl
   ret nz
   push hl        ; The caller's
@@ -323,10 +322,7 @@ merge:
   ld b,(hl)
   ex de,hl       ; HL takes the key of
   call keyAt     ; DE's.
-  ld a,(hl)
-  inc hl         ; Value's low byte.
-  ld h,(hl)
-  ld l,a         ; HL is its value.
+  call nextHL    ; HL is its value.
   or a           ; Carry if DE's first
                  ; is the smaller.
   sbc hl,bc
@@ -350,13 +346,8 @@ merge:
                  ; joins the result.
   ld (MTAIL),hl  ; Its link is where the
                  ; next one goes.
-  ld a,(hl)      ; HL moves along its
+  jp nextHL      ; HL moves along its
                  ; list.
-  inc hl
-  ld h,(hl)
-  ld l,a         ; HL at its next
-                 ; record.
-  ret
 
 .deres:
   ex de,hl       ; What is left of the

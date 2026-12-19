@@ -13,12 +13,11 @@
 tbgArgs:
   ld hl,DEFDMA   ; The tail's length.
   ld b,(hl)
+  inc b
 
 .next:
-  ld a,b         ; Past the tail: no /C.
-  or a
+  dec b          ; Past the tail: no /C.
   ret z
-  dec b
   inc hl
   ld a,(hl)
   cp '/'
@@ -78,8 +77,7 @@ tbgOpen:
   call .part
   ld (hl),'.'
   inc hl
-  ld de,FRAMES+9
-  ld b,3
+  ld b,3         ; DE is now FRAMES+9.
   call .part
   ld (FLDP),hl
   ld de,FLDBUF+2
@@ -265,22 +263,6 @@ fdByte:
   pop hl
   ret
 
-; fdCount adds the count HL to the
-; fields: a byte, or 255 and a word.
-
-fdCount:
-  ld a,h
-  or a
-  jr nz,.big
-  ld a,l
-  cp 255
-  jr nz,fdByte
-
-.big:
-  ld a,255
-  call fdByte
-  jr fdWord
-
 ; fdText adds the text from HL to DE,
 ; less than 255 bytes, to the fields
 ; with its count. Changes A, B and HL.
@@ -456,19 +438,20 @@ tsName:
 ; DE at its entry in the table. A label
 ; beside an instruction, or a directive
 ; other than data, goes first in a
-; record of its own. Keeps all
-; registers.
+; record of its own. Keeps AF, DE and
+; HL.
 
 tsOp:
   push af
   push de
   push hl
   ld a,(de)
-  or a
-  ld a,0         ; An instruction.
-  jp p,.kind
-  ld a,(de)
-  and $7F
+  sub $80
+  jr nc,.dir
+  xor a          ; An instruction.
+  jr .kind
+
+.dir:
   ld e,a
   ld d,0
   ld hl,DKIND
@@ -625,10 +608,9 @@ tsEnd0:
   ld de,(DEFSP)  ; The reference, to the
   call refOf     ; head.
   push af
-  ld a,c
-  call hdByte
-  ld a,b
-  call hdByte
+  ld h,b
+  ld l,c
+  call hdWord
   pop af
   call nz,hdByte
   ld a,(STKIND)  ; An equate has no
@@ -833,6 +815,9 @@ tsClr:
 ; Keeps HL.
 
 tsLineE:
+  ld a,(TBGC)    ; Comments and blanks
+  or a           ; only go in with /C.
+  ret z
   push hl
   ld a,(PCTL)    ; A line kept whole is
                  ; written.
@@ -870,7 +855,8 @@ tsLineE:
   dec a
   ld (LBLANK),a
   ld a,16
-  call tsBare
+  call tsHead
+  call tsRec
   jr .out
 
 .code:
@@ -928,30 +914,11 @@ tsLineE:
   pop hl
   ret
 
-; tsBare writes a record of kind A with
-; nothing after it, only with comments.
-
-tsBare:
-  ld b,a
-  ld a,(TBGC)
-  or a
-  ret z
-  ld a,b
-  call tsHead
-  jp tsRec
-
 ; tsCmt writes a comment record of kind
 ; A, with a place byte C unless FFh, its
-; text after the ; at HL. Only with
-; comments. Keeps HL.
+; text after the ; at HL. Keeps HL.
 
 tsCmt:
-  ld b,a
-  ld a,(TBGC)
-  or a
-  ret z
-  push hl
-  ld a,b
   call tsHead
   ld a,c
   inc a
@@ -960,7 +927,6 @@ tsCmt:
   call hdByte
 
 .text:
-  pop hl
   push hl
   inc hl
   call txtEnd
@@ -970,7 +936,8 @@ tsCmt:
 
 ; txtEnd gives DE the end of the text at
 ; HL on its line, less blanks at its
-; end. Keeps HL.
+; end. trimR trims blanks back from DE
+; to HL. Keeps HL.
 
 txtEnd:
   ld d,h
@@ -979,15 +946,15 @@ txtEnd:
 .fwd:
   ld a,(de)
   cp LF
-  jr z,.back
+  jr z,trimR
   cp CR
-  jr z,.back
+  jr z,trimR
   cp EOFCH
-  jr z,.back
+  jr z,trimR
   inc de
   jr .fwd
 
-.back:
+trimR:
   ld a,e
   cp l
   jr nz,.chk
@@ -999,9 +966,9 @@ txtEnd:
   dec de
   ld a,(de)
   cp ' '
-  jr z,.back
+  jr z,trimR
   cp 9
-  jr z,.back
+  jr z,trimR
   inc de
   ret
 
@@ -1011,6 +978,9 @@ txtEnd:
 
 tsVerb:
   push af
+  ld a,(TBGC)
+  or a
+  jr z,.ret
   push bc
   push de
   push hl
@@ -1019,24 +989,12 @@ tsVerb:
   ld (UNDER),a
   xor a
   ld (LBLANK),a
-  ld a,(TBGC)
-  or a
-  jr z,.out
   ld a,17
   call tsHead
   ld hl,(LINEP)
   push hl
-
-.lead:
-  ld a,(hl)      ; A line of % from its
-                 ; %.
-  inc hl
-  cp ' '
-  jr z,.lead
-  cp 9
-  jr z,.lead
-  dec hl
-  cp '%'
+  call skipB     ; A line of % from its
+  cp '%'         ; %.
   jr nz,.whole
   ex (sp),hl
 
@@ -1044,9 +1002,11 @@ tsVerb:
   pop hl
   call txtEnd
   call tsText
-
-.out:
   jp popRet      ; The registers back.
+
+.ret:
+  pop af
+  ret
 
 ; tsPath builds an include's record, HL
 ; past the closing quote of the path at
@@ -1117,7 +1077,6 @@ tsIncQ:
   ld a,(DEP0)
   cp b
   ret z
-  jr tsInc
 
 ; tsInc writes the include's record once
 ; its file is open. Keeps HL.
@@ -1214,11 +1173,7 @@ tsScope:
   ld a,'P'
   call spl16
   pop hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  or h
+  call nextHL
   jr nz,.each
   ret
 
@@ -1230,12 +1185,7 @@ nmEnt:
   push hl
   ld de,NMBUF
   ld b,16
-  xor a
-
-.zero:
-  ld (de),a
-  inc de
-  djnz .zero
+  call clrB
   push hl
   ld de,RNAME
   add hl,de
@@ -1259,16 +1209,16 @@ nmEnt:
   ld a,(hl)
   ld (NMBUF+9),a
   inc hl
-  ld c,(hl)      ; The flags.
-  xor a
-  bit 7,c
-  jr z,.und
-  ld a,8         ; Defined.
-
-.und:
+  ld c,(hl)      ; The flags: bits 7,6
+  ld a,c         ; to 3,2; bit 3 to 0;
+  rlca           ; bit 0 to 1.
+  rlca
+  rlca
+  rlca
+  and $0C
   bit 3,c
   jr z,.lab
-  or 1           ; A label.
+  inc a          ; A label.
 
 .lab:
   bit 0,c
@@ -1276,11 +1226,6 @@ nmEnt:
   or 2           ; Data.
 
 .dat:
-  bit 6,c
-  jr z,.neg
-  or 4           ; Negative.
-
-.neg:
   ld (NMBUF+10),a
   inc hl
   inc hl

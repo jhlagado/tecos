@@ -164,26 +164,8 @@ digits:
 
 .loop:
   ld a,(hl)
-  cp ' '         ; A control byte would
-                 ; fold onto a digit.
-  ret c          ; Below space: stop, no
-                 ; digit.
-  or $20         ; Bit 5 folds a letter
-                 ; to lower case.
-  sub '0'        ; Digits have it set
-                 ; already.
-  cp 10
-  jr c,.digit    ; Decimal digits are
-                 ; done.
-  sub 'a'-'0'    ; Letters a to f follow
-                 ; digits.
-  cp 6           ; Six letters are valid
-                 ; hexadecimal digits.
-  ret nc
-  add a,10       ; A through F are 10
-                 ; through 15.
-
-.digit:
+  call hexDig    ; Carry: valid hex
+  ret nc         ; digit in A (0..15).
   cp c           ; A digit of a larger
                  ; radix ends the
                  ; number.
@@ -325,20 +307,26 @@ escape:
 hex1:
   ld a,(hl)
   inc hl
+  call hexDig
+  ret c
+  jp erStr
+
+; hexDig turns A into a hex digit 0..15
+; with carry set, or NC if not one.
+
+hexDig:
   cp ' '         ; Below space is no
-                 ; digit.
-  jp c,erStr
-  or $20         ; Bit 5 folds letters
-                 ; to lower case.
-  sub '0'
+  ccf            ; digit.
+  ret nc
+  or $20         ; Fold letters to lower
+  sub '0'        ; case.
   cp 10
-  ret c          ; Decimal digits are
-                 ; done.
+  ret c          ; Decimal digits: 0..9.
   sub 'a'-'0'
-  cp 6           ; Six letters are
-                 ; valid.
-  jp nc,erStr
+  cp 6           ; Letters a..f.
+  ret nc
   add a,10
+  scf
   ret
 
 ; Each escape's selector, then the byte

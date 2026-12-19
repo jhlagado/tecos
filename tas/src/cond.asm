@@ -28,11 +28,15 @@ pctOth:
                  ; follow.
 
 PpWords:
-  DB "IF",0,"ELSE",0,"ENDIF",0,"INCLUDE",0,0
+  ISTR "IF"
+  ISTR "ELSE"
+  ISTR "ENDIF"
+  ISTR "INCLUDE"
+  DB 0
 
-; wordNo finds NAMBUF among the words at
-; DE. Returns A its number from 1, or 0.
-; Keeps HL.
+; wordNo finds NAMBUF among the bit-7
+; terminated words at DE. Returns A its
+; number from 1, or 0. Keeps HL.
 
 wordNo:
   push hl
@@ -40,49 +44,37 @@ wordNo:
 
 .next:
   ld a,(de)
-  or a           ; A second zero ends
-                 ; the list.
+  or a           ; A zero ends the list.
   jr z,.none
   inc c          ; C numbers the words.
   ld hl,NAMBUF   ; Compare a word
                  ; against the whole
                  ; name.
   ld a,(NAMLEN)
-  ld b,a         ; B counts the name. An
-                 ; empty one can't
-                 ; match.
+  ld b,a
 
 .cmp:
   ld a,(de)
-  or a
-  jr z,.end      ; A zero in the word
-                 ; means it ended early.
-  cp (hl)
-  jr nz,.skip    ; A mismatch skips
-                 ; this table entry.
-  inc de
-  inc l
-  djnz .cmp      ; The name may be
-                 ; shorter than the
-                 ; word.
-  ld a,(de)      ; The name ran out: the
-                 ; word must have too.
-  or a
+  xor (hl)       ; 0 same, 80h same and
+  jr z,.same     ; last.
+  cp $80
+  jr nz,.skip
+  dec b
   jr z,.hit
 
 .skip:
   ld a,(de)      ; Pass the rest of this
                  ; word.
   inc de
-  or a
-  jr nz,.skip    ; Stop after this
-                 ; word's zero.
+  rlca
+  jr nc,.skip
   jr .next
 
-.end:
-  inc de         ; The word ended first:
-                 ; not this one, either.
-  jr .next
+.same:
+  inc de
+  inc l
+  djnz .cmp
+  jr .skip
 
 .hit:
   ld a,c         ; The word's number.

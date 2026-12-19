@@ -85,9 +85,8 @@ hxWrite:
   ldir
   call clr24     ; The rest of the FCB
                  ; zero.
-  ld de,HXFCB
   ld c,FBOPEN
-  call bdosOk
+  call hxBdos
   ld hl,OUTFCB
   ld bc,HXWORK
   call fcbSet
@@ -97,9 +96,7 @@ hxWrite:
   jp z,erDisk
   ld hl,HXOUT
   ld (HXOP),hl
-  ld hl,0
-  ld (HXPOS),hl
-  dec hl
+  ld hl,$FFFF
   ld (HXREC),hl
   call orgOf     ; The image's origin.
   ld (HXADDR),hl
@@ -116,9 +113,26 @@ hxWrite:
   ld a,h
   or l
   jr z,.eof
-  call hxAtGap
-  jr nz,.record
+  ld bc,16       ; At most 16 bytes a
+  call .min      ; record.
   ld hl,(HXGAPP)
+  ld a,h
+  or l
+  jr z,.emit
+  inc hl         ; Distance to the next
+  inc hl         ; gap.
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ld hl,(HXADDR)
+  ex de,hl
+  or a
+  sbc hl,de
+  ld a,h
+  or l
+  jr nz,.clamp
+  ld hl,(HXGAPP)    ; At a gap: step
+                    ; past it.
   ld e,(hl)
   inc hl
   ld d,(hl)
@@ -129,56 +143,48 @@ hxWrite:
   ld c,(hl)
   inc hl
   ld b,(hl)
-  ld hl,(HXADDR)
-  add hl,bc
-  ld (HXADDR),hl
   ld hl,(HXPOS)
   add hl,bc
   ld (HXPOS),hl
-  ld hl,(HXLEFT)
-  or a
-  sbc hl,bc
-  ld (HXLEFT),hl
+  call .adv
   jr .next
 
-.record:
-  ld hl,(HXADDR)
-  ld (HXROW),hl
+.clamp:
+  call .min      ; Stop before the gap.
+
+.emit:
   xor a
-  ld (HXCOUNT),a
-
-.gather:
-  call hxGet
-  ld hl,HXDATA
-  ld e,a
-  ld a,(HXCOUNT)
-  ld c,a
-  ld b,0
-  add hl,bc
-  ld (hl),e
-  inc a
-  ld (HXCOUNT),a
+  ld (HXSUM),a
+  ld a,':'
+  call hxPut
+  ld a,c         ; Count, 1 to 16.
+  call hxByte
   ld hl,(HXADDR)
-  inc hl
-  ld (HXADDR),hl
-  ld hl,(HXPOS)
-  inc hl
-  ld (HXPOS),hl
-  ld hl,(HXLEFT)
-  dec hl
-  ld (HXLEFT),hl
   ld a,h
-  or l
-  jr z,.send
-  ld a,(HXCOUNT)
-  cp 16
-  jr z,.send
-  call hxAtGap
-  jr nz,.gather
+  call hxByte
+  ld a,l
+  call hxByte
+  xor a          ; Record type 00.
+  call hxByte
+  push bc        ; Kept for .adv.
+  ld b,c
 
-.send:
-  call hxRecord
-  jr .next
+.data:
+  push bc
+  call hxGet
+  pop bc
+  call hxByte
+  djnz .data
+  ld a,(HXSUM)
+  neg
+  call hxByte
+  ld a,13
+  call hxPut
+  ld a,10
+  call hxPut
+  pop bc
+  call .adv
+  jp .next
 
 .eof:
   ld hl,HXEOF
@@ -192,10 +198,8 @@ hxWrite:
   jr .text
 
 .pad:
-  ld hl,(HXOP)
-  ld de,HXOUT
-  or a
-  sbc hl,de
+  ld a,(HXOP)
+  cp LOW(HXOUT)
   jr z,.close
   ld a,$1A
   call hxPut
@@ -205,53 +209,64 @@ hxWrite:
   call tbd0
   inc a
   jp z,erDisk
-  ld de,HXFCB
   ld c,FBCLOSE
-  call bdosOk
-  ld de,HXFCB
+  call hxBdos
   ld c,FBDEL
-  call bdosOk
+  call hxBdos
   xor a
   ld (HXFCB+1),a
   inc a
   ld (HXREADY),a
   ret
 
-; Z means the next gap starts here.
+; Clamp BC to HL when HL < BC.
 
-hxAtGap:
-  ld hl,(HXGAPP)
+.min:
   ld a,h
-  or l
-  jr z,.none
-  inc hl
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ld hl,(HXADDR)
   or a
-  sbc hl,de
+  ret nz
+  ld a,l
+  cp c
+  ret nc
+  ld c,a
   ret
 
-.none:
-  or 1
+; Advance HXADDR and take BC from
+; HXLEFT.
+
+.adv:
+  ld hl,(HXADDR)
+  add hl,bc
+  ld (HXADDR),hl
+  ld hl,(HXLEFT)
+  or a
+  sbc hl,bc
+  ld (HXLEFT),hl
   ret
+
+; Run BDOS function C on HXFCB.
+
+hxBdos:
+  ld de,HXFCB
+  jp bdosOk
 
 ; Read the byte at the raw file offset,
-; caching one random-access record.
+; caching one random-access record, and
+; advance HXPOS.
 
 hxGet:
   ld hl,(HXPOS)
+  inc hl
+  ld (HXPOS),hl
+  dec hl
   ld a,l
   and 127
   push af
-  ld b,7
-
-.shift:
-  srl h
-  rr l
-  djnz .shift
+  add hl,hl      ; Offset over 128.
+  ld l,h
+  ld a,0
+  rla
+  ld h,a
   push hl
   ld de,(HXREC)
   or a
@@ -277,41 +292,6 @@ hxGet:
   ld a,(hl)
   ret
 
-; One data record, up to sixteen bytes.
-; The checksum covers count, address,
-; type zero and all of the data.
-
-hxRecord:
-  xor a
-  ld (HXSUM),a
-  ld a,':'
-  call hxPut
-  ld a,(HXCOUNT)
-  call hxByte
-  ld hl,(HXROW)
-  ld a,h
-  call hxByte
-  ld a,l
-  call hxByte
-  xor a
-  call hxByte
-  ld hl,HXDATA
-  ld a,(HXCOUNT)
-  ld b,a
-
-.data:
-  ld a,(hl)
-  call hxByte
-  inc hl
-  djnz .data
-  ld a,(HXSUM)
-  neg
-  call hxByte
-  ld a,13
-  call hxPut
-  ld a,10
-  jr hxPut
-
 ; Add A to the checksum and print it.
 ; All other registers are kept.
 
@@ -332,29 +312,24 @@ hxByte:
   pop af
 
 .digit:
-  and 15
-  add a,'0'
-  cp '9'+1
-  jr c,.put
-  add a,7
+  and $0F
+  add a,$90
+  daa
+  adc a,$40
+  daa
 
 ; Into hxPut, which follows.
 
-.put:
-
-; Buffered CP/M text. Keep BC, DE, HL.
+; Buffered CP/M text. HXOUT fills the
+; top half of WBUF's first page, so L
+; wraps to 0 when full. Keep BC, DE, HL.
 
 hxPut:
   push hl
-  push de
   ld hl,(HXOP)
   ld (hl),a
-  inc hl
+  inc l
   ld (HXOP),hl
-  ld de,HXOUT+128
-  or a
-  sbc hl,de
-  pop de
   pop hl
   ret nz
   push hl

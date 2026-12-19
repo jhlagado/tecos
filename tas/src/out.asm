@@ -57,12 +57,15 @@ output:
                  ; 10000h is refused.
 
 .fits:
+  ld hl,(WRECN)  ; Make the work file
+  ld a,h         ; unless a slide
+  or l           ; already did.
+  call z,outMk
+  jp outTail
 
 ; outMk makes the work file NAME.$$O,
 ; removing any left from an earlier
-; build. The window calls this part on
-; its own, with a return in place
-; of outRec.
+; build.
 
 outMk:
   ld hl,OUTFCB   ; A read-only output
@@ -74,6 +77,8 @@ outMk:
   ld bc,TxtDbg
   call roTest
   call workNm
+  call clr24     ; Clear extent and
+                 ; random record fields.
   call tDel      ; A stale work file
                  ; would block the make.
   call tMake     ; A fresh, empty work
@@ -81,70 +86,7 @@ outMk:
   inc a          ; FFh: no directory
                  ; entry free.
   jp z,erDisk
-
-; outRec writes the image a record at a
-; time, starting from memory IMGBASE.
-
-outRec:
-
-; Start at the first record.
-
-  ld hl,(IMGBASE)
-
-.rec:
-  ld (OUTP),hl   ; OUTP is the record
-                 ; being written.
-  ld de,(PTR)    ; Compare the record
-                 ; with the image's end.
-  or a
-  sbc hl,de      ; Past the end: all
-                 ; written.
-
-; Carry clear: none left.
-
-  jr nc,outClose
-  ld hl,RECLEN   ; Does this record pass
-                 ; the image's end?
-  ld de,(OUTP)
-  add hl,de      ; HL is the end of this
-                 ; record.
-  ex de,hl
-  ld hl,(PTR)
-  or a
-  sbc hl,de      ; Carry: the record
-                 ; passes the end.
-  jr nc,.full
-  ld de,(PTR)    ; The end of the data.
-  ld b,l         ; L is the zeros to
-                 ; pad, negated.
-  xor a          ; Zero padding, as a
-                 ; COM has it.
-
-.pad:
-  ld (de),a
-  inc de
-  inc b          ; B counts up to zero.
-  jr nz,.pad
-
-.full:
-  ld de,(OUTP)   ; The record goes out
-                 ; straight from the
-                 ; image.
-  call dma       ; The record is written
-                 ; from where it stands.
-  ld de,TMPFCB
-  ld c,FBWRITE   ; Sequential, as
-                 ; nothing moves the
-                 ; file.
-  call BDOS
-  or a           ; Non-zero: the write
-                 ; failed.
-  jp nz,erDisk
-  ld hl,(OUTP)
-  ld de,RECLEN   ; On to the next 128
-                 ; bytes.
-  add hl,de
-  jr .rec
+  ret
 
 ; outClose closes the work file and
 ; clears TED.ERR, then moves the old
@@ -218,7 +160,7 @@ outClose:
   call putOut
   inc a          ; FFh: the rename
                  ; failed.
-  jp z,erRename
+  jr z,errWork
 
 .placed:
   call dbgShip   ; The debug file goes
@@ -265,9 +207,14 @@ TxtHold:
 ; holding name, NAME.$$P, from OUTFCB.
 
 holdNm:
+  ld bc,TxtHold  ; The holding type.
+
+; outTmp names TMPFCB from OUTFCB with
+; type BC.
+
+outTmp:
   ld hl,OUTFCB
   ld de,TMPFCB
-  ld bc,TxtHold  ; The holding type.
   jp namTyp
 
 ; aside renames the old output,
@@ -319,22 +266,15 @@ cpOut:
 
 ; workNm names NAME.$$O in the work
 ; file's FCB, the output's drive
-; and name. Changes BC, DE, HL and
-; flags; A is kept.
+; and name.
 
 workNm:
-  push af
-  ld hl,OUTFCB
-  ld de,TMPFCB
   ld bc,TxtWork
   ld a,(HXREADY)
   or a
-  jr z,.name
+  jr z,outTmp
   ld bc,HXWORK
-
-.name:
-  pop af
-  jp namTyp
+  jr outTmp
 
 ; roqOut tests the output, as roq does,
 ; then closes it; roqC the same with
@@ -405,11 +345,14 @@ fcbSet:
 
 ; clr24 clears 24 bytes at DE, the
 ; rest of an FCB after its name.
+; clrB clears B bytes at DE.
 
 clr24:
+  ld b,24
+
+clrB:
   xor a          ; The rest of a fresh
                  ; FCB.
-  ld b,24
 
 .z:
   ld (de),a      ; Extent, counts and

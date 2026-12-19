@@ -45,21 +45,14 @@ tsOff:
 
 ; tsItB writes a DB item's field, a
 ; byte; tsItW a DW item's, a word. Both
-; keep all registers.
+; keep BC, DE and HL.
 
 tsItB:
-  push af
   ld a,3
-  jr tsIt
+  jr tsItem
 
 tsItW:
-  push af
   ld a,1
-
-tsIt:
-  call tsItem
-  pop af
-  ret
 
 ; tsItem writes a DB or DW item's field,
 ; of kind A. Keeps all registers.
@@ -68,15 +61,28 @@ tsItem:
   ld (FKIND),a
   jr tsFld
 
+; tsD0 writes a directive's first
+; operand, its text from SPS to HL; tsD1
+; its second. Both keep BC, DE and HL.
+
+tsD1:
+  ld a,1
+  jr tsD
+
+tsD0:
+  xor a
+
+tsD:
+  ld (SPE),hl
+
 ; tsF0 writes a directive's operand A, 0
-; or 1, as a field of kind 0. Keeps all
-; registers.
+; or 1, as a field of kind 0. Keeps BC,
+; DE and HL.
 
 tsF0:
   ld (FLDOFF),a
   xor a
-  ld (FKIND),a
-  jr tsFld
+  jr tsItem
 
 ; tsImm writes the field of an immediate
 ; operand at IX, of class A less C_N: a
@@ -103,7 +109,7 @@ tsImm:
 
 ; tsIns writes the field of kind A of
 ; the operand at IX, at the cursor.
-; Keeps all registers.
+; Keeps all registers but the flags.
 
 tsIns:
   cp 4           ; (IX) has no text.
@@ -125,43 +131,29 @@ tsIns:
 
 ; tsFld writes the field of kind FKIND
 ; at offset FLDOFF, its text from SPS to
-; SPE. Keeps all registers, and the name
-; TAS has read.
+; SPE. Keeps all registers.
 
 tsFld:
   push af
   push bc
   push de
   push hl
-  call nmKeep
+  ld hl,(SPS)    ; Blanks at its end go.
+  ld de,(SPE)
+  call trimR
+  ld (TKEND),de  ; Hold the end byte so
+  ld a,(de)      ; a zero stops scans.
+  push de
+  push af
+  xor a
+  ld (de),a
   call .work
-  call nmBack
+  pop af
+  pop de
+  ld (de),a
   jp popRet      ; The registers back.
 
 .work:
-  ld hl,(SPE)    ; Blanks at its end go.
-  ld de,(SPS)
-
-.trim:
-  ld a,l
-  cp e
-  jr nz,.tchk
-  ld a,h
-  cp d
-  jr z,.trimd
-
-.tchk:
-  dec hl
-  ld a,(hl)
-  cp ' '
-  jr z,.trim
-  cp 9
-  jr z,.trim
-  inc hl
-
-.trimd:
-  ld (TKEND),hl
-  ex de,hl
   ld a,(FKIND)   ; A displacement's +
                  ; goes.
   cp 4
@@ -180,18 +172,17 @@ tsFld:
   xor a
   ld (TOKN),a
   ld (TNAMES),a
-  ld (TOKS),a
   ld de,TOKS
 
 .pass:
   call tok
   jr z,.form
-  ld (TK),a
   cp TNAME
   jr nz,.nn
   ld (TNAMES),a
 
 .nn:
+  ex af,af'
   ld a,(TOKN)    ; Seven counted at
                  ; most.
   inc a
@@ -200,7 +191,7 @@ tsFld:
   ld (TOKN),a
   cp 7
   jr z,.pass
-  ld a,(TK)
+  ex af,af'
   ld (de),a
   inc de
   ex de,hl
@@ -230,17 +221,17 @@ tsFld:
   jp z,fdNum
   cp TNAME       ; A name.
   jp z,fdName
-  jp .expr
+  jr .expr
 
 .two:
   dec b
   jr nz,.three
   cp '-'         ; A number after a
                  ; minus.
-  jp nz,.expr
+  jr nz,.expr
   ld a,(TOKS+5)
   cp TNUM
-  jp nz,.expr
+  jr nz,.expr
   ld hl,TOKS+5
   inc e
   jp fdNum
@@ -251,11 +242,7 @@ tsFld:
   cp TNAME       ; A name, a sign and a
                  ; number.
   jr nz,.expr
-  ld a,(TOKS+10)
-  cp TNUM
-  jr nz,.expr
-  ld a,(TOKS+5)
-  ld hl,TOKS+10
+  ld hl,TOKS+5
   call addOf
   jr nz,.expr
   ld hl,(TADD)   ; Nothing added: a
@@ -266,6 +253,9 @@ tsFld:
   jp z,fdName
   ld a,FM_ADD
   jp fdAdd
+
+.expr:
+  jp fdExpr
 
 .four:
   ld a,c         ; LOW or HIGH of one.
@@ -293,11 +283,7 @@ tsFld:
   ld a,(TOKS+25)
   cp ')'
   jr nz,.expr
-  ld a,(TOKS+20)
-  cp TNUM
-  jr nz,.expr
-  ld a,(TOKS+15)
-  ld hl,TOKS+20
+  ld hl,TOKS+15
   call addOf
   jr nz,.expr
 
@@ -318,36 +304,6 @@ tsFld:
 .lh:
   ld hl,TOKS+10
   jp fdAdd
-
-.expr:
-  jp fdExpr
-
-; nmKeep keeps what getName and lookup
-; change; nmBack puts it back.
-
-nmKeep:
-  ld hl,NAMBUF
-  ld de,NMSAVE
-  ld bc,8
-  ldir
-  ld hl,NAMLEN
-  jr nm5
-
-nmBack:
-  ld hl,NMSAVE
-  ld de,NAMBUF
-  ld bc,8
-  ldir
-  ld de,NAMLEN
-
-; The name's length, hash, private flag
-; and bucket follow one another. B is 0
-; after the ldir.
-
-nm5:
-  ld c,5
-  ldir
-  ret
 
 ; fdHead adds the field's offset and its
 ; form A with its kind; fdHd the offset
@@ -416,17 +372,22 @@ fdNum:
   or a
   ret nz
   bit 0,c
-  jr z,.word
-  xor a          ; Less than nothing.
+  call nz,negDE
+
+.word:
+  ex de,hl
+  jp fdWord
+
+; negDE negates DE.
+
+negDE:
+  xor a
   sub e
   ld e,a
   sbc a,a
   sub d
   ld d,a
-
-.word:
-  ex de,hl
-  jp fdWord
+  ret
 
 ; fdName adds token HL, a name, as a
 ; reference.
@@ -487,27 +448,32 @@ refTok:
   pop de         ; The reference, to the
   call refOf     ; fields.
   push af
-  ld a,c
-  call fdByte
-  ld a,b
-  call fdByte
+  ld h,b
+  ld l,c
+  call fdWord
   pop af
   ret z
   jp fdByte
 
-; addOf takes sign A and the number at
-; token HL: NZ if A is no sign, else
-; TADD the amount and THEX whether it
-; was hex.
+; addOf takes token HL, a sign followed
+; by a number: NZ if not, else TADD the
+; amount and THEX whether it was hex.
 
 addOf:
+  ld a,(hl)
   cp '+'
   jr z,.sign
   cp '-'
   ret nz
 
 .sign:
-  push af
+  ld de,5
+  add hl,de
+  ld d,a
+  ld a,(hl)
+  cp TNUM
+  ret nz
+  push de
   call numTok
   dec a
   ld a,0
@@ -518,15 +484,7 @@ addOf:
   ld (THEX),a
   pop af
   cp '-'
-  jr nz,.keep
-  xor a
-  sub e
-  ld e,a
-  sbc a,a
-  sub d
-  ld d,a
-
-.keep:
+  call z,negDE
   ld (TADD),de
   cp a
   ret
@@ -545,25 +503,11 @@ fdExpr:
 .form:
   call fdHead
   ld hl,(TKBEG)
-  ld de,(TKEND)
-
-.lead:
-  call tkPeek    ; Blanks at its start
-                 ; go.
-  cp ' '
-  jr z,.skip
-  cp 9
-  jr nz,.look
-
-.skip:
-  inc hl
-  jr .lead
-
-.look:
-  push hl
+  call skipB     ; Blanks at its start
+  push hl        ; go.
 
 .scan:
-  call tkPeek
+  ld a,(hl)
   or a
   jr z,.norm
   inc hl
@@ -574,6 +518,7 @@ fdExpr:
 
 .raw:
   pop hl
+  ld de,(TKEND)
   jp fdText
 
 .norm:
@@ -843,7 +788,8 @@ tsStr:
   sbc hl,de
   ld a,3*16+FM_STR
   call fdHd
-  call fdCount
+  ld a,l         ; A DB string is at
+  call fdByte    ; most 253 bytes.
 
 ; popRet restores HL, DE, BC and AF, in
 ; that order, and returns.
@@ -916,7 +862,6 @@ numVal:
   ld (NDIG),a
   ld h,b
   ld l,c
-  ld b,a
   ld c,e
   call digits    ; The value, in DE.
   pop af         ; A: the kind.
@@ -940,53 +885,28 @@ numVal:
   ld a,3         ; The kind: character.
   ret
 
-; tkPeek gives A the byte at HL, or 0 at
-; TKEND. Keeps all registers but A.
-
-tkPeek:
-  push hl
-  push de
-  ld de,(TKEND)
-  or a
-  sbc hl,de
-  pop de
-  pop hl
-  ld a,0
-  ret nc
-  ld a,(hl)
-  ret
-
 ; tok reads the token at HL, blanks
 ; before it passed: A its kind, TNAME,
 ; TFN or TNUM for a name, LOW or HIGH
 ; before a bracket, or a number, or else
 ; the character; BC its start, HL past
-; it. Z at the end. Keeps DE.
+; it. Z at the end (the zero sentinel
+; at TKEND). Keeps DE.
 
 tok:
-  call tkPeek
+  call skipB
   or a
   ret z
-  cp ' '
-  jr z,.blank
-  cp 9
-  jr nz,.go
-
-.blank:
-  inc hl
-  jr tok
-
-.go:
   ld b,h
   ld c,l
   inc hl
   cp '.'
   jr nz,.word
-  call tkPeek
+  ld a,(hl)
   call nmSt
   jr c,.name
   ld a,'.'
-  jp .one
+  jr .one
 
 .word:
   call nmSt
@@ -999,8 +919,8 @@ tok:
 .dollar:
   cp '$'
   jr nz,.pct
-  call tkPeek
-  call hexQ
+  ld a,(hl)
+  call hexDig
   jr c,.run
   ld a,'$'
   jr .one
@@ -1008,10 +928,9 @@ tok:
 .pct:
   cp '%'
   jr nz,.apos
-  call tkPeek
+  ld a,(hl)
+  and $FE
   cp '0'
-  jr z,.run
-  cp '1'
   jr z,.run
   ld a,'%'
   jr .one
@@ -1054,11 +973,10 @@ tok:
   adc a,h
   sub l
   ld h,a
-  ld a,TNUM
-  jr .one
+  jr .num
 
 .run:
-  call tkPeek
+  ld a,(hl)
   call nmChr
   jr nc,.num
   inc hl
@@ -1069,7 +987,7 @@ tok:
   jr .one
 
 .name:
-  call tkPeek
+  ld a,(hl)
   call nmChr
   jr nc,.fn
   inc hl
@@ -1106,25 +1024,16 @@ fnQ:
   ld b,a
 
 .char:
-  ld a,(hl)
+  ld a,(de)
+  xor (hl)
   and $DF
-  ex de,hl
-  cp (hl)
-  ex de,hl
   jr nz,.no
   inc hl
   inc de
   djnz .char
   pop hl
   push hl
-
-.blank:
-  call tkPeek
-  inc hl
-  cp ' '
-  jr z,.blank
-  cp 9
-  jr z,.blank
+  call skipB
   cp '('
   ld a,TFN
   jr z,.out
@@ -1140,61 +1049,27 @@ fnQ:
 
 ; nmSt sets carry if A starts a name: a
 ; letter or _. nmChr if A goes in one: a
-; digit too. hexQ if A is a hex digit.
-; All keep A.
+; digit too. Both keep A.
 
 nmChr:
-  cp '0'
-  ccf
-  ret nc
-  cp '9'+1
-  ret c
+  push hl
+  ld h,HIGH(CLS)
+  ld l,a
+  ld a,(hl)
+  cp 1
+  jr nmEnd
 
 nmSt:
-  cp '_'
-  scf
-  ret z
-  push bc
-  ld b,a
-  or $20
-  sub 'a'
-  cp 26
-  ld a,b
-  pop bc
-  ret
+  push hl
+  ld h,HIGH(CLS)
+  ld l,a
+  ld a,(hl)
+  cp 'A'
 
-hexQ:
-  cp '0'
+nmEnd:
   ccf
-  ret nc
-  cp '9'+1
-  ret c
-  push bc
-  ld b,a
-  or $20
-  sub 'a'
-  cp 6
-  ld a,b
-  pop bc
-  ret
-
-; tsD0 writes a directive's first
-; operand, its text from SPS to HL; tsD1
-; its second. Both keep all registers.
-
-tsD1:
-  push af
-  ld a,1
-  jr tsD
-
-tsD0:
-  push af
-  xor a
-
-tsD:
-  ld (SPE),hl
-  call tsF0
-  pop af
+  ld a,l
+  pop hl
   ret
 
 ; tsOrg0 starts the statement again at
@@ -1244,27 +1119,20 @@ dbgGlob:
   ld a,h
   or l
   jr z,.vals
-  call defQ      ; Only the defined: a
-  jr z,.nund     ; driver's lookups may
-                 ; leave one that isn't.
+  call recFlag   ; Only the defined: a
+  add a,a        ; driver's lookups may
+  jr nc,.nund    ; leave one that isn't.
   call nmEnt
   push hl
   ld hl,NMBUF
   ld b,16
-
-.nbyte:
-  ld a,(hl)
-  call dbgPut
-  inc hl
-  djnz .nbyte
+  call dbgBlk
   pop hl
 
 .nnext:
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jr .name
+  call nextHL
+  jr nz,.name
+  jr .vals
 
 .nund:
   push hl        ; One name fewer.
@@ -1292,8 +1160,9 @@ dbgGlob:
   or l
   jr z,.head
   push hl
-  call defQ
-  jr z,.vnext
+  call recFlag
+  add a,a
+  jr nc,.vnext
   inc hl
   inc hl
   ld e,(hl)
@@ -1323,22 +1192,15 @@ dbgGlob:
 
 .vnext:
   pop hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jr .val
+  call nextHL
+  jr nz,.val
+  jr .head
 
 .head:
   call dbgPad
   ld hl,TxtTDbg
   ld b,5
-
-.sig:
-  ld a,(hl)
-  call dbgPut
-  inc hl
-  djnz .sig
+  call dbgBlk
   ld a,(TBGC)    ; Comments?
   and 1
   call dbgPut
@@ -1379,24 +1241,22 @@ dbgGlob:
   call .ent16
   ld a,2
   ld hl,(GNUM)
-  add hl,hl
-  ld c,0
-  rl c
-  add hl,hl
-  rl c
   ld de,(SECF+8)
-  call .ent
+  ld b,2
+  call .entS
   call dbgPad
   ld de,DBGFCB
   ld c,FBCLOSE
   jp bdosOk
 
 ; An entry of kind A, its first record
-; DE, HL counts of 16 bytes.
+; DE, HL counts of 16 bytes (or 2^B).
 
 .ent16:
-  ld c,0
   ld b,4
+
+.entS:
+  ld c,0
 
 .mul:
   add hl,hl
@@ -1422,15 +1282,13 @@ dbgGlob:
 TxtTDbg:
   DB "TDBG",3
 
-; defQ: NZ when the name at HL is
-; defined. Keeps HL.
+; dbgBlk writes B bytes from HL.
 
-defQ:
-  push hl
-  ld de,RFLAG
-  add hl,de
-  bit 7,(hl)
-  pop hl
+dbgBlk:
+  ld a,(hl)
+  call dbgPut
+  inc hl
+  djnz dbgBlk
   ret
 
 ; gSort gives HL the global records in
@@ -1451,24 +1309,8 @@ gSort:
   ld d,(hl)
   inc hl
   push hl
-
-.rec:
-  ld a,d
-  or e
-  jr z,.next
   ex de,hl
-  ld e,(hl)      ; The next, before
-                 ; binAdd takes the
-                 ; link.
-  inc hl
-  ld d,(hl)
-  dec hl
-  push de
-  call binAdd
-  pop de
-  jr .rec
-
-.next:
+  call reAdd
   pop hl
   pop bc
   djnz .bkt
@@ -1483,11 +1325,16 @@ reSort:
   push hl
   call binClr
   pop hl
+  call reAdd
+  jr binAll
 
-.rec:
+; reAdd puts every record of list HL
+; into the sort's bins.
+
+reAdd:
   ld a,h
   or l
-  jr z,binAll
+  ret z
   ld e,(hl)
   inc hl
   ld d,(hl)
@@ -1495,7 +1342,7 @@ reSort:
   push de
   call binAdd
   pop hl
-  jr .rec
+  jr reAdd
 
 ; binAll merges the bins into one list,
 ; HL.
@@ -1525,14 +1372,9 @@ binAll:
 ; binClr empties the bins.
 
 binClr:
-  ld hl,SBINS
+  ld de,SBINS
   ld b,SBINCNT*2
-
-.zero:
-  ld (hl),0
-  inc hl
-  djnz .zero
-  ret
+  jp clrB
 
 ; splEnd writes what the spool holds and
 ; closes it.

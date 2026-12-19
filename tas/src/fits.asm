@@ -363,20 +363,14 @@ fitRst:
   call knownN
   ret c          ; Carry came back: this
                  ; form cannot apply.
-  cp 57          ; Above 56 is no
-                 ; restart.
-  jr nc,fitNo2
   ld d,a
-  and 7          ; Multiples of eight
-                 ; only.
-  jr nz,fitNo2   ; Not a multiple of 8.
+  and $C7        ; Only 0 to 56 by
+  jr nz,fitNo    ; eights.
   ld a,d
   rrca           ; Three shifts divide
-                 ; by 8.
+                 ; by 8; carry stays 0.
   rrca
   rrca
-  or a           ; Carry clear says the
-                 ; operand fits.
   ret
 
 ; fitIm accepts the one value each IM
@@ -392,9 +386,4 @@ fitIm:
                  ; form cannot apply.
   sub e          ; Fits, and nothing to
   ret z          ; place.
-
-; fitNo2 is fitNo, within reach.
-
-fitNo2:
-  scf
-  ret
+  jr fitNo

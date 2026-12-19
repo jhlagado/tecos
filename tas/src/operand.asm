@@ -127,8 +127,6 @@ setVal:
 ; takes them.
 
 indir:
-  ld b,a         ; B keeps the word's
-                 ; value.
   cp W_C         ; E is set before each
                  ; branch below.
   ld e,K_MC      ; LD leaves the
@@ -232,8 +230,7 @@ setWord:
 ; IX and IY act as HL, code 2.
 
   ld (ix+OCODE),2
-  ld a,e
-  and 4          ; Bit 2 picks IX or IY.
+  bit 2,e        ; Bit 2 picks IX or IY.
   ld a,$DD
   jr z,.ix
   ld a,$FD       ; IY.

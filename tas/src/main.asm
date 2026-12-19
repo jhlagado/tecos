@@ -163,26 +163,13 @@ start:
   call noType
 
 ; The type SVC alone selects a
-; driver build.
+; driver build; HEX selects Intel HEX.
 
-  ld hl,OUTFCB+9
   ld de,TXTDRV
-  call typeQ     ; B is 0 only if all
-                 ; three bytes matched.
-  ld a,b         ; Subtracting 1 from
-                 ; zero sets carry.
-                 ; SBC then produces FFh
-                 ; for driver mode.
-  sub 1
-  sbc a,a        ; A driver: FFh.
-                 ; Anything else: 0.
+  call outTypQ
   ld (DRVMODE),a
-  ld hl,OUTFCB+9
   ld de,TXTHEX
-  call typeQ
-  ld a,b
-  sub 1
-  sbc a,a
+  call outTypQ
   ld (HEXMODE),a
 
 ; Record the root file for
@@ -246,6 +233,17 @@ defType:
   ex de,hl       ; HL at the default, DE
                  ; at the field.
   jp mv3
+
+; outTypQ returns FFh if OUTFCB's type
+; matches DE, else 0.
+
+outTypQ:
+  ld hl,OUTFCB+9
+  call typeQ
+  ld a,b
+  sub 1
+  sbc a,a
+  ret
 
 ; typeQ compares the three-byte type at
 ; HL with the one at DE. Returns Z if

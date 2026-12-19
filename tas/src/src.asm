@@ -347,12 +347,8 @@ pushFile:
 
 .diff:
   pop hl
-  ld a,(hl)      ; The next record along
-                 ; the list.
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jr .walk
+  call nextHL    ; The next record along
+  jr .walk       ; the list.
 
 .new:
   ld a,(DEPTH)   ; The root and eight
@@ -412,35 +408,22 @@ pushFile:
   and RECLEN-1   ; Seven bits: the place
                  ; in the record.
   ld (ix+FOFF),a
-  ld hl,(CURNAME)
-
-; The parent's record of its file name.
-
-  ld (ix+FNAMEP),l
-  ld (ix+FNAMEP+1),h
-  ld hl,(LINENO)
-
-; The parent's line, to resume counting.
-
-  ld (ix+FLINE),l
-  ld (ix+FLINE+1),h
-  ld a,(IFBASE)  ; The parent's
-                 ; condition base is
-                 ; kept.
-  ld (ix+FIFB),a
+  ld de,FNAMEP   ; Save CURNAME, LINENO
+  push ix        ; and IFBASE together.
+  pop hl
+  add hl,de
+  ex de,hl
+  ld hl,CURNAME
+  ld bc,5
+  ldir           ; DE is now the new
+                 ; frame's FCB.
 
 ; The new file's base is what is
 ; open now.
 
   ld a,(IFLEVEL)
   ld (IFBASE),a
-  ld de,FRAMESZ
-  add ix,de      ; IX is the new frame.
-  ld (CURF),ix
-  push ix        ; The new frame starts
-                 ; with its FCB.
-  pop de         ; DE is the new frame's
-                 ; FCB.
+  ld (CURF),de
   ld hl,FRAMES   ; Includes are on the
                  ; root file's drive.
   ldi            ; One byte: the drive.
@@ -491,28 +474,20 @@ fileEnd:
   jp z,finish
   dec a
   ld (DEPTH),a   ; One include fewer.
-  ld ix,(CURF)
+  ld hl,(CURF)
   ld de,0-FRAMESZ
-  add ix,de      ; Back to the parent's
+  add hl,de      ; Back to the parent's
                  ; frame.
-  ld (CURF),ix   ; The frame stays
+  ld (CURF),hl   ; The frame stays
                  ; current for the next
                  ; file.
-  ld l,(ix+FNAMEP)
-  ld h,(ix+FNAMEP+1)
-
-; Messages go back to the parent.
-
-  ld (CURNAME),hl
-  ld l,(ix+FLINE)
-  ld h,(ix+FLINE+1)
-
-; Lines go on from the %INCLUDE line.
-
-  ld (LINENO),hl
-  ld a,(ix+FIFB)
-  ld (IFBASE),a  ; Conditions go back to
-                 ; the parent's base.
+  push hl
+  pop ix
+  ld de,FNAMEP   ; Restore CURNAME,
+  add hl,de      ; LINENO and IFBASE.
+  ld de,CURNAME
+  ld bc,5
+  ldir
   ld l,(ix+FRECS)
   ld h,(ix+FRECS+1)
   ld (RECS),hl   ; RECS will count from
@@ -573,10 +548,7 @@ spinStep:
   ld hl,SPINMARK
   add hl,de      ; The mark's address.
   ld e,(hl)
-  call spinChar
-  ld e,8         ; Leave the cursor on
-                 ; the mark.
-  call spinChar
+  call spinBs
   ld a,1
   ld (SPINON),a  ; spinClr now owns a
                  ; visible character.
@@ -598,6 +570,10 @@ spinClr:
   ld (SPINON),a
   ld e,' '       ; Erase and return the
                  ; cursor to its place.
+
+; spinBs prints E then backspace.
+
+spinBs:
   call spinChar
   ld e,8
 

@@ -57,12 +57,10 @@ slide:
   jp z,erFull    ; Less than a record:
                  ; nothing can go.
   push hl
-  ld a,(outMk)   ; outMk holds a jump
-                 ; once the file is
-                 ; made.
-  cp $C3         ; The jump's opcode is
-                 ; the mark.
-  call nz,wOpen
+  ld hl,(WRECN)  ; WRECN is zero until
+  ld a,h         ; the first slide
+  or l           ; opens the file.
+  call z,wOpen
   pop bc         ; BC is the bytes to
                  ; send.
   push bc        ; Preserve the byte
@@ -193,33 +191,12 @@ wWrap:
   jp erFull
 
 ; wOpen makes the work file on the first
-; slide, with output's own code: a RET
-; put at outRec makes outMk a
-; subroutine. Then outMk is overwritten
-; with a jump to outTail, so output's
-; checks at the end lead to the window's
-; last writes.
+; slide and records its first address.
 
 wOpen:
-
-; The file's first byte has
-; this address.
-
-  call orgOf
-  ld (WBASE),hl  ; WBASE is that address
-                 ; for the build.
-  ld hl,outRec
-  ld (hl),$C9    ; C9h is RET.
-  call outMk     ; Runs to the RET just
-                 ; planted.
-  ld a,$C3       ; C3h is JP.
-  ld (outMk),a
-  ld hl,outTail
-
-; output never makes the file again.
-
-  ld (outMk+1),hl
-  ret
+  call orgOf     ; The file's first byte
+  ld (WBASE),hl  ; has this address.
+  jp outMk
 
 ; dma sets the DMA address to DE, into
 ; wBdos.
@@ -407,62 +384,39 @@ wFar:
   add hl,de      ; DE is that memory.
   ld (ix+PADDR),l
   ld (ix+PADDR+1),h
+  push hl
   call patch     ; Now the field holds
                  ; its value.
+  pop hl         ; The sum had zeros
+  call sumAt     ; here: add new bytes.
 
-; The sum had zeros here: add the
-; new bytes.
-
-  ld a,(WFAROFF)
-  ld l,a         ; HL is that byte in
-                 ; the record's buffer.
-  ld h,0
-  ld de,(PTR)
-  add hl,de
-  call sumAt
-
-; A word has a second byte.
+; A word has a second byte, possibly
+; in the next record.
 
   ld a,(ix+PKIND)
   and $7F        ; Less the short mark.
   cp FK_WORD
-  jr nz,.back
-
-; It may lie in the next record.
-
+  ld c,0         ; 1 if word crosses.
+  jr nz,.wr
   ld a,(WFAROFF)
   cp RECLEN-1
-  jr z,.back
+  jr nz,.w2
+  inc c
+  jr .wr
+
+.w2:
   inc hl
   call sumAt
 
-.back:
-
-; Write the record back.
-
+.wr:
+  push bc        ; Keep cross flag.
   ld hl,(WFARREC)
-  ld de,(PTR)    ; Written back from the
-                 ; same memory.
-  ld c,FBRANW
+  ld de,(PTR)    ; Write the record
+  ld c,FBRANW    ; back from memory.
   call wRw
-
-; Was the field the record's last byte?
-
-  ld a,(WFAROFF)
-  inc a          ; Then a word's high
-                 ; byte is in the next.
-  cp RECLEN
-  ret nz         ; Not the last byte:
-                 ; done.
-
-; Only a word reaches into the
-; next byte.
-
-  ld a,(ix+PKIND)
-  and $7F        ; Less the short mark.
-  cp FK_WORD
-  ret nz         ; One byte fields are
-                 ; done.
+  pop bc
+  dec c          ; Word crossing into
+  ret nz         ; the next record?
 
 ; wCross finishes a word across two
 ; records, with its high byte just past
@@ -541,6 +495,9 @@ wRecRd:
 ; the statement.
 
 fullFil:
+  ld a,b
+  or c
+  jr z,.done
 
 .loop:
 

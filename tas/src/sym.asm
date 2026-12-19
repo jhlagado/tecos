@@ -110,7 +110,7 @@ lookup:
   jr z,.new
   call nameEq    ; Z: this record is the
                  ; name.
-  jp nz,.walk
+  jr nz,.walk
   jp recFlag     ; Return the record's
                  ; flags in A.
 
@@ -127,24 +127,26 @@ lookup:
   pop bc         ; C is the key again.
   ex de,hl       ; The new record goes
                  ; at the bucket's head.
-
-; Its next is the old head.
-
   ld hl,(BUCKET)
+  call linkHead
+  jr recFill
+
+; linkHead inserts node DE at the head
+; of the list whose head word is at HL.
+; Returns HL = DE. Keeps BC.
+
+linkHead:
   ld a,(hl)
   ld (de),a
   ld (hl),e
   inc hl
-  ld a,(hl)      ; The bucket's high
-                 ; byte comes through A.
-  ld (hl),d      ; The bucket's high
-                 ; byte.
+  ld a,(hl)
+  ld (hl),d
   inc de
   ld (de),a
   dec de
-  ex de,hl       ; HL is the new record
-                 ; again.
-  jr recFill
+  ex de,hl
+  ret
 
 ; lookP does lookup's work for a private
 ; name: a list walked in full, since a
@@ -167,12 +169,9 @@ lookP:
   call nameEq    ; Compares the whole
                  ; name.
   jr z,recFlag
-  ld a,(hl)
-  inc hl         ; On to the next
-                 ; private record.
-  ld h,(hl)
-  ld l,a
-  jr .walk
+  call nextHL    ; On to the next
+  jr nz,.walk    ; private record.
+  jr .new
 
 .new:
   push bc        ; A new block, from the
@@ -423,16 +422,9 @@ define:
   ld hl,PFREES   ; A short one's own.
 
 .free:
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; The list's head.
-  ld (ix+PNEXT),e
-  ld (ix+PNEXT+1),d
   push ix
   pop de
-  ld (hl),d      ; It heads the list.
-  dec hl
-  ld (hl),e
+  call linkHead
   jr .chain
 
 ; patch fills the field of the pending
@@ -666,58 +658,45 @@ pendV:
   call allocF    ; A block from the free
                  ; list, or the heap.
   push hl
-  pop iy         ; IY addresses the new
-                 ; entry.
+  pop iy         ; IY keeps the block.
+  inc hl
+  inc hl         ; HL at PADDR.
   pop bc         ; B is the mark.
   pop af         ; A is the field's kind.
   or b           ; With the mark.
-  ld (iy+PKIND),a   ; The patch operation.
   pop de
-  ld (iy+PADDR),e   ; The field.
-  ld (iy+PADDR+1),d
+  ld (hl),e      ; PADDR.
+  inc hl
+  ld (hl),d
+  inc hl
+  ld (hl),a      ; PKIND.
+  inc hl
   pop bc
-  ld (iy+PADD),c    ; The addend.
+  ld (hl),c      ; PADD.
   rlca           ; The mark, in carry.
   jr c,.link     ; Short: no more.
-  ld (iy+PCOL),b    ; The column.
-
-; Pending entries carry the
-; file's record.
-
+  inc hl
   ld de,(CURNAME)
-  ld (iy+PFILE),e
-
-; Its name, for errors at the patch.
-
-  ld (iy+PFILE+1),d
+  ld (hl),e      ; PFILE.
+  inc hl
+  ld (hl),d
+  inc hl
   ld de,(LINENO)
-  ld (iy+PLINE),e
-
-; The line, for errors at the patch.
-
-  ld (iy+PLINE+1),d
+  ld (hl),e      ; PLINE.
+  inc hl
+  ld (hl),d
+  inc hl
+  ld (hl),b      ; PCOL.
 
 .link:
   pop hl         ; The symbol: its value
                  ; word heads the chain.
   inc hl
   inc hl
-  ld e,(hl)      ; The old chain head.
-  ld (iy+PNEXT),e
-  inc hl
-  ld d,(hl)
-
-; The old head follows this entry.
-
-  ld (iy+PNEXT+1),d
   push iy        ; The new entry becomes
                  ; the head.
   pop de
-  ld (hl),d
-  dec hl
-  ld (hl),e      ; The chain's head word
-                 ; now names this entry.
-  ret
+  jp linkHead
 
 ; closeSc closes the private scope at a
 ; global label. A private still
@@ -755,6 +734,17 @@ closeSc:
                  ; now.
   ret
 
+; nextHL follows a link word at HL into
+; HL and sets Z when it is zero.
+
+nextHL:
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  or h
+  ret
+
 ; finish runs at the root file's end.
 ; Anything still undefined is an error
 ; at its first reference, the earliest
@@ -775,10 +765,7 @@ finish:
   bit 7,a
   jr z,erUndef   ; Report this one at
                  ; its first reference.
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a         ; On along the list.
+  call nextHL    ; On along the list.
   jr .pw
 
 .global:
@@ -801,12 +788,7 @@ finish:
                  ; is kept for the next.
 
 .walk:
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  or h           ; A zero link ends this
-                 ; bucket.
+  call nextHL
   jr z,.nextb    ; End of this bucket's
                  ; chain.
   call recFlag

@@ -389,41 +389,19 @@ error:
   jr z,.nl
   call prSp
 
-; Its flags, just before its name.
+; Its flags, then its bit-7 ended name.
 
   ld hl,(UNDEFR)
-  call nameLen   ; B: the name length.
-  push bc        ; The count waits.
   ld de,RFLAG
   add hl,de
-  ld a,(hl)
-  push af        ; Flags survive the
-                 ; period's print.
-  and FLPRIV     ; A private name prints
-                 ; with its period.
-  push hl
+  bit 3,(hl)     ; A private name prints
+  push hl        ; with its period.
   ld a,'.'
   call nz,prCh
   pop hl
-  pop af         ; The flags again.
-  pop bc         ; B: the name's length.
-  inc hl         ; Past its number and
-  inc hl         ; case, to one before
-  inc hl         ; its name.
-
-.nm:
-  inc hl         ; The next character of
-                 ; the name.
-  ld a,(hl)
-  and $7F        ; Bit 7 is the end.
-  push hl        ; The BDOS changes all
-                 ; registers.
-  push bc
-  call prCh
-  pop bc
-  pop hl
-  djnz .nm       ; Each character of the
-                 ; name.
+  ld de,RNAME-RFLAG
+  add hl,de
+  call prText
 
 .nl:
   ld hl,TXTNL

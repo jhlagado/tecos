@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3800
+BSS0      EQU   $3500
 
 ; The class table: a page.
 
@@ -59,13 +59,9 @@ STKLIM    EQU   HEAPLO+2
 
 LINEP     EQU   STKLIM+2
 
-; This line's number.
-
-LINENO    EQU   LINEP+2
-
 ; Where an error points.
 
-ERRP      EQU   LINENO+2
+ERRP      EQU   LINEP+2
 
 ; The operation's place.
 
@@ -79,13 +75,18 @@ SRCP      EQU   MNPOS+2
 
 CURF      EQU   SRCP+2
 
-; The current file's record.
+; The current file's record, line and
+; condition base, in include-frame
+; order so pushFile and fileEnd copy
+; all five bytes together.
 
 CURNAME   EQU   CURF+2
+LINENO    EQU   CURNAME+2
+IFBASE    EQU   LINENO+2
 
 ; The files.
 
-NAMEL     EQU   CURNAME+2
+NAMEL     EQU   IFBASE+1
 
 ; Records read of this file.
 
@@ -285,13 +286,9 @@ VA        EQU   KR+1
 
 VQ        EQU   VA+3
 
-; A trial.
-
-VT        EQU   VQ+3
-
 ; The first operand.
 
-OP1       EQU   VT+3
+OP1       EQU   VQ+3
 
 ; The second.
 
@@ -330,13 +327,9 @@ IFLEVEL   EQU   IFMASK+2
 
 IFSKIP    EQU   IFLEVEL+1
 
-; IFLEVEL at this file's start.
-
-IFBASE    EQU   IFSKIP+1
-
 ; The debug buffer's next byte.
 
-DBGP      EQU   IFBASE+1
+DBGP      EQU   IFSKIP+1
 
 ; The image's sum so far.
 
@@ -358,46 +351,12 @@ MTAIL     EQU   MHEAD+2
 
 NPARTS    EQU   MTAIL+2
 
-; A name, up to the page's end.
+; Labels waiting for their class, HEX
+; state, spinner and TBG scalars share
+; the rest of this page before NAMBUF.
 
-NAMBUF    EQU   WTOP+$F8
-
-; An included file's name.
-
-INCFCB    EQU   NAMBUF+8
-
-; The output's name.
-
-OUTFCB    EQU   INCFCB+12
-
-; The work file.
-
-TMPFCB    EQU   OUTFCB+12
-
-; The include stack.
-
-FRAMES    EQU   TMPFCB+36
-
-; The include stack's size.
-
-FRAMEB    EQU   MAXDEEP*FRAMESZ
-
-; The debug work file.
-
-DBGFCB    EQU   FRAMES+FRAMEB
-
-; The sort's lists of records.
-
-SBINS     EQU   DBGFCB+36
-
-; The image starts here.
-
-; The labels waiting for their class:
-; the count, then their records.
-
-WAITC     EQU   SBINS+2*SBINCNT
+WAITC     EQU   NPARTS+1
 WAITN     EQU   WAITC+1
-
 HEXMODE   EQU   WAITN+2*WAIT_MAX
 HXREADY   EQU   HEXMODE+1
 HXHEAD    EQU   HXREADY+1
@@ -408,28 +367,10 @@ HXLEFT    EQU   HXADDR+2
 HXPOS     EQU   HXLEFT+2
 HXGAPP    EQU   HXPOS+2
 HXREC     EQU   HXGAPP+2
-HXROW     EQU   HXREC+2
-HXCOUNT   EQU   HXROW+2
-HXSUM     EQU   HXCOUNT+1
+HXSUM     EQU   HXREC+2
 HXOP      EQU   HXSUM+1
-HXFCB     EQU   HXOP+2
-
-; The HEX writer runs after the last
-; source line, so its buffers lie over
-; the idle source window.
-
-HXIN      EQU   WBUF
-HXOUT     EQU   HXIN+128
-HXDATA    EQU   HXOUT+128
-
-; Source records and a visible mark.
-
-SPINTICK  EQU   HXFCB+36
+SPINTICK  EQU   HXOP+2
 SPINON    EQU   SPINTICK+1
-; The program file's writer, tbg.asm.
-
-; Comments go in the program file: FFh.
-
 TBGC      EQU   SPINON+1
 
 ; An index entry, 16 bytes, as the spool
@@ -498,9 +439,55 @@ FLDP      EQU   STKIND+1
 
 HDP       EQU   FLDP+2
 
-; Its head.
+; A name, up to the page's end.
 
-HDBUF     EQU   HDP+2
+NAMBUF    EQU   WTOP+$F8
+
+; An included file's name.
+
+INCFCB    EQU   NAMBUF+8
+
+; The output's name.
+
+OUTFCB    EQU   INCFCB+12
+
+; The work file.
+
+TMPFCB    EQU   OUTFCB+12
+
+; The include stack.
+
+FRAMES    EQU   TMPFCB+36
+
+; The include stack's size.
+
+FRAMEB    EQU   MAXDEEP*FRAMESZ
+
+; The debug work file.
+
+DBGFCB    EQU   FRAMES+FRAMEB
+
+; The sort runs after the last source
+; line and before HEX, so its bins lie
+; over the idle source window.
+
+SBINS     EQU   WBUF
+
+; The HEX writer runs after the last
+; source line, so its buffers lie over
+; the idle source window.
+
+HXIN      EQU   WBUF
+HXOUT     EQU   HXIN+128
+
+; The HEX work FCB stays outside WBUF so
+; errExit sees zero before hxWrite runs.
+
+HXFCB     EQU   DBGFCB+36
+
+; The statement's head.
+
+HDBUF     EQU   HXFCB+36
 
 ; The record it defines, or 0.
 
@@ -575,13 +562,9 @@ TOKN      EQU   TKEND+2
 
 TNAMES    EQU   TOKN+1
 
-; A token's kind.
-
-TK        EQU   TNAMES+1
-
 ; The first six: kind, start, end.
 
-TOKS      EQU   TK+1
+TOKS      EQU   TNAMES+1
 
 ; The kind before.
 
@@ -599,13 +582,9 @@ THEX      EQU   TADD+2
 
 NDIG      EQU   THEX+1
 
-; What lookup changes, kept.
-
-NMSAVE    EQU   NDIG+1
-
 ; A name record.
 
-NMBUF     EQU   NMSAVE+13
+NMBUF     EQU   NDIG+1
 
 ; An include's path.
 

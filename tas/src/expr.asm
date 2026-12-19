@@ -208,23 +208,26 @@ opFind:
   or a           ; A zero first byte
                  ; ends the table.
   jr z,.out
-  inc hl         ; Three bytes an entry:
-                 ; byte, level, number.
+  inc hl         ; Two bytes an entry:
+                 ; byte, (level<<4)|id.
   cp b
   jr z,.hit      ; Found: HL at its
-                 ; level byte.
+                 ; level/number byte.
   inc hl
-  inc hl         ; Skip level and
-                 ; number.
   jr .next
 
 .hit:
-  ld a,(hl)
+  ld c,(hl)      ; High nibble level,
+  ld a,c         ; low nibble number.
+  rrca
+  rrca
+  rrca
+  rrca
+  and $0F
   ld (OPLV),a    ; Level kept for eval's
                  ; comparison.
-  inc hl
-  ld c,(hl)
   ld a,c
+  and $0F
   ld (OPID),a    ; Number kept to pick
                  ; the routine.
   pop bc
@@ -281,26 +284,11 @@ opFind:
                  ; operator.
   ret
 
-; Plus: its level, then its number.
+; Operator byte, then (level<<4)|id.
 
-OPTAB:    DB    '+',5,5
-  DB '-',5,6
-  DB '*',6,7
-  DB '|',1,0
-  DB '&',3,2
-  DB '/',6,8     ; Divide, binding as *
-                 ; does.
-  DB '%',6,9     ; Remainder, binding as
-                 ; * does.
-  DB '<',4,3     ; Left shift: two
-                 ; bytes, checked in
-                 ; opFind.
-  DB '>',4,4     ; Right shift,
-                 ; likewise.
-  DB '^',2,1     ; Exclusive or, above
-                 ; |.
-  DB 0           ; A zero byte ends the
-                 ; table.
+OPTAB:    DB    '+',$55,'-',$56,'*',$67
+  DB '|',$10,'&',$32,'/',$68,'%',$69
+  DB '<',$43,'>',$44,'^',$21,0
 
 ; unary reads prefixes then a value.
 ; Minus and not recurse, so they guard
@@ -319,15 +307,8 @@ unary:
   cp '~'
   jr nz,primary  ; Anything else starts
                  ; a value.
-  inc hl         ; Complement all 24
+  call .arg      ; Complement all 24
                  ; bits.
-  call guard     ; Deep chains of ~
-                 ; could reach the heap.
-  call unary     ; Its value, itself
-                 ; perhaps prefixed.
-  call unKind    ; Kind first, as the
-                 ; value does not affect
-                 ; it.
 
 .cpl:
   ld a,e
@@ -351,17 +332,19 @@ unary:
                  ; used.
 
 .minus:
-  inc hl         ; Past the minus.
-  call guard     ; Deep chains of -
-                 ; could reach the heap.
-  call unary
-  call unKind    ; As for complement.
-  ld a,d         ; Negate all 24 bits:
-  or e           ; less one, then the
-  dec de         ; complement. There is
-  jr nz,.cpl     ; no overflow test.
+  call .arg      ; Negate all 24 bits:
+  ld a,d         ; less one, then the
+  or e           ; complement. There is
+  dec de         ; no overflow test.
+  jr nz,.cpl
   dec c          ; The borrow from DE.
   jr .cpl
+
+.arg:
+  inc hl
+  call guard
+  call unary
+  jr unKind
 
 ; unKind sets a value's kind after unary
 ; minus or not. A forward value cannot

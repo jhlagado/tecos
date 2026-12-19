@@ -112,63 +112,14 @@ gap:
   call hxGap
   xor a          ; Zero is the gap's
                  ; byte.
-  jr fill
 
-; fillD emits BC copies of A.
+; fillD emits BC copies of A at the
+; cursor, then ends the statement.
 
 fillD:
-
-; fill emits BC bytes of A at the
-; cursor, then ends the statement. A run
-; that would pass the room left goes to
-; the window's hook. Takes HL at
-; the source.
-
-fill:
   ld (FILLB),a
-  ld (SRCP),hl   ; HL is needed for
-                 ; pointers here.
-  ld a,b
-  or c
-  jr z,.done     ; A zero count is legal
-                 ; and does nothing.
-  ld hl,(PTR)    ; The new cursor,
-                 ; unless memory wraps.
-  add hl,bc
-  jp c,fullFil   ; Past the top of
-                 ; memory.
-  ex de,hl
-
-; Two pages stay free below the heap.
-
-  ld hl,(HEAPLO)
-  dec h
-  dec h          ; Room for one line's
-                 ; output must remain.
-  or a
-  sbc hl,de
-  jp c,fullFil   ; It would reach the
-                 ; heap.
-  ld hl,(PTR)
-  ld (PTR),de    ; The cursor moves past
-                 ; all of it.
-  ld a,(FILLB)   ; The fill byte.
-  ld (hl),a      ; The first byte seeds
-                 ; the fill.
-  dec bc         ; LDIR copies it along
-                 ; the other BC-1.
-  ld a,b
-  or c
-  jr z,.done     ; A one-byte fill is
-                 ; finished.
-  ld d,h
-  ld e,l
-  inc de         ; DE one past HL.
-  ldir           ; The ripple copy.
-
-.done:
-  ld hl,(SRCP)   ; Back to the source.
-  jp stmtEnd
+  ld (SRCP),hl
+  jp fullFil
 
 ; doAlign pads with zeros up to the next
 ; multiple of the boundary. A boundary
@@ -436,30 +387,8 @@ doDw:
 ; from expr.
 
 pendData:
-  ld c,a         ; In a driver the
-                 ; addend must be
-                 ; absolute.
-  ld a,b
-  and 3          ; Bits 0 and 1 of the
-                 ; kind.
-  push bc
-  call absQ      ; absQ uses A; the kind
-                 ; is kept.
-  pop bc
-  ld a,b
-
-; LOW(F) or HIGH(F) replaces the
-; plain kind.
-
-  and VK_LOW+VK_HI
-  jr z,.plain
-  ld c,FK_LOW
-  and VK_LOW     ; LOW has its bit set.
-  jr nz,.plain
-  ld c,FK_HIGH
-
-.plain:
-  ld a,c
+  ld c,a
+  call pendK
   ld hl,(FSYM)   ; The symbol the field
                  ; waits on.
   ld bc,(FADD)   ; Addend into C and
