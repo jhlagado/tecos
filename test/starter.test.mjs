@@ -18,7 +18,8 @@ import { bounceSource } from "../tools/lib/bounce-source.mjs";
 import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
-import { prepareCard } from "../host/card.mjs";
+import { prepareCard, setDisplayLine } from "../host/card.mjs";
+import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
@@ -740,6 +741,82 @@ test("the web host: a Node Buffer changes only when the result says so, and as a
   const buffer = Buffer.from(plain);
   assert.deepEqual(prepareCard(buffer, "tms", "40", starter().card), prepareCard(plain, "tms", "40", starter().card));
   assert.ok(buffer.equals(Buffer.from(plain)), "the Buffer and the Uint8Array the same card");
+});
+
+/** NAME on V made unreadable: its first block pointer past DSM. */
+function damage(v, name) {
+  assert.ok(v.wide, "16-bit block pointers");
+  const e = v.entry(v.find(name).entries[0].index);
+  const b = v.d.dsm + 1;
+  [e[16], e[17]] = [b & 0xff, b >> 8];
+}
+
+test("the web host: a program the refresh can't read is skipped and named, and the rest go on", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = Uint8Array.from(starter().card);
+  volume(card, "SYSTEM").write("TED.COM", OLD);
+  damage(volume(card, "ASM"), "TED.COM");
+  const want = Uint8Array.from(card);
+  volume(want, "SYSTEM").write("TED.COM", shipped("SYSTEM", "TED.COM"));
+  setDisplayLine(want, "tms", "40");
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: "Couldn't update ASM:TED.COM.", changed: true });
+  sameImage(card, want, "SYSTEM's TED.COM and the display's line, and nothing else");
+});
+
+/**
+ * A Node Buffer of a card whose refresh stages SYSTEM's TED.COM, then meets
+ * an error it doesn't expect at ASM's, and whose read-only STARTUP.CMD then
+ * refuses the VDP's line; PREPARE's result and whether the Buffer changed.
+ */
+function failingRefresh(prepare) {
+  const card = Uint8Array.from(starter().card);
+  const system = volume(card, "SYSTEM");
+  system.write("TED.COM", OLD);
+  system.write("STARTUP.CMD", system.read("STARTUP.CMD"), { readOnly: true });
+  volume(card, "ASM").write("TED.COM", OLD);
+  const buffer = Buffer.from(card);
+  const before = Buffer.from(buffer);
+  const write = CpmVolume.prototype.write;
+  let calls = 0;
+  CpmVolume.prototype.write = function (...args) {
+    if (++calls === 2) throw new Error("an error the refresh doesn't expect");
+    return write.apply(this, args);
+  };
+  try {
+    return { got: prepare(buffer, "tms", "40", starter().card), touched: !buffer.equals(before) };
+  } finally {
+    CpmVolume.prototype.write = write;
+  }
+}
+
+test("the web host: a refresh that fails part way leaves even a Node Buffer as it was", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+  const { got, touched } = failingRefresh(prepareCard);
+  assert.deepEqual([got.note, got.changed], [null, false]);
+  assert.match(got.problem ?? "", /STARTUP\.CMD is read-only/);
+  assert.equal(touched, false, "the SYSTEM update the refresh staged never reaches the Buffer");
+  // Mutant: each step's copy a slice, which for a Buffer is a view of it.
+  const views = await cardVariant([
+    ["let card = Uint8Array.from(image);", "let card = image.slice();"],
+    ["    const copy = Uint8Array.from(card);\n    try {", "    const copy = card.slice();\n    try {"],
+    ["  const copy = Uint8Array.from(card);\n  try {\n    problem", "  const copy = card.slice();\n  try {\n    problem"],
+  ]);
+  const mutant = failingRefresh(views.prepareCard);
+  assert.equal(mutant.got.changed, false);
+  assert.equal(mutant.touched, true, "with views, the staged update reaches the Buffer though nothing changed");
+});
+
+test("the web host: a VDP.SVC the refresh puts back lets the display's line go in", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+  const lost = () => {
+    const card = Uint8Array.from(starter().card);
+    volume(card, "SYSTEM").erase("VDP.SVC");
+    return card;
+  };
+  const card = lost();
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: true });
+  assert.ok(bytesOf(card, "SYSTEM", "VDP.SVC")?.equals(shipped("SYSTEM", "VDP.SVC")), "VDP.SVC the starter's");
+  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the VDP's line");
+  // Mutant: the display step checks the card as it came, without the refresh.
+  const stale = await cardVariant([["problem = cardProblem(copy, display);", "problem = cardProblem(image, display);"]]);
+  assert.match(stale.prepareCard(lost(), "tms", "40", starter().card).problem ?? "", /no VDP\.SVC/);
 });
 
 test("the web host: the refresh leaves another user's copy and an unpaired HELLO.TBG alone", { skip: PAGE_SKIP, timeout: 300_000 }, () => {

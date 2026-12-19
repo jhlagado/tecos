@@ -89,9 +89,10 @@ const KEEP = new Set(["HELLO.COM"]);
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
- * Write STARTER's programs and services onto IMAGE, on each volume of the
- * same label, where the card lacks one or holds other bytes. A read-only
- * file or volume is left alone, and one that doesn't fit is skipped. A card
+ * Write STARTER's programs and services onto IMAGE, on each writable volume
+ * of the same label, where the card lacks one or holds other bytes. A
+ * read-only file or volume is left alone. A file that doesn't fit, or that
+ * can't be read or written, is skipped and named, and the rest go on. A card
  * with two labels alike but for case is left alone. The count written and
  * the note, if any.
  */
@@ -100,24 +101,29 @@ function refresh(image, starter) {
   if (clash.length) return { wrote: 0, note: `This card has two volumes named ${clash[0].toUpperCase()}, so its programs weren't updated.` };
   let wrote = 0;
   const full = [];
+  const failed = [];
   for (const [label, from] of volumesOf(starter).volumes) {
     const to = card.get(label);
     if (!to || to.readOnly) continue;
     for (const { name } of from.list({ user: 0 })) {
       if (!PROGRAM.test(name) || KEEP.has(name)) continue;
-      const bytes = from.read(name);
-      const had = to.find(name);
-      if (had?.readOnly || (had && same(to.read(name), bytes))) continue;
       try {
+        const bytes = from.read(name);
+        const had = to.find(name);
+        if (had?.readOnly || (had && same(to.read(name), bytes))) continue;
         to.write(name, bytes);
         wrote += 1;
       } catch (e) {
+        // A full volume or directory, or a damaged file: this one is skipped.
         if (!(e instanceof CpmError)) throw e;
-        full.push(`${label}:${name}`);
+        (/full$/.test(e.message) ? full : failed).push(`${label}:${name}`);
       }
     }
   }
-  return { wrote, note: full.length ? `No room to update ${full.join(", ")}.` : null };
+  const notes = [];
+  if (full.length) notes.push(`No room to update ${full.join(", ")}.`);
+  if (failed.length) notes.push(`Couldn't update ${failed.join(", ")}.`);
+  return { wrote, note: notes.join(" ") || null };
 }
 
 /**
@@ -140,7 +146,8 @@ export function prepareCard(image, display, width = 80, starter = null) {
       ({ wrote, note } = refresh(copy, starter));
       card = copy;
     } catch {
-      // A card the refresh can't read: the display step says why.
+      // A card the refresh can't parse, or an error it doesn't expect: none
+      // of its writes stand, and the display step says what it can.
     }
   }
   let problem = null;

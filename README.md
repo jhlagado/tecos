@@ -165,9 +165,11 @@ type in the serial terminal instead. The card lives in the browser's IndexedDB a
 file's SHA-256: the same card as `dist/starter.img`, for there is one card.
 At power on the page brings the card's programs and services up to the
 current starter card's and writes the display line into its `STARTUP.CMD`
-(`prepareCard` in `host/card.mjs`). On each volume the card shares with the
-starter card, by label, a `.COM`, `.SVC`, `.HLP` or `.RTL` file the starter
-card ships is written where the card lacks it or holds other bytes. Sources,
+(`prepareCard` in `host/card.mjs`). On each writable volume the card shares
+with the starter card, by label, a `.COM`, `.SVC`, `.HLP` or `.RTL` file the
+starter card ships is written in user area 0 where the card lacks it or holds
+other bytes. Files in other user areas are left alone. A file that can't be
+read or written is skipped, and the note names it. Sources,
 text files, `STARTUP.CMD`, LIVE's `HELLO.COM` and `HELLO.TBG`, read-only
 files and the user's own files are left as they are, so a developer keeps a
 build of their own, `TED.COM` say, by marking it read-only. A program that doesn't
