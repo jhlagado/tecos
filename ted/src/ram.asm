@@ -398,29 +398,9 @@ SesOpc    EQU   DocWorEn
 
 SesByt    EQU   SesOpc+1
 
-; EditorSessionOldCursor
-
-SesOldCu  EQU   SesByt+1
-
-; EditorSessionOldFlags
-
-SesOldFl  EQU   SesOldCu+2
-
-; EditorSessionOldStatus
-
-SesOldSt  EQU   SesOldFl+1
-
-; EditorSessionOutcome
-
-SesOut    EQU   SesOldSt+1
-
-; EditorSessionResultFlags
-
-SesResFl  EQU   SesOut+1
-
 ; EditorSessionWorkspaceEnd
 
-SesWorEn  EQU   SesResFl+1
+SesWorEn  EQU   SesByt+1
 
 ; Bounded viewport cache. No scratch
 ; here is shared with prompts or BDOS.
