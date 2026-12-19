@@ -17,7 +17,7 @@ ROM table at `C003h`.
   card's `STARTUP.CMD` starts the transient shell, `SHELL.COM`, which keeps
   no resident pages, so the TPA stays 47,157 bytes with the LCD's console or
   the serial terminal, 46,336 with the VDP's driver and 46,080 with the
-  GLCD's. `SHELL.COM` is the only shell on new starter cards.
+  GLCD's. `SHELL.COM` is the one shell.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
 - An SD card holding a container of CP/M volumes, built and edited on a PC
@@ -70,7 +70,6 @@ After setup, the normal commands need no toolchain environment variables.
 npm run build    # main ROM, map and census
 npm run diag     # board diagnostics for MON3: DIAG.HEX and DIAG.BIN
 npm run media    # ROM, programs, recipe and starter card in dist/
-npm run transient # SHELL.COM and a copy of the starter card in build/transient/
 npm run web      # the browser page in web/dist/
 npm test         # host and emulator tests, several minutes
 ```
@@ -119,7 +118,7 @@ The tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC,
-SHELL.SVC, SHELL.COM, DEMO.COM, and the tests' programs and services. The distributed
+SHELL.COM, DEMO.COM, and the tests' programs and services. The distributed
 MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3). TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
@@ -142,8 +141,7 @@ the VDP's another, `A:VDP.SVC`, at 80 columns, 40, or 32 in Graphics I, which
 the card's `STARTUP.CMD`, after its shell line: `CON VDP 80`, `CON VDP
 40` or `CON VDP 32` for the VDP, `CON GLCD` for the GLCD, and none for the
 LCD (`host/card.mjs`). The shell line is the one the card already names,
-`SHELL.COM` on a starter card from revision 42 and `SHELL.SVC` on an earlier
-one, so a saved card keeps its startup shell.
+so a saved card keeps its startup shell.
 
 ## In a web page
 
@@ -179,10 +177,10 @@ saved before the shell, with neither shell file and either no `MON3.SVC` or the
 pre-shell version, also gets the starter card's `SHELL.COM`, and its
 `MON3.SVC` in place of the old one. `SHELL.COM` goes first in its
 `STARTUP.CMD`, and the card's later lines there, which the ROM alone never
-ran, now run under the shell. On a newer card a `SHELL.SVC` its user erased
+ran, now run under the shell. On a newer card a shell file its user erased
 stays erased. To boot to the bare CCP, remove the shell line from
-`STARTUP.CMD`. Type `A:SHELL.COM` to start it again. Cards that already use `SHELL.SVC`
-keep their own copy and startup choice. If the files can't all be written, for a full volume or
+`STARTUP.CMD`. Type `A:SHELL.COM` to start it again. A card that already names
+a shell in `STARTUP.CMD` keeps its own copy and startup choice. If the files can't all be written, for a full volume or
 directory, none is, the card gets its display line alone and the page says
 why. Files can be copied onto and off the card from the page,
 which resets the TEC-1G so CP/M sees the change.
@@ -249,7 +247,8 @@ and prints that number's times table.
 `BAZC TIMES` compiles it with the card's `BAZC.COM` and `BAZC.RTL` and `TIMES`
 runs it; in `TED TIMES.BAS`, Fn+9 builds it with BAZC as it builds an `.ASM` with
 TAS, and Fn+5 runs the source under `BAZ.COM`, the interpreter, a preview that
-runs Caverns' 26.8 KB source with the shell resident and stops a statement it
+runs Caverns' 26.8 KB source with the five-page resident shell of earlier
+cards and stops a statement it
 doesn't run yet with `NOT IMPLEMENTED`.
 
 The starter card also includes the author-refined Caverns BASIC source and
@@ -305,7 +304,8 @@ from jhlagado/tecos-books. The notes below are Tecos's own design records.
 CP/M ([provenance](src/cpm/PROVENANCE.md)). `format/` holds the container and
 geometry definition, which both the ROM build and the host tools read, and
 the console font, from which the build makes the ROM's copy. `services/` holds
-the services built here: the VDP's driver, the shell and MON3. `tools/` holds the build, `tecvol` and the media script.
+the services built here: the VDP's and the GLCD's drivers and MON3. `programs/`
+holds the shell, `SHELL.COM`, with the starter card's programs. `tools/` holds the build, `tecvol` and the media script.
 `test/` holds the tests, their harness and the test programs.
 
 [Assembly source style](docs/assembly-style.md) describes the current compact

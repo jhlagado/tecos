@@ -42,8 +42,9 @@ the generated outputs and evidence cover.
    operations, `bdosrec.asm` for record I/O, `bdosfn.asm` for queries and
    directory iteration, `bdoslog.asm` for directory I/O and drive login and
    `bdoscon.asm` for console helpers and errors. All are in `src/cpm/`.
-   The prompt's history, `COPY`, the pager and lines of several commands
-   are `SHELL.SVC`'s, in `services/shell.asm` ([docs/shell.md](shell.md)).
+   The prompt's history is BDOS 10's, in `bdos.asm`, and lines of several
+   commands are split by the CCP. `COPY` and the other file utilities are
+   `SHELL.COM`'s, in `programs/shell.asm` ([docs/shell.md](shell.md)).
 
 5. **Disk path.** Follow a BDOS record request through BIOS into
    [src/cache.asm](../src/cache.asm) and [src/sd.asm](../src/sd.asm).

@@ -26,22 +26,6 @@ shell for a reserved utility name as soon as one runs, and for the
 prompt when no command is pending. A copy of `SHELL.COM` on another
 drive is an ordinary program and selects nothing.
 
-A resident service that holds the shell hook keeps the prompt. When
-one takes the hook the ROM clears the transient selection and drops
-any pending pieces. While it holds the hook, `A:SHELL.COM` with a tail
-still runs that one utility, entered as the table under
-[Entry](#entry) describes. The resident shell reads the next line when
-the utility returns, and its hook and pages are untouched. `SHELL` and
-`SHELL.` found on A with a tail take the same path. The reserved
-utility names stay off there, so only this explicit form reaches the
-shell's utilities.
-
-With no tail under a resident shell, `A:SHELL.COM` selects nothing. It
-runs as an ordinary program: the launch hook fires, HL is not its load
-end and the ROM does not check for an empty file or the callback
-shell. The standard shell reads that HL as a truncated file and
-refuses itself. Removing the service leaves the recovery prompt.
-
 ## Entry
 
 The ROM loads `A:SHELL.COM` at 0100h and jumps to it in two cases.
@@ -233,8 +217,8 @@ question mark, set FF00h and return.
 A filename with its type, a drive prefix or a trailing dot bypasses
 the reservation, so `COPY.COM`, `A:COPY` and `COPY.` run a file of
 that name. `A:SHELL.COM DIR /W` runs one utility from the shell's
-prompt, from the recovery prompt and under a resident shell. Without
-a selected shell the eight names use ordinary file lookup.
+prompt and from the recovery prompt. Without a selected shell the
+eight names use ordinary file lookup.
 
 ## Memory and lifetime
 
@@ -291,8 +275,7 @@ BDOS call it makes and checks chains, a script, a refused utility,
 history, a line of 127 characters, an empty line, Ctrl+C at its prompt,
 leaving by each kind of return and starting again.
 `test/shell-repairs.test.mjs` covers a recall into a short buffer, the
-three-load rule, a utility under a resident shell and the prompt after
-`CLS`.
+three-load rule and the prompt after `CLS`.
 
 ## Checklist for a replacement
 

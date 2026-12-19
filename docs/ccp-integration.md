@@ -1,8 +1,8 @@
 # CCP integration handoff
 
 This is a record of an earlier CCP. The ROM's CCP is now the minimal one, and
-the history, `COPY`, the pager and chained lines that the figures below measure
-are `SHELL.SVC`'s ([shell.md](shell.md)).
+the history, the pager and chained lines that the figures below measure are now
+the ROM's, and `COPY` is `SHELL.COM`'s ([shell.md](shell.md)).
 
 The isolated work is on `ccp-calls`, with `ccp-potential` as the integration
 handoff branch. Main has not been merged or modified. The qualified source

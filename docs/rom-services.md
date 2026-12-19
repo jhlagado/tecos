@@ -1,15 +1,16 @@
 # The ROM table and the hardware services
 
-This candidate implements ABI 6.9. The ROM header at `C003h` identifies the ABI.
+This candidate implements ABI 6.10. The ROM header at `C003h` identifies the ABI.
 Call `TEC_SVC` at `BF40h` in classic RAM, with C selecting a service from
 0 to 30.
-The first nine operate the hardware. The others cover volumes, display and
-shell hooks, the service registry, glyphs, filename parsing, paging and the
-drive prompt. Slot 15 is reserved for the old font call.
+The first nine operate the hardware. The others cover volumes, the display
+drivers' hook, the service registry, glyphs, filename parsing, paging and the
+drive prompt. Slot 15 is reserved for the old font call, and services 10, 14,
+16 and 28 are refused from ABI 6.10 ([below](#retired-services)).
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,368 bytes (`tecos`) and has 16 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,183 bytes (`tecos`) and has 201 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -33,14 +34,14 @@ the ROM only through the table. The build checks this order from the symbol tabl
 build publishes a copy as `dist/abi.inc`. Before calling the ROM, a program
 checks the signature and major version. A new major may renumber services.
 A program that uses an extension also checks the minimum minor version for
-that extension. For example, the starter shell needs minor 7 for script
-lines; on minor 6 it runs no scripts. The loader rejects format 3 services before `INIT`.
+that extension. For example, `TN_FRESH` needs minor 9; an earlier ROM
+returns `TN_EBAD` with carry set. The loader rejects format 3 services before `INIT`.
 
 | Address | Name | Contents |
 | --- | --- | --- |
 | `C003h` | `ABITAB` | `"TNA"` signature |
 | `C006h` | `ABIMAJ` | ABI major version, 6 |
-| `C007h` | `ABIMIN` | ABI minor version, 9 |
+| `C007h` | `ABIMIN` | ABI minor version, 10 |
 | `C008h` | Retired entry | Returns `TN_EBAD` with carry set |
 | `BF40h` | `TEC_SVC` | Boot-initialized RAM jump to the ROM dispatcher |
 
@@ -82,44 +83,44 @@ console. A card's `GLCD.SVC` from before KD-485 also installs through
 `TN_DRVR` for `UC1:`, but is not tested with this ROM: the starter card's is
 the current one.
 
-## The shell hook
+## The pager and the prompt
 
-| C | Arguments | Returns |
-| --- | --- | --- |
-| 16, `TN_SHELL` | HL = address of the shell's `LINE` callback word, or 0 to restore the bare prompt | Carry clear: HL = the table it replaced, 0 for none, A = 0. Carry set: A = `TN_EBAD`, the hook unchanged |
-
-The table must lie in resident pages, from the page of `PZTOP` up to the page
-below the BDOS stub. The ROM still requires L at most F8h, the limit for the
-older four-word table. An invalid nonzero HL returns `TN_EBAD` with carry and
-preserves the current hook. The handler preserves BC, IX and IY and changes DE.
-
-The CCP calls `LINE` at each prompt. Older shells can still pass their four-word
-table. ABI 5.6 reads only its first word. The ROM keeps the editor and the history,
-pages `DIR`, and runs scripts. The starter shell uses the same pager, prompt
-and script lines through these calls. [Shell callback contract](shell.md#the-shell-hook)
+A shell or a program pages its listings and draws the drive prompt through
+these services, as `SHELL.COM` does.
 
 | C | Arguments | Result |
 | --- | --- | --- |
 | 19, `TN_PAGE` | E = output byte | Prints through the ROM pager. Carry set means the listing stopped. Ctrl+C also drops the rest of the command line. On a screen a page is all its rows and the pause a block on the bottom-right cell, not `[more]`. |
-| 20, `TN_PRMPT` | E = drive number, 0 for A | Prints the drive and its volume label. Cold boot, mount and unmount update the label in RAM. |
-| 28, `TN_SCRPT` | DE = a 128-byte buffer | The open script's next line, zero-ended: at most 127 characters, the rest of a longer line read past, empty lines and `;` comments passed over. Carry clear: A = its origin, FFh for `STARTUP.CMD`, 0 for a typed `NAME.CMD`. Carry set: no script, or its end, which closes it. For a shell at its prompt; it reads the card. Added at ABI 6.7. |
+| 20, `TN_PRMPT` | E = drive number, 0 for A | Prints the drive and its volume label. Cold boot and mount update the label in RAM. |
 | 29, `TN_RES` | B selects load (0), unload (1) or query (2) | Foreground supervisor with interrupts disabled. Load uses DE for a 36-byte FCB and HL for the exclusive protected end. Unload requires the expected top in HL. Returns the actual top in HL and removal generation in B. See [abi.inc](../src/abi.inc) for callback exclusions and result registers. |
 | 30, `TN_FRESH` | None | The ROM prints no new row before the next prompt or echoed piece, once. For a program that clears the screen as it leaves, as the starter shell's `CLS` does. Returns A = 0 with carry clear and keeps BC, DE and HL. Added at ABI 6.9. |
 
+## Retired services
+
+These four are refused from ABI 6.10. Each returns A = `TN_EBAD` with carry
+set and keeps B, DE and HL, as an unused number does. `abi.inc` keeps each
+one's former name in a comment.
+
+| C | Former name | What it did |
+| --- | --- | --- |
+| 10 | `TN_UNMNT` | Took a volume off a drive. `CD` puts another volume there instead |
+| 14 | `TN_LIST` | Walked the registry by index. `TN_FIND` finds a record by name |
+| 16 | `TN_SHELL` | Set the prompt hook for a resident shell |
+| 28 | `TN_SCRPT` | Gave a resident shell the open script's next line |
+
 ## The registry
 
-`TN_FIND` and `TN_LIST` find the records of the services in memory. `docs/services.md` sets out
+`TN_FIND` finds the records of the services in memory. `docs/services.md` sets out
 the services and what each side may rely on.
 
 | C | Arguments | Returns |
 | --- | --- | --- |
 | 13, `TN_FIND` | DE = a record's name, 8 bytes padded with spaces; B = the least interface version | Carry clear: HL = its entry table, A = the generation. Carry set: none |
-| 14, `TN_LIST` | B = an index from 0 | Carry clear: HL = that record (a link word, the name, the version, the table's address), A = the generation. Carry set: past the last |
 
 Find returns the newest service's record when two publish one name. AF, BC, DE and
-HL are destroyed; IX and IY are kept. Each uses at most 8 bytes of the caller's
+HL are destroyed; IX and IY are kept. It uses at most 8 bytes of the caller's
 stack, the dispatcher's among them, and makes no BDOS or BIOS call, so it
-is safe on any stack. Each walk stops after 256 records, so a program that
+is safe on any stack. Its walk stops after 256 records, so a program that
 has overwritten a record can't loop it; the loader refuses a service whose
 records would take the registry past 256, so every record is found (KE-AR4). A removal raises the generation by
 one; it is 8 bits, so after 256 removals it repeats and a stale pointer
@@ -141,10 +142,10 @@ the ROM destination. The vector is available in the classic RAM bank.
 Ordinary status calls return A=0 with Z set and carry clear on success, or a
 nonzero status with carry set on failure. Effects on failure are specific to
 the service: scratch, cache or card state may already have changed.
-`TN_FIND` and `TN_LIST` instead return
+`TN_FIND` instead returns
 the generation in A with carry clear, or carry set when no record matches.
-IX, IY and the alternate registers are preserved, but `TN_MOUNT`, `TN_UNMNT` and `TN_DESC` may change
-IX and the alternates. The pager and prompt use BDOS console calls. `TN_MOUNT` and `TN_UNMNT` reset
+IX, IY and the alternate registers are preserved, but `TN_MOUNT` and `TN_DESC` may change
+IX and the alternates. The pager and prompt use BDOS console calls. `TN_MOUNT` resets
 the drive through function 37 on the BDOS's own stack; a `TN_MOUNT` onto the default
 drive then selects it again through function 14, logging the new volume in, so
 functions 27 and 31 answer for it at once. A CP/M program that finds no signature is on
@@ -223,10 +224,10 @@ a jump whose target is above `PZTOP` and otherwise installs `EI; RETI`.
 | 6 | `KEYS` | `HL` → 8-byte buffer | The 8 matrix rows, 1 for each key down | 4 | 15 |
 | | **Total** | | | | **214** |
 
-Numbers 9 to 14 are the volumes', the drivers' hook and the registry's, above and in
-`abi.inc`. Slot 15 (`TN_FONT`) returns `TN_EBAD` with carry. Services 16 to 20 are
-`TN_SHELL`, `TN_GLYPH`, `TN_PARSE`, `TN_PAGE` and `TN_PRMPT`, and 28 is
-`TN_SCRPT`. Service 29 is `TN_RES` and 30 is `TN_FRESH`. The dispatcher
+Numbers 9, 11, 12 and 13 are the volumes', the drivers' hook and the registry's,
+above and in `abi.inc`. Slot 15 (`TN_FONT`) returns `TN_EBAD` with carry, and so
+do 10, 14, 16 and 28, retired at ABI 6.10. Services 17 to 20 are `TN_GLYPH`,
+`TN_PARSE`, `TN_PAGE` and `TN_PRMPT`. Service 29 is `TN_RES` and 30 is `TN_FRESH`. The dispatcher
 calls the glyph decoder, filename parser and key translator directly, skipping
 housekeeping. Numbers from 31 (`TN_COUNT`) to 255 return `TN_EBAD` with carry and preserve
 BC, DE and HL. Stack is the deepest measured use of the
@@ -336,12 +337,12 @@ carries its own.
 | 20 × 4 LCD (`lcd.asm`) | 132 | 2 | Stays, and from KD-488 the console with the matrix keyboard: 503 bytes with its 314-byte console, its RAM 82 bytes of the BIOS's state |
 | SD driver (`sd.asm`) | 819 | 1 | Stays |
 | Container mount and checks (`vol.asm`, `volsvc.asm`, `volutil.asm`) | 1,269 | 1 | Stays |
-| CCP, with the startup file (`cpm/ccp.asm`, `ccpdir.asm`, `ccpfile.asm`, `ccpmut.asm`, `ccpcmd.asm`) | 2,274 | 2 | Stays: startup, directory recovery and disk-reset retry; `SERVICES` is in `SHELL.SVC`, and `SAVE` and `USER` have gone |
+| CCP, with the startup file (`cpm/ccp.asm`, `ccpdir.asm`, `ccpfile.asm`, `ccpmut.asm`, `ccpcmd.asm`) | 2,274 | 2 | Stays: startup, directory recovery and disk-reset retry; `SERVICES` is in `SHELL.COM`, and `SAVE` and `USER` have gone |
 | BDOS (`cpm/bdos.asm`, `bdosfile.asm`, `bdosrec.asm`, `bdosfn.asm`, `bdoslog.asm`, `bdoscon.asm`) | 3,629 | 2 | Stays |
 | Numbered services, `TN_DRVR`'s among them (`services.asm`) | 541 | 3, 4 | Stays |
 | Block cache (`cache.asm`) | 827 | 1, 2 | Stays: full-block reads and merged dirty records, with cooperative commit priority |
 | Cooperative queue, private worker and API context (`hk.asm`) | 463 | 1, 2 | Stays: first-dirty progress, retained failures and truthful notices |
-| Command history (`history.asm`) | — | 2 | Moved to `SHELL.SVC` with `COPY`, `DEL`, `SERVICES`, the pager and chained lines; BDOS 10's recall and the shell hook stay ([shell.md](shell.md)) |
+| Command history (`history.asm`) | — | 2 | Moved to the shell with `COPY`, `DEL`, `SERVICES`, the pager and chained lines; BDOS 10's recall stayed ([shell.md](shell.md)) |
 | Service loader, registry and loading the display driver (`loader.asm`) | 887 | 2 | Stays |
 
 These figures describe the earlier 15,787-byte build. ABI 5.6 moved the
@@ -389,7 +390,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->16<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->201<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector; a multiply, a 32 ÷ 16

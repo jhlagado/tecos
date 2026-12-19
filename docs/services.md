@@ -5,8 +5,9 @@ and `GLCD.SVC`; the VDP's console moved into the ROM (KS39), and on 2026-12-05
 the GLCD's console into the ROM and the VDP's out to `VDP.SVC` (KD-485), and on
 2026-12-06 the LCD's console into the ROM and the GLCD's back out to `GLCD.SVC`
 (KD-488). 2026-11-10:
-the execution record (KS53 S1). 2026-11-11: enter-on-install, the shell
-hook and `SHELL.SVC` ([shell.md](shell.md)).
+the execution record (KS53 S1). 2026-11-11: enter-on-install
+([shell.md](shell.md)). 2026-12-19: the resident shell's hook retired at
+ABI 6.10, with `SHELL.COM` the one shell.
 `test/svc.test.mjs`, `test/startup.test.mjs`, `test/vdp.test.mjs`,
 `test/ks39.test.mjs`, `test/mon3.test.mjs` and `test/shell.test.mjs` hold them.
 
@@ -96,11 +97,11 @@ holds the first copy's `JP`; a second `VDP.SVC` or `GLCD.SVC` fails at its
 line with the other display's console in effect, where it passes quietly as
 above.
 
-`SERVICES`, a built-in of both shells, prints one line for each loaded service,
+`SERVICES`, a built-in of the shell, prints one line for each loaded service,
 the newest first: its name and its pages. It walks the owner list from the
-lowest owner the hook's `LINE` call names, so a service with no record is
-listed, and the ROM's LCD console, which has no pages, is not. With no shell
-it is a name like any other.
+lowest owner, whose page the ROM passes in B when it loads the shell, so a
+service with no record is listed, and the ROM's LCD console, which has no
+pages, is not. With no shell it is a name like any other.
 
 `UNLOAD` removes the lowest resident, as below, and answers the same way if it
 can't. It never removes the ROM's LCD console. `VDP.SVC`'s `REMOVE` gives the
@@ -111,7 +112,7 @@ removed with `GLCD.SVC` resident and not set aside by `CON LCD`.
 ## Execution: enter on install
 
 A service can carry a resident application, such as `MON3.SVC`'s `MON3>`
-monitor (`docs/mon3.md`) or `SHELL.SVC`'s prompt (`docs/shell.md`), behind an
+monitor (`docs/mon3.md`), behind an
 *execution entry*. Three operations stay apart: `INIT` installs and registers,
 the execution entry runs the application, and `REMOVE` removes it. Only a
 service whose image starts with an *execution record* whose state has bit 1 is
@@ -357,14 +358,10 @@ they cover admitted classic-bank points only. The full stack census also
 watches this worker and its guard. No arbitrary interrupt body or interrupt
 entry into the OS is reserved by these bounds.
 
-The base's paths include the shell's: the serial and LCD runs and the
-lines of pieces run with `SHELL.SVC` holding the prompt, as starter cards 40
-and 41 boot. Its `LINE` is called on the CCP's stack and moves at once to the
-shell's own 48-byte stack. It declares 0, 0 and 0, and `VDP.SVC` and
-`GLCD.SVC` 2, 0 and 6 each ([shell.md](shell.md)). The census's 32 on the BDOS's
-stack is `CON GLCD` loading `GLCD.SVC`.
-`test/shell.test.mjs` runs the census with the shell alone and with `VDP.SVC`
-and `MON3.SVC`, and reads a guard pattern under the shell's own stack.
+The base's paths include the shell's: the serial and LCD runs and the lines of
+pieces run under `SHELL.COM`, a program in the TPA that takes no resident pages
+and declares no stack. `VDP.SVC` and `GLCD.SVC` declare 2, 0 and 6 each. The
+census's 32 on the BDOS's stack is `CON GLCD` loading `GLCD.SVC`.
 
 A program's stack can't be checked, so a service's own document states what a
 program must leave. On the BDOS's stack a service may not call the BDOS, as

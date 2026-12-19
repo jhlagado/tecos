@@ -97,7 +97,7 @@ for dynamic arrays/strings/control allocations. This is not all free space:
 the running game already allocates from it.
 
 UNLOAD already works, but JP 0 returns to the ROM CCP; it does not by itself
-reload an explicitly unloaded SHELL.SVC. A deliberate launcher/reload policy
+reload an explicitly unloaded resident shell. A deliberate launcher/reload policy
 would be a separate implementation. The author placed that avenue after
 compiled-code efficiency.
 
