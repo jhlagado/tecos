@@ -835,7 +835,8 @@ docSpl:
   ret c
   ld hl,(Length)
   ld de,(DocRem)
-  rst $28
+  or a
+  sbc hl,de
   ld de,(DocIns)
   add hl,de
   jp c,docCapEr

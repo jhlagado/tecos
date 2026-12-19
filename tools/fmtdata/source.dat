@@ -186,7 +186,7 @@
       "path": "ted/src/pdoc.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "7a6e3f3030f05b08aefaa916fff3409c7aba0bef6bea6993da5ba291cb489b95"
+      "sha256": "50163486c13aabf3425b6d36b08562e3b310e4f673602418835904daf5a206ba"
     },
     {
       "path": "ted/src/rowmove.asm",
@@ -2254,21 +2254,21 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1023,
+      "line": 1024,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "8d0d09a6b272e9c4bc9976bad7bc9650077fbcc95c134de47e16a3c950be3af5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1288,
+      "line": 1289,
       "text": ";@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE,HL",
       "sha256": "e3e24eeded06a2c9213f2cfcda45791cc55ce90cc0eff11624dae295db5bcf46",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1334,
+      "line": 1335,
       "text": "PdTabp:   DW    TEXTBASE",
       "sha256": "0246cabc61efec55104ecaf531c5af0ff360a7ef7b9122c3de4d842d51860393",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -2534,14 +2534,14 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1335,
+      "line": 1336,
       "text": "PdCbuf:   DW    PDTAB0",
       "sha256": "0845df496ba4e1a84fa01f255feab67387ce1dce3036c0d36b07533db7d04859",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1336,
+      "line": 1337,
       "text": "PdAddp:   DW    PDADD0",
       "sha256": "ebee75ad5bfa137e565e9a29f17f082fdfeea5b22a9d09df64fdab6db7621a29",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -4374,6 +4374,13 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
+      "path": "ted/src/start.asm",
+      "line": 79,
+      "text": "  DS rstImg+40-$",
+      "sha256": "0e370c418a39f71ce2e43c0526131fc9cf1a6f33c79a491a2f2ae980e6d1645b",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
       "path": "ted/src/pdoc.asm",
       "line": 157,
       "text": ";@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE",
@@ -4385,13 +4392,6 @@
       "line": 696,
       "text": ";@ROUTINE in A,DE,HL out HL,carry clobbers A,zero,sign,parity,halfCarry,BC,DE",
       "sha256": "ab4dc0b021223ef3b27d106c0dd29a58217e74e1a4ca454558112642d0807b11",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "ted/src/start.asm",
-      "line": 79,
-      "text": "  DS rstImg+40-$",
-      "sha256": "0e370c418a39f71ce2e43c0526131fc9cf1a6f33c79a491a2f2ae980e6d1645b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],
@@ -5294,7 +5294,7 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1023,
+      "line": 1024,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "8d0d09a6b272e9c4bc9976bad7bc9650077fbcc95c134de47e16a3c950be3af5",
       "reason": "exact original machine annotation",
@@ -5302,7 +5302,7 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1288,
+      "line": 1289,
       "text": ";@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE,HL",
       "sha256": "e3e24eeded06a2c9213f2cfcda45791cc55ce90cc0eff11624dae295db5bcf46",
       "reason": "exact original machine annotation",
