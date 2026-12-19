@@ -40,7 +40,7 @@ test("a format 1.1 card of 20 volumes boots, its vectors in two G8M slots, and M
   assert.deepEqual(m.violations, []);
 });
 
-test("MOUNT takes a volume by label or index, refuses one in use, A: left empty and a drive without a slot, and unmounts", async () => {
+test("MOUNT takes a volume by label or index, refuses one in use, A: left empty, a drive without a slot and the retired unmount", async () => {
   const m = await machine();
   assert.match(m.command("MOUNT B: ARCHIVE"), /B: ARCHIVE/);
   assert.match(m.command("A:SHELL.COM DIR /W B:"), /\r\nOLD\.DAT\r\n/, "B:'s next access reads the new volume's directory");
@@ -53,8 +53,10 @@ test("MOUNT takes a volume by label or index, refuses one in use, A: left empty 
   const again = m.command("MOUNT B: 4");
   assert.match(again, /B: V4 *\r\n/, "already there: said plainly");
   assert.doesNotMatch(again, /Cannot/);
-  assert.match(m.command("MOUNT B:"), /Unmounted/);
-  assert.deepEqual(drvidx(m), [1, 0, 0, 0]);
+  // Service 10, which unmounted a drive, is retired at ABI 6.10.
+  const held = drvidx(m);
+  assert.match(m.command("MOUNT B:"), /Cannot unmount/);
+  assert.deepEqual(drvidx(m), held);
   assert.deepEqual(m.violations, []);
 });
 
@@ -107,22 +109,6 @@ test("on a card of more than 15 volumes, the boot lists each drive's own volume"
   assert.match(m.bootText, /A: SYSTEM *\r\nB: WORK *\r\n/, "the console's list, in drive order");
 });
 
-
-test("unmounting the current drive leaves the prompt on A:, and the next command runs", async () => {
-  const m = await machine();
-  assert.match(m.command("B:"), /\r\nB(:\S*)?>$/);
-  const out = m.command("A:MOUNT B:", { maxCycles: 60_000_000 });
-  assert.match(out, /Unmounted/);
-  assert.doesNotMatch(out, /Select/);
-  assert.match(out, /\r\nA(:\S*)?>$/, "the CCP takes A:");
-  assert.equal(m.read(4), 0x00, "0004h: drive A");
-  const dir = m.command("A:SHELL.COM DIR /W", { maxCycles: 60_000_000 });
-  assert.doesNotMatch(dir, /Bdos Err/);
-  assert.match(dir, /\r\nMOUNT\.COM SHELL\.COM\r\n/, "A:'s files listed");
-  assert.match(dir, /\r\nA(:\S*)?>$/);
-  assert.match(m.command("MOUNT B: WORK", { maxCycles: 60_000_000 }), /B: WORK/);
-  assert.match(m.command("B:"), /\r\nB(:\S*)?>$/, "B: again once it has a volume");
-});
 
 test("a warm boot with 0004h on a drive past D: or one with no volume comes back on A:, in user area 0", async () => {
   const m = await machine();

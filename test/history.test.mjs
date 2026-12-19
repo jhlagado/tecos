@@ -124,9 +124,11 @@ test("SH11 a program's function 10 ignores Up and its line is not stored", () =>
   m.type("ask\r");
   held(m);
   m.type(UP + "x\r");
-  m.expect(/\r\nA(:\S*)?>$/);
+  // ASK's buffer is read at its RET, before SHELL.COM is loaded over it.
+  m.runUntil(() => m.pc === 0x108 && m.read(0x100) === 0x11, 50_000_000, "ASK's RET");
   assert.equal(m.read(0x181), 1);
   assert.equal(m.read(0x182), 0x78);
+  m.expect(/\r\nA(:\S*)?>$/);
   assert.deepEqual(lines(m), ["ask", "dir"]);
 });
 

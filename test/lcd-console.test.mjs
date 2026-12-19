@@ -233,7 +233,7 @@ test("both displays: STARTUP.CMD's first display line takes the console and the 
   let m = board(card(["VDP.SVC", "GLCD.SVC"]), both);
   assert.equal(m.consoleDisplay(), "vdp", "VDP.SVC first: the VDP");
   assert.doesNotMatch(m.text(0), /GLCD\.SVC\?/, "GLCD.SVC's line passed quietly");
-  assert.match(m.command("SERVICES"), /VDP +3\r\nSHELL/, "and left nothing");
+  assert.match(m.command("SERVICES"), /VDP +3\r\nA(:\S*)?>$/, "and left nothing");
   assert.equal(info(m).b & 0x4c, 0x40, "HWBVDC");
   m.command("CON GLCD");
   assert.equal(m.consoleDisplay(), "glcd");
@@ -248,7 +248,7 @@ test("both displays: STARTUP.CMD's first display line takes the console and the 
   assert.equal(m.consoleDisplay(), "lcd", "UC1: stays the LCD after CON LCD");
   m.command("CON GLCD");
   assert.equal(m.consoleDisplay(), "glcd", "CON GLCD reuses the resident GLCD.SVC");
-  assert.match(m.command("SERVICES"), /GLCD +4\r\nVDP +3\r\nSHELL/);
+  assert.match(m.command("SERVICES"), /GLCD +4\r\nVDP +3\r\nA(:\S*)?>$/);
   m.command("UNLOAD");
   assert.equal(m.consoleDisplay(), "lcd", "removing GLCD.SVC hands CON: back to the LCD");
   m.command("CON VDP");
@@ -259,7 +259,7 @@ test("both displays: STARTUP.CMD's first display line takes the console and the 
   m = board(card(["GLCD.SVC", "VDP.SVC"]), both);
   assert.equal(m.consoleDisplay(), "glcd", "GLCD.SVC first: the GLCD");
   assert.doesNotMatch(m.text(0), /VDP\.SVC\?/);
-  assert.match(m.command("SERVICES"), /GLCD +4\r\nSHELL/);
+  assert.match(m.command("SERVICES"), /GLCD +4\r\nA(:\S*)?>$/);
   m.command("CON VDP 40");
   assert.equal(m.consoleDisplay(), "vdp");
   assert.equal(m.read(m.sym("VWID")), 40);

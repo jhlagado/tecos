@@ -1,9 +1,9 @@
 // GLCD.SVC's console (KD-488; the ROM's GLCD console before it, KD-485, and
 // GLCD.SVC before that): over the stack census's workload and CONOUT.COM, the
 // ST7920's graphics RAM equals what b025dbb's driver in EXPAND 1 drew
-// (test/glcd-screens.json); GLCD.SVC takes its four pages below the shell; a
+// (test/glcd-screens.json); GLCD.SVC takes its four pages below the stub; a
 // program on the CCP stack can call the BIOS's CONOUT within the declared
-// caller-stack space; UNLOAD takes the shell and GLCD.SVC and gives the console
+// caller-stack space; UNLOAD takes GLCD.SVC and gives the console
 // back to the ROM's LCD. Emulator evidence.
 // The screens that show a write to a read-only volume were retaken: it came to say R/O.
 // Every screen was retaken when the shell's prompt came to name the drive's
@@ -236,16 +236,16 @@ test("GLCD.SVC's console draws every screen of the workload as the driver did, b
   assert.deepEqual(m.violations, []);
 });
 
-test("on a GLCD board GLCD.SVC takes four pages below the shell, and on a serial board none", { timeout: 1_800_000 }, async () => {
+test("on a GLCD board GLCD.SVC takes four pages below the stub, and on a serial board none", { timeout: 1_800_000 }, async () => {
   const { m, bdosVector } = await workload;
   assert.equal(m.historicalFont, false, "TPA reading uses production font");
-  // The five-page shell (eight before KD-494, nine before ABI 6.2, eleven
-  // before ABI 5.6) below the stub's page, and GLCD.SVC's four below it: none
+  // GLCD.SVC's four pages below the stub's page, as SHELL.COM takes none: none
   // while the GLCD's console was the ROM's (KD-485), four again since it left
   // (KD-488).
   const stub = word(m, m.sym("STUBAD"));
-  assert.equal(bdosVector, ((stub >> 8) - 5 - 4) << 8);
-  assert.equal(bdosVector + 0x400, word(await board({ matrix: false }), 6), "the same card on a serial board, GLCD.SVC refused quietly");
+  assert.equal(bdosVector, ((stub >> 8) - 4) << 8);
+  const serial = await board({ matrix: false });
+  assert.equal(word(serial, 6), word(serial, serial.sym("STUBAD")), "the same card on a serial board, GLCD.SVC refused quietly: nothing resident");
 });
 
 test("a program on the CCP stack calls CONOUT directly in what the stack leaves it, CCPSTN less the return word, and the BDOS stack keeps a quarter free", { timeout: 1_800_000 }, async (t) => {
@@ -261,14 +261,12 @@ test("a program on the CCP stack calls CONOUT directly in what the stack leaves 
   assert.ok((reserved - deepest) * 4 >= reserved, `the BDOS stack used ${deepest} of ${reserved}`);
 });
 
-test("UNLOAD takes the shell and GLCD.SVC and gives the console back to the ROM's LCD, the TPA back to the stub, and output then reaches the LCD", async () => {
+test("UNLOAD takes GLCD.SVC and gives the console back to the ROM's LCD, the TPA back to the stub, and output then reaches the LCD", async () => {
   const m = await board();
   run(m, "CONOUT\r");
-  for (const left of [m.read(m.sym("GLVEC") + 1) + 4, 0]) { // GLCD.SVC first, the lowest, then the shell
-    m.mark = m.output.length;
-    m.type("UNLOAD\r");
-    m.runUntil(() => m.waitingForInput() && m.read(m.sym("SVCHEAD")) === (left & 0xff) && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 50_000_000, "the prompt after UNLOAD");
-  }
+  m.mark = m.output.length;
+  m.type("UNLOAD\r");
+  m.runUntil(() => m.waitingForInput() && m.read(m.sym("SVCHEAD")) === 0 && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 50_000_000, "the prompt after UNLOAD");
   assert.equal(word(m, 6), word(m, m.sym("STUBAD")), "nothing resident");
   assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, m.sym("GLVEC")), m.consoleDisplay()], [3, 3, 0, "lcd"], "the LCD the console, UC1:");
   const s0 = m.serialText().length;

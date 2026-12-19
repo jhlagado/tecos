@@ -1403,7 +1403,7 @@ function wkSession(line, { logged = "A", pre = [], rom, target, defaultDrive = l
   if (logged !== "A") run(`${logged}:`);
   assert.equal(volume(image, target).find("W.DAT"), undefined, "the independent target has no pre-existing output file");
   const expected = new Map(), attempts = [], acknowledgements = [];
-  let entered = 0, make = null, original, committed, input, initialUsed, allocationBytes, f1CallerSP, programmeSP;
+  let entered = 0, running = false, make = null, original, committed, input, initialUsed, allocationBytes, f1CallerSP, programmeSP;
   const allocated = new Map();
   let holding = refuseUntilInput, returnedKey = 0, directory = null;
   const driveState = () => {
@@ -1470,11 +1470,16 @@ function wkSession(line, { logged = "A", pre = [], rom, target, defaultDrive = l
   let beforeEntry = null;
   const step = m.step.bind(m);
   m.step = () => {
-    // SHELL.COM is loaded at 0100h too, for each prompt: only WK's own entry counts.
-    if (m.pc === 0x100 && bytes.every((v, i) => m.read(0x100 + i) === v)) {
-      publicContext(m); entered++;
-      assert.equal(entered, 1); programmeSP = m.cpu.cpu.sp;
+    // SHELL.COM is loaded at 0100h too, for each prompt: only WK's own entry
+    // counts, and SHELL.COM's entry after WK ends WK's run.
+    if (m.pc === 0x100) {
+      running = bytes.every((v, i) => m.read(0x100 + i) === v);
+      if (running) {
+        publicContext(m); entered++;
+        assert.equal(entered, 1); programmeSP = m.cpu.cpu.sp;
+      }
     }
+    if (!running) return step();
     if (entered && refuseUntilInput && m.pc === 0x100 + pre.length) {
       publicContext(m); assert.equal(m.cpu.cpu.sp, programmeSP); assert.equal(m.cpu.cpu.a, 0);
       assert.equal(m.read(m.sym("ERRMODE")), 0xff);
@@ -1843,19 +1848,18 @@ function directoryLast({ bare, recover, rom }) {
   return { closeA, byClose, firstPublication, records: volume(image, "B").find("W.DAT").records };
 }
 
+// The bare prompt's drive change. SHELL.COM submits A: through function 47,
+// whose warm boot meets the refused flush and drops the line, as
+// docs/recovery.md says: the drive change these rows observe is the CCP's.
 test("S2-4 directory last after a failed drive change", () => {
-  for (const bare of [true, false]) {
-    const result = directoryLast({ bare, recover: true });
-    assert.equal(result.firstPublication.namedDataComplete, true, "the first published entry names only complete known data");
-    assert.equal(result.records, 32); assert.equal(result.byClose, 9, "eight known data blocks and the directory entry complete before close returns");
-  }
+  const result = directoryLast({ bare: true, recover: true });
+  assert.equal(result.firstPublication.namedDataComplete, true, "the first published entry names only complete known data");
+  assert.equal(result.records, 32); assert.equal(result.byClose, 9, "eight known data blocks and the directory entry complete before close returns");
 });
 
 test("S2-4 directory refused while the card refuses", () => {
-  for (const bare of [true, false]) {
-    const result = directoryLast({ bare, recover: false });
-    assert.equal(result.firstPublication, null); assert.equal(result.records, 0); assert.equal(result.byClose, 0);
-  }
+  const result = directoryLast({ bare: true, recover: false });
+  assert.equal(result.firstPublication, null); assert.equal(result.records, 0); assert.equal(result.byClose, 0);
 });
 
 test("S2-4 mutant: MDIR, a directory write off the logged drive not flushing first, names blocks the card lacks at the close", () => {
@@ -1872,10 +1876,6 @@ function countedPrompts(m, { bare, errorMode = 0xff }) {
   const expectedInputSP = bare ? sym.get("CSTKTOP") - 2 : COM.STKTOP - 2; // SHELL.COM's stack, in the TPA
   const expectedInputBuffer = bare ? sym.get("CMDBUF") : shellInput;
   assert.equal(transient(m), !bare, "SHELL.COM selected, or the bare prompt");
-  if (!bare) {
-    assert.deepEqual(Array.from({ length: 14 }, (_, i) => m.read(COM.typed + i)),
-      [0xcd, lo(COM.PROMPT), hi(COM.PROMPT), 0x11, lo(shellInput), hi(shellInput), 0x3e, 127, 0x12, 0x0e, 10, 0xcd, 5, 0], "SHELL.COM's line read");
-  }
   assert.equal(word(m, sym.get("FNTAB") + 20), sym.get("FNLINE"));
   let inputCall = null, inputCalls = 0;
   const observeStep = m.step.bind(m);
@@ -1889,7 +1889,12 @@ function countedPrompts(m, { bare, errorMode = 0xff }) {
         assert.equal(m.read(back), 0x18);
         const displacement = m.read(back + 1);
         assert.equal((back + 2 + (displacement < 128 ? displacement : displacement - 256)) & 0xffff, sym.get("MLGOT"));
-      } else assert.equal(back, COM.typed + 14);
+      } else {
+        // SHELL.COM is loaded for each prompt, so its code is read at the call.
+        assert.equal(back, COM.TYPED + 14);
+        assert.deepEqual(Array.from({ length: 14 }, (_, i) => m.read(COM.TYPED + i)),
+          [0xcd, lo(COM.PROMPT), hi(COM.PROMPT), 0x11, lo(shellInput), hi(shellInput), 0x3e, 127, 0x12, 0x0e, 10, 0xcd, 5, 0], "SHELL.COM's line read");
+      }
       inputCall = { id: ++inputCalls, sp: m.cpu.cpu.sp, back, buffer, entered: false, textAtEntry: m.text(m.mark) };
     }
     if (inputCall && !inputCall.entered && m.pc === sym.get("FNLINE")) {

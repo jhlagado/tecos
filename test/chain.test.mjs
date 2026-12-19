@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
 import { Machine } from "./lib/machine.mjs";
 import { MARKS, PUT_COM, TEST_CLOCK, boot, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
-import { withTransient } from "./lib/transient.mjs";
+import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
 import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
 
@@ -83,7 +83,7 @@ test("SH8 a piece may be a built-in, a drive change or a .COM found on A:, and k
 test("SH8 a startup line holding ! runs all its pieces before the next startup line", () => {
   const m = boot(card({}, standardCard(), ["SAY!TYPE 2!TYPE 0", "SAY!TYPE 5"]));
   m.runUntil(() => idle(m, 0), 600_000_000, "the prompt");
-  assert.match(m.text(0), /A(:\S*)?>SAY!TYPE 2!TYPE 0\r\r\nSAY\r\nA(:\S*)?>TYPE 2\r\n#2\r\n\r\nA(:\S*)?>TYPE 0\r\n#0\r\n\r\nA(:\S*)?>SAY!TYPE 5\r\r\nSAY\r\nA(:\S*)?>TYPE 5\r\n#5\r\n\r\nA(:\S*)?>$/);
+  assert.match(m.text(0), /A(:\S*)?>SAY\r\nSAY\r\nA(:\S*)?>TYPE 2\r\n#2\r\n\r\nA(:\S*)?>TYPE 0\r\n#0\r\n\r\nA(:\S*)?>SAY\r\nSAY\r\nA(:\S*)?>TYPE 5\r\n#5\r\n\r\nA(:\S*)?>$/);
   assert.equal(marked(m), 5);
 });
 
@@ -247,7 +247,7 @@ test("SH8 a chain from a startup line runs before the next startup line, and may
   const m = boot(card({ "CHAIN.COM": chainTo("TYPE 0!RC FF00 &SAY!SAY"), "C2.COM": chainTo("say &type 4") }, standardCard(), ["CHAIN", "C2", "TYPE 3"]));
   m.runUntil(() => idle(m, 0), 800_000_000, "the prompt");
   const t = m.text(0);
-  assert.ok(t.endsWith("A:SYSTEM>CHAIN\r\r\n\r\nA:SYSTEM>TYPE 0\r\n#0\r\n\r\nA:SYSTEM>RC FF00\r\n\r\nA:SYSTEM>SAY\r\nSAY\r\nA:SYSTEM>C2\r\r\n\r\nA:SYSTEM>say\r\nSAY\r\nA:SYSTEM>type 4\r\n#4\r\n\r\nA:SYSTEM>TYPE 3\r\r\n#3\r\n\r\nA:SYSTEM>"), JSON.stringify(t));
+  assert.ok(t.endsWith("A:SYSTEM>CHAIN\r\n\r\nA:SYSTEM>TYPE 0\r\n#0\r\n\r\nA:SYSTEM>RC FF00\r\n\r\nA:SYSTEM>SAY\r\nSAY\r\nA:SYSTEM>C2\r\n\r\nA:SYSTEM>say\r\nSAY\r\nA:SYSTEM>type 4\r\n#4\r\n\r\nA:SYSTEM>TYPE 3\r\n#3\r\n\r\nA:SYSTEM>"), JSON.stringify(t));
   assert.equal(count(t, /\nSAY\r/g), 2, "the & piece after RC FF00 skipped");
   assert.equal(marked(m), 3);
 });
@@ -443,12 +443,16 @@ test("SH8 a reset clears the rest of the line", () => {
   assert.equal(chpos(m), 0);
 });
 
-/** What X.COM, 128 bytes of RET, finds at 0100h and in the tail when it starts. */
-function atEntry(m) {
+/** What X.COM, 128 bytes of RET, finds at 0100h and in the tail when it starts. SHELL.COM's own entries are left out. */
+function atEntry(m, tails = []) {
   const got = [];
   const step = m.step.bind(m);
+  const shell = () => SHELL_COM.subarray(0, 8).every((v, i) => m.read(0x100 + i) === v);
   m.step = () => {
-    if (m.pc === 0x100) got.push({ b100: m.read(0x100), tail: m.read(0x80), last: m.read(0xff) });
+    if (m.pc === 0x100 && !shell()) {
+      got.push({ b100: m.read(0x100), tail: m.read(0x80), last: m.read(0xff) });
+      tails.push(Array.from({ length: 127 }, (_, i) => m.read(0x81 + i)));
+    }
     return step();
   };
   return got;
@@ -476,14 +480,15 @@ test("SH8 KE-127: the longest tail typed, chained and from function 47, 126, 124
   const chained = `X!X ${"B".repeat(123)}`;
   assert.equal(chained.length, 127);
   const m = boot(card({ "X.COM": X128, "CHAIN.COM": chainTo(line) }));
-  const got = atEntry(m);
+  // SHELL.COM's reload after each program rewrites 0080h: the tail is read at entry.
+  const tails = [], got = atEntry(m, tails);
   run(m, line);
   assert.deepEqual(got, [{ b100: 0xc9, tail: 126, last: 0 }], "typed");
   got.length = 0;
   run(m, chained);
   assert.deepEqual(got, [{ b100: 0xc9, tail: 0, last: 0 }, { b100: 0xc9, tail: 124, last: 0 }], "chained");
-  assert.equal(m.read(0x80 + 1 + 124), 0, "the chained tail's 0");
-  assert.deepEqual([...Array.from({ length: 124 }, (_, i) => m.read(0x81 + i))], [...raw(` ${"B".repeat(123)}`)], "the chained tail");
+  assert.equal(tails.at(-1)[124], 0, "the chained tail's 0");
+  assert.deepEqual(tails.at(-1).slice(0, 124), [...raw(` ${"B".repeat(123)}`)], "the chained tail");
   got.length = 0;
   run(m, "CHAIN");
   assert.deepEqual(got.at(-1), { b100: 0xc9, tail: 126, last: 0 }, "from function 47");

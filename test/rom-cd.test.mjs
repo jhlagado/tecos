@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
-import { boot, romFor } from "./lib/fixtures.mjs";
+import { boot, romFor, volume } from "./lib/fixtures.mjs";
 import { at, code, find, romMutant, shellCard, shellMachine, word } from "./lib/shell.mjs";
 
 const card = () => createContainer([
@@ -117,11 +117,14 @@ test("RIG3 reset recovery restores SYSTEM and starts SHELL.COM again", () => {
   const image = shellCard({}, { image: card() });
   const m = boot(image);
   assert.equal(m.read(m.sym("STPOS")) & 1, 1, "SHELL.COM selected");
-  command(m, "CD A:GAMES", /A:GAMES>$/);
+  // GAMES has no SHELL.COM: the next prompt's load is refused, with FF00h, and
+  // the selection cleared.
+  assert.match(command(m, "CD A:GAMES", /A:GAMES>$/, 0xff00), /SHELL\.COM\?/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0, "the bare prompt on GAMES");
   const mark = m.output.length;
   m.reset();
   m.runUntil(() => m.ready() && /\r\nA:\S*>$/.test(m.text(mark)), 900_000_000, "bare CCP after reset");
-  assert.equal(m.read(m.sym("STPOS")) & 1, 0, "a recognised reset keeps GAMES on A:, which has no SHELL.COM");
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0, "a recognised reset keeps GAMES on A:");
   assert.equal(selections(m)[0], 4);
   command(m, "CD ?", /SYSTEM/);
   command(m, "CD A:SYSTEM", /^\r\nA:SYSTEM>$/);

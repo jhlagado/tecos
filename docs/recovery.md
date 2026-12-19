@@ -190,7 +190,7 @@ Each drive's start, length, geometry and flags must match one descriptor of the 
 now in the socket, and fit the slot that drive has, or the selection is dropped whole
 and the card's defaults stand. Nothing is half applied. A card that won't mount goes
 to the diagnostic prompt as always, and `R` applies the selection if the retry works.
-A drive unmounted before the reset stays unmounted, and can be mounted after it.
+A drive with no volume before the reset stays without one, and can be mounted after it.
 
 Limits:
 
