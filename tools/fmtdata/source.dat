@@ -138,7 +138,7 @@
       "path": "ted/src/start.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "036d4312d84f8bedd4a2f6cceb2c242299fa9dd617d5dd86899f6eba61aefbe0"
+      "sha256": "7fa94c8ec544e498d9f6587f59d2c5466481561225008b188548a2c21265f65f"
     },
     {
       "path": "ted/src/startplc.asm",
@@ -4385,6 +4385,13 @@
       "line": 696,
       "text": ";@ROUTINE in A,DE,HL out HL,carry clobbers A,zero,sign,parity,halfCarry,BC,DE",
       "sha256": "ab4dc0b021223ef3b27d106c0dd29a58217e74e1a4ca454558112642d0807b11",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/start.asm",
+      "line": 79,
+      "text": "  DS rstImg+40-$",
+      "sha256": "0e370c418a39f71ce2e43c0526131fc9cf1a6f33c79a491a2f2ae980e6d1645b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],

@@ -32,7 +32,7 @@
 rstIn:
   ld hl,rstImg
   ld de,$0008
-  ld bc,36       ; Through RST 5's RET.
+  ld bc,40       ; The five slots whole.
   ldir
   ret
 
@@ -76,6 +76,7 @@ rstImg:
   or a
   sbc hl,de
   ret
+  DS rstImg+40-$
 
 ; staRtup validates the command tail
 ; before file access or build-result
