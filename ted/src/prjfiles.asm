@@ -542,6 +542,10 @@ staErm:
   inc hl
   ld a,(hl)      ; The next character,
                  ; from the record.
+  cp ' '         ; Only printable ASCII:
+  jr c,.ern      ; a control, or a byte
+  cp $7F         ; with bit 7 set, is
+  jr nc,.ern     ; left out.
   push hl        ; staByt uses both.
   push bc
   rst $10        ; Prints it, stopping
@@ -550,6 +554,8 @@ staErm:
                  ; place, back from the
                  ; stack.
   pop hl
+
+.ern:
   djnz .erl      ; B bytes in all.
   ret
 

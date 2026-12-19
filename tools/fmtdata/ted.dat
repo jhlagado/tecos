@@ -72,7 +72,7 @@
       "path": "ted/src/prjfiles.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "b8d53b285f5f4ce40e04fb3767830219262c171cebf8690bf33bd40bb4915ffd"
+      "sha256": "0aa5b1c514cbe77c43516cd65aff867dedb5cc79a39d6a6e80057761bf57d4ed"
     },
     {
       "path": "ted/src/project.asm",
