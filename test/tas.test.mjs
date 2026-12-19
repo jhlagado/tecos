@@ -39,7 +39,8 @@ test("TAS assembles a program on Tecos and the program runs", { skip: TAS.skip, 
 
 test("the starter card holds TAS.COM by its hash", { skip: TAS.skip }, () => {
   check(TAS);
-  // From card 45 the card's TAS.COM is the one LIVE is built with.
+  // The card's TAS.COM is the LIVE TAS.COM pin: from card 45 the TAS LIVE was
+  // built with, and now TAS d8a28e6, its drop-in replacement.
   const pin = JSON.parse(readFileSync(resolve(ROOT, "test/inputs.json"), "utf8")).inputs["LIVE TAS.COM"];
   const bytes = volume(new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img"))), "A").read("TAS.COM").subarray(0, pin.bytes);
   assert.equal(createHash("sha256").update(bytes).digest("hex"), pin.sha256);

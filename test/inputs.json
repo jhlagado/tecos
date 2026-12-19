@@ -323,13 +323,13 @@
     },
     "LIVE TAS.COM": {
       "env": "LIVE_TAS_COM",
-      "default": "../tecos-live/build/candidate/files/TAS.COM",
-      "source": "Tecos LIVE ba2e3ba, Workbench 0e00c61, starter/files/TAS.COM",
-      "repo": "jhlagado/tecos-workbench",
-      "commit": "0e00c61acbc48025610779612c8ca86e6a087d31",
-      "path": "starter/files/TAS.COM",
-      "bytes": 13911,
-      "sha256": "d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097"
+      "default": "../tas/dist/TAS.COM",
+      "source": "jhlagado/tas d8a28e6, dist/TAS.COM",
+      "repo": "jhlagado/tas",
+      "commit": "d8a28e692a669a2c6d536887901083275ed6a2a0",
+      "path": "dist/TAS.COM",
+      "bytes": 13260,
+      "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
     }
   }
 }
