@@ -397,42 +397,6 @@ SVDRV2:
   xor a
   ret
 
-; SHELL: set the hook's table at SHOWN
-; to HL and return the one it replaces
-; in HL. A table must lie in a
-; resident's pages, at or above PZTOP's
-; page and below the stub's, and must
-; not cross a page: otherwise TN_EBAD
-; with the hook unchanged. HL=0 gives
-; the prompt back to the CCP. Changes AF
-; and DE.
-
-SVSHL:
-  ld a,h
-  or l
-  jr z,SVSH1     ; 0: the bare prompt
-  ld a,l
-  cp $F9
-  jr nc,SVSHB    ; it would cross a page
-  ld a,(PZTOP+1)
-  dec a
-  cp h
-  jr nc,SVSHB    ; below the residents
-  ld a,(STUBAD+1)
-  dec a
-  cp h
-  jr c,SVSHB     ; the stub's page, ROM
-
-SVSH1:
-  ld de,(SHOWN)
-  ld (SHOWN),hl
-  ex de,hl
-  xor a
-  ret
-
-SVSHB:
-  jp HWBAD
-
 ; Character LCD commands and streams use the bounded busy check.
 HWSLCM:
   ld a,b

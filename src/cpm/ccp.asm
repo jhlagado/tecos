@@ -165,8 +165,7 @@ STCRLF:
   ld de,CRLFMSG
   call PUTSTR
 
-; The resident hook owns its lines.
-; Otherwise resume the ROM queue.
+; Resume the ROM queue.
 
 MAINLOOP:
   ld sp,CSTKTOP  ; discard leftover
@@ -179,15 +178,6 @@ MLREAD:
   ld hl,0
   ld (PgLine),hl
   call SAVEDRV   ; the drive, at 0004h
-  ld a,(SHOWN+1)
-  or a
-  jr z,MLBARE    ; no shell: prompt here
-  call SHLINE    ; the shell's line
-  ld (STFLAG),a  ; its origin
-  ld hl,CMDTXT
-  jr MLSKIP
-
-MLBARE:
   jp tsQueue
 
 mlPrompt:
@@ -307,53 +297,11 @@ MLTK3:
 TOSTART:
   jp STARTED
 
-; Call the shell's LINE entry: A holds
-; CHPOS's flags, then cleared (bit 0 a
-; function 47 line at DE, bit 1 the rest
-; dropped), DE is CMDTXT, and HFLAG lets
-; one BDOS 10 use the history. It
-; writes a zero-ended line at DE and
-; returns A, its origin. B and C are
-; the lowest owner's page and the
-; stub's, for a listing of services.
-
-SHLINE:
-  ld hl,STPOS
-  ld (hl),$80    ; resident takes over
-  xor a
-  ld (TsPos),a  ; drop any ROM tail
-
-shInput:
-  ld hl,HFLAG
-  ld (hl),$FF    ; history for one line
-  ld a,(STUBAD+1)
-  ld c,a         ; C = the stub's page
-  ld a,(SVCHEAD)
-  ld b,a         ; B = the lowest owner
-  ld hl,CHPOS
-  ld e,(hl)      ; the flags
-  ld (hl),0
-  ld hl,(SHOWN)  ; the shell's table:
-  ld a,(hl)      ; its one word, LINE
-  inc hl
-  ld h,(hl)
-  ld l,a         ; HL = LINE
-  ld a,e
-
-shCall:
-  ld de,CMDTXT
-  call VHLJP
-  ld hl,CMDTXT+127
-  ld (hl),0      ; the line is bounded
-  ld hl,HFLAG
-  ld (hl),0      ; not for a program
-  ret
-
 ; Put the BDOS back in user area 0 and
 ; save the prompt's drive at 0004h. A
-; service's INIT or REMOVE, or a shell
-; hook, returns here with no warm boot,
-; so the area is cleared directly. BDOS
+; service's INIT or REMOVE returns here
+; with no warm boot, so the area is
+; cleared directly. BDOS
 ; 25 gives the drive, stored whole: the
 ; user nibble is zero. Return the drive
 ; in A. BC/DE/HL/F may change.

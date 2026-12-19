@@ -316,8 +316,8 @@ RCFAILR:
 ; Drive E as d:NAME, as the prompt
 ; shows it and service TN_PRMPT gives the
 ; shell, from RLBL: cold boot fills it,
-; and each mount and unmount keeps its
-; row, so no prompt reads the card.
+; and each mount keeps its row, so no
+; prompt reads the card.
 ; Changes all.
 
 drvVol:
@@ -345,19 +345,3 @@ lblSet:
   pop bc
   ret
 
-; Drive C's row of RLBL blanked, at an
-; unmount. Keeps BC, DE and IX; changes
-; AF and HL.
-
-lblClr:
-  push bc
-  ld a,c
-  call RLBLADR   ; HL: the drive's row
-  ld b,11
-
-.blank:
-  ld (hl),SPACE
-  inc hl
-  djnz .blank
-  pop bc
-  ret

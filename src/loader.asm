@@ -690,32 +690,6 @@ SVCIN:
 SVFND:
   ld c,b         ; private version in C
   ld b,0         ; 256 records at most
-  jr REGFIND
-
-; Read a registry record by index.
-; TN_LIST: B = index, newest first at 0.
-; Carry clear: HL = record, A =
-; generation. Carry set: past the end.
-; Clobbers C. See abi.inc.
-
-SVLST:
-  ld c,b
-
-  ld hl,(REGHEAD)
-  inc c          ; index 0 means count1
-
-SVCS1:
-  ld a,h
-  or l
-  scf
-  ret z          ; end: carry set
-  dec c
-  jr z,REGGEN    ; requested record
-  ld a,(hl)      ; follow record link
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jr SVCS1
 
 ; Find the newest record matching the
 ; eight-byte name at DE, with version

@@ -4,7 +4,7 @@
 
   DB "TNA"
   DB 6
-  DB 9
+  DB 10
 
 ; Refuse calls to the retired ROM entry.
 

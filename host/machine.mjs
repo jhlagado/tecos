@@ -394,21 +394,14 @@ export class Machine {
 
   /**
    * True at a prompt with startup's line taken (its position is 80h or above)
-   * and a command line being read: the CCP's own BDOS 10 on CMDBUF with no
-   * shell holding the hook, or a shell's first BDOS 10 after its LINE call,
-   * while the history gate HFLAG is FFh. A ROM with no shell hook reads only
-   * the gate.
+   * and a command line being read: the CCP's own BDOS 10 on CMDBUF, or
+   * SHELL.COM's while the history gate HFLAG is FFh.
    */
   ready() {
     const pos = this.symbols.get("STPOS");
     if (pos === undefined) return this.waitingForInput();
-    if (!this.waitingForInput() || this.read(pos) < 0x80) return false;
-    const hflag = this.read(this.sym("HFLAG")) === 0xff;
-    const shown = this.symbols.get("SHOWN");
-    if (shown === undefined) return hflag;
-    if (this.lineBuf < 0) return false;
-    if (this.lineBuf === this.sym("CMDBUF")) return (this.read(shown) | this.read(shown + 1)) === 0;
-    return hflag;
+    if (!this.waitingForInput() || this.read(pos) < 0x80 || this.lineBuf < 0) return false;
+    return this.lineBuf === this.sym("CMDBUF") || this.read(this.sym("HFLAG")) === 0xff;
   }
 
   /** True while a video display and the matrix keyboard are the console. */

@@ -1,12 +1,12 @@
-; Public Tecos ABI 6.9: TNA, major and
+; Public Tecos ABI 6.10: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
 ; renumber services. A minor appends
 ; services. An interface may also change
 ; in place with the version fields
-; unchanged, as TN_SHELL was appended at
-; 5.1. The ROM includes these
+; unchanged, as the shell hook was
+; appended at 5.1. The ROM includes these
 ; declarations before emitting the
 ; table. The build checks its bytes and
 ; addresses.
@@ -19,10 +19,12 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 9: TN_FRESH. Minor 8:
+; minor version, 10: services 10, 14,
+; 16 and 28 retired, each refused with
+; TN_EBAD. Minor 9: TN_FRESH. Minor 8:
 ; resident control.
 ; Minor 7: scripts in the ROM
-; and TN_SCRPT for a shell. Minor 6:
+; and service 28 for a shell. Minor 6:
 ; the LCD's console in the ROM, the
 ; VDP's in VDP.SVC and the GLCD's in
 ; GLCD.SVC, with TN_DRVR taking CRT and
@@ -47,22 +49,22 @@ TEC_SVC EQU $BF40
 ; arguments in B/DE/HL, never A.
 ; Ordinary success returns A=0, Z and
 ; carry clear. Failure returns a status
-; with carry. FIND/LIST instead return
+; with carry. FIND instead returns
 ; generation A and a carry result.
 ; Unnamed result registers may be
 ; destroyed.
 ; Calls use the caller's stack and
 ; preserve interrupt state, IX/IY and
-; alternates, except
-; MOUNT/UNMOUNT/DESCRIBE may change IX
-; and alternates. MOUNT/UNMOUNT use
-; BDOS drive calls. PAGE and PROMPT use
-; BDOS console calls. Call these four
-; outside other BDOS calls.
+; alternates, except MOUNT/DESCRIBE
+; may change IX and alternates. MOUNT
+; uses BDOS drive calls. PAGE and PROMPT
+; use BDOS console calls. Call these
+; three outside other BDOS calls.
 ; Stack figures are upper bounds below
 ; the return address, including
 ; dispatch. Numbers >=TN_COUNT return
-; TN_EBAD with B/DE/HL preserved. Refusal
+; TN_EBAD with B/DE/HL preserved, as do
+; retired numbers below it. Refusal
 ; effects are service-specific:
 ; workspace, cache or hardware state may
 ; already have changed.
@@ -137,13 +139,11 @@ TN_KEYS EQU 6
 
 TN_MOUNT EQU 9
 
-; UNMOUNT: B=drive 1..3. A: cannot be
-; emptied. Flush all dirty lines before
-; clearing selection and reset through
-; BDOS 37. Invalid drive or flush error
-; returns TN_EBAD. Stack bound 24.
+; Selector 10, once UNMOUNT, which no
+; program called, is retired at ABI
+; 6.10 and returns TN_EBAD.
 
-TN_UNMNT EQU 10
+; Retired: TN_UNMNT EQU 10
 
 ; DESCRIBE: E=container index, HL points
 ; to 32 writable bytes. Copy its
@@ -188,15 +188,11 @@ TN_DRVR EQU 12
 
 TN_FIND EQU 13
 
-; LIST: B=newest-first index from zero.
-; Success: record HL, generation A,
-; carry clear. Failure: carry set.
-; Record layout: link word, eight name
-; bytes, version byte, table word.
-; FIND's pointer lifetime and generation
-; limit apply. Stack bound 8.
+; Selector 14, once LIST, which no
+; program called, is retired at ABI
+; 6.10 and returns TN_EBAD.
 
-TN_LIST EQU 14
+; Retired: TN_LIST EQU 14
 
 ; FONT: added at minor 1, refused from
 ; minor 2 with TN_EBAD and carry, HL
@@ -206,20 +202,11 @@ TN_LIST EQU 14
 
 TN_FONT EQU 15
 
-; SHELL: HL = a shell's table, its one
-; word LINE (four words, LINE, PAGE,
-; HREC and HSTORE, before ABI 5.6, when
-; the ROM took the pager and history),
-; or 0 to give the prompt back. Returns
-; HL = the table it replaced, 0 for
-; none. A table must lie in a
-; resident's pages, below the stub's
-; page, with L at most F8h; any other
-; nonzero HL returns TN_EBAD with carry
-; and the hook unchanged. BC, IX and IY
-; are kept. Stack bound 4.
+; Selector 16, once SHELL, the resident
+; shell's hook, is retired at ABI 6.10
+; and returns TN_EBAD.
 
-TN_SHELL EQU 16
+; Retired: TN_SHELL EQU 16
 
 ; GLYPH: B=character, HL points to
 ; eight writable bytes: its rows, top
@@ -265,8 +252,8 @@ TN_PAGE EQU 19
 
 ; PROMPT: drive E as d:NAME, its
 ; volume label from the resident table.
-; Cold boot, mount and unmount update
-; the table. Changes all.
+; Cold boot and mount update the
+; table. Changes all.
 ; Added at ABI minor 6.
 
 TN_PRMPT EQU 20
@@ -318,17 +305,12 @@ TN_LSTR EQU 25
 ; of the saved rows, address and modes. Warm boot also ends the loan.
 TN_LSAV EQU 27
 
-; SCRIPT: the open script's next line,
-; zero-ended, into the 128 bytes at DE:
-; at most 127 characters, empty lines
-; and ; comments passed over. NC with A
-; its origin, FFh for STARTUP.CMD and 0
-; for a NAME.CMD typed. Carry: no
-; script, or its end, which closes it.
-; For a shell at its prompt; it reads
-; the card. Added at ABI 6.7.
+; Selector 28, once SCRIPT, the
+; resident shell's script reader, is
+; retired at ABI 6.10 and returns
+; TN_EBAD.
 
-TN_SCRPT EQU 28
+; Retired: TN_SCRPT EQU 28
 
 ; Resident control, added at ABI 6.8.
 ; B=RES_LOAD: DE -> readable 36-byte

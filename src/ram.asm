@@ -175,9 +175,8 @@ TsPos: DS 1     ; chain offset and &
 
 ; The drives' labels for the prompt,
 ; 11 bytes for each of A: to D:: cold
-; boot fills them, and each mount and
-; unmount keeps its drive's row
-; (ccpdir.asm).
+; boot fills them, and each mount keeps
+; its drive's row (ccpdir.asm).
 
 RLBL: DS 4*11
 
@@ -432,7 +431,12 @@ SVCHEAD:
   DS 1           ; lowest owner page, 0
                  ; none
 SVCGEN: DS 1     ; removal generation
-SHOWN: DS 2      ; the shell's table, 0
+
+; Two reserved bytes, once the resident
+; shell's hook, hold CVSLOT and KBSLOT
+; at their published addresses.
+
+  DS 2
 
 ; The armed COM launch: 0, or a
 ; resident service's callback, entered

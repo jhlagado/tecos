@@ -84,8 +84,9 @@ KEYTAB: DB "ECHO",0
   DB 0
 
 ; Services in abi.inc order: TN_INFO to
-; TN_ASCII. TN_LIST is 14. TN_FONT, 15, is
-; refused: the font is packed.
+; TN_FRESH. Each retired number, TN_FONT
+; (15) among them, is refused through
+; HWSNO.
 
 ; 0 and 1
 
@@ -107,21 +108,21 @@ SVTAB: DW HWSINFO,HWSNO
 
   DW HWSNO,VSMNT
 
-; 10 and 11
+; 10, retired at ABI 6.10, and 11
 
-  DW VSUNM,VSDSC
+  DW HWSNO,VSDSC
 
 ; 12 and 13
 
   DW SVDRV,SVFND
 
-; 14 and 15
+; 14, retired at ABI 6.10, and 15
 
-  DW SVLST,HWSNO
+  DW HWSNO,HWSNO
 
-; 16 and 17
+; 16, retired at ABI 6.10, and 17
 
-  DW SVSHL,FNTGLY
+  DW HWSNO,FNTGLY
 
 ; 18: SVCDSP sends TN_PARSE straight to
 ; the parser, as it sends TN_GLYPH; the
@@ -150,9 +151,9 @@ SVTAB: DW HWSINFO,HWSNO
 
   DW HWSLSV
 
-; 28: the script's next line, ABI 6.7.
+; 28, retired at ABI 6.10, and 29
 
-  DW SCRLINE
+  DW HWSNO
   DW svcRes
 
 ; 30: no new row at the next prompt,

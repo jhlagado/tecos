@@ -152,25 +152,20 @@ RSEQ2:
   pop de
   ret
 
-; Volume services: B=drive for
-; mount/unmount, E=index for
-; mount/describe. Describe takes HL->32
-; writable bytes. Return A=0/Z, carry
-; clear, or A=TN_EBAD/carry with Z
-; unspecified. Keep IY. Other registers
-; and alternates may change. Full
-; metadata reads set I=0. Stack bound:
-; 24 bytes below return, dispatch
-; included. Mount/unmount call public
+; Volume services: B=drive for mount,
+; E=index for mount/describe. Describe
+; takes HL->32 writable bytes. Return
+; A=0/Z, carry clear, or A=TN_EBAD/carry
+; with Z unspecified. Keep IY. Other
+; registers and alternates may change.
+; Full metadata reads set I=0. Stack
+; bound: 24 bytes below return,
+; dispatch included. Mount calls public
 ; BDOS with no active caller BDOS call.
 
 VSMNT:
   call VSIN
   jr VMNT
-
-VSUNM:
-  call VSIN
-  jr VUNM
 
 ; Describe copies all 32 card-descriptor
 ; bytes, replacing only DMOUNT with the
@@ -265,36 +260,16 @@ VSLOT:
   ccf            ; carry: slot too small
   ret
 
-; Unmount drive C=1..3 after global
-; VFLUSH. Drive A cannot be emptied.
-; Failed flush keeps the mapping without
-; rolling back cache/card effects.
-; VRESET also resets A for internal
-; mount use. VOK returns A=0/Z,
-; carry clear.
-
-VUNM:
-  ld a,c
-  or a
-  jr z,VBAD
-  cp MAXDRV
-  jr nc,VBAD
-  call VFLUSH
-  jr nz,VBAD
-  ld a,c
-  call VCLEAR
-  call lblClr    ; the prompt's label
-
-VRESET:
-
-; Clear BUFOK and pass mask 1<<C to
-; public BDOS function 37. It clears
+; Reset drive C for a mount: clear
+; BUFOK and pass mask 1<<C to public
+; BDOS function 37. It clears
 ; LOGINV, ROVEC and WARMV, leaving the
 ; next selection to rebuild the
 ; directory/vector. BENTRY uses
 ; OLDSP/STKTOP and RETWORD restores the
 ; service stack.
 
+VRESET:
   xor a
   ld (BUFOK),a
   ld a,c

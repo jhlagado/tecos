@@ -4,8 +4,6 @@
 ; B=0 and HL past the indices. Change
 ; AF/B/HL. Leave DPHs, slots, vectors,
 ; mount scratch and cache lines alone.
-; This is not the public
-; unmount/flush service.
 
 UNMOUNT:
   ld hl,DRVTAB

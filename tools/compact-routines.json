@@ -423,7 +423,6 @@
     "MAINLOOP",
     "MLGOT",
     "MLTAKE",
-    "SHLINE",
     "SHENT",
     "SAVEDRV",
     "NOTDRIVE",
@@ -523,7 +522,6 @@
     "SVCCK",
     "SVCIN",
     "SVFND",
-    "SVLST",
     "REGFIND",
     "REGGEN",
     "SVCRUN",
@@ -602,8 +600,7 @@
     "RTCRD",
     "FNTGLY",
     "HWSNO",
-    "SVDRV",
-    "SVSHL"
+    "SVDRV"
   ],
   "src/tables.asm": [
     "BIOSBAS"
@@ -690,7 +687,6 @@
     "VSMNT",
     "VMNT",
     "VSLOT",
-    "VUNM",
     "VMNTRS",
     "VSIN",
     "VFLUSH",

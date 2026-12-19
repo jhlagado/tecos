@@ -2,9 +2,7 @@
 ; drive must be A, a default one must
 ; resolve to A. Check the opened FCB
 ; before reading the first record. A
-; tail runs one utility. With no tail
-; an installed service keeps the
-; prompt in preference to a transient.
+; tail runs one utility.
 
 tsSelect:
   ld hl,CMDFCB   ; opened FCB
@@ -26,9 +24,6 @@ tsDrive:
   call SKIPSP
   or a
   jr nz,tsNamed  ; explicit tool tail
-  ld a,(SHOWN+1) ; resident hook?
-  or a
-  ret nz         ; it has precedence
   call DOSSEQ
   DB 16          ; close without reading
   ld hl,STPOS
