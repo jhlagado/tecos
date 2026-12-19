@@ -7,9 +7,9 @@ recovers creature scenes and applies a measured concision pass; see its exact
 qualification record before treating it as the public Viewer version.
 
 The starter card's BASIC volume holds **CAVERNS.BAS** with BAZC and
-**CAVERNS.TXT**, and no compiled game. At the Tecos prompt, `TYPE CAVERNS.TXT`
-shows the legend of Svartalfheim and the instructions. Build and play the game
-with BAZC, after `CD A:BASIC`:
+**CAVERNS.TXT**, and no compiled game. Type `CD A:BASIC` to put BASIC on A:.
+There, `TYPE CAVERNS.TXT` shows the legend of Svartalfheim and the
+instructions, and BAZC builds the game for you to play:
 
 ```
 CON VDP 80
