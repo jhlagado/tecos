@@ -362,20 +362,6 @@ stPrj:
   ld (StBad),hl
   ret
 
-; Folds A to upper case, as Edit and the
-; CCP fold names. Takes A. Returns A.
-; Changes A.
-
-stFold:
-  cp 'a'
-  ret c          ; Below the lower-case
-                 ; letters.
-  cp 'z'+1
-  ret nc         ; Above them.
-  and $DF        ; Bit 5 is all that
-                 ; differs.
-  ret
-
 ; Reads a line's key. Takes HL at its
 ; first word. Returns C the key's number
 ; from 1 and HL after it, or carry if
@@ -402,7 +388,7 @@ stKey:
   jr z,.ke3      ; The key's 0: all of
                  ; it matched.
   ld a,(hl)
-  call stFold    ; TED.PRJ's case
+  call comFold   ; TED.PRJ's case
                  ; doesn't matter.
   ex de,hl       ; CP takes only (HL),
                  ; and DE has the key's
@@ -573,7 +559,7 @@ stNchk:
   ld a,(hl)
   cp ' '         ; Blanks are padding,
                  ; not characters.
-  call nz,stNchr
+  call nz,comNchr
   ret c          ; A character Edit
                  ; refuses.
   inc hl
@@ -597,54 +583,6 @@ stNchk:
                  ; save's own.
   or a           ; Clears carry: the
                  ; name stands.
-  ret
-
-; Tests one name character against
-; Edit's rule. Each comparison splits
-; off a range, allowed or refused. Takes
-; A. Returns carry if it's refused.
-; Changes nothing but the flags.
-
-stNchr:
-  cp '!'
-  ret c          ; Controls and the
-                 ; blank are refused.
-  cp $7F
-  ccf            ; DEL and above are
-                 ; refused.
-  ret c
-  cp '*'
-  ccf            ; ! to ) are allowed.
-  ret nc
-  cp '-'
-  ret c          ; * + , are refused.
-  jr z,.nch8     ; - is allowed.
-  cp '0'
-  ret c          ; . and / are refused.
-  cp ':'
-  ccf            ; Digits are allowed.
-  ret nc
-  cp '@'
-  ret c          ; : to ? are refused.
-  cp '['
-
-;@ and the letters are allowed.
-
-  ccf
-  ret nc
-  cp '^'
-  ret c          ; [ \ ] are refused.
-  cp '_'         ; Only _ remains to
-                 ; refuse.
-  jr nz,.nch8    ; ^ and what is past _
-                 ; are allowed.
-  scf            ; _ itself is refused.
-  ret
-
-; Allowed: carry clear.
-
-.nch8:
-  or a
   ret
 
 ; Parses NAME.EXT at HL, folded, into
@@ -760,7 +698,7 @@ stName:
 
 stNamc:
   ld a,(hl)
-  call stFold    ; Name characters are
+  call comFold   ; Name characters are
                  ; folded to upper case.
   cp ':'         ; Ends a name in
                  ; TED.ERR's

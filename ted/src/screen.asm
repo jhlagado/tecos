@@ -980,40 +980,15 @@ staMes:
   ld a,(Status)
   or a
   ret z
-  add a,a
-  jr c,.seaMe
-  cp STASAV*2
-  ld de,StaSavTe
-  jr z,.mesTe
-  cp STAFUL*2
-  ld de,StaFulTe
-  jr z,.mesTe
-  cp STADIS*2
-  ld de,StaDisTe
-  jr z,.mesTe
-  cp STAUNNAM*2
-  ld de,StaUnnTe
-  jr z,.mesTe
-  cp STAERR*2
+  jp m,.mesTb    ; One from StaMsg.
+  cp STAERR
   jr z,.mese
-  cp STASES*2
-  ld de,StaSest
-  jr z,.mesTe
-  cp STANOS*2
-  ld de,StaNost
-  jr z,.mesTe
-  cp STACHA*2
-  ld de,StaChat
-  jr z,.mesTe
-  cp STAPRJ*2
-  ld de,StaPrjt
-  jr z,.mesTe
-  cp STASAVCO*2
-  jr c,.mesDo
+  cp STASAVCO
+  ret c          ; None for the others
+                 ; below the save codes.
   ld de,StaSavFa
   call staSepTe
   ld a,(Status)
-  or a
   push af
   rrca
   rrca
@@ -1021,31 +996,28 @@ staMes:
   rrca
   call staHexNi
   pop af
-  call staHexNi
-
-; EditorStatusMessageDone
-
-.mesDo:
-  ret
+  jp staHexNi
 
 .mese:
   ld de,StaSpt
   call staSepTe
   jp staErm
 
-; EditorStatusMessageText
+; Past one 0 for each message before
+; the code's.
 
-.mesTe:
-  jr staSepTe
+.mesTb:
+  and $7F
+  ld b,a
+  ld de,StaMsg
+  jr z,staSepTe
 
-; EditorStatusSearchMessage
-
-.seaMe:
-  ld e,a
-  ld d,0
-  ld hl,StaFouTe
-  add hl,de
-  ex de,hl
+.mesSk:
+  ld a,(de)
+  inc de
+  or a
+  jr nz,.mesSk
+  djnz .mesSk
 
 ; Two separator cells after the dirty
 ; marker, then the text at DE.
@@ -1100,13 +1072,7 @@ staByt:
 ; EditorStatusHexNibble
 
 staHexNi:
-  and $0F
-  add a,'0'
-  cp '9'+1
-  jr c,.hexou
-  add a,7
-
-.hexou:
+  call hexDig
   rst $10
   ret
 

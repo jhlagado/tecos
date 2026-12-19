@@ -306,7 +306,7 @@ comSs3:
 
 ; F1: the next help page on the status
 ; row, and after the last none. Each
-; page's code is nine past the one
+; page's code is one past the one
 ; before.
 
 .hlp:
@@ -314,11 +314,11 @@ comSs3:
   ld a,(hl)
   or a
   jr nz,.nxt
-  ld a,STAHLP-9  ; Before the first.
+  ld a,STAHLP-1  ; Before the first.
 
 .nxt:
-  add a,9
-  cp STAHLP+90   ; Past the tenth.
+  inc a
+  cp STAHLP+10   ; Past the tenth.
   jr c,.sho
   xor a
 
@@ -437,12 +437,19 @@ reaEscBy:
 ; EditorPrintHexNibble
 
 priHexNi:
+  call hexDig
+  jp outByt
+
+; A's low four bits as a hex digit.
+;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry
+
+hexDig:
   and $0F
   add a,'0'
   cp '9'+1
-  jp c,outByt
+  ret c
   add a,7
-  jp outByt
+  ret
 
 ; EditorMainCodeEnd
 

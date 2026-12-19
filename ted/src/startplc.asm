@@ -53,15 +53,9 @@ stChos:
   ld b,11        ; All 11 must agree.
                  ; The tail's name must
                  ; be the work file's.
-
-.ch04:
-  ld a,(de)
-  cp (hl)
+  call comExtLo
   jr nz,.ch03    ; Different: a plain
                  ; open at the top.
-  inc hl
-  inc de
-  djnz .ch04
   ld a,1         ; stPlac restores the
                  ; saved place.
   ld (StRest),a

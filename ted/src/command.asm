@@ -127,43 +127,12 @@ comParNa:
 ; EditorCommandNameData
 
 .namDa:
-  cp 'a'
-  jr c,.namCh
-  cp 'z'+1
-  jr nc,.namCh
-  and $DF
-
-; EditorCommandNameCheck
-
-.namCh:
-  cp '!'
+  call comFold
+  call comNchr
   jr c,.namBa
-  cp $7F
-  jr nc,.namBa
-  cp '*'
-  jr c,.filHi
-  cp '-'
-  jr c,.namBa
-  cp '/'
-  jr z,.namBa
-  cp ':'
-  jr c,.filHi
-  cp '@'
-  jr c,.namBa
-
-; EditorCommandFilenameHigh
-
-.filHi:
-  cp '['
-  jr c,.filRe
-  cp '^'
-  jr c,.namBa
-  cp '_'
-  jr z,.namBa
 
 ; EditorCommandFilenameReady
 
-.filRe:
   or a
   inc c
   push af
@@ -198,6 +167,68 @@ comParNa:
 
 .namBa:
   scf
+  ret
+
+; Folds A to upper case, as Edit and the
+; CCP fold names. Takes A. Returns A.
+; Changes A.
+
+comFold:
+  cp 'a'
+  ret c          ; Below the lower-case
+                 ; letters.
+  cp 'z'+1
+  ret nc         ; Above them.
+  and $DF        ; Bit 5 is all that
+                 ; differs.
+  ret
+
+; Tests one name character against
+; Edit's rule. Each comparison splits
+; off a range, allowed or refused. Takes
+; A. Returns carry if it's refused.
+; Changes nothing but the flags.
+
+comNchr:
+  cp '!'
+  ret c          ; Controls and the
+                 ; blank are refused.
+  cp $7F
+  ccf            ; DEL and above are
+                 ; refused.
+  ret c
+  cp '*'
+  ccf            ; ! to ) are allowed.
+  ret nc
+  cp '-'
+  ret c          ; * + , are refused.
+  jr z,.nch8     ; - is allowed.
+  cp '0'
+  ret c          ; . and / are refused.
+  cp ':'
+  ccf            ; Digits are allowed.
+  ret nc
+  cp '@'
+  ret c          ; : to ? are refused.
+  cp '['
+
+;@ and the letters are allowed.
+
+  ccf
+  ret nc
+  cp '^'
+  ret c          ; [ \ ] are refused.
+  cp '_'         ; Only _ remains to
+                 ; refuse.
+  jr nz,.nch8    ; ^ and what is past _
+                 ; are allowed.
+  scf            ; _ itself is refused.
+  ret
+
+; Allowed: carry clear.
+
+.nch8:
+  or a
   ret
 
 ;@ROUTINE in DE,HL out A,zero clobbers carry,sign,parity,halfCarry,B,DE,HL

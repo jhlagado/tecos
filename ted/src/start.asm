@@ -362,18 +362,7 @@ stWait:
                  ; key, at the cursor.
   ld c,9         ; Print to the $.
   call callBdos
-
-; Function 6 with E FF: a key, or 0
-; for none.
-
-.wai1:
-  ld e,$FF
-  ld c,6         ; Raw console I/O,
-                 ; which doesn't echo.
-  call callBdos
-  or a
-  jr z,.wai1     ; No key yet.
-  ret            ; The key itself is
+  jp reaBytLo    ; The key itself is
                  ; thrown away.
 
 ; A failed load clears SesWrk for
@@ -655,7 +644,7 @@ stDrvp:
                  ; drive letter first.
   jr nz,.drp0
   ld a,(hl)
-  call stFold
+  call comFold
   sub 'A'
   cp 16          ; A to P.
   jr nc,.drp0

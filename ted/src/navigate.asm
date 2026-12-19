@@ -237,30 +237,8 @@ navPgcol:
 
 navPgfw:
 
-  ld a,(TexRows)
-  dec a
-  ret z
-  ld b,a
-
-; EditorNavigationPageForward
-
-.pgf1:
-
-  push hl
-  push bc
-  call navNexLi
-  pop bc
-  jr c,.pgf2
-  pop de
-  djnz .pgf1
-  ret
-
-; EditorNavigationPageForwardLast
-
-.pgf2:
-
-  pop hl
-  ret
+  call navPgln
+  jp edFwd
 
 ; HL, a line start, a page of lines
 ; back, or the first line.
@@ -268,23 +246,18 @@ navPgfw:
 
 navPgbk:
 
+  call navPgln
+  jp edBack
+
+; BC, a page of lines: the text rows
+; less one.
+
+navPgln:
+
   ld a,(TexRows)
   dec a
-  ret z
-  ld b,a
-
-; EditorNavigationPageBack
-
-.pgb1:
-
-  ld a,h
-  or l
-  ret z
-  dec hl
-  push bc
-  call navLinSt
-  pop bc
-  djnz .pgb1
+  ld c,a
+  ld b,0
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL

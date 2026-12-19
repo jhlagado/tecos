@@ -174,62 +174,34 @@ FLAGNEW   EQU   $80
 
 STAREA    EQU   0
 
-; EditorStatusSaved
-
-STASAV    EQU   1
-
-; EditorStatusFull
-
-STAFUL    EQU   2
-
-; EditorStatusBoundary
+; EditorStatusBoundary: no message.
 
 STABOU    EQU   3
 
-; EditorStatusDiscard
+; The code that prints the error text.
 
-STADIS    EQU   4
-
-; EditorStatusUnnamed
-
-STAUNNAM  EQU   5
-
-; Search statuses carry a high-bit tag
-; and half the byte offset of their
-; contiguous message. ADD A,A both
-; classifies the tag and recovers
-; the offset.
-; EditorStatusFound
-
-STAFOU    EQU   $80
-
-; EditorStatusWrapped
-
-STAWRA    EQU   $83
-
-; EditorStatusNotFound
-
-STANOTFO  EQU   $87
-
-; EditorStatusNoSearch
-
-STANOSEA  EQU   $8C
-
-; EditorStatusReplaced
-
-STAREP    EQU   $91
-
-; The first help page, after Replaced
-; and its pad. The others follow nine
-; codes apart.
-; EditorStatusHelp
-
-STAHLP    EQU   $96
 STAERR    EQU   6
-STASES    EQU   7
-STANOS    EQU   8
-STACHA    EQU   9
-STAPRJ    EQU   10
+
+; The messages in StaMsg in data.asm:
+; bit 7, then the message's place in
+; it. The help pages come last, so a
+; code at STAHLP or above is one, and
+; F1 steps through them one by one.
+
+STASAV    EQU   $80
+STAFUL    EQU   $81
+STADIS    EQU   $82
+STAUNNAM  EQU   $83
+STASES    EQU   $84
+STANOS    EQU   $85
+STACHA    EQU   $86
+STAPRJ    EQU   $87
+STAFOU    EQU   $88
+STAWRA    EQU   $89
+STANOTFO  EQU   $8A
+STANOSEA  EQU   $8B
+STAREP    EQU   $8C
+STAHLP    EQU   $8D
 
 ; EditorStatusSaveConflict
 

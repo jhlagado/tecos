@@ -104,103 +104,83 @@ StaHin:   DB    "  F1 Help  ^Q Quit",0
 ; STAHINLE in memory.asm defines the
 ; 18-cell hint length.
 ; EditorStatusHintsLength
-; EditorStatusSavedText
 
-StaSavTe:
+; The status messages, one after
+; another, each with its 0. A status
+; code with bit 7 set names the one
+; its low bits count to; memory.asm
+; gives their order.
+; EditorStatusMessages
+
+StaMsg:
 
 ; Shown after a good save.
 
   DB "Saved",0
 
-; EditorStatusFullText
-
-StaFulTe:
-
-; The text area has no room for
-; the change.
+; The text area has no room for the
+; change.
 
   DB "Full",0
-
-; EditorStatusDiscardText
-
-StaDisTe:
 
 ; Prompt for confirmation before
 ; discarding a changed buffer.
 
   DB "Discard? ^Q again",0
 
-; EditorStatusUnnamedText
-
-StaUnnTe:
-
-; A prompt gave a name that cannot
-; be used.
+; A prompt gave a name that cannot be
+; used.
 
   DB "No name",0
 
-; EditorStatusSaveFailedText
+; TED.ERR or TED.SES could not be
+; written.
 
-StaSavFa:
+  DB "No session",0
 
-; The cause is printed after it.
+; No usable source name was available
+; for the chained command.
 
-  DB "Save failed ",0
+  DB "No source",0
 
-; EditorStatusFoundText
+; Function 47 came back instead of
+; chaining.
 
-StaFouTe:
+  DB "Chain refused",0
 
-; A search stopped on a match.
+; TED.PRJ is invalid or could not be
+; rewritten.
+
+  DB "Check TED.PRJ",0
+
+; A search stopped on a match, found
+; it from the top, found none, or had
+; no query; then a replace.
 
   DB "Found",0
-
-; EditorStatusWrappedText
-
-StaWraTe:
-
-; The match was found from the top.
-
   DB "Wrapped",0
-
-; EditorStatusNotFoundText
-
-StaNotf1:
-
-; The whole text holds no match.
-
   DB "Not found",0
-
-; EditorStatusNoSearchText
-
-StaNose1:
-
-; Repeat or replace with no query held.
-
   DB "No search",0
+  DB "Replaced",0
 
-; EditorStatusReplacedText
+; The help pages F1 shows in turn.
 
-StaRepTe:
+  DB "F5 Run  F9 Build",0
+  DB "F3 Open  ^S Save",0
+  DB "^F Find  ^N Next",0
+  DB "^R Repl  ^Q Quit",0
+  DB "Fn+Up/Dn  Pages",0
+  DB "Fn+< >  Home End",0
+  DB "^C Copy  ^X Cut",0
+  DB "^V Paste  Sh Sel",0
+  DB "^P Prev  ^L Line",0
+  DB "^Y Del  Tab Ind",0
 
-  DB "Replaced",0,0
+; A failed save: the cause is printed
+; after it.
+; EditorStatusSaveFailedText
 
-; The help pages F1 shows in turn, each
-; nine codes after the one before:
-; seventeen bytes and a pad.
-; EditorStatusHelpText
-
-StaHlpte:
-  DB "F5 Run  F9 Build",0,0
-  DB "F3 Open  ^S Save",0,0
-  DB "^F Find  ^N Next",0,0
-  DB "^R Repl  ^Q Quit",0,0
-  DB "Fn+Up/Dn  Pages",0,0,0
-  DB "Fn+< >  Home End",0,0
-  DB "^C Copy  ^X Cut",0,0,0
-  DB "^V Paste  Sh Sel",0,0
-  DB "^P Prev  ^L Line",0,0
-  DB "^Y Del  Tab Ind",0,0,0
+StaSavFa: DB    "Save failed ",0
 
 ; With no name on the command line the
 ; buffer starts new and unnamed.
@@ -282,20 +262,6 @@ OpnPro:   DB    "Open: ",0
 
 StaSpt:   DB    0
 
-StaSest:
-
-; TED.ERR or TED.SES could not
-; be written.
-
-  DB "No session",0
-
-StaNost:
-
-; No usable source name was available
-; for the chained command.
-
-  DB "No source",0
-
 ; TED's own TED.ERR, written before a
 ; build is chained, so that a build
 ; which never finishes reads as a
@@ -309,20 +275,6 @@ BldNot:   DB    "build did not finish",13,10
 ; 128-byte record.
 
 ErrTyp:   DB    "ERR"
-
-StaChat:
-
-; Function 47 came back instead
-; of chaining.
-
-  DB "Chain refused",0
-
-StaPrjt:
-
-; TED.PRJ is invalid or could not
-; be rewritten.
-
-  DB "Check TED.PRJ",0
 
 ; EditorImmutableEnd
 
