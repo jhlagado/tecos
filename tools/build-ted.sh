@@ -28,5 +28,7 @@ mkdir -p "build/$LOWER"
 node tools/tas.mjs "$STAGE" "$LOWER.asm" "$NAME.COM" --to "build/$LOWER"
 node tools/dbg-sym.mjs "build/$LOWER/$NAME.TBG" "build/$LOWER/$LOWER.sym"
 cp "build/$LOWER/$NAME.COM" "dist/$NAME.COM"
+# The map beside the image: the tests read the workspace from it.
+cp "build/$LOWER/$LOWER.sym" "dist/$LOWER.sym"
 node tools/check-build.mjs "$NAME" $RECORD
 echo "$NAME source stage retained: $STAGE"

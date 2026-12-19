@@ -11,13 +11,14 @@
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { tedAddrs } from "./tedsym.mjs";
 
 const TECOS = process.env.TECOS;
 if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 400_000_000;
-const LENGTH = 0x24c8; // the text's length: TED's workspace is fixed at 2400h
+let LENGTH, TEXCAP; // the text's length and the room for edits, from the image's ted.sym
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 
 // A 12,593-byte LF text, as in the report, whose last record is part full.
@@ -46,7 +47,7 @@ function start(ted, name, body, { text = false } = {}) {
   const status = () => m.screen()[23];
   const error = () => /EDIT error [0-9A-F]{2}[^\r]*/.exec(m.text(mark))?.[0] ?? null;
   m.runUntilChecked(() => m.waitingForInput() && (error() || new RegExp(`TED +${name.replace(".", "\\.")}`).test(status())), LIMIT, "TED's first screen or its error");
-  return { m, raw, error: error(), status: status()?.trim(), length: error() ? null : word(m, LENGTH) };
+  return { m, raw, error: error(), status: status()?.trim(), length: error() ? null : word(m, LENGTH), room: error() ? null : word(m, TEXCAP) };
 }
 
 
@@ -58,7 +59,7 @@ cases.push({
   run(ted) {
     const body = longText("\n");
     const r = start(ted, "LONG.TXT", body);
-    return { size: body.length, onCard: r.raw.length, lastByte: r.raw.at(-1), error: r.error, status: r.status, length: r.length };
+    return { size: body.length, onCard: r.raw.length, lastByte: r.raw.at(-1), error: r.error, status: r.status, length: r.length, room: r.room };
   },
   expect: (x) => x.size === 12_593 && x.lastByte === 0 && !x.error && x.length === x.size,
 });
@@ -188,6 +189,7 @@ for (const [id, body, want] of edges) {
 let failed = 0;
 for (const path of process.argv.slice(2)) {
   const ted = new Uint8Array(readFileSync(path));
+  ({ LENGTH, TEXCAP } = tedAddrs(path));
   const kind = /baseline/i.test(basename(path)) ? "baseline" : "candidate";
   for (const c of cases) {
     let result;

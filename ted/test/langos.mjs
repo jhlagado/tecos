@@ -16,6 +16,7 @@
 // named then, does not delete TED.ERR, and a later one does.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tedAddrs } from "./tedsym.mjs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,7 +29,7 @@ const { assemble } = await import(pathToFileURL(resolve(ROOT, "tools/tas.mjs")))
 
 const LIMIT = 100_000_000; // each step's cycles
 const TAS = new Uint8Array(readFileSync(resolve(ROOT, "dist/TAS.COM")));
-const CURSOR = 0x24ca; // the cursor's offset in the text: TED's workspace is fixed at 2400h
+let CURSOR; // the cursor's offset in the text, from the image's ted.sym
 
 // A BASIC program; line 3 is the one the failing stand-in names.
 // BASIC samples are lowercase and spaced out; quoted strings stay as written.
@@ -732,6 +733,7 @@ if (process.env.BAZC) {
 let failed = 0;
 for (const path of process.argv.slice(2)) {
   const ted = new Uint8Array(readFileSync(path));
+  ({ CURSOR } = tedAddrs(path));
   for (const c of cases) {
     let result;
     try {
