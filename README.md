@@ -163,17 +163,17 @@ screen, the GLCD or the LCD and type on the matrix keyboard; after `CON TTY`,
 type in the serial terminal instead. The card lives in the browser's IndexedDB and survives reloads.
 "New starter card" builds one from `starter.recipe.json`, checking every
 file's SHA-256: the same card as `dist/starter.img`, for there is one card.
-At power on the page writes the display line into the card's `STARTUP.CMD`
-and leaves every other file as it is (`prepareCard` in `host/card.mjs`).
-When a file the starter card ships is missing from its volume or differs
-from the starter card's, the page's note offers New starter card, which gives
-a fresh card in place of the old one. A `SHELL.SVC` its user erased stays
-erased. To boot to the bare CCP, remove the shell line from `STARTUP.CMD`.
+At power on the page brings the card's programs and services up to the
+current starter card's and writes the display line into its `STARTUP.CMD`
+(`prepareCard` in `host/card.mjs`). On each volume the card shares with the
+starter card, by label, a `.COM`, `.SVC`, `.HLP` or `.RTL` file the starter
+card ships is written where the card lacks it or holds other bytes. Sources,
+text files, `STARTUP.CMD`, LIVE's `HELLO.COM` and `HELLO.TBG`, read-only
+files and the user's own files are left as they are. A program that doesn't
+fit is skipped, and the page's note names it. A `SHELL.SVC` its user erased
+stays erased. To boot to the bare CCP, remove the shell line from `STARTUP.CMD`.
 Type `A:SHELL.COM` to start it again. Cards that already use `SHELL.SVC`
-keep their own copy and startup choice. `host/starter-history.mjs` records
-each starter card's files by revision, built from git history by `node
-tools/starter-history.mjs --rebuild` (starter card 27 on) and brought up to
-date by `npm run media`. Files can be copied onto and off the card from the page,
+keep their own copy and startup choice. Files can be copied onto and off the card from the page,
 which resets the TEC-1G so CP/M sees the change.
 
 ## Cards

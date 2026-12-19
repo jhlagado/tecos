@@ -63,6 +63,9 @@ async function starterCard(recipe = null) {
   return buildRecipe(recipe ?? (await starterRecipe()), fetchBytes);
 }
 
+// The starter card a power on brings programs up to date from, and its recipe.
+let current = null;
+
 // ---- Machine lifecycle ------------------------------------------------------
 
 // The card is changed by one thing at a time: a power on's preparation, which
@@ -85,15 +88,18 @@ async function powerOnNow() {
   // cannot write the card while it is
   // prepared, as at a real power-off.
   state.machine = null;
-  // A card whose files differ from the starter card's is offered a new
-  // starter card; the page changes only its display line.
-  let recipe = null;
+  // The card's programs and services are brought up to the current starter
+  // card's, built once for each recipe the site serves.
+  let starter = null;
   try {
-    recipe = await starterRecipe();
+    const recipe = await starterRecipe();
+    const key = JSON.stringify(recipe);
+    if (current?.key !== key) current = { key, card: await starterCard(recipe) };
+    starter = current.card;
   } catch {
-    // No recipe to hand: the card gets its display line alone.
+    // No starter card to hand: the card gets its display line alone.
   }
-  const { problem, note, changed } = prepareCard(state.card, state.display, state.width, recipe);
+  const { problem, note, changed } = prepareCard(state.card, state.display, state.width, starter);
   if (changed) state.cardDirty = true;
   const { rom, symbols } = await loadRom();
   state.machine = new Machine({

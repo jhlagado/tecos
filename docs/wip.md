@@ -42,9 +42,10 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
   where their sources are. The card holds no text file but source, apart
   from `CAVERNS.TXT`, the adventure's rules and commands. TED's build key
   runs BAZC from A:, so BASIC is built from TED with the BASIC volume on A:.
-  The page no longer upgrades a card from an earlier starter card: a card
-  whose shipped files differ from the starter card's is offered a new
-  starter card.
+  At power on the page brings a card's programs and services up to the
+  current starter card's and leaves sources, text, LIVE's HELLO project,
+  read-only files and the user's own files as they are. The starter history
+  and the earlier-card upgrades are gone.
 - Drives and volumes (KD-298, KD-299): `CD` selects a named directory on any
   of the three drives, including at the bare ROM prompt; the shell prompt shows
   that selection; `DIR` gives each file's

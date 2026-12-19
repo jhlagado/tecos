@@ -20,7 +20,7 @@ import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
 import { prepareCard } from "../host/card.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
-import { at, owners, shellMachine, word } from "./lib/shell.mjs";
+import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 import { tcBuild } from "../tools/tc.mjs";
 
 const TED = pinned("TED.COM");
@@ -615,50 +615,90 @@ function sameImage(image, before, what) {
   const at = image.findIndex((b, i) => b !== before[i]);
   assert.fail(`${what}: the card differs at ${at < 0 ? `its length, ${image.length} against ${before.length}` : `${at.toString(16)}h`}`);
 }
-/** Each volume's files, by name and sha256, STARTUP.CMD, the display's, aside. */
-const userView = (card) => Object.fromEntries([...BOOTABLE, "WORK"].map((label) => {
-  const { "STARTUP.CMD": _c, ...rest } = filesOf(card, label);
-  return [label, rest];
-}));
-const OFFER = /^This card's files differ from the current starter card's\. New starter card gives a fresh card with them, in place of this one\.$/;
-
-test("the web host: a current card gets its display line and no note, and a SHELL.SVC the user erased stays erased", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+test("the web host: a current card gets its display line and nothing else, and a SHELL.SVC the user erased stays erased", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const card = Uint8Array.from(starter().card);
-  assert.deepEqual(prepareCard(card, "tms", "40", starter().recipe), { problem: null, note: null, changed: true }, "the display's line");
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: true }, "the display's line");
   const ready = card.slice();
-  assert.deepEqual(prepareCard(card, "tms", "40", starter().recipe), { problem: null, note: null, changed: false }, "once is enough");
+  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
   sameImage(card, ready, "byte for byte");
   volume(card, "A").write("SHELL.SVC", SHELL_SVC);
   volume(card, "A").erase("SHELL.SVC");
   const erased = filesOf(card, "A");
-  assert.equal(prepareCard(card, "tms", "40", starter().recipe).note, null);
+  assert.equal(prepareCard(card, "tms", "40", starter().card).note, null);
   assert.deepEqual(filesOf(card, "A"), erased, "no SHELL.SVC put back");
   assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line after the card's own SHELL.COM");
-  volume(card, "WORK").write("NOTES.TXT", NOTES);
-  volume(card, "SYSTEM").write("NOTES.TXT", NOTES);
-  assert.equal(prepareCard(card, "tms", "40", starter().recipe).note, null, "the user's own files are no difference");
 });
 
-test("the web host: a card whose shipped files differ from the starter card's is offered a new starter card, and keeps every file", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
-  const historical = (await mon3Svc()).file;
-  for (const [what, change] of [
-    ["SAMPLE.ASM edited", (card) => volume(card, "SYSTEM").write("SAMPLE.ASM", EDIT)],
-    ["BAZC.COM erased from BASIC", (card) => volume(card, "BASIC").erase("BAZC.COM")],
-    ["the historical MON3.SVC on ASM", (card) => volume(card, "ASM").write("MON3.SVC", historical)],
-  ]) {
-    const card = Uint8Array.from(starter().card);
-    change(card);
-    const before = userView(card);
-    const got = prepareCard(card, "tms", "40", starter().recipe);
-    assert.equal(got.problem, null, what);
-    assert.match(got.note ?? "", OFFER, what);
-    assert.deepEqual(userView(card), before, `${what}: no file changed`);
-    assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", `${what}: the display's line alone`);
-  }
+// A card with each kind of change the refresh meets: a changed program, a
+// missing one, an edited source, LIVE's project rebuilt, the user's own files
+// and a program the user marked read-only. PREPARE is prepareCard or a
+// mutant's.
+const OLD = Buffer.from("an earlier program\r\n");
+const HELLO_EDIT = Buffer.from("LIVE's project, rebuilt\r\n");
+function refreshed(prepare) {
   const card = Uint8Array.from(starter().card);
+  volume(card, "ASM").write("TED.COM", OLD);
+  volume(card, "BASIC").erase("BAZC.COM");
   volume(card, "SYSTEM").write("SAMPLE.ASM", EDIT);
-  assert.equal(prepareCard(card, "tms", "40").note, null, "with no recipe, no word");
+  volume(card, "SYSTEM").write("HELLO.COM", HELLO_EDIT);
+  volume(card, "WORK").write("NOTES.TXT", NOTES);
+  volume(card, "SYSTEM").write("NOTES.TXT", NOTES);
+  volume(card, "BASIC").write("MRUN.COM", OLD, { readOnly: true });
+  return { card, got: prepare(card, "tms", "40", starter().card) };
+}
+/** The file's records, or null where the volume hasn't it. */
+const bytesOf = (card, label, name) => (volume(card, label).find(name) ? Buffer.from(volume(card, label).read(name)) : null);
+const shipped = (label, name) => bytesOf(starter().card, label, name);
+const padded = (b) => Buffer.concat([b, Buffer.alloc(-b.length & 127)]);
+const REFRESH = {
+  "a changed TED.COM is replaced": ({ card }) => assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(shipped("ASM", "TED.COM")), "ASM's TED.COM the starter's"),
+  "an edited SAMPLE.ASM is kept": ({ card }) => assert.ok(bytesOf(card, "SYSTEM", "SAMPLE.ASM")?.equals(padded(EDIT)), "SYSTEM's SAMPLE.ASM the user's"),
+  "an edited HELLO.COM is kept": ({ card }) => assert.ok(bytesOf(card, "SYSTEM", "HELLO.COM")?.equals(padded(HELLO_EDIT)), "SYSTEM's HELLO.COM the user's"),
+  "a user's file is kept": ({ card }) => {
+    for (const label of ["WORK", "SYSTEM"]) assert.ok(bytesOf(card, label, "NOTES.TXT")?.equals(padded(NOTES)), `${label}'s NOTES.TXT`);
+  },
+  "a read-only program is kept": ({ card, got }) => {
+    assert.ok(bytesOf(card, "BASIC", "MRUN.COM")?.equals(padded(OLD)), "BASIC's MRUN.COM the user's");
+    assert.ok(volume(card, "BASIC").find("MRUN.COM").readOnly, "still read-only");
+    assert.equal(got.note, null, "left alone, with no note");
+  },
+};
+
+test("the web host: the starter card's programs and services are brought up to date, and sources, LIVE's project, the user's files and read-only programs are kept", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const r = refreshed(prepareCard);
+  assert.deepEqual(r.got, { problem: null, note: null, changed: true });
+  for (const check of Object.values(REFRESH)) check(r);
+  assert.ok(bytesOf(r.card, "BASIC", "BAZC.COM")?.equals(shipped("BASIC", "BAZC.COM")), "a missing BAZC.COM put back");
+  assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line");
 });
+
+test("the web host: a program that doesn't fit is skipped and named, and the rest go on", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = Uint8Array.from(starter().card);
+  const asm = volume(card, "ASM");
+  asm.write("TED.COM", OLD);
+  asm.write("FILL.DAT", new Uint8Array(asm.freeBytes()));
+  volume(card, "BASIC").erase("BAZC.COM");
+  const got = prepareCard(card, "tms", "40", starter().card);
+  assert.deepEqual(got, { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
+  assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(padded(OLD)), "ASM's TED.COM as it was");
+  assert.ok(bytesOf(card, "BASIC", "BAZC.COM")?.equals(shipped("BASIC", "BAZC.COM")), "BASIC's BAZC.COM put back");
+});
+
+// Each mutant breaks one of the refresh's promises, and that promise's check
+// catches it.
+const REFRESH_MUTANTS = [
+  ["a changed TED.COM is replaced", [["if (had?.readOnly || (had && same(to.read(name), bytes))) continue;", "if (had?.readOnly || had) continue;"]]],
+  ["an edited SAMPLE.ASM is kept", [["const PROGRAM = /\\.(COM|SVC|HLP|RTL)$/;", "const PROGRAM = /\\.(COM|SVC|HLP|RTL|ASM)$/;"]]],
+  ["an edited HELLO.COM is kept", [['const KEEP = new Set(["HELLO.COM"]);', "const KEEP = new Set();"]]],
+  ["a user's file is kept", [["    for (const { name } of from.list({ user: 0 })) {", "    for (const f of to.list({ user: 0 })) if (!from.find(f.name)) to.erase(f.name);\n    for (const { name } of from.list({ user: 0 })) {"]]],
+  ["a read-only program is kept", [["if (had?.readOnly || (had && ", "if ((had && "], ["to.write(name, bytes);", "to.write(name, bytes, { force: true });"]]],
+];
+for (const [what, edits] of REFRESH_MUTANTS) {
+  test(`mutant: a refresh that breaks "${what}" is caught`, { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+    const mut = await cardVariant(edits);
+    assert.throws(() => REFRESH[what](refreshed(mut.prepareCard)), assert.AssertionError);
+  });
+}
 
 test("display changes respect bare CCP, shell aliases and erased resident shells", { skip: PAGE_SKIP }, () => {
   const fresh = starter().card;
@@ -686,18 +726,6 @@ test("the web host: a new starter card keeps SHELL.COM first, with only the disp
   assert.deepEqual([owners(m).map((o) => o.name), word(m, 6), m.read(m.sym("VWID"))], [["VDP"], 0xb600, 40], "only the driver resident");
   assert.match(at(m, "ECHO one!ECHO two"), twice);
   assert.deepEqual(m.violations, []);
-});
-
-test("the web host's starter history holds every file of the current starter card under its revision, and card 27 onwards from git history", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
-  starter();
-  const { STARTER_HISTORY } = await import(`../host/starter-history.mjs?${Date.now()}`);
-  const { recipe } = starter();
-  const mine = STARTER_HISTORY.starters.filter((s) => s.revision === recipe.revision);
-  for (const c of recipe.components) {
-    for (const f of c.files) assert.ok(mine.some((s) => s.files[f.name]?.sha256 === f.sha256 && s.files[f.name].bytes === f.bytes), `${f.name} of starter card ${recipe.revision} in host/starter-history.mjs`);
-  }
-  const built = new Set(STARTER_HISTORY.starters.filter((s) => s.commit).map((s) => Number(s.revision)));
-  for (let r = 27; r < Number(recipe.revision); r += 1) assert.ok(built.has(r), `starter card ${r} rebuilt from git history`);
 });
 
 test("a display change preserves conditional and commented startup lines", { skip: PAGE_SKIP }, () => {

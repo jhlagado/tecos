@@ -1,8 +1,7 @@
 // What the web host needs of a card: the startup file's display pieces
 // (prepareCard, setDisplayLine), a word for a card that can't drive the
-// display chosen (cardProblem), and one for a card whose files differ from
-// the starter card's, which is offered the current starter card. The page
-// never brings an earlier card's files up to date (KD-527). The display is
+// display chosen (cardProblem), and the starter card's programs and services
+// kept current on it (refresh, KD-527). The display is
 // one of DISPLAYS: "lcd", the ROM's own console on the 20x4 LCD, for which
 // the page writes no line, so a card with no display line boots to the LCD;
 // "glcd", GLCD.SVC's, which a CON GLCD line loads and selects; and "tms",
@@ -13,7 +12,6 @@ import { findVolume, parseContainer, volumePayload } from "../tools/lib/containe
 import { CpmError, CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { FORMAT } from "../tools/lib/svc-format.mjs";
 import { fromLatin1, toLatin1 } from "../tools/lib/bytes.mjs";
-import { sha256Hex } from "./sha256.mjs";
 
 // A display piece of a startup line, under either type: a card whose files were
 // renamed by hand still has its .DRV lines, an older card its PICO.SVC, and a
@@ -68,64 +66,68 @@ export function cardProblem(image, display) {
   return null;
 }
 
-/**
- * True if BYTES, a file read from a card, is the file F ({ bytes, sha256 })
- * as a starter card wrote it: its records, the last padded with zeros.
- */
-function isFile(bytes, f) {
-  if (bytes.length !== Math.ceil(f.bytes / 128) * 128) return false;
-  for (let i = f.bytes; i < bytes.length; i += 1) if (bytes[i] !== 0) return false;
-  return sha256Hex(bytes.subarray(0, f.bytes)) === f.sha256;
-}
-
 /** IMAGE's volumes by label, each a CpmVolume. */
 function volumesOf(image) {
   const info = parseContainer(image);
   return new Map(info.volumes.map((v) => [v.label.toUpperCase(), new CpmVolume(volumePayload(image, v), v.g, { readOnly: v.readOnly })]));
 }
 
-const OFFER = "This card's files differ from the current starter card's. New starter card gives a fresh card with them, in place of this one.";
+// The files the page keeps current: the starter card's programs and
+// services. Sources, text, STARTUP.CMD and LIVE's HELLO project, which its
+// user edits, are the user's, as is every file the starter card doesn't ship.
+const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
+const KEEP = new Set(["HELLO.COM"]);
+
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
- * The page's word for a card whose files differ from RECIPE's, the starter
- * card's starter.recipe.json, or null. A file the starter card ships that the
- * card lacks on the volume of that label, or holds with other bytes, is a
- * difference. STARTUP.CMD is the display's, and a file the starter card
- * doesn't ship is the user's.
+ * Write STARTER's programs and services onto IMAGE, on each volume of the
+ * same label, where the card lacks one or holds other bytes. A read-only
+ * file or volume is left alone, and one that doesn't fit is skipped. The
+ * count written and the names that didn't fit.
  */
-export function starterNote(image, recipe) {
-  try {
-    const vols = volumesOf(image);
-    for (const c of recipe.components) {
-      for (const f of c.files) {
-        if (f.name === "STARTUP.CMD" || (f.user ?? 0) !== 0) continue;
-        const v = vols.get(String(f.drive ?? "A").toUpperCase());
-        if (!v?.find(f.name) || !isFile(v.read(f.name), f)) return OFFER;
+function refresh(image, starter) {
+  const card = volumesOf(image);
+  let wrote = 0;
+  const full = [];
+  for (const [label, from] of volumesOf(starter)) {
+    const to = card.get(label);
+    if (!to || to.readOnly) continue;
+    for (const { name } of from.list({ user: 0 })) {
+      if (!PROGRAM.test(name) || KEEP.has(name)) continue;
+      const bytes = from.read(name);
+      const had = to.find(name);
+      if (had?.readOnly || (had && same(to.read(name), bytes))) continue;
+      try {
+        to.write(name, bytes);
+        wrote += 1;
+      } catch (e) {
+        if (!(e instanceof CpmError)) throw e;
+        full.push(`${label}:${name}`);
       }
     }
-    return null;
-  } catch {
-    return null;
   }
+  return { wrote, full };
 }
 
 /**
  * Ready the card for DISPLAY at WIDTH: the problem, if any, a note, and
- * whether the card changed. STARTUP.CMD's first lines are set for the
- * display, and nothing else on the card changes. Given RECIPE, the starter
- * card's, the note offers the current starter card to a card whose files
- * differ from it (starterNote).
+ * whether the card changed. Given STARTER, the current starter card, its
+ * programs and services are brought up to date first (refresh), and the
+ * note names any that didn't fit. Then STARTUP.CMD's first lines are set for
+ * the display. Nothing else on the card changes.
  */
-export function prepareCard(image, display, width = 80, recipe = null) {
+export function prepareCard(image, display, width = 80, starter = null) {
   // The change is made on a copy, and reaches the card only when made: a
   // read-only STARTUP.CMD leaves the card as it was, and it boots so.
   const staged = image.slice();
   try {
+    const { wrote, full } = starter ? refresh(staged, starter) : { wrote: 0, full: [] };
     const problem = cardProblem(staged, display);
     if (problem) return { problem, note: null, changed: false };
-    const changed = setDisplayLine(staged, display, width);
+    const changed = setDisplayLine(staged, display, width) || wrote > 0;
     if (changed) image.set(staged);
-    return { problem: null, note: recipe ? starterNote(image, recipe) : null, changed };
+    return { problem: null, note: full.length ? `No room to update ${full.join(", ")}.` : null, changed };
   } catch (e) {
     // The user's read-only mark on STARTUP.CMD stands: write refuses it (KE-AR10),
     // and the page says so rather than force it.
