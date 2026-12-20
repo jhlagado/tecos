@@ -26,7 +26,7 @@ const { assemble } = await import(pathToFileURL(resolve(ROOT, "tools/tas.mjs")))
 
 const LIMIT = 100_000_000; // each step's cycles
 const TAS = new Uint8Array(readFileSync(resolve(ROOT, "dist/TAS.COM")));
-let CURSOR; // the cursor's offset in the text, from the image's ted.sym
+let CURSOR, LENGTH; // the cursor's offset and the text's length, from the image's ted.sym
 
 // The assembler round of Tecos's test/ted.test.mjs: line 2 fails.
 const BAD = " ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB \"HI\",13,10,\"$\"\n";
@@ -166,14 +166,18 @@ function burst(m, s, what, done = () => true) {
   try { m.runUntil(() => !q.length && m.waitingForInput() && done(), LIMIT, what); } finally { m.step = step; }
 }
 
-/** A card with TED, TAS and FILES on A:, booted, with TED started on NAME, or bare with none. */
-function start(ted, name, files, extra = {}, prep = () => {}, width = 80) {
+/**
+ * A card with TED, TAS and EXTRA on A: and FILES on DRIVE, booted, with
+ * TED started on NAME, with DRIVE's letter unless it is A:, or bare with
+ * none.
+ */
+function start(ted, name, files, extra = {}, prep = () => {}, width = 80, drive = "A") {
   const image = standardCard();
-  const a = volume(image, "A");
+  const a = volume(image, "A"), d = volume(image, drive);
   a.write("TED.COM", ted);
   a.write("TAS.COM", TAS);
   for (const [n, b] of Object.entries(extra)) a.write(n, b);
-  for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
+  for (const [n, body] of Object.entries(files)) d.write(n, Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
   const m = boot(image, { tms: true, width, matrix: true, ramFill: RAMFILL });
   current = m;
@@ -182,7 +186,7 @@ function start(ted, name, files, extra = {}, prep = () => {}, width = 80) {
   r.status = () => m.screen()[23];
   r.at = () => { r.mark = m.output.length; };
   prep(m);
-  if (name) keys(m, `ted ${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
+  if (name) keys(m, `ted ${drive === "A" ? "" : `${drive.toLowerCase()}:`}${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
   else keys(m, "ted\r", "TED", () => /^TED .*L1 C1/.test(r.status()));
   return r;
 }
@@ -294,6 +298,22 @@ cases.push({
     return { status: r.status().trim() };
   },
   expect: (x) => /^Open: NOTES\.TXT *$/.test(x.status),
+});
+
+// 3b. On another drive, F3 offers the previous file's name with no
+// drive, and Enter flips back to it at its place.
+cases.push({
+  id: "f3-open-drive",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM, "NOTES.TXT": NOTES }, {}, () => {}, 80, "B");
+    keys(r.m, "\x04\x04", "line 3", () => /L3 C1/.test(r.status()));
+    open(r, "notes.txt", () => /TED +NOTES\.TXT/.test(r.status()));
+    burst(r.m, F3, "the prompt", () => /Open:/.test(r.status()));
+    const offered = r.status().trim();
+    burst(r.m, "\r", "the flip", () => /TED +HELLO\.ASM/.test(r.status()));
+    return { offered, status: r.status().trim(), cursor: word(r.m, CURSOR) };
+  },
+  expect: (x) => /^Open: HELLO\.ASM *$/.test(x.offered) && /L3 C1/.test(x.status) && x.cursor === LINE3,
 });
 
 // 4. F7, ESC [ 18 ~, no longer builds; it rings. So does a retired ^T,
@@ -565,12 +585,14 @@ cases.push({
     burst(r.m, F9, "the prompt", () => asks(r));
     burst(r.m, "\b", "a Backspace", () => /GAME\.AS\b/.test(r.status()));
     const edited = r.status().trim();
-    burst(r.m, "\x7f".repeat(7) + "sprites", "the new name", () => /sprites/.test(r.status()));
+    burst(r.m, "X", "a key", () => /GAME\.ASX/.test(r.status()));
+    const appended = r.status().trim();
+    burst(r.m, "\x7f".repeat(8) + "sprites", "the new name", () => /sprites/.test(r.status()));
     const typed = r.status().trim();
     burst(r.m, "\r", "the build's return", () => back(r));
-    return { edited, typed, line: chainedTo(r, "A:TAS SPRITES\\.ASM"), root: root(r.image) };
+    return { edited, appended, typed, line: chainedTo(r, "A:TAS SPRITES\\.ASM"), root: root(r.image) };
   },
-  expect: (x) => /^Build: GAME\.AS *$/.test(x.edited) && /^Build: sprites *$/.test(x.typed) && x.line && x.root === "SPRITES.ASM",
+  expect: (x) => /^Build: GAME\.AS *$/.test(x.edited) && /^Build: GAME\.ASX *$/.test(x.appended) && /^Build: sprites *$/.test(x.typed) && x.line && x.root === "SPRITES.ASM",
 });
 
 // R5. Esc at Build: saves nothing, chains nothing and changes nothing:
@@ -608,6 +630,25 @@ cases.push({
   expect: (x) => /No source/.test(x.status) && !x.chained && x.same && x.sprites === NOTES && x.root === "GAME.ASM",
 });
 
+// R6b. A name with a ! would split the chained line: No source, before
+// anything is saved, and nothing chained or changed.
+cases.push({
+  id: "root-split-name",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": NOTES, "GAME.ASM": GOODASM }, ses("GAME.ASM"));
+    keys(r.m, "x", "an edit", () => /L1 C2/.test(r.status()));
+    const before = bytes(r.image, "TED.SES").toString("hex"), namesBefore = names(r.image);
+    r.at();
+    build(r, F9, "No source", () => /No source/.test(r.status()), "a!b");
+    return {
+      status: r.status().trim(), chained: chained(r), same: bytes(r.image, "TED.SES").toString("hex") === before,
+      sprites: text(r.image, "SPRITES.ASM"), names: names(r.image), namesBefore, root: root(r.image),
+    };
+  },
+  expect: (x) => /No source/.test(x.status) && /\*/.test(x.status.slice(0, 20)) && !x.chained && x.same && x.sprites === NOTES
+    && JSON.stringify(x.names) === JSON.stringify(x.namesBefore) && x.root === "GAME.ASM",
+});
+
 // R7. The root's file gone: the prompt offers the buffer's name. In a
 // .TXT with no root it is empty.
 cases.push({
@@ -623,6 +664,17 @@ cases.push({
     return x;
   },
   expect: (x) => /^Build: SPRITES\.ASM *$/.test(x.asm) && /^Build: *$/.test(x.txt),
+});
+
+// R7b. A bare start with no work file and the root's file gone opens
+// the area's only .ASM, not an empty buffer named for the root.
+cases.push({
+  id: "root-gone-bare",
+  run(ted) {
+    const r = start(ted, null, { "SPRITES.ASM": GOODASM }, ses("GAME.ASM"));
+    return { status: r.status().trim(), length: word(r.m, LENGTH) };
+  },
+  expect: (x) => /TED +SPRITES\.ASM/.test(x.status) && !/\*/.test(x.status.slice(0, 20)) && x.length > 0,
 });
 
 // R8. An error in SPRITES.ASM, included by the root GAME.ASM, opens
@@ -749,7 +801,7 @@ cases.push({
 let failed = 0;
 for (const path of process.argv.slice(2)) {
   const ted = new Uint8Array(readFileSync(path));
-  ({ CURSOR } = tedAddrs(path));
+  ({ CURSOR, LENGTH } = tedAddrs(path));
   for (const c of cases) {
     let result;
     try {
