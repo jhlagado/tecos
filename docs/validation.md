@@ -65,7 +65,7 @@ and `layBou1` is an ordinary call. `RST 4` enters
 `002Fh` keeps what RAM held. The image now holds only code and initialised
 data, end to end from `0100h`: the resident and document code, then the
 start-up overlay, which runs once from the area the shadow screens use
-afterwards and reads `TED.PRJ` into the 1,025 bytes after it. The workspace
+afterwards. The workspace
 and every zero-initialised variable lie past the screens, before the text,
 and `entry` clears them before anything reads them. `LENGTH`, `CURSOR` and
 `TEXCAP` keep their offsets from the workspace base, `WORBAS`, and the tests
@@ -73,11 +73,17 @@ read their addresses from the `ted.sym` beside the image. Every byte of
 resident or document code saved now shrinks the file by one byte and raises
 `TexCap` by one.
 `tools/check-build.mjs TED` reads `build/ted/ted.sym` and fails the build,
-before any record, if `StPlim`, the end of `TED.PRJ`'s room, reaches the
-first shadow-state byte `TrmSha`, if the workspace's end `WOREND` passes
+before any record, if `StaEnd`, the end of the start-up's variables, passes
+the first shadow-state byte `TrmSha`, if the workspace's end `WOREND` passes
 `TEXTBASE`, if the image's length is not `IMGEND` less `CODEBASE`, or if a
 source in `ted/src` holds a `DS` fill other than an RST slot's
 `DS rstImg+N-$`.
+The remembered root of December 2026 took `TED.PRJ`, `ARGS`, BASIC's row
+and F5's skip of a current build out of TED. The start-up no longer reads
+`TED.PRJ`, so its 1,025-byte room after the overlay went with it, and the
+check above reads `StaEnd` where it read `StPlim`. `ted/test/langos.mjs`
+now covers `.ASM` and text only, with the root's prompt, a stand-in
+`TAS.COM` for the diagnostic's control bytes and no `BAZC` option.
 `ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
 as the historical baseline only.
 
