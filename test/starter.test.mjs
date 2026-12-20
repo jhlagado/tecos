@@ -899,11 +899,11 @@ test("the web host: a power on that only brings programs up to date is a change,
 // Each mutant breaks one of the refresh's promises, and that promise's check
 // catches it.
 const REFRESH_MUTANTS = [
-  ["a changed TED.COM is replaced", [["if (had?.readOnly || (had && same(to.read(name), bytes))) continue;", "if (had?.readOnly || had) continue;"]]],
+  ["a changed TED.COM is replaced", [["if (current) return false;", "if (had) return false;"]]],
   ["an edited SAMPLE.ASM is kept", [["const PROGRAM = /\\.(COM|SVC|HLP|RTL)$/;", "const PROGRAM = /\\.(COM|SVC|HLP|RTL|ASM)$/;"]]],
   ["an edited HELLO.COM is kept", [['const KEEP = new Set(["HELLO.COM"]);', "const KEEP = new Set();"]]],
   ["a user's file is kept", [["    for (const { name } of from.list({ user: 0 })) {", "    for (const f of to.list({ user: 0 })) if (!from.find(f.name)) to.erase(f.name);\n    for (const { name } of from.list({ user: 0 })) {"]]],
-  ["a read-only program is kept", [["if (had?.readOnly || (had && ", "if ((had && "], ["to.write(name, bytes);", "to.write(name, bytes, { force: true });"]]],
+  ["a read-only program is kept", [["if (had?.readOnly && !retire) return false;", ""], ["if (had?.readOnly && !current) return false;", ""], ["to.write(name, bytes);", "to.write(name, bytes, { force: true });"]]],
 ];
 for (const [what, edits] of REFRESH_MUTANTS) {
   test(`mutant: a refresh that breaks "${what}" is caught`, { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
