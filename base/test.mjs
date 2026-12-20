@@ -1,3 +1,4 @@
+import { pressEnd } from './keys.mjs'
 // Run BASIC programs from a fresh disk, with no library or TED files.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -128,7 +129,8 @@ function editorSession() {
   assert.deepEqual(m.screen().slice(1,3),['10 PRINT 42','20 PRINT 1/0'])
   execute('?DIVISION BY ZERO ERROR IN 20')
   assert.equal(word(s.CURSOR),s.TEXTBASE+15)
-  edit('\x0b\x082')
+  pressEnd(m, s)
+  edit('\x082')
   execute('.5')
   edit('\x13A:ABCDEFGH.BASX\r ')
   assert(!files.list().some(f=>f.name==='ABCDEFGH.BAS'))
@@ -140,7 +142,9 @@ function editorSession() {
   edit('\x0fYM.BAS\r')
   assert.equal(source(),saved)
   execute('.5')
-  edit('\x04\x0b\r30 OPEN 1,"TTY:":PRINT#1,"SERIAL":CLOSE 1')
+  edit('\x04')
+  pressEnd(m, s)
+  edit('\r30 OPEN 1,"TTY:":PRINT#1,"SERIAL":CLOSE 1')
   execute('.5')
   assert(m.serialText().includes('SERIAL\r\n'))
   edit('\r40 OPEN 1,"M.BAS","W":PRINT#1,"PARTIAL":PRINT 1/0')
@@ -148,7 +152,9 @@ function editorSession() {
   execute('DIVISION BY ZERO ERROR IN 40')
   edit('\x0fYM.BAS\r')
   assert.equal(source(),saved)
-  edit('\x04\x0b\r30 OPEN 1,"TTY:":GET#1,A$,B$:PRINT LEN(A$);ASC(B$):INPUT#1,N%:PRINT N%:CLOSE 1')
+  edit('\x04')
+  pressEnd(m, s)
+  edit('\r30 OPEN 1,"TTY:":GET#1,A$,B$:PRINT LEN(A$);ASC(B$):INPUT#1,N%:PRINT N%:CLOSE 1')
   const mark = m.output.length
   m.type('\x12')
   for (const byte of [0,26,...Buffer.from('317\r')]) {
@@ -301,7 +307,8 @@ function clipboardLimit(ceiling) {
   edit('\x04') // matrix Down
   assert.equal(word(s.CURSOR),s.TEXTBASE+first.length)
   reject('\x18')
-  edit('\x0b\x08') // shorten the second line by one byte
+  pressEnd(m, s)
+  edit('\x08') // shorten the second line by one byte
   edit('\x18')
   check(first+original.slice(first.length+second.length),'20 REM\r')
   edit('\x16')
@@ -427,6 +434,27 @@ if (process.argv.includes('--games')) {
 
 function stageEditor() {
   {
+    const {m,word,edit} = session('10 REM ABCD')
+    m.type('\x11')
+    m.runUntil(()=>m.ready(),20e6,'shell')
+    m.command('CON TTY')
+    edit('BASE M\r')
+    const text = () => String.fromCharCode(...Array.from(
+      {length:word(s.TEXTEND)-s.TEXTBASE}, (_,i)=>m.read(s.TEXTBASE+i)))
+    edit('\x0b\x07\x04')
+    assert.equal(word(s.CURSOR),s.TEXTBASE)
+    assert.equal(m.read(s.DIRTY),0)
+    edit('\x1b[F\x1b[D\x1b[D')
+    assert.equal(word(s.CURSOR),s.TEXTBASE+9)
+    edit('\x7f')
+    assert.equal(text(),'10 REM ABD\r')
+    assert.equal(word(s.CURSOR),s.TEXTBASE+9)
+    edit('\x1b[3~')
+    assert.equal(text(),'10 REM AB\r')
+    edit('\x08')
+    assert.equal(text(),'10 REM A\r')
+  }
+  {
     const {m,word,edit} = session('')
     edit('\x0e')
     assert.equal(word(s.TEXTEND),s.TEXTBASE)
@@ -449,7 +477,7 @@ function stageEditor() {
   }
   {
     const {m,word,edit} = session('10 REM '+'A'.repeat(96)+'\n20 END\n30 REM '+'B'.repeat(96))
-    edit('\x0b')
+    pressEnd(m, s)
     assert(word(s.PAGEX)>s.TEXTBASE)
     edit('\x04')
     assert.equal(word(s.CURSOR)-word(s.LINEPTR),6)
@@ -540,7 +568,8 @@ function sharing() {
     assert.equal(Buffer.from(bytes).toString('latin1'),lines.join('\r')+'\r')
   }
   check()
-  edit('\x0b added')
+  pressEnd(m, s)
+  edit(' added')
   lines[0] += ' added'
   check()
   edit('\x13COPY.BAS\r')

@@ -1,3 +1,4 @@
+import { pressEnd } from './keys.mjs'
 import { checkChannels } from './channel-test.mjs'
 import { checkBuild } from './return.mjs'
 // Build a fresh BASEC development card and exercise it through the Tecos shell.
@@ -24,7 +25,7 @@ assert.equal(sha(rom),'f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435
 assert.equal(sha(starter),'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73ea510435c734')
 assert.equal(recipe.revision,'48')
 assert.equal(binary.length,20480)
-assert.equal(sha(binary),'895d224d7fb497cfec8728af4604820d7d0fd65062d44704e31345bc04957953')
+assert.equal(sha(binary),'3832664a7740a54a4e71ac84a8c66d1782082f9b545f706480327a2106bbc11e')
 assert.deepEqual(binary,local('build/BASE.COM'))
 
 function volume(card,label) {
@@ -98,7 +99,8 @@ let m = boot(work)
 edit(m,'BASE\r')
 edit(m,'10 PRINT "ANSWER";42\r20 PRINT 1/0')
 run(m,/DIVISION BY ZERO ERROR IN 20/)
-edit(m,'\x0b\x082')
+pressEnd(m, s)
+edit(m, '\x082')
 run(m,/ANSWER +42[\s\S]*\.5/)
 edit(m,'\x13B:ANSWER.BAS\r')
 quit(m)
@@ -112,7 +114,8 @@ run(m,/ANSWER +42[\s\S]*\.5/)
 console.log('Cold reopen passed')
 // Replace an existing file, then force a write failure on an isolated
 // copy with no free blocks. The last good version must survive reboot.
-edit(m,'\x0b\x083')
+pressEnd(m, s)
+edit(m, '\x083')
 edit(m,'\x13B:ANSWER.BAS\r')
 quit(m)
 const replaced = volume(saved,'WORK').read('ANSWER.BAS')
@@ -127,7 +130,8 @@ disk.write('FILL.DAT',new Uint8Array(disk.freeBytes()))
 assert.equal(disk.freeBytes(),0)
 const retry = boot(full)
 edit(retry,'BASE B:ANSWER.BAS\r')
-edit(retry,'\x0b\x084')
+pressEnd(retry, s)
+edit(retry, '\x084')
 const attempt = retry.output.length
 retry.type('\x13B:ANSWER.BAS\r')
 retry.expect(/FILE I\/O/, {from:attempt,maxCycles:80e6})

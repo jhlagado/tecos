@@ -20,7 +20,7 @@ unsaved changes.
 | Keys | Action |
 | --- | --- |
 | Arrows | Move through the source |
-| Home, End | Go to the start or end of the line |
+| Home, End (Fn-Left, Fn-Right) | Go to the start or end of the line |
 | Ctrl-Left, Ctrl-Right | Go to the line boundary, then the program boundary |
 | Ctrl-Up, Ctrl-Down or Page Up, Page Down | Move one screen of source |
 | Shift-Up, Shift-Down | Select whole lines |
@@ -28,10 +28,9 @@ unsaved changes.
 | Ctrl-C, Ctrl-X | Copy or cut the selection or current line |
 | Ctrl-V | Paste above the current line |
 | Ctrl-Y | Delete the selection or current line |
-| Ctrl-K | Go to the end of the line |
 | Return | Split the line and check the completed line with the tokeniser |
-| Backspace or DEL | Remove the preceding character |
-| Ctrl-D | Delete the character under the cursor |
+| Backspace | Remove the preceding character |
+| Delete | Delete the character under the cursor |
 | Ctrl-R | Tokenise and run from the beginning with fresh variables |
 | Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
 | Ctrl-S | Save, entering a filename such as B:TRI.BAS |

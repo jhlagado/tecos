@@ -1,3 +1,4 @@
+import { pressEnd } from './keys.mjs'
 import assert from 'node:assert/strict'
 
 // Drive the real editor and CCP. Never inject a result into the editor.
@@ -43,7 +44,8 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run }) {
   const reply = build(m, /SYNTAX ERROR IN 900/, '', 1)
   assert.equal(cursor(m), 17)
   assert.equal(sha(work.read('TRIAL.COM')), good)
-  edit(m, '\x0b7:PRINT A')
+  pressEnd(m, s)
+  edit(m, '7:PRINT A')
   build(m, /COM WRITTEN/)
   assert.notEqual(sha(work.read('TRIAL.COM')), good)
   assert.deepEqual(status, [0, 0xff00, 0xff00, 0])
@@ -117,7 +119,8 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run }) {
   disk.write('FILL.DAT', new Uint8Array(disk.freeBytes()))
   const p = boot(full)
   edit(p, 'BASE B:TRIAL.BAS\r')
-  edit(p, '\x0b3')
+  pressEnd(p, s)
+  edit(p, '3')
   const out = build(p, /FILE I\/O/)
   assert(!out.includes('A:BASIC>'))
   assert.equal(p.read(s.DIRTY), 1)

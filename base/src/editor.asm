@@ -188,15 +188,11 @@ edWait:
   jp z,edOpen
   cp 17          ; ^Q quit
   jp z,edQuit
-  cp 11          ; ^K end
-  jp z,edLast
   cp 27
   jp z,edEsc
   cp 8
   jp z,edRub
-  cp 127
-  jp z,edRub
-  cp 4           ; ^D delete
+  cp 127         ; Delete
   jp z,edDelete
   cp 13
   jr z,edInsert
