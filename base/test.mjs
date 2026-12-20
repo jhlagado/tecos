@@ -345,7 +345,7 @@ function interrupt(m,edit,word) {
   return {latency,returnCycles:m.cycles-before}
 }
 
-function exercise(name,target,extra=0) {
+function exercise(name,target,extra=0,play=false) {
   const source = readFileSync(new URL('../examples/'+name+'.BAS',import.meta.url),'ascii')
     .trimEnd().replace(/\r\n?/g,'\n')
   const rows = Array.from({length:extra},(_,i)=>(1000+i)+' DATA '+'1,'.repeat(42)+'1')
@@ -364,6 +364,8 @@ function exercise(name,target,extra=0) {
     console.log({name,extra,size,tokens,error:m.text(from).match(/OUT OF MEMORY[^\r]*/i)[0]})
     return false
   }
+  const baseTokens = name==='LIFE' ? 2346 : 2698
+  assert.equal(tokens,baseTokens+9*extra)
   const free = word(s.RT_CTX+12)-word(s.RT_CTX+10)
   const frame = m.cycles-before
   for (let i=0;i<2;i++) {
@@ -374,11 +376,23 @@ function exercise(name,target,extra=0) {
   }
   const twoFrames = m.cycles-before-frame
   assert(m.read(m.sym('VCLAIM')) & 16)
+  if (play) {
+    m.type(name==='LIFE' ? 'r' : 'd')
+    m.runUntil(()=>m.pc===s.RUNSTMT && word(s.RT_CTX)===target ||
+      m.pc===s.EDDONE,100e6,'game input')
+    assert.equal(m.pc,s.RUNSTMT)
+    m.type('q')
+    m.expect(/\[Edit\]$/, {from,maxCycles:40e6})
+    assert.match(m.text(from),name==='LIFE' ? /GENERATIONS/ : /THANKS FOR PLAYING/)
+    edit(' ')
+    assert.match(m.screen()[0],/M\.BAS/)
+    return true
+  }
   const timing = interrupt(m,edit,word)
   const result = {name,extra,size,tokens,free,launch,frame,twoFrames,...timing}
   if (!extra) {
-    // Two frames in the same games on c3f940e.
-    assert(twoFrames <= (name==='LIFE' ? 11432582 : 220305))
+    // Two frames on e1b671d.
+    assert(twoFrames <= (name==='LIFE' ? 11370879 : 219856))
     // Insert a faulty line before the loaded game, then correct it.
     edit('\x0fM.BAS\r')
     edit('1 PRINT 1/0\r')
@@ -397,8 +411,10 @@ function exercise(name,target,extra=0) {
   return true
 }
 function games() {
-  for (const [name,target,limit] of [['BOUNCE',640,78],['LIFE',360,70]]) {
+  for (const [name,target,previous,limit] of [['BOUNCE',640,78,145],['LIFE',360,70,127]]) {
     assert(exercise(name,target))
+    assert(exercise(name,target,previous))
+    assert(exercise(name,target,previous+1,true))
     assert(exercise(name,target,limit))
     assert(!exercise(name,target,limit+1))
   }
@@ -485,6 +501,84 @@ function stageEditor() {
     assert.equal(m.screen()[2],'20 '+body)
   }
 }
+function sharing() {
+  // The DATA line is exactly 255 bytes. Shift both payloads, run again
+  // and reopen the saved source to detect stale or writable references.
+  const lines = [
+    '10 REM Mixed Case',
+    '20 DATA "Ab:C",42:DATA ' + 'x'.repeat(232),
+    '30 READ A$,N%,B$:RESTORE:READ C$',
+    '40 D$="original":FOR I%=1 TO 150:T$=STRING$(200,65):NEXT',
+    '50 PRINT A$;N%;LEN(B$);C$;D$',
+    '60 DEF CALL change=128',
+    '70 POKE 128,54:POKE 129,90:POKE 130,201',
+    '80 CALL change,HL=A$:CALL change,HL=D$',
+    '90 PRINT A$;D$'
+  ]
+  assert.equal(lines[1].length,255)
+  const {m,word,edit} = session(lines.join('\n'))
+  function check() {
+    const mark = m.output.length
+    m.type('\x12')
+    m.runUntil(()=>m.pc===s.ST_GC,50e6,'collect with live references')
+    m.expect(/\[Edit\]$/, {from:mark,maxCycles:80e6})
+    const output = m.text(mark)
+    assert.match(output,/Ab:C +42 +232 +Ab:Coriginal/)
+    assert.match(output,/Zb:CZriginal/)
+    edit(' ')
+    const length = word(s.TEXTEND)-s.TEXTBASE
+    const bytes = Uint8Array.from({length},(_,i)=>m.read(s.TEXTBASE+i))
+    assert.equal(Buffer.from(bytes).toString('latin1'),lines.join('\r')+'\r')
+  }
+  check()
+  edit('\x0b added')
+  lines[0] += ' added'
+  check()
+  edit('\x13COPY.BAS\r')
+  edit('\x0fCOPY.BAS\r')
+  check()
+  assert.equal(run('10 IF 0 THEN DATA "a:b":PRINT "no" ELSE PRINT "YES"'),'YES')
+  assert.equal(run('10 DATA "123":READ A$:P=VARPTR(A$):POKE PEEK(P+1)+256*PEEK(P+2),90:RESTORE:READ B$:PRINT A$;B$'),'Z23123')
+  assert.equal(run('10 INPUT "AB";A$:PRINT A$','OK'),'AB? OK OK')
+  assert.equal(run('10 PRINT LEN("'+'Y'.repeat(239)+'")'),'239')
+  assert.equal(run('10 PRINT "ABC'), 'ABC')
+  assert.equal(run('10 DATA:DATA 2:READ X,Y:PRINT X;Y'),'0 2')
+  const long = session('10 REM '+'X'.repeat(249))
+  long.m.type('\x12')
+  long.m.expect(/Line too long/,{maxCycles:20e6})
+  long.edit(' ')
+  assert.equal(long.word(s.CURSOR),s.TEXTBASE)
+  // A second pass must see the literal, not the native write.
+  const code = '10 DEF CALL change=128:POKE 128,54:POKE 129,90:POKE 130,201'
+  const loop = '\n20 FOR I%=1 TO 2:A$="AB":PRINT A$;:'
+  assert.equal(run(code+loop+'CALL change,HL=A$:NEXT'),'ABAB')
+  assert.equal(run(code+loop+'P=VARPTR(A$):POKE PEEK(P+1)+256*PEEK(P+2),90:NEXT'),'ABAB')
+  // Leave 150 bytes free so the second copy forces collection.
+  // Both writable addresses must be resolved after A$ moves.
+  const multi = [
+    code+':POKE 130,62:POKE 131,89:POKE 132,18:POKE 133,201',
+    '20 A$="'+ 'a'.repeat(100)+'"',
+    '30 B$="'+ 'b'.repeat(100)+'"',
+    '40 IF FRE(0)>350 THEN T$=STRING$(200,65):GOTO 40',
+    '50 T$=STRING$(FRE(0)-150,65)',
+    '60 CALL change,HL=A$,DE=B$:PRINT LEFT$(A$,1);LEFT$(B$,1)'
+  ]
+  assert.equal(run(multi.join('\n'),null,false,m=>{
+    m.runUntil(()=>m.pc===s.ST_GC,40e6,'second writable argument')
+    assert.equal(m.read(s.CLNADR),1)
+  }),'ZY')
+  // At the old arithmetic limit the last line needs 104 token
+  // bytes. Reserving two bytes per operator would reject it.
+  const body = Array(10).fill('K%=K%+1').join(':')
+  const rows = Array.from({length:126},(_,i)=>(1000+i)+' '+body)
+  assert.equal(run([...rows,'60000 PRINT K%'].join('\n')),'1260')
+  const messages = Array.from({length:241},(_,i)=>(1000+i)+' A$="'+'x'.repeat(75)+'"')
+  assert.equal(run([...messages,'60000 PRINT LEN(A$)'].join('\n')),'75')
+  console.log('Shared source passed')
+}
+sharing()
+if (process.argv.includes('--sharing')) process.exit(0)
+
 stageEditor()
 if (process.argv.includes('--keys')) process.exit(0)
 

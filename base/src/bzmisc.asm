@@ -301,6 +301,14 @@ prvPtr:
   push de
   call target
   call close
+  ld a,(RdKind)
+  cp 2
+  jr nz,vpReady
+  push hl
+  ld hl,(Rdadr)
+  call writable
+  pop hl
+vpReady:
   pop de
   ld (TgTop),de
   pop af

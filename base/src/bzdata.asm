@@ -1,9 +1,7 @@
 ; DATA, READ and RESTORE. A DATA
-; statement stays as written, after its
-; token and 0Bh and a length, and READ
-; takes its items apart one at a time,
-; by the rules BAZC's compiler splits
-; them by. Longer numbers pass through
+; token points into the source. READ
+; splits items in the original text.
+; Longer numbers pass through
 ; the same parser as VAL. Bad text
 ; gives SYNTAX at the DATA
 ; line, a number too large OVERFLOW at
@@ -14,11 +12,9 @@
 ; are passed over.
 
 xData:
-  inc hl         ; past 0Bh
-  ld e,(hl)      ; the length
-  ld d,0
+  inc hl         ; length and address
   inc hl
-  add hl,de      ; past the items
+  inc hl
   rst $28        ; and on
 
 ; RESTORE: the next READ takes the
@@ -426,16 +422,11 @@ dfHit:
   ld de,(DtCurN)
   ld (DtLNum),de
   inc hl         ; past DATA
-  inc hl         ; past 0Bh
-  ld a,(hl)      ; the length
+  ld a,(hl)
   ld (DtLeft),a
-  inc hl         ; the items
-  ld e,a
-  ld d,0
-  push hl
-  add hl,de      ; past them
+  call refAddr
   ld (DtScan),hl
-  pop hl
+  ex de,hl
   ret
 
 ; None left: so too for later READs.
@@ -462,6 +453,29 @@ MSGOODLN  EQU   $-MsGood
 DtZero    EQU   oneF
 DtLeft    EQU   RT_CTX+14
 
+; HL starts at a literal and returns
+; at the next token. B counts bytes
+; from DE. Short text follows inline.
+litText:
+  inc hl
+  ld a,(hl)
+  ld b,a
+  cp 3
+  jr nc,refAddr
+  inc hl
+  ld d,h
+  ld e,l
+  jp litEnd
+
+; HL points to the length.
+refAddr:
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  inc hl
+  ret
+
 ; INPUT, with or without a prompt and
 ; its semicolon: the input module's
 ; IN_START, then IN_ITEM for each
@@ -474,15 +488,10 @@ DtLeft    EQU   RT_CTX+14
 xInput:
   ld b,0         ; no prompt
   ld a,(hl)
-  cp BZSTR       ; a prompt?
+  cp BZSTR
   jr nz,xInNoPr
-  inc hl
-  ld b,(hl)      ; its length
-  inc hl
-  ld (InPrm),hl  ; its bytes
-  ld e,b
-  ld d,0
-  add hl,de      ; past them
+  call litText
+  ld (InPrm),de
   ld a,(hl)
   cp ';'         ; required after it
   jp nz,synErr

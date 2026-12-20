@@ -97,8 +97,8 @@ atEnd:
 tokSkip:
   ld a,(hl)
   inc hl         ; past the token
-  cp $96         ; DEF keeps 18
-  jr z,tsDef
+  cp 32
+  jr nc,tsHigh
   cp 9           ; a register, one
   jr z,tsOne     ; byte after it
   cp BZVAR       ; a name: its slot
@@ -108,13 +108,13 @@ tokSkip:
   jr z,tsTwo     ; a whole number
   cp BZLADDR     ; a line's address
   jr z,tsTwo
-  cp BZSTR       ; 0Ah to 0Ch: a
-  ret c          ; length and bytes
-  cp BZNUM+1
-  jr c,tsLen
-  cp BZF32       ; 0Eh: the same
-  ret nz         ; any other byte
-
+  cp BZF32+1
+  ret nc
+  cp BZSTR
+  jr nz,tsLen    ; BZNUM or BZF32
+  ld a,(hl)
+  cp 3
+  jr nc,tsThree
 tsLen:
   push de
   ld e,(hl)      ; the length
@@ -124,6 +124,11 @@ tsLen:
   pop de
   ret
 
+tsHigh:
+  cp $83         ; DATA
+  jr z,tsThree
+  cp $96         ; DEF keeps 18
+  ret nz
 tsDef:
   push de
   ld de,18       ; past the eighteen
@@ -131,6 +136,8 @@ tsDef:
   pop de
   ret
 
+tsThree:
+  inc hl
 tsTwo:
   inc hl         ; two bytes
 

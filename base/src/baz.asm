@@ -22,11 +22,13 @@ FirstD    EQU   RT_CTX+4
 %include "EDITOR.ASM"
 %include "FILES.ASM"
 
-; Reserve two bytes for each source
-; byte, two extra per digit, four per
-; point and 18 per D for a possible
-; DEF body. Allow eight more bytes for
-; the line header and terminators.
+; Reserve one byte for punctuation,
+; two for letters, four for digits
+; and six for a decimal point. D can
+; start a DEF with 18 more bytes.
+; A four-byte header, terminator and
+; two EOF bytes leave one spare for
+; a short unclosed string.
 ; Return the upper bound in HL and
 ; LResv. AF and BC change.
 
@@ -60,24 +62,25 @@ lrLoop:
   jr c,lrDone
 
 lrCount:
-  inc bc         ; two for each
   inc bc
-  cp '.'         ; a point?
-  jr nz,lrDig
-  inc bc         ; four more, as .
-  inc bc         ; alone takes six
-  inc bc
-  inc bc
-
-lrDig:
+  cp 'A'
+  jr nc,lrName
+  cp '.'
+  jr z,lrPoint
   sub '0'
-  cp 10          ; a digit?
-  jr nc,lrfg
-  inc bc         ; two more
+  cp 10
+  jr nc,lrLoop
+  jr lrDigit
+lrPoint:
   inc bc
-
-lrfg:
-  add a,'0'      ; the byte again
+  inc bc
+lrDigit:
+  inc bc
+  inc bc
+  inc bc
+  jr lrLoop
+lrName:
+  inc bc
   or 32          ; folded
   cp 'd'         ; D, for DEF?
   jr nz,lrLoop

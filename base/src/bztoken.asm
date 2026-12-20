@@ -12,9 +12,9 @@
 ;     three arrays in that order, FN
 ;   08h and a word: a whole number up to
 ;     32767
-;   0Ah, a length and bytes: a string
-;   0Bh, a length and bytes: DATA's
-;     items as written
+;   0Ah, length and up to two bytes
+;     or a pointer for longer text
+;   83h, DATA length and pointer
 ;   0Ch, a length and bytes: any other
 ;     number as written, read when run
 ;   DEF and 18 bytes for FN or CALL
@@ -36,7 +36,6 @@
 BZVAR     EQU   $01
 BZINT     EQU   $08
 BZSTR     EQU   $0A
-BZDATA    EQU   $0B
 BZNUM     EQU   $0C
 BZF32     EQU   $0E
 
@@ -46,7 +45,6 @@ BZF32     EQU   $0E
 ; give way to strings during execution.
 
 bzLine:
-  ld (LStart),hl
   xor a          ; no CALL yet
   ld (CallMd),a
 
@@ -56,8 +54,6 @@ blNumber:
   jr nc,blHasNum
   cp 13          ; CR, LF or ^Z: a
   jp z,tkBlank   ; blank line
-  cp 10
-  jp z,tkBlank
   cp 26
   jp z,tkBlank
   jp badCtrl     ; any other
@@ -267,15 +263,13 @@ tkNameA:
   ld c,0         ; a plain name
   jp tkName
 
-; A control byte ends the line: CR, LF
-; or ^Z. A tab is a space.
+; Open normalises LF and CR LF to CR.
+; The editor also accepts tabs.
 
 tkCtrl:
   cp 9           ; a tab
   jr z,tkSkip
   cp 13          ; CR
-  jr z,tkEol
-  cp 10          ; LF
   jr z,tkEol
   cp 26          ; ^Z
   jr z,tkEol
@@ -283,66 +277,41 @@ tkCtrl:
 badCtrl:
   jp badByte
 
-; The line's end, A its byte: check its
-; length, finish its header, and step
-; past CR, LF or CR LF. A ^Z stays, to
-; end the text.
+; edToken checked the source length
+; before scanning. Finish the token
+; header with its size including zero.
 
 tkEol:
   xor a
-  ld (de),a      ; the line's end
+  ld (de),a
   inc de
-  ld a,(hl)      ; its end byte again
-  push hl        ; the end byte
-  push af
-  ld bc,(LStart)
-  or a           ; clear borrow
-  sbc hl,bc      ; the line's length
-  ld a,h
-  or a           ; past 255?
-  jp nz,longLine
-  ld hl,(PEnd)
-  ex de,hl       ; HL = tokens' end
   push hl
-  or a           ; clear borrow
-  sbc hl,de      ; the line's size
-  ex de,hl       ; DE = it, HL = PEnd
+  ld hl,(PEnd)
+  ld (PEnd),de
+  ex de,hl
+  sbc hl,de      ; XOR cleared carry
+  ex de,hl
   ld (hl),e
   inc hl
-  ld (hl),d      ; in the header
+  ld (hl),d
   pop hl
-  ld (PEnd),hl   ; the next line's
-
-  pop af
-  pop hl         ; the end byte
-
-; Step past the line's end, A its byte.
 
 tkBlank:
-  cp 26          ; ^Z stays
-  ret z
-  inc hl         ; past CR or LF
-  cp 13          ; CR?
-  ret nz
   ld a,(hl)
-  cp 10          ; and an LF after?
-  ret nz
-  inc hl         ; past it too
+  cp 26          ; leave EOF in place
+  ret z
+  inc hl
   ret
 
-; A string: 0Ah, its length and its
-; bytes, without the quotes. One left
-; open ends at the line's end.
+; Keep short strings inline. Longer
+; strings and DATA share the original
+; text until control returns to Edit.
+; Save the start while HL scans.
 
 tkStr:
-  inc hl         ; past the quote
-  ld a,BZSTR
-  ld (de),a      ; the marker
-  inc de
-  push de        ; its length's place
-  inc de
-  ld c,0         ; the length so far
-
+  inc hl
+  push hl
+  ld c,0
 tkSLoop:
   ld a,(hl)
   cp 34          ; the closing quote
@@ -351,8 +320,6 @@ tkSLoop:
   jr c,tkSend    ; ends it
   or a           ; from 80h?
   jp m,badByte
-  ld (de),a      ; a string byte
-  inc de
   inc hl
   inc c          ; one more
   jr tkSLoop
@@ -361,9 +328,21 @@ tkSClose:
   inc hl         ; past the quote
 
 tkSend:
-  ex (sp),hl     ; HL = the place
-  ld (hl),c      ; the length
-  pop hl         ; the source
+  ld a,BZSTR
+  ld (de),a
+  inc de
+  ld a,c
+  cp 3
+  jr nc,tkRef
+  ld (de),a
+  inc de
+  ex (sp),hl     ; first character
+  ld b,0
+  or a
+  jr z,tkAfter
+  ldir
+tkAfter:
+  pop hl         ; after the literal
   jp tkLoop
 
 ; REM: the rest of the line goes, but
@@ -378,22 +357,19 @@ tkRem:
   inc hl         ; dropped
   jr tkRem
 
-; DATA: its token, then 0Bh, a length
-; and its items as written, up to a
-; colon outside quotes or the line's
-; end. READ takes the items apart.
-
+; Quotes protect embedded colons.
 tkData:
-  call tkDFirst  ; the first DATA?
-  ld (de),a      ; the DATA token
-  inc de
-  ld a,BZDATA
-  ld (de),a      ; the marker
-  inc de
-  push de        ; its length's place
-  inc de
+  push hl        ; start of items
+  ld hl,(FirstD)
+  ld a,h
+  or l
+  jr nz,haveData
+  ld hl,(PEnd)
+  ld (FirstD),hl
+haveData:
+  pop hl
+  push hl
   ld bc,0        ; C length, B quotes
-
 tkDLoop:
   ld a,(hl)
   cp 32          ; a control byte
@@ -412,16 +388,25 @@ tkDColon:
   jr z,tkDEnd
 
 tkDKeep:
-  ld (de),a      ; an item byte
-  inc de
   inc hl
-  inc c          ; one more
+  inc c
   jr tkDLoop
 
 tkDEnd:
-  ex (sp),hl     ; HL = the place
-  ld (hl),c      ; the length
-  pop hl         ; the source
+  ld a,$83
+  ld (de),a
+  inc de
+  ld a,c
+tkRef:
+  ld (de),a
+  inc de
+  pop bc         ; original text
+  ld a,c
+  ld (de),a
+  inc de
+  ld a,b
+  ld (de),a
+  inc de
   jp tkLoop
 
 ; FN, then its name as kind 6.
@@ -928,7 +913,6 @@ MsgMem:   DB    "Out of memory"
           DB    13,10,"$"
 DefTab    EQU   LoadTop+13
 LastNo    EQU   LoadTop+39
-LStart    EQU   LoadTop+41
 NStart    EQU   LoadTop+43
 CvOut     EQU   LoadTop+45
 LenPl     EQU   LoadTop+47

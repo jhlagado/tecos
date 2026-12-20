@@ -526,14 +526,13 @@ edScan:
 edToken:
   ld (ScanPtr),hl
   push hl
-  call edEnd
-  ld de,(ScanPtr)
-  or a
+  call edEnd     ; matched CR or EOF
+  pop de         ; carry is clear
   sbc hl,de
   ld a,h
   or a
   jp nz,longLine
-  pop hl
+  ex de,hl
   jp bzLine
 
 edReset:

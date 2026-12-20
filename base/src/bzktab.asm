@@ -1,16 +1,3 @@
-
-tkDFirst:
-  push hl
-  ld hl,(FirstD)
-  ld a,h
-  or l
-  jr nz,haveData
-  ld hl,(PEnd)
-  ld (FirstD),hl
-haveData:
-  pop hl
-  ld a,$83
-  ret
 tkDefTy:
   push hl        ; at the type
   push de        ; the writer

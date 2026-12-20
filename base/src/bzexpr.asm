@@ -407,20 +407,30 @@ prF32:
 ; never move.
 
 prStr:
-  inc hl         ; its length
-  call newStr    ; DE = the slot
+  inc hl
+  call newStr
   ld a,(hl)
-  ld (de),a      ; the length
-  ld c,a
-  inc hl         ; its bytes
-  inc de
-  ld a,l
-  ld (de),a      ; their address
-  inc de
-  ld a,h
-  ld (de),a
-  ld b,0
-  add hl,bc      ; past the bytes
+  ldi            ; length
+  cp 3
+  jr nc,prLong
+  ex de,hl       ; inline text in DE
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  ex de,hl
+
+; Skip A inline bytes (zero to two).
+litEnd:
+  or a
+  ret z
+  inc hl
+  dec a
+  ret z
+  inc hl
+  ret
+prLong:
+  ldi
+  ldi
   ret
 
 ; An f32 variable: its cell copied.

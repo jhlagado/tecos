@@ -63,9 +63,13 @@ Use increasing BASIC line numbers and up to 255 bytes per line.
 Return checks lexical errors. The executor checks statement syntax.
 Source is ASCII text. Saving preserves case, spacing and comments and
 uses CR LF and CP/M text EOF. The editor keeps the text while Run builds
-a separate token stream. Both share available memory with variables,
-frames, arrays and strings. Open stages the new text alongside the old
-one until the read succeeds.
+a token stream. Each DATA statement takes four bytes in the stream.
+Quoted strings longer than two bytes also take four bytes each. Both
+refer to the original text. Run rebuilds these references after edits.
+Passing a string backed by source or token text to CALL or VARPTR
+makes a writable copy. The source, tokens, clipboard, variables, frames,
+arrays and strings share the available memory. Open keeps the old text
+until the new file has loaded successfully.
 
 ## Sequential I/O
 
@@ -147,7 +151,8 @@ and provisional 20 KiB ceiling. Copy `base/build/BASE.COM` to a test disk. The t
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.
 Run the test command with `--editor` for editing checks or `--games`
-for LIFE and BOUNCE with timing and memory measurements. Each game
+for LIFE and BOUNCE with timing and memory measurements. Use
+`--sharing` to test source references and saving after a run. Each game
 runs to three keyboard checks. Extra DATA lines test the memory limit.
 The maths test runs the project's 108 reference vectors through the Z80
 routines. It compares extreme trig inputs beyond the documented accuracy

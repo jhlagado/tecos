@@ -81,15 +81,16 @@ xdSet:
 ; to eight with spaces in DEF's bytes.
 
 xdsvc:
-  inc hl
-  ld a,(hl)      ; its length
+  call litText
+  push hl        ; after the name
+  ex de,hl
+  ld a,b
   dec a          ; 1 to 8
   cp 8           ; no more than
   jp nc,synErr
   inc a
   ld c,a         ; C = the length
   ld b,0
-  inc hl
   push bc        ; the length
   ld de,(FnTpl)  ; the name's place
   push de
@@ -103,6 +104,7 @@ xdPad:
   pop de         ; the name's place
   pop bc         ; its length
   ldir           ; then the name
+  pop hl
   call comma
   call clNum     ; A = the version
   push af
@@ -337,6 +339,7 @@ clAs2:
   ld a,b
   push hl
   call strCell   ; HL = its cell
+  call writable
   ld c,0         ; a string's bytes
 
 ; Keep kind C, ClrOff and cell HL.
@@ -538,3 +541,30 @@ CRegT:    DB    "A",0,0,"B",0,2
           DB    18
 Clunm:    DB    "?UNDEF'D FUNCTION"
 CLUNN     EQU   $-Clunm
+
+; A native caller can write through
+; a string address. Copy fixed text
+; to the heap before passing it out.
+; Keep the cell in HL. Resolve CALL
+; addresses later, after any GC.
+
+writable:
+  ld b,(hl)
+  ld a,b
+  or a
+  ret z
+  push hl
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ld hl,(PEnd)    ; source and tokens
+  or a
+  sbc hl,de
+  pop hl
+  ret c
+  push hl
+  ex de,hl
+  call ST_MAKE
+  pop hl
+  ret
