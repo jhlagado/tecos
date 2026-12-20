@@ -247,8 +247,77 @@ function quickEditor() {
   type('\x03')
   assert.equal(word(s.CLIPLEN),lines.slice(0,2).join('\r').length+1)
   console.log('Quick editing passed')
+  return word(6)
 }
-quickEditor()
+
+// Fill the actual TPA with numbered lines through the normal disk loader.
+// The first line fits the clipboard exactly. The second is one byte larger.
+function clipboardLimit(ceiling) {
+  const first = '10 REM\r'
+  const second = '20 REMX\r'
+  const size = ceiling - s.TEXTBASE - 1 - first.length
+  let original = first + second
+  for (let line = 30; original.length < size; line += 10) {
+    const left = size - original.length
+    const length = left <= 256 ? left : Math.min(256,left-16)
+    original += (line+' REM ').padEnd(length-1,'X')+'\r'
+  }
+  const { m } = boot(original.slice(0,-1).replaceAll('\r','\n'))
+  const word = addr => m.read(addr) + 256*m.read(addr+1)
+  const bytes = (addr,count) => Buffer.from(Array.from({length:count},
+    (_,i)=>m.read(addr+i))).toString('latin1')
+  function check(text,clip) {
+    assert.equal(word(s.TEXTEND),s.TEXTBASE+text.length)
+    assert.equal(m.read(word(s.TEXTEND)),26)
+    assert.equal(bytes(s.TEXTBASE,text.length),text)
+    assert.equal(word(s.CLIP),ceiling-clip.length)
+    assert.equal(word(s.CLIPLEN),clip.length)
+    assert.equal(bytes(word(s.CLIP),clip.length),clip)
+  }
+  function edit(keys) {
+    m.type(keys)
+    m.runUntil(()=>m.pc===s.EDKEY && word(m.cpu.cpu.sp)===s.EDWAIT+3,
+      200e6,'editor at capacity')
+  }
+  function reject(key) {
+    const cursor = word(s.CURSOR)
+    const start = m.output.length
+    m.type(key)
+    m.expect(/Out of memory/, {from:start})
+    edit(' ')
+    assert.equal(word(s.CURSOR),cursor)
+    check(original,first)
+  }
+  edit('BASE M\r')
+  assert.equal(word(6),ceiling)
+  check(original,'')
+  edit('\x18')
+  check(original.slice(first.length),first)
+  edit('\x16')
+  check(original,first)
+  assert.equal(word(s.TEXTEND)+1,word(s.CLIP))
+  reject('\x16')
+  reject('X')
+  edit('\x04') // matrix Down
+  assert.equal(word(s.CURSOR),s.TEXTBASE+first.length)
+  reject('\x18')
+  edit('\x0b\x08') // shorten the second line by one byte
+  edit('\x18')
+  check(first+original.slice(first.length+second.length),'20 REM\r')
+  edit('\x16')
+  const revised = original.replace('REMX','REM')
+  check(revised,'20 REM\r')
+  edit('\x13LIMIT.BAS\r')
+  assert.equal(m.read(s.DIRTY),0)
+  m.type('\x11')
+  m.runUntil(()=>m.ready(),80e6,'leave full editor')
+  edit('BASE LIMIT\r')
+  check(revised,'')
+  console.log('Clipboard boundary passed', {ceiling,size})
+}
+
+const ceiling = quickEditor()
+clipboardLimit(ceiling)
 editorSession()
 if (process.argv.includes('--editor')) process.exit(0)
 function checkStack(machine) {
