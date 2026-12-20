@@ -127,7 +127,7 @@ function editorSession() {
   edit('10 PRINT 42\r20 PRINT 1/0')
   assert.deepEqual(m.screen().slice(1,3),['10 PRINT 42','20 PRINT 1/0'])
   execute('?DIVISION BY ZERO ERROR IN 20')
-  assert.equal(word(s.CURSOR),s.TEXTBASE+12)
+  assert.equal(word(s.CURSOR),s.TEXTBASE+15)
   edit('\x0b\x082')
   execute('.5')
   edit('\x13A:ABCDEFGH.BASX\r ')
@@ -316,10 +316,183 @@ function clipboardLimit(ceiling) {
   console.log('Clipboard boundary passed', {ceiling,size})
 }
 
+function session(source) {
+  const {m, files} = boot(source)
+  const word = a => m.read(a)+256*m.read(a+1)
+  const waiting = () => m.pc===s.EDKEY && word(m.cpu.cpu.sp)===s.EDWAIT+3
+  const edit = keys => {
+    m.type(keys)
+    m.runUntil(waiting,80e6,'editor ready')
+  }
+  edit(source ? 'BASE M\r' : 'BASE\r')
+  return {m,files,word,edit,waiting}
+}
+
+function interrupt(m,edit,word) {
+  const start = m.output.length
+  const before = m.cycles
+  for (const row of [0,4]) m.tec1g.applyMatrixKey(row,row?6:1,true)
+  m.runUntil(()=>m.pc===s.BRSTOP,50e6,'break')
+  const latency = m.cycles-before
+  for (const row of [0,4]) m.tec1g.applyMatrixKey(row,row?6:1,false)
+  const line = word(s.RT_CTX)
+  m.expect(/\[Edit\]$/, {from:start,maxCycles:30e6})
+  assert(m.text(start).includes('Break in '+line),m.text(start))
+  edit(' ')
+  assert.match(m.screen()[0],/M.BAS/)
+  assert(m.videoConsole())
+  assert.equal(m.read(m.sym('VCLAIM')) & 16,0)
+  return {latency,returnCycles:m.cycles-before}
+}
+
+function exercise(name,target,extra=0) {
+  const source = readFileSync(new URL('../examples/'+name+'.BAS',import.meta.url),'ascii')
+    .trimEnd().replace(/\r\n?/g,'\n')
+  const rows = Array.from({length:extra},(_,i)=>(1000+i)+' DATA '+'1,'.repeat(42)+'1')
+  const {m,word,edit,waiting} = session([source,...rows].join('\n'))
+  const from = m.output.length
+  const before = m.cycles
+  m.type('\x12')
+  m.runUntil(()=>m.pc===s.RUNSTMT || m.pc===s.EDDONE || waiting(),100e6,'start')
+  const launch = m.cycles-before
+  m.runUntil(()=>m.pc===s.RUNSTMT && word(s.RT_CTX)===target ||
+    m.pc===s.EDDONE || waiting(),200e6,'game')
+  const size = word(s.TEXTEND)-s.TEXTBASE
+  const tokens = word(s.PEND)-word(s.PROGBASE)+2
+  if (m.pc!==s.RUNSTMT) {
+    assert.match(m.text(from),/OUT OF MEMORY/i)
+    console.log({name,extra,size,tokens,error:m.text(from).match(/OUT OF MEMORY[^\r]*/i)[0]})
+    return false
+  }
+  const free = word(s.RT_CTX+12)-word(s.RT_CTX+10)
+  const frame = m.cycles-before
+  for (let i=0;i<2;i++) {
+    m.step()
+    m.runUntil(()=>m.pc===s.RUNSTMT && word(s.RT_CTX)===target ||
+      m.pc===s.EDDONE,150e6,'next frame')
+    assert.equal(m.pc,s.RUNSTMT,m.text(from).slice(-100))
+  }
+  const twoFrames = m.cycles-before-frame
+  assert(m.read(m.sym('VCLAIM')) & 16)
+  const timing = interrupt(m,edit,word)
+  const result = {name,extra,size,tokens,free,launch,frame,twoFrames,...timing}
+  if (!extra) {
+    // Two frames in the same games on c3f940e.
+    assert(twoFrames <= (name==='LIFE' ? 11432582 : 220305))
+    // Insert a faulty line before the loaded game, then correct it.
+    edit('\x0fM.BAS\r')
+    edit('1 PRINT 1/0\r')
+    const mark = m.output.length
+    const start = m.cycles
+    m.type('\x12')
+    m.expect(/\[Edit\]$/, {from:mark,maxCycles:40e6})
+    assert.match(m.text(mark),/DIVISION BY ZERO ERROR IN 1/)
+    edit(' ')
+    assert.equal(word(s.CURSOR),s.TEXTBASE+2)
+    result.errorReturn = m.cycles-start
+    edit('\x19')
+    assert.equal(word(s.TEXTEND)-s.TEXTBASE,size)
+  }
+  console.log(result)
+  return true
+}
+function games() {
+  for (const [name,target,limit] of [['BOUNCE',640,78],['LIFE',360,70]]) {
+    assert(exercise(name,target))
+    assert(exercise(name,target,limit))
+    assert(!exercise(name,target,limit+1))
+  }
+}
+if (process.argv.includes('--games')) {
+  games()
+  process.exit(0)
+}
+
+
+function stageEditor() {
+  {
+    const {m,word,edit} = session('')
+    edit('\x0ePRINT 1\rPRINT 2\r')
+    assert.match(m.screen()[0],/\*Untitled.*\+10/)
+    assert.deepEqual(m.screen().slice(1,3),['10 PRINT 1','20 PRINT 2'])
+    assert.equal(word(s.TEXTEND)-s.TEXTBASE,22)
+    edit('\x13M.BAS\r')
+    assert.match(m.screen()[0],/^ M\.BAS/)
+    edit('100 END')
+    assert.equal(m.screen()[3],'100 END')
+    assert.match(m.screen()[0],/^\*M\.BAS/)
+  }
+  {
+    const {m,word,edit} = session('10 REM '+'A'.repeat(96)+'\n20 END\n30 REM '+'B'.repeat(96))
+    edit('\x0b')
+    assert(word(s.PAGEX)>s.TEXTBASE)
+    edit('\x04')
+    assert.equal(word(s.CURSOR)-word(s.LINEPTR),6)
+    edit('\x04')
+    assert.equal(word(s.CURSOR)-word(s.LINEPTR),103)
+    assert(m.screen().some(row=>row.includes('BBBB')))
+  }
+  {
+    const {m,word,edit} = session('10 GOTO 10')
+    m.type('\x11')
+    m.runUntil(()=>m.ready(),20e6,'shell')
+    m.command('CON TTY')
+    edit('BASE M\r')
+    const from = m.output.length
+    m.type('\x12')
+    m.runUntil(()=>m.pc===s.RUNSTMT,20e6,'serial loop')
+    m.type('\x03')
+    m.expect(/\[Edit\]$/, {from,maxCycles:20e6})
+    assert.match(m.text(from),/Break in 10/)
+    edit(' ')
+    assert.equal(word(s.CURSOR),s.TEXTBASE+3)
+  }
+  {
+    const {m,edit} = session('10 FOR I%=1 TO 160:NEXT\n20 GET A$:B$=INKEY$:INPUT C$:PRINT A$;B$;C$')
+    m.type('\x11')
+    m.runUntil(()=>m.ready(),20e6,'shell')
+    m.command('CON TTY')
+    edit('BASE M\r')
+    const from = m.output.length
+    m.type('\x12')
+    m.runUntil(()=>m.pc===s.RUNSTMT,20e6,'serial loop')
+    m.type('ABC\r')
+    m.expect(/\[Edit\]$/, {from,maxCycles:20e6})
+    assert.match(m.text(from),/ABC/)
+  }
+  {
+    const {m,edit} = session('10 GET A$')
+    m.type('\x11')
+    m.runUntil(()=>m.ready(),20e6,'shell')
+    m.command('CON TTY')
+    edit('BASE M\r')
+    const from = m.output.length
+    m.type('\x12')
+    m.runUntil(()=>m.pc===s.GETPOLL,20e6,'GET')
+    m.tec1g.queueSerial([3])
+    m.expect(/\[Edit\]$/, {from,maxCycles:20e6})
+    assert.match(m.text(from),/Break in 10/)
+  }
+  for (const body of ['GOTO 20','WAIT 85,0','FOR I=1 TO 2 STEP 0:NEXT']) {
+    const {m,word,edit,files} = session('10 OPEN 1,"M.BAS","W":PRINT#1,1\n20 '+body)
+    m.type('\x12')
+    m.runUntil(()=>m.pc===s.RUNSTMT && word(s.RT_CTX)===20,20e6,'loop')
+    interrupt(m,edit,word)
+    assert.equal(word(s.CURSOR),s.TEXTBASE+35)
+    assert.equal(files.list().filter(f=>f.name==='M.BAS').length,1)
+    edit('\x0fM.BAS\r')
+    assert.match(m.screen()[0],/^ M\.BAS/)
+    assert.equal(m.screen()[2],'20 '+body)
+  }
+}
+stageEditor()
+if (process.argv.includes('--keys')) process.exit(0)
+
 const ceiling = quickEditor()
 clipboardLimit(ceiling)
 editorSession()
 if (process.argv.includes('--editor')) process.exit(0)
+games()
 function checkStack(machine) {
   machine.runUntil(()=>machine.pc===s.RUNSTMT,20e6,'first statement')
   machine.runUntil(()=>{

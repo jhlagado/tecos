@@ -11,7 +11,9 @@ Run `BASE` on the TEC-OS VDP console to start a new program. Use
 
 Press Ctrl-R, enter 4 and check that the answer is 5. At [Edit], press
 a key to return. An unhandled error prints its message and line number.
-The editor places the cursor at the beginning of that line.
+Press a key to return to the first statement on that line. The header
+shows the filename, or Untitled for a new program. An asterisk marks
+unsaved changes.
 
 ## Editing
 
@@ -26,6 +28,7 @@ The editor places the cursor at the beginning of that line.
 | Ctrl-C, Ctrl-X | Copy or cut the selection or current line |
 | Ctrl-V | Paste above the current line |
 | Ctrl-Y | Delete the selection or current line |
+| Ctrl-N | Toggle automatic line numbers in steps of ten |
 | Ctrl-K | Go to the end of the line |
 | Return | Split the line and check the completed line with the tokeniser |
 | Backspace or DEL | Remove the preceding character |
@@ -35,14 +38,26 @@ The editor places the cursor at the beginning of that line.
 | Ctrl-O | Open a file by its full name |
 | Ctrl-Q | Quit to TEC-OS |
 
+Up and Down remember the column across shorter lines. A long line
+scrolls by half a screen as the cursor crosses the visible edge.
+
+With +10 in the header, start typing on the empty last line to insert
+the next number. The first is 10. A blank final line stays empty until
+you type. Start with a digit or space to enter your own line number.
+Ctrl-N leaves existing numbers and branch targets alone.
+
 Selected lines appear in reverse video. Type to replace them or use
 Backspace to remove them. The RAM clipboard survives Run and Open.
 It uses one byte per character plus one carriage return per line.
 Pasted lines keep their BASIC numbers. Adjust them before running.
 
 Answer Y to discard edits when opening or quitting. A blank filename
-cancels. Ctrl-C cancels filename entry or stops console INPUT. There is
-no general break key during execution.
+cancels. Ctrl-C cancels filename entry. During Run, hold Ctrl-C to break
+out of a loop, WAIT or console INPUT. Break bypasses ON ERROR and
+discards unfinished disk output. A blocking TTY: read or native CALL
+must return before the interpreter can check for a break. On a serial
+console, break checks buffer up to eight ordinary characters for GET,
+INKEY$ and INPUT. When full, the buffer keeps the earliest eight.
 
 Use increasing BASIC line numbers and up to 255 bytes per line.
 Return checks lexical errors. The executor checks statement syntax.
@@ -131,6 +146,9 @@ The build assembles twice, compares bytes and checks the memory layout
 and provisional 20 KiB ceiling. Copy `base/build/BASE.COM` to a test disk. The tests
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.
+Run the test command with `--editor` for editing checks or `--games`
+for LIFE and BOUNCE with timing and memory measurements. Each game
+runs to three keyboard checks. Extra DATA lines test the memory limit.
 The maths test runs the project's 108 reference vectors through the Z80
 routines. It compares extreme trig inputs beyond the documented accuracy
 range with the distributed BAZ. It reports those results separately.

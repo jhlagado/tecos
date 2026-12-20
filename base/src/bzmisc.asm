@@ -193,12 +193,20 @@ xwHave:
   ld e,a         ; E = the mask
   pop bc         ; B = the port
   ld c,b
+  push hl
+  ld l,0
 
 xwLoop:
   in a,(c)       ; the port's byte
   xor d          ; flipped
   and e          ; masked
-  jr z,xwLoop    ; until not zero
+  jr nz,xwDone
+  dec l
+  jr nz,xwLoop
+  call brCheck
+  jr xwLoop
+xwDone:
+  pop hl
   rst $28
 
 ; ON ERROR GOTO arms the line pointer.

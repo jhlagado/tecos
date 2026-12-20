@@ -32,20 +32,22 @@ runProg:
 ; errors and ERL.
 
 runLine:
+  ld (CurLine),hl
   ld e,(hl)      ; its length
   inc hl
   ld d,(hl)
   ld a,d
   or e           ; the program's end?
   jp z,RT_EXIT   ; status 0
-  dec hl
-  ld (CurLine),hl
-  inc hl
   inc hl         ; past the length
   ld e,(hl)
   inc hl
   ld d,(hl)      ; the line's number
   ld (RT_CTX),de
+  ld a,(BrCount)
+  dec a
+  ld (BrCount),a
+  call z,brCheck
   inc hl         ; the first token
 
 ; Run the statement at HL.
@@ -53,7 +55,7 @@ runLine:
 runStmt:
   ld a,(hl)      ; its first token
   or a           ; the line's end
-  jp z,nextLine
+  jp z,lineEnd
   cp BZVAR+6     ; LET, implied
   jp c,xLetV
   cp ':'         ; an empty statement
@@ -119,6 +121,11 @@ runNext:
 
 ; The next line follows this one.
 
+lineEnd:
+  inc hl         ; past zero to header
+  jp runLine
+
+; ELSE skips tokens still on the line.
 nextLine:
   ld hl,(CurLine)
   ld e,(hl)      ; its length
@@ -133,10 +140,12 @@ nextLine:
 ; at an ELSE, or fail SYNTAX if
 ; anything else is there.
 
+rstEnd:
+  pop af         ; discard RST return
 stmtEnd:
   ld a,(hl)      ; what follows
   or a           ; the line ends
-  jr z,nextLine
+  jr z,lineEnd
   cp ':'         ; or a colon
   jr z,runNext
   cp $CC         ; ELSE: THEN's end
@@ -585,7 +594,7 @@ xIfFalse:
 xIfScan:
   ld a,(hl)
   or a           ; the line's end
-  jp z,nextLine
+  jp z,lineEnd
   cp $8B         ; an IF inside
   jr z,xiFin
   cp $CC         ; an ELSE

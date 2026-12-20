@@ -4,6 +4,7 @@
 ; Tokens above ^Z are disposable.
 
 %include "QUICK.ASM"
+%include "SESSION.ASM"
 
 edMain:
   ld hl,(6)
@@ -60,6 +61,8 @@ edEnd:
 ; current line horizontally in pages.
 
 edShow:
+  ld hl,$FFFF
+  ld (WantCol),hl
   ld hl,0
   ld (Anchor),hl
 edPaint:
@@ -67,17 +70,34 @@ edPaint:
   ld c,0
   call $BF40
   ld a,h
+  ld (Console),a
   or a
   jr nz,edSize
   ld hl,$1850    ; serial 80 x 24
 edSize:
   dec l          ; avoid auto-wrap
   ld (Width),hl
+  ld de,Clear
+  call edMsg
+  ld a,(Dirty)
+  or a
+  ld e,' '
+  jr z,edFlag
+  ld e,'*'
+edFlag:
+  ld c,6
+  call 5
+  ld de,DocName
+  call edMsg
+  ld a,(AutoNum)
+  or a
+  ld de,AutoMsg
+  call nz,edMsg
+  ld a,(Width)
+  cp 38
   ld de,Header
-  ld a,l
-  cp 36
   jr nc,edTitle
-  ld de,Small
+  ld de,Newline
 edTitle:
   call edMsg
   ld hl,(Cursor)
@@ -145,11 +165,22 @@ edLine:
   ld a,(Width)
   ld c,a
   ld b,0
+  or a
+  sbc hl,bc
+  add hl,bc
+  jr c,edWindow
+  srl c          ; overlap by half
 edPageX:
   or a
   sbc hl,bc
-  jr nc,edPageX
-  add hl,bc
+  ld a,h
+  or a
+  jr nz,edPageX
+  ld a,(Width)
+  cp l
+  jr c,edPageX
+  jr z,edPageX
+edWindow:
   push hl
   ex de,hl
   ld hl,(Cursor)
@@ -173,6 +204,8 @@ edWait:
   jp z,edPaste
   cp 25          ; ^Y delete line
   jp z,edKill
+  cp 14          ; ^N auto number
+  jp z,edAuto
   cp 18          ; ^R run
   jp z,edRun
   cp 19          ; ^S save
@@ -196,7 +229,10 @@ edWait:
   cp 32
   jr c,edWait
   cp 127
-  jr nc,edWait
+  jp nc,edWait
+  push af
+  call edPrefix
+  pop af
 edInsert:
   push af
   ld hl,(Anchor)
@@ -230,6 +266,8 @@ edSingle:
   jp edFast
 
 edSpace:
+  ld hl,$FFFF
+  ld (WantCol),hl
   push af
   ld hl,(TextEnd)
   inc hl
@@ -257,7 +295,11 @@ edRoom:
   ld (de),a
   inc de
   ld (Cursor),de
-  ld a,1
+  ld a,(Dirty)
+  or a
+  ret nz
+  ld (Column),a  ; redraw header
+  inc a
   ld (Dirty),a
   ret
 
@@ -265,6 +307,9 @@ edFast:
 ; Appending needs just the new glyph
 ; until we cross a horizontal page.
   ld c,a
+  ld a,(Column)
+  or a
+  jp z,edShow
   inc de
   ld a,(de)
   cp 13
@@ -337,6 +382,8 @@ edLeft:
   add hl,de
   dec hl
 edMove:
+  ld de,$FFFF
+  ld (WantCol),de
   ld (Cursor),hl
   ld de,(Anchor)
   ld a,d
@@ -350,6 +397,7 @@ edMove:
 
 ; The line is already visible. Move
 ; only the cursor within this page.
+edOnRow:
   ld hl,(Cursor)
   ld de,(PageX)
   or a
@@ -529,6 +577,10 @@ edReady:
   call edMsg
   ld a,1
   ld (Running),a
+  ld a,16
+  ld (BrCount),a
+  xor a
+  ld (KeyCount),a
   jp runProg
 
 ; Match the reported BASIC line back
@@ -542,13 +594,16 @@ edFind:
   ld a,(hl)
   cp 26
   jr z,edDone
+  call edReadNo
   push hl
+  jr edMatch
+edReadNo:
   ld de,0
 edNumber:
   call tdSpace
   sub '0'
   cp 10
-  jr nc,edMatch
+  ret nc
   call mulDigit
   inc hl
   jr edNumber
@@ -577,7 +632,10 @@ edDone:
   call ioFinish
   ld de,Ready
   call edMsg
+edPause:
   call edKey
+  cp 3
+  jr z,edPause
   jp edShow
 
 badByte:
@@ -590,15 +648,16 @@ fail:
   ld (Cursor),hl
 edError:
   ld sp,BzStkTop
+  push de
+  ld de,Newline
+  call edMsg
+  pop de
   call edMsg
   call edKey
   jp edShow
 
-Small:    DB    27,"[2J",27,"[H"
-          DB    "BASE ^R ^S ^O ^Q",13,10,"$"
-Header:   DB    27,"[2J",27,"[H"
-          DB    "BASE ^R Run ^S Save"
-          DB    " ^O Open ^Q Quit"
+AutoMsg:  DB    " +10$"
+Header:   DB    "  ^R Run ^S ^O ^Q"
 Newline:  DB    13,10,"$"
 Clear:    DB    27,"[2J",27,"[H$"
 Erase:    DB    27,"[K$"
@@ -621,6 +680,7 @@ ScanPtr:  DW    TextBase
 TextEnd:  DW    0
 ProgBase: DW    0
 FaultNo:  DW    0
+WantCol:  DW    -1
 
 ; Bounded console input. BDOS 10 can
 ; warm boot on ^C, losing the program.
@@ -631,7 +691,16 @@ getLine:
   xor a
   ld (INBUF+1),a
 getNext:
+  ld a,(Running)
+  or a
+  jr z,getRead
+  call getPoll
+  or a
+  jr z,getNext
+  jr getChar
+getRead:
   call edKey
+getChar:
   cp 3
   jp z,getBreak
   cp 27
@@ -656,7 +725,7 @@ getNext:
   ld (hl),c
   ld e,c
   call getEcho
-  jr getNext
+  jp getNext
 getEsc:
   call edKey
   cp '['
@@ -665,7 +734,7 @@ getSeq:
   call edKey
   cp 64
   jr c,getSeq
-  jr getNext
+  jp getNext
 
 ; Consume through Return and reject the
 ; whole entry instead of a short prefix.
@@ -692,7 +761,7 @@ getRub:
   call getEcho
   ld e,8
   call getEcho
-  jr getNext
+  jp getNext
 getDone:
   ld e,13
   call getEcho
@@ -706,6 +775,4 @@ getBreak:
   ld a,(Running)
   or a
   jp z,edShow
-  ld hl,(RT_CTX)
-  ld (FaultNo),hl
-  jp edFault
+  jp brStop

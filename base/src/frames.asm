@@ -114,6 +114,13 @@ resumeAt:
   inc hl
   ld d,(hl)
   ld (RT_CTX),de
+  ld hl,BrCount
+  dec (hl)
+  call z,brCheck
+
+; A newly entered FOR already owns
+; the current line and its number.
+forBody:
   ld hl,VStk
   ld (RT_CTX+8),hl
   ld l,(ix+1)
@@ -162,7 +169,7 @@ room:
   inc de
   pop hl
   call F32I16
-  jr resumeAt
+  jr forBody
 fFloat:
   push ix
   pop hl
@@ -177,7 +184,7 @@ fFloat:
   ldir
   ld hl,(ForCell)
   call FPWHOLE
-  jp c,resumeAt
+  jp c,forBody
   ld (ix+19),e
   ld (ix+20),d
   push ix
@@ -185,16 +192,16 @@ fFloat:
   ld de,11
   add hl,de
   call FPWHOLE
-  jp c,resumeAt
+  jp c,forBody
   ld (ix+7),e
   ld (ix+8),d
   call FPWHOLE
-  jp c,resumeAt
+  jp c,forBody
   ld (ix+9),e
   ld (ix+10),d
   ld (ix+0),3
   call copyLast
-  jp resumeAt
+  jp forBody
 copyLast:
   push ix
   pop de

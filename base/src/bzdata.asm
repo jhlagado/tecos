@@ -1023,6 +1023,27 @@ INXTRAN   EQU   $-INXTRA
 
 ; Shared console poll for GET and INKEY$.
 getPoll:
+  ld a,(KeyCount)
+  or a
+  jr z,keyFresh
+  dec a
+  ld (KeyCount),a
+  ld c,a
+  ld b,0
+  ld a,(KeyBuf)
+  ret z
+  push hl
+  ld hl,KeyBuf+1
+  ld de,KeyBuf
+  ldir
+  pop hl
+  ret
+keyFresh:
+  call rawPoll
+  cp 3
+  jp z,brStop
+  ret
+rawPoll:
   ld e,$FF
   ld c,6
   push ix

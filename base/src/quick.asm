@@ -320,10 +320,22 @@ edPlain:
   jp z,edLeft
   ld b,1
 edTravel:
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  jr nz,edSlow
+  ld a,b
+  jr edUnmark
+edSlow:
+  xor a
+edUnmark:
+  ld (StepRows),a
   ld hl,0
   ld (Anchor),hl
   jr edSteps
 edShift:
+  xor a
+  ld (StepRows),a
   ld a,(NavKey)
   cp 'C'
   jp nc,edShow
@@ -360,11 +372,17 @@ edPrev:
   call edHome
   djnz edPrev
 edVert:
+  ld bc,(WantCol)
+  ld a,b
+  and c
+  inc a
+  jr nz,edAcross
   push hl
   ld hl,(Cursor)
   ld de,(LinePtr)
   or a
   sbc hl,de
+  ld (WantCol),hl
   ld b,h
   ld c,l
   pop hl
@@ -382,4 +400,41 @@ edAcross:
   jr edAcross
 edArrive:
   ld (Cursor),hl
-  jp edPaint
+  ld a,(StepRows)
+  cp 1
+  jp nz,edPaint
+
+; Plain Up or Down inside the window
+; can reuse the visible rows unless
+; the previous line was scrolled.
+  ld hl,(PageX)
+  ld de,(LinePtr)
+  or a
+  sbc hl,de
+  jp nz,edPaint
+  ld hl,(Cursor)
+  call edHome
+  ld de,(LinePtr)
+  or a
+  sbc hl,de
+  add hl,de
+  jp z,edPaint
+  ld a,(Row)
+  jr c,edHigher
+  ld b,a
+  ld a,(Height)
+  cp b
+  jp z,edPaint
+  ld a,b
+  inc a
+  jr edSetRow
+edHigher:
+  cp 2
+  jp z,edPaint
+  dec a
+edSetRow:
+  ld (Row),a
+  ld (LinePtr),hl
+  ld (PageX),hl
+  jp edOnRow
+StepRows: DB    0

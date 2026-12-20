@@ -9,10 +9,6 @@
 ; program. The tokeniser leaves the
 ; vectors alone. Main registers change.
 
-rstEnd:
-  pop af         ; not returned to
-  jp stmtEnd
-
 ; Each statement's routine, for tokens
 ; 80h to 99h, notImpl for those BAZ
 ; does not run.

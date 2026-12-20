@@ -69,7 +69,8 @@ edEmpty:
   ld a,26
   ld (de),a
   ld (TextEnd),de
-  jp edClean
+  ld hl,FileFCB
+  jp docSet
 
 edSave:
   ld de,SaveMsg
@@ -94,6 +95,8 @@ edSaving:
   jr edSaving
 edSaved:
   call ioCommit
+  ld hl,DestFCB
+  jp docSet
 edClean:
   xor a
   ld (Dirty),a
