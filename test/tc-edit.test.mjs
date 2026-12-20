@@ -27,7 +27,8 @@ const lines = (i) => Array.from({ length: i + 1 }, (_, k) => `W${i} line ${k}\n`
 const W6 = lines(6).replace(/\n/g, "\r\n");
 const SYSTEM = { "ABCDEFGH.ASM": bytes(300), README: bytes(128) };
 const WORK = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`W${i}.TXT`, textFile(lines(i))]));
-const EDIT = ["W6 line 0", "W6 line 1", "W6 line 2", "^S Save Esc  F1 Help"].map((r) => r.padEnd(20));
+const EDIT = ["W6 line 0", "W6 line 1", "W6 line 2", "Esc Exit     F1 Help"].map((r) => r.padEnd(20));
+const SAVE = "Save changes? Y/N".padEnd(20);
 const word16 = (m, name) => m.read(tcSym(name)) | (m.read(tcSym(name) + 1) << 8);
 
 /** The text at TC's text area, LENGTH bytes. */
@@ -126,7 +127,7 @@ test("F1 in the editor and viewer opens mode-specific help, preserving the text 
   assert.match(before[0], /^XW6 line 0.*\*$/);
   const help = measure(m, () => {
     pressHere(KEY.ONE, KEY.FN);
-    assert.equal(rows(m)[2], "^S/^Q Save  Esc Back");
+    assert.equal(rows(m)[2], "Esc/^S  Save or exit");
     assert.ok(!lcd.lcdCursorOn);
     pressHere(KEY.DOWN);
     assert.equal(rows(m)[0], "^X Cut   ^V Paste   ");
@@ -139,9 +140,13 @@ test("F1 in the editor and viewer opens mode-specific help, preserving the text 
   assert.ok(lcd.lcdCursorOn);
   assert.deepEqual([help.reads, help.writes], [0, 0]);
   assert.ok(help.edSp >= edSym("STKLO"), "help fits the editor stack");
+  type(m, "\x13");
+  assert.equal(rows(m)[3], SAVE);
+  pressHere(KEY.ESC);
+  assert.deepEqual(rows(m), before, "cancelling the save prompt keeps the selection");
   pressHere(KEY.ESC); // clear the selection
-  pressHere(KEY.ESC); // discard question
-  pressHere(KEY.YES);
+  pressHere(KEY.ESC); // save question
+  pressHere("n");
 
   fkey(m, KEY.VIEW);
   const view = rows(m);
@@ -156,7 +161,7 @@ test("F1 in the editor and viewer opens mode-specific help, preserving the text 
   quit(m);
 });
 
-test("V views without change; E's save to a protected drive is refused and discarded only on Y", () => {
+test("V views without change; Y tries a save, Escape resumes editing and N discards", () => {
   const m = tcMachine(withTransient(card()));
   assert.ok(transient(m));
   browse(m);
@@ -175,20 +180,21 @@ test("V views without change; E's save to a protected drive is refused and disca
     assert.deepEqual(rows(m), [...before.slice(0, 3), note("Unchanged")]);
     // B: protected as by function 28 at entry: the save is refused before a write.
     m.write(tcSym("INITRO"), 2);
-    for (const [keys, want] of [["\x1b", "Unchanged"], ["X\x13 \x1bn\x1by", "Cancelled"], ["X\x1by", "Cancelled"]]) {
+    for (const [keys, want] of [["\x1b", "Unchanged"], ["X\x13y \x1b\x1b\x1bn", "Cancelled"], ["X\x1bn", "Cancelled"]]) {
       fkey(m, KEY.EDIT);
       assert.deepEqual(rows(m), EDIT, "a fresh copy of the text each time");
       let dirty = false;
       for (const k of keys) {
+        const asking = rows(m)[3] === SAVE;
         if (k === "\x1b") press(m, KEY.ESC, undefined, waiting);
         else type(m, k);
         const row = rows(m);
         if (k === "X") (dirty = true), assert.equal(row[0], "XW6 line 0".padEnd(20));
         // A save request goes to TC, which refuses it, shows why, and on a key enters again: the text and cursor kept.
-        if (k === "\x13") assert.deepEqual(row, ["Read-only  check", "Old   B:W6.TXT", "", ""].map((r) => r.padEnd(20)));
+        if (k === "y") assert.deepEqual(row, ["Read-only  check", "Old   B:W6.TXT", "", ""].map((r) => r.padEnd(20)));
         if (k === " ") assert.deepEqual([row[0], row[3], m.tec1g.state.lcdCtrl.lcdAddr], ["XW6 line 0".padEnd(20), "Not saved: text kept", 0x81]);
-        if (k === "\x1b" && dirty) assert.equal(row[3], "Discard edits? Y/N".padEnd(20));
-        if (k === "n") assert.deepEqual([row[0], row[3]], ["XW6 line 0".padEnd(20), "W6 line 3".padEnd(20)], "N edits on");
+        if (k === "\x13" || (k === "\x1b" && dirty && !asking)) assert.equal(row[3], SAVE);
+        if (k === "\x1b" && asking) assert.deepEqual([row[0], row[3]], ["XW6 line 0".padEnd(20), "W6 line 3".padEnd(20)], "Escape edits on");
       }
       assert.ok(!inEditor(m), `${JSON.stringify(keys)}: returned`);
       assert.deepEqual(rows(m), [...before.slice(0, 3), note(want)], `${JSON.stringify(keys)}: ${want}`);
@@ -289,7 +295,7 @@ for (const [what, short, want] of [
       type(m, "Y");
       assert.deepEqual(rows(m), [line.slice(left, left + 20), blank, blank, "Text full".padEnd(20)], "and no further");
       press(m, KEY.ESC, undefined, waiting);
-      type(m, "y");
+      type(m, "n");
     }
     t.stop();
     cost(`E when the room ${what}`, f);

@@ -151,8 +151,8 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   fkey(m, KEY.EDIT);
   type(m, "zap\r");
   key(m, KEY.ESC);
-  assert.equal(rows(m)[3], pad("Discard edits? Y/N"));
-  type(m, "y");
+  assert.equal(rows(m)[3], pad("Save changes? Y/N"));
+  type(m, "n");
   assert.equal(rows(m)[3], note("Cancelled"));
   assert.equal(digest(m), before, "a cancelled edit writes nothing");
   press(m, KEY.TAB);
@@ -214,7 +214,7 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   cost("a character typed at the start", first);
   assert.equal(rows(m)[0], pad(`y${lines[0]}`.slice(0, 20)));
   key(m, KEY.ESC);
-  const out = measure(m, () => type(m, "y"));
+  const out = measure(m, () => type(m, "n"));
   cost("discard and return from the start", out);
   assert.equal(rows(m)[3], note("Cancelled"));
   quit(m);
@@ -264,7 +264,7 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
   type(m, "!");
   assert.equal(rows(m)[0], long.slice(264, 280) + "!" + long.slice(280, 283));
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "n");
   assert.equal(rows(m)[3], note("Cancelled"));
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -289,7 +289,7 @@ function save(m) {
     return step();
   };
   try {
-    const t = measure(m, () => type(m, "\x13"));
+    const t = measure(m, () => type(m, "\x13y"));
     cost("a save request to the next key wait", t);
   } finally {
     m.step = step;
@@ -341,9 +341,11 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     assert.deepEqual(rows(m), ["alpha", "beta!ma", "", "Not saved: text kept"].map(pad));
     assert.deepEqual(cursor(m), { on: true, row: 2, col: 0 }, "the cursor where it was");
     key(m, KEY.ESC);
-    assert.equal(rows(m)[3], pad("Discard edits? Y/N"));
+    assert.equal(rows(m)[3], pad("Save changes? Y/N"));
     key(m, KEY.UP);
-    assert.deepEqual([rows(m)[3], cursor(m).row], [blank, 2], "any key but Y keeps editing, unused");
+    assert.equal(rows(m)[3], pad("Save changes? Y/N"), "navigation cannot answer the prompt");
+    key(m, KEY.ESC);
+    assert.deepEqual([rows(m)[3], cursor(m).row], [blank, 2], "Escape resumes editing at the same place");
     m.write(tcSym("INITRO"), 0);
     assert.deepEqual(save(m), { status: 2, text: want }, "the same text again");
     assert.equal(rows(m)[3], note("Saved"));
@@ -353,7 +355,7 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     fkey(m, KEY.EDIT);
     type(m, "x");
     key(m, KEY.ESC);
-    type(m, "y");
+    type(m, "n");
     assert.equal(rows(m)[3], note("Cancelled"));
     pick(m, "EMPTY.TXT");
     fkey(m, KEY.EDIT);
@@ -389,7 +391,7 @@ test("every printable character is inserted as itself and none acts as a command
     else type(m, ch);
     assert.ok(inEditor(m), `the editor after ${JSON.stringify(ch)}`);
   }
-  type(m, "\x13");
+  type(m, "\x13y");
   assert.equal(rows(m)[3], note("Saved"));
   const saved = filesOf(m.sdImage, "B")["A.TXT"].toString("latin1");
   assert.equal(saved.slice(0, saved.indexOf("\x1a")), `${all}x\r\n`);
@@ -436,7 +438,7 @@ test("a text too large for memory is refused by V and E as No room with the card
   }
 });
 
-test("Ctrl-Q saves and leaves as Ctrl-S does, Ctrl with Left and Right go to the line's ends and then the text's, and Ctrl-G and Shift with Up or Down do nothing", () => {
+test("Ctrl-Q leaves edits in place, Ctrl-S and Escape ask to save, and Ctrl with Left or Right goes to line and text ends", () => {
   const image = card({}, { "A.TXT": textFile("abc\ndef\nghi\n") });
   const m = tcMachine(image);
   launch(m);
@@ -459,7 +461,21 @@ test("Ctrl-Q saves and leaves as Ctrl-S does, Ctrl with Left and Right go to the
   key(m, KEY.RIGHT, KEY.CTRL);
   type(m, "end");
   assert.equal(rows(m)[3], pad("end"), "typed at the text's end");
-  type(m, "\x11", 2_000_000_000);
+  const before = digest(m), at = cursor(m);
+  type(m, "\x11");
+  assert.ok(inEditor(m), "Ctrl-Q no longer exits");
+  assert.equal(rows(m)[3], pad("end"));
+  type(m, "\x13");
+  assert.equal(rows(m)[3], pad("Save changes? Y/N"));
+  key(m, KEY.ENTER);
+  assert.equal(rows(m)[3], pad("Save changes? Y/N"), "Enter cannot accidentally save");
+  assert.equal(digest(m), before, "the prompt has not written to the card");
+  key(m, KEY.ESC);
+  assert.deepEqual(cursor(m), at);
+  assert.equal(rows(m)[3], pad("end"), "Esc keeps editing the same text");
+  key(m, KEY.ESC);
+  assert.equal(rows(m)[3], pad("Save changes? Y/N"));
+  type(m, "Y", 2_000_000_000);
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(volume(image, "B").read("A.TXT")), "abc\r\ndef\r\nghi\r\nend");
@@ -533,7 +549,7 @@ test("a tabbed line wider than 65535 cells never redraws its beginning at the en
   key(m, KEY.RIGHT, KEY.CTRL);
   check();
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "n");
   quit(m);
 });
 

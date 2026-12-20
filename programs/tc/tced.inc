@@ -262,46 +262,59 @@ edRoom:
   scf
   ret
 
-; Ctrl-S asks TC to save a changed
-; text. Unchanged, it returns.
+; Ctrl-S opens the same exit prompt as
+; Escape, even with lines selected.
 
 save:
   ld a,(EdMode)
   or a
   ld hl,ViewMsg
-  jr z,.view
-  ld a,(Dirty)
-  or a
-  ld a,OSEDIT
-  jr nz,edDone   ; a save request
-  xor a          ; OSSAME
-  jr edDone
-
-.view:
+  jr nz,askSave
   ld (Msg),hl
   ret
 
-; Escape returns, but asks before it
-; discards changes. Only Y discards;
-; any other key edits on, unused.
+; Escape clears an active selection
+; first. A second Escape can leave.
 
 quit:
   ld a,(SelWas)
   or a
   ret nz         ; the selection only
+
+; Unchanged text returns immediately.
+; Y saves, N leaves without saving
+; and Escape resumes editing.
+
+askSave:
   ld a,(Dirty)
   or a
   jr z,edDone    ; OSSAME
   ld hl,EdAsk
   ld (Msg),hl
   call show
+
+.key:
   call key
-  ld hl,0
-  ld (Msg),hl
+  cp ESC
+  jr z,.stay
   and $DF        ; upper case
   cp 'Y'
-  ret nz
+  jr z,.save
+  cp 'N'
+  jr nz,.key     ; require an answer
   ld a,OSCANC
+  jr edDone
+
+.save:
+  ld a,OSEDIT
+  jr edDone
+
+.stay:
+  ld hl,0
+  ld (Msg),hl
+  ld a,(SelWas)
+  ld (SelOn),a   ; undo Ctrl-S's drop
+  ret
 
 ; Close the gap and return status A:
 ; the length for a save request, else
@@ -1075,10 +1088,10 @@ more:
 ; Messages, twenty cells each.
 
 HelpV:    DB    "Esc Back     F1 Help"
-HelpE:    DB    "^S Save Esc  F1 Help"
+HelpE:    DB    "Esc Exit     F1 Help"
 ViewMsg:  DB    "View only           "
 FullMsg:  DB    "Text full           "
-EdAsk:    DB    "Discard edits? Y/N  "
+EdAsk:    DB    "Save changes? Y/N   "
 NotMsg:   DB    "Not saved: text kept"
 RowAt:    DB    $80,$C0,$94,$D4
 
@@ -1122,9 +1135,7 @@ EdKeys:   DB    KUP
   DW clipIn
   DB 25
   DW delSpan
-  DB 19          ; Ctrl-S and Ctrl-Q
-  DW save
-  DB 17
+  DB 19          ; Ctrl-S
   DW save
   DB ESC
   DW quit

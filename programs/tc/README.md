@@ -183,9 +183,10 @@ type `$$$`, `$$0`, `BAK` and `BA0`. E or Enter on one of these opens
 it to view only, so it is never changed or saved. Rename a file of
 your own with one of these types to edit it.
 
-Ctrl-S or Ctrl-Q saves and returns. Escape leaves unchanged text immediately.
-With edits, press Y only to discard them. After a failed save, read
-the recovery screen before pressing a key to return to the edited text.
+Escape leaves unchanged text immediately. With edits, Escape or Ctrl-S
+asks `Save changes?`. Press Y to save and return to the file panel, N to
+return without saving or Escape to keep editing. After a failed save,
+read the recovery screen before pressing a key to return to the edited text.
 A file may fit in the editor even when there is too little memory to
 save and restore both panels.
 

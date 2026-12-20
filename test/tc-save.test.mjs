@@ -1,4 +1,4 @@
-// KG-TC4B: Tec Commander's quick save. Ctrl-S in E hands the edited text to
+// KG-TC4B: Tec Commander's quick save. Confirming a save hands the edited text to
 // TC.COM, which writes NAME.$$$, closes and flushes it, reads every record and
 // the end of file back against the text, renames NAME.EXT to NAME.BAK and
 // NAME.$$$ to NAME.EXT, checks both names and the record count, deletes the
@@ -73,8 +73,8 @@ function pick(m, name) {
 const f4 = (m) => measure(m, () => press(m, KEY.EDIT, undefined, waiting));
 const key = (m, k, mod) => press(m, k, mod, waiting);
 
-/** Ctrl-S with room for a long save, with its costs. */
-const ctrlS = (m) => measure(m, () => type(m, "\x13", 2_000_000_000));
+/** Confirm the Ctrl-S prompt, with room for a long save. */
+const ctrlS = (m) => measure(m, () => type(m, "\x13y", 2_000_000_000));
 
 /** B:'s files on the host, each name with its bytes. */
 const filesOf = (image, drive = "B") => {
@@ -322,7 +322,7 @@ test("too little room above WsEnd to restore a panel's names refuses before a wr
       assert.ok(inEditor(m));
       assert.equal(rows(m)[3], KEPT);
       key(m, KEY.ESC);
-      type(m, "y");
+      type(m, "n");
       assert.equal(rows(m)[3], note("Cancelled"));
       assert.ok(Buffer.from(image).equals(Buffer.from(before)));
     }
@@ -363,7 +363,7 @@ for (const [what, files, opts, screen] of REFUSALS) {
     assert.ok(inEditor(m), "the editor again");
     assert.deepEqual(rows(m), [pad("Qnote"), pad(""), pad(""), KEPT], "the text kept");
     key(m, KEY.ESC);
-    type(m, "y");
+    type(m, "n");
     assert.equal(rows(m)[3], note("Cancelled"));
     assert.ok(Buffer.from(image).equals(Buffer.from(before)), "the card unchanged");
     quit(m);
@@ -393,7 +393,7 @@ test("software protection, a changed size and a changed volume refuse before a w
     key(m, KEY.SPACE);
     assert.deepEqual(rows(m)[3], KEPT);
     key(m, KEY.ESC);
-    type(m, "y");
+    type(m, "n");
     assert.ok(Buffer.from(image).equals(Buffer.from(before)), `${what}: the card unchanged`);
     quit(m);
   }
@@ -409,7 +409,7 @@ test("$$$, $$0 and BAK types open to view only, so E never saves over a scratch 
     pick(m, name);
     f4(m);
     type(m, "+");
-    ctrlS(m);
+    type(m, "\x13");
     assert.equal(rows(m)[3], pad("View only"), name);
     key(m, KEY.ESC);
     assert.ok(!inEditor(m), name);
@@ -482,7 +482,7 @@ for (const [names, files, want, left] of [
     assert.deepEqual(rows(m), [want, "Old   B:NOTE.TXT", ...left, "", ""].slice(0, 4).map(pad));
     key(m, KEY.SPACE);
     key(m, KEY.ESC);
-    type(m, "y");
+    type(m, "n");
     assert.equal(rows(m)[3], note("Cancelled"));
     quit(m);
     reset(m);
@@ -518,12 +518,12 @@ function refused(old, n) {
   key(m, KEY.SPACE);
   assert.ok(inEditor(m), "the editor again");
   assert.equal(rows(m)[3], KEPT, "the text kept");
-  out.retry = measure(m, () => type(m, "\x13", 2_000_000_000));
+  out.retry = measure(m, () => type(m, "\x13y", 2_000_000_000));
   out.again = rows(m);
   if (out.again[3] !== note("Saved")) {
     key(m, KEY.SPACE);
     key(m, KEY.ESC);
-    type(m, "y");
+    type(m, "n");
     assert.equal(rows(m)[3], note("Cancelled"));
   }
   const p = panel(m, 1);

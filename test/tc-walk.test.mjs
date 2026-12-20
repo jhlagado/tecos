@@ -50,7 +50,8 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   press(m, KEY.UP, KEY.SHIFT, waiting); // select "new" and "one"
   ctrl(m, "c");
   assert.equal(rows(m)[3], "Copied to TC.CLP".padEnd(20));
-  type(m, "\x13", 2_000_000_000);
+  press(m, KEY.ESC, undefined, waiting);
+  type(m, "y", 2_000_000_000);
   press(m, KEY.ESC, undefined, waiting);
   assert.ok(!inEditor(m), "back in the panels");
   assert.equal(names(m, 1)[panel(m, 1).cursor], "ONE.TXT", "the cursor on the saved file");

@@ -85,7 +85,7 @@ test("Ctrl-X of lines selected upward, then Ctrl-V above another line: the text 
   assert.deepEqual(rows(m), [pad("two"), pad("three"), pad("one"), pad("four")], "pasted above the cursor's line");
   ctrl(m, "v");
   assert.deepEqual(rows(m), [pad("three"), pad("two"), pad("three"), pad("one")], "and again, from the same clipboard, the cursor's line in view");
-  ctrl(m, "s");
+  type(m, "\x13y");
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Saved"));
   const want = "two\r\nthree\r\ntwo\r\nthree\r\none\r\nfour\r\n";
@@ -107,7 +107,7 @@ test("a text with LF line ends copies as CR LF and pastes a CR LF clipboard as L
   key(m, KEY.UP, KEY.SHIFT);
   ctrl(m, "c");
   assert.ok(fileOf(image, "TC.CLP").equals(clip("y\nlast\n")), "CR LF in the file, and an end for the last line");
-  ctrl(m, "s");
+  type(m, "\x13y");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(image, "A.TXT")), "from\nlive\nx\ny\nlast");
   quit(m);
@@ -137,7 +137,7 @@ test("Backspace deletes a selection without the clipboard, Ctrl-Y deletes the li
   ctrl(m, "y");
   assert.deepEqual(rows(m).slice(0, 2), [pad("a"), pad("")], "Ctrl-Y deletes the cursor's line");
   assert.equal(fileOf(image, "TC.CLP"), undefined, "no clipboard written");
-  ctrl(m, "s");
+  type(m, "\x13y");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(image, "A.TXT")), "a\r\n");
   quit(m);
@@ -153,7 +153,7 @@ test("a character typed with lines selected replaces them with a line holding it
   assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("X"), pad("four")], "one line in their place");
   type(m, "Y");
   assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("XY"), pad("four")], "the cursor after the character");
-  ctrl(m, "s");
+  type(m, "\x13y");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(image, "A.TXT")), "one\r\nXY\r\nfour\r\n");
   quit(m);
@@ -163,7 +163,7 @@ test("a character typed with lines selected replaces them with a line holding it
   key(m, KEY.UP, KEY.SHIFT); // last, with no line end, and b
   type(m, "\t");
   type(m, "Z");
-  ctrl(m, "s");
+  type(m, "\x13y");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(image, "L.TXT")), "a\n\tZ\n", "a tab replaces too, and the line gets the text's end");
   quit(m);
@@ -264,7 +264,7 @@ test("typing over a selection in a full text replaces it, because the selected b
   type(m, "X");
   assert.deepEqual(rows(m), [pad("X"), pad("cccc"), pad(""), pad("")], "replaced with no refusal");
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "n");
   quit(m);
 });
 
@@ -416,7 +416,7 @@ test("a read-only TC.CLP is left whole when a copy is refused, and text of exact
   assert.equal(got.length, 256, "128 bytes of text and a record for 1Ah");
   assert.ok(got.equals(clip(line + line)));
   ctrl(m, "v");
-  ctrl(m, "s");
+  type(m, "\x13y");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(two, "A.TXT")), (line + line + line + line + "end\n").replace(/\n/g, "\r\n"));
   quit(m);

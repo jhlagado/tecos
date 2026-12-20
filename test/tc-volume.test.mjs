@@ -540,7 +540,7 @@ test("D and the editor reuse the same memory without losing either panel", () =>
     if (k === KEY.EDIT) {
       type(m, "x");
       press(m, KEY.ESC, undefined, waiting);
-      type(m, "y");
+      type(m, "n");
     } else esc(m);
     f7(m);
     assert.ok(rows(m).some(r => r.startsWith("→C:NEWVOL")));
