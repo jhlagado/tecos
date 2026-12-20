@@ -1,0 +1,58 @@
+// Assemble the editor entry against the frozen standalone compiler.
+// Keep its parsing, output and publication paths identical. Only
+// redirect the command and diagnostic boundaries in a scratch tree.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+const [tas, com] = process.argv.slice(2)
+const { assemble } = await import(resolve(tas, 'tools/tas.mjs'))
+const receipt = JSON.parse(readFileSync('dist/compiler-build.json'))
+const dir = mkdtempSync(join(tmpdir(), 'basec-'))
+function checked(path, hash) {
+  const data = readFileSync(path)
+  assert.equal(createHash('sha256').update(data).digest('hex'), hash, path)
+  return data.toString('latin1')
+}
+try {
+  for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
+    let text = checked('src/' + name, hash)
+    if (name === 'errors.asm') {
+      text = text.slice(0, text.indexOf('errPre:')) +
+        'errPre:\n  ret\ntedrec:\n  ret\n%include "BRIDGE.ASM"\n'
+      text = text.replace('error:\n  call errPre', 'error:\n  call bcWhy')
+        .replace('  call tedDo', '  ; no session file').replace(
+          '  jp 0\n',
+          '  jp bcReply\n',
+        )
+    }
+    writeFileSync(join(dir, name.split('/').pop()), text, 'latin1')
+  }
+  writeFileSync(
+    join(dir, 'bridge.asm'),
+    readFileSync('base/compiler/bridge.asm'),
+  )
+  const root = 'bazc.asm'
+  const entry = checked('src/' + root, receipt.sourceSha256)
+    .replace('$5F00', '$6000').replace('  call cmdLine', '  call bcStart')
+    .replace('  call lClose', '  call bcVerify\n  call lClose')
+  writeFileSync(join(dir, root), entry, 'latin1')
+  const build = async () => {
+    const result = await assemble({ dir, root, out: 'BASEC.COM', com })
+    assert.equal(
+      result.code,
+      0,
+      result.console.replace(/.\x08/g, '').slice(-400),
+    )
+    return result.bytes
+  }
+  const image = await build()
+  assert.deepEqual(await build(), image)
+  const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
+  file.set(image)
+  writeFileSync('base/build/BASEC.COM', file)
+  console.log({ image: image.length, file: file.length })
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}

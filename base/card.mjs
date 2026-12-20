@@ -1,3 +1,4 @@
+import { checkBuild } from './return.mjs'
 // Build a fresh BASEC development card and exercise it through the Tecos shell.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -21,8 +22,8 @@ const binary = local('../dist/BASE.COM')
 assert.equal(sha(rom),'f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435a190661')
 assert.equal(sha(starter),'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73ea510435c734')
 assert.equal(recipe.revision,'48')
-assert.equal(binary.length,19968)
-assert.equal(sha(binary),'e7e3746f6e15320d2c07a210d4c78ab86e8831a814f5850d9e55a964b5702982')
+assert.equal(binary.length,20480)
+assert.equal(sha(binary),'d1ac462a974096ad4a73359d883a1995bc46630adfa093da5177b6c32aa5cd3f')
 assert.deepEqual(binary,local('build/BASE.COM'))
 
 function volume(card,label) {
@@ -32,16 +33,23 @@ function volume(card,label) {
 
 // Compare a recipe build with an independent addition to the released
 // card. Every unrelated directory entry and data block must stay intact.
-const file = {name:'BASE.COM',drive:'BASIC',url:'files/BASE.COM',
-  bytes:binary.length,sha256:sha(binary)}
-recipe.components.push({id:'basic-base-com',name:file.name,
-  description:'BASEC editor and interpreter. BASE TIMES opens TIMES.BAS. Ctrl-R runs it.',files:[file]})
-const fetch = fileFetcher(root+'/dist')
-const card = await buildRecipe(recipe,url=>url===file.url ? binary : fetch(url))
+const compiler = local('../dist/BASEC.COM')
+assert.deepEqual(compiler,local('build/BASEC.COM'))
+assert.equal(sha(compiler),'3905595fbab3d95edf1816858824a96d255bc14de86422617f3cbfb08838dc99')
 const expected = new Uint8Array(starter)
-volume(expected,'BASIC').write(file.name,binary)
+const additions = new Map()
+for(const [name,data,description] of [
+  ['BASE.COM',binary,'BASEC editor and interpreter. Ctrl-R runs and Ctrl-B builds.'],
+  ['BASEC.COM',compiler,'Native compiler called by BASE. Requires BAZC.RTL.']
+]){
+  const file = {name,drive:'BASIC',url:'files/'+name,bytes:data.length,sha256:sha(data)}
+  recipe.components.push({id:'basic-'+name.toLowerCase().replace('.','-'),name,description,files:[file]})
+  additions.set(file.url,data)
+  volume(expected,'BASIC').write(name,data)
+}
+const fetch = fileFetcher(root+'/dist')
+const card = await buildRecipe(recipe,url=>additions.get(url) ?? fetch(url))
 assert.equal(sha(card),sha(expected))
-assert.equal(sha(volume(card,'BASIC').read(file.name)),sha(binary))
 for (const {label} of recipe.volumes) {
   const disk = volume(card,label)
   assert.deepEqual(disk.verify(),[])
@@ -78,6 +86,9 @@ function quit(m) {
   m.type('\x11')
   m.runUntil(()=>m.ready(),40e6,'return to shell')
 }
+
+checkBuild({card,boot,edit,quit,volume,sha,s,run})
+if (process.argv.includes('--return')) process.exit(0)
 
 const work = card.slice()
 let m = boot(work)

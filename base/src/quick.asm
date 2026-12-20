@@ -2,13 +2,13 @@
 ; cursor lines. Keep whole line bounds
 ; in [SelLo,SelHi), excluding ^Z.
 
-Anchor:   DW    0
-SelLo:    DW    0
-SelHi:    DW    0
+Anchor    EQU   EdSpaceX+10
+SelLo     EQU   EdSpaceX+12
+SelHi     EQU   EdSpaceX+14
 Clip:     DW    0
 ClipLen:  DW    0
-NavKey:   DB    0
-KeyArg:   DB    0
+NavKey    EQU   EdSpaceX+16
+KeyArg    EQU   EdSpaceX+17
 
 edRange:
   ld hl,(Anchor)
@@ -185,9 +185,7 @@ edMore:
   ld b,0
 edPoll:
   push bc
-  ld e,255
-  ld c,6
-  call 5
+  call rawPoll
   pop bc
   or a
   ret nz
@@ -437,4 +435,4 @@ edSetRow:
   ld (LinePtr),hl
   ld (PageX),hl
   jp edOnRow
-StepRows: DB    0
+StepRows  EQU   EdSpaceX+18

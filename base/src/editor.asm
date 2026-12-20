@@ -6,29 +6,7 @@
 %include "QUICK.ASM"
 %include "SESSION.ASM"
 
-edMain:
-  ld hl,(6)
-  ld (Clip),hl
-  ld sp,BzStkTop
-  ld hl,TextBase
-  ld (TextEnd),hl
-  ld (hl),26
-  ld (Cursor),hl
-  ld a,($5D)
-  cp 32
-  jp z,edShow
-  ld hl,$5C
-  ld de,FileFCB
-  ld bc,12
-  ldir
-  ld a,(FileFCB+9)
-  cp 32
-  jp nz,edLoad
-  ld hl,BasType
-  ld de,FileFCB+9
-  ld bc,3
-  ldir
-  jp edLoad
+%include "RELOAD.ASM"
 
 ; Return HL at the start or the end
 ; of the line containing HL.
@@ -206,6 +184,8 @@ edWait:
   jp z,edKill
   cp 14          ; ^N auto number
   jp z,edAuto
+  cp 2           ; ^B build
+  jp z,edBuild
   cp 18          ; ^R run
   jp z,edRun
   cp 19          ; ^S save
@@ -479,9 +459,7 @@ edDigits:
   ld h,0
   jp wDec
 edKey:
-  ld e,255
-  ld c,6
-  call ioCall
+  call rawPoll
   or a
   jr z,edKey
   ret
@@ -655,7 +633,7 @@ edError:
   jp edShow
 
 AutoMsg:  DB    " +10$"
-Header:   DB    "  ^R Run ^S ^O ^Q"
+Header:   DB    " ^R Run ^B ^S ^O ^Q"
 Newline:  DB    13,10,"$"
 Clear:    DB    27,"[2J",27,"[H$"
 Erase:    DB    27,"[K$"
@@ -665,20 +643,17 @@ Ready:    DB    13,10,"[Edit]$"
 MsgBad:   DB    "Invalid source byte$"
 MsgLong:  DB    "Line too long$"
 BasType:  DB    "BAS"
-Dirty:    DB    0
-Running:  DB    0
-Width:    DB    0
-Height:   DB    0
-Row:      DB    0
-Column:   DB    0
-Cursor:   DW    0
-LinePtr:  DW    0
-PageX:    DW    0
+Width     EQU   EdSpaceX+0
+Height    EQU   EdSpaceX+1
+Row       EQU   EdSpaceX+2
+Column    EQU   EdSpaceX+3
+LinePtr   EQU   EdSpaceX+4
+PageX     EQU   EdSpaceX+6
 ScanPtr:  DW    TextBase
 TextEnd:  DW    0
 ProgBase: DW    0
 FaultNo:  DW    0
-WantCol:  DW    -1
+WantCol   EQU   EdSpaceX+8
 
 ; Bounded console input. BDOS 10 can
 ; warm boot on ^C, losing the program.

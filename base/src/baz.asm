@@ -19,6 +19,11 @@
 PEnd      EQU   RT_CTX+2
 FirstD    EQU   RT_CTX+4
 
+; The editor never needs its view
+; during Run. Keep it above the cold
+; entry and below the editor stack.
+
+EdSpaceX  EQU   $5100
 %include "EDITOR.ASM"
 %include "FILES.ASM"
 
@@ -1284,3 +1289,11 @@ MFLAG2    EQU   Work+135
 MQSUM     EQU   Work+136
 
 FnFloor   EQU   BzStack+FNROOM
+
+; Cold start code occupies Work and
+; the bottom of the unused stack.
+
+%include "BOOT.ASM"
+  DS $5000-$
+%include "COMPILE.ASM"
+FileEnd:

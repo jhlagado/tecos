@@ -34,6 +34,7 @@ unsaved changes.
 | Backspace or DEL | Remove the preceding character |
 | Ctrl-D | Delete the character under the cursor |
 | Ctrl-R | Tokenise and run from the beginning with fresh variables |
+| Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
 | Ctrl-S | Save, entering a filename such as B:TRI.BAS |
 | Ctrl-O | Open a file by its full name |
 | Ctrl-Q | Quit to TEC-OS |
@@ -132,9 +133,42 @@ The [BAZ language list](../BAZ.md#what-it-compiles) applies with these limits.
   must leave 2,048 bytes of CPU stack for evaluating its body. Expressions
   have 32 value slots. Exhausting either guard raises OUT OF MEMORY.
 
+## Compile a program
+
+Start with `BASE` and type
+
+```basic
+10 PRINT 42
+10 PRINT 7
+```
+
+Press Ctrl-B and enter `B:TRIAL.BAS`. The compiler reports that line
+numbers must ascend. Press a key to return to the body of the second
+line. Go to its start and change the second 10 to 20. Press Ctrl-B
+again. After COM WRITTEN, press a key, quit with Ctrl-Q and run
+`B:TRIAL` from the shell. It prints 42 and 7.
+
+Ctrl-B saves the current document, replacing its named file. For a
+new document, enter a .BAS name or press Return to cancel. To build
+a copy, use Ctrl-S first. The COM goes alongside the source. A failed
+compile can leave an earlier executable on disk. Run it only after
+COM WRITTEN. Avoid BASE, BASEC, BAZ and BAZC as output names.
+
+Keep BASE.COM and BASEC.COM together under those names. Ctrl-B
+rereads two records from BASE.COM. The compiler needs BAZC.RTL.
+The generated program runs independently. Compilation restarts BASE,
+so the clipboard, selection and automatic numbering setting are lost.
+A source diagnostic selects the physical row even for duplicate BASIC
+numbers. With no source location, BASE restores the cursor. A changed
+source checksum cancels the jump.
+
+The interpreter supports sequential files and TTY channels. The
+compiler currently rejects OPEN, PRINT#, INPUT#, GET# and CLOSE.
+Use Ctrl-R for programs that need these statements.
+
 ## Development card
 
-The BASEC card adds BASE.COM to the BASIC volume of the Tecos
+The BASEC card adds BASE.COM and BASEC.COM to the BASIC volume of the Tecos
 revision 48 starter. The normal starter alone does not include BASE.
 Start a fresh copy of the development card on the VDP console and type
 
@@ -158,11 +192,11 @@ Use the Tecos d554dba checkout with its revision 48 media built.
 From the BASEC repository root run
 
 ```sh
-node base/card.mjs ../tecos base/build/basec.img
-node ../tecos/tools/tecvol.mjs verify base/build/basec.img
+node base/card.mjs ../tecos base/build/basec-4b.img
+node ../tecos/tools/tecvol.mjs verify base/build/basec-4b.img
 ```
 
-The card check compares the assembled application with dist/BASE.COM,
+The card check compares the two assemblies with the files in dist/,
 boots a disposable copy and checks saved files after a cold start.
 It tests replacement and a full WORK volume on separate copies.
 It also runs a saved copy of TIMES through BAZ and BAZC. Omit the
@@ -179,6 +213,7 @@ The assembler comes from the TAS revision used for this build.
 mkdir -p base/build
 git -C ../tas show f3c4001f2610017dacbac2b2cd5093ccf3e75a9b:dist/TAS.COM > base/build/TAS.COM
 node base/build.mjs ../tas base/build/TAS.COM
+node base/compiler.mjs ../tas base/build/TAS.COM
 node base/test.mjs ../tecos
 node base/maths.mjs ../tecos
 ```

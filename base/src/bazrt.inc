@@ -19,9 +19,17 @@ GORAIS    EQU   $01E4
           DB    6,205,115,1,30,10,14,6
           DB    205,115,1,175,50,218,1,201
   jp edDone
-          DS    5
+; Fill the unused tails after the
+; exit jumps without moving RT_BDS.
+
+Dirty:    DB    0
+Running:  DB    0
+Cursor:   DW    0
+AutoNum:  DB    0
   jp edFault
-          DS    21
+Builder:  DB    "BASEC "
+DocName:  DB    "Untitled$"
+          DS    6
           DB    221,229,253,229,8,245,8,217
           DB    197,213,229,217,205,5,0,217
           DB    225,209,193,217,8,241,8,253

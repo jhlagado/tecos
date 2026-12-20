@@ -6,6 +6,8 @@ edOpen:
   call edAsk
   ld de,OpenMsg
   call edName
+  call edLoad
+  jp edShow
 edLoad:
   call ioRead
   ld hl,(TextEnd)
@@ -75,6 +77,9 @@ edEmpty:
 edSave:
   ld de,SaveMsg
   call edName
+  call saveDoc
+  jp edShow
+saveDoc:
   call ioWrite
   ld hl,TextBase
 edSaving:
@@ -100,7 +105,7 @@ edSaved:
 edClean:
   xor a
   ld (Dirty),a
-  jp edShow
+  ret
 
 edName:
   call edMsg
@@ -334,9 +339,10 @@ ioUndo:
 ; the CP/M default on every return.
 
 ioRecord:
+  ld de,Record
+ioDma:
   push bc
   ld c,26
-  ld de,Record
   call ioCall
   pop bc
   call ioFile
@@ -699,7 +705,7 @@ TtyName:  DB    "TTY:"
 Backup:   DB    "~B2"
 Temp:     DB    "~B1"
 DestFCB:  DS    12
-Stage:    DW    0
+Stage     EQU   EdSpaceX+19
 Offset:   DB    0
 Writing:  DB    0
 DiskChan: DB    0

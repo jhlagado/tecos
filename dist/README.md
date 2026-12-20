@@ -3,6 +3,8 @@
 [BASE.COM](BASE.COM) contains the full-screen BASIC editor and
 interpreter. It runs without BAZC.RTL. See the [BASE guide](../base/README.md)
 for the build, keyboard commands and development card.
+Ctrl-B loads [BASEC.COM](BASEC.COM), the editor companion built
+by base/compiler.mjs. Keep both files together with BAZC.RTL.
 
 `BAZC.COM` and `BAZC.RTL` are the current native compiler and its runtime
 library, built by `tools/build-native.mjs` with the pinned TAS under

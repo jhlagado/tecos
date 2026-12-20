@@ -73,8 +73,6 @@ brStop:
 ; from BASIC's reusable file slot.
 ; HL points to the successful FCB.
 
-DocName:  DB    "Untitled$"
-          DS    6
 docSet:
   ld de,DocName
   ld a,(hl)
@@ -120,7 +118,6 @@ docNext:
 ; Leave a bare final line empty until
 ; its first printable character.
 
-AutoNum:  DB    0
 edAuto:
   ld a,(AutoNum)
   xor 1
