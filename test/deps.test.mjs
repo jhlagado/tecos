@@ -49,7 +49,7 @@ test("a model reads an older tree's own inputs.json, whatever this tree pins: TE
 
 test("test/inputs.json holds only what a live test reads, each one file with its repo, commit and path", () => {
   const { inputs } = read("test/inputs.json");
-  assert.deepEqual(Object.keys(inputs).sort(), ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "BOUNCE.BAS", "HELLO.COM", "HELLO.TBG", "LIFE.BAS", "LIVE TAS.COM", "LIVE.SVC", "LIVEDBG.HLP", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC", "LIVEX.COM", "MON3 glcd-3d.asm", "MON3 glcd-demo.asm", "MON3 glcd-mad.asm", "MON3 glcd-maze.asm", "MON3 glcd-text.asm", "MON3 glcd_defs.z80", "MON3 glcd_library.z80", "MON3 lcd-test.asm", "MON3 matrix-demo-rgb.asm", "MON3 matrix-demo.asm", "MON3 matrixz80.asm", "MON3 mon3_api.z80", "MON3 serial.asm", "MON3.BIN", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED ted.sym", "TED.COM"], "application, LIVE and toolchain pins");
+  assert.deepEqual(Object.keys(inputs).sort(), ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "BOUNCE.BAS", "CMDR.COM", "HELLO.COM", "HELLO.TBG", "LIFE.BAS", "LIVE TAS.COM", "LIVE.SVC", "LIVEDBG.HLP", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC", "LIVEX.COM", "MON3 glcd-3d.asm", "MON3 glcd-demo.asm", "MON3 glcd-mad.asm", "MON3 glcd-maze.asm", "MON3 glcd-text.asm", "MON3 glcd_defs.z80", "MON3 glcd_library.z80", "MON3 lcd-test.asm", "MON3 matrix-demo-rgb.asm", "MON3 matrix-demo.asm", "MON3 matrixz80.asm", "MON3 mon3_api.z80", "MON3 serial.asm", "MON3.BIN", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED ted.sym", "TED.COM"], "application, LIVE and toolchain pins");
   for (const [name, e] of Object.entries(inputs)) {
     assert.match(e.repo, /^[\w-]+\/[\w.-]+$/, name);
     assert.match(e.commit, /^[0-9a-f]{40}$/, `${name}: a full commit`);
