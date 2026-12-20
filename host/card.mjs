@@ -79,25 +79,28 @@ function volumesOf(image) {
 // The files the page keeps current: the starter card's programs and
 // services, on user 0. Sources, text, STARTUP.CMD and LIVE's HELLO project,
 // which its user edits, are the user's, as is every file the starter card
-// doesn't ship, except the retired TC.COM. A developer keeps their own
-// build of TED.COM, say, by marking it read-only.
+// doesn't ship, except retired Commander executables. Mark a local
+// build of TED.COM, say, read-only to keep it.
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
+const OLD_CMDR = ["TC.COM", "TECO.COM"];
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** Install NAME and retire the old Commander once its replacement is ready. */
 function refreshProgram(to, name, bytes) {
   const had = to.find(name);
-  const old = name === "TECO.COM" ? to.find("TC.COM") : undefined;
-  const retire = old && !old.readOnly;
+  const retired = name === "CMDR.COM"
+    ? OLD_CMDR.filter((file) => to.find(file)?.readOnly === false)
+    : [];
+  const retire = retired.length > 0;
   if (had?.readOnly && !retire) return false;
   const current = had && same(to.read(name), bytes);
   if (had?.readOnly && !current) return false;
   if (retire) {
     // Reclaim the old file's space on a copy so a failed update keeps it.
     const next = new CpmVolume(Uint8Array.from(to.data), to.g);
-    next.erase("TC.COM");
+    for (const file of retired) next.erase(file);
     if (!current) next.write(name, bytes);
     to.data.set(next.data);
   } else {

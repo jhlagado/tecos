@@ -330,6 +330,16 @@
       "path": "dist/TAS.COM",
       "bytes": 13260,
       "sha256": "5609b6d3b6008bfe4c9e49f8b0364420c256480dff323725c1793172feb26330"
+    },
+    "CMDR.COM": {
+      "env": "CMDR_COM",
+      "default": "../tecos-cmdr/dist/CMDR.COM",
+      "source": "jhlagado/tecos-cmdr b361274, dist/CMDR.COM",
+      "repo": "jhlagado/tecos-cmdr",
+      "commit": "b36127407c822904eee6010edabbb7ab375d5034",
+      "path": "dist/CMDR.COM",
+      "bytes": 12071,
+      "sha256": "b500d63b13adfaa30ac41a5d738ac085154047a21f4faec6579f4b56f4dc7792"
     }
   }
 }

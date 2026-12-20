@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GLCD_SVC, VDP_SVC, ROOT, boot, starterOn, volume } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, ROOT, boot, fnDigit, starterOn, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { fontBytes } from "../tools/lib/font.mjs";
 import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
@@ -23,9 +23,9 @@ import { createContainer, descriptorAt, headerChecksum, parseContainer } from ".
 import { format } from "../tools/lib/format.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
-import { tcBuild } from "../tools/tc.mjs";
 
 const TED = pinned("TED.COM");
+const CMDR = pinned("CMDR.COM");
 const TAS = pinned("LIVE TAS.COM");
 const BAZC = pinned("BAZC.COM");
 const RTL = pinned("BAZC.RTL");
@@ -34,7 +34,7 @@ const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
 const MON3 = pinned("MON3.SVC");
 const MRUN = pinned("MRUN.COM");
-const PAGE_SKIP = TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip;
+const PAGE_SKIP = CMDR.skip || TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -68,6 +68,7 @@ function starter() {
 }
 
 test("each A: volume holds the core set and its theme's files, each by its hash, the LCD's console being the ROM's, VDP.SVC the VDP's and GLCD.SVC the GLCD's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+  check(CMDR);
   check(TED);
   check(TAS);
   check(BAZC);
@@ -91,7 +92,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
     "TED.COM": sha(readFileSync(TED.path)),
-    "TECO.COM": sha((await tcBuild()).bytes),
+    "CMDR.COM": sha(readFileSync(CMDR.path)),
     "TAS.COM": sha(readFileSync(TAS.path)),
     "BAZC.COM": sha(readFileSync(BAZC.path)),
     "BAZC.RTL": sha(readFileSync(RTL.path)),
@@ -112,7 +113,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(textAt("test/programs/hello3.asm")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TECO.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -160,6 +161,22 @@ test("the starter card boots, and CD ? lists its volumes", { skip: PAGE_SKIP, ti
   assert.doesNotMatch(prompt, /MON3>/);
   assert.ok(m.read(7) < top, "the standalone service is resident");
   assert.deepEqual(Array.from({ length: 8 }, (_, i) => m.read(0x10 + i)), slot);
+  assert.deepEqual(m.violations, []);
+});
+
+test("CMDR starts from the starter card, shows LCD Help and quits to the shell", { skip: PAGE_SKIP }, () => {
+  const m = boot(Uint8Array.from(starter().card), { matrix: true });
+  m.typeMatrix("CMDR\r");
+  m.runUntil(() => lcdRows(m).some((row) => row.includes("A:SYSTEM") && row.includes("B:WORK")),
+    100_000_000, "Commander panel");
+  fnDigit(m, 1);
+  m.runUntil(() => lcdRows(m).some((row) => row.includes("F1 Help")), 50_000_000, "Commander Help");
+  m.typeMatrix("\x1b");
+  m.runUntil(() => lcdRows(m).some((row) => row.includes("A:SYSTEM") && row.includes("B:WORK")),
+    100_000_000, "return to the panel");
+  fnDigit(m, 0);
+  m.runUntil(() => m.ready() && lcdRows(m).some((row) => row.includes("A:SYSTEM>")),
+    100_000_000, "return to the shell");
   assert.deepEqual(m.violations, []);
 });
 
@@ -695,31 +712,36 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
 
 test("the web host: the Commander rename reuses the old space and keeps the old file if the replacement won't fit", { skip: PAGE_SKIP }, () => {
   const card = Uint8Array.from(starter().card);
-  for (const [label, bytes] of [["ASM", shipped("ASM", "TECO.COM")], ["BASIC", OLD]]) {
+  for (const [label, old, bytes] of [
+    ["ASM", "TECO.COM", shipped("ASM", "CMDR.COM")],
+    ["BASIC", "TC.COM", OLD],
+  ]) {
     const v = volume(card, label);
-    v.erase("TECO.COM");
-    v.write("TC.COM", bytes);
+    v.erase("CMDR.COM");
+    v.write(old, bytes);
     v.write("FILL.DAT", new Uint8Array(v.freeBytes()));
   }
   const system = volume(card, "SYSTEM");
   system.write("TC.COM", OLD, { user: 1 });
   system.write("TC.COM", OLD, { readOnly: true });
   const basic = volume(card, "BASIC").data.slice();
-  assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: "No room to update BASIC:TECO.COM.", changed: true });
-  assert.equal(bytesOf(card, "ASM", "TC.COM"), null);
-  assert.deepEqual(bytesOf(card, "ASM", "TECO.COM"), shipped("ASM", "TECO.COM"));
+  assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: "No room to update BASIC:CMDR.COM.", changed: true });
+  assert.equal(bytesOf(card, "ASM", "TECO.COM"), null);
+  assert.deepEqual(bytesOf(card, "ASM", "CMDR.COM"), shipped("ASM", "CMDR.COM"));
   sameImage(volume(card, "BASIC").data, basic, "the failed replacement leaves the volume intact");
   assert.deepEqual(bytesOf(card, "SYSTEM", "TC.COM"), padded(OLD), "the protected old copy stays");
   assert.deepEqual(Buffer.from(system.read("TC.COM", { user: 1 })), padded(OLD));
 });
 
-test("the web host: a current TECO.COM retires a leftover TC.COM and saves the change", { skip: PAGE_SKIP }, () => {
+test("the web host: a current CMDR.COM retires both older executables and saves the change", { skip: PAGE_SKIP }, () => {
   const card = Uint8Array.from(starter().card);
   setDisplayLine(card, "lcd");
   volume(card, "ASM").write("TC.COM", OLD);
+  volume(card, "ASM").write("TECO.COM", OLD);
   assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: null, changed: true });
   assert.equal(bytesOf(card, "ASM", "TC.COM"), null);
-  assert.deepEqual(bytesOf(card, "ASM", "TECO.COM"), shipped("ASM", "TECO.COM"));
+  assert.equal(bytesOf(card, "ASM", "TECO.COM"), null);
+  assert.deepEqual(bytesOf(card, "ASM", "CMDR.COM"), shipped("ASM", "CMDR.COM"));
   assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: null, changed: false });
 });
 

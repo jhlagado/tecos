@@ -215,7 +215,7 @@ several commands. `EXIT` returns to the ROM's prompt and `A:SHELL.COM` starts
 it again. The starter card has four drives.
 A: holds a bootable volume, SYSTEM at boot, ASM or BASIC, each with the same
 core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`, `MON3.SVC` and
-`MRUN.COM`, TAS, TED, TECO, and LIVE's services, help and `LIVEX.COM`. SYSTEM
+`MRUN.COM`, TAS, TED, CMDR, and LIVE's services, help and `LIVEX.COM`. SYSTEM
 adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example. ASM holds
 the assembly examples `SAMPLE.ASM`, `DEMO.ASM`, `LIFE.ASM` and `SNAKE9.ASM`,
 the MON-3 examples `HELLO3.ASM` and `M3DEMO.ASM`, and the includes they use.

@@ -30,7 +30,7 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
 - A tidy starter card (KD-527, starter card 47): four volumes, SYSTEM on
   A:, WORK on B:, and ASM and BASIC for A:. SYSTEM, ASM and BASIC each hold
   the core set, `STARTUP.CMD`, `SHELL.COM`, `VDP.SVC`, `GLCD.SVC`,
-  `MON3.SVC`, `MRUN.COM`, `TAS.COM`, `TED.COM`, `TECO.COM` and LIVE's
+  `MON3.SVC`, `MRUN.COM`, `TAS.COM`, `TED.COM`, `CMDR.COM` and LIVE's
   `LIVE.SVC`, `LIVEED.SVC`, `LIVEDBG.SVC`, `LIVEDSK.SVC`, `LIVEDBG.HLP` and
   `LIVEX.COM`, and WORK holds nothing. SYSTEM adds `SAMPLE.ASM`,
   `DIGTONE.INC`, `HELLO.COM` and `HELLO.TBG`. ASM adds `SAMPLE.ASM`,
