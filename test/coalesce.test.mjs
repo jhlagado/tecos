@@ -52,7 +52,8 @@ const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; //
 // to 0.05 %, below MNC's.
 const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_599_409, worstOnA: 7_806_699 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
-const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
+// Revision 51, BASEC 74da77f on ROM afeeecf7, including command input.
+const STARTER_COST = { bounceB: 79_115_388, bounceA: 78_626_661 };
 
 // --- Every landing keeps the version fields --------------------------------
 
@@ -1353,7 +1354,7 @@ test("AC7 bounce speed", { skip: CARD_SKIP, timeout: 900_000 }, () => {
   console.log(`BASEC BOUNCE: ${b.cycles} T, ${((100 * b.cycles) / BOUNCE_BASE).toFixed(2)} % of the historical shell landing; ${b.w21.length} matched BDOS 21 calls, ${Math.round(b.mean)} T each`);
 });
 
-// The starter's same compiler and PUT workflows, logged on A:SYSTEM.
+// The starter's same compiler and PUT workflows, logged on A:BASIC.
 test("S2-11 starter workloads logged on A:", { skip: CARD_SKIP, timeout: 900_000 }, (t) => {
   const b = onStarter("basec bounce", { logged: "A" }); checkBounceWrites(b, "A");
   assert.ok(b.cycles <= STARTER_COST.bounceA, `BASEC BOUNCE: ${b.cycles} T`);

@@ -9,16 +9,18 @@ test('BASEC calls Tecos through the RAM vector, interpreted and compiled', () =>
   const image = starterOn('BASIC'); // BASE and BASEC are on the BASIC volume
   const a = volume(image, 'A');
   a.write('NATIVE.BAS', Buffer.from(
-    '10 DEF CALL ii = ROM 0\n20 CALL ii\n30 PRINT "STATUS";REG("A")\n40 END\n',
+    '10 DEF CALL ii = ROM 0\n15 PRINT "BEFORE"\n20 CALL ii\n30 PRINT "STATUS";REG("A")\n40 END\n',
   ), { text: true });
   const m = boot(image,{matrix:true,tms:true,width:40});
   const step = m.step.bind(m);
   const service = m.sym('TEC_SVC');
   const retired = m.sym('OLDSVC');
+  // The editor also asks for console geometry through ROM 0. Count only
+  // calls between the program's marker and its status, in either mode.
   let infoCalls = 0;
   m.step = () => {
     assert.notEqual(m.pc, retired, 'the retired entry must not be called');
-    if (m.pc === service && m.cpu.cpu.c === 0) infoCalls++;
+    if (m.pc === service && m.cpu.cpu.c === 0 && m.text().endsWith("BEFORE\r\n")) infoCalls++;
     return step();
   };
   drive(m,'base native.bas\r',()=>m.screen()[0].includes('NATIVE.BAS'));
