@@ -143,10 +143,12 @@ function keys (F1 help, F3 open, F5 run, F9 build; `^T` is retired):
 | Escape | Cancel prompt or selection; preserve document and clipboard |
 
 The Ctrl-U redo choice keeps TECM8's useful Ctrl-Y delete-line convention.
-Ctrl-G currently deletes and must not silently become Go To. Copy clears the
-selection after committing its snapshot; subsequent editing cannot change what
-Paste inserts. Typing/Newline/paste replace a nonempty selection. An empty
-selection is harmless. Keep command policy centralized and discoverable.
+Ctrl-G, Ctrl-N and Ctrl-P are retired and ring. Ctrl-Down and Ctrl-Up go to the
+next and previous match, and on the matrix Right then Backspace deletes forward.
+Copy clears the selection after committing its snapshot; subsequent editing
+cannot change what Paste inserts. Typing/Newline/paste replace a nonempty
+selection. An empty selection is harmless. Keep command policy centralized and
+discoverable.
 
 Undo belongs in the disk-backed edit history with a bounded RAM cache. Retain
 references to the original/inserted snapshot data rather than duplicating large

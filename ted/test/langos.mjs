@@ -11,6 +11,10 @@
 // real TAS builds; for diagnostic-controls a stand-in TAS.COM, assembled
 // by dist/TAS.COM from the source below, writes a TED.ERR whose text
 // holds control bytes.
+//
+// The match keys and the arrows are pressed on the TEC-1G's matrix, as
+// the Fn keys are: Ctrl+Down and Ctrl+Up go to the next and previous
+// match, and ^N, ^P and ^G ring.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { RAMFILL, tedAddrs } from "./tedsym.mjs";
@@ -353,10 +357,10 @@ cases.push({
     return x;
   },
   expect: (x) => /F5 Run  F9 Build/.test(x.pages[0]) && /F3 Open  \^S Save/.test(x.pages[1])
-    && /\^F Find  \^N Next/.test(x.pages[2]) && /\^R Repl  \^Q Quit/.test(x.pages[3])
+    && /\^F Find  \^L Line/.test(x.pages[2]) && /\^R Repl  \^Q Quit/.test(x.pages[3])
     && /Fn\+Up\/Dn  Pages/.test(x.pages[4]) && /Fn\+< >  Home End/.test(x.pages[5])
     && /\^C Copy  \^X Cut/.test(x.pages[6]) && /\^V Paste  Sh Sel/.test(x.pages[7])
-    && /\^P Prev  \^L Line/.test(x.pages[8]) && /\^Y Del  Tab Ind/.test(x.pages[9])
+    && /\^Up\/Dn Prev Next/.test(x.pages[8]) && /\^Y Del  Tab Ind/.test(x.pages[9])
     && /L1 C1/.test(x.pages[10]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
     && !x.chained,
 });
@@ -393,15 +397,22 @@ cases.push({
 
 // 8. The same keys pressed as Fn+9, Fn+5, Fn+1 and Fn+3 on the TEC-1G's
 // matrix keyboard, which Tecos sends as F9, F5, F1 and F3.
-function fnDigit(r, d, what, done = () => true) {
-  const m = r.m, key = 0x13 + d, kblast = m.sym("KBLAST");
-  m.tec1g.applyMatrixKey(0, 2, true);
+// The matrix's keys by number, row times eight plus bit: the modifiers
+// and arrows on row 0, a letter at its code less 3Dh.
+const SHIFT = 0, CTRL = 1, FN = 2, UP = 3, DOWN = 4, LEFT = 5, RIGHT = 6;
+const letter = (c) => c.charCodeAt(0) - 0x3d;
+
+/** KEY pressed on the matrix with MOD held, or alone for none, until Tecos reads it; both let go, then until DONE. */
+function press(r, mod, key, what, done = () => true) {
+  const m = r.m, kblast = m.sym("KBLAST");
+  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
-  m.runUntil(() => m.read(kblast) === key, LIMIT, `Fn+${d}`);
+  m.runUntil(() => m.read(kblast) === key, LIMIT, what);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
-  m.tec1g.applyMatrixKey(0, 2, false);
-  m.runUntil(() => m.waitingForInput() && done(), LIMIT, what);
+  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
+  m.runUntil(() => m.read(kblast) === 0xff && m.waitingForInput() && done(), LIMIT, what);
 }
+const fnDigit = (r, d, what, done) => press(r, FN, 0x13 + d, what, done);
 cases.push({
   id: "matrix-fn9-build",
   run(ted) {
@@ -436,6 +447,94 @@ cases.push({
     return { help, open: r.status().trim() };
   },
   expect: (x) => /F5 Run  F9 Build/.test(x.help) && /^Open:/.test(x.open),
+});
+
+// 8a. The match keys on the matrix, with a query set: Ctrl+Down and
+// Ctrl+Up go to the next and previous match and say Wrapped past the
+// end and start. Up and Down move a line and search for nothing, Shift
+// with them selects, and Ctrl with Left and Right moves as they do.
+// ^N, ^P and ^G ring and change nothing.
+const MATCH = "match one\nplain\nmatch two\nplain\nmatch three\n";
+// The line and column, from 1, of offset AT in MATCH as TED holds it.
+const place = (at) => { const l = MATCH.replace(/\n/g, "\r\n").slice(0, at).split("\r\n"); return `${l.length}:${l.at(-1).length + 1}`; };
+const msg = (r) => (r.status().match(/Found|Wrapped|Not found|No search/) ?? [""])[0];
+// The reversed cells: a selection's.
+const reversed = (r) => {
+  let n = 0;
+  const { cols } = r.m.tmsLayout();
+  for (let y = 0; y < 23; y++) for (let x = 0; x < cols; x++) if (r.m.cell(y, x) & 0x80) n++;
+  return n;
+};
+/** TED on MATCH.TXT with the query "match" found once from the top. */
+function matched(ted) {
+  const r = start(ted, "MATCH.TXT", { "MATCH.TXT": MATCH });
+  burst(r.m, "\x06match\r", "the find", () => msg(r) !== "");
+  return r;
+}
+/**
+ * KEY with MOD on the matrix, until the cursor or the status row changes
+ * or the bell rings; then the cursor, the message and the reversed cells.
+ */
+function step(r, mod, key, what) {
+  const was = r.status(), cursor = word(r.m, CURSOR);
+  r.at();
+  press(r, mod, key, what, () => word(r.m, CURSOR) !== cursor || r.status() !== was || r.since().includes("\x07"));
+  return { at: place(word(r.m, CURSOR)), msg: msg(r), rev: reversed(r), bell: r.since().includes("\x07") };
+}
+const places = (s) => s.map((x) => `${x.at} ${x.msg}`.trim()).join(", ");
+cases.push({
+  id: "matrix-ctrl-match",
+  run(ted) {
+    const r = matched(ted), first = { at: place(word(r.m, CURSOR)), msg: msg(r) };
+    const down = [1, 2, 3].map((i) => step(r, CTRL, DOWN, `Ctrl+Down ${i}`));
+    const up = [1, 2, 3].map((i) => step(r, CTRL, UP, `Ctrl+Up ${i}`));
+    const all = [...down, ...up];
+    return { first: places([first]), down: places(down), up: places(up), rev: all.map((x) => x.rev).join(), bell: all.some((x) => x.bell) };
+  },
+  expect: (x) => x.first === "1:1 Found" && x.down === "3:1 Found, 5:1 Found, 1:1 Wrapped"
+    && x.up === "5:1 Wrapped, 3:1 Found, 1:1 Found" && x.rev === "0,0,0,0,0,0" && !x.bell,
+});
+cases.push({
+  id: "matrix-up-down",
+  run(ted) {
+    const r = matched(ted);
+    const moves = [step(r, undefined, DOWN, "Down"), step(r, undefined, DOWN, "Down again"), step(r, undefined, UP, "Up")];
+    return { moves: places(moves), rev: moves.map((x) => x.rev).join(), status: r.status().trim(), bell: moves.some((x) => x.bell), length: word(r.m, LENGTH) };
+  },
+  expect: (x) => x.moves === "2:1, 3:1, 2:1" && x.rev === "0,0,0" && /L2 C1/.test(x.status) && !x.bell && x.length === MATCH.length + 5,
+});
+cases.push({
+  id: "matrix-shift-select",
+  run(ted) {
+    const r = matched(ted);
+    const moves = [step(r, SHIFT, DOWN, "Shift+Down"), step(r, SHIFT, DOWN, "Shift+Down again"), step(r, SHIFT, UP, "Shift+Up")];
+    return { rev: moves.map((x) => x.rev), status: r.status().trim(), msgs: moves.map((x) => x.msg).join(), bell: moves.some((x) => x.bell) };
+  },
+  expect: (x) => x.rev[0] > 0 && x.rev[1] > x.rev[0] && x.rev[2] === x.rev[0] && /L2 C1/.test(x.status) && x.msgs === ",," && !x.bell,
+});
+cases.push({
+  id: "matrix-ctrl-left-right",
+  run(ted) {
+    const r = matched(ted);
+    const moves = [step(r, CTRL, RIGHT, "Ctrl+Right"), step(r, CTRL, RIGHT, "Ctrl+Right again"), step(r, CTRL, LEFT, "Ctrl+Left")];
+    return { moves: places(moves), rev: moves.map((x) => x.rev).join(), status: r.status().trim(), bell: moves.some((x) => x.bell) };
+  },
+  expect: (x) => x.moves === "1:2, 1:3, 1:2" && x.rev === "0,0,0" && /L1 C2/.test(x.status) && !x.bell,
+});
+cases.push({
+  id: "matrix-ctrl-n-p-g-retired",
+  run(ted) {
+    const r = matched(ted), m = r.m;
+    const look = () => JSON.stringify({ screen: m.screen().slice(0, 23), cursor: word(m, CURSOR), length: word(m, LENGTH) });
+    const before = look();
+    const keys = ["n", "p", "g"].map((c) => {
+      const s = step(r, CTRL, letter(c), `Ctrl+${c.toUpperCase()}`);
+      return { key: `^${c.toUpperCase()}`, bell: s.bell, same: look() === before, status: r.status().trim() };
+    });
+    const typed = step(r, undefined, letter("x"), "a typed x");
+    return { keys, typed: word(m, LENGTH) - JSON.parse(before).length, bell: typed.bell };
+  },
+  expect: (x) => x.keys.every((k) => k.bell && k.same && /L1 C1/.test(k.status)) && x.typed === 1 && !x.bell,
 });
 
 // 9. RST 1 to RST 5 (0008h to 002Fh) are the running program's: TED writes

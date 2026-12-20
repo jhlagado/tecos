@@ -1,7 +1,7 @@
 // TED's editing keys on Tecos, in emulation: ^Y deletes the line, Tab
 // inserts two spaces, Enter keeps the line's indent, ^L goes to a line, Tab
-// and Shift-Tab indent and outdent a selection by two spaces, ^P finds the
-// previous match.
+// and Shift-Tab indent and outdent a selection by two spaces, Ctrl+Up finds
+// the previous match.
 // Usage: TECOS=/path/to/tecos node ted/test/edos.mjs TED.COM...
 // Each case saves and compares the file, or checks the cursor's line and
 // column on the status row. One JSON line per case; exit 1 if one fails.
@@ -17,7 +17,7 @@ const { boot, standardCard, volume, withShell } = await import(pathToFileURL(res
 
 const LIMIT = 2_000_000_000;
 const D = "\x1b[B", U = "\x1b[A", R = "\x1b[C", SD = "\x1b[1;2B", STAB = "\x1b[Z", ESC = "\x1b";
-const DELLINE = "\x19", GOTO = "\x0c", FIND = "\x06", NEXT = "\x0e", PREV = "\x10", SAVE = "\x13", TAB = "\t";
+const DELLINE = "\x19", GOTO = "\x0c", FIND = "\x06", NEXT = "\x1b[1;5B", PREV = "\x1b[1;5A", SAVE = "\x13", TAB = "\t";
 const n = (k, c) => k.repeat(c);
 const lines = (k) => Array.from({ length: k }, (_, i) => `line ${i + 1}`).join("\n") + "\n";
 

@@ -26,7 +26,8 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | F5 | Run: build the root, then run the program |
 | F9 | Build the root, and come back to the error or the place |
 | `^S` `^Q` | Save, quit |
-| `^F` `^N` `^P` `^R` | Find, find next, find previous, replace. `^N` and `^P` go past the end or start to the other, and say `Wrapped` |
+| `^F` `^R` | Find, replace |
+| Ctrl+Down, Ctrl+Up | The next and previous match of the last query. Each goes past the end or start to the other, and says `Wrapped` |
 | `^L` | Go to a line by its number; past the end, the last |
 | `^Y` | Delete the cursor's line |
 | Enter | A new line with the indent of the line it splits |

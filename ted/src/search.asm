@@ -363,9 +363,10 @@ seaFai:
   scf
   ret
 
-; ^P: the last query searched for back
-; from the cursor, past the start to the
-; end, as ^N searches forward.
+; Ctrl+Up: the last query searched for
+; back from the cursor, past the start
+; to the end, as Ctrl+Down searches
+; forward.
 
 seaPrk:
 

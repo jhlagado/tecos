@@ -5,10 +5,13 @@
 // card and records the whole screen after each step; every later image
 // must show the same screens. Cases: a match across a 512-byte page of
 // the file, a match across a piece boundary after an edit, a match in
-// typed text, ^N to the next and on past the end (Wrapped), ^P back, a
+// typed text, the next match and on past the end (Wrapped), back, a
 // query not in the document, a query that runs past the document's end,
 // a query whose first byte is on every line, and a find from the last
-// byte. One JSON line per image and case; exit 1 if a screen differs.
+// byte. The reference goes to the next and previous match with ^N and ^P,
+// as TED before the match keys did, and every later image with Ctrl+Down
+// and Ctrl+Up, ESC [ 1 ; 5 B and A. One JSON line per image and case;
+// exit 1 if a screen differs.
 
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -58,19 +61,23 @@ function session(ted) {
 
 // The prompt offers the last query: backspaces clear it first.
 const F = (q) => `\x06${"\x08".repeat(12)}${q}\r`;
+// The next and previous match, written as ^N and ^P and sent as each
+// image's keys.
+const NEXT = "\x0e", PREV = "\x10";
+const matchKeys = (n, s) => (n === 0 ? s : s === NEXT ? "\x1b[1;5B" : s === PREV ? "\x1b[1;5A" : s);
 const cases = [
   ["across-a-page", [F("SPLITMARK")]],
-  ["next-and-wrap", [F("row 11"), "\x0e", "\x0e", "\x0e"]],
-  ["previous", [F("row 05"), "\x10", "\x10", "\x10"]],
+  ["next-and-wrap", [F("row 11"), NEXT, NEXT, NEXT]],
+  ["previous", [F("row 05"), PREV, PREV, PREV]],
   ["not-found", [F("NOWHERE")]],
   ["past-the-end", [F("ends hereX")]],
   ["at-the-end", [F("ends here")]],
-  ["common-first-byte", [F("row 099"), "\x0e"]],
-  ["one-byte", [F("S"), "\x0e", "\x0e"]],
+  ["common-first-byte", [F("row 099"), NEXT]],
+  ["one-byte", [F("S"), NEXT, NEXT]],
   // Typed text makes pieces: a match across the typed text and the file,
-  // and one wholly in the typed text, from the top and again with ^N.
-  ["across-a-piece", ["\x1b[B\x1b[B", "ZZQ", "\x0c1\r", F("ZQ  "), "\x0c1\r", F("Q  ro"), "\x0e"]],
-  ["in-typed-text", ["\x1b[B", "QQQ", "\x0c1\r", F("QQ"), "\x0e"]],
+  // and one wholly in the typed text, from the top and again to the next.
+  ["across-a-piece", ["\x1b[B\x1b[B", "ZZQ", "\x0c1\r", F("ZQ  "), "\x0c1\r", F("Q  ro"), NEXT]],
+  ["in-typed-text", ["\x1b[B", "QQQ", "\x0c1\r", F("QQ"), NEXT]],
   ["from-the-last-byte", [`\x0c999\r`, "\x1b[F", F("row 000")]],
 ];
 
@@ -83,7 +90,8 @@ for (const [n, path] of process.argv.slice(2).entries()) {
     try {
       const s = session(ted);
       const shots = [];
-      for (const step of steps) {
+      for (const each of steps) {
+        const step = matchKeys(n, each);
         if (step.startsWith("\x06") || step.startsWith("\x0c") || step.startsWith("\x1b") || /^[\x0e\x10]$/.test(step)) s.burst(step);
         else s.keys(step);
         shots.push(s.screen());

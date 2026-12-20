@@ -64,12 +64,20 @@ comFkey:
 .op:
   jp comOpe
 
+.uns:
+  jp comUns
+
 ; The modifier: ESC [ 1 ; 2 A, Shift
 ; with an arrow, moves and selects, and
-; ESC [ 5 ; 2 ~ pages and selects. Other
-; modifiers move as the key does.
+; ESC [ 5 ; 2 ~ pages and selects.
+; ESC [ 1 ; 5 B and A, Ctrl with Down
+; and Up, go to the next and previous
+; match. Other modifiers move as the key
+; does. D holds the modifier's last
+; digit other than 2.
 
 .mod:
+  ld d,a
   push de
   call reaEscBy
   pop de
@@ -87,10 +95,18 @@ comFkey:
 .modend:
   cp '~'
   jr z,.end
-  jp comArr
+  ld e,a         ; The key's letter.
+  ld a,d
+  cp '5'         ; 5 is Ctrl.
+  ld a,e
+  jr nz,.arr
+  cp 'A'         ; Ctrl+Up: the
+  jp z,seaPrk    ; previous match.
+  cp 'B'         ; Ctrl+Down: the next.
+  jp z,comSeaRe
 
-.uns:
-  jp comUns
+.arr:
+  jp comArr
 
 ; F3: saves, asks, and chains TED NAME,
 ; the buffer becoming the previous file.

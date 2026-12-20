@@ -127,14 +127,10 @@ mainLoop:
   jp z,edDln     ; ^L goes to a line.
   cp 12
   jp z,edGoto
-  cp 16          ; ^P: find previous.
-  jp z,seaPrk
   cp 19
   jr z,comSav
   cp 6
   jr z,comSea
-  cp 14
-  jr z,comSeaRe
   cp 18
   jr z,comRep
   cp 27
@@ -144,10 +140,6 @@ mainLoop:
   cp 8
   jr z,comBac
   cp 127
-  jr z,comDel
-  cp 7           ; ^G deletes as DEL
-                 ; does, for a keyboard
-                 ; without DEL
   jr z,comDel
   cp 9           ; Tab: two spaces, or
   jp z,edTab     ; the lines indented.
