@@ -91,16 +91,14 @@ page; no test here drives a browser. `playwright` stays pinned in
 `web/` page that `npm start` serves; `npx playwright install chromium` fetches
 the browser that version expects.
 
-Assembly, media and tests select each application input, TED from TED, TAS
-from TAS and `BAZC.COM`, `BAZC.RTL` and `BOUNCE.BAS` from BAZ, from an
-explicit `TED_COM`, `TAS_COM`, `BAZC_COM`, `BAZC_RTL` or `BOUNCE_BAS`, then
-`.inputs/NAME`, then the sibling paths `../ted/dist/TED.COM`,
-`../tas/dist/TAS.COM`, `../baz/dist/BAZC.COM`, `../baz/dist/BAZC.RTL`
-and `../baz/examples/BOUNCE.BAS`. `npm run media` needs these and the other
-pinned inputs in `test/inputs.json` to build the card; `npm run inputs`
-fetches them. BAZ's repository is private: without access to it, put its
-pinned files, from someone who has it, in `.inputs/`. A selected override
-or local file must match its pin and cannot fall through to another file.
+Run `npm run inputs` to fetch the files pinned in `test/inputs.json`.
+Assembly, media and tests check an explicit override first, then
+`.inputs/NAME`, then the sibling path in the manifest. For BASIC the
+overrides are `BASE_COM`, `BASEC_COM` and `BASEC_RTL`. The three tools
+come from `../basec/dist/` when using a sibling checkout. The BOUNCE and
+LIFE sources keep their original pins. If a private repository is
+unavailable, place the matching files in `.inputs/`. A selected file
+must match its pin.
 Input setup fetches the pinned local binary when a legacy sibling is stale.
 
 ### Moving a pin
@@ -219,7 +217,7 @@ core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`, `MON3.SVC` and
 adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example. ASM holds
 the assembly examples `SAMPLE.ASM`, `DEMO.ASM`, `LIFE.ASM` and `SNAKE9.ASM`,
 the MON-3 examples `HELLO3.ASM` and `M3DEMO.ASM`, and the includes they use.
-BASIC holds BAZ, BAZC and its runtime with the sources `TIMES.BAS`,
+BASIC holds the BASE editor and interpreter, BASEC and its runtime with the sources `TIMES.BAS`,
 `LIFE.BAS`, `BOUNCE.BAS` and `CAVERNS.BAS`, and `CAVERNS.TXT`. Every
 program built from a source on the card is built there by its user. Apart
 from `CAVERNS.TXT`, the adventure's rules and commands, every file on the
@@ -243,14 +241,16 @@ writing the LCD, lighting the digits and beeping through the ROM's services by
 `abi.inc`'s names. `TIMES.BAS` on BASIC is a first BASIC program, with its
 keywords in capitals and its names in lower case: it asks a name and a number
 and prints that number's times table.
-`BAZC TIMES` compiles it with the card's `BAZC.COM` and `BAZC.RTL` and `TIMES`
-runs it. `BAZ TIMES.BAS` runs the source under `BAZ.COM`, the interpreter, a
-preview that stops a statement it doesn't run yet with `NOT IMPLEMENTED`. TED
-reads and edits a `.BAS` file, and its build keys, F9 and F5, build and run
-assembly with TAS.
+
+Open it with `BASE TIMES`. Press Ctrl-R to run it and a key at
+`[Edit]` to return to the listing. Ctrl-S saves your changes.
+Ctrl-B saves and compiles the listing, then returns to the editor.
+If the compiler reports a source error, BASE takes you to that line.
+After `COM WRITTEN`, press a key, quit with Ctrl-Q and type `TIMES`.
+From the shell, `BASEC TIMES` builds the same program directly.
 
 BASIC holds Caverns' author-refined BASIC source and `CAVERNS.TXT`.
-There, select `CON VDP 80`, compile with `BAZC CAVERNS`, then run
+The listing is too large for BASE. Select `CON VDP 80`, compile with `BASEC CAVERNS`, then run
 `CAVERNS`. The separate assembly comparison remains development-only. [Caverns](docs/caverns.md) records the
 current rules, qualification and provenance.
 
@@ -265,11 +265,11 @@ prompt. On ASM, build the source-only example with
 `MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
 for its client interface.
 
-`BOUNCE.BAS` on BASIC is Baza's sprite
-game: `BAZC BOUNCE` compiles it, showing a spinner while it works, and
+To play the sprite game, type `BASE BOUNCE` and press Ctrl-R.
+Alternatively, `BASEC BOUNCE` compiles it, showing a spinner while it works, and
 `BOUNCE` takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
 or the arrow keys, to steer the ship, and Q gives the display back. The
-game is silent, by design, until BAZ BASIC has a sound design. A BASIC
+game is silent. A BASIC
 program that has claimed the display and stops on an error gives it back
 first, so its message shows. A command that names a `.COM` file runs it, and
 `NAME.SVC` installs a service.

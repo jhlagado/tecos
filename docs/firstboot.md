@@ -50,7 +50,7 @@ Type each command on the keyboard and press Enter.
 | 5 | `SAMPLE` | `Hello from Tecos.`, the screen's size (`Screen: 20 by 4` on the LCD), a line on the LCD, `123456` on the 7-segment digits, and a beep. |
 | 6 | `CD A:BASIC` | The prompt changes to `A:BASIC>`. |
 | 7 | `TYPE TIMES.BAS` | A short BASIC program. |
-| 8 | `BAZC TIMES` | The BASIC compiler runs and returns to `A:BASIC>`. |
+| 8 | `BASEC TIMES` | The BASIC compiler runs and returns to `A:BASIC>`. |
 | 9 | `TIMES` | It asks for your name and a number, then prints that number's times table. |
 | 10 | `CD A:SYSTEM` | The prompt changes back to `A:SYSTEM>`. |
 | 11 | `B:` | The prompt changes to `B:WORK>`. |

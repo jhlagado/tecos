@@ -31,35 +31,35 @@
       "bytes": 9237,
       "sha256": "fff63ebae1adc3db15efbafc6799b5f4926c16f7d6f33367b06f8ff0f38d10fb"
     },
-    "BAZC.COM": {
-      "env": "BAZC_COM",
-      "default": "../baz/dist/BAZC.COM",
-      "source": "jhlagado/baz e630611, dist/BAZC.COM",
-      "repo": "jhlagado/baz",
-      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
-      "path": "dist/BAZC.COM",
-      "bytes": 18048,
-      "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
+    "BASEC.COM": {
+      "env": "BASEC_COM",
+      "default": "../basec/dist/BASEC.COM",
+      "source": "jhlagado/basec 74da77f, dist/BASEC.COM",
+      "repo": "jhlagado/basec",
+      "commit": "74da77ffcad34c56d1855f8d398c0c9ede5b0e7d",
+      "path": "dist/BASEC.COM",
+      "bytes": 28672,
+      "sha256": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7"
     },
-    "BAZC.RTL": {
-      "env": "BAZC_RTL",
-      "default": "../baz/dist/BAZC.RTL",
-      "source": "jhlagado/baz e630611, dist/BAZC.RTL",
-      "repo": "jhlagado/baz",
-      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
-      "path": "dist/BAZC.RTL",
+    "BASEC.RTL": {
+      "env": "BASEC_RTL",
+      "default": "../basec/dist/BASEC.RTL",
+      "source": "jhlagado/basec 74da77f, dist/BASEC.RTL",
+      "repo": "jhlagado/basec",
+      "commit": "74da77ffcad34c56d1855f8d398c0c9ede5b0e7d",
+      "path": "dist/BASEC.RTL",
       "bytes": 13824,
       "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
     },
-    "BAZ.COM": {
-      "env": "BAZ_COM",
-      "default": "../baz/dist/BAZ.COM",
-      "source": "jhlagado/baz e630611, dist/BAZ.COM",
-      "repo": "jhlagado/baz",
-      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
-      "path": "dist/BAZ.COM",
-      "bytes": 23296,
-      "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
+    "BASE.COM": {
+      "env": "BASE_COM",
+      "default": "../basec/dist/BASE.COM",
+      "source": "jhlagado/basec 74da77f, dist/BASE.COM",
+      "repo": "jhlagado/basec",
+      "commit": "74da77ffcad34c56d1855f8d398c0c9ede5b0e7d",
+      "path": "dist/BASE.COM",
+      "bytes": 20480,
+      "sha256": "899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65"
     },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",

@@ -1033,19 +1033,19 @@ async function recursion(svc) {
 }
 test("KG61 recursion", () => recursion());
 
-const BAZC = pinned("BAZC.COM");
-const RTL = pinned("BAZC.RTL");
+const BASEC = pinned("BASEC.COM");
+const RTL = pinned("BASEC.RTL");
 
-test("KG61 bazc and 0038h after", { skip: BAZC.skip || RTL.skip, timeout: 900_000 }, async () => {
-  check(BAZC);
+test("KG61 basec and 0038h after", { skip: BASEC.skip || RTL.skip, timeout: 900_000 }, async () => {
+  check(BASEC);
   check(RTL);
-  const image = card({ "MON3.SVC": await mon3File(), "BAZC.COM": readFileSync(BAZC.path), "BAZC.RTL": readFileSync(RTL.path), ...(await claimFiles([0x38])) });
+  const image = card({ "MON3.SVC": await mon3File(), "BASEC.COM": readFileSync(BASEC.path), "BASEC.RTL": readFileSync(RTL.path), ...(await claimFiles([0x38])) });
   volume(image, "A").write("TIMES.BAS", readFileSync(resolve(ROOT, "programs/TIMES.BAS")), { text: true });
   const m = countOpens(machine(image));
   const r = typed(m, "MON3.SVC");
   assert.ok(r.mon3);
   leave(m, r);
-  assert.match(line(m, "BAZC TIMES", { maxCycles: 2_000_000_000 }).out, /COM written\r\n/, "BAZC compiles TIMES after a session");
+  assert.match(line(m, "BASEC TIMES", { maxCycles: 2_000_000_000 }).out, /COM written\r\n/, "BASEC compiles TIMES after a session");
   assert.equal(sha(volume(image, "A").read("TIMES.COM")), TIMES_COM, "TIMES.COM's bytes");
   const ask = (text, want) => {
     m.mark = m.output.length;
@@ -1621,7 +1621,7 @@ const INACTIVE = {
   "test/system.test.mjs": ["BDOS file functions pass the probe", "warm boot clears RST 1 to 6 whatever they hold, a jump into ROM too, and a stale RST returns"],
   "test/tas.test.mjs": ["TAS assembles a program on Tecos and the program runs"],
   "test/svc.test.mjs": ["a jump into a service is kept over warm boot, and RST 38h reaches a kept 0038h"],
-  "test/times.test.mjs": ["with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console"],
+  "test/times.test.mjs": ["with VDP.SVC loaded and a JP held in RST 1, BASEC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console"],
 };
 
 test("KG63 inactive", { timeout: 3_600_000 }, async () => {

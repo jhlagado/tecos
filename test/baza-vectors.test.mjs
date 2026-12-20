@@ -5,26 +5,30 @@ import {boot,volume,startupFile,starterOn} from './lib/fixtures.mjs';
 import {transient} from './lib/transient.mjs';
 const vectors=m=>Array.from({length:6},(_,i)=>Array.from({length:3},(_,j)=>m.read(8+i*8+j)));
 
-test('Baza calls Tecos through the RAM vector, interpreted and compiled', () => {
-  const image = starterOn('BASIC'); // BAZ and BAZC are on the BASIC volume
+test('BASEC calls Tecos through the RAM vector, interpreted and compiled', () => {
+  const image = starterOn('BASIC'); // BASE and BASEC are on the BASIC volume
   const a = volume(image, 'A');
   a.write('NATIVE.BAS', Buffer.from(
-    '10 DEF CALL ii = ROM 0\n20 CALL ii\n30 PRINT "STATUS";REG("A")\n40 END\n',
+    '10 DEF CALL ii = ROM 0\n15 PRINT "BEFORE"\n20 CALL ii\n30 PRINT "STATUS";REG("A")\n40 END\n',
   ), { text: true });
-  const m = boot(image);
+  const m = boot(image,{matrix:true,tms:true,width:40});
   const step = m.step.bind(m);
   const service = m.sym('TEC_SVC');
   const retired = m.sym('OLDSVC');
+  // The editor also asks for console geometry through ROM 0. Count only
+  // calls between the program's marker and its status, in either mode.
   let infoCalls = 0;
   m.step = () => {
     assert.notEqual(m.pc, retired, 'the retired entry must not be called');
-    if (m.pc === service && m.cpu.cpu.c === 0) infoCalls++;
+    if (m.pc === service && m.cpu.cpu.c === 0 && m.text().endsWith("BEFORE\r\n")) infoCalls++;
     return step();
   };
-  assert.match(m.command('BAZ NATIVE.BAS'), /STATUS\s*0/);
+  drive(m,'base native.bas\r',()=>m.screen()[0].includes('NATIVE.BAS'));
+  assert.match(drive(m,'\x12',()=>m.text().endsWith('[Edit]')), /STATUS\s*0/);
+  drive(m,' \x11',()=>m.ready());
   assert.equal(infoCalls, 1);
-  assert.match(m.command('BAZC NATIVE'), /COM written/);
-  assert.match(m.command('NATIVE'), /STATUS\s*0/);
+  assert.match(drive(m,'basec native\r',()=>m.ready()), /COM written/);
+  assert.match(drive(m,'native\r',()=>m.ready()), /STATUS\s*0/);
   assert.equal(infoCalls, 2);
 });
 
@@ -40,8 +44,8 @@ function ctrlC(m){
  m.tec1g.applyMatrixKey(4,6,false);m.tec1g.applyMatrixKey(0,1,false);
  m.runUntilChecked(()=>m.read(m.sym('KBLAST'))===255,100_000_000,'Ctrl+C release');
 }
-for(const mode of ['input','paused FF output'])test('Baza gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
- const image=starterOn('BASIC'),a=volume(image,'A'); // BAZC is on the BASIC volume
+for(const mode of ['input','paused FF output'])test('BASEC gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
+ const image=starterOn('BASIC'),a=volume(image,'A'); // BASEC is on the BASIC volume
  a.write('STARTUP.CMD',startupFile('SHELL.COM')); // the ROM's GLCD console needs no file
  a.write('BREAKIN.BAS',Buffer.from(mode==='input'?'10 INPUT a$\n20 PRINT a$\n':'10 PRINT CHR$(255);\n20 GOTO 10\n'),{text:true});
  const m=boot(image,{matrix:true});
@@ -51,7 +55,7 @@ for(const mode of ['input','paused FF output'])test('Baza gives restart vectors 
   if(!exits.length&&(m.pc===0||m.pc===m.sym('WBOOTR')))exits.push(vectors(m));
   return step();
  };
- assert.match(drive(m,'bazc breakin\r',()=>m.ready()),/COM written/);
+ assert.match(drive(m,'basec breakin\r',()=>m.ready()),/COM written/);
  assert.deepEqual(exits.at(-1),original,'compiler restored all six vectors before exit');
  exits.length=0;
  if(mode==='input'){

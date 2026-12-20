@@ -6,20 +6,20 @@ for the previous reconciliation. The [current prose increment](caverns-prose-con
 recovers creature scenes and applies a measured concision pass; see its exact
 qualification record before treating it as the public Viewer version.
 
-The starter card's BASIC volume holds **CAVERNS.BAS** with BAZC and
+The starter card's BASIC volume holds **CAVERNS.BAS** with BASEC and
 **CAVERNS.TXT**, and no compiled game. Type `CD A:BASIC` to put BASIC on A:.
 There, `TYPE CAVERNS.TXT` shows the legend of Svartalfheim and the
-instructions, and BAZC builds the game for you to play:
+instructions, and BASEC builds the game for you to play:
 
 ```
 CON VDP 80
-BAZC CAVERNS
+BASEC CAVERNS
 CAVERNS
 ```
 
-The current executable is **37,888 bytes**, including its selected runtime.
+The current executable is **35,328 bytes**, including its selected runtime.
 Compilation and play work with the shell and the VDP's driver resident; no
-UNLOAD is needed. BAZC.RTL is required for compilation, not beside the running game.
+UNLOAD is needed. BASEC.RTL is required for compilation, not beside the running game.
 Use the VDP console at 80 columns and matrix keyboard input, as tested.
 Physical TEC-1G qualification remains outstanding.
 
@@ -30,16 +30,12 @@ COPY CAVERNS.BAS CAVBOOK.BAS
 TED CAVBOOK.BAS
 ```
 
-Change the presentation banner (line 150 in this listing) from `DREAMCARDS presents...` to
+Change the presentation banner (line 160 in this listing) from `DREAMCARDS presents...` to
 `Tecos Book presents`. Keep the line number, PRINT and quotation marks.
-Ctrl-S saves, Ctrl-T B builds, and Ctrl-T R builds/runs. In the game, QUIT,
-then N, exits; dismiss TED's return pause to resume editing. Ctrl-Q leaves
-TED. Alternatively compile and run from the shell with `BAZC CAVBOOK` and
-`CAVBOOK`. This changes presentation without requiring knowledge of the game.
-
-`test/caverns-ted.test.mjs` performs the exact copy, edit, explicit save, build,
-run, exit and reopen after a power cycle. It checks the original source is
-unchanged and no CAVERNS.COM was supplied on the starter disk. In the Viewer,
+The listing exceeds BASE's editor capacity. Save in TED with Ctrl-S
+and leave with Ctrl-Q. At the shell, type `BASEC CAVBOOK` and then
+`CAVBOOK`. In the game, QUIT then N exits. The original listing
+stays on the card. In the Viewer,
 TED save preserves the file on the emulated card; download that card to keep
 it outside the browser/container. Downloading it does not save running memory.
 
@@ -71,7 +67,7 @@ unchanged. See the separate spoiler records below for the exact revisions.
 ## Evidence and remaining work
 
 The current native Tecos test drives keyboard commands through a real native
-BAZC rebuild, completes a first-discovery 126-point quest, visits all 54 rooms,
+BASEC rebuild, completes a first-discovery 126-point quest, visits all 54 rooms,
 checks their displayed descriptions, walks back from the castle without the
 magic word, and verifies the homecoming. No host-side game-state or RNG writes
 are used for that completion. Scenario tests separately verify complete state
@@ -103,21 +99,21 @@ supports exact seeded scenarios from disk.
 
 Source and qualified binary: `programs/CAVERNS.BAS`, `programs/CAVERNS.COM`.
 The latter is retained in the repository for verification, omitted from starter
-recipe revision 17. `test/caverns-basic.json` records the full source, binary,
+recipe revision 51. `test/caverns-basic.json` records the full source, binary,
 compiler and RTL hashes, byte count and native compiler symbol addresses.
 
-Compiler/runtime pins in `test/inputs.json` resolve published BAZC commit
-`eee4ee6846add13c0ea120fbf2de8be0ec08c0b1`. BAZC.COM SHA-256:
-`f8d4b8944be95451faa7aa0bc99e611f6793b7d4a8e413344e951e26ede07498`.
-BAZC.RTL SHA-256:
-`29c07740630069921f93581c8527d5db057c63a073a95b37c7a020df92ae5e38`.
+Compiler/runtime pins in `test/inputs.json` resolve published BASEC commit
+`74da77ffcad34c56d1855f8d398c0c9ede5b0e7d`. BASEC.COM SHA-256:
+`7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7`.
+BASEC.RTL SHA-256:
+`7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b`.
 The structural rewrite itself required no compiler/runtime change. A subsequent
 compact source-location optimisation reduces the COM by 1,408 bytes on disk;
 see [compiler integration evidence](caverns-compact-emission.md). Shared print
 helpers then made it 36,736 bytes, and the compact-code compiler at `5f6b58d`
 (direct jumps, equality compares, inline numeric literals and digit-only whole
-numbers in `DATA`; Baza's `docs/compact-code.md`) made it 33,280. The later restart-based coordinates, short constant FOR loops
-and shared numeric publishing at `eee4ee6` reduced that abbreviated-text build to 29,056 bytes. The restored prose, author revisions, HELP and the RAM checkpoint bring the current build to 38,528 bytes. The engine
+numbers in `DATA`; the compiler’s `docs/compact-code.md`) made it 33,280. The later restart-based coordinates, short constant FOR loops
+and shared numeric publishing at `eee4ee6` reduced that abbreviated-text build to 29,056 bytes. The restored prose, author revisions, HELP and the RAM checkpoint brought a previous build to 38,528 bytes. The engine
 and world data are separated, with ten-step numbering and the requested casing.
 See [engine structure and authoring](caverns-engine.md). Descriptions
 are scanned from compact DATA into one temporary string rather than retaining
@@ -125,11 +121,11 @@ are scanned from compact DATA into one temporary string rather than retaining
 
 ```
 node tools/caverns-source.mjs
-node tools/caverns-fixture.mjs ../baza/build/runtime-build.json ../baza/dist
 npm run media
+node tools/caverns-fixture.mjs
 npm run caverns:scenarios
 npm run web
-node --test test/caverns.test.mjs test/caverns-scenario.test.mjs test/caverns-ted.test.mjs test/caverns-rewrite.test.mjs
+node --test test/caverns.test.mjs test/caverns-scenario.test.mjs test/caverns-rewrite.test.mjs
 ```
 
 The archival source remains in `jhlagado/caverns` at

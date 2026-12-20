@@ -71,10 +71,10 @@ notice in the middle of its draw. `GLCD.SVC` draws each glyph
 through the same routine, and the VDP's driver loads its patterns with it. Serial and the LCD
 need no font.
 
-The starter card carries the pinned Baza BOUNCE example as it is, converted
+The starter card carries the pinned BOUNCE example as it is, converted
 to CP/M text. Its font setup calls service 17 for each character from 32 to
 127 through an eight-byte string buffer, and it calls neither service 4 nor
-service 15. It is silent, by design, until BAZ BASIC has a sound design.
+service 15. It is silent.
 
 **`GLCD.SVC`** is the GLCD's console again from ABI 6.6 (KD-488): `TN_DRVR`
 takes `UC1:` once more, whose table with none installed is the ROM's LCD

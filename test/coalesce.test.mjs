@@ -52,7 +52,8 @@ const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; //
 // to 0.05 %, below MNC's.
 const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_599_409, worstOnA: 7_806_699 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
-const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
+// Revision 51, BASEC 74da77f on ROM afeeecf7, including command input.
+const STARTER_COST = { bounceB: 79_115_388, bounceA: 78_626_661 };
 
 // --- Every landing keeps the version fields --------------------------------
 
@@ -732,7 +733,7 @@ test("AC3 later public input repairs the private CPMOVE omission", { timeout: 30
 
 // The starter card's commands, as the Viewer runs them: the VDP at 40
 // columns and the matrix keyboard.
-const PINS = ["BAZC.COM", "BAZC.RTL", "BOUNCE.BAS", "TAS.COM", "TED.COM"].map(pinned);
+const PINS = ["BASEC.COM", "BASEC.RTL", "BOUNCE.BAS", "TAS.COM", "TED.COM"].map(pinned);
 // A prompt, with or without the shell's volume label.
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
 const CARD_SKIP = PINS.some((p) => p.skip);
@@ -740,7 +741,7 @@ let starter;
 const starterCard = () => {
   if (!starter) {
     execFileSync(process.execPath, ["tools/media.mjs"], { cwd: ROOT, stdio: "ignore" });
-    // BOUNCE.BAS, BAZC and its runtime are on the BASIC volume: on A:, as CD A:BASIC leaves it.
+    // BOUNCE.BAS, BASEC and its runtime are on the BASIC volume: on A:, as CD A:BASIC leaves it.
     starter = starterOn("BASIC", new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img"))));
   }
   return new Uint8Array(starter);
@@ -853,7 +854,7 @@ function checkBounceWrites(b, logged = "B") {
   const times = data.reduce((n, [block]) => n.set(block, (n.get(block) ?? 0) + 1), new Map());
   // The independently hash-checked 14,080-byte COM has 110 CP/M records:
   // 27 complete 512-byte blocks and a final block of two. Logged on B:,
-  // A:'s final block is the pending block when BAZC closes its unmodified
+  // A:'s final block is the pending block when BASEC closes its unmodified
   // source between those two records, and that close writes it, so it
   // reaches the card twice. Logged on A:, that close leaves the held line.
   const twice = logged === "A" ? 0 : 1;
@@ -865,14 +866,14 @@ function checkBounceWrites(b, logged = "B") {
   assert.equal(data.length, 28 + twice); assert.equal(b.writes.length - data.length, 3);
   if (twice) {
     // The twice-written block is the output's final block, written first by
-    // BAZC's close of its source with record 108, then with records 108 and
+    // BASEC's close of its source with record 108, then with records 108 and
     // 109 at the output's close.
     const file = b.commits.find((c) => c.published.length === 14080).published;
     const at = [...b.writes.keys()].filter((i) => times.get(b.writes[i]) === 2);
     assert.equal(at.length, 2);
     const [first, second] = at.map((i) => ({ fn: b.fn[i], fcb: b.fcb[i], payload: b.commits[i].payload }));
     assert.deepEqual([first.fn, first.fcb], [16, "BOUNCE  BAS"], "the first write is the source's close");
-    // BAZC closes its output under a temporary name and then renames it.
+    // BASEC closes its output under a temporary name and then renames it.
     const output = b.renames.find((n) => n.to === "BOUNCE  COM");
     assert.ok(output && output.at > at[1], "the output is renamed BOUNCE.COM after its close");
     assert.deepEqual([second.fn, second.fcb], [16, output.from], "the second write is the output's close");
@@ -892,8 +893,8 @@ function checkPutWrites(s) {
 }
 
 test("AC3 bounce writes", { skip: CARD_SKIP, timeout: 900_000 }, () => {
-  const b = onStarter("bazc a:bounce"); checkBounceWrites(b);
-  console.log(`BAZC BOUNCE: ${b.writes.length} card writes`);
+  const b = onStarter("basec a:bounce"); checkBounceWrites(b);
+  console.log(`BASEC BOUNCE: ${b.writes.length} card writes`);
 });
 
 test("AC3 put", { skip: CARD_SKIP, timeout: 300_000 }, () => {
@@ -1347,16 +1348,16 @@ test("AC6 bdos 40", () => {
 const BOUNCE_BASE = 103_285_677;
 
 test("AC7 bounce speed", { skip: CARD_SKIP, timeout: 900_000 }, () => {
-  const b = onStarter("bazc a:bounce");
+  const b = onStarter("basec a:bounce");
   assert.ok(b.cycles <= STARTER_COST.bounceB, `${b.cycles} T, ${(b.cycles / 4e6).toFixed(2)} s at 4 MHz`);
   assert.ok(b.mean <= 80_000, `BDOS 21: ${Math.round(b.mean)} T each, of ${b.w21.length}`);
-  console.log(`BAZC BOUNCE: ${b.cycles} T, ${((100 * b.cycles) / BOUNCE_BASE).toFixed(2)} % of the historical shell landing; ${b.w21.length} matched BDOS 21 calls, ${Math.round(b.mean)} T each`);
+  console.log(`BASEC BOUNCE: ${b.cycles} T, ${((100 * b.cycles) / BOUNCE_BASE).toFixed(2)} % of the historical shell landing; ${b.w21.length} matched BDOS 21 calls, ${Math.round(b.mean)} T each`);
 });
 
-// The starter's same compiler and PUT workflows, logged on A:SYSTEM.
+// The starter's same compiler and PUT workflows, logged on A:BASIC.
 test("S2-11 starter workloads logged on A:", { skip: CARD_SKIP, timeout: 900_000 }, (t) => {
-  const b = onStarter("bazc bounce", { logged: "A" }); checkBounceWrites(b, "A");
-  assert.ok(b.cycles <= STARTER_COST.bounceA, `BAZC BOUNCE: ${b.cycles} T`);
+  const b = onStarter("basec bounce", { logged: "A" }); checkBounceWrites(b, "A");
+  assert.ok(b.cycles <= STARTER_COST.bounceA, `BASEC BOUNCE: ${b.cycles} T`);
   const s = onStarter("put 16 x.com", { logged: "A" }); checkPutWrites(s);
   t.diagnostic(JSON.stringify({ bounce: { seconds: +(b.cycles / 4e6).toFixed(2), writes: b.writes.length }, put16: { seconds: +(s.cycles / 4e6).toFixed(2), writes: s.writes.length } }));
 });

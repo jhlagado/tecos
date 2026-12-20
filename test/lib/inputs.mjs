@@ -17,8 +17,8 @@ export const STRICT = process.env.STRICT === "1";
 
 export { digest };
 
-// TIMES.COM as the pinned BAZC.COM and BAZC.RTL compile programs/TIMES.BAS.
-// It moves with them, since it carries BAZC's runtime.
+// TIMES.COM as the pinned BASEC.COM and BASEC.RTL compile programs/TIMES.BAS.
+// It moves with them, since it carries BASEC's runtime.
 export const TIMES_COM = "a03a1bee5767f42281dc3636245b377c12265c22c4ed140f9f823ac2b1b5e61d";
 
 /**

@@ -1,5 +1,5 @@
 // The starter card built by tools/media.mjs is also the Viewer's card:
-// the system files on A:, booting to the shell. BAZC builds BOUNCE's game
+// the system files on A:, booting to the shell. BASEC builds BOUNCE's game
 // on BASIC, TAS builds DEMO and HELLO3 from source on ASM, and the core's
 // standalone MON3.SVC installs. The web host offers a new starter card to a
 // card whose files differ from it.
@@ -27,14 +27,14 @@ import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 const TED = pinned("TED.COM");
 const CMDR = pinned("CMDR.COM");
 const TAS = pinned("LIVE TAS.COM");
-const BAZC = pinned("BAZC.COM");
-const RTL = pinned("BAZC.RTL");
-const BAZ = pinned("BAZ.COM");
+const BASEC = pinned("BASEC.COM");
+const RTL = pinned("BASEC.RTL");
+const BASE = pinned("BASE.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
 const MON3 = pinned("MON3.SVC");
 const MRUN = pinned("MRUN.COM");
-const PAGE_SKIP = CMDR.skip || TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip;
+const PAGE_SKIP = CMDR.skip || TED.skip || TAS.skip || BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -71,9 +71,9 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   check(CMDR);
   check(TED);
   check(TAS);
-  check(BAZC);
+  check(BASEC);
   check(RTL);
-  check(BAZ);
+  check(BASE);
   check(BOUNCE);
   check(LIFE);
   check(MON3);
@@ -94,9 +94,9 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "TED.COM": sha(readFileSync(TED.path)),
     "CMDR.COM": sha(readFileSync(CMDR.path)),
     "TAS.COM": sha(readFileSync(TAS.path)),
-    "BAZC.COM": sha(readFileSync(BAZC.path)),
-    "BAZC.RTL": sha(readFileSync(RTL.path)),
-    "BAZ.COM": sha(readFileSync(BAZ.path)),
+    "BASEC.COM": sha(readFileSync(BASEC.path)),
+    "BASEC.RTL": sha(readFileSync(RTL.path)),
+    "BASE.COM": sha(readFileSync(BASE.path)),
     "SAMPLE.ASM": sha(text("SAMPLE.ASM")),
     "DIGTONE.INC": sha(text("DIGTONE.INC")),
     "RTC.INC": sha(text("RTC.INC")),
@@ -117,7 +117,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
-    BASIC: ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+    BASIC: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
   };
   // BAZ 3fd4237's BOUNCE.BAS as it is: the font through ROM 17, and no call
   // to the retired ROM 4 or ROM 15.
@@ -253,8 +253,9 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   assert.equal(sha(await pageCard()), sha(card), "the recipe's card is dist/starter.img");
   assert.deepEqual(readdirSync(resolve(ROOT, "dist/files")).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "dist/files holds the recipe's files");
   assert.match(recipe.instruction, /TAS DEMO then DEMO/);
-  assert.match(recipe.instruction, /BAZC BOUNCE then BOUNCE a game on the VDP/);
-  assert.match(recipe.instruction, /BAZC CAVERNS then CAVERNS builds and plays the adventure/);
+  assert.match(recipe.instruction, /BASE TIMES.*Ctrl-R.*Ctrl-B.*Ctrl-Q.*BASEC TIMES/);
+  assert.match(recipe.instruction, /BASEC BOUNCE then BOUNCE a game on the VDP/);
+  assert.match(recipe.instruction, /BASEC CAVERNS then CAVERNS builds and plays the adventure/);
   assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.BIN builds the LCD example/);
   assert.match(recipe.instruction, /tap W\/A\/S\/D or the arrow keys, Q to quit/);
   assert.doesNotMatch(recipe.instruction, /CHAIN/);
@@ -278,12 +279,12 @@ function speakerOf(m) {
   return speaker;
 }
 
-// BAZ 3fd4237's BOUNCE.BAS as the pinned BAZC compiles it.
+// BAZ 3fd4237's BOUNCE.BAS as the pinned BASEC compiles it.
 const BOUNCE_COM = { bytes: 14080, sha256: "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e" };
 
-// BOUNCE.BAS, Baza's CALL demonstration, on a card as the Viewer runs it: the
+// BOUNCE.BAS, BASEC's CALL demonstration, on a card as the Viewer runs it: the
 // VDP at 40 columns and the matrix keyboard. What it checks follows
-// Baza's tools/qualify-call-demo.mjs.
+// BASEC's tools/qualify-call-demo.mjs.
 function bounceRound(card) {
   const m = boot(card, VIEWER);
   const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
@@ -298,11 +299,11 @@ function bounceRound(card) {
   const text = (registers) => Array.from(registers.slice(0, 8));
   const console40 = text(vdp().registers);
   let mark = m.output.length;
-  keys("bazc bounce\r", "BAZC's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
+  keys("basec bounce\r", "BASEC's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
   assert.match(m.text(mark), /COM written\r\n/);
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
   assert.equal(com.length, BOUNCE_COM.bytes, "BOUNCE.COM's length");
-  assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the pinned BAZC compiles it");
+  assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the pinned BASEC compiles it");
   const speaker = speakerOf(m);
   m.enqueueInput("bounce\r", "matrix");
   m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
@@ -356,23 +357,49 @@ function bounceRound(card) {
   assert.deepEqual(text(vdp().registers), console40, "the console's VDP mode back");
   assert.ok(onVdp(m), "the VDP is the console again");
   assert.ok(m.screen().some((l) => /^THANKS FOR PLAYING\. SCORE/.test(l)), "on the console's screen");
-  assert.equal(speaker.toggles, 0, "BOUNCE is silent until BAZ BASIC has a sound design");
+  assert.equal(speaker.toggles, 0, "BOUNCE is silent");
   assert.deepEqual(m.violations, []);
 }
 
-test("on the card, BAZC BOUNCE compiles, BOUNCE takes Graphics I with sprites, W/A/S/D and the arrow keys move the ship, ESC [ Z moves nothing, and Q gives the display back at A>", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
+test("on the card, BASEC BOUNCE compiles, BOUNCE takes Graphics I with sprites, W/A/S/D and the arrow keys move the ship, ESC [ Z moves nothing, and Q gives the display back at A>", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   check(BOUNCE);
   bounceRound(starter().on("BASIC"));
 });
 
-// BAZ, the interpreter, runs the card's BOUNCE.BAS as far as its title.
-test("on the card, BAZ BOUNCE takes Graphics I, loads the ROM's font through service 17 and draws its title, silently", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
+test("on the card, BASE returns to the faulty line and Ctrl-B builds the correction", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = starter().on("BASIC");
+  const disk = volume(card, "A");
+  disk.write("TRIAL.BAS", Buffer.from('10 PRINT "FIRST"\r\n20 A='), { text: true });
+  const m = boot(card, VIEWER);
+  function keys(input, done) {
+    const mark = m.output.length;
+    m.enqueueInput(input, "matrix");
+    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && done(m.text(mark))), 400_000_000, JSON.stringify(input));
+  }
+  const editor = () => m.screen()[0].includes("TRIAL.BAS");
+  keys("base trial\r", editor);
+  keys("\x02", out => /SYNTAX ERROR IN 20/.test(out));
+  keys(" ", editor);
+  // Replace the current line without navigating. Line 10 must survive.
+  keys("\x1920 PRINT 7", () => m.screen().some(line => line.includes("20 PRINT 7")));
+  keys("\x02", out => /COM WRITTEN/.test(out));
+  keys(" ", editor);
+  keys("\x11", () => m.ready());
+  assert.match(Buffer.from(volume(card, "A").read("TRIAL.BAS")).toString("latin1"), /^10 PRINT "FIRST"\r\n20 PRINT 7/);
+  keys("trial\r", out => m.ready() && /FIRST\s+7/.test(out));
+  assert.deepEqual(m.violations, []);
+});
+
+// BASE, the interpreter, runs the card's BOUNCE.BAS as far as its title.
+test("on the card, BASE BOUNCE takes Graphics I, loads the ROM's font through service 17 and draws its title, silently", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   const m = boot(starter().on("BASIC"), VIEWER);
   const speaker = speakerOf(m);
   const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
   const title = " BAZ BASIC ON THE VDP ";
   const drawn = (s) => Buffer.from(s.vram.slice(0x1802, 0x1802 + title.length)).toString("latin1") === title;
-  m.enqueueInput("baz bounce\r", "matrix");
+  m.enqueueInput("base bounce\r", "matrix");
+  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.screen()[0].includes("BOUNCE.BAS")), 100_000_000, "BASE editor");
+  m.enqueueInput("\x12", "matrix"); // Ctrl-R
   m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
   for (let n = 0; n < 60 && !drawn(vdp()); n++) {
     const end = m.cycles + 10_000_000;
@@ -664,7 +691,7 @@ const HELLO_EDIT = Buffer.from("LIVE's project, rebuilt\r\n");
 function refreshed(prepare) {
   const card = Uint8Array.from(starter().card);
   volume(card, "ASM").write("TED.COM", OLD);
-  volume(card, "BASIC").erase("BAZC.COM");
+  volume(card, "BASIC").erase("BASEC.COM");
   volume(card, "SYSTEM").write("SAMPLE.ASM", EDIT);
   volume(card, "SYSTEM").write("HELLO.COM", HELLO_EDIT);
   volume(card, "WORK").write("NOTES.TXT", NOTES);
@@ -694,7 +721,7 @@ test("the web host: the starter card's programs and services are brought up to d
   const r = refreshed(prepareCard);
   assert.deepEqual(r.got, { problem: null, note: null, changed: true });
   for (const check of Object.values(REFRESH)) check(r);
-  assert.ok(bytesOf(r.card, "BASIC", "BAZC.COM")?.equals(shipped("BASIC", "BAZC.COM")), "a missing BAZC.COM put back");
+  assert.ok(bytesOf(r.card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "a missing BASEC.COM put back");
   assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line");
 });
 
@@ -703,11 +730,11 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
   const asm = volume(card, "ASM");
   asm.write("TED.COM", OLD);
   asm.write("FILL.DAT", new Uint8Array(asm.freeBytes()));
-  volume(card, "BASIC").erase("BAZC.COM");
+  volume(card, "BASIC").erase("BASEC.COM");
   const got = prepareCard(card, "tms", "40", starter().card);
   assert.deepEqual(got, { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
   assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(padded(OLD)), "ASM's TED.COM as it was");
-  assert.ok(bytesOf(card, "BASIC", "BAZC.COM")?.equals(shipped("BASIC", "BAZC.COM")), "BASIC's BAZC.COM put back");
+  assert.ok(bytesOf(card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "BASIC's BASEC.COM put back");
 });
 
 test("the web host: the Commander rename reuses the old space and keeps the old file if the replacement won't fit", { skip: PAGE_SKIP }, () => {

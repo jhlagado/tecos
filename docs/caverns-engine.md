@@ -12,17 +12,18 @@ It does not restore defects from the archival game or invent new puzzles.
   and starting positions, directions and ordered command vocabulary.
 - `tools/caverns-source.mjs`: resolves named labels/constants to ordinary BASIC.
 - `programs/CAVERNS.BAS`: distributed reader-editable listing, numbered
-  **10, 20, 30, ...** throughout. It compiles directly with native BAZA.
+  **10, 20, 30, ...** throughout. It compiles directly with native BASEC.
 - `programs/caverns/source-map.json`: label locations, expanded constants and
   logical checkpoint-to-compiler-symbol mappings; not needed to play.
 
 Run `node tools/caverns-source.mjs` to regenerate the repository listing;
 `--check` verifies that it matches the authoring sources. This is a maintainer
 step. End users need neither JavaScript nor the generator: copy the BAS file
-in TED, insert experiments between existing line numbers, save and compile.
-Regeneration is not run by BAZA or TED and must not overwrite an experiment.
+in TED, insert experiments between existing line numbers and save. Quit
+TED and compile the copy from the shell with BASEC.
+Regeneration is not run by BASEC or TED and must not overwrite an experiment.
 
-BAZA identifies variables by their first two alphanumerics and suffix. Long
+BASEC identifies variables by their first two alphanumerics and suffix. Long
 names can also contain reserved keyword spellings. The generated listing
 therefore uses distinct short lowercase variables and a glossary; descriptive
 labels and constants live in the authoring source and are inlined numerically.
@@ -131,9 +132,9 @@ identical startup timing, are used for the strict comparison. No random call
 is added, removed or reseeded while playing a compared scenario.
 
 Native regression tests independently rebuild from the supplied BAS, complete
-a 126-point quest through all 54 rooms, verify visible descriptions, restore
-all bundled scenarios, and perform TED copy/edit/save/build/run/exit/reopen.
-The same pinned BAZA compiler and RTL are used. Human gameplay and physical
+a 126-point quest through all 54 rooms, verify visible descriptions and restore
+all bundled scenarios.
+The same pinned BASEC compiler and RTL are used. Human gameplay and physical
 TEC-1G checks remain distinct from emulator and browser evidence.
 
 ## Restored prose and 80-column layout
