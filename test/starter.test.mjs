@@ -798,6 +798,30 @@ test("the web host: a failed BASEC update preserves the complete BASIC volume", 
   }
 });
 
+test("the web host: BASEC updates roll back even with no BAZ files to retire", { skip: PAGE_SKIP }, async () => {
+  function checkRollback(prepare) {
+    const card = Uint8Array.from(starter().card);
+    setDisplayLine(card, "lcd");
+    const disk = volume(card, "BASIC");
+    // A same-size editor update fits. The missing library then fails.
+    const editor = disk.read("BASE.COM");
+    editor[0] ^= 1;
+    disk.write("BASE.COM", editor);
+    disk.erase("BASEC.RTL");
+    disk.write("FILL.DAT", new Uint8Array(disk.freeBytes()));
+    const before = disk.data.slice();
+    // Force a commit elsewhere so an unstaged editor write reaches the card.
+    volume(card, "ASM").erase("TED.COM");
+    assert.deepEqual(prepare(card, "lcd", 80, starter().card),
+      { problem: null, note: "No room to update BASIC:BASEC.", changed: true });
+    assert.deepEqual(bytesOf(card, "ASM", "TED.COM"), shipped("ASM", "TED.COM"));
+    sameImage(disk.data, before, "partial BASEC update");
+  }
+  checkRollback(prepareCard);
+  const mutant = await cardVariant([["retired.length > 0 || names.length > 1", "retired.length > 0"]]);
+  assert.throws(() => checkRollback(mutant.prepareCard), /partial BASEC update/);
+});
+
 test("the web host: the Commander rename reuses the old space and keeps the old file if the replacement won't fit", { skip: PAGE_SKIP }, () => {
   const card = Uint8Array.from(starter().card);
   for (const [label, old, bytes] of [
