@@ -38,7 +38,7 @@ dtReset:
   ld a,h
   or l
   jr nz,dtRsAll
-  ld hl,ProgBase
+  ld hl,(ProgBase)
 dtRsAll:
   ld (DtNextL),hl
   ld hl,DtZero   ; that line next
@@ -512,6 +512,8 @@ xInNext:
 
 xInEnd:
   call IN_END    ; extra ignored
+  xor a
+  ld (Route),a
   ld hl,(Incur)
   rst $28
 
@@ -522,6 +524,13 @@ xInEnd:
 ; its digit or 0.
 
 xGet:
+  ld a,(hl)
+  cp '#'
+  jr nz,getItem
+  inc hl
+  xor a
+  call ioSelect
+getItem:
   call target    ; Rdadr and RdKind
   push hl
   call inSlot    ; DE, A for the call
@@ -530,9 +539,13 @@ xGet:
   pop hl
   ld a,(hl)
   cp ','         ; another target?
-  jp nz,stmtEnd
+  jr nz,getEnd
   inc hl
-  jr xGet
+  jr getItem
+getEnd:
+  xor a
+  ld (Route),a
+  rst $28
 
 ; A new slot for an item of RdKind: DE
 ; at it, A 2 for a string or 0 for a
@@ -589,6 +602,8 @@ isDone:
 ; the statement's end.
 
 inSkip:
+  xor a
+  ld (Route),a
   ld hl,VStk     ; no values
   ld (RT_CTX+8),hl
   ld hl,(InList)
@@ -608,10 +623,8 @@ INNUMS    EQU   1
 ; INPUT and GET. The interpreter
 ; calls IN_START, then IN_ITEM for each
 ; target, storing each item as it
-; comes, then IN_END. A line is read
-; with BDOS function 10, which echoes
-; the keys and the closing CR, and
-; INPUT adds the LF.
+; comes, then IN_END. Console INPUT
+; shares the editor line reader.
 ;
 ; Items are separated by commas, and a
 ; quoted item may hold commas. Too few
@@ -684,20 +697,13 @@ INASK:
   ld b,2
 
 INREAD:
+  ld a,(Route)
+  or a
+  jp nz,ioLine
   call RT_PRINT  ; the prompt mark
   ld a,80        ; the longest line
-  ld (INBUF),a
-  ld de,INBUF
-  ld c,10        ; read a console line
-  call RT_BDS    ; ^C, with RST 1-5 back
-
-; The BDOS echoed the CR. The LF, sent
-; through the console, also sets the
-; column to 0.
-
-  ld hl,INLF
-  ld b,1         ; LF
-  call RT_PRINT
+  call getLine
+inBuffer:
   ld hl,INBUF+1  ; the count
   ld a,(hl)      ; bytes typed
   inc hl         ; the text
@@ -869,6 +875,9 @@ INRCHK:
 ; values.
 
 INREDO:
+  ld a,(Route)
+  or a
+  jp nz,ioError
   ld hl,INREDOM  ; REDO FROM START
   ld b,INREDON
   call RT_PRINT
@@ -952,13 +961,21 @@ INTAKE:
 I_GET:
   ld (INDEST),de
   ld (INKIND),a  ; kind wanted
-  ld e,$FF       ; a key, without wait
-  ld c,6         ; direct console
-  push ix        ; the BDOS may change
-  push iy        ; them
-  call 5
-  pop iy
-  pop ix
+  ld a,(Route)
+  or a
+  jr z,getLocal
+  call ioByte
+  ld b,a
+  ld a,(Route)
+  cp 2
+  ld a,b
+  jr z,getStore
+  cp 26
+  jp z,ioError
+  jr getStore
+getLocal:
+  call getPoll
+getStore:
   ld (INKEY),a   ; the key, or 0
   ld b,a
   ld a,(INKIND)  ; kind wanted
@@ -969,6 +986,9 @@ I_GET:
   ld hl,INKEY    ; its byte
   ld de,(INDEST)
   ld b,1         ; one byte
+  jr nz,INGSTR
+  ld a,(Route)   ; serial NUL is data
+  or a
   jr nz,INGSTR
   ld b,0         ; or none
 
@@ -994,10 +1014,20 @@ INGSYN:
 
 INQ:      DB    "? "
 INQQ:     DB    "?? "
-INLF:     DB    10
 INREDOM:  DB    "?REDO FROM START"
           DB    13,10
 INREDON   EQU   $-INREDOM
 INXTRA:   DB    "?EXTRA IGNORED"
           DB    13,10
 INXTRAN   EQU   $-INXTRA
+
+; Shared console poll for GET and INKEY$.
+getPoll:
+  ld e,$FF
+  ld c,6
+  push ix
+  push iy
+  call 5
+  pop iy
+  pop ix
+  ret

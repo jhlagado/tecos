@@ -1,0 +1,123 @@
+# BASE
+
+Run `BASE` on the TEC-OS VDP console to start a new program. Use
+`BASE TRIANGLE` to edit TRIANGLE.BAS. Type this in the editor.
+
+```basic
+10 DEF FNH(X)=SQR(X^2+9)
+20 INPUT "SIDE";A
+30 PRINT FNH(A)
+```
+
+Press Ctrl-R, enter 4 and check that the answer is 5. At [Edit], press
+a key to return. An unhandled error prints its message and line number.
+The editor places the cursor at the beginning of that line.
+
+## Editing
+
+| Keys | Action |
+| --- | --- |
+| Arrows, Home, End | Move through the source |
+| Ctrl-K | Go to the end of the line |
+| Return | Split the line and check the completed line with the tokeniser |
+| Backspace or DEL | Remove the preceding character |
+| Ctrl-D | Delete the character under the cursor |
+| Ctrl-R | Tokenise and run from the beginning with fresh variables |
+| Ctrl-S | Save, entering a filename such as B:TRI.BAS |
+| Ctrl-O | Open a file by its full name |
+| Ctrl-Q | Quit to TEC-OS |
+
+Answer Y to discard edits when opening or quitting. A blank filename
+cancels. Ctrl-C cancels filename entry or stops console INPUT. There is
+no general break key during execution.
+
+Use increasing BASIC line numbers and up to 255 bytes per line.
+Return checks lexical errors. The executor checks statement syntax.
+Source is ASCII text. Saving preserves case, spacing and comments and
+uses CR LF and CP/M text EOF. The editor keeps the text while Run builds
+a separate token stream. Both share available memory with variables,
+frames, arrays and strings. Open stages the new text alongside the old
+one until the read succeeds.
+
+## Sequential I/O
+
+```basic
+10 OPEN 1,"B:SCORE.DAT","W"
+20 PRINT#1,"FRED"
+30 PRINT#1,12500
+40 CLOSE 1
+50 OPEN 1,"B:SCORE.DAT","R"
+60 INPUT#1,N$
+70 INPUT#1,S%
+80 CLOSE 1
+90 PRINT N$;S%
+```
+
+Choose a channel number from 1 to 255. One disk file and one serial
+connection can be open together. Use R for reading or W for replacement.
+Write one value per line or put literal commas between fields. A PRINT
+comma advances to a print zone. INPUT# accepts lines up to 80 bytes.
+GET# reads one character per target. End of file or a channel error
+raises FILE I/O (52). Close a writer to commit it. Normal program end
+also closes it. An unhandled error discards a pending write.
+
+```basic
+10 OPEN 2,"TTY:"
+20 PRINT#2,"READY"
+30 INPUT#2,A$
+40 PRINT A$
+50 CLOSE 2
+```
+
+TTY: uses the TEC-OS punch and reader. Serial input waits for data.
+Use the VDP console to keep the keyboard separate from serial input.
+
+Use CP/M 8.3 names with letters, digits, underscores and hyphens.
+The writer reserves sibling extensions .~B1 for the pending file and
+.~B2 for the previous version during replacement. If interrupted during
+a rename, check those files before retrying. Save refuses to overwrite
+either recovery file.
+
+## Language
+
+The [BAZ language list](../README.md) applies with these limits.
+
+* SWAP is unavailable. The interpreter has no TED session or error file.
+  BASIC programs can use ON ERROR GOTO, ERR, ERL and RESUME with a line
+  number. Bare RESUME and RESUME NEXT raise SYNTAX.
+* PEEK and POKE use memory. INP, OUT and WAIT use Z80 I/O ports.
+  `WAIT p,m,f` reads port p until the byte XOR f ANDed with m is
+  nonzero. The optional flip mask f defaults to zero.
+* Decimal input accepts at most nine significant digits, including
+  trailing zeros, and three exponent digits. Longer fields raise
+  OVERFLOW. This applies to literals, VAL, DATA read as numbers and
+  numeric INPUT. Results use 32-bit floating point with seven displayed
+  digits. See [maths accuracy](../docs/differences.md#d7-maths-functions-bz-14-bz-31-bz-32).
+  Whole powers of exact powers of two also use repeated squaring for
+  exponents beyond 64. Large trig arguments lose accuracy above about
+  6,400 radians.
+* Each DEF reserves 18 token bytes for its body. A nested function call
+  must leave 2,048 bytes of CPU stack for evaluating its body. Expressions
+  have 32 value slots. Exhausting either guard raises OUT OF MEMORY.
+
+## Build and test
+
+Use Node 20 or later with the TAS and Tecos checkouts and their
+dependencies installed. Run these commands from the BAZ repository root.
+The assembler comes from the TAS revision used for this build.
+
+```sh
+mkdir -p base/build
+git -C ../tas show f3c4001f2610017dacbac2b2cd5093ccf3e75a9b:dist/TAS.COM > base/build/TAS.COM
+node base/build.mjs ../tas base/build/TAS.COM
+node base/test.mjs ../tecos
+node base/maths.mjs ../tecos
+```
+
+The build assembles twice, compares bytes and checks the memory layout
+and provisional 20 KiB ceiling. Copy `base/build/BASE.COM` to a test disk. The tests
+boot disposable copies of the Tecos starter disk, exercise BASIC programs
+and time statements. A simulated port supplies changing input for WAIT.
+The maths test runs the project's 108 reference vectors through the Z80
+routines. It compares extreme trig inputs beyond the documented accuracy
+range with the distributed BAZ. It reports those results separately.

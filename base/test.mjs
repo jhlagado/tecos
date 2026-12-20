@@ -10,18 +10,28 @@ const { CpmVolume } = await import(root+'/tools/lib/cpmfs.mjs')
 const rom = readFileSync(root+'/dist/tecos.rom')
 const symbols = symbolsFromD8(JSON.parse(readFileSync(root+'/dist/tecos.d8.json')))
 const disk = readFileSync(root+'/dist/starter.img')
-const binary = readFileSync(new URL('build/BAZ.COM', import.meta.url))
+const binary = readFileSync(new URL('build/BASE.COM', import.meta.url))
 
-function run(source, input, port, measure) {
+function boot(source, primeSerial = false) {
   const image = new Uint8Array(disk)
   const volume = findVolume(parseContainer(image), 'A')
   const files = new CpmVolume(volumePayload(image,volume),volume.g,{ readOnly:false })
   for (const { name } of files.list())
-    if (['BAZ.COM','M.BAS','TED.SES','TED.ERR','BAZC.RTL'].includes(name)) files.erase(name)
-  files.write('BAZ.COM',binary)
+    if (['BASE.COM','M.BAS','TED.SES','TED.ERR','BAZC.RTL'].includes(name)) files.erase(name)
+  files.write('BASE.COM',binary)
   files.write('M.BAS',Buffer.from(source+'\n'),{text:true})
   const m = new Machine({rom,symbols,sdImage:image,tms:true,matrix:true,clock:new Date('2026-01-01T12:00:00Z')})
   m.runUntil(()=>m.ready(),100e6,'boot')
+  // Exercise the serial console first so the UART has received its priming byte.
+  if (primeSerial) {
+    m.command('CON TTY')
+    m.command('CON VDP 40')
+  }
+  return { m, files }
+}
+
+function run(source, input, port, measure) {
+  const { m, files } = boot(source)
   const reads = [42, 0, 1, 128, 128, 128, 0]
   const writes = []
   if (port) {
@@ -30,20 +40,28 @@ function run(source, input, port, measure) {
     io.read = p => (p & 255) === 85 ? reads.shift() : read(p)
     io.write = (p,v) => (p & 255) === 85 ? writes.push(v) : write(p,v)
   }
-  m.type('BAZ M\r')
-  m.runUntil(()=>m.text().includes('BAZ M'),30e6,'command')
+  m.type('BASE M\r')
+  m.runUntil(()=>m.pc===s.EDWAIT,50e6,'editor')
+  const start = m.output.length
+  m.type('\x12')
   if (measure) measure(m)
   if (input) m.type(input+'\r')
-  const output = m.expect(/A:SYSTEM>$/,{maxCycles:50e6}).split('BAZ M').at(-1)
+  m.expect(/\[Edit\]$/, { from:start, maxCycles:80e6 })
+  const output = m.text(start).split('\x1b[H').at(-1).replace(/\[Edit\]$/,'')
   assert(!files.list().some(e=>e.name==='TED.ERR'))
   if (port) {
     assert.deepEqual(writes,[37])
     assert.deepEqual(reads,[])
   }
-  return output.replace(/A:SYSTEM>$/,'').trim().replace(/\s+/g,' ')
+  return output.trim().replace(/\s+/g,' ')
 }
 
 const cases = [
+  ['disk','OPEN 1,"A:SCORE.DAT","W":PRINT#1,42:CLOSE 1\n20 OPEN 2,"A:SCORE.DAT","R":INPUT#2,X:CLOSE 2:PRINT X','42'],
+  ['get file','OPEN 1,"D.DAT","W":PRINT#1,"Z7":CLOSE 1\n20 OPEN 1,"D.DAT","R":GET#1,A$,K%:CLOSE 1:PRINT A$;K%','Z 7'],
+  ['disk records','OPEN 1,"S.DAT","W":FOR I%=1 TO 80:PRINT#1,I%:NEXT:CLOSE 1\n20 OPEN 1,"S.DAT","R":FOR I%=1 TO 80:INPUT#1,N%:NEXT:CLOSE 1:PRINT N%','80'],
+  ['bad input','OPEN 1,"S.DAT","W":PRINT#1,"BAD":CLOSE 1\n20 OPEN 1,"S.DAT","R":INPUT#1,N%','?FILE I/O ERROR IN 20'],
+  ['channel recovery','OPEN 1,"S.DAT","W":ON ERROR GOTO 30\n20 OPEN 1,"TTY:"\n30 PRINT#1,19:CLOSE 1:OPEN 1,"S.DAT","R":INPUT#1,N%:PRINT N%','19'],
   ['math','PRINT SQR(2),9^.5,(-2)^3,EXP(1)','1.414214 3 -8 2.718282'],
   ['angles','PRINT LOG(1),SIN(0),COS(0),TAN(0),ATN(1)','0 0 1 0 .7853981'],
   ['domain','PRINT SQR(-1)','?ILLEGAL QUANTITY ERROR IN 10'],
@@ -86,6 +104,70 @@ for (const n of ['1.23456789E+001','1.234567891','1E0001']) {
 }
 // Nested functions can grow the CPU stack before using any value slots.
 const s = JSON.parse(readFileSync(new URL('build/symbols.json',import.meta.url)))
+function editorSession() {
+  const { m, files } = boot('10 PRINT "ORIGINAL"', true)
+  const wait = () => m.runUntil(()=>m.pc===s.EDKEY &&
+    word(m.cpu.cpu.sp)===s.EDWAIT+3,80e6,'edit')
+  const word = addr => m.read(addr) + 256*m.read(addr+1)
+  const source = () => String.fromCharCode(...Array.from(
+    { length:word(s.TEXTEND)-s.TEXTBASE }, (_,i)=>m.read(s.TEXTBASE+i)))
+  const edit = keys => {
+    m.type(keys)
+    wait()
+  }
+  const execute = expected => {
+    const start = m.output.length
+    m.type('\x12')
+    m.runUntil(()=>m.pc===s.EDDONE,80e6,'run')
+    assert(m.text(start).includes(expected),m.text(start))
+    m.runUntil(()=>m.pc===s.EDKEY,20e6,'pause')
+    edit(' ')
+  }
+  edit('BASE\r')
+  edit('10 PRINT 42\r20 PRINT 1/0')
+  assert.deepEqual(m.screen().slice(1,3),['10 PRINT 42','20 PRINT 1/0'])
+  execute('?DIVISION BY ZERO ERROR IN 20')
+  assert.equal(word(s.CURSOR),s.TEXTBASE+12)
+  edit('\x0b\x082')
+  execute('.5')
+  edit('\x13A:ABCDEFGH.BASX\r ')
+  assert(!files.list().some(f=>f.name==='ABCDEFGH.BAS'))
+  edit('\x13M.BAS\r')
+  assert.equal(word(s.TEXTEND)-s.TEXTBASE,24)
+  const saved = source()
+  assert.equal(saved,'10 PRINT 42\r20 PRINT 1/2')
+  edit('\x08'+'4')
+  edit('\x0fYM.BAS\r')
+  assert.equal(source(),saved)
+  execute('.5')
+  edit('\x04\x0b\r30 OPEN 1,"TTY:":PRINT#1,"SERIAL":CLOSE 1')
+  execute('.5')
+  assert(m.serialText().includes('SERIAL\r\n'))
+  edit('\r40 OPEN 1,"M.BAS","W":PRINT#1,"PARTIAL":PRINT 1/0')
+  execute('DIVISION BY ZERO ERROR IN 40')
+  execute('DIVISION BY ZERO ERROR IN 40')
+  edit('\x0fYM.BAS\r')
+  assert.equal(source(),saved)
+  edit('\x04\x0b\r30 OPEN 1,"TTY:":GET#1,A$,B$:PRINT LEN(A$);ASC(B$):INPUT#1,N%:PRINT N%:CLOSE 1')
+  const mark = m.output.length
+  m.type('\x12')
+  for (const byte of [0,26,...Buffer.from('317\r')]) {
+    m.runUntil(()=>m.pc===m.sym('BREADER'),30e6,'serial read')
+    m.tec1g.queueSerial([byte])
+    m.runUntil(()=>m.pc===m.sym('BRDRX'),20e6,'reader')
+    assert.equal(m.cpu.cpu.a,byte)
+  }
+  m.runUntil(()=>m.pc===s.EDDONE,30e6,'serial return')
+  assert.match(m.text(mark),/1 +26 +\r\n 317/)
+  m.runUntil(()=>m.pc===s.EDKEY,20e6,'pause')
+  edit(' ')
+  m.type('\x11Y')
+  m.runUntil(()=>m.ready(),80e6,'shell')
+  assert(!files.list().some(f=>f.name.startsWith('M.~')))
+  console.log('Editor round trip passed')
+}
+editorSession()
+if (process.argv.includes('--editor')) process.exit(0)
 function checkStack(machine) {
   machine.runUntil(()=>machine.pc===s.RUNSTMT,20e6,'first statement')
   machine.runUntil(()=>{

@@ -24,7 +24,7 @@ runProg:
   call RT_RSW    ; claim RST 1 to 5
   call varInit   ; the cells, zeroed
   call dtReset   ; READ from the start
-  ld hl,ProgBase ; the first line
+  ld hl,(ProgBase) ; the first line
 
 ; Start the line whose header is at HL.
 ; A zero length ends the program. The
@@ -99,6 +99,10 @@ runHigh:
   jp z,xResume
   cp $D8         ; CALL
   jp z,xCall
+  cp $9F
+  jp z,xOpen
+  cp $A0
+  jp z,xClose
   cp $A1         ; GET
   jp z,xGet
   cp $DF         ; SWAP
@@ -202,7 +206,7 @@ lrAddr:
 ; BC change.
 
 findLine:
-  ld hl,ProgBase
+  ld hl,(ProgBase)
 
 flLoop:
   ld c,(hl)      ; its length
@@ -266,7 +270,7 @@ xPrint:
   ex de,hl       ; HL = its bytes
   inc b
   dec b          ; empty?
-  call nz,RT_PRINT
+  call nz,ioPrint
   jr xpDrop      ; the slot freed
 
 ; A number, as BAZC's code prints it:
@@ -279,7 +283,7 @@ xpNum:
   ld a,32
   ld (de),a
   inc b
-  call RT_PRINT
+  call ioPrint
 
 xpDrop:
   pop hl
@@ -288,8 +292,9 @@ xpDrop:
 
 xpNl:
   push hl        ; RT_EOL loses it
-  call RT_EOL    ; CR LF
+  call ioEol    ; CR LF
   pop hl
+  call ioReset
   rst $28        ; and on
 
 ;                ; or , then the end: no newline.
@@ -300,6 +305,7 @@ xpSemi:
 xpAfter:
   call atEnd
   jr nz,xPrint
+  call ioReset
   rst $28
 
 xpComma:
@@ -317,7 +323,7 @@ xpSpace:
   push hl
   ld hl,Space    ; one space
   ld b,1
-  call RT_PRINT
+  call ioPrint
   pop hl
   pop bc
   djnz xpSpace   ; all of them

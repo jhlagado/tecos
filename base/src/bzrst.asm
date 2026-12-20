@@ -18,13 +18,13 @@ rstEnd:
 ; does not run.
 
 StmtTab:  DW    xEnd,xFor,xNext,xData
-          DW    notImpl,xInput,xDim
+          DW    xInFile,xInput,xDim
           DW    xRead,xLetV,xGoto
           DW    notImpl,xIfInt,xRest
           DW    xGosub,xReturn,notImpl
           DW    xEnd,xOn,xWait,notImpl
           DW    notImpl,notImpl,xDef
-          DW    xPoke,notImpl,xPrint
+          DW    xPoke,xPrFile,xPrint
 
 xcls:
   push hl

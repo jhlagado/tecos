@@ -20,7 +20,7 @@ function runner(stock) {
     s.BZSTKTOP = 0x7800
     s.BZSTACK = 0x7000
   }
-  mem.set(read(stock ? '../dist/BAZ.COM' : 'build/BAZ.COM'), 256)
+  mem.set(read(stock ? '../dist/BAZ.COM' : 'build/BASE.COM'), 256)
   const entries = ['sqrt', null, 'log', 'exp', 'cos', 'sin', 'tan', 'atan']
   const traps = new Map([[s.QHOOK,'ILLEGAL QUANTITY'],[s.OHOOK,'OVERFLOW'],[s.DHOOK,'DIVISION BY ZERO']])
   if (stock) traps.clear()

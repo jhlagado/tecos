@@ -55,6 +55,8 @@ errLine:  DW    0
 errCode:  DB    0
 
 raiseNow:
+  ld (FaultNo),hl
+  call ioReset
   push hl
   ld hl,(errTrap)
   ld a,h

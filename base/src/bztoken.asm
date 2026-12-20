@@ -1,5 +1,4 @@
-; BAZ's tokenizer: a source line, where
-; it lies in the read window, becomes a
+; One source line becomes a tokenised
 ; program line in one pass. A program
 ; line is a word, its length with this
 ; header, a word, its number, its tokens
@@ -41,26 +40,10 @@ BZDATA    EQU   $0B
 BZNUM     EQU   $0C
 BZF32     EQU   $0E
 
-; Set up the tables: the 768-byte read
-; window and its end byte from the page
-; under the ceiling down, then the
-; names, four bytes
-; each, growing down as they are added.
-; The tokens must stay below the names.
-; The hash table of slot numbers is in
-; the decimal parser's work, and KTAB
-; in the evaluation slots, neither used
-; until the program runs. Its strings
-; reach the ceiling, over tables it no
-; longer needs. Main registers change.
-
-
-; Fill KTAB from the keyword lists. For
-; each first letter, a keyword's second
-; letter sets its bit; a second byte
-; that is not a letter sets bit 26,
-; which then always allows a try. Main
-; registers change.
+; At each Run the source stays below
+; the tokens. Four-byte name entries
+; grow down from the TPA ceiling, then
+; give way to strings during execution.
 
 bzLine:
   ld (LStart),hl
@@ -112,7 +95,7 @@ blnEnd:
 ; Above the last number, unless first.
 
   ld hl,(PEnd)
-  ld bc,ProgBase
+  ld bc,(ProgBase)
   or a
   sbc hl,bc
   jr z,blFirst
@@ -285,9 +268,7 @@ tkNameA:
   jp tkName
 
 ; A control byte ends the line: CR, LF
-; or ^Z. A tab is a space. A zero is the
-; window's end: the line ran past 255
-; bytes. Any other is refused.
+; or ^Z. A tab is a space.
 
 tkCtrl:
   cp 9           ; a tab
@@ -299,19 +280,7 @@ tkCtrl:
   cp 26          ; ^Z
   jr z,tkEol
 
-; A zero at the window's end means the
-; line ran past 255 bytes; elsewhere it,
-; like other controls, is refused.
-
 badCtrl:
-  or a           ; a zero?
-  jp nz,badByte
-  push hl
-  ld bc,(WEnd)
-  or a           ; clear borrow
-  sbc hl,bc      ; at the window's end?
-  pop hl
-  jp z,longLine
   jp badByte
 
 ; The line's end, A its byte: check its

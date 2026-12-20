@@ -256,7 +256,7 @@ FN_CALL:
 
   push de        ; argument slot
   push hl        ; running flag
-  ld de,BzStack+FNROOM
+  ld de,FnFloor
   ld hl,0
   add hl,sp      ; SP now
   or a           ; for the SBC

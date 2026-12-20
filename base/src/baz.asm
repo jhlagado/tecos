@@ -1,14 +1,7 @@
-; Read a .BAS file through a 768-byte
-; window and tokenise each line in one
-; pass before running the program.
-
-; The tokens start at ProgBase. After
-; loading, the buffer and scratch cells
-; replace the loader's first bytes. The
-; stack grows down through the rest.
+; BASE resident interpreter and editor.
 
   ORG $0100
-  jp bzMain      ; past the runtime
+  jp edMain      ; past the runtime
 
 ; The compiled runtime, bound for BAZ,
 ; from 0103h: see BAZRT.INC.
@@ -26,189 +19,8 @@
 PEnd      EQU   RT_CTX+2
 FirstD    EQU   RT_CTX+4
 
-; Scratch is written before use. INPUT
-; targets may evaluate maths functions,
-; so their storage stays separate.
-
-InPrm     EQU   $+0
-InList    EQU   $+2
-Incur     EQU   $+4
-INPROMP   EQU   $+6
-INRET     EQU   $+8
-INEXIT    EQU   $+10
-INSP      EQU   $+12
-INPTR     EQU   $+14
-INTEXT    EQU   $+16
-INDEST    EQU   $+18
-INPLEN    EQU   $+20
-INLEFT    EQU   $+21
-INLEN     EQU   $+22
-INKIND    EQU   $+23
-INTAKEN   EQU   $+24
-INKEY     EQU   $+25
-INRPEND   EQU   $+26
-INBUF     EQU   $+27
-MQ        EQU   $+109
-MROOT     EQU   $+115
-MREM      EQU   $+118
-MT        EQU   $+122
-MSQEX     EQU   $+126
-MN        EQU   $+128
-MFDST     EQU   $+130
-MFPX      EQU   $+132
-MSIGN     EQU   $+133
-MFLAG1    EQU   $+134
-MFLAG2    EQU   $+135
-MQSUM     EQU   $+136
-BzStack   EQU   $+137
-
-; Set the stack and the tables, then
-; open the file the command line names:
-; NAME.BAS when no type is given.
-
-bzMain:
-  ld sp,LoadTop
-  ld hl,(6)      ; the ceiling
-  ld l,0         ; down to a page
-  dec hl         ; last byte below page
-  ld (Wlim),hl
-  dec h          ; 768-byte window
-  dec h
-  dec h
-  ld (Win),hl
-  ld (MemTop),hl
-  xor a          ; no names yet
-  ld (NSlots),a
-  ld a,($5D)     ; the name's first
-  cp 32          ; no name?
-  jp z,usage
-  ld a,($65)     ; the type
-  cp 32          ; none given?
-  jr nz,openIt
-  ld hl,BasType
-  ld de,$65      ; the FCB type
-  ld bc,3        ; BAS
-  ldir
-
-openIt:
-  xor a          ; a fresh open
-  ld ($68),a     ; the extent
-  ld ($7C),a     ; the record
-  ld de,$5C      ; the FCB
-  ld c,15        ; open the file
-  call 5
-  inc a          ; FFh: not found
-  jp z,noFile
-  ld hl,ProgBase
-  ld (PEnd),hl   ; no tokens yet
-  ld hl,(Win)
-  ld (WPtr),hl   ; the window empty
-  ld (WEnd),hl
-  call refill    ; and filled
-
-; Store lines until the end of the
-; text. Before each, at least 256 bytes
-; must be in the window, so a line of
-; at most 255 lies whole within it,
-; unless the file ends first.
-
-lines:
-  ld a,(EofF)
-  or a           ; the file all read?
-  jr nz,lNow
-  ld hl,(WEnd)
-  ld de,(WPtr)
-  or a           ; clear borrow
-  sbc hl,de      ; the bytes left
-  ld a,h
-  or a           ; 256 or more?
-  jr nz,lNow
-  call shift     ; the rest down
-  call refill    ; and more after
-
-lNow:
-  ld hl,(WPtr)
-  ld a,(hl)
-  cp 26          ; the text's end?
-  jr z,loaded
-  call bzLine    ; HL past the line
-  ld (WPtr),hl
-  jr lines
-
-; The text is loaded: end the program
-; and run it.
-
-loaded:
-  ld hl,(PEnd)
-  ld (hl),0      ; the program's end
-  inc hl
-  ld (hl),0
-  ld sp,BzStkTop
-  jp runProg
-
-refill:
-  ld a,(EofF)
-  or a           ; already at its end
-  ret nz
-
-rfLoop:
-  ld hl,(WEnd)
-  ld de,128      ; a record
-  add hl,de
-  ld de,(Wlim)
-  or a           ; clear borrow
-  sbc hl,de      ; room for it?
-  jr z,rfRead
-  jr nc,rfFull
-
-rfRead:
-  ld de,$5C      ; the FCB
-  ld c,20        ; read a record
-  call 5
-  or a           ; the file's end?
-  jr nz,rfEof
-  ld hl,$80      ; the record
-  ld de,(WEnd)
-  ld bc,128
-  ldir           ; into the window
-  ld (WEnd),de   ; one more record
-  jr rfLoop
-
-rfEof:
-  ld a,1
-  ld (EofF),a    ; all read
-  ld a,26
-  jr rfEnd
-rfFull:
-  xor a
-rfEnd:
-  ld hl,(WEnd)
-  ld (hl),a
-  ret
-
-; Move the unread bytes, WPtr to WEnd,
-; to the window's start. Main registers
-; change.
-
-shift:
-  ld hl,(WEnd)
-  ld de,(WPtr)
-  or a           ; clear borrow
-  sbc hl,de      ; how many
-  ld b,h
-  ld c,l         ; BC = the count
-  ex de,hl       ; HL = WPtr
-  ld de,(Win)
-  ld a,b
-  or c           ; nothing to move?
-  jr z,shDone
-  ldir
-
-shDone:
-  ld (WEnd),de   ; the new end
-  ld hl,(Win)
-  ld (WPtr),hl   ; read from the start
-  ret
+%include "EDITOR.ASM"
+%include "FILES.ASM"
 
 ; Reserve two bytes for each source
 ; byte, two extra per digit, four per
@@ -288,51 +100,7 @@ lrFar:
   pop de
   ret
 
-; Errors: print the message and end.
-
-usage:
-  ld de,MsgUse
-  jr fail        ; no name given
-
-noFile:
-  ld de,MsgNof
-  jr fail        ; not found
-
-badByte:
-  ld de,MsgBad
-  jr fail        ; not ASCII
-
-longLine:
-  ld de,MsgLong
-
-; Print the loader diagnostic at DE
-; and return to the command prompt.
-
-fail:
-  ld c,9
-  call 5
-  ld c,0         ; BDOS 0: warm boot,
-  jp 5           ; as the runtime does
-
-BasType:  DB    "BAS"
-MsgUse:   DB    "Usage: BAZ [d:]name"
-          DB    13,10,"$"
-MsgNof:   DB    "File not found"
-          DB    13,10,"$"
-MsgBad:   DB    "Invalid source byte"
-          DB    13,10,"$"
-MsgLong:  DB    "Line too long"
-          DB    13,10,"$"
-
 Win       EQU   LoadTop+2
-Wlim      EQU   LoadTop+4
-WPtr      EQU   LoadTop+6
-WEnd      EQU   LoadTop+8
-EofF      EQU   LoadTop+10
-
-; Only a fresh load enters the scanner.
-; After loading, SP grows down through
-; its code and tables.
 
 LoadBase:
 %include "BZTOKEN.ASM"
@@ -341,9 +109,7 @@ LoadBase:
 %include "UPPER.ASM"
 %include "KEYWORDS.INC"
 LoadEnd:
-BzStkTop:
 
-; The stack ends below these routines.
 
 TailBase:
 %include "BZMISC.ASM"
@@ -1469,4 +1235,47 @@ MVBASE:   DS    32
           DB    $4C,$37,$49,$3F
           DB    $00,$00,$80,$42
 
-ProgBase:
+ImageEnd:
+Work      EQU   ImageEnd
+BzStack   EQU   Work+137
+BzStkTop  EQU   BzStack+2232
+FileFCB   EQU   BzStkTop
+Record    EQU   FileFCB+36
+TextBase  EQU   Record+128
+
+; Scratch is written before use. INPUT
+; targets may evaluate maths functions,
+; so their storage stays separate.
+
+InPrm     EQU   Work+0
+InList    EQU   Work+2
+Incur     EQU   Work+4
+INPROMP   EQU   Work+6
+INRET     EQU   Work+8
+INEXIT    EQU   Work+10
+INSP      EQU   Work+12
+INPTR     EQU   Work+14
+INTEXT    EQU   Work+16
+INDEST    EQU   Work+18
+INPLEN    EQU   Work+20
+INLEFT    EQU   Work+21
+INLEN     EQU   Work+22
+INKIND    EQU   Work+23
+INTAKEN   EQU   Work+24
+INKEY     EQU   Work+25
+INRPEND   EQU   Work+26
+INBUF     EQU   Work+27
+MQ        EQU   Work+109
+MROOT     EQU   Work+115
+MREM      EQU   Work+118
+MT        EQU   Work+122
+MSQEX     EQU   Work+126
+MN        EQU   Work+128
+MFDST     EQU   Work+130
+MFPX      EQU   Work+132
+MSIGN     EQU   Work+133
+MFLAG1    EQU   Work+134
+MFLAG2    EQU   Work+135
+MQSUM     EQU   Work+136
+
+FnFloor   EQU   BzStack+FNROOM
