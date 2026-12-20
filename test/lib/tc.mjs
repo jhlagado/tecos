@@ -23,7 +23,7 @@ export const tcSym = (name) => {
 export const edSym = (name) => tcSym(name.toUpperCase() === "CONIN" ? "EDCONIN" : name);
 
 // Matrix keys, numbered row * 8 + bit as Tecos numbers them.
-export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, VIEW: "v", EDIT: "e", RENAME: "r", COPY: "c", MOVE: "m", DRIVE: "d", DEL: "\b", QUIT: "q", YES: "y" };
+export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, ONE: 0x14, VIEW: "v", EDIT: "e", RENAME: "r", COPY: "c", MOVE: "m", DRIVE: "d", DEL: "\b", QUIT: "q", YES: "y" };
 
 /** A card of VOLUMES ({ geometry, label, mount, files }) with TC.COM, or TC, on A:. */
 export function tcCard(volumes, tc = TC.bytes) {

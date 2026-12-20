@@ -141,7 +141,7 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   const lines = body(startup).split("\r\n");
   const f = fkey(m, KEY.VIEW);
   cost("V on STARTUP.CMD", f);
-  assert.deepEqual(rows(m), [...lines.slice(0, 3).map((l) => pad(l.slice(0, 20))), pad("View: Esc returns")]);
+  assert.deepEqual(rows(m), [...lines.slice(0, 3).map((l) => pad(l.slice(0, 20))), "Esc Back     F1 Help"]);
   type(m, "zap\r\b\x13");
   assert.equal(rows(m)[3], pad("View only"), "no change while viewing");
   key(m, KEY.DOWN);
@@ -181,7 +181,7 @@ test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each
   const open = fkey(m, KEY.VIEW);
   cost(`V on DEMO.ASM, ${demo.length / 128} records`, open);
   assert.equal(len(m), text.length);
-  assert.deepEqual(rows(m), [...show(0).slice(0, 3), pad("View: Esc returns")]);
+  assert.deepEqual(rows(m), [...show(0).slice(0, 3), "Esc Back     F1 Help"]);
   const end = measure(m, () => ends(m, KEY.RIGHT));
   cost("Shift-Down to the end", end);
   const last = lines.length - 1; // the empty line after the last CR LF
@@ -408,7 +408,7 @@ test("TC.CLP and files of type $$$, $$0, BAK and BA0 open to view by E or Enter 
       const before = digest(m);
       fkey(m, by);
       assert.ok(inEditor(m), `${name} opens`);
-      assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, pad("View: Esc returns")], `${name} by ${by}`);
+      assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, "Esc Back     F1 Help"], `${name} by ${by}`);
       type(m, "Z");
       type(m, "\x13");
       assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, pad("View only")], `${name} takes no edit and no save`);

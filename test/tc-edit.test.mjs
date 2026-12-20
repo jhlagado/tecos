@@ -27,7 +27,7 @@ const lines = (i) => Array.from({ length: i + 1 }, (_, k) => `W${i} line ${k}\n`
 const W6 = lines(6).replace(/\n/g, "\r\n");
 const SYSTEM = { "ABCDEFGH.ASM": bytes(300), README: bytes(128) };
 const WORK = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`W${i}.TXT`, textFile(lines(i))]));
-const EDIT = ["W6 line 0", "W6 line 1", "W6 line 2", "Edit: ^S saves, Esc"].map((r) => r.padEnd(20));
+const EDIT = ["W6 line 0", "W6 line 1", "W6 line 2", "^S Save Esc  F1 Help"].map((r) => r.padEnd(20));
 const word16 = (m, name) => m.read(tcSym(name)) | (m.read(tcSym(name) + 1) << 8);
 
 /** The text at TC's text area, LENGTH bytes. */
@@ -113,6 +113,49 @@ test("E reads the current file into the editor and Escape returns directly to bo
   assert.deepEqual(m.violations, []);
 });
 
+test("F1 in the editor and viewer opens mode-specific help, preserving the text and selection", () => {
+  const m = tcMachine(card());
+  browse(m);
+  const pressHere = (key, mod) => press(m, key, mod, waiting);
+  const lcd = m.tec1g.state.lcdCtrl;
+  fkey(m, KEY.EDIT);
+  pressHere("X");
+  pressHere(KEY.DOWN, KEY.SHIFT);
+  const before = rows(m);
+  const cursor = [word16(m, "GAP"), word16(m, "TAIL"), word16(m, "SELOFF")];
+  assert.match(before[0], /^XW6 line 0.*\*$/);
+  const help = measure(m, () => {
+    pressHere(KEY.ONE, KEY.FN);
+    assert.equal(rows(m)[2], "^S/^Q Save  Esc Back");
+    assert.ok(!lcd.lcdCursorOn);
+    pressHere(KEY.DOWN);
+    assert.equal(rows(m)[0], "^X Cut   ^V Paste   ");
+    pressHere("Z");
+    pressHere(KEY.ONE, KEY.FN);
+  });
+  assert.deepEqual(rows(m), before);
+  assert.deepEqual([word16(m, "GAP"), word16(m, "TAIL"), word16(m, "SELOFF")], cursor);
+  assert.equal(m.read(edSym("SELON")), 1);
+  assert.ok(lcd.lcdCursorOn);
+  assert.deepEqual([help.reads, help.writes], [0, 0]);
+  assert.ok(help.edSp >= edSym("STKLO"), "help fits the editor stack");
+  pressHere(KEY.ESC); // clear the selection
+  pressHere(KEY.ESC); // discard question
+  pressHere(KEY.YES);
+
+  fkey(m, KEY.VIEW);
+  const view = rows(m);
+  pressHere(KEY.ONE, KEY.FN);
+  assert.equal(rows(m)[0], "Arrows Move         ");
+  pressHere(KEY.DOWN);
+  assert.equal(rows(m)[2], "^C Copy line(s)     ");
+  pressHere(KEY.ESC);
+  assert.deepEqual(rows(m), view);
+  assert.ok(inEditor(m));
+  pressHere(KEY.ESC);
+  quit(m);
+});
+
 test("V views without change; E's save to a protected drive is refused and discarded only on Y", () => {
   const m = tcMachine(withTransient(card()));
   assert.ok(transient(m));
@@ -121,7 +164,7 @@ test("V views without change; E's save to a protected drive is refused and disca
   const t = trace(m);
   const io = measure(m, () => {
     fkey(m, KEY.VIEW);
-    assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "View: Esc returns".padEnd(20)]);
+    assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "Esc Back     F1 Help"]);
     type(m, "X");
     assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "View only".padEnd(20)], "view mode takes no change");
     type(m, "\x13");

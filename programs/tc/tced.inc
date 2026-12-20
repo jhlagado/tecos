@@ -119,10 +119,36 @@ loop:
   call fix       ; Top, EdLeft, row
   call show
   call key       ; A: the key
+  cp KHELP
+  jr nz,.act
+  call edHelp
+  jr loop        ; keep the text view
+
+.act:
   ld hl,0
   ld (Msg),hl    ; no message
   call do
   jr loop
+
+; Hide the text cursor while reading
+; help and turn it on for the redraw.
+; The viewer gets the read-only keys.
+
+edHelp:
+  ld a,$0C
+  call edLcd
+  ld hl,HelpView
+  ld b,2         ; the viewer pages
+  ld a,(EdMode)
+  or a
+  jr z,.view
+  ld hl,HelpEd
+  ld b,4         ; edit, then view
+
+.view:
+  call help
+  ld a,$0E
+  jp edLcd
 
 ; Run key A's handler from EdKeys with
 ; A the key. Others are characters to
@@ -963,7 +989,12 @@ key:
   jr z,.par
   cp 'O'
   jr nz,.none
-  call more      ; F1 to F4: unused
+  call more
+  jr c,.none
+  cp 'P'         ; SS3 P is F1
+  jr nz,.none
+  ld a,KHELP
+  ret
 
 .none:
   ld a,KNONE
@@ -1043,8 +1074,8 @@ more:
 
 ; Messages, twenty cells each.
 
-HelpV:    DB    "View: Esc returns   "
-HelpE:    DB    "Edit: ^S saves, Esc "
+HelpV:    DB    "Esc Back     F1 Help"
+HelpE:    DB    "^S Save Esc  F1 Help"
 ViewMsg:  DB    "View only           "
 FullMsg:  DB    "Text full           "
 EdAsk:    DB    "Discard edits? Y/N  "

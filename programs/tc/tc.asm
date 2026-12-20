@@ -58,6 +58,7 @@ KHOME     EQU   KLEFT+4
 SHIFT     EQU   12
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
+KHELP     EQU   $90
 KNONE     EQU   $FF
 
 ; Notes, ten bytes each in Notes. A
@@ -264,6 +265,14 @@ start:
 main:
   call draw
   call getKey
+  cp KHELP
+  jr nz,.act
+  ld hl,HelpTC   ; browser key list
+  ld b,5         ; three rows per page
+  call help
+  jr main        ; redraw as before
+
+.act:
   ld hl,0
   ld (Shown),hl  ; and Left
   ld (Left1),hl  ; and Bat
@@ -1498,6 +1507,7 @@ VolMsg:   DB    "TC: no volume"
 %INCLUDE "tcops.asm"
 %INCLUDE "tcrun.asm"
 %INCLUDE "tcclip.asm"
+%INCLUDE "tchelp.asm"
 %INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

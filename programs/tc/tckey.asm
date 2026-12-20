@@ -20,7 +20,10 @@ getKey:
   jr nz,.none
   call escIn
   jr c,.none
-  jr .final
+  cp 'P'         ; SS3 P is F1
+  jr nz,.final
+  ld a,KHELP
+  ret
 
 .param:
   call escIn

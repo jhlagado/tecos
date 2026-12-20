@@ -41,8 +41,12 @@ not mounted, Commander starts as it does with no words at all.
 | D | Choose a drive and volume for this panel |
 | Backspace | Delete on this panel |
 | Q | Leave Commander |
+| F1 | Show the browser keys |
 
 Letters work in either case.
+
+F1 is Fn+1 on the TEC-1G. Help opens in the browser, viewer and editor.
+Up and Down change pages. Escape or F1 returns to your place.
 
 The volume line clears on the next key. That key still works. The
 picker shows drive letters and volume labels. A volume without a drive
@@ -140,7 +144,7 @@ delete. N or Escape cancels. Deletion has no undo. File operations can lose attr
 
 ## Quick edits
 
-V and E open text that fits in the available memory, about 20,000
+V and E open text that fits in the available memory, about 19,000
 bytes with nothing else resident. A larger file is refused as No room
 and is left untouched. Use TED for large files. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.

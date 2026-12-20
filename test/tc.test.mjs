@@ -120,6 +120,31 @@ test("Space marks and advances, stops at the last file, and fills its triangle w
   quit(m);
 });
 
+test("F1 opens browser help and returns to the same drive, cursor and marks", () => {
+  const m = tcMachine(twoVolumes());
+  launch(m);
+  press(m, KEY.TAB);
+  press(m, KEY.SPACE);
+  press(m, KEY.RIGHT);
+  const before = rows(m);
+  const footer = "Up/Dn Page  Esc Back";
+  const help = measure(m, () => {
+    press(m, KEY.ONE, KEY.FN);
+    assert.deepEqual(rows(m), ["V View   E Edit", "C Copy   M Move", "R Rename  BS Delete", footer].map((r) => r.padEnd(20)));
+    press(m, KEY.UP);
+    assert.equal(rows(m)[0], "Shift+Enter Run args");
+    press(m, KEY.DOWN);
+    assert.equal(rows(m)[0], "V View   E Edit     ");
+    press(m, KEY.QUIT);
+    assert.equal(rows(m)[3], footer, "browser commands do not act inside help");
+    press(m, KEY.ESC);
+  });
+  assert.deepEqual(rows(m), before);
+  assert.deepEqual([help.reads, help.writes], [0, 0]);
+  assert.ok(help.sp >= tcSym("STKBASE"), "help fits the browser stack");
+  quit(m);
+});
+
 test("each panel keeps its own cursor, top row and marks, and a cached Tab or step reads nothing", () => {
   const m = tcMachine(twoVolumes());
   launch(m);
