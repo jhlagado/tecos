@@ -1,4 +1,4 @@
-// KG-TC1: Tec Commander's read-only browser. TC.COM, built by TAS, on the
+// KG-TC1: Tec Commander's read-only browser. TECO.COM, built by TAS, on the
 // ROM's LCD console with the matrix keyboard and two mounted volumes: four
 // full 8.3 rows, one combined marker cell, independent cursors and marks,
 // Tab's orientation row, paging, empty and full directories, extents
@@ -84,7 +84,7 @@ test("TC opens on four full rows with the orientation row, which the next key re
     row(" ", "BIG.DAT", 40960),
     "→A:SYSTEM     B:WORK",
   ]);
-  assert.deepEqual(panel(m, 0), { count: 4, cursor: 0, top: 0 }, "HIDDEN.SYS left out, BIG.DAT's three extents one row, TC.COM last");
+  assert.deepEqual(panel(m, 0), { count: 4, cursor: 0, top: 0 }, "HIDDEN.SYS left out, BIG.DAT's three extents one row, TECO.COM last");
   const step = measure(m, () => press(m, KEY.DOWN));
   cost("cached step", step);
   assert.equal(step.reads, 0);
@@ -93,7 +93,7 @@ test("TC opens on four full rows with the orientation row, which the next key re
     row(" ", "ABCDEFGH.ASM", 384),
     row(">", "README", 128),
     row(" ", "BIG.DAT", 40960),
-    row(" ", "TC.COM", TC_SIZE),
+    row(" ", "TECO.COM", TC_SIZE),
   ], "the covered row repainted by the key, which also moved");
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -109,7 +109,7 @@ test("Space marks and advances, stops at the last file, and fills its triangle w
   assert.equal(lcd[60], 0x7e, "the active drive uses the built-in arrow");
   press(m, KEY.SPACE);
   assert.deepEqual(rows(m).map((r) => r[0]), ["+", ">", " ", " "]);
-  repeat(m, KEY.SPACE, 3); // README, BIG.DAT, then TC.COM: marked, and the last stays current
+  repeat(m, KEY.SPACE, 3); // README, BIG.DAT, then TECO.COM: marked, and the last stays current
   assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", "*"]);
   assert.equal(lcd[60], 6, "the marked current file uses the filled triangle");
   press(m, KEY.SPACE); // the last again: unmarked
@@ -162,7 +162,7 @@ test("each panel keeps its own cursor, top row and marks, and a cached Tab or st
   const m = tcMachine(twoVolumes());
   launch(m);
   repeat(m, KEY.DOWN, 2);
-  press(m, KEY.SPACE); // BIG.DAT marked, cursor on TC.COM
+  press(m, KEY.SPACE); // BIG.DAT marked, cursor on TECO.COM
   const a = rows(m);
   const scan = { cycles: 0 };
   let waiting, shownAt = 0;
@@ -191,7 +191,7 @@ test("each panel keeps its own cursor, top row and marks, and a cached Tab or st
   assert.deepEqual(Object.keys(back.bdos), ["6"], "no BDOS call but the console's: no 17, 18 or 35");
   assert.deepEqual(rows(m).slice(0, 3), a.slice(0, 3), "A: as it was left");
   press(m, KEY.UP);
-  assert.deepEqual(rows(m), [row(" ", "ABCDEFGH.ASM", 384), row(" ", "README", 128), row("*", "BIG.DAT", 40960), row(" ", "TC.COM", TC_SIZE)]);
+  assert.deepEqual(rows(m), [row(" ", "ABCDEFGH.ASM", 384), row(" ", "README", 128), row("*", "BIG.DAT", 40960), row(" ", "TECO.COM", TC_SIZE)]);
   const right = measure(m, () => press(m, KEY.RIGHT));
   assert.equal(right.reads, 0);
   assert.deepEqual(Object.keys(right.bdos), ["6"]);
@@ -332,7 +332,7 @@ test("Q gives back the screen, the prompt and every CGRAM byte the program befor
   cost("Q to the next prompt", exit);
   assert.equal(exit.reads, 0);
   assert.deepEqual(cgram(m), guest, "all eight slots back");
-  assert.deepEqual(shown, [before[1], before[2], before[3].replace("A:SYSTEM>  ", "A:SYSTEM>TC"), blank], "the console's text, TC's line included, as TC found it");
+  assert.deepEqual(shown, [before[1], before[2], before[3].replace("A:SYSTEM>    ", "A:SYSTEM>TECO"), blank], "the console's text, TECO's line included, as Commander found it");
   assert.match(rows(m)[3], /^A:SYSTEM> *$/, "the next prompt");
   m.typeMatrix("ECHO still here\r");
   m.runUntil(() => m.ready(), 400_000_000, "ECHO after TC");
@@ -381,7 +381,7 @@ test("a different ABI signature is refused before TC writes anything", () => {
   e.via.stop();
   assert.deepEqual(e.snap(), before);
   m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /TC needs Tecos ABI 6\.6/);
+  assert.match(rows(m).join(""), /TECO needs Tecos ABI 6\.6/);
   assert.deepEqual(m.violations, []);
 });
 
@@ -492,23 +492,23 @@ const THREE = () => {
   ]);
 };
 
-const PLAIN = [row(">", "A1.TXT", 128), row(" ", "TC.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), "→A:SYSTEM     B:WORK"];
+const PLAIN = [row(">", "A1.TXT", 128), row(" ", "TECO.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), "→A:SYSTEM     B:WORK"];
 
 test("the tail chooses both drives, the active panel and the file under the cursor", () => {
   const cases = [
-    ["TC B: C:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK       C:MORE"]],
-    ["TC C: A:A1.TXT", [row(">", "A1.TXT", 128), row(" ", "TC.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), "".padEnd(20)]],
-    ["TC B:B6.TXT", [row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128), row(">", "B6.TXT", 128)]],
-    ["TC C: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
-    ["TC B:GONE.TXT", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK     A:SYSTEM"]],
-    ["TC C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), "→C:MORE     A:SYSTEM"]],
-    ["TC B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK     A:SYSTEM"]],
-    ["TC B: C:GONE.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      →C:MORE"]],
-    ["TC B: C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      →C:MORE"]],
+    ["TECO B: C:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK       C:MORE"]],
+    ["TECO C: A:A1.TXT", [row(">", "A1.TXT", 128), row(" ", "TECO.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), "".padEnd(20)]],
+    ["TECO B:B6.TXT", [row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128), row(">", "B6.TXT", 128)]],
+    ["TECO C: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
+    ["TECO B:GONE.TXT", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK     A:SYSTEM"]],
+    ["TECO C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), "→C:MORE     A:SYSTEM"]],
+    ["TECO B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK     A:SYSTEM"]],
+    ["TECO B: C:GONE.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      →C:MORE"]],
+    ["TECO B: C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      →C:MORE"]],
     // D: is a valid drive with no volume on it: each of these is a plain start.
-    ["TC B: B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK       B:WORK"]],
-    ["TC B: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
-    ...["TC D: C:", "TC B: D:", "TC D:A1.TXT C:", "TC B: D:A1.TXT", "TC D: C:C2.TXT", "TC Q: C:"].map((line) => [line, PLAIN]),
+    ["TECO B: B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK       B:WORK"]],
+    ["TECO B: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
+    ...["TECO D: C:", "TECO B: D:", "TECO D:A1.TXT C:", "TECO B: D:A1.TXT", "TECO D: C:C2.TXT", "TECO Q: C:"].map((line) => [line, PLAIN]),
   ];
   for (const [line, want] of cases) {
     const m = tcMachine(THREE());
@@ -521,7 +521,7 @@ test("the tail chooses both drives, the active panel and the file under the curs
 
 test("a restored right panel keeps its side: Tab shows the left drive asked for", () => {
   const m = tcMachine(THREE());
-  launch(m, "TC C: B:B2.TXT");
+  launch(m, "TECO C: B:B2.TXT");
   press(m, KEY.TAB);
   assert.deepEqual(rows(m), [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), "→C:MORE       B:WORK"]);
   quit(m);
@@ -529,10 +529,10 @@ test("a restored right panel keeps its side: Tab shows the left drive asked for"
 
 test("one volume: both words can name it, and a second drive asked for is a plain start", () => {
   const one = () => tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } }]);
-  const tc = row(" ", "TC.COM", TC.bytes.length + (-TC.bytes.length & 127));
+  const tc = row(" ", "TECO.COM", TC.bytes.length + (-TC.bytes.length & 127));
   for (const [line, want] of [
-    ["TC A: A:TC.COM", [row(" ", "A1.TXT", 128), tc.replace(" ", ">"), "".padEnd(20), "".padEnd(20)]],
-    ["TC A: B:A1.TXT", [row(">", "A1.TXT", 128), tc, "".padEnd(20), "→A:SYSTEM   A:SYSTEM"]],
+    ["TECO A: A:TECO.COM", [row(" ", "A1.TXT", 128), tc.replace(" ", ">"), "".padEnd(20), "".padEnd(20)]],
+    ["TECO A: B:A1.TXT", [row(">", "A1.TXT", 128), tc, "".padEnd(20), "→A:SYSTEM   A:SYSTEM"]],
   ]) {
     const m = tcMachine(one());
     launch(m, line);
@@ -559,7 +559,7 @@ test("a named file on a directory that fails part way is not selected", () => {
       if (m.pc === start && !fault) fault = failReads(m, (n) => n >= at);
       return step();
     };
-    launch(m, "TC B:G5.DAT");
+    launch(m, "TECO B:G5.DAT");
     m.step = step;
     fault.heal();
     const pan = tcSym("PAN0"), count = word(m, pan + tcSym("PCNT")), cur = word(m, pan + tcSym("PCUR"));

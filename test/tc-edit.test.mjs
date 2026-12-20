@@ -338,8 +338,8 @@ test("a failed descriptor read at entry refuses with no volume and leaves the co
   assert.deepEqual(cgram(m), guest);
   assert.ok(transient(m));
   const from = m.output.length;
-  m.typeMatrix("DIR TC.COM\r");
+  m.typeMatrix("DIR TECO.COM\r");
   m.runUntil(() => m.ready(), 400_000_000, "DIR after the refusal");
-  assert.ok(m.text(from).includes("TC"), "the card read at the next command");
+  assert.ok(m.text(from).includes("TECO"), "the card read at the next command");
   assert.deepEqual(m.violations, []);
 });

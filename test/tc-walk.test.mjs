@@ -120,7 +120,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.ok(same(c[done[0]], b[done[0]]), `C:${done[0]} byte for byte`);
 
   // Start again on WORK and SPARE, read the saved text, run a program and return to it.
-  launch(m, "TC B: C:");
+  launch(m, "TECO B: C:");
   assert.equal(rows(m)[3], "→B:WORK      C:SPARE");
   to(m, 0, "ONE.TXT");
   press(m, KEY.VIEW, undefined, waiting);
@@ -130,7 +130,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   const before = m.text(0).length;
   const from = m.cycles;
   press(m, KEY.ENTER, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TC B:RET\.COM C:\r\n$/);
+  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TECO B:RET\.COM C:\r\n$/);
   assert.equal(names(m, 0)[panel(m, 0).cursor], "RET.COM", "the cursor on the program");
   press(m, KEY.TAB);
   assert.equal(rows(m)[3], " B:WORK     →C:SPARE", "both volumes as they were");

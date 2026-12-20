@@ -79,19 +79,40 @@ function volumesOf(image) {
 // The files the page keeps current: the starter card's programs and
 // services, on user 0. Sources, text, STARTUP.CMD and LIVE's HELLO project,
 // which its user edits, are the user's, as is every file the starter card
-// doesn't ship. A program marked read-only is the user's too: a developer
-// keeps their own build of TED.COM, say, by marking it read-only.
+// doesn't ship, except the retired TC.COM. A developer keeps their own
+// build of TED.COM, say, by marking it read-only.
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** Install NAME and retire the old Commander once its replacement is ready. */
+function refreshProgram(to, name, bytes) {
+  const had = to.find(name);
+  const old = name === "TECO.COM" ? to.find("TC.COM") : undefined;
+  const retire = old && !old.readOnly;
+  if (had?.readOnly && !retire) return false;
+  const current = had && same(to.read(name), bytes);
+  if (had?.readOnly && !current) return false;
+  if (retire) {
+    // Reclaim the old file's space on a copy so a failed update keeps it.
+    const next = new CpmVolume(Uint8Array.from(to.data), to.g);
+    next.erase("TC.COM");
+    if (!current) next.write(name, bytes);
+    to.data.set(next.data);
+  } else {
+    if (current) return false;
+    to.write(name, bytes);
+  }
+  return true;
+}
 
 /**
  * Write STARTER's programs and services onto IMAGE, on each writable volume
  * of the same label, where the card lacks one or holds other bytes. A
  * read-only file or volume is left alone. A file that doesn't fit, or that
  * can't be read or written, is skipped and named, and the rest go on. A card
- * with two labels alike but for case is left alone. The count written and
+ * with two labels alike but for case is left alone. The count changed and
  * the note, if any.
  */
 function refresh(image, starter) {
@@ -106,11 +127,7 @@ function refresh(image, starter) {
     for (const { name } of from.list({ user: 0 })) {
       if (!PROGRAM.test(name) || KEEP.has(name)) continue;
       try {
-        const bytes = from.read(name);
-        const had = to.find(name);
-        if (had?.readOnly || (had && same(to.read(name), bytes))) continue;
-        to.write(name, bytes);
-        wrote += 1;
+        if (refreshProgram(to, name, from.read(name))) wrote += 1;
       } catch (e) {
         // A full volume or directory, or a damaged file: this one is skipped.
         if (!(e instanceof CpmError)) throw e;

@@ -1,4 +1,4 @@
-// KG-TC3B: Tec Commander's range marks and volume picker. TC.COM, built by
+// KG-TC3B: Tec Commander's range marks and volume picker. TECO.COM, built by
 // TAS, on the ROM's LCD console with the matrix keyboard and cards of four
 // drives and more volumes than drives. D lists every volume with its drive,
 // moves without reading the card and leaves both panels as they were on
@@ -25,14 +25,14 @@ const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycle
 /** A picker row: the pointer, the drive or blanks, the label and a tag. */
 const pick = (ptr, drive, label, tag = "") => `${ptr}${drive ? `${drive}:` : "  "}${label.padEnd(11)} ${tag.padEnd(5)}`;
 
-/** A card of VOLUMES ({ geometry, label, mount, files }) asking for DRIVES drives, TC.COM on volume TCON. */
+/** A card of VOLUMES ({ geometry, label, mount, files }) asking for DRIVES drives, TECO.COM on volume TCON. */
 function card(volumes, { drives = 4, tcOn = "A" } = {}) {
   const image = createContainer(volumes.map(({ files, ...v }) => v), { drives });
   for (const v of volumes) {
     const disk = volume(image, v.label);
     for (const [name, data] of Object.entries(v.files ?? {})) disk.write(name, data);
   }
-  volume(image, tcOn).write("TC.COM", TC.bytes);
+  volume(image, tcOn).write("TECO.COM", TC.bytes);
   return image;
 }
 
@@ -202,7 +202,7 @@ test("with every drive taken TC asks before replacing this panel's drive: Escape
 test("TC's own volume is never offered, and with A: and the other panel's drive the only ones there is no drive", () => {
   const sys = { ...SYSTEM, files: { ...SYSTEM.files } };
   const m = tcMachine(card([sys, WORK, GAMES, NEW], { drives: 3, tcOn: "B" }));
-  launch(m, "B:TC");
+  launch(m, "B:TECO");
   assert.deepEqual(panel(m, 0).drive, 0);
   press(m, KEY.TAB); // B:, TC's own
   f7(m);
@@ -317,7 +317,7 @@ test("KE-482: a volume left out of a short list is never replaced: its drive is 
   press(m, KEY.TAB);
   assert.equal(rows(m)[0], row(">", "ABC.TXT", 128));
   quit(m);
-  for (const [line, want] of [["TC C:L.TXT", "L.TXT"], ["TC B:F29.DAT", "F29.DAT"], ["TC D:LONG.TXT", "LONG.TXT"]]) {
+  for (const [line, want] of [["TECO C:L.TXT", "L.TXT"], ["TECO B:F29.DAT", "F29.DAT"], ["TECO D:LONG.TXT", "LONG.TXT"]]) {
     // TC again on that drive: the BDOS lists the volume the mapping names.
     launch(m, line);
     assert.ok(rows(m).some((r) => r.startsWith(`>${want}`)), `${line}: ${JSON.stringify(rows(m))}`);
@@ -443,7 +443,7 @@ test("KE-482 with no drive left: a cancelled replacement after the probe leaves 
   esc(m);
   assert.deepEqual(mapping(m), [1, 2, 16, 0]);
   quit(m);
-  for (const [line, want] of [["TC B:F29.DAT", "F29.DAT"], ["TC C:L.TXT", "L.TXT"]]) {
+  for (const [line, want] of [["TECO B:F29.DAT", "F29.DAT"], ["TECO C:L.TXT", "L.TXT"]]) {
     // TC again on that drive: the BDOS lists the volume the mapping names.
     launch(m, line);
     assert.ok(rows(m).some((r) => r.startsWith(`>${want}`)), `${line}: ${JSON.stringify(rows(m))}`);
@@ -457,7 +457,7 @@ test("KE-482 on TC's own drive: after the probe finds C: taken the next read fro
   const late = { geometry: "G1M", label: "LATE", mount: "C", files: { "L.TXT": bytes(128) } };
   const own = { ...WORK, files: files(3) };
   const m = tcMachine(card([SYSTEM, own, LONG, ...extra, late], { drives: 3, tcOn: "B" }));
-  launch(m, "B:TC");
+  launch(m, "B:TECO");
   press(m, KEY.TAB); // B: read last, so the BDOS is bound to it
   const sd = m.sd, handle = sd.handleCommand.bind(sd);
   let failing = true;

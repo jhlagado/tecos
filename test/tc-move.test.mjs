@@ -1,4 +1,4 @@
-// KG-TC4C: Tec Commander's M move and its batches. TC.COM, built by TAS, on
+// KG-TC4C: Tec Commander's M move and its batches. TECO.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. M acts at once: it copies
 // each file as C does and deletes the source only after the copy is verified,
 // closed and flushed. It refuses the same volume and protection of either
@@ -127,7 +127,7 @@ test("M moves marked files to the other volume, each source deleted after its ve
   cost("M move of three small files", t);
   assert.equal(rows(m)[3], noteRow("Moved", "3/3"));
   assert.equal(t.bdos[19], 3, "one delete a file");
-  assert.deepEqual(names(m, 0), ["BIG.DAT", "TC.COM"]);
+  assert.deepEqual(names(m, 0), ["BIG.DAT", "TECO.COM"]);
   assert.deepEqual(state(m, 0), { marks: [], cursor: "BIG.DAT" });
   assert.deepEqual(state(m, 1), { marks: ["KEEP.DAT"], cursor: "KEEP.DAT" }, "B: by name");
   const one = measure(m, () => f6(m));
@@ -135,7 +135,7 @@ test("M moves marked files to the other volume, each source deleted after its ve
   assert.equal(rows(m)[3], noteRow("Moved"));
   quit(m);
   reboot(m);
-  assert.deepEqual(names(m, 0), ["TC.COM"]);
+  assert.deepEqual(names(m, 0), ["TECO.COM"]);
   const b = filesOf(image, "B");
   for (const [n, bytes] of Object.entries(SOURCE)) assert.ok(b[n].equals(Buffer.from(bytes)), `B:${n} after a reset`);
   for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);

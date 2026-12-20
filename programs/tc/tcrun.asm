@@ -5,7 +5,7 @@
 ; program, and TC again on both
 ; panels' drives with the cursor on
 ; the program, as in
-; B:!PROG.COM!A:TC B:PROG.COM A:
+; B:!PROG.COM!A:TECO B:PROG.COM A:
 ; The type is given so that no other
 ; file or command of the name runs.
 ; Ctrl-Enter opens a line on the
@@ -239,8 +239,8 @@ runGo:
   ld (de),a      ; where TC came from
   inc de
   ld hl,BackTx
-  ld bc,4
-  ldir           ; :TC and a space
+  ld bc,6
+  ldir           ; :TECO and a space
   xor a
   call runPan    ; the left panel
   ld a,SPACE
@@ -558,4 +558,4 @@ runScr:
 RunTx:    DB    "Run"
 ComTx:    DB    "COMCMD"
 ExtName:  DB    "TC      EXT"
-BackTx:   DB    ":TC "
+BackTx:   DB    ":TECO "

@@ -1,4 +1,4 @@
-; TC.COM, Tec Commander. It renames,
+; TECO.COM, Tec Commander. It renames,
 ; copies, moves and deletes files on
 ; two volumes on the 20 x 4 LCD. Up and
 ; Down move. Fn with them pages, Fn
@@ -112,7 +112,7 @@ PSIZE     EQU   29
 ; the left and right drives. A file
 ; name on one makes its panel active
 ; with the cursor on that file, so
-; PROG!TC B: C:PROG.COM comes back to
+; PROG!TECO B: C:PROG.COM comes back to
 ; where PROG was started.
 
 start:
@@ -1494,7 +1494,7 @@ Notes:    DB    "Reading   "
 
 %INCLUDE "tccopy.asm"
 
-AbiMsg:   DB    "TC needs Tecos ABI 6.6"
+AbiMsg:   DB    "TECO needs Tecos ABI 6.6"
   DB CR,LF,"$"
 MemMsg:   DB    "TC: not enough memory"
   DB CR,LF,"$"

@@ -21,7 +21,7 @@ import { parseContainer } from "../tools/lib/container.mjs";
 const PINS = ["TED.COM", "LIVE TAS.COM", "BAZC.COM", "BAZC.RTL", "BAZ.COM", "BOUNCE.BAS", "LIFE.BAS", "MON3.SVC", "MRUN.COM"].map(pinned);
 const skip = PINS.find((p) => p.skip)?.skip ?? false;
 
-const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TC.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TECO.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
 const OWN = {
   SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
   WORK: null,

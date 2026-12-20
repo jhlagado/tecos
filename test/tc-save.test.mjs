@@ -1,5 +1,5 @@
 // KG-TC4B: Tec Commander's quick save. Confirming a save hands the edited text to
-// TC.COM, which writes NAME.$$$, closes and flushes it, reads every record and
+// TECO.COM, which writes NAME.$$$, closes and flushes it, reads every record and
 // the end of file back against the text, renames NAME.EXT to NAME.BAK and
 // NAME.$$$ to NAME.EXT, checks both names and the record count, deletes the
 // NAME.BAK it made and returns to both panels, each read again with its
@@ -219,7 +219,7 @@ test("repeated saves on two panels showing one volume: both read again, sizes, c
       assert.equal(p.cursor, "NOTE.TXT", `save ${i + 1}: panel ${n}'s cursor`);
       assert.deepEqual(marked(p), marks[n], `save ${i + 1}: panel ${n}'s marks`);
     }
-    assert.deepEqual(Object.keys(filesOf(image, "A")).sort(), ["KEEP.DAT", "NOTE.TXT", "OTHER.TXT", "TC.COM"]);
+    assert.deepEqual(Object.keys(filesOf(image, "A")).sort(), ["KEEP.DAT", "NOTE.TXT", "OTHER.TXT", "TECO.COM"]);
   }
   assert.equal(filesOf(image, "A")["NOTE.TXT"].length, 128, "an empty text keeps its 1Ah record");
   quit(m);

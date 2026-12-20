@@ -1,4 +1,4 @@
-// KG-TC4A: Tec Commander's verified single copy. TC.COM, built by TAS, on
+// KG-TC4A: Tec Commander's verified single copy. TECO.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. C names the file or count
 // and both volumes and copies at once: the marked files, or the current one.
 // It refuses the same volume, a read-only destination, a changed source or

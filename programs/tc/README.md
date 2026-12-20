@@ -11,15 +11,15 @@ Press Tab to see the destination.
 ## Standalone use
 
 Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
-available. `TC.COM` is on every boot volume of the starter card, so
-type `TC` at the prompt. To try a build of your own, put
-`build/tc/TC.COM` on a card. The one file holds the file browser and
+available. `TECO.COM` is on every boot volume of the starter card, so
+type `TECO` at the prompt. To try a build of your own, put
+`build/tc/TECO.COM` on a card. The one file holds the file browser and
 the editor.
 
-`TC B: C:` opens B: on the left and C: on the right, and `TC B: B:`
-opens B: on both. A file name on
-either one, as in `TC B: C:NOTE.TXT`, makes that panel active with the
-cursor on the file. A command line can end with `!TC` and these words
+`TECO B: C:` opens B: on the left and C: on the right, and `TECO B: B:`
+opens B: on both. A file name on either one, as in `TECO B: C:NOTE.TXT`,
+makes that panel active with the cursor on the file. A command line
+can end with `!TECO` and these words
 to come back to the same place after a program. If either drive is
 not mounted, Commander starts as it does with no words at all.
 
@@ -112,7 +112,7 @@ read from the board's keyboard.
 Commander does not come back when the program stops on a disk error
 or Ctrl+C, or hands the system a command line of its own. You are
 left at the prompt, on the program's drive while it is mounted.
-Type `TC` to return, with its drive as in `A:TC` when it is not on
+Type `TECO` to return, with its drive as in `A:TECO` when it is not on
 the current drive or A:. Under a startup script the script's next
 line runs first. A script after the first command in a line runs
 after Commander has come back and been left again.

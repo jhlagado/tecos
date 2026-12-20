@@ -91,7 +91,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
     "TED.COM": sha(readFileSync(TED.path)),
-    "TC.COM": sha((await tcBuild()).bytes),
+    "TECO.COM": sha((await tcBuild()).bytes),
     "TAS.COM": sha(readFileSync(TAS.path)),
     "BAZC.COM": sha(readFileSync(BAZC.path)),
     "BAZC.RTL": sha(readFileSync(RTL.path)),
@@ -112,7 +112,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(textAt("test/programs/hello3.asm")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TC.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "TECO.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -691,6 +691,36 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
   assert.deepEqual(got, { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
   assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(padded(OLD)), "ASM's TED.COM as it was");
   assert.ok(bytesOf(card, "BASIC", "BAZC.COM")?.equals(shipped("BASIC", "BAZC.COM")), "BASIC's BAZC.COM put back");
+});
+
+test("the web host: the Commander rename reuses the old space and keeps the old file if the replacement won't fit", { skip: PAGE_SKIP }, () => {
+  const card = Uint8Array.from(starter().card);
+  for (const [label, bytes] of [["ASM", shipped("ASM", "TECO.COM")], ["BASIC", OLD]]) {
+    const v = volume(card, label);
+    v.erase("TECO.COM");
+    v.write("TC.COM", bytes);
+    v.write("FILL.DAT", new Uint8Array(v.freeBytes()));
+  }
+  const system = volume(card, "SYSTEM");
+  system.write("TC.COM", OLD, { user: 1 });
+  system.write("TC.COM", OLD, { readOnly: true });
+  const basic = volume(card, "BASIC").data.slice();
+  assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: "No room to update BASIC:TECO.COM.", changed: true });
+  assert.equal(bytesOf(card, "ASM", "TC.COM"), null);
+  assert.deepEqual(bytesOf(card, "ASM", "TECO.COM"), shipped("ASM", "TECO.COM"));
+  sameImage(volume(card, "BASIC").data, basic, "the failed replacement leaves the volume intact");
+  assert.deepEqual(bytesOf(card, "SYSTEM", "TC.COM"), padded(OLD), "the protected old copy stays");
+  assert.deepEqual(Buffer.from(system.read("TC.COM", { user: 1 })), padded(OLD));
+});
+
+test("the web host: a current TECO.COM retires a leftover TC.COM and saves the change", { skip: PAGE_SKIP }, () => {
+  const card = Uint8Array.from(starter().card);
+  setDisplayLine(card, "lcd");
+  volume(card, "ASM").write("TC.COM", OLD);
+  assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: null, changed: true });
+  assert.equal(bytesOf(card, "ASM", "TC.COM"), null);
+  assert.deepEqual(bytesOf(card, "ASM", "TECO.COM"), shipped("ASM", "TECO.COM"));
+  assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note: null, changed: false });
 });
 
 test("the web host: a card with two volumes named alike but for case is left as it is, with a note", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
