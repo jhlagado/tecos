@@ -1,8 +1,8 @@
-; The program file, version 3, described
-; in docs/tbg3.md: the statements as TAS
+; The program file, version 4, described
+; in docs/tbg4.md: the statements as TAS
 ; reads them, then the privates and the
 ; index from a spool file, then the
-; names and their values, then the
+; names and labels, then the
 ; header. Comments go in only with /C on
 ; the command line.
 
@@ -583,13 +583,34 @@ tsEnd0:
                  ; scope.
   cp 10
   jr z,.emit
-  ld hl,(DEFR)   ; Nor a private label.
-  ld de,RNUM+1
-  add hl,de
-  bit 7,(hl)
-  jr nz,.emit
+  res 6,b        ; Drop use-site case.
   ld hl,(PBASE)
-  call hdWord
+  bit 7,b
+  jr z,.global
+  add hl,bc      ; Absolute private ID.
+  jp c,erFull
+  jr .label
+
+.global:
+  call hdWord    ; The new scope.
+  ld h,b
+  ld l,c
+
+.label:
+  ld a,'L'       ; Address and name ID.
+  call splPut
+  ld de,(STA)
+  ld a,e
+  call splPut
+  ld a,d
+  call splPut
+  ld a,l
+  call splPut
+  ld a,h
+  call splPut
+  ld hl,(NLAB)
+  inc hl
+  ld (NLAB),hl
 
 .emit:
   call tsRec

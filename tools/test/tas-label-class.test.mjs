@@ -1,4 +1,4 @@
-// A global label's class is its name record's data flag, 2 (docs/tbg3.md):
+// A global label's class is its name record's data flag, 2 (docs/tbg4.md):
 // the next statement that places bytes decides it, across an ORG (TS-20). A
 // run of labels longer than WAIT_MAX reads as code past the limit.
 import assert from "node:assert/strict";

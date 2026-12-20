@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks Z80 sources against the house style of docs/tbg3.md, the layout
-// TBG version 3 gives back: one way to write each line, so a source read
+// Checks Z80 sources against the house style of docs/tbg4.md, the layout
+// TBG version 4 gives back: one way to write each line, so a source read
 // back from its TBG is the source. Exit 1 on any fault.
 //
 //   node tools/house.mjs FILE ...

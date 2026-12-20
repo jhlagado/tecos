@@ -1,24 +1,18 @@
-# The program file, NAME.TBG, version 3
+# The program file, NAME.TBG, version 4
 
-Version 3 of `NAME.TBG` describes a program's source: every statement, the
+Version 4 of `NAME.TBG` describes a program's source: every statement, the
 name each operand used, the private names, and, when asked for, every comment.
 With the program's image, the COM, it gives back the source in one house style,
 the names as they were spelt and the comments as they were written. Written back, that source
-assembles to the same image, and gives the same file. It replaces format 2,
-which held only the globals.
+assembles to the same image, and gives the same file.
 
 The file is read in parts, never whole. Each section starts on a record and
 the header says where, so a reader goes straight to the part it needs with a
-random read. TBUG reads the header, the names it needs and the records of the
-lines it shows; TEA reads the whole file once, when it imports.
+random read.
 
 TAS writes the comments only when asked, with `/C` on the command line
 (`TAS NAME /C`, `TAS NAME OUT.COM /C`): on the board each sector written costs
 about 0.18 s, and comments are most of a commented source.
-
-The reference writer and reader are the host model in TEA,
-`model/tbg3.mjs`; `test/tbg3.mjs` checks it on TAS's, TEA's and TBUG's
-sources and on one written to try everything else.
 
 ## The house style
 
@@ -84,7 +78,7 @@ What the file keeps of how the source was written:
 | Offset | Bytes | Field |
 | ---: | ---: | --- |
 | 0 | 4 | `TDBG` |
-| 4 | 1 | Version, 3 |
+| 4 | 1 | Version, 4 |
 | 5 | 1 | Flags, below |
 | 6 | 2 | The image's first address |
 | 8 | 2 | The image's end, exclusive; 0 for an image that ends at 10000h |
@@ -112,7 +106,7 @@ it holds and refuses a file whose sum differs.
 | Kind | Section | Holds |
 | ---: | --- | --- |
 | 1 | Names | The globals, by number |
-| 2 | Values | The globals' numbers, sorted by value |
+| 2 | Labels | Global and private labels in definition order |
 | 3 | Privates | The private names, scope by scope |
 | 4 | Statements | A record a statement, and for comments, in source order |
 | 5 | Index | From address to statement |
@@ -120,7 +114,7 @@ it holds and refuses a file whose sum differs.
 A reader skips a section of a kind it does not know, so sections can be added
 without a new version. The sections may come in any order; TAS writes the
 statements from record 0 as it reads the source, then the privates and the
-index from its work file, then the names and values from memory, then the
+index from its work file, then the names from memory and labels from the spool, then the
 header.
 
 ## Names
@@ -152,13 +146,17 @@ wait for that statement; any after the eighth are not data.
 Global number *n* is at byte 16*n* of the section, record *n*/8, so a reader
 fetches a name with one random read.
 
-## Values
+## Labels
 
-Four bytes a global: its value, then its number, whose bit 15 is set for a
-label and bit 14 for a data label, the flags the name has. Sorted by value as
-an unsigned word, equal values by number. TBUG searches this to name an
-address, then reads the name; it lists the labels in value order from this
-section alone.
+Each entry gives the address as a word followed by a word identifying
+the name. A clear bit 15 selects the globals. A set bit 15 selects the
+privates. Bits 0–14 give the absolute record number in that table, starting
+at zero. The private number here already includes the scope base.
+
+Every label appears once, in statement order. Before the first emitted byte an ORG can reset the origin. Earlier labels
+retain their defined values. Equal addresses retain
+definition order, including a label at the end of the image. Equates
+have values in their name entries and no entry here.
 
 ## Privates
 
@@ -270,8 +268,7 @@ byte, as the image holds it.
 
 Sixteen bytes an entry: one at the first statement, then one at the next
 statement after every 32 statements, or sooner once 512 bytes of records
-have passed. Addresses never decrease through a source, so
-the entries are sorted by address.
+have passed. After the first emitted byte the addresses never decrease.
 
 | Offset | Bytes | Field |
 | ---: | ---: | --- |
@@ -280,24 +277,9 @@ the entries are sorted by address.
 | 5 | 2 | Where the current scope's privates start |
 | 7 | 2 | The statement's number, from 0 |
 | 9 | 1 | The number of the file being read |
-| 10 | 6 | Zeros |
+| 10 | 2 | Number of labels before this checkpoint |
+| 12 | 4 | Zeros |
 
 To show the source at an address, a reader searches the index for the last
 entry at or before it, then reads records from that place, counting
 addresses.
-
-## Sizes
-
-Measured with the model, in bytes:
-
-| | TAS | TEA | TBUG |
-| --- | ---: | ---: | ---: |
-| Source | 249,930 | 120,437 | 133,761 |
-| The file, with comments | 210,688 | 99,456 | 126,720 |
-| The file, without comments | 56,704 | 63,488 | 49,408 |
-| Lines the house style changes | 0 | 803 | 137 |
-
-Reading it on Tecos, measured in the emulator, whose SD card is driven bit by
-bit as on the board: a record in a sector not cached costs about 58 ms, one
-in a cached sector 3.7 ms. A 4-line TBUG screen reads about 13 records; the
-first costs under half a second, and each step after it about 64 ms.

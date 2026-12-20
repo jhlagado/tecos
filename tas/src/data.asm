@@ -369,9 +369,11 @@ PBASE     EQU   LSTART+3
 
 STNUM     EQU   PBASE+2
 
-; and the file's number, then six zeros.
+; File, preceding label count and
+; four reserved bytes.
 
 IDXF      EQU   STNUM+2
+NLAB      EQU   IDXF+1
 
 ; The statements' bytes so far.
 

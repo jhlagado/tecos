@@ -1,5 +1,5 @@
-; The program file, NAME.TBG, version 3,
-; described in docs/tbg3.md and written
+; The program file, NAME.TBG, version 4,
+; described in docs/tbg4.md and written
 ; by tbg.asm. It is written to a work
 ; file as TAS reads and renamed only
 ; with the output.

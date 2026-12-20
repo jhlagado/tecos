@@ -1,7 +1,7 @@
 # Assembly source style
 
 TAS's sources are written in one house style, the one a source read back
-from its TBG takes: [tbg3.md](tbg3.md#the-house-style) gives its rules. There is
+from its TBG takes: [tbg4.md](tbg4.md#the-house-style) gives its rules. There is
 no other layout, and no exception: a source in the house style is the same
 source when it goes through the TBG and back.
 

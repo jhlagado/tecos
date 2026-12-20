@@ -25,7 +25,7 @@ on the card.
 ## Documents
 
 - [docs/language.md](docs/language.md): the source language, directives and limits.
-- [docs/tbg3.md](docs/tbg3.md): the program file, `.TBG`, read by TBUG and TEA.
+- [docs/tbg4.md](docs/tbg4.md): the program file, `.TBG`, read by TBUG and TEA.
 - [docs/readtas.md](docs/readtas.md): a reading order for the source.
 - [docs/source-style.md](docs/source-style.md): the assembly source style.
 - [demo/chain](demo/chain): several statements on a line.

@@ -35,7 +35,7 @@ from its entry point to its output, so it differs from the include order.
    [debug.asm](../tas/src/debug.asm), [tbg.asm](../tas/src/tbg.asm) and
    [tbgfld.asm](../tas/src/tbgfld.asm). They cover final output,
    service-image relocation and the program file. Read the writer alongside
-   [the program file's format](tbg3.md). [err.asm](../tas/src/err.asm) and
+   [the program file's format](tbg4.md). [err.asm](../tas/src/err.asm) and
    [msg.asm](../tas/src/msg.asm) connect failure branches to printed diagnostics.
 
 For a first trace, follow `LD A,1` through `STMT`, `MNLOOK`, `OPERATE` and

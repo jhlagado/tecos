@@ -1101,16 +1101,11 @@ dbgGlob:
   call splCopy
   call dbgPad
   ld (SECF+6),hl
-  ld de,SPLFCB   ; The spool goes.
-  ld c,FBDEL
-  call BDOS
 
 ; The names, by number.
 
   ld a,RNUM
   call gSort
-  push hl        ; The list, again for
-                 ; the values.
 
 .name:
   ld a,h
@@ -1142,56 +1137,14 @@ dbgGlob:
 .vals:
   call dbgPad
 
-; Their values, in order, then by
-; number, each with its number and the
-; label and data flags.
+; Labels in definition order.
 
   ld (SECF+8),hl
-  pop hl
-  ld a,RVAL
-  call reSort
-
-.val:
-  ld a,h
-  or l
-  jr z,.head
-  push hl
-  call recFlag
-  add a,a
-  jr nc,.vnext
-  inc hl
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  inc hl
-  ld c,(hl)      ; The flags.
-  ex de,hl
-  call dbgWord
-  ex de,hl
-  inc hl
-  ld a,(hl)      ; The number,
-  inc hl
-  ld h,(hl)
-  ld l,a
-  bit 3,c        ; with bit 15 for a
-  jr z,.vdat     ; label
-  set 7,h
-
-.vdat:
-  bit 0,c        ; and 14 for data.
-  jr z,.vout
-  set 6,h
-
-.vout:
-  call dbgWord
-
-.vnext:
-  pop hl
-  call nextHL
-  jr nz,.val
-
-.head:
+  ld a,'L'
+  call splCopy
+  ld de,SPLFCB
+  ld c,FBDEL
+  call BDOS
   call dbgPad
   ld hl,TxtTDbg
   ld bc,5
@@ -1236,7 +1189,7 @@ dbgGlob:
   ld de,(SECF+6)
   call .ent16
   ld a,2
-  ld hl,(GNUM)
+  ld hl,(NLAB)
   ld de,(SECF+8)
   ld b,2
   call .entS
@@ -1276,7 +1229,7 @@ dbgGlob:
   jp dbgPut
 
 TxtTDbg:
-  DB "TDBG",3
+  DB "TDBG",4
 
 ; Copy BC bytes from HL. DBGBUF ends
 ; at 0100h. Flush each full record and
@@ -1393,7 +1346,7 @@ splEnd:
 
 ; splCopy copies the spool's units
 ; tagged A to the file: reads it all
-; from the start, PBASE and NCHK units.
+; from the start, all three kinds.
 
 splCopy:
   ld (SPTAG),a
@@ -1406,6 +1359,10 @@ splCopy:
   ld hl,(PBASE)
   ld de,(NCHK)
   add hl,de
+  jp c,erFull
+  ld de,(NLAB)
+  add hl,de
+  jp c,erFull
 
 .unit:
   ld a,h
@@ -1415,10 +1372,15 @@ splCopy:
   push hl
   call splGet
   ld c,a
-  ld a,(SPTAG)
-  sub c          ; Zero: this one.
-  ld c,a
   ld b,16
+  cp 'L'
+  jr nz,.tag
+  ld b,4
+
+.tag:
+  ld a,(SPTAG)
+  sub c
+  ld c,a
 
 .byte:
   call splGet
@@ -1442,6 +1404,8 @@ splGet:
   push bc
   ld c,FBREAD
   call splIO
+  or a
+  jp nz,erRead
   pop bc
   pop de
   ld hl,SPLBUF
