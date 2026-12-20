@@ -79,34 +79,35 @@ function volumesOf(image) {
 // The files the page keeps current: the starter card's programs and
 // services, on user 0. Sources, text, STARTUP.CMD and LIVE's HELLO project,
 // which its user edits, are the user's, as is every file the starter card
-// doesn't ship, except retired Commander executables. Mark a local
+// doesn't ship, except retired Commander and BASIC tools. Mark a local
 // build of TED.COM, say, read-only to keep it.
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
 const OLD_CMDR = ["TC.COM", "TECO.COM"];
+const BASEC = ["BASE.COM", "BASEC.COM", "BASEC.RTL"];
+const OLD_BASIC = ["BAZ.COM", "BAZC.COM", "BAZC.RTL"];
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-/** Install NAME and retire the old Commander once its replacement is ready. */
-function refreshProgram(to, name, bytes) {
-  const had = to.find(name);
-  const retired = name === "CMDR.COM"
-    ? OLD_CMDR.filter((file) => to.find(file)?.readOnly === false)
-    : [];
-  const retire = retired.length > 0;
-  if (had?.readOnly && !retire) return false;
-  const current = had && same(to.read(name), bytes);
-  if (had?.readOnly && !current) return false;
-  if (retire) {
-    // Reclaim the old file's space on a copy so a failed update keeps it.
-    const next = new CpmVolume(Uint8Array.from(to.data), to.g);
-    for (const file of retired) next.erase(file);
-    if (!current) next.write(name, bytes);
-    to.data.set(next.data);
-  } else {
-    if (current) return false;
-    to.write(name, bytes);
+// A replacement and its retirements commit together. Reclaim space on a
+// copy first, so a failed write leaves even a full volume intact.
+function refreshPrograms(to, from, names, old) {
+  const retired = old.filter((file) => to.find(file)?.readOnly === false);
+  const changes = [];
+  for (const name of names) {
+    const bytes = from.read(name);
+    const had = to.find(name);
+    const current = had && same(to.read(name), bytes);
+    if (current) continue;
+    if (had?.readOnly) return false;
+    changes.push({ name, bytes });
   }
+  if (!changes.length && !retired.length) return false;
+  const stage = retired.length > 0 || names.length > 1;
+  const next = stage ? new CpmVolume(Uint8Array.from(to.data), to.g) : to;
+  for (const file of retired) next.erase(file);
+  for (const { name, bytes } of changes) next.write(name, bytes);
+  if (stage) to.data.set(next.data);
   return true;
 }
 
@@ -127,14 +128,22 @@ function refresh(image, starter) {
   for (const [label, from] of volumesOf(starter).volumes) {
     const to = card.get(label);
     if (!to || to.readOnly) continue;
+    // Only a complete starter set on BASIC supersedes the old tools.
+    let basicHandled = false;
     for (const { name } of from.list({ user: 0 })) {
       if (!PROGRAM.test(name) || KEEP.has(name)) continue;
+      const group = label === "BASIC" && BASEC.includes(name);
+      if (group) {
+        if (basicHandled) continue;
+        basicHandled = true;
+      }
+      const old = group ? OLD_BASIC : name === "CMDR.COM" ? OLD_CMDR : [];
       try {
-        if (refreshProgram(to, name, from.read(name))) wrote += 1;
+        if (refreshPrograms(to, from, group ? BASEC : [name], old)) wrote += 1;
       } catch (e) {
-        // A full volume or directory, or a damaged file: this one is skipped.
+        // A full volume or directory, or a damaged file: skip this update.
         if (!(e instanceof CpmError)) throw e;
-        (/full$/.test(e.message) ? full : failed).push(`${label}:${name}`);
+        (/full$/.test(e.message) ? full : failed).push(`${label}:${group ? "BASEC" : name}`);
       }
     }
   }

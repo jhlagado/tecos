@@ -1,7 +1,14 @@
-# Release 1 status
+# Release 1 history
 
-This branch is the Tecos release 1 candidate in Origo's release roadmap
-(P3: KD-258, KD-259, KD-262). It combines:
+This record describes earlier starter cards and their build commands.
+For revision 51, use the [current instructions](../README.md). On BASIC,
+`BASE TIMES` opens the editor and `BASEC CAVERNS` builds the adventure
+from the shell. TED builds assembly.
+
+## Earlier candidate
+
+This branch was the Tecos release 1 candidate in Origo's release roadmap
+(P3: KD-258, KD-259, KD-262). It combined the following changes.
 
 - the debugger-support interfaces (KS40);
 - the shorter assembly comments;

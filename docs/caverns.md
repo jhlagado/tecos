@@ -32,7 +32,7 @@ TED CAVBOOK.BAS
 
 Change the presentation banner (line 160 in this listing) from `DREAMCARDS presents...` to
 `Tecos Book presents`. Keep the line number, PRINT and quotation marks.
-The listing exceeds BASE's editor capacity. Save in TED with Ctrl-S
+Save the edited copy in TED with Ctrl-S
 and leave with Ctrl-Q. At the shell, type `BASEC CAVBOOK` and then
 `CAVBOOK`. In the game, QUIT then N exits. The original listing
 stays on the card. In the Viewer,

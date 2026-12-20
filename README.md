@@ -250,7 +250,7 @@ After `COM WRITTEN`, press a key, quit with Ctrl-Q and type `TIMES`.
 From the shell, `BASEC TIMES` builds the same program directly.
 
 BASIC holds Caverns' author-refined BASIC source and `CAVERNS.TXT`.
-The listing is too large for BASE. Select `CON VDP 80`, compile with `BASEC CAVERNS`, then run
+For this longer listing, use the shell compiler. Select `CON VDP 80`, compile with `BASEC CAVERNS`, then run
 `CAVERNS`. The separate assembly comparison remains development-only. [Caverns](docs/caverns.md) records the
 current rules, qualification and provenance.
 
@@ -265,12 +265,12 @@ prompt. On ASM, build the source-only example with
 `MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
 for its client interface.
 
-To play the sprite game, type `BASE BOUNCE` and press Ctrl-R.
-Alternatively, `BASEC BOUNCE` compiles it, showing a spinner while it works, and
-`BOUNCE` takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
+To see the sprite game’s title screen in the interpreter, type
+`BASE BOUNCE` and press Ctrl-R. To play the compiled game, type
+`BASEC BOUNCE` and then `BOUNCE`.
+The game takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
 or the arrow keys, to steer the ship, and Q gives the display back. The
-game is silent. A BASIC
-program that has claimed the display and stops on an error gives it back
+game is silent. A BASIC program that has claimed the display and stops on an error gives it back
 first, so its message shows. A command that names a `.COM` file runs it, and
 `NAME.SVC` installs a service.
 `A:STARTUP.CMD` runs after a reset, recognised or not, and never on an ordinary

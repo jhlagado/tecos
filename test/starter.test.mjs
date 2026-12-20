@@ -692,6 +692,7 @@ function refreshed(prepare) {
   const card = Uint8Array.from(starter().card);
   volume(card, "ASM").write("TED.COM", OLD);
   volume(card, "BASIC").erase("BASEC.COM");
+  volume(card, "BASIC").write("BAZC.COM", OLD);
   volume(card, "SYSTEM").write("SAMPLE.ASM", EDIT);
   volume(card, "SYSTEM").write("HELLO.COM", HELLO_EDIT);
   volume(card, "WORK").write("NOTES.TXT", NOTES);
@@ -704,6 +705,7 @@ const bytesOf = (card, label, name) => (volume(card, label).find(name) ? Buffer.
 const shipped = (label, name) => bytesOf(starter().card, label, name);
 const padded = (b) => Buffer.concat([b, Buffer.alloc(-b.length & 127)]);
 const REFRESH = {
+  "the old BASIC compiler is retired": ({ card }) => assert.equal(bytesOf(card, "BASIC", "BAZC.COM"), null),
   "a changed TED.COM is replaced": ({ card }) => assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(shipped("ASM", "TED.COM")), "ASM's TED.COM the starter's"),
   "an edited SAMPLE.ASM is kept": ({ card }) => assert.ok(bytesOf(card, "SYSTEM", "SAMPLE.ASM")?.equals(padded(EDIT)), "SYSTEM's SAMPLE.ASM the user's"),
   "an edited HELLO.COM is kept": ({ card }) => assert.ok(bytesOf(card, "SYSTEM", "HELLO.COM")?.equals(padded(HELLO_EDIT)), "SYSTEM's HELLO.COM the user's"),
@@ -735,6 +737,65 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
   assert.deepEqual(got, { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
   assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(padded(OLD)), "ASM's TED.COM as it was");
   assert.ok(bytesOf(card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "BASIC's BASEC.COM put back");
+});
+
+test("the web host: BASEC reuses the three BAZ files' space and retires only writable user-0 copies", { skip: PAGE_SKIP }, () => {
+  const card = Uint8Array.from(starter().card);
+  setDisplayLine(card, "lcd");
+  const disk = volume(card, "BASIC");
+  const tools = [["BAZ.COM", "BASE.COM"], ["BAZC.COM", "BASEC.COM"], ["BAZC.RTL", "BASEC.RTL"]];
+  for (const [old, name] of tools) {
+    disk.erase(name);
+    disk.write(old, shipped("BASIC", name));
+    disk.write(old, OLD, { user: 1 });
+  }
+  disk.write("FILL.DAT", new Uint8Array(disk.freeBytes()));
+  const refresh = () => prepareCard(card, "lcd", 80, starter().card);
+  assert.deepEqual(refresh(), { problem: null, note: null, changed: true });
+  for (const [old, name] of tools) {
+    assert.equal(disk.find(old), undefined);
+    assert.deepEqual(Buffer.from(disk.read(old, { user: 1 })), padded(OLD));
+    assert.deepEqual(bytesOf(card, "BASIC", name), shipped("BASIC", name));
+  }
+  disk.erase("FILL.DAT");
+  disk.write("BAZ.COM", OLD, { readOnly: true });
+  disk.write("BAZC.COM", OLD);
+  disk.write("BAZC.RTL", OLD);
+  assert.deepEqual(refresh(), { problem: null, note: null, changed: true });
+  assert.deepEqual(bytesOf(card, "BASIC", "BAZ.COM"), padded(OLD));
+  assert.equal(disk.find("BAZC.COM"), undefined);
+  assert.equal(disk.find("BAZC.RTL"), undefined);
+  disk.write("BAZC.COM", OLD, { readOnly: true });
+  disk.write("BAZC.RTL", OLD, { readOnly: true });
+  assert.deepEqual(refresh(), { problem: null, note: null, changed: false });
+  for (const [old] of tools) {
+    assert.equal(disk.find(old).readOnly, true);
+    assert.deepEqual(bytesOf(card, "BASIC", old), padded(OLD));
+  }
+});
+
+test("the web host: a failed BASEC update preserves the complete BASIC volume", { skip: PAGE_SKIP }, () => {
+  for (const protectedRTL of [false, true]) {
+    const card = Uint8Array.from(starter().card);
+    setDisplayLine(card, "lcd");
+    const disk = volume(card, "BASIC");
+    disk.erase("BASE.COM");
+    disk.erase("BASEC.COM");
+    disk.erase("BASEC.RTL");
+    disk.write("BAZ.COM", shipped("BASIC", "BASE.COM"));
+    disk.write("BAZC.COM", shipped("BASIC", "BASEC.COM"));
+    disk.write("BAZC.RTL", OLD);
+    // Enough room for both COMs after retirement, but not the library.
+    if (protectedRTL) disk.write("BASEC.RTL", OLD, { readOnly: true });
+    else disk.write("FILL.DAT", new Uint8Array(disk.freeBytes()));
+    // Commit an independent change so a partial BASIC write would be visible.
+    volume(card, "ASM").erase("TED.COM");
+    const before = disk.data.slice();
+    const note = protectedRTL ? null : "No room to update BASIC:BASEC.";
+    assert.deepEqual(prepareCard(card, "lcd", 80, starter().card), { problem: null, note, changed: true });
+    assert.deepEqual(bytesOf(card, "ASM", "TED.COM"), shipped("ASM", "TED.COM"));
+    sameImage(disk.data, before, "no partial install or retirement");
+  }
 });
 
 test("the web host: the Commander rename reuses the old space and keeps the old file if the replacement won't fit", { skip: PAGE_SKIP }, () => {
@@ -948,11 +1009,12 @@ test("the web host: a power on that only brings programs up to date is a change,
 // Each mutant breaks one of the refresh's promises, and that promise's check
 // catches it.
 const REFRESH_MUTANTS = [
-  ["a changed TED.COM is replaced", [["if (current) return false;", "if (had) return false;"]]],
+  ["the old BASIC compiler is retired", [["group ? OLD_BASIC :", "group ? [] :"]]],
+  ["a changed TED.COM is replaced", [["if (current) continue;", "if (had) continue;"]]],
   ["an edited SAMPLE.ASM is kept", [["const PROGRAM = /\\.(COM|SVC|HLP|RTL)$/;", "const PROGRAM = /\\.(COM|SVC|HLP|RTL|ASM)$/;"]]],
   ["an edited HELLO.COM is kept", [['const KEEP = new Set(["HELLO.COM"]);', "const KEEP = new Set();"]]],
   ["a user's file is kept", [["    for (const { name } of from.list({ user: 0 })) {", "    for (const f of to.list({ user: 0 })) if (!from.find(f.name)) to.erase(f.name);\n    for (const { name } of from.list({ user: 0 })) {"]]],
-  ["a read-only program is kept", [["if (had?.readOnly && !retire) return false;", ""], ["if (had?.readOnly && !current) return false;", ""], ["to.write(name, bytes);", "to.write(name, bytes, { force: true });"]]],
+  ["a read-only program is kept", [["if (had?.readOnly) return false;", ""], ["next.write(name, bytes);", "next.write(name, bytes, { force: true });"]]],
 ];
 for (const [what, edits] of REFRESH_MUTANTS) {
   test(`mutant: a refresh that breaks "${what}" is caught`, { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
