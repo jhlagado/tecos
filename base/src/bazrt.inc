@@ -1877,7 +1877,7 @@ STLONG:
   ld b,STLNGN
   jp rtError
 ST_GC:
-  ld hl,(6)
+  ld hl,(Clip)
   ld (SRTOP),hl
 STGLOOP:
   ld hl,0

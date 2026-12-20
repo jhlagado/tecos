@@ -3,7 +3,11 @@
 ; the byte before which we insert.
 ; Tokens above ^Z are disposable.
 
+%include "QUICK.ASM"
+
 edMain:
+  ld hl,(6)
+  ld (Clip),hl
   ld sp,BzStkTop
   ld hl,TextBase
   ld (TextEnd),hl
@@ -56,6 +60,9 @@ edEnd:
 ; current line horizontally in pages.
 
 edShow:
+  ld hl,0
+  ld (Anchor),hl
+edPaint:
   ld sp,BzStkTop
   ld c,0
   call $BF40
@@ -76,6 +83,8 @@ edTitle:
   ld hl,(Cursor)
   call edHome
   ld (LinePtr),hl
+  call edRange
+  ld hl,(LinePtr)
   ld a,(Height)
   dec a
   srl a
@@ -105,7 +114,7 @@ edRows:
   sbc hl,de
   pop hl
   push hl
-  call nz,edText
+  call nz,edRow
   pop hl
   pop bc
   dec b
@@ -127,6 +136,8 @@ edLine:
   call edPos
   ld de,Erase
   call edMsg
+  ld hl,(LinePtr)
+  call edMark
   ld hl,(Cursor)
   ld de,(LinePtr)
   or a
@@ -144,6 +155,7 @@ edPageX:
   ld hl,(Cursor)
   or a
   sbc hl,de
+  ld (PageX),hl
   call edText
   pop hl
   ld a,l
@@ -153,6 +165,14 @@ edPageX:
 edWait:
   call edKey
   ld hl,(Cursor)
+  cp 3           ; ^C copy
+  jp z,edYank
+  cp 24          ; ^X cut
+  jp z,edCut
+  cp 22          ; ^V paste
+  jp z,edPaste
+  cp 25          ; ^Y delete line
+  jp z,edKill
   cp 18          ; ^R run
   jp z,edRun
   cp 19          ; ^S save
@@ -166,11 +186,11 @@ edWait:
   cp 27
   jp z,edEsc
   cp 8
-  jr z,edRub
+  jp z,edRub
   cp 127
-  jr z,edRub
+  jp z,edRub
   cp 4           ; ^D delete
-  jr z,edDelete
+  jp z,edDelete
   cp 13
   jr z,edInsert
   cp 32
@@ -179,9 +199,41 @@ edWait:
   jr nc,edWait
 edInsert:
   push af
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  jr z,edSingle
+  call edRemove
+  pop af
+  cp 13
+  jp z,edShow
+  push af
+  ld hl,(Cursor)
+  ld a,(hl)
+  cp 26
+  jr z,edSingle
+  ld a,13
+  call edSpace
+  ld hl,(LinePtr)
+  ld (Cursor),hl
+edSingle:
+  pop af
+  call edSpace
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  jp nz,edShow
+  dec de
+  ld a,(de)
+  cp 13
+  jp z,edCheck
+  jp edFast
+
+edSpace:
+  push af
   ld hl,(TextEnd)
   inc hl
-  ld de,(6)
+  ld de,(Clip)
   or a
   sbc hl,de
   jr c,edRoom
@@ -207,11 +259,9 @@ edRoom:
   ld (Cursor),de
   ld a,1
   ld (Dirty),a
-  dec de
-  ld a,(de)
-  cp 13
-  jp z,edCheck
+  ret
 
+edFast:
 ; Appending needs just the new glyph
 ; until we cross a horizontal page.
   ld c,a
@@ -234,6 +284,10 @@ edAppend:
   jp edWait
 
 edRub:
+  ld de,(Anchor)
+  ld a,d
+  or e
+  jp nz,edKill
   ld de,TextBase
   or a
   sbc hl,de
@@ -242,6 +296,10 @@ edRub:
   dec hl
   ld (Cursor),hl
 edDelete:
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  jp nz,edKill
   ld de,(Cursor)
   ld hl,(TextEnd)
   or a
@@ -259,59 +317,6 @@ edDelete:
   ld (Dirty),a
   jp edShow
 
-edEsc:
-  call edKey
-  cp '['
-  jp nz,edWait
-  call edKey
-  ld hl,(Cursor)
-  cp 'H'
-  jr z,edFirst
-  cp 'F'
-  jr z,edLast
-  cp 'C'
-  jr z,edRight
-  cp 'D'
-  jr z,edLeft
-  cp 'A'
-  jr z,edUp
-  cp 'B'
-  jp nz,edWait
-  call edEnd
-  cp 26
-  jp z,edWait
-  inc hl
-  jr edVert
-edUp:
-  ld hl,(LinePtr)
-  ld de,TextBase
-  or a
-  sbc hl,de
-  jp z,edWait
-  add hl,de
-  dec hl
-  call edHome
-edVert:
-  push hl
-  ld hl,(Cursor)
-  ld de,(LinePtr)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  pop hl
-edAcross:
-  ld a,b
-  or c
-  jr z,edMove
-  ld a,(hl)
-  cp 13
-  jr z,edMove
-  cp 26
-  jr z,edMove
-  inc hl
-  dec bc
-  jr edAcross
 edFirst:
   call edHome
   jr edMove
@@ -321,21 +326,59 @@ edLast:
 edRight:
   ld a,(hl)
   cp 26
-  jp z,edWait
+  jp z,edShow
   inc hl
   jr edMove
 edLeft:
   ld de,TextBase
   or a
   sbc hl,de
-  jp z,edWait
+  jp z,edShow
   add hl,de
   dec hl
 edMove:
   ld (Cursor),hl
-  jp edShow
+  ld de,(Anchor)
+  ld a,d
+  or e
+  jp nz,edShow
+  call edHome
+  ld de,(LinePtr)
+  or a
+  sbc hl,de
+  jp nz,edShow
 
+; The line is already visible. Move
+; only the cursor within this page.
+  ld hl,(Cursor)
+  ld de,(PageX)
+  or a
+  sbc hl,de
+  jp c,edLine
+  ld a,h
+  or a
+  jp nz,edLine
+  ld a,(Width)
+  cp l
+  jp c,edLine
+  jp z,edLine
+  ld a,l
+  inc a
+  ld (Column),a
+  call edPos
+  jp edWait
+
+edRow:
+  call edMark
 edText:
+  call edDraw
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  ret z
+  ld de,Normal
+  jp edMsg
+edDraw:
   ld a,(Width)
   ld b,a
 edChar:
@@ -455,7 +498,7 @@ edReset:
   ld hl,errTrap
   ld b,5
   call edZero
-  ld hl,(6)
+  ld hl,(Clip)
   ld (Win),hl
   ld (MemTop),hl
   ld hl,(TextEnd)
@@ -473,7 +516,7 @@ edClear:
 
 edReady:
   ld hl,(PEnd)
-  ld de,(6)
+  ld de,(Clip)
   inc hl
   or a
   sbc hl,de
@@ -573,6 +616,7 @@ Row:      DB    0
 Column:   DB    0
 Cursor:   DW    0
 LinePtr:  DW    0
+PageX:    DW    0
 ScanPtr:  DW    TextBase
 TextEnd:  DW    0
 ProgBase: DW    0

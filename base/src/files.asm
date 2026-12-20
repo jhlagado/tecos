@@ -43,7 +43,7 @@ edAscii:
   jp nc,ioError
 edStore:
   push af
-  ld de,(6)
+  ld de,(Clip)
   or a
   sbc hl,de
   jp nc,ioError

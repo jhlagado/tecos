@@ -641,7 +641,7 @@ clrRegs:
   sbc hl,de
   ld b,h
   ld c,l
-  ld hl,(6)
+  ld hl,(Clip)
   ld (RT_CTX+12),hl
   ld de,(Varend)
   or a
@@ -679,7 +679,7 @@ ctxHalf:
   add hl,bc      ; where frames end
   jr ctxReady
 ctxBoot:
-  ld hl,(6)
+  ld hl,(Clip)
 ctxReady:
   ld (RT_CTX+10),hl
   ld (RT_CTX+20),hl

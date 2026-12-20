@@ -17,7 +17,15 @@ The editor places the cursor at the beginning of that line.
 
 | Keys | Action |
 | --- | --- |
-| Arrows, Home, End | Move through the source |
+| Arrows | Move through the source |
+| Home, End | Go to the start or end of the line |
+| Ctrl-Left, Ctrl-Right | Go to the line boundary, then the program boundary |
+| Ctrl-Up, Ctrl-Down or Page Up, Page Down | Move one screen of source |
+| Shift-Up, Shift-Down | Select whole lines |
+| Escape or plain arrow | Clear the selection |
+| Ctrl-C, Ctrl-X | Copy or cut the selection or current line |
+| Ctrl-V | Paste above the current line |
+| Ctrl-Y | Delete the selection or current line |
 | Ctrl-K | Go to the end of the line |
 | Return | Split the line and check the completed line with the tokeniser |
 | Backspace or DEL | Remove the preceding character |
@@ -26,6 +34,11 @@ The editor places the cursor at the beginning of that line.
 | Ctrl-S | Save, entering a filename such as B:TRI.BAS |
 | Ctrl-O | Open a file by its full name |
 | Ctrl-Q | Quit to TEC-OS |
+
+Selected lines appear in reverse video. Type to replace them or use
+Backspace to remove them. The RAM clipboard survives Run and Open.
+It uses one byte per character plus one carriage return per line.
+Pasted lines keep their BASIC numbers. Adjust them before running.
 
 Answer Y to discard edits when opening or quitting. A blank filename
 cancels. Ctrl-C cancels filename entry or stops console INPUT. There is

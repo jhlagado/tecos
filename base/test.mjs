@@ -166,6 +166,89 @@ function editorSession() {
   assert(!files.list().some(f=>f.name.startsWith('M.~')))
   console.log('Editor round trip passed')
 }
+function quickEditor() {
+  const lines = Array.from({length: 30}, (_, i) => (i+1)*10+' REM ROW '+(i+1))
+  // Allocate more than the TPA while the cut block is live.
+  lines[2] = '30 FOR I%=1 TO 160:A$=STRING$(200,65):NEXT:PRINT LEN(A$)'
+  const { m } = boot(lines.join('\n'))
+  const word = addr => m.read(addr) + 256*m.read(addr+1)
+  const source = () => String.fromCharCode(...Array.from(
+    { length:word(s.TEXTEND)-s.TEXTBASE }, (_,i)=>m.read(s.TEXTBASE+i)))
+  function wait() {
+    m.runUntil(()=>m.pc===s.EDKEY && word(m.cpu.cpu.sp)===s.EDWAIT+3,
+      20e6,'quick editor')
+  }
+  function key(code, modifier) {
+    // The ROM sends plain arrows while Ctrl is held. Like TC,
+    // the editor samples the modifier row after reading the sequence.
+    m.tec1g.applyMatrixKey(0,modifier,true)
+    m.tec1g.applyMatrixKey(0,code,true)
+    m.runUntil(()=>m.read(m.sym('KBLAST'))===code,20e6,'arrow')
+    m.tec1g.applyMatrixKey(0,code,false)
+    m.step()
+    wait()
+    m.tec1g.applyMatrixKey(0,modifier,false)
+  }
+  function type(text) {
+    m.type(text)
+    wait()
+  }
+  type('BASE M\r')
+  const original = source()
+  key(6,1) // Ctrl-Right
+  assert.equal(word(s.CURSOR),s.TEXTBASE+lines[0].length)
+  key(5,1) // Ctrl-Left
+  assert.equal(word(s.CURSOR),s.TEXTBASE)
+  key(4,0) // Shift-Down
+  assert.equal(word(s.ANCHOR),s.TEXTBASE)
+  assert.equal(word(s.SELHI)-s.TEXTBASE,lines.slice(0,2).join('\r').length+1)
+  assert(m.cell(1,0) & 128, 'selected first row')
+  assert(m.cell(2,1) & 128, 'selected second row')
+  type('\x18') // cut
+  assert.equal(source(),lines.slice(2).join('\r')+'\r')
+  type('\x16') // paste
+  assert.equal(source(),original)
+  key(4,2) // Fn-Down
+  assert.equal(word(s.CURSOR)-s.TEXTBASE,lines.slice(0,23).join('\r').length+1)
+  key(3,2)
+  assert.equal(word(s.CURSOR),s.TEXTBASE)
+  key(4,0)
+  type('5 REM FIRST')
+  assert.equal(source(),'5 REM FIRST\r'+lines.slice(2).join('\r')+'\r')
+  type('\x19')
+  assert.equal(source(),lines.slice(2).join('\r')+'\r')
+  m.type('\x12')
+  m.runUntil(()=>m.pc===s.ST_GC,40e6,'collection below clipboard')
+  assert.match(m.expect(/\[Edit\]$/),/ 200 /)
+  type(' \x16')
+  assert.equal(source(),original)
+  key(4,1) // Ctrl-Down
+  assert.equal(word(s.CURSOR)-s.TEXTBASE,lines.slice(0,23).join('\r').length+1)
+  key(3,1)
+  assert.equal(word(s.CURSOR),s.TEXTBASE)
+  key(4,0)
+  type('\x08')
+  assert.equal(source(),lines.slice(2).join('\r')+'\r')
+  type('\x16')
+  assert.equal(source(),original)
+  type('\x06')
+  assert.equal(word(s.CURSOR),s.TEXTBASE+1)
+  type('\x05')
+  assert.equal(word(s.CURSOR),s.TEXTBASE)
+  m.type('\x11Y')
+  m.runUntil(()=>m.ready(),80e6,'shell')
+  m.command('CON TTY')
+  type('BASE M\r')
+  type('\x1b[1;2B')
+  assert.equal(word(s.ANCHOR),s.TEXTBASE)
+  type('\x1b[23~\x1b[15~')
+  assert.equal(source(),original)
+  assert.equal(word(s.CURSOR),s.TEXTBASE+lines[0].length+1)
+  type('\x03')
+  assert.equal(word(s.CLIPLEN),lines.slice(0,2).join('\r').length+1)
+  console.log('Quick editing passed')
+}
+quickEditor()
 editorSession()
 if (process.argv.includes('--editor')) process.exit(0)
 function checkStack(machine) {
