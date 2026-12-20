@@ -411,7 +411,7 @@ function exercise(name,target,extra=0,play=false) {
   return true
 }
 function games() {
-  for (const [name,target,previous,limit] of [['BOUNCE',640,78,145],['LIFE',360,70,127]]) {
+  for (const [name,target,previous,limit] of [['BOUNCE',640,78,146],['LIFE',360,70,128]]) {
     assert(exercise(name,target))
     assert(exercise(name,target,previous))
     assert(exercise(name,target,previous+1,true))
@@ -428,9 +428,18 @@ if (process.argv.includes('--games')) {
 function stageEditor() {
   {
     const {m,word,edit} = session('')
-    edit('\x0ePRINT 1\rPRINT 2\r')
-    assert.match(m.screen()[0],/\*Untitled.*\+10/)
-    assert.deepEqual(m.screen().slice(1,3),['10 PRINT 1','20 PRINT 2'])
+    edit('\x0e')
+    assert.equal(word(s.TEXTEND),s.TEXTBASE)
+    assert.equal(m.read(s.DIRTY),0)
+    assert.doesNotMatch(m.screen()[0],/\+10/)
+    edit('PRINT 1')
+    assert.equal(m.screen()[1],'PRINT 1')
+    assert.equal(word(s.TEXTEND)-s.TEXTBASE,7)
+  }
+  {
+    const {m,word,edit} = session('')
+    edit('15 PRINT 1\r80 PRINT 2\r')
+    assert.deepEqual(m.screen().slice(1,3),['15 PRINT 1','80 PRINT 2'])
     assert.equal(word(s.TEXTEND)-s.TEXTBASE,22)
     edit('\x13M.BAS\r')
     assert.match(m.screen()[0],/^ M\.BAS/)

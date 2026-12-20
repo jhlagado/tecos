@@ -67,10 +67,6 @@ edFlag:
   call 5
   ld de,DocName
   call edMsg
-  ld a,(AutoNum)
-  or a
-  ld de,AutoMsg
-  call nz,edMsg
   ld a,(Width)
   cp 38
   ld de,Header
@@ -182,8 +178,6 @@ edWait:
   jp z,edPaste
   cp 25          ; ^Y delete line
   jp z,edKill
-  cp 14          ; ^N auto number
-  jp z,edAuto
   cp 2           ; ^B build
   jp z,edBuild
   cp 18          ; ^R run
@@ -210,9 +204,6 @@ edWait:
   jr c,edWait
   cp 127
   jp nc,edWait
-  push af
-  call edPrefix
-  pop af
 edInsert:
   push af
   ld hl,(Anchor)
@@ -632,7 +623,6 @@ edError:
   call edKey
   jp edShow
 
-AutoMsg:  DB    " +10$"
 Header:   DB    " ^R Run ^B ^S ^O ^Q"
 Newline:  DB    13,10,"$"
 Clear:    DB    27,"[2J",27,"[H$"

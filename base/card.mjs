@@ -24,7 +24,7 @@ assert.equal(sha(rom),'f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435
 assert.equal(sha(starter),'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73ea510435c734')
 assert.equal(recipe.revision,'48')
 assert.equal(binary.length,20480)
-assert.equal(sha(binary),'d1ac462a974096ad4a73359d883a1995bc46630adfa093da5177b6c32aa5cd3f')
+assert.equal(sha(binary),'895d224d7fb497cfec8728af4604820d7d0fd65062d44704e31345bc04957953')
 assert.deepEqual(binary,local('build/BASE.COM'))
 
 function volume(card,label) {

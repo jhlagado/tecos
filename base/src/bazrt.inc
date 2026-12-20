@@ -25,7 +25,7 @@ GORAIS    EQU   $01E4
 Dirty:    DB    0
 Running:  DB    0
 Cursor:   DW    0
-AutoNum:  DB    0
+          DS    RT_FAIL-$
   jp edFault
 Builder:  DB    "BASEC "
 DocName:  DB    "Untitled$"

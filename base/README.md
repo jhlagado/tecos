@@ -28,7 +28,6 @@ unsaved changes.
 | Ctrl-C, Ctrl-X | Copy or cut the selection or current line |
 | Ctrl-V | Paste above the current line |
 | Ctrl-Y | Delete the selection or current line |
-| Ctrl-N | Toggle automatic line numbers in steps of ten |
 | Ctrl-K | Go to the end of the line |
 | Return | Split the line and check the completed line with the tokeniser |
 | Backspace or DEL | Remove the preceding character |
@@ -41,11 +40,6 @@ unsaved changes.
 
 Up and Down remember the column across shorter lines. A long line
 scrolls by half a screen as the cursor crosses the visible edge.
-
-With +10 in the header, start typing on the empty last line to insert
-the next number. The first is 10. A blank final line stays empty until
-you type. Start with a digit or space to enter your own line number.
-Ctrl-N leaves existing numbers and branch targets alone.
 
 Selected lines appear in reverse video. Type to replace them or use
 Backspace to remove them. The RAM clipboard survives Run and Open.
@@ -157,7 +151,7 @@ COM WRITTEN. Avoid BASE, BASEC, BAZ and BAZC as output names.
 Keep BASE.COM and BASEC.COM together under those names. Ctrl-B
 rereads two records from BASE.COM. The compiler needs BAZC.RTL.
 The generated program runs independently. Compilation restarts BASE,
-so the clipboard, selection and automatic numbering setting are lost.
+so the clipboard and selection are lost.
 A source diagnostic selects the physical row even for duplicate BASIC
 numbers. With no source location, BASE restores the cursor. A changed
 source checksum cancels the jump.
