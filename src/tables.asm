@@ -45,7 +45,7 @@ BIOSBAS:
 KBTAILS:
   DB "[A[B[D[C"
   DB "[1;2A[1;2B[1;2D[1;2C"
-  DB "[A[B[D[C"
+  DB "[1;5A[1;5B[1;5D[1;5C"
   DB "[5~[6~[H[F"
   DB "[21~OPOQOROS"
   DB "[15~[17~[18~[19~[20~"

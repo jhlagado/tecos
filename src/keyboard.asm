@@ -6,8 +6,8 @@
 ; toggles Caps Lock. Fn+1 to Fn+9 and
 ; Fn+0 send xterm's F1 to F10; Fn with
 ; an arrow sends Page Up, Page Down,
-; Home and End, and
-; Shift with one the modified arrow.
+; Home and End, and Shift
+; or Ctrl with one the modified arrow.
 ; Shift with Tab sends back-tab, ESC [ Z.
 ; Fn gives } with the key after Z, ] with
 ; period, ` with quote, ~ with backslash.

@@ -53,6 +53,24 @@ test('SS3 and CSI arrows share the history, and a modified arrow is taken as the
  m.type('\x1b[B');assert.equal(held(m),'');
  assert.deepEqual(m.violations,[]);
 });
+test('the matrix Ctrl arrows reach the prompt whole: Ctrl+Up and Ctrl+Down walk the history and Ctrl+Left and Ctrl+Right leave the line',()=>{
+ const m=setup('vdp');m.command('ECHO FIRST');m.command('ECHO SECOND');
+ const kblast=m.sym('KBLAST');
+ const ctrl=(key)=>{
+  m.tec1g.applyMatrixKey(0,1,true);m.tec1g.applyMatrixKey(0,key,true);
+  m.runUntil(()=>m.read(kblast)===key,50_000_000,`Ctrl with key ${key}`);
+  m.tec1g.applyMatrixKey(0,key,false);m.tec1g.applyMatrixKey(0,1,false);
+  m.runUntil(()=>m.read(kblast)===0xff,50_000_000,`release of key ${key}`);
+ };
+ const mark=m.output.length;
+ ctrl(3);assert.equal(held(m),'ECHO SECOND','Ctrl+Up is Up');
+ ctrl(3);assert.equal(held(m),'ECHO FIRST');
+ ctrl(4);assert.equal(held(m),'ECHO SECOND','Ctrl+Down is Down');
+ ctrl(5);ctrl(6);assert.equal(held(m),'ECHO SECOND','Ctrl+Left and Ctrl+Right add nothing');
+ m.type('\r');assert.match(m.expect(/A(:\S*)?>$/),/\r\nSECOND\r\n/);
+ assert.doesNotMatch(m.text(mark),/1;5/,'no part of a sequence is echoed');
+ assert.deepEqual(m.violations,[]);
+});
 // A prompt's buffer holds 127 characters and the history keeps lines of at
 // most 93, so a recalled line always fits.
 test('a line of 93 characters is kept and recalled whole, and one of 94 is not kept',()=>{

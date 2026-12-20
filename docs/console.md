@@ -273,7 +273,9 @@ expect, so the up arrow no longer reads as ^C. Fn with an arrow gives the
 page keys as xterm sends them: Fn+up is Page Up (`ESC [ 5 ~`), Fn+down Page
 Down (`ESC [ 6 ~`), Fn+left Home (`ESC [ H`) and Fn+right End (`ESC [ F`).
 Shift with an arrow gives xterm's modified arrow, `ESC [ 1 ; 2` and the
-arrow's letter; Ctrl with one gives the plain arrow. Shift with Tab gives
+arrow's letter, and Ctrl with one gives `ESC [ 1 ; 5` and the letter: Ctrl+up
+is `ESC [ 1 ; 5 A`, Ctrl+down `ESC [ 1 ; 5 B`, Ctrl+left `ESC [ 1 ; 5 D` and
+Ctrl+right `ESC [ 1 ; 5 C`. Shift with Tab gives
 xterm's back-tab, `ESC [ Z`; Tab alone, and with Ctrl or Fn, is 09h. The BDOS
 line editor consumes such a sequence, so these change nothing at the prompt
 or in a line read by function 10. Fn+1 to Fn+9 and Fn+0 send xterm's F1 to F10 sequences; the board has no F-keys. A key is
