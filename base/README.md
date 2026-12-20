@@ -1,4 +1,4 @@
-# BASE
+# BASEC editor and interpreter
 
 Run `BASE` on the TEC-OS VDP console to start a new program. Use
 `BASE TRIANGLE` to edit TRIANGLE.BAS. Type this in the editor.
@@ -80,7 +80,7 @@ either recovery file.
 
 ## Language
 
-The [BAZ language list](../README.md) applies with these limits.
+The [BAZ language list](../BAZ.md#what-it-compiles) applies with these limits.
 
 * SWAP is unavailable. The interpreter has no TED session or error file.
   BASIC programs can use ON ERROR GOTO, ERR, ERL and RESUME with a line
@@ -103,7 +103,7 @@ The [BAZ language list](../README.md) applies with these limits.
 ## Build and test
 
 Use Node 20 or later with the TAS and Tecos checkouts and their
-dependencies installed. Run these commands from the BAZ repository root.
+dependencies installed. Run these commands from the BASEC repository root.
 The assembler comes from the TAS revision used for this build.
 
 ```sh
