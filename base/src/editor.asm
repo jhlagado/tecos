@@ -512,10 +512,9 @@ edCheck:
   jp edShow
 
 edRun:
-  ld hl,TextBase
-  ld (ScanPtr),hl
   call edReset
   ld hl,TextBase
+  ld (ScanPtr),hl
 edScan:
   ld a,(hl)
   cp 26

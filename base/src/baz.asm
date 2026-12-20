@@ -33,18 +33,21 @@ FirstD    EQU   RT_CTX+4
 ; LResv. AF and BC change.
 
 lReserve:
-  push de
   push hl
 
-; Far from the names, the scan is not
-; needed: no line can reach past 1,700
-; bytes, the most its 255 bytes may
-; make.
+; Leave 1 KiB below Win for all 255
+; four-byte names. Otherwise a new
+; name can meet the 1,700-byte bound
+; even when the actual line fits.
 
   ld hl,(PEnd)
-  ld bc,1700     ; the most a line takes
+  ld bc,1700
   add hl,bc
-  ld bc,(MemTop)
+  ld bc,(Win)
+  dec b
+  dec b
+  dec b
+  dec b
   or a           ; clear borrow
   sbc hl,bc      ; still below?
   add hl,bc      ; HL = that end
@@ -100,7 +103,6 @@ lrDone:
 lrFar:
   ld (LResv),hl
   pop bc         ; the text
-  pop de
   ret
 
 Win       EQU   LoadTop+2

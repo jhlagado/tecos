@@ -574,6 +574,21 @@ function sharing() {
   assert.equal(run([...rows,'60000 PRINT K%'].join('\n')),'1260')
   const messages = Array.from({length:241},(_,i)=>(1000+i)+' A$="'+'x'.repeat(75)+'"')
   assert.equal(run([...messages,'60000 PRINT LEN(A$)'].join('\n')),'75')
+  // Leave 1,702 bytes before the first name is declared.
+  const last = '60000 A=1:PRINT A'
+  const available = 0xb600-s.TEXTBASE-1-last.length-1-1702
+  const count = Math.ceil(available/261)
+  const padding = Array.from({length:count},(_,i)=>{
+    const length = Math.floor(available/count)+(i<available%count?1:0)
+    return ((1000+i)+' REM ').padEnd(length-6,'X')
+  })
+  const gap = session([...padding,last].join('\n'))
+  const mark = gap.m.output.length
+  gap.m.enqueueInput("\x12","matrix")
+  gap.m.runUntil(()=>(gap.m.pumpInput(),gap.m.pc===s.LRESERVE) && gap.word(s.LASTNO)===60000,40e6,'last line')
+  assert.equal(gap.word(s.MEMTOP)-gap.word(s.PEND),1702)
+  gap.m.runUntil(()=>gap.m.pc===s.EDKEY,20e6,'last name')
+  assert.match(gap.m.text(mark),/ 1 +\r\n/)
   console.log('Shared source passed')
 }
 sharing()
