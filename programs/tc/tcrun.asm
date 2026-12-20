@@ -29,8 +29,6 @@ runKey:
   call modOn
   and 2          ; Ctrl with Enter
   ld (RunAsk),a
-  ld a,'M'
-  ld (Inp),a     ; comes back to TC
   call panLd
   ld a,d
   or e
@@ -61,8 +59,6 @@ runKey:
   ld de,ComTx+3
   call .is
   jr nz,.data
-  ld a,'D'
-  ld (Inp),a     ; a script: no TC
 
 .prog:
   call runPre
@@ -153,7 +149,7 @@ runKey:
   jr z,.noCmd    ; no command at all
   ld a,(RunAsk)
   or a
-  jp z,runGo
+  jp z,.submit
   jr .ask
 
 .noCmd:
@@ -213,7 +209,7 @@ runKey:
 
 .submit:
   xor a
-  ld (de),a      ; inspect edited line
+  ld (de),a      ; inspect the line
   ld hl,RUNTXT
 
 .space:
