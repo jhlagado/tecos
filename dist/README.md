@@ -1,5 +1,9 @@
 # Development artifacts
 
+[BASE.COM](BASE.COM) contains the full-screen BASIC editor and
+interpreter. It runs without BAZC.RTL. See the [BASE guide](../base/README.md)
+for the build, keyboard commands and development card.
+
 `BAZC.COM` and `BAZC.RTL` are the current native compiler and its runtime
 library, built by `tools/build-native.mjs` with the pinned TAS under
 Tecos. `BAZC.RTL` must be on the current drive or on the drive

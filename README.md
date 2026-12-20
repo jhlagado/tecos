@@ -6,8 +6,9 @@ editor with a resident interpreter.
 
 ## Edit and run
 
-[Build BASE.COM](base/README.md#build-and-test), copy it to a TEC-OS
-disk and type `BASE`. Enter these lines in the editor.
+Copy [BASE.COM](dist/BASE.COM) to a Tecos disk and type `BASE`.
+On the [BASEC development card](base/README.md#development-card),
+type `CD A:BASIC` first. Enter these lines in the editor.
 
 ```basic
 10 INPUT "SIDE";A

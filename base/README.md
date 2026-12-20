@@ -132,6 +132,42 @@ The [BAZ language list](../BAZ.md#what-it-compiles) applies with these limits.
   must leave 2,048 bytes of CPU stack for evaluating its body. Expressions
   have 32 value slots. Exhausting either guard raises OUT OF MEMORY.
 
+## Development card
+
+The BASEC card adds BASE.COM to the BASIC volume of the Tecos
+revision 48 starter. The normal starter alone does not include BASE.
+Start a fresh copy of the development card on the VDP console and type
+
+```
+CD A:BASIC
+BASE TIMES
+```
+
+Press Ctrl-R. Enter PAT and then 3. Check that the total is 234.
+Press a key to edit again. Use Ctrl-S and enter `B:TRIAL.BAS` to
+save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
+After a cold boot, select BASIC again with `CD A:BASIC`.
+
+Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
+the game. CAVERNS.BAS exceeds the editor's memory. Use `BAZ CAVERNS`
+for that program. If Open reports FILE I/O, press a key to return
+to your existing document.
+
+To create a fresh image, first follow the build instructions below.
+Use the Tecos d554dba checkout with its revision 48 media built.
+From the BASEC repository root run
+
+```sh
+node base/card.mjs ../tecos base/build/basec.img
+node ../tecos/tools/tecvol.mjs verify base/build/basec.img
+```
+
+The card check compares the assembled application with dist/BASE.COM,
+boots a disposable copy and checks saved files after a cold start.
+It also runs a saved copy of TIMES through BAZ and BAZC. Omit the
+image path to run just the checks. Use a new path to keep any previous
+card and saved work intact.
+
 ## Build and test
 
 Use Node 20 or later with the TAS and Tecos checkouts and their
