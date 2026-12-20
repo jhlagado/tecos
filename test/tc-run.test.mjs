@@ -65,7 +65,7 @@ test("Enter runs a program on its panel's drive and returns to both panels with 
     assert.match(out, new RegExp(`A:SYSTEM>B:\\r\\nB:WORK>${prog}\\.COM\\r\\n${ch}\\r\\nB:WORK>A:TC A: B:${name.replace(".", "\\.")}`), name);
     assert.ok(rows(m).includes(row(">", name, 128)), `${name} under the cursor again`);
     press(m, KEY.TAB);
-    assert.equal(rows(m)[3], ">A:SYSTEM     B:WORK", "the left panel as it was");
+    assert.equal(rows(m)[3], "→A:SYSTEM     B:WORK", "the left panel as it was");
     press(m, KEY.TAB);
     to(m, name);
     away(m); // and again from the restored Commander
@@ -83,7 +83,7 @@ test("Enter from the left panel names it first, and Tab shows the right one", ()
   assert.match(m.text(before), /A:SYSTEM>A:\r\nA:SYSTEM>RET\.COM\r\nr\r\nA:SYSTEM>A:TC A:RET\.COM B:/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   press(m, KEY.TAB);
-  assert.equal(rows(m)[3], " A:SYSTEM    >B:WORK");
+  assert.equal(rows(m)[3], " A:SYSTEM    →B:WORK");
   quit(m);
   assert.deepEqual(m.violations, []);
 });
@@ -165,7 +165,7 @@ test("a program that deletes a file, another or itself, returns to the same pane
   to(m, "SELF.COM");
   away(m);
   assert.equal(rows(m)[0].slice(0, 1), ">", "the cursor on the first file");
-  assert.equal(rows(m)[3], " A:SYSTEM    >B:WORK", "the same panels, the right one active");
+  assert.equal(rows(m)[3], " A:SYSTEM    →B:WORK", "the same panels, the right one active");
   press(m, KEY.DOWN);
   for (let i = 0; i < 12; i += 1) {
     assert.ok(!rows(m).some((r) => r.includes("SELF.COM")), "SELF.COM gone from the list");
@@ -186,7 +186,7 @@ test("both panels on one drive come back on that drive, and a script runs though
   assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TC B: B:RET\.COM/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   press(m, KEY.TAB);
-  assert.equal(rows(m)[3], ">B:WORK       B:WORK", "B: on both");
+  assert.equal(rows(m)[3], "→B:WORK       B:WORK", "B: on both");
   to(m, "S.CMD");
   const at = m.text(0).length;
   press(m, KEY.ENTER, undefined, () => m.ready() && /from the script/.test(m.text(at)));

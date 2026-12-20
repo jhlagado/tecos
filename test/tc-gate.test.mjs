@@ -87,7 +87,7 @@ function sound(m) {
   enter(m, "ECHO still here");
   m.runUntil(() => /still here\r\n[A-P]:\w*>$/.test(m.text(before)), 100_000_000, "ECHO at the prompt");
   launch(m, "A:TC");
-  assert.equal(rows(m)[3], ">B:WORK     A:SYSTEM", "Commander again, from the program's drive");
+  assert.equal(rows(m)[3], "→B:WORK     A:SYSTEM", "Commander again, from the program's drive");
   assert.equal(rows(m)[0], row(">", "RET.COM", 128), "and the drive reads");
   press(m, KEY.TAB);
   assert.match(rows(m)[0], /^>[A-Z0-9]+\.[A-Z]+ +\d+$/, "the system volume reads too");
@@ -171,7 +171,7 @@ test("Commander started by STARTUP.CMD runs a program and returns, and Q goes on
   const m = new Machine({ rom, symbols, sdImage: image, ramFill: 0, highCapacity: true, matrix: true, mains: 2, expands: 2, clock: TEST_CLOCK });
   settle(m);
   assert.match(m.text(0), /first\r\nA:SYSTEM>TC B:\r\n$/);
-  assert.equal(rows(m)[3], ">B:WORK     A:SYSTEM", "the script's tail names the left panel");
+  assert.equal(rows(m)[3], "→B:WORK     A:SYSTEM", "the script's tail names the left panel");
   to(m, "RET.COM");
   let before = m.text(0).length;
   away(m);
@@ -244,7 +244,7 @@ test("a line that puts another volume on the panel's drive returns to that volum
   const before = m.text(0).length;
   away(m);
   assert.match(m.text(before), /B:WORK>cd b:more\r\nB:MORE>A:TC A: B:RET\.COM\r\n$/);
-  assert.deepEqual(rows(m), [row(">", "OTHER.TXT", 128), " ".repeat(20), " ".repeat(20), " A:SYSTEM    >B:MORE"]);
+  assert.deepEqual(rows(m), [row(">", "OTHER.TXT", 128), " ".repeat(20), " ".repeat(20), " A:SYSTEM    →B:MORE"]);
   press(m, KEY.TAB);
   assert.ok(rows(m).some((r) => r.startsWith(">A1.TXT") || r.startsWith(">TC.COM") || r.startsWith(">SHELL.COM")), "the left panel lists the system volume");
   quit(m);

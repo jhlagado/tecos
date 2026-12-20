@@ -382,7 +382,7 @@ drawPick:
   djnz .row
   jp lcdOut
 
-; Row DE for volume A: the pointer,
+; Row DE for volume A: the arrow,
 ; its drive, its label and a tag, this
 ; panel's, the other's or read-only.
 
@@ -395,7 +395,7 @@ pickRow:
   cp c
   ld a,SPACE
   jr nz,.ptr
-  ld a,4         ; the pointer
+  ld a,LCDARR    ; the current volume
 
 .ptr:
   ld (de),a

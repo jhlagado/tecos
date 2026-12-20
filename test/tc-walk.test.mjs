@@ -39,7 +39,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   ]));
   const m = tcMachine(image);
   launch(m);
-  assert.equal(rows(m)[3], ">A:SYSTEM     B:WORK");
+  assert.equal(rows(m)[3], "→A:SYSTEM     B:WORK");
 
   // Edit ONE.TXT on the right panel, save and return.
   press(m, KEY.TAB);
@@ -61,9 +61,9 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   mark(m, 1, ["ONE.TXT", "TWO.TXT"]);
   press(m, KEY.TAB);
   hit(m, KEY.DRIVE);
-  for (let i = 0; i < 6 && !rows(m).some((r) => r.startsWith(">C:SPARE")); i += 1) press(m, KEY.DOWN);
+  for (let i = 0; i < 6 && !rows(m).some((r) => r.startsWith("→C:SPARE")); i += 1) press(m, KEY.DOWN);
   hit(m, KEY.ENTER);
-  assert.equal(rows(m)[3], ">C:SPARE      B:WORK");
+  assert.equal(rows(m)[3], "→C:SPARE      B:WORK");
   assert.deepEqual(state(m, 1).marks.sort(), ["ONE.TXT", "TWO.TXT"], "the other panel's marks kept");
   press(m, KEY.TAB);
   const first = tcSym("OPONE");
@@ -120,7 +120,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
 
   // Start again on WORK and SPARE, read the saved text, run a program and return to it.
   launch(m, "TC B: C:");
-  assert.equal(rows(m)[3], ">B:WORK      C:SPARE");
+  assert.equal(rows(m)[3], "→B:WORK      C:SPARE");
   to(m, 0, "ONE.TXT");
   press(m, KEY.VIEW, undefined, waiting);
   assert.deepEqual(rows(m).slice(0, 2), ["new".padEnd(20), "one".padEnd(20)]);
@@ -132,7 +132,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TC B:RET\.COM C:\r\n$/);
   assert.equal(names(m, 0)[panel(m, 0).cursor], "RET.COM", "the cursor on the program");
   press(m, KEY.TAB);
-  assert.equal(rows(m)[3], " B:WORK     >C:SPARE", "both volumes as they were");
+  assert.equal(rows(m)[3], " B:WORK     →C:SPARE", "both volumes as they were");
   assert.deepEqual(names(m, 1), done, "the other panel lists SPARE");
 
   // Q leaves a prompt that still takes a line.

@@ -1,10 +1,12 @@
 # Tec Commander
 
-Tec Commander shows one of two file panels on the 20 × 4 LCD. Each row
-has a cursor or mark, the full filename and the space used in 128-byte
-records. Large sizes appear in K. Each panel keeps its own cursor,
-scroll position and marks. The active panel is the source for a copy
-or move. Press Tab to see the destination.
+Tec Commander shows one of two file panels on the 20 × 4 LCD. A chevron
+points to the current file and shares its cell with the mark if the
+file is marked. Each row shows the full filename and the space used in
+128-byte records. Large sizes appear in K. Each panel keeps its own
+cursor, scroll position and marks. The right arrow beside a volume
+label shows the active panel, which is the source for a copy or move.
+Press Tab to see the destination.
 
 ## Standalone use
 

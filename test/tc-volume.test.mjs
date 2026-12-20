@@ -93,7 +93,7 @@ test("D lists every volume with its drive and tag, moves without the card, Escap
   const open = measure(m, () => f7(m));
   cost("D open, 6 volumes", open);
   assert.deepEqual(rows(m), [
-    pick(">", "B", "WORK", "this"),
+    pick("→", "B", "WORK", "this"),
     pick(" ", "C", "GAMES"),
     pick(" ", "", "ABCDEFGHIJK"),
     pick(" ", "", "EMPTY"),
@@ -102,11 +102,11 @@ test("D lists every volume with its drive and tag, moves without the card, Escap
   cost("picker page", down);
   assert.equal(down.reads, 0, "a cached move");
   assert.deepEqual(Object.keys(down.bdos), ["6"]);
-  assert.deepEqual(rows(m), [pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK"), pick(" ", "", "EMPTY"), pick(">", "", "LOCKED", "r/o")], "Fn with Down: the last page");
+  assert.deepEqual(rows(m), [pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK"), pick(" ", "", "EMPTY"), pick("→", "", "LOCKED", "r/o")], "Fn with Down: the last page");
   press(m, KEY.LEFT, KEY.CTRL); // Home
-  assert.deepEqual(rows(m), [pick(">", "A", "SYSTEM", "other"), pick(" ", "B", "WORK", "this"), pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK")]);
+  assert.deepEqual(rows(m), [pick("→", "A", "SYSTEM", "other"), pick(" ", "B", "WORK", "this"), pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK")]);
   press(m, KEY.RIGHT, KEY.CTRL); // End
-  assert.deepEqual(rows(m), [pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK"), pick(" ", "", "EMPTY"), pick(">", "", "LOCKED", "r/o")]);
+  assert.deepEqual(rows(m), [pick(" ", "C", "GAMES"), pick(" ", "", "ABCDEFGHIJK"), pick(" ", "", "EMPTY"), pick("→", "", "LOCKED", "r/o")]);
   const back = measure(m, () => esc(m));
   assert.equal(back.reads, 0);
   assert.deepEqual(rows(m), [work(0, "+"), work(1, "+"), work(2, ">"), work(3)], "Escape: B: as it was, marks kept");
@@ -115,14 +115,14 @@ test("D lists every volume with its drive and tag, moves without the card, Escap
   press(m, KEY.DOWN); // GAMES on C:
   const show = measure(m, () => enter(m));
   cost("Enter on a mounted volume (C:, 1 file)", show);
-  assert.deepEqual(rows(m), [row(">", "SNAKE.COM", 384), blank, blank, " A:SYSTEM   >C:GAMES"]);
+  assert.deepEqual(rows(m), [row(">", "SNAKE.COM", 384), blank, blank, " A:SYSTEM   →C:GAMES"]);
   assert.deepEqual(mapping(m), map, "no mapping changed");
   assert.deepEqual(panel(m, 1), { drive: 2, index: 2, count: 1, cursor: 0, top: 0 });
   press(m, KEY.TAB);
   assert.deepEqual(marks(m, 0), [0], "A:'s mark kept");
   assert.deepEqual(rows(m).slice(0, 2), [row("+", "ABC.TXT", 128), row(">", "DEF.TXT", 256)]);
   f7(m);
-  assert.deepEqual(rows(m), [pick(">", "A", "SYSTEM", "this"), pick(" ", "B", "WORK"), pick(" ", "C", "GAMES", "other"), pick(" ", "", "ABCDEFGHIJK")], "B: no longer on a panel");
+  assert.deepEqual(rows(m), [pick("→", "A", "SYSTEM", "this"), pick(" ", "B", "WORK"), pick(" ", "C", "GAMES", "other"), pick(" ", "", "ABCDEFGHIJK")], "B: no longer on a panel");
   enter(m); // its own volume: nothing changes
   assert.deepEqual(marks(m, 0), [0]);
   assert.deepEqual(rows(m).slice(0, 2), [row("+", "ABC.TXT", 128), row(">", "DEF.TXT", 256)], "and the cursor");
@@ -143,14 +143,14 @@ test("an unmounted volume goes on the first free drive, and two long labels take
   const put = measure(m, () => enter(m));
   cost("Enter on an unmounted volume: mount on D: and its first scan", put);
   assert.deepEqual(mapping(m), [1, 2, 3, 4], "on D:, the free drive");
-  assert.deepEqual(rows(m), [row(">", "LONG.TXT", 512), blank, " A:SYSTEM" + " ".repeat(11), "      >D:ABCDEFGHIJK"]);
+  assert.deepEqual(rows(m), [row(">", "LONG.TXT", 512), blank, " A:SYSTEM" + " ".repeat(11), "      →D:ABCDEFGHIJK"]);
   assert.deepEqual(panel(m, 1), { drive: 3, index: 3, count: 1, cursor: 0, top: 0 });
   assert.deepEqual(marks(m, 1), [], "no mark carried to the new volume");
   f7(m);
-  assert.deepEqual(rows(m).slice(0, 2), [pick(" ", "C", "GAMES"), pick(">", "D", "ABCDEFGHIJK", "this")]);
+  assert.deepEqual(rows(m).slice(0, 2), [pick(" ", "C", "GAMES"), pick("→", "D", "ABCDEFGHIJK", "this")]);
   esc(m);
   press(m, KEY.TAB);
-  assert.deepEqual(rows(m), [row(">", "ABC.TXT", 128), row(" ", "DEF.TXT", 256), ">A:SYSTEM" + " ".repeat(11), "       D:ABCDEFGHIJK"]);
+  assert.deepEqual(rows(m), [row(">", "ABC.TXT", 128), row(" ", "DEF.TXT", 256), "→A:SYSTEM" + " ".repeat(11), "       D:ABCDEFGHIJK"]);
   quit(m);
   assert.equal(w.n, 0, "a mount onto a free drive writes nothing");
 });
@@ -183,7 +183,7 @@ test("with every drive taken TC asks before replacing this panel's drive: Escape
   const yes = measure(m, () => enter(m));
   cost("Enter yes: replace B: and scan", yes);
   assert.deepEqual(mapping(m), [1, 5, 3, 4], "NEWVOL on B:, WORK on no drive");
-  assert.deepEqual(rows(m), [row(">", "NEW.TXT", 256), blank, blank, " A:SYSTEM  >B:NEWVOL"]);
+  assert.deepEqual(rows(m), [row(">", "NEW.TXT", 256), blank, blank, " A:SYSTEM  →B:NEWVOL"]);
   assert.deepEqual(marks(m, 1), [], "no stale mark");
   press(m, KEY.TAB);
   assert.deepEqual(panel(m, 0), { drive: 0, index: 0, count: 3, cursor: 0, top: 0 }, "A: untouched");
@@ -301,7 +301,7 @@ test("KE-482: a volume left out of a short list is never replaced: its drive is 
   };
   f7(m);
   press(m, KEY.RIGHT, KEY.CTRL);
-  assert.deepEqual(rows(m)[3], pick(">", "", "V10"), "the list ends at the failed block");
+  assert.deepEqual(rows(m)[3], pick("→", "", "V10"), "the list ends at the failed block");
   press(m, KEY.UP, KEY.CTRL);
   press(m, KEY.UP, KEY.CTRL);
   press(m, KEY.UP, KEY.CTRL);
@@ -543,7 +543,7 @@ test("D and the editor reuse the same memory without losing either panel", () =>
       type(m, "y");
     } else esc(m);
     f7(m);
-    assert.ok(rows(m).some(r => r.startsWith(">C:NEWVOL")));
+    assert.ok(rows(m).some(r => r.startsWith("→C:NEWVOL")));
     esc(m);
     assert.deepEqual([panel(m, 0), panel(m, 1)], before);
     assert.deepEqual(marks(m, 0), [0]);
