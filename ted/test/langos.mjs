@@ -1,19 +1,16 @@
-// TED's language table on Tecos, in emulation.
-// Usage: TECOS=/path/to/tecos [BAZC=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
+// TED's build keys and remembered root on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos node ted/test/langos.mjs TED.COM...
 // TECOS is a Tecos checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs every case on a fresh card; one JSON line per case
 // reports what the card and screen show. Exit 1 if a case fails. Where
 // Tecos has SHELL.SVC, the card boots with it, since TED's chained lines
 // come back to TED only under the shell.
 //
-// BAZC.COM here is a stand-in, assembled by dist/TAS.COM from the source
-// below: it writes TED.ERR, or deletes it and writes NAME.COM, as the
-// real BAZC does for TED. BAZ.COM, the interpreter F5 runs a .BAS with,
-// is a stand-in too: it prints a line, or writes TED.ERR.
-// With BAZC set to a folder holding the real BAZC.COM and BAZC.RTL, one
-// more case compiles a good program with them with F9 and runs it from
-// the CCP. It is recorded, not judged: BAZA 1.0.0, as the compiler was
-// named then, does not delete TED.ERR, and a later one does.
+// F9 and F5 build the root TED.SES remembers. Each key asks for it with
+// Build: or Run: unless the buffer is the root and its file opens. The
+// real TAS builds; for diagnostic-controls a stand-in TAS.COM, assembled
+// by dist/TAS.COM from the source below, writes a TED.ERR whose text
+// holds control bytes.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { RAMFILL, tedAddrs } from "./tedsym.mjs";
@@ -31,14 +28,15 @@ const LIMIT = 100_000_000; // each step's cycles
 const TAS = new Uint8Array(readFileSync(resolve(ROOT, "dist/TAS.COM")));
 let CURSOR; // the cursor's offset in the text, from the image's ted.sym
 
-// A BASIC program; line 3 is the one the failing stand-in names.
-// BASIC samples are lowercase and spaced out; quoted strings stay as written.
-const GOOD = '10 print "HI"\n20 a = 1\n30 print a\n40 end\n';
-const LINE3 = '10 print "HI"\r\n20 a = 1\r\n'.length; // TED keeps the card's CR LF
 // The assembler round of Tecos's test/ted.test.mjs: line 2 fails.
-const BAD = ' ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB "HI",13,10,"$"\n';
+const BAD = " ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB \"HI\",13,10,\"$\"\n";
 const GOODASM = BAD.replace("LD A,256", "LD A,25");
+const LINE3 = " ORG 100H\r\n LD A,25\r\n".length; // TED keeps the card's CR LF
 const NOTES = "hello\nsecond line\n";
+// A root that includes another file, whose line 2 fails.
+const GAME = " ORG 100H\n LD DE,MSG\n LD C,9\n CALL 5\n RET\n%INCLUDE \"SPRITES.ASM\"\n";
+const SPRITES = "MSG: DB \"HI\",13,10,\"$\"\n LD A,256\n";
+const SPRITES2 = 'MSG: DB "HI",13,10,"$"\r\n'.length; // line 2 of SPRITES.ASM, as TED holds it
 // A program that prints its tail between brackets, so that the tail's
 // blanks show.
 const ECHO = ` ORG 100H
@@ -62,84 +60,66 @@ PUT: PUSH HL
  RET
 `;
 
-// The stand-in's two ways out. Each deletes TED.ERR first, as a
-// compile does; a failure then writes its own record, and a success
-// writes NAME.COM, a program that prints HI FROM BAS.
-const head = `; Stand-in BAZC for TED's tests
- ORG 100H
+// The stand-in TAS: it deletes TED.ERR, as a build does, then writes
+// its own record, BYTES and CR LF.
+const FAILBYTES = (bytes) => ` ORG 100H
  LD DE,ERRFCB
  LD C,19
  CALL 5
-`;
-const tail = `
+ LD DE,ERRFCB
+ LD C,22
+ CALL 5
+ LD DE,ERRREC
+ LD C,26
+ CALL 5
+ LD DE,ERRFCB
+ LD C,21
+ CALL 5
+ LD DE,ERRFCB
+ LD C,16
+ CALL 5
+ LD DE,80H
+ LD C,26
+ CALL 5
  LD DE,DONE
  LD C,9
  CALL 5
  RET
 ERRFCB: DB 0,"TED     ERR"
  DS 24
-OUTFCB: DS 36
-`;
-const write = (fcb, rec) => `
- LD DE,${fcb}
- LD C,19
- CALL 5
- LD DE,${fcb}
- LD C,22
- CALL 5
- LD DE,${rec}
- LD C,26
- CALL 5
- LD DE,${fcb}
- LD C,21
- CALL 5
- LD DE,${fcb}
- LD C,16
- CALL 5
- LD DE,80H
- LD C,26
- CALL 5
-`;
-const FAILSRC = (text) => `${head}${write("ERRFCB", "ERRREC")}${tail}DONE: DB "1 error",13,10,"$"
-ERRREC: DB "${text}",13,10
- DS 128-${text.length + 2}
-`;
-// A failure whose record holds BYTES, then CR LF.
-const FAILBYTES = (bytes) => `${head}${write("ERRFCB", "ERRREC")}${tail}DONE: DB "1 error",13,10,"$"
+DONE: DB "1 error",13,10,"$"
 ERRREC: DB ${[...bytes, 13, 10].join(",")}
  DS ${126 - bytes.length}
 `;
-const GOODSRC = `${head}
- LD HL,5CH
- LD DE,OUTFCB
- LD BC,9
- LDIR
- LD HL,COMTYP
- LD BC,3
- LDIR
-${write("OUTFCB", "PROG")}${tail}DONE: DB "COM written",13,10,"$"
-COMTYP: DB "COM"
-PROG: DB 11H,09H,01H,0EH,09H,0CDH,05H,00H,0C9H
- DB "HI FROM BAS",13,10,"$"
- DS 128-23
-`;
-async function stand(src, tool = "BAZC") {
-  const dir = mkdtempSync(join(tmpdir(), "bazastub-"));
-  writeFileSync(join(dir, `${tool}.ASM`), src.replace(/\n/g, "\r\n") + "\x1a", "latin1");
-  const r = await assemble({ dir, root: `${tool}.ASM`, out: `${tool}.COM` });
+async function stand(src) {
+  const dir = mkdtempSync(join(tmpdir(), "tasstub-"));
+  writeFileSync(join(dir, "TAS.ASM"), src.replace(/\n/g, "\r\n") + "\x1a", "latin1");
+  const r = await assemble({ dir, root: "TAS.ASM", out: "TAS.COM" });
   if (r.code) throw new Error(`the stand-in did not assemble: ${r.console}`);
   return r.bytes;
 }
 const STAND = {
-  good: await stand(GOODSRC),
-  fail: await stand(FAILSRC("HELLO.BAS:3:1: SYNTAX ERROR")),
-  baz: await stand(`${head}${tail}DONE: DB "HI FROM BAZ",13,10,"$"\n`, "BAZ"),
-  bazFail: await stand(FAILSRC("HELLO.BAS:3:1: SYNTAX ERROR"), "BAZ"),
   // LF, BEL, ESC and a byte with bit 7 set inside the text, and the
   // same text without them.
-  noisy: await stand(FAILBYTES([...Buffer.from("HELLO.BAS:3:1: BAD"), 10, 88, 7, 89, 27, 90, 0xc1, ...Buffer.from("END")])),
-  quiet: await stand(FAILBYTES([...Buffer.from("HELLO.BAS:3:1: BADXYZEND")])),
+  noisy: await stand(FAILBYTES([...Buffer.from("HELLO.ASM:3:1: BAD"), 10, 88, 7, 89, 27, 90, 0xc1, ...Buffer.from("END")])),
+  quiet: await stand(FAILBYTES([...Buffer.from("HELLO.ASM:3:1: BADXYZEND")])),
 };
+
+/**
+ * A TED.SES record of VERSION naming ROOT, as Fcb bytes, with nothing
+ * else held: no work file, no error, no previous file, no drive.
+ */
+function session(root, version = 4) {
+  const b = Buffer.alloc(128, 0x20);
+  b[0] = version;
+  b.writeUInt16LE(0, 12); b.writeUInt16LE(0, 14); b.writeUInt16LE(0, 27); b[29] = 0; b[30] = 0;
+  b.write(fcbName(root), 42, "latin1");
+  b.writeUInt16LE(0, 75); b.writeUInt16LE(0, 77);
+  b[79] = 0; b[80] = 0; b[81] = 0;
+  b.fill(0x1a, 82);
+  return b;
+}
+const fcbName = (n) => { const [a, t = ""] = n.split("."); return a.padEnd(8) + t.padEnd(3); };
 
 let current = null;
 const lastScreen = () => current?.screen().filter((l) => l.trim()) ?? [];
@@ -148,7 +128,18 @@ const text = (image, name) => {
   const v = volume(image, "A");
   return v.find(name) ? Buffer.from(v.read(name, { text: true })).toString("latin1") : null;
 };
+const bytes = (image, name) => {
+  const v = volume(image, "A");
+  return v.find(name) ? Buffer.from(v.read(name)) : null;
+};
 const names = (image) => volume(image, "A").list().map((f) => f.name ?? f).sort();
+// The root TED.SES holds, as NAME.EXT, or "" for none.
+const root = (image) => {
+  const b = bytes(image, "TED.SES");
+  if (!b) return null;
+  const n = b.subarray(42, 53).toString("latin1");
+  return n.trim() ? `${n.slice(0, 8).trim()}.${n.slice(8).trim()}` : "";
+};
 
 /** Keys for M, each when it waits for one, then until it waits with nothing queued and DONE holds. */
 function keys(m, s, what, done = () => true) {
@@ -175,14 +166,12 @@ function burst(m, s, what, done = () => true) {
   try { m.runUntil(() => !q.length && m.waitingForInput() && done(), LIMIT, what); } finally { m.step = step; }
 }
 
-/** A card with TED, TAS, BAZC and FILES on A:, booted, with TED started on NAME. */
-function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {}, width = 80) {
+/** A card with TED, TAS and FILES on A:, booted, with TED started on NAME, or bare with none. */
+function start(ted, name, files, extra = {}, prep = () => {}, width = 80) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("TED.COM", ted);
   a.write("TAS.COM", TAS);
-  if (baza) a.write("BAZC.COM", baza);
-  a.write("BAZ.COM", STAND.baz);
   for (const [n, b] of Object.entries(extra)) a.write(n, b);
   for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
@@ -193,7 +182,8 @@ function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {},
   r.status = () => m.screen()[23];
   r.at = () => { r.mark = m.output.length; };
   prep(m);
-  keys(m, `ted ${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
+  if (name) keys(m, `ted ${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
+  else keys(m, "ted\r", "TED", () => /^TED .*L1 C1/.test(r.status()));
   return r;
 }
 const back = (r) => /TED\r\n/.test(r.since()); // the chained !TED has run
@@ -203,6 +193,13 @@ const cases = [];
 const CCP = "A(?::[^>\\r\\n]*)?>";
 const chainedTo = (r, line) => new RegExp(`${CCP}${line}\\r\\n`).test(r.since());
 const chained = (r) => new RegExp(CCP).test(r.since());
+const asks = (r) => /^(Build|Run):/.test(r.status());
+
+/** KEY, F9 or F5, then at its prompt Enter, or ANSWER typed and Enter; then until DONE. */
+function build(r, key, what, done, answer = "") {
+  burst(r.m, key, "the prompt", () => asks(r));
+  burst(r.m, `${answer}\r`, what, done);
+}
 
 /** F3, then the answer: the prefilled name cleared, NAME typed, or Enter alone with NAME empty. */
 function open(r, name, done) {
@@ -210,55 +207,31 @@ function open(r, name, done) {
   burst(r.m, name ? "\b".repeat(16) + name + "\r" : "\r", "the open", done);
 }
 
-// 1. F9 on a .BAS chains BAZC with the name and its type, as for TAS,
-// and the good build teaches TED.PRJ its MAIN, learned from BAZC.
+// 1. F9 builds, F5 builds an .ASM and runs it: the terminal sequences
+// ESC [ 20 ~ and ESC [ 15 ~, which Tecos also sends for Fn 9 and Fn 5.
+// With no root, Enter at Build: takes the buffer's name.
 cases.push({
-  id: "bas-build",
+  id: "f9-build",
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
     r.at();
-    burst(r.m, F9, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
-    return {
-      line: chainedTo(r, "A:BAZC HELLO\\.BAS"),
-      written: /COM written/.test(r.since()),
-      status: r.status().trim(),
-      prj: text(r.image, "TED.PRJ"),
-      names: names(r.image),
-    };
+    build(r, F9, "the build's return", () => back(r) && /TED +HELLO\.ASM/.test(r.status()));
+    return { line: chainedTo(r, "A:TAS HELLO\\.ASM"), names: names(r.image), root: root(r.image), status: r.status().trim() };
   },
-  expect: (x) => x.line && x.written && /MAIN +HELLO\.BAS ; learned from BAZC\r?\n/.test(x.prj) && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
+  expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR") && x.root === "HELLO.ASM",
+});
+cases.push({
+  id: "f9-build-error",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
+    r.at();
+    build(r, F9, "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
+    return { tas: chainedTo(r, "A:TAS HELLO\\.ASM"), cursor: word(r.m, CURSOR) };
+  },
+  expect: (x) => x.tas && x.cursor === 12,
 });
 
-// 2. A failed compile's TED.ERR names HELLO.BAS:3:1. TED comes back on
-// line 3 of the .BAS, column 1, with the message in place of the place.
-cases.push({
-  id: "bas-error",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND.fail);
-    r.at();
-    burst(r.m, F9, "the failed build's return", () => back(r) && /SYNTAX ERROR/.test(r.status()));
-    return { status: r.status().trim(), cursor: word(r.m, CURSOR), names: names(r.image) };
-  },
-  expect: (x) => / HELLO\.BAS +SYNTAX ERROR/.test(x.status) && x.cursor === LINE3 && !x.names.includes("HELLO.COM"),
-});
-
-// 2b. The same error after ^Q: a bare TED opens the .BAS at the place
-// TED.ERR named.
-cases.push({
-  id: "bas-error-opens",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND.fail);
-    r.at();
-    burst(r.m, F9, "the failed build's return", () => back(r) && /SYNTAX ERROR/.test(r.status()));
-    keys(r.m, "\x11", "the prompt", () => prompt(r));
-    r.at();
-    keys(r.m, "ted\r", "a bare TED", () => /TED +HELLO\.BAS/.test(r.status()));
-    return { status: r.status().trim(), cursor: word(r.m, CURSOR) };
-  },
-  expect: (x) => /L3 C1/.test(x.status) && x.cursor === LINE3,
-});
-
-// 2d. The status row shows a diagnostic's printable bytes only: its
+// 2. The status row shows a diagnostic's printable bytes only: its
 // LF, BEL, ESC and a byte with bit 7 set are left out. At 80 and 32
 // columns, after the failed build and again after a key, the screen is
 // the one the same text without them gives.
@@ -269,9 +242,9 @@ cases.push({
     for (const width of [80, 32]) {
       const seen = {};
       for (const kind of ["noisy", "quiet"]) {
-        const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND[kind], {}, () => {}, width);
+        const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, { "TAS.COM": STAND[kind] }, () => {}, width);
         r.at();
-        burst(r.m, F9, "the failed build's return", () => back(r) && /BAD/.test(r.m.screen().join("\n")));
+        build(r, F9, "the failed build's return", () => back(r) && /BAD/.test(r.m.screen().join("\n")));
         const after = r.m.screen().join("\n"), status = r.status().trim();
         burst(r.m, "\x1b[B", "a key");
         seen[kind] = { after, status, key: r.m.screen().join("\n") };
@@ -285,20 +258,20 @@ cases.push({
   expect: (x) => x.same80 && x.same32 && /BADXYZEND/.test(x.quiet80),
 });
 
-// 2c. F3 opens another file; F3 again offers the previous file's name,
-// and Enter flips back to HELLO.BAS at its place, line 3. A third F3
+// 3. F3 opens another file; F3 again offers the previous file's name,
+// and Enter flips back to HELLO.ASM at its place, line 3. A third F3
 // offers NOTES.TXT.
 cases.push({
   id: "f3-open-flip",
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD, "NOTES.TXT": NOTES });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM, "NOTES.TXT": NOTES });
     keys(r.m, "\x04\x04", "line 3", () => /L3 C1/.test(r.status()));
     burst(r.m, F3, "the first prompt", () => /Open:/.test(r.status()));
     const first = r.status().trim();
     keys(r.m, "notes.txt\r", "NOTES.TXT", () => /TED +NOTES\.TXT/.test(r.status()));
     burst(r.m, F3, "the second prompt", () => /Open:/.test(r.status()));
     const offered = r.status().trim();
-    keys(r.m, "\r", "the flip", () => /TED +HELLO\.BAS/.test(r.status()));
+    keys(r.m, "\r", "the flip", () => /TED +HELLO\.ASM/.test(r.status()));
     const x = { first, offered, status: r.status().trim(), cursor: word(r.m, CURSOR) };
     burst(r.m, F3, "the third prompt", () => /Open:/.test(r.status()));
     x.third = r.status().trim();
@@ -306,15 +279,15 @@ cases.push({
     x.after = r.status().trim();
     return x;
   },
-  expect: (x) => /^Open: *$/.test(x.first) && /^Open: HELLO\.BAS *$/.test(x.offered) && /L3 C1/.test(x.status) && x.cursor === LINE3
-    && /^Open: NOTES\.TXT *$/.test(x.third) && /TED +HELLO\.BAS/.test(x.after),
+  expect: (x) => /^Open: *$/.test(x.first) && /^Open: HELLO\.ASM *$/.test(x.offered) && /L3 C1/.test(x.status) && x.cursor === LINE3
+    && /^Open: NOTES\.TXT *$/.test(x.third) && /TED +HELLO\.ASM/.test(x.after),
 });
 
-// 2d. A name other than the one offered opens that file instead.
+// 3a. A name other than the one offered opens that file instead.
 cases.push({
   id: "f3-open-other",
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD, "NOTES.TXT": NOTES, "OTHER.TXT": NOTES });
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": NOTES, "NOTES.TXT": NOTES, "OTHER.TXT": NOTES });
     open(r, "notes.txt", () => /TED +NOTES\.TXT/.test(r.status()));
     open(r, "other.txt", () => /TED +OTHER\.TXT/.test(r.status()));
     burst(r.m, F3, "the prompt", () => /Open:/.test(r.status()));
@@ -323,72 +296,7 @@ cases.push({
   expect: (x) => /^Open: NOTES\.TXT *$/.test(x.status),
 });
 
-// 3. F5 on a .BAS runs it with BAZ, the interpreter: nothing is built,
-// and a key after the program brings TED back.
-cases.push({
-  id: "bas-run-baz",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
-    r.at();
-    burst(r.m, F5, "the program and the wait", () => /Press a key/.test(r.since()));
-    const out = r.since();
-    keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
-    return { baz: new RegExp(`${CCP}A:BAZ HELLO\\.BAS\\r\\n`).test(out), ran: /HI FROM BAZ\r\n/.test(out), baza: /BAZC/.test(out), names: names(r.image) };
-  },
-  expect: (x) => x.baz && x.ran && !x.baza && !x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
-});
-
-// 3a. F5 saves an edited .BAS before BAZ runs it.
-cases.push({
-  id: "bas-run-saves",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
-    keys(r.m, "5 rem\r", "an edit", () => /\*/.test(r.status().slice(0, 20)));
-    r.at();
-    burst(r.m, F5, "the program and the wait", () => /Press a key/.test(r.since()));
-    keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
-    const body = text(r.image, "HELLO.BAS");
-    return { saved: /^5 rem\r?\n10 print/.test(body ?? ""), body, status: r.status().trim() };
-  },
-  expect: (x) => x.saved && !/\*/.test(x.status.slice(0, 20)),
-});
-
-// 3b. BAZ's error comes back as a build's does: TED.ERR's place opens.
-cases.push({
-  id: "bas-run-error",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND.good, { "BAZ.COM": STAND.bazFail });
-    r.at();
-    burst(r.m, F5, "the error's return", () => back(r) && /SYNTAX ERROR/.test(r.status()));
-    return { status: r.status().trim(), cursor: word(r.m, CURSOR), wait: /Press a key/.test(r.since()) };
-  },
-  expect: (x) => / HELLO\.BAS +SYNTAX ERROR/.test(x.status) && x.cursor === LINE3 && !x.wait,
-});
-
-// 3c. F9 builds, F5 builds an .ASM and runs it: the terminal sequences
-// ESC [ 20 ~ and ESC [ 15 ~, which Tecos also sends for Fn 9 and Fn 5.
-cases.push({
-  id: "f9-build",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
-    r.at();
-    burst(r.m, F9, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
-    return { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), names: names(r.image) };
-  },
-  expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
-});
-cases.push({
-  id: "f9-build-error",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
-    r.at();
-    burst(r.m, F9, "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
-    return { tas: chainedTo(r, "A:TAS HELLO\\.ASM"), cursor: word(r.m, CURSOR) };
-  },
-  expect: (x) => x.tas && x.cursor === 12,
-});
-
-// 3d. F7, ESC [ 18 ~, no longer builds; it rings. So does a retired ^T,
+// 4. F7, ESC [ 18 ~, no longer builds; it rings. So does a retired ^T,
 // and a function key TED doesn't use, here Delete's ESC [ 3 ~, is read
 // to its end and rings, changing nothing.
 for (const [id, k] of [["f7-not-build", F7], ["ctrl-t-retired", "\x14"], ["other-fkey", "\x1b[3~"]]) cases.push({
@@ -405,7 +313,7 @@ for (const [id, k] of [["f7-not-build", F7], ["ctrl-t-retired", "\x14"], ["other
   expect: (x) => x.bell && !x.chained && x.status === x.before && JSON.stringify(x.names) === JSON.stringify(x.namesBefore) && x.after === x.cursor + 1,
 });
 
-// 3e. F1 shows ten help pages in turn on the status row, then none;
+// 5. F1 shows ten help pages in turn on the status row, then none;
 // any other key takes the page away.
 cases.push({
   id: "f1-help",
@@ -433,104 +341,37 @@ cases.push({
     && !x.chained,
 });
 
-// 3f. A source named TED keeps its SAVE files: TED.BAK and TED.$$$ are
-// SAVE's, not the project file's, whose own rewrite files are TED.PR$ and
-// TED.PRB. A TED.PR$ beside a whole TED.PRJ is an unfinished rewrite and
-// goes.
+// 6. A source named TED keeps its SAVE files: TED.BAK and TED.$$$ are
+// SAVE's, and TED's own files, TED.SES and TED.ERR, leave them alone.
 cases.push({
   id: "ted-named-source",
   run(ted) {
-    const r = start(ted, "TED.ASM", { "TED.ASM": BAD, "TED.BAK": "old", "TED.$$$": "temp", "TED.PRJ": "MAIN   TED.ASM\n" });
-    return { names: names(r.image), prj: text(r.image, "TED.PRJ"), status: r.status().trim() };
+    const r = start(ted, "TED.ASM", { "TED.ASM": BAD, "TED.BAK": "old", "TED.$$$": "temp" });
+    return { names: names(r.image), status: r.status().trim() };
   },
-  expect: (x) => x.names.includes("TED.BAK") && x.names.includes("TED.$$$") && /MAIN +TED\.ASM/.test(x.prj) && /TED +TED\.ASM/.test(x.status),
-});
-cases.push({
-  id: "project-rewrite-recovery",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD, "TED.PRJ": "MAIN   HELLO.ASM\n", "TED.PR$": "MAIN   HALF\n" });
-    return { names: names(r.image), prj: text(r.image, "TED.PRJ") };
-  },
-  expect: (x) => !x.names.includes("TED.PR$") && /MAIN +HELLO\.ASM/.test(x.prj),
+  expect: (x) => x.names.includes("TED.BAK") && x.names.includes("TED.$$$") && /TED +TED\.ASM/.test(x.status),
 });
 
-// 3g. F5 skips the build when the last build of this source was good,
-// nothing has been saved since and NAME.COM is there: a bare TED runs it.
-// An edit, a saved other source, or a missing NAME.COM brings the build
-// back. F9 always builds.
-function f5run(r, what) {
+// 7. F5: Run: and Enter build HELLO.ASM, then run it, and a key after the
+// program brings TED back.
+function f5run(r, what, answer) {
   r.at();
-  burst(r.m, F5, what, () => /Press a key/.test(r.since()));
+  if (answer === undefined) burst(r.m, F5, what, () => /Press a key/.test(r.since()));
+  else build(r, F5, what, () => /Press a key/.test(r.since()), answer);
   const out = r.since();
   keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
-  return { built: new RegExp(`${CCP}A:TAS HELLO\\.ASM\\r\\n`).test(out), ran: new RegExp(`${CCP}HELLO\\r\\nHI\\r\\n`).test(out) };
+  return { built: new RegExp(`${CCP}A:TAS HELLO\\.ASM\\r\\n`).test(out), ran: new RegExp(`${CCP}HELLO\\r\\nHI\\r\\n`).test(out), asked: /Run: /.test(out) };
 }
 cases.push({
   id: "f5-run",
   run(ted) {
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
-    return f5run(r, "the program and the wait");
+    return f5run(r, "the program and the wait", "");
   },
   expect: (x) => x.built && x.ran,
 });
-cases.push({
-  id: "f5-skips-current-build",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
-    return { first: f5run(r, "the first run"), second: f5run(r, "the second run") };
-  },
-  expect: (x) => x.first.built && x.first.ran && !x.second.built && x.second.ran,
-});
-cases.push({
-  id: "f5-builds-after-edit",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
-    const first = f5run(r, "the first run");
-    keys(r.m, "\x05", "the line end", () => /C\d+/.test(r.status()));
-    keys(r.m, " ", "an edit");
-    return { first, second: f5run(r, "the run after the edit") };
-  },
-  expect: (x) => x.first.built && x.second.built && x.second.ran,
-});
-cases.push({
-  id: "f5-builds-after-other-source-saved",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM, "OTHER.ASM": GOODASM });
-    const first = f5run(r, "the first run");
-    open(r, "other.asm", () => /TED +OTHER\.ASM/.test(r.status()));
-    keys(r.m, " ", "an edit");
-    keys(r.m, "\x13", "the save", () => !/\*/.test(r.status().slice(0, 20)));
-    open(r, "", () => /TED +HELLO\.ASM/.test(r.status()));
-    return { first, second: f5run(r, "the run after the save"), names: names(r.image) };
-  },
-  expect: (x) => x.first.built && x.second.built && x.second.ran,
-});
-cases.push({
-  id: "f5-builds-without-com",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
-    const first = f5run(r, "the first run");
-    keys(r.m, "\x11", "the prompt", () => prompt(r));
-    keys(r.m, "era hello.com\r", "the erase", () => /A(?::[^>\r\n]*)?>$/.test(r.m.screen().filter((l) => l.trim()).at(-1) ?? ""));
-    r.at();
-    keys(r.m, "ted\r", "a bare TED", () => /TED +HELLO\.ASM/.test(r.status()));
-    return { first, second: f5run(r, "the run without HELLO.COM") };
-  },
-  expect: (x) => x.first.built && x.second.built && x.second.ran,
-});
-cases.push({
-  id: "f9-builds-when-current",
-  run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
-    const first = f5run(r, "the first run");
-    r.at();
-    burst(r.m, F9, "the build's return", () => back(r));
-    return { first, built: chainedTo(r, "A:TAS HELLO\\.ASM") };
-  },
-  expect: (x) => x.first.built && x.built,
-});
 
-// 3h. The same keys pressed as Fn+9, Fn+5, Fn+1 and Fn+3 on the TEC-1G's
+// 8. The same keys pressed as Fn+9, Fn+5, Fn+1 and Fn+3 on the TEC-1G's
 // matrix keyboard, which Tecos sends as F9, F5, F1 and F3.
 function fnDigit(r, d, what, done = () => true) {
   const m = r.m, key = 0x13 + d, kblast = m.sym("KBLAST");
@@ -544,27 +385,31 @@ function fnDigit(r, d, what, done = () => true) {
 cases.push({
   id: "matrix-fn9-build",
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
     r.at();
-    fnDigit(r, 9, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
-    return { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), names: names(r.image) };
+    fnDigit(r, 9, "the prompt", () => asks(r));
+    const ask = r.status().trim();
+    burst(r.m, "\r", "the build's return", () => back(r) && /TED +HELLO\.ASM/.test(r.status()));
+    return { ask, line: chainedTo(r, "A:TAS HELLO\\.ASM"), names: names(r.image) };
   },
-  expect: (x) => x.line && x.names.includes("HELLO.COM"),
+  expect: (x) => /^Build: HELLO\.ASM/.test(x.ask) && x.line && x.names.includes("HELLO.COM"),
 });
 cases.push({
   id: "matrix-fn5-run",
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
     r.at();
-    fnDigit(r, 5, "the program and the wait", () => /Press a key/.test(r.since()));
-    return { ran: /HI FROM BAZ\r\n/.test(r.since()) };
+    fnDigit(r, 5, "the prompt", () => asks(r));
+    const ask = r.status().trim();
+    burst(r.m, "\r", "the program and the wait", () => /Press a key/.test(r.since()));
+    return { ask, ran: new RegExp(`${CCP}HELLO\\r\\nHI\\r\\n`).test(r.since()) };
   },
-  expect: (x) => x.ran,
+  expect: (x) => /^Run: HELLO\.ASM/.test(x.ask) && x.ran,
 });
 cases.push({
   id: "matrix-fn1-fn3",
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
     fnDigit(r, 1, "the help page", () => /F5 Run/.test(r.status()));
     const help = r.status().trim();
     fnDigit(r, 3, "the prompt", () => /Open:/.test(r.status()));
@@ -573,7 +418,7 @@ cases.push({
   expect: (x) => /F5 Run  F9 Build/.test(x.help) && /^Open:/.test(x.open),
 });
 
-// 3i. RST 1 to RST 5 (0008h to 002Fh) are the running program's: TED writes
+// 9. RST 1 to RST 5 (0008h to 002Fh) are the running program's: TED writes
 // its five jumps at its start and saves nothing, and the warm boot it ends
 // with sweeps them (Origo KD-434). Each slot holds its routine's first
 // instructions and a jump on. RST 6, the debugger's, stays as it was: a
@@ -589,182 +434,317 @@ const rst6 = (m) => Array.from({ length: 8 }, (_, i) => m.read(0x30 + i));
 cases.push({
   id: "rst-vectors",
   run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, STAND.good, {}, (m) => RST6.forEach((b, i) => m.write(0x30 + i, b)));
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, {}, (m) => RST6.forEach((b, i) => m.write(0x30 + i, b)));
     const x = { during: jumps(r.m, ted), rst6: JSON.stringify(rst6(r.m)) === JSON.stringify(RST6) };
     r.at();
-    burst(r.m, F9, "the build's return", () => back(r));
+    build(r, F9, "the build's return", () => back(r));
     x.again = jumps(r.m, ted);
     return x;
   },
   expect: (x) => x.during && x.rst6 && x.again,
 });
 
-// 4. ^T D is gone with the rest of ^T: on a .BAS ^T rings, chains
-// nothing and writes no file.
-cases.push({
-  id: "no-debug-key-bas",
-  run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
-    const namesBefore = names(r.image);
-    r.at();
-    keys(r.m, "\x14", "the ring");
-    return { bell: r.since().includes("\x07"), chained: chained(r) || /TDB|TBG|TBUG/.test(r.since()), prompt: prompt(r), namesBefore, names: names(r.image) };
-  },
-  expect: (x) => x.bell && !x.chained && !x.prompt && JSON.stringify(x.names) === JSON.stringify(x.namesBefore),
-});
-
-// 5. A TED.PRJ whose MAIN is a .BAS: F9 from a text file builds it
-// with BAZC. The bare TED after the build opens MAIN, as for an .ASM
-// MAIN.
-cases.push({
-  id: "bas-main",
-  run(ted) {
-    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.BAS": GOOD, "TED.PRJ": "MAIN   HELLO.BAS\n" });
-    r.at();
-    burst(r.m, F9, "the build's return", () => back(r));
-    return { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), status: r.status().trim(), names: names(r.image) };
-  },
-  expect: (x) => x.line && / HELLO\.BAS /.test(x.status) && x.names.includes("HELLO.COM"),
-});
-
-// 6. The .ASM round of Tecos's test/ted.test.mjs, less its retired
-// debug step: F9 at the error, the fix, F9, F5.
+// 10. The .ASM round of Tecos's test/ted.test.mjs, less its retired
+// debug step: F9 at the error, the fix, F9, F5. The first F9 asks and
+// makes HELLO.ASM the root, so the second and F5 build at once, and F5
+// builds again before it runs.
 cases.push({
   id: "asm-round",
   run(ted) {
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
     const x = {};
     r.at();
-    burst(r.m, F9, "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
+    build(r, F9, "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
     x.tasLine = chainedTo(r, "A:TAS HELLO\\.ASM");
     x.errCursor = word(r.m, CURSOR);
     keys(r.m, ";", "the fix", () => /L2 C3/.test(r.status()));
     r.at();
-    burst(r.m, F9, "the good build's return", () => back(r) && /TED\.PRJ: HELLO\.ASM/.test(r.status()));
+    burst(r.m, F9, "the good build's return", () => back(r) && /TED +HELLO\.ASM/.test(r.status()));
     x.written = /HELLO\.COM written/.test(r.since());
+    x.asked = asks(r) || /Build: /.test(r.since());
     x.goodCursor = word(r.m, CURSOR);
     r.at();
     burst(r.m, F5, "the program and the wait", () => /Press a key/.test(r.since()));
     x.ran = chainedTo(r, "HELLO\\r\\nHI");
     x.rebuilt = chainedTo(r, "A:TAS HELLO\\.ASM");
+    x.runAsked = /Run: /.test(r.since());
     keys(r.m, " ", "TED again", () => /L2 C3/.test(r.status()));
     x.backCursor = word(r.m, CURSOR);
-    x.prj = text(r.image, "TED.PRJ");
+    x.root = root(r.image);
     x.violations = r.m.violations;
     return x;
   },
-  expect: (x) => x.tasLine && x.errCursor === 12 && x.written && x.goodCursor === 13 && x.ran && !x.rebuilt && x.backCursor === 13
-    && /MAIN +HELLO\.ASM ; learned from TAS\r?\n/.test(x.prj) && !x.violations.length,
+  expect: (x) => x.tasLine && x.errCursor === 12 && x.written && !x.asked && x.goodCursor === 13 && x.ran && x.rebuilt && !x.runAsked
+    && x.backCursor === 13 && x.root === "HELLO.ASM" && !x.violations.length,
 });
 
-// 7. A plain .TXT has nothing to build or run: F9 and F5 each stay on
-// No source and chain nothing.
-const noSource = (files) => (ted) => {
-  const r = start(ted, "NOTES.TXT", files);
-  const x = { statuses: [] };
-  r.at();
-  for (const [k, what] of [[F9, "F9"], [F5, "F5"]]) {
-    burst(r.m, k, what, () => /No source/.test(r.status()));
-    x.statuses.push(r.status().trim());
-  }
-  x.chained = chained(r);
-  x.names = names(r.image);
-  return x;
-};
+// 11. A plain .TXT with no root: F9 and F5 each ask with nothing filled
+// in. Enter alone stays on No name, and NOTES.TXT, not a source, on No
+// source; neither chains or writes a file.
 cases.push({
   id: "txt-none",
-  run: noSource({ "NOTES.TXT": NOTES }),
-  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("TED.ERR") && !x.names.includes("TED.PRJ"),
-});
-
-// 7b. A MAIN of a type outside the table, GAME.Z80, is no source: each
-// key stays on No source and chains nothing, where TED 75fd6c64 chained
-// TAS for any MAIN.
-cases.push({
-  id: "main-other",
-  run: noSource({ "NOTES.TXT": NOTES, "GAME.Z80": BAD, "TED.PRJ": "MAIN   GAME.Z80\n" }),
-  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("TED.ERR") && !x.names.includes("GAME.COM"),
-});
-
-// 7c. F5 with an ARGS holding a blank and an &: TED cuts ARGS there, as
-// Tecos's shell would split the line, so the program gets the tail
-// before it, with no blank at its end, and runs once. Uncut, the shell
-// would run the rest, here the program again with Z.
-function argsRun(ted, args) {
-  const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "TED.PRJ": `MAIN   HELLO.ASM\nARGS   ${args}\n` });
-  r.at();
-  burst(r.m, F5, "the program and the wait", () => /Press a key/.test(r.since()));
-  const out = r.since();
-  keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
-  return out;
-}
-cases.push({
-  id: "args-amp",
   run(ted) {
-    const out = argsRun(ted, "X &HELLO Z");
-    return { ran: new RegExp(`${CCP}HELLO X\\r\\n\\[ X\\]\\r\\n`).test(out), runs: out.match(new RegExp(`${CCP}HELLO`, "g"))?.length ?? 0, z: /Z/.test(out) };
-  },
-  expect: (x) => x.ran && x.runs === 1 && !x.z,
-});
-
-// 7d. An & inside a word is text, after a letter or a colon: ARGS goes on
-// the line whole.
-cases.push({
-  id: "args-amp-word",
-  run(ted) {
-    const out = argsRun(ted, "/M:&HE000 Q&R");
-    return { ran: new RegExp(`${CCP}HELLO /M:&HE000 Q&R\\r\\n\\[ /M:&HE000 Q&R\\]\\r\\n`).test(out) };
-  },
-  expect: (x) => x.ran,
-});
-
-// 7e. An & straight after the blank TED puts before ARGS: the program
-// gets an empty tail, and nothing of ARGS runs.
-cases.push({
-  id: "args-amp-lead",
-  run(ted) {
-    const out = argsRun(ted, "&X Y");
-    return { ran: new RegExp(`${CCP}HELLO\\r\\n\\[\\]\\r\\n`).test(out), refused: /X\?/.test(out) };
-  },
-  expect: (x) => x.ran && !x.refused,
-});
-
-// 7f. A MAIN whose name starts with an & would follow TAS's blank on the
-// build line and split it: F9 stays on No source and chains nothing.
-cases.push({
-  id: "main-amp",
-  run(ted) {
-    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "&X.ASM": BAD, "TED.PRJ": "MAIN   &X.ASM\n" });
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES });
+    const x = { asks: [], statuses: [] };
     r.at();
-    burst(r.m, F9, "F9", () => /No source/.test(r.status()) || back(r));
-    return { status: r.status().trim(), chained: chained(r) };
+    for (const [k, answer] of [[F9, ""], [F5, "notes.txt"]]) {
+      burst(r.m, k, "the prompt", () => asks(r));
+      x.asks.push(r.status().trim());
+      burst(r.m, `${answer}\r`, "the answer", () => !asks(r));
+      x.statuses.push(r.status().trim());
+    }
+    x.chained = chained(r);
+    x.names = names(r.image);
+    x.root = root(r.image);
+    return x;
   },
-  expect: (x) => /No source/.test(x.status) && !x.chained,
+  expect: (x) => /^Build: *$/.test(x.asks[0]) && /^Run: *$/.test(x.asks[1]) && /No name/.test(x.statuses[0]) && /No source/.test(x.statuses[1])
+    && !x.chained && !x.names.includes("TED.ERR") && !x.names.includes("TED.PRJ") && x.root === "",
 });
 
-// 8. The real BAZC's dist/ files, if BAZC names their folder: a good
-// program compiles with F9 under TED's chain, then runs from the CCP.
-if (process.env.BAZC) {
-  const dist = process.env.BAZC;
-  cases.push({
-    id: "baza-real",
-    recordOnly: true,
-    run(ted) {
-      const real = new Uint8Array(readFileSync(join(dist, "BAZC.COM")));
-      const rtl = new Uint8Array(readFileSync(join(dist, "BAZC.RTL")));
-      const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, real, { "BAZC.RTL": rtl });
+// The root's cases. Each reads the chained line, TED.SES's root and the
+// screen.
+const ses = (r) => ({ "TED.SES": session(r) });
+
+// R1. No root, F9 in SPRITES.ASM: Build: SPRITES.ASM. Typing GAME
+// replaces it whole, and Enter chains TAS GAME.ASM and records the root.
+cases.push({
+  id: "root-first-key",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": GOODASM, "GAME.ASM": GOODASM });
+    r.at();
+    burst(r.m, F9, "the prompt", () => asks(r));
+    const ask = r.status().trim();
+    burst(r.m, "game", "the name", () => /game/.test(r.status()));
+    const typed = r.status().trim();
+    burst(r.m, "\r", "the build's return", () => back(r));
+    return { ask, typed, line: chainedTo(r, "A:TAS GAME\\.ASM"), root: root(r.image), names: names(r.image), status: r.status().trim() };
+  },
+  expect: (x) => /^Build: SPRITES\.ASM *$/.test(x.ask) && /^Build: game *$/.test(x.typed) && x.line && x.root === "GAME.ASM" && x.names.includes("GAME.COM"),
+});
+
+// R2. F9 and F5 in the root: no prompt. F9 chains TAS at once, and F5
+// builds and runs.
+cases.push({
+  id: "root-no-prompt",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, ses("HELLO.ASM"));
+    r.at();
+    burst(r.m, F9, "the build's return", () => back(r) && /TED +HELLO\.ASM/.test(r.status()));
+    const x = { asked: /Build: /.test(r.since()), line: chainedTo(r, "A:TAS HELLO\\.ASM") };
+    x.run = f5run(r, "the program and the wait");
+    x.root = root(r.image);
+    return x;
+  },
+  expect: (x) => !x.asked && x.line && x.run.built && x.run.ran && !x.run.asked && x.root === "HELLO.ASM",
+});
+
+// R3. F9 outside the root: Build: GAME.ASM, and Enter keeps it. The
+// buffer is saved first, under its own name.
+cases.push({
+  id: "root-outside",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": NOTES, "GAME.ASM": GOODASM }, ses("GAME.ASM"));
+    keys(r.m, "x", "an edit", () => /L1 C2/.test(r.status()));
+    r.at();
+    burst(r.m, F9, "the prompt", () => asks(r));
+    const ask = r.status().trim();
+    burst(r.m, "\r", "the build's return", () => back(r));
+    return { ask, line: chainedTo(r, "A:TAS GAME\\.ASM"), root: root(r.image), sprites: text(r.image, "SPRITES.ASM"), game: text(r.image, "GAME.ASM") };
+  },
+  expect: (x) => /^Build: GAME\.ASM *$/.test(x.ask) && x.line && x.root === "GAME.ASM" && /^xhello/.test(x.sprites) && /LD A,25/.test(x.game),
+});
+
+// R4. Backspace first edits the filled-in name, and a new name changes
+// the root.
+cases.push({
+  id: "root-backspace",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": GOODASM, "GAME.ASM": GOODASM }, ses("GAME.ASM"));
+    r.at();
+    burst(r.m, F9, "the prompt", () => asks(r));
+    burst(r.m, "\b", "a Backspace", () => /GAME\.AS\b/.test(r.status()));
+    const edited = r.status().trim();
+    burst(r.m, "\x7f".repeat(7) + "sprites", "the new name", () => /sprites/.test(r.status()));
+    const typed = r.status().trim();
+    burst(r.m, "\r", "the build's return", () => back(r));
+    return { edited, typed, line: chainedTo(r, "A:TAS SPRITES\\.ASM"), root: root(r.image) };
+  },
+  expect: (x) => /^Build: GAME\.AS *$/.test(x.edited) && /^Build: sprites *$/.test(x.typed) && x.line && x.root === "SPRITES.ASM",
+});
+
+// R5. Esc at Build: saves nothing, chains nothing and changes nothing:
+// the edit stays unsaved and TED.SES is as it was.
+cases.push({
+  id: "root-esc",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": NOTES, "GAME.ASM": GOODASM }, ses("GAME.ASM"));
+    keys(r.m, "x", "an edit", () => /L1 C2/.test(r.status()));
+    const before = { ses: bytes(r.image, "TED.SES").toString("hex"), names: names(r.image) };
+    r.at();
+    burst(r.m, F9, "the prompt", () => asks(r));
+    burst(r.m, "zzz\x1b", "Esc", () => !asks(r));
+    return {
+      status: r.status().trim(), chained: chained(r), same: bytes(r.image, "TED.SES").toString("hex") === before.ses,
+      names: names(r.image), before: before.names, sprites: text(r.image, "SPRITES.ASM"), root: root(r.image),
+    };
+  },
+  expect: (x) => !x.chained && x.same && JSON.stringify(x.names) === JSON.stringify(x.before) && x.sprites === NOTES
+    && /\*/.test(x.status.slice(0, 20)) && x.root === "GAME.ASM",
+});
+
+// R6. A name that is not .ASM: No source, the root unchanged and
+// nothing saved or chained.
+cases.push({
+  id: "root-not-source",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": NOTES, "GAME.ASM": GOODASM, "NOTES.TXT": NOTES }, ses("GAME.ASM"));
+    keys(r.m, "x", "an edit", () => /L1 C2/.test(r.status()));
+    const before = bytes(r.image, "TED.SES").toString("hex");
+    r.at();
+    build(r, F9, "No source", () => /No source/.test(r.status()), "notes.txt");
+    return { status: r.status().trim(), chained: chained(r), same: bytes(r.image, "TED.SES").toString("hex") === before, sprites: text(r.image, "SPRITES.ASM"), root: root(r.image) };
+  },
+  expect: (x) => /No source/.test(x.status) && !x.chained && x.same && x.sprites === NOTES && x.root === "GAME.ASM",
+});
+
+// R7. The root's file gone: the prompt offers the buffer's name. In a
+// .TXT with no root it is empty.
+cases.push({
+  id: "root-gone",
+  run(ted) {
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": GOODASM }, ses("GAME.ASM"));
+    burst(r.m, F9, "the prompt", () => asks(r));
+    const x = { asm: r.status().trim() };
+    burst(r.m, "\x1b", "Esc", () => !asks(r));
+    const t = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES });
+    burst(t.m, F9, "the prompt", () => asks(t));
+    x.txt = t.status().trim();
+    return x;
+  },
+  expect: (x) => /^Build: SPRITES\.ASM *$/.test(x.asm) && /^Build: *$/.test(x.txt),
+});
+
+// R8. An error in SPRITES.ASM, included by the root GAME.ASM, opens
+// SPRITES.ASM at its line and column, line 2 column 2, from GAME.ASM,
+// with the error on the status row.
+cases.push({
+  id: "root-error-include",
+  run(ted) {
+    const r = start(ted, "GAME.ASM", { "GAME.ASM": GAME, "SPRITES.ASM": SPRITES }, ses("GAME.ASM"));
+    r.at();
+    burst(r.m, F9, "the failed build's return", () => back(r) && /TED +SPRITES\.ASM/.test(r.status()));
+    return { line: chainedTo(r, "A:TAS GAME\\.ASM"), status: r.status().trim(), cursor: word(r.m, CURSOR), root: root(r.image) };
+  },
+  expect: (x) => x.line && /TED +SPRITES\.ASM +operands are not valid/.test(x.status) && x.cursor === SPRITES2 + 1 && x.root === "GAME.ASM",
+});
+
+// R9. F5 with a current build builds again, then runs the program with
+// no tail and Press a key, and leaves no TED.ERR. F5 after a failed
+// build runs nothing.
+cases.push({
+  id: "root-f5-builds",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO }, ses("HELLO.ASM"));
+    const runs = [];
+    for (const i of [1, 2]) {
       r.at();
-      burst(r.m, F9, "the compile's return", () => back(r));
-      const x = { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
-      x.good = /TED\.PRJ: HELLO\.BAS/.test(x.status);
-      keys(r.m, "\x11", "the prompt", () => prompt(r));
-      r.at();
-      keys(r.m, "hello\r", "the program", () => /A(?::[^>\r\n]*)?>$/.test(r.since()));
-      x.output = r.since().split("\r\n").slice(1, -1);
-      return x;
-    },
-  });
-}
+      burst(r.m, F5, `run ${i}`, () => /Press a key/.test(r.since()));
+      const out = r.since();
+      runs.push({ built: chainedTo(r, "A:TAS HELLO\\.ASM"), tail: new RegExp(`${CCP}HELLO\\r\\n\\[\\]`).test(out), names: names(r.image) });
+      keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
+    }
+    keys(r.m, " LD A,256\r", "an error", () => /L2 C/.test(r.status()));
+    r.at();
+    burst(r.m, F5, "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
+    const failed = { built: chainedTo(r, "A:TAS HELLO\\.ASM"), ran: new RegExp(`${CCP}HELLO\\r\\n`).test(r.since()), wait: /Press a key/.test(r.since()) };
+    return { runs, failed };
+  },
+  expect: (x) => x.runs.every((y) => y.built && y.tail && !y.names.includes("TED.ERR")) && x.failed.built && !x.failed.ran && !x.failed.wait,
+});
+
+// R10. A version 3 TED.SES reads as fresh, so its root is asked for again,
+// and a TED.PRJ on the card is ignored and left alone.
+cases.push({
+  id: "root-old-session",
+  run(ted) {
+    const prj = "MAIN   GAME.ASM\r\n";
+    const r = start(ted, "SPRITES.ASM", { "SPRITES.ASM": GOODASM, "GAME.ASM": GOODASM, "TED.PRJ": prj }, { "TED.SES": session("GAME.ASM", 3) });
+    const x = { start: r.status().trim(), version: bytes(r.image, "TED.SES")[0], root: root(r.image) };
+    burst(r.m, F9, "the prompt", () => asks(r));
+    x.ask = r.status().trim();
+    burst(r.m, "\x1b", "Esc", () => !asks(r));
+    x.prj = text(r.image, "TED.PRJ");
+    return x;
+  },
+  expect: (x) => /TED +SPRITES\.ASM/.test(x.start) && !/PRJ/.test(x.start) && x.version === 4 && x.root === "" && /^Build: SPRITES\.ASM *$/.test(x.ask)
+    && x.prj === "MAIN   GAME.ASM\n",
+});
+
+// R11. Find: and Open: still append to their filled-in text, after a
+// Build: prompt has been seen and left.
+cases.push({
+  id: "root-prompts-append",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM, "NOTES.TXT": NOTES });
+    open(r, "notes.txt", () => /TED +NOTES\.TXT/.test(r.status()));
+    burst(r.m, F9, "the prompt", () => asks(r));
+    burst(r.m, "\x1b", "Esc", () => !asks(r));
+    burst(r.m, "\x06", "Find:", () => /Find:/.test(r.status()));
+    burst(r.m, "hel\r", "a search", () => !/Find:/.test(r.status()));
+    burst(r.m, "\x06", "Find: again", () => /Find:/.test(r.status()));
+    burst(r.m, "l", "a key", () => /Find: hell/.test(r.status()));
+    const find = r.status().trim();
+    burst(r.m, "\x1b", "Esc", () => !/Find:/.test(r.status()));
+    burst(r.m, F3, "Open:", () => /Open:/.test(r.status()));
+    burst(r.m, "X", "a key", () => /Open: HELLO\.ASMX/.test(r.status()));
+    const opn = r.status().trim();
+    burst(r.m, "\x1b", "Esc", () => !/Open:/.test(r.status()));
+    return { find, open: opn };
+  },
+  expect: (x) => /^Find: hell *$/.test(x.find) && /^Open: HELLO\.ASMX *$/.test(x.open),
+});
+
+// R12. An unnamed buffer: Build: is empty, then Save as: asks. Esc at
+// Save as: records no root and chains nothing. Named, the build goes on.
+cases.push({
+  id: "root-unnamed",
+  run(ted) {
+    const r = start(ted, null, { "NOTES.TXT": NOTES });
+    keys(r.m, " LD A,1\rRET\r", "a program", () => /L3 C/.test(r.status()));
+    r.at();
+    burst(r.m, F9, "the prompt", () => asks(r));
+    const x = { ask: r.status().trim() };
+    burst(r.m, "game\r", "Save as:", () => /Save as:/.test(r.status()));
+    x.save = r.status().trim();
+    burst(r.m, "\x1b", "Esc", () => !/Save as:/.test(r.status()));
+    x.escRoot = root(r.image);
+    x.escChained = chained(r);
+    x.escNames = names(r.image);
+    build(r, F9, "Save as:", () => /Save as:/.test(r.status()), "game");
+    burst(r.m, "game.asm\r", "the build's return", () => back(r) && /TED +GAME\.ASM/.test(r.status()));
+    x.line = chainedTo(r, "A:TAS GAME\\.ASM");
+    x.root = root(r.image);
+    x.names = names(r.image);
+    return x;
+  },
+  expect: (x) => /^Build: *$/.test(x.ask) && /^Save as:/.test(x.save) && x.escRoot === "" && !x.escChained && !x.escNames.includes("GAME.ASM")
+    && x.line && x.root === "GAME.ASM" && x.names.includes("GAME.COM"),
+});
+
+// R13. A start with a name on the tail keeps the root.
+cases.push({
+  id: "root-tail-keeps",
+  run(ted) {
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "GAME.ASM": GOODASM }, ses("GAME.ASM"));
+    const x = { root: root(r.image) };
+    burst(r.m, F9, "the prompt", () => asks(r));
+    x.ask = r.status().trim();
+    burst(r.m, "\x1b", "Esc", () => !asks(r));
+    return x;
+  },
+  expect: (x) => x.root === "GAME.ASM" && /^Build: GAME\.ASM *$/.test(x.ask),
+});
 
 let failed = 0;
 for (const path of process.argv.slice(2)) {
