@@ -686,21 +686,24 @@ WantCol:  DW    -1
 ; warm boot on ^C, losing the program.
 ; Consume Return even at full length.
 
+; Read every INPUT byte in order,
+; including escape tails and overflow.
+getRead:
+  ld a,(Running)
+  or a
+  jp z,edKey
+getMore:
+  call getPoll
+  or a
+  jr z,getMore
+  ret
+
 getLine:
   ld (INBUF),a
   xor a
   ld (INBUF+1),a
 getNext:
-  ld a,(Running)
-  or a
-  jr z,getRead
-  call getPoll
-  or a
-  jr z,getNext
-  jr getChar
-getRead:
-  call edKey
-getChar:
+  call getRead
   cp 3
   jp z,getBreak
   cp 27
@@ -725,21 +728,21 @@ getChar:
   ld (hl),c
   ld e,c
   call getEcho
-  jp getNext
+  jr getNext
 getEsc:
-  call edKey
+  call getRead
   cp '['
   jr nz,getNext
 getSeq:
-  call edKey
+  call getRead
   cp 64
   jr c,getSeq
-  jp getNext
+  jr getNext
 
 ; Consume through Return and reject the
 ; whole entry instead of a short prefix.
 getFull:
-  call edKey
+  call getRead
   cp 3
   jr z,getBreak
   cp 13
@@ -761,7 +764,7 @@ getRub:
   call getEcho
   ld e,8
   call getEcho
-  jp getNext
+  jr getNext
 getDone:
   ld e,13
   call getEcho

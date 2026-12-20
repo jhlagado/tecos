@@ -456,7 +456,7 @@ function stageEditor() {
     const from = m.output.length
     m.type('\x12')
     m.runUntil(()=>m.pc===s.RUNSTMT,20e6,'serial loop')
-    m.type('ABC\r')
+    m.type('AB\x1b[AC\r')
     m.expect(/\[Edit\]$/, {from,maxCycles:20e6})
     assert.match(m.text(from),/ABC/)
   }
