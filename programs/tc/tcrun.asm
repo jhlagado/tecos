@@ -70,7 +70,7 @@ runKey:
   call nameAt    ; the file, typed
   ld a,(RunAsk)
   or a
-  jp z,runGo
+  jp z,.submit
 
 ; The other panel's file, with its
 ; drive, as the parameter offered.
@@ -210,6 +210,8 @@ runKey:
   ld a,(hl)
   call runAt
   ex de,hl       ; DE: the text's end
+
+.submit:
   xor a
   ld (de),a      ; inspect edited line
   ld hl,RUNTXT

@@ -141,11 +141,12 @@ test("Ctrl with Enter offers the other panel's file, takes typing and Backspace,
   assert.deepEqual(m.violations, []);
 });
 
-test("Ctrl+Enter accepts a free command from an empty panel and restores that panel", () => {
-  const m = tcMachine(withTransient(tcCard([
+for (const shell of [true, false]) test(`Ctrl+Enter restores an empty panel after running a free command ${shell ? "under SHELL.COM" : "under the CCP"}`, () => {
+  const image = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
     { geometry: "G1M", label: "WORK", mount: "B", files: {} },
-  ])));
+  ]);
+  const m = tcMachine(shell ? withTransient(image) : image);
   launch(m);
   press(m, KEY.TAB);
   const before = m.text(0).length;
@@ -159,6 +160,25 @@ test("Ctrl+Enter accepts a free command from an empty panel and restores that pa
   assert.match(m.text(before), /B:WORK>echo empty\r\nempty\r\n/);
   assert.equal(rows(m)[3], " A:SYSTEM    →B:WORK");
   quit(m);
+});
+
+test("a selected script can be replaced with a program and an explicit script association runs directly", () => {
+  const m = machine({ a: { "TC.EXT": text("TXT=S.CMD\r\n") } });
+  press(m, KEY.TAB);
+  to(m, "S.CMD");
+  commandLine(m);
+  assert.match(rows(m)[1], /^S\.CMD/);
+  m.typeMatrix("\x15RET.COM");
+  const before = m.text(0).length;
+  away(m);
+  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\n/);
+  assert.ok(rows(m).includes(row(">", "S.CMD", 128)));
+
+  to(m, "NOTE.TXT");
+  const script = m.text(0).length;
+  press(m, KEY.ENTER, undefined, () => m.ready() && /from the script/.test(m.text(script)));
+  assert.match(m.text(script), /B:WORK>S\.CMD/);
+  assert.ok(!waiting(m), "Enter on a script association returns to the prompt");
 });
 
 test("Ctrl+U replaces a prefilled command and Ctrl+Enter on an ordinary file starts blank", () => {

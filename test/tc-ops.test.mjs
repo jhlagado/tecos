@@ -159,7 +159,7 @@ test("R refuses a bad, wild, existing, hidden or same name, protection and many 
   }
 });
 
-test("R, C, M and Backspace refuse a listed name holding ?, which the BDOS would match with other files", () => {
+test("F2, F5, F6 and F8 refuse a listed name holding ?, which the BDOS would match with other files", () => {
   const image = card({ files: { "AXB.DAT": data(128, 9), "AAB.DAT": data(128, 8) } });
   plant(image, "A", "AXB.DAT", "A?B     DAT");
   const before = image.slice();
@@ -172,6 +172,8 @@ test("R, C, M and Backspace refuse a listed name holding ?, which the BDOS would
   rename(m, "\b\b\b\b\b\b\bC.DAT");
   assert.equal(rows(m)[3], noteRow("Bad name"), "R");
   for (const key of [KEY.COPY, KEY.MOVE, KEY.DEL]) {
+    press(m, KEY.LEFT);
+    assert.notEqual(rows(m)[3], noteRow("Bad name"), "the previous refusal was cleared");
     hit(m, key); // C and M act at once
     if (key === KEY.DEL) hit(m, KEY.YES);
     assert.equal(rows(m)[3], noteRow("Bad name"), `key ${JSON.stringify(key)}`);

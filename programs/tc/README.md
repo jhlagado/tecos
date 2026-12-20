@@ -43,8 +43,9 @@ not mounted, Commander starts as it does with no words at all.
 | F10 | Leave Commander |
 | F1 | Show the browser keys |
 
-On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in the browser, viewer and editor.
-Up and Down change pages. Escape or F1 returns to your place.
+On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in
+the browser, viewer and editor. Up and Down change pages. Escape or
+F1 returns to your place.
 
 The volume line clears on the next key. That key still works. The
 picker shows drive letters and volume labels. A volume without a drive
@@ -88,11 +89,10 @@ command are dropped. A line with nothing after `=` keeps its type
 in the editor, which is useful above a `*` line. Other lines are
 ignored.
 
-The command runs like a program: the file's drive is made current
-and Commander comes back with the cursor on the file. Ctrl+Enter
-shows the command first, to change or accept. F3 views and F4 edits
-the file directly. An association run directly with Enter that names a `.CMD` script runs it after
-Commander has come back and been left again.
+The command runs on the file's drive. Commander comes back with the
+cursor on the file, except when the first command explicitly names a
+`.CMD` script. Ctrl+Enter shows the command first, to change or accept.
+F3 views and F4 edits the file directly.
 
 Commander reads the whole lines in the first 1,024 bytes of `TC.EXT`,
 in the user area it was started in. A command longer
