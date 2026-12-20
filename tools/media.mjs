@@ -39,7 +39,7 @@ const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MR
 const THEMES = [
   { label: "SYSTEM", files: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"] },
-  { label: "BASIC", files: ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"] },
+  { label: "BASIC", files: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"] },
 ];
 
 /** The pinned NAME's bytes, which the card holds: a file missing or not as pinned is refused. */
@@ -151,7 +151,7 @@ ${rows(census.rom.regions)}
 RST 1 to RST 5 are the running program's: it starts after a warm boot, with
 them at their defaults, writes the ones it uses and saves nothing, and the
 warm boot it ends with sweeps them. RST 6 is kept for the
-debugger's breakpoints, and no one else's: \`BAZC.COM\` takes only RST 1 to
+debugger's breakpoints, and no one else's: \`BASEC.COM\` takes only RST 1 to
 RST 5 while it compiles. RST 7 is the interrupt
 vector, and the only one a service may claim (Origo KD-434). Every warm boot,
 unload and failed \`INIT\` gives RST 1 to RST 6 seven zeros and a RET,
@@ -238,8 +238,8 @@ async function main() {
   });
   const tas = pinnedBytes("LIVE TAS.COM");
   const ted = pinnedBytes("TED.COM");
-  const baza = pinnedBytes("BAZC.COM");
-  const rtl = pinnedBytes("BAZC.RTL");
+  const basec = pinnedBytes("BASEC.COM");
+  const rtl = pinnedBytes("BASEC.RTL");
   const run = await tasAssembler();
   const program = (name) => assembleDistributionCom(ROOT, run, name);
   const files = [];
@@ -256,7 +256,7 @@ async function main() {
   files.push({ name: "TED.COM", description: "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit", bytes: ted });
   files.push({ name: "CMDR.COM", description: "Commander: two file panels with copy, move, rename, edit and run", bytes: pinnedBytes("CMDR.COM") });
   // SAMPLE.ASM, a first program for TAS, and TIMES.BAS, a first program for
-  // BAZC, as CP/M text files. The card holds no text file but source, apart
+  // BASEC, as CP/M text files. The card holds no text file but source, apart
   // from CAVERNS.TXT, the adventure's rules and commands.
   const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   const text = (name) => textAt(`programs/${name}`);
@@ -267,21 +267,21 @@ async function main() {
   for (const name of ["DIGTONE.INC", "RTC.INC"]) {
     files.push({ name, description: "TAS hardware routines linked by the starter programs", bytes: text(name) });
   }
-  files.push({ name: "TIMES.BAS", description: "a first BASIC program: BAZC TIMES, then TIMES", bytes: text("TIMES.BAS") });
+  files.push({ name: "TIMES.BAS", description: "a first BASIC program: BASEC TIMES, then TIMES", bytes: text("TIMES.BAS") });
   files.push({ name: "TAS.COM", description: "TAS, the assembler: TAS NAME, NAME.ASM to NAME.COM and NAME.TBG", bytes: tas });
-  files.push({ name: "BAZC.COM", description: "BAZC, the BASIC compiler: BAZC NAME, NAME.BAS to NAME.COM", bytes: baza });
-  files.push({ name: "BAZ.COM", description: "BAZ, the BASIC interpreter, a preview: BAZ NAME.BAS runs it; a statement it doesn't run yet stops with NOT IMPLEMENTED", bytes: pinnedBytes("BAZ.COM") });
-  files.push({ name: "BAZC.RTL", description: "BAZC's runtime library, which it copies into each program", bytes: rtl });
+  files.push({ name: "BASEC.COM", description: "BASEC, the BASIC compiler: BASEC NAME, NAME.BAS to NAME.COM", bytes: basec });
+  files.push({ name: "BASE.COM", description: "BASE NAME opens a BASIC listing. Ctrl-R runs it and Ctrl-B saves and compiles it", bytes: pinnedBytes("BASE.COM") });
+  files.push({ name: "BASEC.RTL", description: "BASEC links the routines each program needs from this library", bytes: rtl });
   // The pinned Bounce, as CP/M text.
   const bounce = Buffer.from(pinnedBytes("BOUNCE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
-  files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the VDP: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
+  files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the VDP: BASEC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
   // The pinned Game of Life, as CP/M text.
   const life = Buffer.from(pinnedBytes("LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
-  files.push({ name: "LIFE.BAS", description: "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits", bytes: life });
+  files.push({ name: "LIFE.BAS", description: "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BASEC LIFE, then LIFE, or BASE LIFE and Ctrl-R to interpret it; R starts a new field, Q quits", bytes: life });
   // LIFE.ASM, the same Life in Z80 assembly, as source: TAS LIFE builds it.
   files.push({ name: "LIFE.ASM", description: "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits", bytes: text("LIFE.ASM") });
-  files.push({ name: "CAVERNS.BAS", description: "Caverns source for BAZC: BAZC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it", bytes: text("CAVERNS.BAS") });
-  files.push({ name: "CAVERNS.TXT", description: "Playing Caverns and rebuilding it with BAZC", bytes: text("CAVERNS.TXT") });
+  files.push({ name: "CAVERNS.BAS", description: "Caverns source for BASEC: BASEC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it", bytes: text("CAVERNS.BAS") });
+  files.push({ name: "CAVERNS.TXT", description: "Playing Caverns and rebuilding it with BASEC", bytes: text("CAVERNS.TXT") });
   const abi = readFileSync(resolve(ROOT, "src/abi.inc"));
   const demo = await program("DEMO.COM");
   // DEMO.COM is built and checked here, but the card holds only its source:
@@ -320,12 +320,13 @@ async function main() {
   // from a source on the card, and no text file but source and CAVERNS.TXT;
   // 49 renames TC.COM to TECO.COM. 50 ships the pinned CMDR.COM, TED
   // 165aa3c and TAS 763cc5a, with the ROM giving Ctrl+arrows their own keys.
+  // 51 replaces BAZ and BAZC with the BASE editor and BASEC compiler.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "50",
+    revision: "51",
     name: "Tecos starter",
-    instruction: "Type LIVE HELLO to edit and debug the example or LIVE GREET to create a project. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BAZC TIMES then TIMES builds and runs a first program in BASIC, and TED TIMES.BAS reads it. BAZC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BAZC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+    instruction: "Type LIVE HELLO to edit and debug the example or LIVE GREET to create a project. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
     drives: 4,
     volumes: [

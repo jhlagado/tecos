@@ -1,5 +1,5 @@
 // Actual Tecos ROM, starter card and matrix input; no state shortcuts in
-// either completion route. The BASIC symbol fixture comes from native BAZC.
+// either completion route. The BASIC symbol fixture comes from native BASEC.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -11,7 +11,7 @@ import {check,pinned} from './lib/inputs.mjs';
 const read=p=>readFileSync(resolve(ROOT,p));
 const json=p=>JSON.parse(read(p));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-// The BASIC volume holds the source, BAZC and its runtime: on A:, as CD A:BASIC leaves it.
+// The BASIC volume holds the source, BASEC and its runtime: on A:, as CD A:BASIC leaves it.
 const card=()=>starterOn('BASIC');
 const reference=json('test/caverns-route.json');
 const map=json('test/caverns-map.json');
@@ -33,10 +33,10 @@ const element=(m,n,i)=>{const b=word(m,basic.symbols[basic.stateSymbols?.[n+'()'
 let compiled;
 function compileBasic(){
   assert.equal(sha(read('programs/CAVERNS.BAS')),basic.sourceSha256,'regenerate BASIC debug fixture after source edits');
-  const bazc=pinned('BAZC.COM');check(bazc);
-  assert.equal(sha(readFileSync(bazc.path)),basic.compilerSha256);
+  const basec=pinned('BASEC.COM');check(basec);
+  assert.equal(sha(readFileSync(basec.path)),basic.compilerSha256);
   const image=card(),m=boot(image,{tms:true,matrix:true,width:80});
-  assert.match(keys(m,'bazc caverns'),/COM written/,'compiles on the starter card');
+  assert.match(keys(m,'basec caverns'),/COM written/,'compiles on the starter card');
   compiled=volume(image,'A').read('CAVERNS.COM');
   assert.equal(sha(compiled),basic.comSha256);assert.ok(compiled.length<40000);
   assert.deepEqual(m.violations,[]);
@@ -62,7 +62,7 @@ test('revised map and the BASIC volume\'s source match the author-approved relea
  const files=volume(card(),'A').list().map(x=>x.name);
  assert.ok(!files.includes('CAVERNS.COM'));
  assert.ok(files.includes('CAVERNS.BAS'));
- // compileBasic checks what BAZC compiles from it against the release.
+ // compileBasic checks what BASEC compiles from it against the release.
  const image=card();
  for(const v of parseContainer(image).volumes)assert.ok(!volume(image,v.label).list().some(x=>x.name==='CAVERNS.COM'),`no CAVERNS.COM on ${v.label}`);
  const gates={'-1':11,'-2':19,'-3':38,'-4':43,'-5':39,'-6':49};
