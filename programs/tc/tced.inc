@@ -1,7 +1,7 @@
 ; TC's viewer and quick editor on the
 ; 20 x 4 LCD, included by tc.asm, which
-; ends the key table. V views the
-; current file's text and E also
+; ends the key table. F3 views the
+; current file's text and F4 also
 ; edits it and asks TC to save.
 ;
 ; Entry: A mode, HL text, BC length,

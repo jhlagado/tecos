@@ -18,7 +18,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { held, KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, noteRow, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
+import { hit, KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, noteRow, press, queueKey, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const F5 = KEY.COPY;
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -46,29 +46,12 @@ function card(b = {}) {
   ]);
 }
 
-/** Like press, with room for a long copy. */
-function hit(m, key, mod) {
-  if (typeof key === "string") {
-    m.typeMatrix(key);
-    m.runUntil(() => waiting(m), 1_000_000_000, `TC after ${JSON.stringify(key)}`);
-    return;
-  }
-  const kblast = m.sym("KBLAST");
-  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
-  m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
-  m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
-  m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
-  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
-  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
-  m.runUntil(() => waiting(m), 1_000_000_000, `TC after key ${key}`);
-}
-
 /**
- * Press the letter CH and run until TC waits again. A long copy reads no
+ * Queue the command key CH and run until TC waits again. A long copy reads no
  * keys, so the key goes up once Tecos has it and its release is not waited for.
  */
 function op(m, ch) {
-  m.enqueueInput(ch, "matrix");
+  queueKey(m, ch);
   m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 1_000_000_000, `TC after ${JSON.stringify(ch)}`);
 }
 

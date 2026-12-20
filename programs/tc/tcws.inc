@@ -65,6 +65,7 @@ Did       EQU   Total+2
 OldC      EQU   Did+2
 InpLen    EQU   OldC+2
 Inp       EQU   InpLen+1
+RunAsk    EQU   Inp+1     ; run only
 Pend      EQU   Inp+12
 PNm       EQU   Pend+1
 PTmp      EQU   PNm+11

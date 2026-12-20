@@ -8,9 +8,9 @@
 ; B:!PROG.COM!A:TC B:PROG.COM A:
 ; The type is given so that no other
 ; file or command of the name runs.
-; With Shift held the line is shown
-; first, the other panel's file as its
-; parameter, to change or accept.
+; Ctrl-Enter opens a line on the
+; active drive. A program gets the
+; other panel's file as its parameter.
 ; A script cannot come back: its
 ; lines run after the line's own, so
 ; its line ends at the script.
@@ -26,10 +26,21 @@ RUNMAX    EQU   39
 EXTCAP    EQU   1024
 
 runKey:
+  call modOn
+  and 2          ; Ctrl with Enter
+  ld (RunAsk),a
+  ld a,'M'
+  ld (Inp),a     ; comes back to TC
   call panLd
   ld a,d
   or e
-  ret z          ; no file
+  jr nz,.file
+  ld a,(RunAsk)
+  or a
+  ret z          ; plain Enter, empty
+  jp .blank
+
+.file:
   call entAddr
   push hl        ; its entry
   ld de,8
@@ -44,8 +55,6 @@ runKey:
   inc hl
   inc de
   djnz .type
-  ld a,'M'
-  ld (Inp),a     ; comes back to TC
   ld de,ComTx
   call .is
   jr z,.prog
@@ -59,8 +68,9 @@ runKey:
   call runPre
   pop hl
   call nameAt    ; the file, typed
-  call shiftOn
-  jp nc,runGo
+  ld a,(RunAsk)
+  or a
+  jp z,runGo
 
 ; The other panel's file, with its
 ; drive, as the parameter offered.
@@ -101,7 +111,7 @@ runKey:
 .data:
   pop hl
   call assoc
-  jp c,f4Key
+  jr c,.noCmd
   push hl
   call runPre
   pop hl
@@ -110,7 +120,7 @@ runKey:
   ld a,e
   sub LOW(RUNTXT)
   cp RUNMAX+1
-  jp nc,f4Key    ; too long
+  jr nc,.noCmd   ; too long
   ld a,(hl)
   inc hl
   cp TAB
@@ -140,9 +150,19 @@ runKey:
 .built:
   ld a,e
   sub LOW(RUNTXT)
-  jp z,f4Key     ; no command at all
-  call shiftOn
-  jr nc,runGo
+  jr z,.noCmd    ; no command at all
+  ld a,(RunAsk)
+  or a
+  jp z,runGo
+  jr .ask
+
+.noCmd:
+  ld a,(RunAsk)
+  or a
+  jp z,f4Key
+
+.blank:
+  call runPre    ; no preset command
 
 .ask:
   ld a,e
@@ -157,6 +177,8 @@ runKey:
   ld hl,InpLen
   cp CR
   jr z,.typed
+  cp 21          ; Ctrl-U clears it
+  jr z,.clear
   cp 8
   jr z,.rub
   cp $7F
@@ -173,6 +195,10 @@ runKey:
   ld (hl),c
   jr .key
 
+.clear:
+  ld (hl),0
+  jr .key
+
 .rub:
   ld a,(hl)
   or a
@@ -184,6 +210,19 @@ runKey:
   ld a,(hl)
   call runAt
   ex de,hl       ; DE: the text's end
+  xor a
+  ld (de),a      ; inspect edited line
+  ld hl,RUNTXT
+
+.space:
+  ld a,(hl)
+  inc hl
+  cp SPACE
+  jr z,.space
+  or a
+  ret z          ; no command to run
+  dec hl
+  call runType
 
 ; End the line at DE with TC and both
 ; drives, give the screen back and
@@ -256,16 +295,75 @@ runPan:
   ret nz
   push de
   call panLd
+  ld a,d
+  or e
+  jr z,.empty
   call entAddr
   pop de
   jp nameAt
 
-; CY: Shift is down on the matrix.
-; Keys takes the eight rows.
+.empty:
+  pop de
+  ld a,'?'       ; select this panel
+  ld (de),a      ; without a file
+  inc de
+  ret
 
-shiftOn:
-  call modOn
-  rrca
+; An explicitly named .CMD runs after
+; the command line. Leave it without
+; a TC return, as on a selected script.
+; HL is the first word. Keeps DE.
+
+runType:
+  ld b,0
+
+.word:
+  ld a,(hl)
+  or a
+  jr z,.end
+  cp SPACE
+  jr z,.end
+  cp '!'
+  jr z,.end
+  cp '&'
+  jr z,.end
+  inc hl
+  inc b
+  jr .word
+
+.end:
+  ld a,'M'
+  ld (Inp),a
+  ld a,b
+  cp 5           ; name and .CMD
+  ret c
+  push de
+  ld de,-4
+  add hl,de
+  pop de
+  ld a,(hl)
+  cp '.'
+  ret nz
+  push de
+  inc hl
+  ld de,ComTx+3
+  ld b,3
+
+.type:
+  ld a,(hl)
+  call upper
+  ld c,a
+  ld a,(de)
+  cp c
+  jr nz,.done
+  inc de
+  inc hl
+  djnz .type
+  ld a,'D'
+  ld (Inp),a
+
+.done:
+  pop de
   ret
 
 ; Start the line with IX's drive made

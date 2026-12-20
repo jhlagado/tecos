@@ -7,14 +7,12 @@
 ; advances, Shift with Up or Down marks
 ; a range and Escape clears the marks.
 ; Tab swaps panels, Left and Right pick
-; one. D picks a panel's volume. V
-; views and E edits the current file
-; in the editor, where Ctrl-S saves
-; it. R renames a file, C copies and
-; M moves the marked files or the
-; current one to the other panel and
-; Backspace deletes them. Enter runs
-; a program and comes back. Q quits.
+; one. F7 picks a panel's volume.
+; F3 views, F4 edits. F2 renames one
+; file, F5 copies and F6 moves to the
+; other panel. F8 deletes files. Enter
+; opens a file and Ctrl-Enter opens a
+; command line. F10 quits.
 ; A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
@@ -59,6 +57,14 @@ SHIFT     EQU   12
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
 KHELP     EQU   $90
+KREN      EQU   KHELP+1
+KVIEW     EQU   KHELP+2
+KEDIT     EQU   KHELP+3
+KCOPY     EQU   KHELP+4
+KMOVE     EQU   KHELP+5
+KVOL      EQU   KHELP+6
+KDEL      EQU   KHELP+7
+KQUIT     EQU   KHELP+9
 KNONE     EQU   $FF
 
 ; Notes, ten bytes each in Notes. A
@@ -290,10 +296,8 @@ main:
 ; Run key A's handler from KeyTab, or
 ; from table HL at keyIn, with IX the
 ; active panel. Other keys only redraw.
-; A letter acts in either case.
 
 dispatch:
-  call upper
   ld hl,KeyTab
 
 keyIn:
@@ -313,7 +317,7 @@ keyIn:
   ex de,hl
   jp (hl)
 
-; Q: the default error mode, then
+; F10: the default error mode, then
 ; the glyphs and the screen back to
 ; their owners.
 
@@ -1441,23 +1445,21 @@ KeyTab:   DB    SPACE
   DW shDnKey
   DB ESC
   DW escKey
-  DB "V"
+  DB KVIEW
   DW f3Key
-  DB "E"
+  DB KEDIT
   DW f4Key
-  DB "R"
+  DB KREN
   DW renKey
-  DB "C"
+  DB KCOPY
   DW copyKey
-  DB "M"
+  DB KMOVE
   DW moveKey
-  DB 8           ; Backspace, as
-  DW delKey      ; either code
-  DB $7F
+  DB KDEL
   DW delKey
-  DB "D"
+  DB KVOL
   DW volKey
-  DB "Q"
+  DB KQUIT
   DW quitKey
   DB CR
   DW runKey

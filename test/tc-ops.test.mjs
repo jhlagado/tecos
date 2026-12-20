@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import {
-  KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
+  queueKey, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
   press, protect, lowered, waiting, inEditor, quit, reboot, rows, state, tcCard, tcMachine, tcSym, type,
 } from "./lib/tc.mjs";
 
@@ -51,11 +51,11 @@ function to(m, i) {
 }
 
 /**
- * Press the letter CH and run until TC waits again. A long copy reads no
+ * Queue the command key CH and run until TC waits again. A long copy reads no
  * keys, so the key goes up once Tecos has it and its release is not waited for.
  */
 function op(m, ch) {
-  m.enqueueInput(ch, "matrix");
+  queueKey(m, ch);
   m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 4_000_000_000, `TC after ${JSON.stringify(ch)}`);
 }
 

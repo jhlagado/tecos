@@ -1,7 +1,7 @@
 // KG-TC6: Tec Commander's launch and return. Enter on a .COM or .CMD file
 // hands the ROM one line through function 47: the panel's drive made
 // current, the program, and TC again on both panels' drives with the cursor
-// on the program. Shift with Enter shows the line first with the other
+// on the program. Ctrl with Enter shows the line first with the other
 // panel's file as its parameter. Enter on any other file edits it. These
 // tests run with SHELL.COM selected and, once, at the ROM's own prompt. The
 // ROM splits the line at each "!". Emulator evidence on the LCD with the matrix keyboard.
@@ -42,14 +42,10 @@ function away(m, key = KEY.ENTER) {
   return measure(m, () => press(m, key, undefined, () => m.cycles - from > 2_000_000 && waiting(m)));
 }
 
-/** Enter with Shift held until the command line shows. */
-function shiftEnter(m) {
-  m.tec1g.applyMatrixKey(0, KEY.SHIFT, true);
-  press(m, KEY.ENTER, undefined, () => rows(m)[0].startsWith("Run"));
-  m.tec1g.applyMatrixKey(0, KEY.SHIFT, false);
-  m.runUntil(() => waiting(m), 100_000_000, "the command line");
+/** Ctrl+Enter opens the command line. */
+function commandLine(m) {
+  press(m, KEY.ENTER, KEY.CTRL, waiting);
 }
-
 const typed = (m) => m.text(0).split(/\r\n/).filter((l) => />/.test(l)).map((l) => l.trim());
 
 test("Enter runs a program on its panel's drive and returns to both panels with the cursor on it, however it ends", () => {
@@ -120,17 +116,17 @@ test("Enter on another kind of file edits it, and on an empty panel does nothing
   quit(empty);
 });
 
-test("Shift with Enter offers the other panel's file, takes typing and Backspace, and Escape runs nothing", () => {
+test("Ctrl with Enter offers the other panel's file, takes typing and Backspace, and Escape runs nothing", () => {
   const m = machine();
   press(m, KEY.TAB);
   to(m, "RET.COM");
-  shiftEnter(m);
+  commandLine(m);
   assert.deepEqual(rows(m), ["Run".padEnd(20), "RET.COM A:A1.TXT_".padEnd(20), "".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
   let before = m.text(0).length;
   press(m, KEY.ESC);
   assert.equal(m.text(before), "", "nothing run");
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)), "the panel again");
-  shiftEnter(m);
+  commandLine(m);
   m.typeMatrix("\b\b\b\b\b\bb2.dat /x");
   m.runUntil(() => waiting(m), 100_000_000, "typed");
   assert.equal(rows(m)[1], "RET.COM A:b2.dat /x_".padEnd(20));
@@ -143,6 +139,50 @@ test("Shift with Enter offers the other panel's file, takes typing and Backspace
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   quit(m);
   assert.deepEqual(m.violations, []);
+});
+
+test("Ctrl+Enter accepts a free command from an empty panel and restores that panel", () => {
+  const m = tcMachine(withTransient(tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G1M", label: "WORK", mount: "B", files: {} },
+  ])));
+  launch(m);
+  press(m, KEY.TAB);
+  const before = m.text(0).length;
+  commandLine(m);
+  assert.equal(rows(m)[1], "_".padEnd(20));
+  press(m, KEY.ENTER);
+  assert.equal(m.text(before), "", "empty line runs nothing");
+  commandLine(m);
+  m.typeMatrix("echo empty");
+  away(m);
+  assert.match(m.text(before), /B:WORK>echo empty\r\nempty\r\n/);
+  assert.equal(rows(m)[3], " A:SYSTEM    →B:WORK");
+  quit(m);
+});
+
+test("Ctrl+U replaces a prefilled command and Ctrl+Enter on an ordinary file starts blank", () => {
+  const m = machine();
+  press(m, KEY.TAB);
+  to(m, "RET.COM");
+  commandLine(m);
+  assert.match(rows(m)[1], /^RET\.COM/);
+  m.typeMatrix("\x15");
+  m.runUntil(() => waiting(m), 100_000_000, "the line cleared");
+  assert.equal(rows(m)[1], "_".padEnd(20));
+  const before = m.text(0).length;
+  m.typeMatrix("echo replacement");
+  away(m);
+  assert.match(m.text(before), /B:WORK>echo replacement\r\nreplacement\r\n/);
+  assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
+  to(m, "NOTE.TXT");
+  commandLine(m);
+  assert.equal(rows(m)[1], "_".padEnd(20));
+  const script = m.text(0).length;
+  m.typeMatrix("s.cmd");
+  press(m, KEY.ENTER, undefined, () => m.ready() && /from the script/.test(m.text(script)));
+  assert.match(m.text(script), /B:WORK>s\.cmd/);
+  assert.ok(!waiting(m), "an explicit script leaves TC and runs at the prompt");
 });
 
 test("a program that deletes a file, another or itself, returns to the same panels without it", () => {
@@ -193,10 +233,10 @@ test("both panels on one drive come back on that drive, and a script runs though
   assert.doesNotMatch(m.text(at), /\nr\r/, "S.COM did not run");
 });
 
-test("Shift with Enter before the other panel has been shown offers no parameter", () => {
+test("Ctrl with Enter before the other panel has been shown offers no parameter", () => {
   const m = machine({ a: { "RET.COM": PROGS["RET.COM"] } });
   to(m, "RET.COM");
-  shiftEnter(m);
+  commandLine(m);
   assert.equal(rows(m)[1], "RET.COM _".padEnd(20));
   press(m, KEY.ESC);
   quit(m);
@@ -264,7 +304,7 @@ test("a type TC.EXT does not list, a longer type, a command too long and TC.EXT 
   assert.deepEqual(m.violations, []);
 });
 
-test("a * line takes every other type, Shift with Enter shows the command first and E still edits", () => {
+test("a * line takes every other type, Ctrl with Enter shows the command first and E still edits", () => {
   const m = machine({ a: { "TC.EXT": text("TXT=RET.COM $\r\n*=JP0.COM $\r\n") }, b: { "A.DAT": NOTE } });
   press(m, KEY.TAB);
   to(m, "A.DAT");
@@ -272,7 +312,7 @@ test("a * line takes every other type, Shift with Enter shows the command first 
   away(m);
   assert.ok(m.text(before).includes("B:WORK>JP0.COM B:A.DAT\r\nj"), JSON.stringify(m.text(before)));
   to(m, "NOTE.TXT");
-  shiftEnter(m);
+  commandLine(m);
   assert.deepEqual(rows(m), ["Run".padEnd(20), "RET.COM B:NOTE.TXT_".padEnd(20), "".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
   m.typeMatrix(" /w");
   m.runUntil(() => waiting(m), 100_000_000, "typed");

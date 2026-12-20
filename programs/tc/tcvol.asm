@@ -1,9 +1,9 @@
 ; TC's volume picker, included by
-; tc.asm. D lists the card's volumes
+; tc.asm. F7 lists the card's volumes
 ; with their drives, the cursor on the
 ; active panel's. Up, Down and Fn with
 ; them move, Enter takes one, Escape
-; or D leaves both panels as they
+; or F7 leaves both panels as they
 ; were. A volume on a drive is shown
 ; from that drive. Another goes on the
 ; first free drive from B: that takes
@@ -11,7 +11,7 @@
 ; listed volume on a drive other than
 ; A:, TC's own or the other panel's.
 ; The list lives where a file's text
-; loads and lasts until D returns.
+; loads and lasts until F7 returns.
 
 volKey:
   xor a          ; from the first
@@ -78,9 +78,8 @@ volKey:
   jr z,.take
   cp ESC
   jr z,act       ; cancelled
-  call upper
-  cp 'D'
-  jr z,act       ; D again
+  cp KVOL
+  jr z,act       ; F7 again
   ld hl,MoveTab
   call keyIn
   jr .loop

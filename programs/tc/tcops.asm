@@ -1,6 +1,6 @@
 ; TC's file operations, included by
-; tc.asm. C copies, M moves and
-; Backspace deletes the active
+; tc.asm. F5 copies, F6 moves and
+; F8 deletes the active
 ; panel's marked files in order, or
 ; its current file with none marked.
 ; Enter on the question starts, or Y
@@ -34,12 +34,12 @@
 ; any leftover. A name alone cannot
 ; distinguish an earlier collision.
 ;
-; R renames one file in place to a
+; F2 renames one file in place to a
 ; typed NAME.EXT. A name already on
 ; the volume, hidden or not, is
 ; refused. A rename that stops part
 ; way leaves Old and New on rows 2
-; and 1 and Split name. R on the old
+; and 1 and Split name. F2 on the old
 ; name with the same new name then
 ; finishes it, if the volume is the
 ; same and no other operation came
@@ -52,7 +52,7 @@
 ; its next use reads the directory
 ; whole.
 
-; C, M and Backspace: the operation,
+; F5, F6 and F8: the operation,
 ; then each file, then the panels.
 
 copyKey:
@@ -370,7 +370,7 @@ wildAt:
   scf
   ret
 
-; R: rename the one marked file, or
+; F2: rename the one marked file, or
 ; the current one, to a typed name.
 
 renKey:

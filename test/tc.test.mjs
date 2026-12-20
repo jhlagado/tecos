@@ -130,11 +130,11 @@ test("F1 opens browser help and returns to the same drive, cursor and marks", ()
   const footer = "Up/Dn Page  Esc Back";
   const help = measure(m, () => {
     press(m, KEY.ONE, KEY.FN);
-    assert.deepEqual(rows(m), ["V View   E Edit", "C Copy   M Move", "R Rename  BS Delete", footer].map((r) => r.padEnd(20)));
+    assert.deepEqual(rows(m), ["F3 View   F4 Edit", "F5 Copy   F6 Move", "F2 Rename  F8 Delete", footer].map((r) => r.padEnd(20)));
     press(m, KEY.UP);
-    assert.equal(rows(m)[0], "Shift+Enter Run args");
+    assert.equal(rows(m)[0], "Ctrl+Enter Command  ");
     press(m, KEY.DOWN);
-    assert.equal(rows(m)[0], "V View   E Edit     ");
+    assert.equal(rows(m)[0], "F3 View   F4 Edit   ");
     press(m, KEY.QUIT);
     assert.equal(rows(m)[3], footer, "browser commands do not act inside help");
     press(m, KEY.ESC);
@@ -142,6 +142,19 @@ test("F1 opens browser help and returns to the same drive, cursor and marks", ()
   assert.deepEqual(rows(m), before);
   assert.deepEqual([help.reads, help.writes], [0, 0]);
   assert.ok(help.sp >= tcSym("STKBASE"), "help fits the browser stack");
+  quit(m);
+});
+
+test("retired file shortcuts and F9 leave the file panel open without changes", () => {
+  const m = tcMachine(twoVolumes());
+  launch(m);
+  press(m, KEY.DOWN);
+  const before = rows(m);
+  const io = measure(m, () => {
+    for (const key of ["r", "v", "e", "c", "m", "d", "q", "\b", [0x1c, KEY.FN]]) press(m, key);
+  });
+  assert.deepEqual(rows(m), before);
+  assert.deepEqual([io.reads, io.writes], [0, 0]);
   quit(m);
 });
 

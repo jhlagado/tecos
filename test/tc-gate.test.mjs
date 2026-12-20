@@ -66,14 +66,10 @@ function away(m, key = KEY.ENTER) {
   press(m, key, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
 }
 
-/** Enter with Shift held until the command line shows. */
-function shiftEnter(m) {
-  m.tec1g.applyMatrixKey(0, KEY.SHIFT, true);
-  press(m, KEY.ENTER, undefined, () => rows(m)[0].startsWith("Run"));
-  m.tec1g.applyMatrixKey(0, KEY.SHIFT, false);
-  m.runUntil(() => waiting(m), 100_000_000, "the command line");
+/** Ctrl+Enter opens the command line. */
+function commandLine(m) {
+  press(m, KEY.ENTER, KEY.CTRL, waiting);
 }
-
 /** Run until the prompt waits and Commander does not. */
 function prompt(m, what) {
   const from = m.cycles;
@@ -131,7 +127,7 @@ test("a program that submits its own line replaces the rest of Commander's: its 
   sound(m);
 });
 
-test("TED opens a file by TC.EXT and by Shift with Enter on TED.COM, and Ctrl+Q returns to Commander", () => {
+test("TED opens a file by TC.EXT and by Ctrl with Enter on TED.COM, and Ctrl+Q returns to Commander", () => {
   const ted = new Uint8Array(readFileSync(TED.path));
   const m = machine({ a: { "TED.COM": ted, "TC.EXT": Buffer.from("TXT=TED $\r\n\x1a".padEnd(128, "\x1a")) } });
   const inTed = () => m.waitingForInput() && rows(m)[0].startsWith("note") && /^TED  NOTE\.TXT/.test(rows(m)[3]);
@@ -151,7 +147,7 @@ test("TED opens a file by TC.EXT and by Shift with Enter on TED.COM, and Ctrl+Q 
 
   press(m, KEY.TAB); // the left panel, with NOTE.TXT under the right one's cursor
   to(m, "TED.COM");
-  shiftEnter(m);
+  commandLine(m);
   assert.equal(rows(m)[1], "TED.COM B:NOTE.TXT_".padEnd(20));
   before = m.text(0).length;
   press(m, KEY.ENTER, undefined, inTed);
@@ -178,7 +174,7 @@ test("Commander started by STARTUP.CMD runs a program and returns, and Q goes on
   assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TC B:RET\.COM A:\r\n$/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   before = m.text(0).length;
-  m.typeMatrix("q");
+  quit(m);
   m.runUntil(() => /after\r\n[A-P]:\w*>$/.test(m.text(before)) && m.ready(), 400_000_000, "the script's next line");
   assert.match(m.text(before), /ECHO after\r\nafter\r\n/, "the script goes on after Commander");
   assert.deepEqual(m.violations, []);
@@ -193,7 +189,7 @@ test("an & piece typed after the program runs only when it succeeds, a ! piece a
     ["FAIL.COM", " !echo always", /B:WORK>FAIL\.COM\r\nB:WORK>echo always\r\nalways\r\nB:WORK>A:TC A: B:FAIL\.COM\r\n$/],
   ]) {
     to(m, name);
-    shiftEnter(m);
+    commandLine(m);
     m.typeMatrix("\b".repeat(rows(m)[1].indexOf("_") - name.length) + tail);
     m.runUntil(() => waiting(m), 100_000_000, "the line typed");
     assert.equal(rows(m)[1] + rows(m)[2], `${name}${tail}_`.padEnd(40));
@@ -210,7 +206,7 @@ test("a line that names no program is refused by the ROM and Commander still ret
   const m = machine();
   press(m, KEY.TAB);
   to(m, "RET.COM");
-  shiftEnter(m);
+  commandLine(m);
   m.typeMatrix("\b".repeat(rows(m)[1].indexOf("_")) + "none.com");
   m.runUntil(() => waiting(m), 100_000_000, "the line typed");
   assert.equal(rows(m)[1], "none.com_".padEnd(20));
@@ -238,7 +234,7 @@ test("a line that puts another volume on the panel's drive returns to that volum
   const m = machine();
   press(m, KEY.TAB);
   to(m, "RET.COM");
-  shiftEnter(m);
+  commandLine(m);
   m.typeMatrix("\b".repeat(rows(m)[1].indexOf("_") - "RET.COM".length) + " !cd b:more");
   m.runUntil(() => waiting(m), 100_000_000, "the line typed");
   const before = m.text(0).length;

@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import {
-  KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect,
+  queueKey, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect,
   quit, reboot, rows, state, tcCard, tcMachine, tcSym, waiting,
 } from "./lib/tc.mjs";
 
@@ -83,11 +83,11 @@ const tryFiles = (image, d) => {
 };
 
 /**
- * Press the letter CH and run until TC waits again. A long copy reads no
+ * Queue the command key CH and run until TC waits again. A long copy reads no
  * keys, so the key goes up once Tecos has it and its release is not waited for.
  */
 function op(m, ch) {
-  m.enqueueInput(ch, "matrix");
+  queueKey(m, ch);
   m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 4_000_000_000, `TC after ${JSON.stringify(ch)}`);
 }
 
@@ -274,7 +274,7 @@ test("M keeps a complete copy of each file after every completed card write, and
       if (deletes) after += 1;
       if ((at === "delete" && after === 1) || (at === "copy" && after === 3)) stop = true;
     };
-    m.enqueueInput(KEY.MOVE, "matrix");
+    queueKey(m, KEY.MOVE);
     m.runUntil(() => {
       m.pumpInput();
       if (m.pc === bdos && m.cpu.cpu.c === 19) deletes += 1;
@@ -360,7 +360,7 @@ test("A key stops a batch after the file in hand, and a failed read stops one, w
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
   // C starts the batch at once. Escape goes down as the first copy is counted.
   const kblast = m.sym("KBLAST"), did = tcSym("DID"), first = tcSym("OPONE");
-  m.enqueueInput(KEY.COPY, "matrix");
+  queueKey(m, KEY.COPY);
   m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the batch's start");
   m.runUntil(() => m.read(did) === 1, 2_000_000_000, "the first copy");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);

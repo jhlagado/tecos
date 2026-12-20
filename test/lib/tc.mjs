@@ -23,7 +23,12 @@ export const tcSym = (name) => {
 export const edSym = (name) => tcSym(name.toUpperCase() === "CONIN" ? "EDCONIN" : name);
 
 // Matrix keys, numbered row * 8 + bit as Tecos numbers them.
-export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, ONE: 0x14, VIEW: "v", EDIT: "e", RENAME: "r", COPY: "c", MOVE: "m", DRIVE: "d", DEL: "\b", QUIT: "q", YES: "y" };
+export const KEY = {
+  SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6,
+  TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, ONE: 0x14, YES: "y",
+  RENAME: [0x15, 2], VIEW: [0x16, 2], EDIT: [0x17, 2], COPY: [0x18, 2],
+  MOVE: [0x19, 2], DRIVE: [0x1a, 2], DEL: [0x1b, 2], QUIT: [0x13, 2],
+};
 
 /** A card of VOLUMES ({ geometry, label, mount, files }) with TC.COM, or TC, on A:. */
 export function tcCard(volumes, tc = TC.bytes) {
@@ -182,10 +187,11 @@ export function held(m) {
 }
 
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
-export function press(m, key, mod, until = polling) {
+export function press(m, key, mod, until = polling, budget = 100_000_000) {
+  if (Array.isArray(key)) [key, mod] = key;
   if (typeof key === "string") {
     m.typeMatrix(key);
-    m.runUntil(() => until(m), 100_000_000, `TC after ${JSON.stringify(key)}`);
+    m.runUntil(() => until(m), budget, `TC after ${JSON.stringify(key)}`);
     return;
   }
   const kblast = m.sym("KBLAST");
@@ -193,9 +199,15 @@ export function press(m, key, mod, until = polling) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
-  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
+  if (mod === KEY.CTRL && (key === KEY.ENTER || (key >= KEY.UP && key <= KEY.RIGHT))) held(m);
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
-  m.runUntil(() => until(m), 100_000_000, `TC after key ${key}`);
+  m.runUntil(() => until(m), budget, `TC after key ${key}`);
+}
+
+/** Queue a held chord or a character for a command that can outlast a key press. */
+export function queueKey(m, key) {
+  if (Array.isArray(key)) m.enqueueKey(...key);
+  else m.enqueueInput(key, "matrix");
 }
 
 /** Type TEXT on the matrix, then run until TC or the editor waits again, within BUDGET cycles. */
@@ -240,10 +252,9 @@ export function repeat(m, key, count, mod) {
   for (let i = 0; i < count; i += 1) press(m, key, mod);
 }
 
-/** Q, then run until the CCP's prompt is ready again. */
+/** F10, then run until the CCP's prompt is ready again. */
 export function quit(m) {
-  m.typeMatrix(KEY.QUIT);
-  m.runUntil(() => m.ready(), 200_000_000, "the prompt after TC");
+  press(m, KEY.QUIT, undefined, () => m.ready(), 200_000_000);
 }
 
 // KE-479's lowered vector, shared with the editor's room checks.
@@ -277,19 +288,7 @@ export const returned = (m, e) => m.runUntil(() => m.pc === e.back && m.cpu.cpu.
 
 /** Like press, with room for a long operation. */
 export function hit(m, key, mod) {
-  if (typeof key === "string") {
-    m.typeMatrix(key);
-    m.runUntil(() => waiting(m), 4_000_000_000, `TC after ${JSON.stringify(key)}`);
-    return;
-  }
-  const kblast = m.sym("KBLAST");
-  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
-  m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
-  m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
-  m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
-  if (mod === KEY.CTRL && key >= KEY.UP && key <= KEY.RIGHT) held(m); // TC reads Ctrl from the matrix when it takes the arrow
-  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
-  m.runUntil(() => waiting(m), 4_000_000_000, `TC after key ${key}`);
+  press(m, key, mod, waiting, 4_000_000_000);
 }
 
 /** Panel N's marked file numbers, from its 64-byte map. */

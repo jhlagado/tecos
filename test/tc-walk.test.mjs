@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, ctrl, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, ctrl, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, queueKey, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 import { withTransient } from "./lib/transient.mjs";
 
 const RET = Uint8Array.from([0x1e, 0x72, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints r
@@ -68,7 +68,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.deepEqual(state(m, 1).marks.sort(), ["ONE.TXT", "TWO.TXT"], "the other panel's marks kept");
   press(m, KEY.TAB);
   const first = tcSym("OPONE");
-  m.enqueueInput(KEY.COPY, "matrix");
+  queueKey(m, KEY.COPY);
   m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the copy's start");
   assert.deepEqual(rows(m), ["Copy 2 files".padEnd(20), "from B:WORK".padEnd(20), "to   C:SPARE".padEnd(20), "".padEnd(20)], "shown while it copies at once");
   m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 2_000_000_000, "TC after the copy");
@@ -97,7 +97,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   press(m, KEY.TAB);
   mark(m, 1, ["BIG.DAT", "ONE.TXT", "TWO.TXT"]);
   const kblast = m.sym("KBLAST"), did = tcSym("DID");
-  m.enqueueInput(KEY.COPY, "matrix");
+  queueKey(m, KEY.COPY);
   m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the batch's start");
   m.runUntil(() => m.read(did) === 1, 2_000_000_000, "the first copy");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);

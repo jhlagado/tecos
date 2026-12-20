@@ -61,11 +61,11 @@ help:
   pop bc
   ret
 
-HelpTC:   DB    "V View   E Edit     "
-  DB "C Copy   M Move     "
-  DB "R Rename  BS Delete "
+HelpTC:   DB    "F3 View   F4 Edit   "
+  DB "F5 Copy   F6 Move   "
+  DB "F2 Rename  F8 Delete"
   DB "Tab or L/R     Panel"
-  DB "D Drive picker      "
+  DB "F7 Volume picker    "
   DB "Enter Open or Run   "
   DB "Up/Down Select file "
   DB "Ctrl+Up/Dn Page     "
@@ -73,9 +73,9 @@ HelpTC:   DB    "V View   E Edit     "
   DB "Space Mark & advance"
   DB "Shift+Up/Dn Range   "
   DB "Esc Clear/Cancel    "
-  DB "Shift+Enter Run args"
-  DB "Y Yes  N No         "
-  DB "Q Quit              "
+  DB "Ctrl+Enter Command  "
+  DB "Ctrl+U Clear command"
+  DB "F10 Quit            "
 
 HelpEd:   DB    "Y Save  N Discard   "
   DB "Enter Split BS Erase"

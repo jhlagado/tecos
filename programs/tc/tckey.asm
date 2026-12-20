@@ -11,7 +11,7 @@ getKey:
   cp ESC
   ret nz
   call escIn
-  jr c,.esc      ; Escape alone
+  jp c,.esc      ; Escape alone
   ld hl,0
   ld (KeyNum),hl    ; and KeyMod
   cp '['
@@ -20,16 +20,23 @@ getKey:
   jr nz,.none
   call escIn
   jr c,.none
-  cp 'P'         ; SS3 P is F1
-  jr nz,.final
-  ld a,KHELP
+  sub 'P'        ; SS3 P through S
+  cp 4
+  jr nc,.ss3
+  add a,KHELP    ; F1 through F4
   ret
+
+.ss3:
+  add a,'P'      ; also accept arrows
+  jr .final
 
 .param:
   call escIn
   jr c,.none
   cp ';'
   jr z,.semi
+  cp '~'
+  jr z,.fn       ; numbered keys
   cp '0'
   jr c,.final
   cp '9'+1
@@ -51,6 +58,25 @@ getKey:
   xor a
   ld (KeyNum),a  ; its number next
   jr .param
+
+; CSI 15, 17 through 21, then ~.
+
+.fn:
+  ld a,(KeyMod)
+  or a
+  jr nz,.none
+  ld a,(KeyNum)
+  sub 15
+  jr c,.none
+  jr z,.fn5
+  dec a          ; no key at 16
+  jr z,.none
+  cp 6
+  jr nc,.none
+
+.fn5:
+  add a,KCOPY
+  ret
 
 ; Shift, modifier 2, adds SHIFT to an
 ; arrow's code: Up and Down become

@@ -34,18 +34,16 @@ not mounted, Commander starts as it does with no words at all.
 | Shift with Up, Down | Extend or shrink a marked range |
 | Escape | Cancel a question or clear marks on this panel |
 | Enter | Run a program or script, or open any other file |
-| Shift with Enter | Run a program with parameters |
-| V, E | View or edit the file under the cursor |
-| C, M | Copy or move to the other panel |
-| R | Rename one file on this volume |
-| D | Choose a drive and volume for this panel |
-| Backspace | Delete on this panel |
-| Q | Leave Commander |
+| Ctrl+Enter | Open a command line on the active drive |
+| F2 | Rename one file on this volume |
+| F3, F4 | View or edit the file under the cursor |
+| F5, F6 | Copy or move to the other panel |
+| F7 | Choose a drive and volume for this panel |
+| F8 | Delete on this panel |
+| F10 | Leave Commander |
 | F1 | Show the browser keys |
 
-Letters work in either case.
-
-F1 is Fn+1 on the TEC-1G. Help opens in the browser, viewer and editor.
+On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in the browser, viewer and editor.
 Up and Down change pages. Escape or F1 returns to your place.
 
 The volume line clears on the next key. That key still works. The
@@ -60,13 +58,15 @@ Enter on a `.COM` file runs it with its panel's drive as the current
 drive. When the program ends, Commander comes back to the same two
 drives with the cursor on the program. Marks are not kept.
 
-Hold Shift and press Enter to give the program parameters. The line
-starts with the program's file name and the other panel's file, once
-that panel has been shown. Type or Backspace to change it, up to 39
-characters, then press Enter. Escape runs nothing.
+Ctrl+Enter opens a command line on the active drive. If a program is
+under the cursor, its name and the other panel's file are supplied once
+that panel has been shown. An associated file supplies its configured
+command. With neither, the line begins empty. Type or Backspace to
+change it, up to 39 characters, or press Ctrl+U to clear it. Enter runs
+the line. Escape or Enter on an empty line returns to the panel.
 
-Enter on a `.CMD` script runs it and leaves you at the prompt, with
-or without Shift.
+Enter on a `.CMD` script runs it and leaves you at the prompt. An
+explicit `.CMD` as the first command in a line has the same behaviour.
 
 ## Opening other files
 
@@ -89,9 +89,9 @@ in the editor, which is useful above a `*` line. Other lines are
 ignored.
 
 The command runs like a program: the file's drive is made current
-and Commander comes back with the cursor on the file. Shift with Enter
-shows the command first, to change or accept. E and V always open the
-editor. A command that names a `.CMD` script runs the script after
+and Commander comes back with the cursor on the file. Ctrl+Enter
+shows the command first, to change or accept. F3 views and F4 edits
+the file directly. An association run directly with Enter that names a `.CMD` script runs it after
 Commander has come back and been left again.
 
 Commander reads the whole lines in the first 1,024 bytes of `TC.EXT`,
@@ -106,7 +106,7 @@ piece ends the line as Ctrl+C or `EXIT` does. When a piece
 puts another volume on a panel's drive, that panel returns showing
 the new volume.
 
-Commander is a program for the LCD and the matrix keyboard. Shift is
+Commander is a program for the LCD and the matrix keyboard. Ctrl is
 read from the board's keyboard.
 
 Commander does not come back when the program stops on a disk error
@@ -114,16 +114,15 @@ or Ctrl+C, or hands the system a command line of its own. You are
 left at the prompt, on the program's drive while it is mounted.
 Type `TC` to return, with its drive as in `A:TC` when it is not on
 the current drive or A:. Under a startup script the script's next
-line runs first. A
-script named in a line you typed with Shift and Enter runs after
-Commander has come back and been left again.
+line runs first. A script after the first command in a line runs
+after Commander has come back and been left again.
 
 ## Copying and moving
 
-1. Press Tab, choose the destination with D and check its contents.
+1. Press Tab, choose the destination with F7 and check its contents.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
-3. Press C to copy or M to move. It starts at once and shows the
+3. Press F5 to copy or F6 to move. It starts at once and shows the
    file or count and both volumes while it runs.
 4. When the destination already has a file of that name, Commander
    asks before replacing it. Y replaces it. N keeps it and goes on
@@ -134,17 +133,17 @@ Commander has come back and been left again.
    file before stopping. The count shows how many completed. Review
    the remaining marks before retrying.
 
-R starts with the old name. Backspace over the part to change, type
-the replacement and press Enter. R accepts one mark or the current
+F2 starts with the old name. Backspace over the part to change, type
+the replacement and press Enter. F2 accepts one mark or the current
 file when nothing is marked.
 
-Backspace deletes all marked files on the active panel, or the current
+F8 deletes all marked files on the active panel, or the current
 file. Check the first filename, count and volume, then press Y to
 delete. N or Escape cancels. Deletion has no undo. File operations can lose attribute bits.
 
 ## Quick edits
 
-V and E open text that fits in the available memory, about 19,000
+F3 and F4 open text that fits in the available memory, about 19,000
 bytes with nothing else resident. A larger file is refused as No room
 and is left untouched. Use TED for large files. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
@@ -176,10 +175,10 @@ stays, because the new one is written as `TC.$$$` first and takes
 the name afterwards. If the card fails at that last step, Commander
 says Clipboard not saved and the lines are in `TC.$$$`. A clipboard
 too large for one directory entry may then be partly under each
-name, so copy the lines again. V can select and copy.
+name, so copy the lines again. F3 can select and copy.
 
 Commander keeps some files for its own work: `TC.CLP` and files of
-type `$$$`, `$$0`, `BAK` and `BA0`. E or Enter on one of these opens
+type `$$$`, `$$0`, `BAK` and `BA0`. F4 or Enter on one of these opens
 it to view only, so it is never changed or saved. Rename a file of
 your own with one of these types to edit it.
 
@@ -198,11 +197,11 @@ Check the contents of a complete copy before deleting any leftover.
 A filename alone cannot establish which version survived.
 
 * **Copy or move.** Commander writes a scratch file, closes and flushes
-  it, compares it with the source and renames it. M then removes the
+  it, compares it with the source and renames it. F6 then removes the
   source. If copying stops before the rename finishes, the source
   remains complete. If a move ends with Write fail and Kept, the
   destination is complete but the source may have only some of its
-  extents left. Check the destination before using Backspace on the
+  extents left. Check the destination before using F8 on the
   remaining source. Too big refuses a file of 65,536 records or more.
 * **Replace.** The old file is removed only after the new copy has
   been written and compared, and the copy is renamed after that. If
@@ -223,13 +222,13 @@ A filename alone cannot establish which version survived.
   the original already uses one of these, Commander uses `$$0` or
   `BA0` respectively. A pre-existing scratch or backup can block
   an operation. Check its contents before moving it elsewhere.
-* **Split rename.** A large file has several directory entries. If R
-  stops between entries, select the old name and repeat R with the
+* **Split rename.** A large file has several directory entries. If F2
+  stops between entries, select the old name and repeat F2 with the
   same new name immediately, in the same session. After a reset or
   another operation, preserve both names for manual recovery. Do not
   treat either fragment as a complete file.
 * **Interrupted deletion.** Kept can mean only part of the file remains.
-  Repeat Backspace only if you intend to remove the remaining entries.
+  Repeat F8 only if you intend to remove the remaining entries.
 
 These checks cannot guarantee recovery after a torn sector write or
 physical power loss.
