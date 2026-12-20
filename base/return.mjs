@@ -106,7 +106,7 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run }) {
     if (missing) disk.erase(missing)
     const p = boot(trial)
     edit(p, 'BASE\r')
-    edit(p, '10 REM START\r20 OPEN 1,"A.DAT","W"')
+    edit(p, '10 REM START\r20 LIST')
     const before = cursor(p)
     build(p, pattern, missing === 'BASEC.COM' ? '' : 'B:TEST.BAS\r', code)
     assert.equal(cursor(p), missing ? before : 16)

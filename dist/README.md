@@ -5,6 +5,8 @@ interpreter. It runs without BAZC.RTL. See the [BASE guide](../base/README.md)
 for the build, keyboard commands and development card.
 Ctrl-B loads [BASEC.COM](BASEC.COM), the editor companion built
 by base/compiler.mjs. Keep both files together with BAZC.RTL.
+The companion compiles sequential disk and TTY channels. Generated
+programs run without the editor, compiler or runtime library.
 
 `BAZC.COM` and `BAZC.RTL` are the current native compiler and its runtime
 library, built by `tools/build-native.mjs` with the pinned TAS under

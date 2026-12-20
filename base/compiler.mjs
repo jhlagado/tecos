@@ -1,6 +1,5 @@
-// Assemble the editor entry against the frozen standalone compiler.
-// Keep its parsing, output and publication paths identical. Only
-// redirect the command and diagnostic boundaries in a scratch tree.
+import { channels } from './channels.mjs'
+// Build in scratch so the standalone compiler stays reproducible.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,8 +15,25 @@ function checked(path, hash) {
   return data.toString('latin1')
 }
 try {
+  const { symbols } = await import(resolve(tas, 'tools/dbg-sym.mjs'))
+  await channels(dir, assemble, com, symbols)
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
     let text = checked('src/' + name, hash)
+    if (name === 'scan.asm') {
+      text = text.replace(
+        'StTab:\n',
+        'StTab:\n  DB $9F\n  DW fcOpen\n  DB $A0\n  DW fcClose\n  DB $98\n  DW fcPrint\n  DB $84\n  DW fcInput\n',
+      ).replace('  DW tryGet', '  DW fcGet').replace(
+        'nextStmt:\n',
+        'nextStmt:\n  call fcEnd\n',
+      )
+    }
+    if (name === 'libio.asm') {
+      text = text.replace(
+        '  ld (LIBPOS),de',
+        '  bit 7,d\n  jp nz,fcImage\n  ld (LIBPOS),de',
+      )
+    }
     if (name === 'errors.asm') {
       text = text.slice(0, text.indexOf('errPre:')) +
         'errPre:\n  ret\ntedrec:\n  ret\n%include "BRIDGE.ASM"\n'
@@ -35,9 +51,16 @@ try {
   )
   const root = 'bazc.asm'
   const entry = checked('src/' + root, receipt.sourceSha256)
-    .replace('$5F00', '$6000').replace('  call cmdLine', '  call bcStart')
+    .replace('$5F00', '$7100').replace('  call cmdLine', '  call bcStart')
     .replace('  call lClose', '  call bcVerify\n  call lClose')
-  writeFileSync(join(dir, root), entry, 'latin1')
+  writeFileSync(
+    join(dir, root),
+    entry.replace(
+      '%include "DATA.ASM"',
+      '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "DATA.ASM"',
+    ),
+    'latin1',
+  )
   const build = async () => {
     const result = await assemble({ dir, root, out: 'BASEC.COM', com })
     assert.equal(
@@ -45,9 +68,12 @@ try {
       0,
       result.console.replace(/.\x08/g, '').slice(-400),
     )
+    const { BSSBASE, STKBASE, COMEND } = Object.fromEntries(symbols(result.dbg))
+    console.log({ BSSBASE, STKBASE, COMEND, free: 0xb600 - COMEND })
     return result.bytes
   }
   const image = await build()
+  assert(image.length + 256 <= 0x7100)
   assert.deepEqual(await build(), image)
   const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
   file.set(image)

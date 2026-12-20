@@ -162,9 +162,17 @@ A source diagnostic selects the physical row even for duplicate BASIC
 numbers. With no source location, BASE restores the cursor. A changed
 source checksum cancels the jump.
 
-The interpreter supports sequential files and TTY channels. The
-compiler currently rejects OPEN, PRINT#, INPUT#, GET# and CLOSE.
-Use Ctrl-R for programs that need these statements.
+The sequential I/O examples above work with both Ctrl-R and Ctrl-B.
+Save the score example as B:SCORES.BAS, compile it and type
+`B:SCORES` at the shell. Both runs should print FRED and 12500.
+The compiled program includes the channel routines it needs. Programs
+without channel statements use the original runtime modules.
+
+While a compiled program has a disk writer open, console INPUT accepts
+text, Backspace and Return. Ctrl-C discards the pending write and
+returns to the shell. Close the writer before INPUT for full Tecos
+line editing. Use an explicit CLOSE if an ON ERROR handler needs to
+catch a full disk. A failed final write at END terminates the program.
 
 ## Development card
 
@@ -192,13 +200,17 @@ Use the Tecos d554dba checkout with its revision 48 media built.
 From the BASEC repository root run
 
 ```sh
-node base/card.mjs ../tecos base/build/basec-4b.img
-node ../tecos/tools/tecvol.mjs verify base/build/basec-4b.img
+node base/card.mjs ../tecos base/build/basec-4c.img
+node ../tecos/tools/tecvol.mjs verify base/build/basec-4c.img
 ```
 
 The card check compares the two assemblies with the files in dist/,
 boots a disposable copy and checks saved files after a cold start.
 It tests replacement and a full WORK volume on separate copies.
+The channel checks run the same programs with Ctrl-R and Ctrl-B,
+remove the development tools before starting the generated COM and
+compare the files after reboot. To run only these checks, use
+`node base/card.mjs ../tecos --channels`.
 It also runs a saved copy of TIMES through BAZ and BAZC. Omit the
 image path to run just the checks. Use a new path to keep any previous
 card and saved work intact.

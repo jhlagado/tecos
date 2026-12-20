@@ -1,3 +1,4 @@
+import { checkChannels } from './channel-test.mjs'
 import { checkBuild } from './return.mjs'
 // Build a fresh BASEC development card and exercise it through the Tecos shell.
 import assert from 'node:assert/strict'
@@ -35,7 +36,7 @@ function volume(card,label) {
 // card. Every unrelated directory entry and data block must stay intact.
 const compiler = local('../dist/BASEC.COM')
 assert.deepEqual(compiler,local('build/BASEC.COM'))
-assert.equal(sha(compiler),'3905595fbab3d95edf1816858824a96d255bc14de86422617f3cbfb08838dc99')
+assert.equal(sha(compiler),'56ceefdc13ca18f9ebbe2eeb318de0605b259eece4286b876b7abf6207689fcc')
 const expected = new Uint8Array(starter)
 const additions = new Map()
 for(const [name,data,description] of [
@@ -87,6 +88,8 @@ function quit(m) {
   m.runUntil(()=>m.ready(),40e6,'return to shell')
 }
 
+checkChannels({card,boot,edit,quit,volume,sha,s})
+if (process.argv.includes('--channels')) process.exit(0)
 checkBuild({card,boot,edit,quit,volume,sha,s,run})
 if (process.argv.includes('--return')) process.exit(0)
 
