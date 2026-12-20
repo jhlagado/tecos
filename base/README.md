@@ -149,8 +149,8 @@ save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
 After a cold boot, select BASIC again with `CD A:BASIC`.
 
 Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
-the game. CAVERNS.BAS exceeds the editor's memory. Use `BAZ CAVERNS`
-for that program. If Open reports FILE I/O, press a key to return
+the game. CAVERNS.BAS exceeds the editor's memory. Use
+`BAZC CAVERNS` and then `CAVERNS` for that program. If Open reports FILE I/O, press a key to return
 to your existing document.
 
 To create a fresh image, first follow the build instructions below.
@@ -164,6 +164,7 @@ node ../tecos/tools/tecvol.mjs verify base/build/basec.img
 
 The card check compares the assembled application with dist/BASE.COM,
 boots a disposable copy and checks saved files after a cold start.
+It tests replacement and a full WORK volume on separate copies.
 It also runs a saved copy of TIMES through BAZ and BAZC. Omit the
 image path to run just the checks. Use a new path to keep any previous
 card and saved work intact.

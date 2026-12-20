@@ -95,8 +95,45 @@ assert.equal(Buffer.from(source.subarray(0,source.indexOf(26))).toString('latin1
 m = boot(saved)
 edit(m,'BASE B:ANSWER.BAS\r')
 run(m,/ANSWER +42[\s\S]*\.5/)
-quit(m)
 console.log('Cold reopen passed')
+// Replace an existing file, then force a write failure on an isolated
+// copy with no free blocks. The last good version must survive reboot.
+edit(m,'\x0b\x083')
+edit(m,'\x13B:ANSWER.BAS\r')
+quit(m)
+const replaced = volume(saved,'WORK').read('ANSWER.BAS')
+const answer = Buffer.alloc(128,26)
+answer.write('10 PRINT "ANSWER";43\r\n20 PRINT 1/2')
+assert.deepEqual(Buffer.from(replaced),answer)
+assert.deepEqual(volume(saved,'WORK').list().map(f=>f.name),['ANSWER.BAS'])
+
+const full = saved.slice()
+const disk = volume(full,'WORK')
+disk.write('FILL.DAT',new Uint8Array(disk.freeBytes()))
+assert.equal(disk.freeBytes(),0)
+const retry = boot(full)
+edit(retry,'BASE B:ANSWER.BAS\r')
+edit(retry,'\x0b\x084')
+const attempt = retry.output.length
+retry.type('\x13B:ANSWER.BAS\r')
+retry.expect(/FILE I\/O/, {from:attempt,maxCycles:80e6})
+edit(retry,' ')
+assert.match(retry.screen()[0],/^\*B:ANSWER.BAS/)
+run(retry,/ANSWER +44/)
+edit(retry,'\x13RETRY.BAS\r')
+quit(retry)
+const recovered = full.slice()
+assert.deepEqual(volume(recovered,'WORK').verify(),[])
+assert.deepEqual(Buffer.from(volume(recovered,'WORK').read('ANSWER.BAS')),answer)
+assert.deepEqual(volume(recovered,'WORK').list().map(f=>f.name).sort(),['ANSWER.BAS','FILL.DAT'])
+const after = boot(recovered)
+for (const [name,result] of [['B:ANSWER.BAS',/ANSWER +43/],['RETRY.BAS',/ANSWER +44/]]) {
+  edit(after,'BASE '+name+'\r')
+  run(after,result)
+  quit(after)
+}
+console.log('Overwrite, disk full and retry passed')
+
 
 // Run the installed examples directly, with no substitute source files.
 edit(m,'BASE TIMES\r')
@@ -120,6 +157,7 @@ function times(command) {
   assert.match(m.text(mark),/THEY ADD UP TO +234[\s\S]*GOODBYE, PAT!/)
 }
 times('BAZ TRIAL')
+// Use the same TIMES.COM reference as Tecos test/lib/inputs.mjs.
 m.command('BAZC TRIAL')
 assert.equal(sha(volume(saved,'BASIC').read('TRIAL.COM')),
   'a03a1bee5767f42281dc3636245b377c12265c22c4ed140f9f823ac2b1b5e61d')
@@ -146,6 +184,13 @@ for (const [name,key,message] of [
   quit(m)
   console.log(name,'passed')
 }
+
+// The large adventure needs the compiler on this starter.
+assert.match(m.command('BAZC CAVERNS'),/COM written/)
+const title = m.output.length
+m.type('CAVERNS\r')
+m.expect(/DREAMCARDS presents/, {from:title,maxCycles:150e6})
+console.log('CAVERNS title reached')
 
 assert.equal(sha(card),sha(expected),'tests changed the distribution image')
 if (output) writeFileSync(output,card,{flag:'wx'})
