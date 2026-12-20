@@ -395,6 +395,7 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
+  // Ctrl+arrows' own tails, ESC [ 1 ; 5 and the letter, add 12 bytes to KBTAILS (16,183 and 201 before).
   // ABI 6.10: the resident shell's hook and services 10, 14, 16 and 28 out (16,368 and 16 before).
   // Sequential write-behind: held lines, HKCHECK's held-line shortcut and HKDEL's marker rule add 84 bytes (16,284 and 100 before).
   // ABI 6.9: TN_FRESH, the history recall kept to its buffer and the count of prompt loads (16,245 and 139 before).
@@ -406,7 +407,7 @@ test("SH1 rom figure", () => {
   // ABI 6.6 (KD-488): the LCD's console in the ROM, the GLCD's in GLCD.SVC (16,211 and 173 before).
   // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before);
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
-  assert.deepEqual([used, free], [16183, 201], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16195, 189], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6
