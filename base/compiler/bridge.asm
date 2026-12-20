@@ -7,16 +7,16 @@
 bcStart:
   ld a,($80)
   cp 16
-  jp c,usage
+  jr c,bcDirect
   cp 27
-  jp nc,usage
+  jr nc,bcDirect
   ld l,a
   ld h,0
   ld de,$78
   add hl,de      ; slash before digits
   ld a,(hl)
   cp '/'
-  jp nz,usage
+  jr nz,bcDirect
   dec hl
   ld a,(hl)
   cp 32
@@ -48,6 +48,13 @@ bcDigits:
   push bc
   call cmdLine
   pop bc
+  jr bcType
+
+; Shell builds have no editor reply.
+bcDirect:
+  call cmdLine
+  ld c,0
+bcType:
   ld hl,SRCFCB+9
   ld de,BasType
   ld b,3
@@ -58,11 +65,15 @@ bcExt:
   inc hl
   inc de
   djnz bcExt
+  ld a,c
+  or a
+  jr z,bcCheck
 
   ld hl,$81
   ld de,BcName
   ldir
   ld (BcEnd),de
+bcCheck:
 
 ; Never replace the editor, compiler
 ; or legacy tool with a generated COM.
@@ -90,6 +101,10 @@ bcCmp:
   ret
 
 bcVerify:
+  ld hl,(BcEnd)
+  ld a,h
+  or l
+  ret z          ; shell build
 
   ld hl,(BcSum)
   ld de,(HASH)
@@ -157,7 +172,7 @@ bcReply:
   ld de,(BcEnd)
   ld a,d
   or e
-  jp z,0         ; invalid request
+  jp z,0         ; shell or bad request
   ld hl,(PHYSLN)
   ld b,4
 bcRow:

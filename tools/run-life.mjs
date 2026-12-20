@@ -5,7 +5,7 @@
 // save each way's screen as a PNG.
 // node tools/run-life.mjs TECOS [GENERATIONS] [PNG-DIR]
 // BAZ_DIST names another directory holding BAZ.COM, BAZC.COM and
-// BAZC.RTL; the default is dist. WAYS picks bazc, baz or both. LIFE
+// BAZC.RTL; the default is oracle. WAYS picks bazc, baz or both. LIFE
 // names another program, such as examples/BOUNCE.BAS.
 // TECOS is a Tecos checkout with its dist built: the ROM, its symbols
 // and the starter card. LIFE calls the ROM's video service and the
@@ -20,7 +20,7 @@ const load=p=>import(pathToFileURL(resolve(tecos,p)));
 const [{Machine,symbolsFromD8},{parseContainer,findVolume,volumePayload},{CpmVolume}]=await Promise.all([load('host/machine.mjs'),load('tools/lib/container.mjs'),load('tools/lib/cpmfs.mjs')]);
 const rom=readFileSync(resolve(tecos,'dist/tecos.rom')),symbols=symbolsFromD8(JSON.parse(readFileSync(resolve(tecos,'dist/tecos.d8.json'))));
 const file=p=>readFileSync(new URL('../'+p,import.meta.url));
-const dist=resolve(process.env.BAZ_DIST||new URL('../dist',import.meta.url).pathname);
+const dist=resolve(process.env.BAZ_DIST||new URL('../oracle',import.meta.url).pathname);
 const life=process.env.LIFE||'examples/LIFE.BAS',name=life.replace(/^.*\//,'').replace(/\.BAS$/i,'').toUpperCase();
 const source=file(life).toString();
 const limit=40000000000,n=Number(gens);

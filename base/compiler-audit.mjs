@@ -11,12 +11,18 @@ const { parseContainer, findVolume, volumePayload } = await import(
 const { CpmVolume } = await import(root + '/tools/lib/cpmfs.mjs')
 const rom = read(root + '/dist/tecos.rom'),
   symbols = symbolsFromD8(JSON.parse(read(root + '/dist/tecos.d8.json'))),
-  card = read('base/build/basec.img'),
+  card = read(process.argv[3] ?? 'base/build/basec.img'),
   s = JSON.parse(read('base/build/symbols.json'))
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 function vol(image, label = 'BASIC') {
   let v = findVolume(parseContainer(image), label)
   return new CpmVolume(volumePayload(image, v), v.g)
+}
+// Restore the historical tools only in the audit's in-memory copy.
+for (const name of ['BAZ.COM', 'BAZC.COM', 'BAZC.RTL']) {
+  const disk = vol(card)
+  if (disk.list().some(f => f.name === name)) disk.erase(name)
+  disk.write(name, read('oracle/' + name))
 }
 function boot(image) {
   const m = new Machine({
@@ -122,7 +128,7 @@ function diagnostics() {
   attempt('10 PRINT "NEW"')
   return rows
 }
-const build = JSON.parse(read('dist/compiler-build.json'))
+const build = JSON.parse(read('base/compiler/compiler-build.json'))
 const inputs = {
   compilerBytes: vol(card).read('BAZC.COM').length,
   libraryBytes: vol(card).read('BAZC.RTL').length,

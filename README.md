@@ -2,11 +2,12 @@
 
 **BASIC Editor Compiler** is a BASIC development environment for the
 Z80 TEC-1G running TEC-OS. The main program is `BASE.COM`, a full-screen
-editor with a resident interpreter.
+editor with a resident interpreter. `BASEC.COM` compiles the same
+source to a standalone Z80 program.
 
 ## Edit and run
 
-Copy [BASE.COM](dist/BASE.COM) to a Tecos disk and type `BASE`.
+Copy the [three product files](dist/README.md) to one Tecos drive and type `BASE`.
 On the [BASEC development card](base/README.md#development-card),
 type `CD A:BASIC` first. Enter these lines in the editor.
 
@@ -25,12 +26,20 @@ serial I/O, language limits and emulator checks.
 
 ## Native compilation
 
-The goal is to develop and debug a program in BASE, then compile it to
-a standalone Z80 executable from the editor. The compiler should link
-only the runtime routines the program uses. Its packaging and interface
-are open design decisions.
+Press Ctrl-B and enter `B:TRIAL.BAS`. After COM WRITTEN, press
+a key, quit with Ctrl-Q and run `B:TRIAL` from the shell. If the
+compiler reports a source error, press a key to edit the offending line.
 
-The existing [BAZ interpreter and BAZC compiler](BAZ.md) have their own
-command-line workflow and binaries in `dist/`. BAZC is the starting
-point for the future compiler. The integrated prototype currently runs
-programs through the interpreter.
+Use `BASEC B:TRIAL` to build a saved listing from the shell. This
+also works for programs too large to open in the editor.
+
+## Source layout
+
+[base/](base/) contains the editor, interpreter, compiler integration
+and emulator checks. The compiler uses shared assembly sources in
+[src/](src/) with a checked [build receipt](base/compiler/compiler-build.json).
+[examples/](examples/) contains BASIC listings.
+
+BASEC is the sole supported BASIC. BAZ and BAZC are deprecated.
+The [reference copies](oracle/) remain available for comparisons.
+Keep them off starter disks.

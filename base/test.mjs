@@ -18,7 +18,7 @@ function boot(source, primeSerial = false) {
   const volume = findVolume(parseContainer(image), 'A')
   const files = new CpmVolume(volumePayload(image,volume),volume.g,{ readOnly:false })
   for (const { name } of files.list())
-    if (['BASE.COM','M.BAS','TED.SES','TED.ERR','BAZC.RTL'].includes(name)) files.erase(name)
+    if (['BASE.COM','M.BAS','TED.SES','TED.ERR','BAZC.RTL','BASEC.RTL'].includes(name)) files.erase(name)
   files.write('BASE.COM',binary)
   files.write('M.BAS',Buffer.from(source+'\n'),{text:true})
   const m = new Machine({rom,symbols,sdImage:image,tms:true,matrix:true,clock:new Date('2026-01-01T12:00:00Z')})

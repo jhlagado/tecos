@@ -18,7 +18,7 @@ python tools/run-bounded.py --limit-mb 640 --seconds 60 --report RESOURCE_REPORT
 
 TAS and Baza execute Z80 instructions under the actual pinned Tecos ROM and card/BDOS model. Host tools package already native-assembled template bytes, prepare cards, inspect results and validate evidence; they are not a host BASIC compiler. Delivered BAZC.COM needs no host tooling or external Baza runtime. The implementation uses Tecos function108 for status; pure CP/M2.2 portability is not yet qualified.
 
-Private dist/BAZC.COM and dist/HELLO.COM are development artifacts, not a release. Copy BAZC.COM and examples/HELLO.BAS onto Tecos media, invoke BAZC HELLO and then HELLO. The compiler refuses an existing HELLO.COM; use fresh media or a new source stem rather than overwrite it.
+Private oracle/BAZC.COM and oracle/HELLO.COM are development artifacts, not a release. Copy BAZC.COM and examples/HELLO.BAS onto Tecos media, invoke BAZC HELLO and then HELLO. The compiler refuses an existing HELLO.COM; use fresh media or a new source stem rather than overwrite it.
 
 ## Executed qualification and limits
 
@@ -90,7 +90,7 @@ qualification group can save its natively compiled HELLO only after fresh
 execution/provenance checks pass:
 
 ```sh
-node tools/qualify-native-slice.mjs TECOS_ROOT PACKET BAZC.COM BUILD.json REPORT.json artifact dist/HELLO.COM
+node tools/qualify-native-slice.mjs TECOS_ROOT PACKET BAZC.COM BUILD.json REPORT.json artifact oracle/HELLO.COM
 ```
 
 GOSUB/RETURN compilation and control-only arena startup are now integrated;

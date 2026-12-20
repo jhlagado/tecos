@@ -1,4 +1,8 @@
-# BAZ
+# BAZ and BAZC reference copies
+
+These programs are deprecated. Use [BASEC](../README.md) for new work.
+I keep these binaries and their original instructions for comparison.
+Run historical commands from the repository root on disposable media.
 
 BAZ is a BASIC for Tecos, in two parts that run the same language the
 same way. `BAZ` is the interpreter: a program is written in TED and run at
@@ -64,9 +68,9 @@ the file is not touched.
 ## What it compiles
 
 The language is the V2 core with the TRS-80 Level II additions that typed-in
-and game programs use. [docs/differences.md](docs/differences.md) lists
+and game programs use. [docs/differences.md](../docs/differences.md) lists
 every departure from the reference, and
-[docs/release-notes.md](docs/release-notes.md) summarises the release.
+[docs/release-notes.md](../docs/release-notes.md) summarises the release.
 
 - **Statements:** `LET` (or implicit assignment), `PRINT` with `;`, `,`,
   `TAB(` and `SPC(`, `IF…THEN…ELSE` and `IF…GOTO`, `GOTO`, `GOSUB`,
@@ -88,12 +92,12 @@ every departure from the reference, and
   service in memory or an address, `CALL` runs it with registers loaded
   and `REG` reads what it returned. `VARPTR` gives a variable's address.
   This is how a program drives the VDP and calls ROM services. See
-  [docs/call.md](docs/call.md) and `examples/BOUNCE.BAS`.
+  [docs/call.md](../docs/call.md) and `examples/BOUNCE.BAS`.
 - **Speed:** integer variables in simple statements compile to 16-bit
-  code. [docs/speed.md](docs/speed.md) says which forms are fast and what
+  code. [docs/speed.md](../docs/speed.md) says which forms are fast and what
   each operation costs. `examples/LIFE.BAS`, Life on the VDP,
   runs about nine times as fast compiled as under BAZ
-  ([docs/life.md](docs/life.md)).
+  ([docs/life.md](../docs/life.md)).
 
 Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`,
 `INSTR`, double precision and `DEFDBL`, `DEF FN`
@@ -116,7 +120,7 @@ its block cache over 8000h to BFFFh during its own disk work, and whatever
 runs then pushes on SP. `BAZ` keeps its stack the same way, after its
 resident code, and `BAZC` keeps a 256-byte stack after its workspace.
 
-[Compact native emission](docs/compact-emission.md) records the source-location
+[Compact native emission](../docs/compact-emission.md) records the source-location
 encoding change and paired Caverns size, behaviour and collection measurements.
 
 ## Building and testing
@@ -135,17 +139,17 @@ tools/setup-native.sh WORK path/to/complete-output.tar.gz
 then build `BAZC.COM` and `BAZC.RTL` and run the native qualification:
 
 ```bash
-node tools/build-native.mjs WORK/tecos-root WORK/packet/output dist/BAZC.COM build.json
+node tools/build-native.mjs WORK/tecos-root WORK/packet/output build/BAZC.COM build.json
 ```
 
 ```bash
-node tools/qualify-native-slice.mjs WORK/tecos-root WORK/packet/output dist/BAZC.COM build.json report.json all
+node tools/qualify-native-slice.mjs WORK/tecos-root WORK/packet/output build/BAZC.COM build.json report.json all
 ```
 
-[docs/native-harness.md](docs/native-harness.md) describes the harness and
+[docs/native-harness.md](../docs/native-harness.md) describes the harness and
 the archive it needs. Assembly follows the compact Tecos style that
 `npm run check:asm` enforces, described in
-[docs/assembly-style.md](docs/assembly-style.md).
+[docs/assembly-style.md](../docs/assembly-style.md).
 
 The study records, decisions, gates and review findings are in
 [Origo P7](https://github.com/jhlagado/origo/tree/main/studies/p7-baza).
@@ -153,5 +157,5 @@ Some documents in `docs/` describe the BZ1 specification and BZ2 design
 history; Origo P7 BZ-22 and BZ-25 record where the current design departs
 from them.
 
-[Runtime linking and measured size reductions](docs/runtime-linking.md) describes
+[Runtime linking and measured size reductions](../docs/runtime-linking.md) describes
 the separate RND and string-input modules and their native regression checks.

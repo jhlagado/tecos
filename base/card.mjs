@@ -33,16 +33,21 @@ function volume(card,label) {
   return new CpmVolume(volumePayload(card,v),v.g)
 }
 
-// Compare a recipe build with an independent addition to the released
-// card. Every unrelated directory entry and data block must stay intact.
+// Replace the three tools in the pinned starter recipe.
+const legacy = ['BAZ.COM','BAZC.COM','BAZC.RTL']
+const library = local('../dist/BASEC.RTL')
+assert.equal(sha(library),'7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b')
 const compiler = local('../dist/BASEC.COM')
 assert.deepEqual(compiler,local('build/BASEC.COM'))
-assert.equal(sha(compiler),'56ceefdc13ca18f9ebbe2eeb318de0605b259eece4286b876b7abf6207689fcc')
+assert.equal(sha(compiler),'7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7')
+recipe.components = recipe.components.filter(c => !legacy.includes(c.name))
 const expected = new Uint8Array(starter)
+for (const name of legacy) volume(expected,'BASIC').erase(name)
 const additions = new Map()
 for(const [name,data,description] of [
   ['BASE.COM',binary,'BASEC editor and interpreter. Ctrl-R runs and Ctrl-B builds.'],
-  ['BASEC.COM',compiler,'Native compiler called by BASE. Requires BAZC.RTL.']
+  ['BASEC.COM',compiler,'Native compiler called by BASE. Requires BASEC.RTL.'],
+  ['BASEC.RTL',library,'Runtime modules for native compilation.']
 ]){
   const file = {name,drive:'BASIC',url:'files/'+name,bytes:data.length,sha256:sha(data)}
   recipe.components.push({id:'basic-'+name.toLowerCase().replace('.','-'),name,description,files:[file]})
@@ -51,10 +56,14 @@ for(const [name,data,description] of [
 }
 const fetch = fileFetcher(root+'/dist')
 const card = await buildRecipe(recipe,url=>additions.get(url) ?? fetch(url))
-assert.equal(sha(card),sha(expected))
+const initial = sha(card)
 for (const {label} of recipe.volumes) {
   const disk = volume(card,label)
   assert.deepEqual(disk.verify(),[])
+  const before = volume(expected,label)
+  const names = v => v.list().map(f=>f.name).sort()
+  assert.deepEqual(names(disk),names(before))
+  for (const name of names(before)) assert.deepEqual(disk.read(name),before.read(name),name)
   console.log(label,disk.list().length,disk.freeBytes())
 }
 console.log('Card',sha(card))
@@ -89,9 +98,14 @@ function quit(m) {
   m.runUntil(()=>m.ready(),40e6,'return to shell')
 }
 
-checkChannels({card,boot,edit,quit,volume,sha,s})
+// Both COMs occupy the same addresses. Distinguish the editor's
+// key wait from a compiler instruction at that address.
+function editorKey(m) {
+  return m.pc === s.EDKEY && m.cpu.cpu.sp <= s.BZSTKTOP && m.cpu.cpu.sp >= s.BZSTACK
+}
+checkChannels({card,boot,edit,quit,volume,sha,editorKey})
 if (process.argv.includes('--channels')) process.exit(0)
-checkBuild({card,boot,edit,quit,volume,sha,s,run})
+checkBuild({card,boot,edit,quit,volume,sha,s,run,editorKey})
 if (process.argv.includes('--return')) process.exit(0)
 
 const work = card.slice()
@@ -165,7 +179,7 @@ run(m,/GOODBYE, PAT!/, 'PAT\r3\r')
 edit(m,'\x13TRIAL.BAS\r')
 quit(m)
 
-// Give both existing tools the text just saved by BASE.
+// Compile the text just saved by BASE from the shell.
 function times(command) {
   const mark = m.output.length
   m.type(command+'\r')
@@ -174,13 +188,15 @@ function times(command) {
   m.runUntil(()=>m.ready(),100e6,command)
   assert.match(m.text(mark),/THEY ADD UP TO +234[\s\S]*GOODBYE, PAT!/)
 }
-times('BAZ TRIAL')
+assert.match(m.command('BASEC BASE'),/read-only/i)
+assert.match(m.command('BASEC TRIAL.COM'),/Usage: BASEC/)
+assert.match(m.command('BASEC TRIAL.BAS /INVALID'),/Usage: BASEC/)
 // Use the same TIMES.COM reference as Tecos test/lib/inputs.mjs.
-m.command('BAZC TRIAL')
+assert.match(m.command('BASEC TRIAL'),/COM written/)
 assert.equal(sha(volume(saved,'BASIC').read('TRIAL.COM')),
   'a03a1bee5767f42281dc3636245b377c12265c22c4ed140f9f823ac2b1b5e61d')
 times('TRIAL')
-console.log('BAZ and BAZC round trip passed')
+console.log('BASEC shell round trip passed')
 
 for (const [name,key,message] of [
   ['BOUNCE','d',/THANKS FOR PLAYING/],
@@ -204,11 +220,11 @@ for (const [name,key,message] of [
 }
 
 // The large adventure needs the compiler on this starter.
-assert.match(m.command('BAZC CAVERNS'),/COM written/)
+assert.match(m.command('BASEC CAVERNS',{maxCycles:1500e6}),/COM written/)
 const title = m.output.length
 m.type('CAVERNS\r')
 m.expect(/DREAMCARDS presents/, {from:title,maxCycles:150e6})
 console.log('CAVERNS title reached')
 
-assert.equal(sha(card),sha(expected),'tests changed the distribution image')
+assert.equal(sha(card),initial,'tests changed the distribution image')
 if (output) writeFileSync(output,card,{flag:'wx'})

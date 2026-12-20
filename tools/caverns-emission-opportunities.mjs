@@ -6,7 +6,7 @@ const path=process.argv[2]??'../tec-os/programs/CAVBASIC.COM';
 const fixture=JSON.parse(fs.readFileSync(process.argv[3]??'../tec-os/test/caverns-basic.json'));
 const b=fs.readFileSync(path),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 assert.equal(sha(b),fixture.comSha256,'qualified game identity');
-assert.equal(sha(fs.readFileSync(new URL('../dist/BAZC.COM',import.meta.url))),fixture.compilerSha256,'matching compiler');
+assert.equal(sha(fs.readFileSync(new URL('../oracle/BAZC.COM',import.meta.url))),fixture.compilerSha256,'matching compiler');
 const rtl=fs.readFileSync(new URL('../src/generated/rtl.inc',import.meta.url),'utf8');
 const eq=n=>parseInt(new RegExp('^'+n+' EQU \\$([0-9A-F]+)','m').exec(rtl)[1],16);
 const bias=b.readUInt16LE(1)-eq('RTSTART'),print=eq('RT_PRINT')+bias,end=0x103+bias;

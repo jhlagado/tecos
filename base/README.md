@@ -105,7 +105,11 @@ either recovery file.
 
 ## Language
 
-The [BAZ language list](../BAZ.md#what-it-compiles) applies with these limits.
+Use numbered lines with LET, PRINT, INPUT, IF…THEN…ELSE, GOTO,
+GOSUB, FOR…NEXT, DATA, READ, RESTORE, DIM and DEF FN. Use % for
+integer variables and $ for strings. The language includes SQR,
+powers, trigonometry, string functions, arrays and sequential I/O.
+See [native calls](../docs/call.md) for DEF CALL, CALL and REG.
 
 * SWAP is unavailable. The interpreter has no TED session or error file.
   BASIC programs can use ON ERROR GOTO, ERR, ERL and RESUME with a line
@@ -147,7 +151,7 @@ compile can leave an earlier executable on disk. Run it only after
 COM WRITTEN. Avoid BASE, BASEC, BAZ and BAZC as output names.
 
 Keep BASE.COM and BASEC.COM together under those names. Ctrl-B
-rereads two records from BASE.COM. The compiler needs BAZC.RTL.
+rereads two records from BASE.COM. The compiler needs BASEC.RTL.
 The generated program runs independently. Compilation restarts BASE,
 so the clipboard and selection are lost.
 A source diagnostic selects the physical row even for duplicate BASIC
@@ -166,10 +170,17 @@ returns to the shell. Close the writer before INPUT for full Tecos
 line editing. Use an explicit CLOSE if an ON ERROR handler needs to
 catch a full disk. A failed final write at END terminates the program.
 
+## Shell compilation
+
+Use `BASEC [drive:]name[.BAS]` on a saved source file. The compiler
+returns to the shell and writes the COM beside the source. For
+example, `BASEC B:TRIAL` builds B:TRIAL.COM. Use Ctrl-B inside BASE
+to return to the editor with the source location of an error.
+
 ## Development card
 
-The BASEC card adds BASE.COM and BASEC.COM to the BASIC volume of the Tecos
-revision 48 starter. The normal starter alone does not include BASE.
+The development card replaces the older BASIC tools on the Tecos
+revision 48 starter with BASE.COM, BASEC.COM and BASEC.RTL.
 Start a fresh copy of the development card on the VDP console and type
 
 ```
@@ -184,7 +195,7 @@ After a cold boot, select BASIC again with `CD A:BASIC`.
 
 Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
 the game. CAVERNS.BAS exceeds the editor's memory. Use
-`BAZC CAVERNS` and then `CAVERNS` for that program. If Open reports FILE I/O, press a key to return
+`BASEC CAVERNS` and then `CAVERNS` for that program. If Open reports FILE I/O, press a key to return
 to your existing document.
 
 To create a fresh image, first follow the build instructions below.
@@ -203,7 +214,7 @@ The channel checks run the same programs with Ctrl-R and Ctrl-B,
 remove the development tools before starting the generated COM and
 compare the files after reboot. To run only these checks, use
 `node base/card.mjs ../tecos --channels`.
-It also runs a saved copy of TIMES through BAZ and BAZC. Omit the
+The full check builds the saved TIMES listing with BASEC and runs the COM. Omit the
 image path to run just the checks. Use a new path to keep any previous
 card and saved work intact.
 
@@ -232,4 +243,4 @@ for LIFE and BOUNCE with timing and memory measurements. Use
 runs to three keyboard checks. Extra DATA lines test the memory limit.
 The maths test runs the project's 108 reference vectors through the Z80
 routines. It compares extreme trig inputs beyond the documented accuracy
-range with the distributed BAZ. It reports those results separately.
+range with the archived BAZ interpreter. It reports those results separately.

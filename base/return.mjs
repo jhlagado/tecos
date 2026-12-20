@@ -2,7 +2,7 @@ import { pressEnd } from './keys.mjs'
 import assert from 'node:assert/strict'
 
 // Drive the real editor and CCP. Never inject a result into the editor.
-export function checkBuild({ card, boot, edit, quit, volume, sha, s, run }) {
+export function checkBuild({ card, boot, edit, quit, volume, sha, s, run, editorKey }) {
   const img = card.slice(),
     work = volume(img, 'WORK'),
     basic = volume(img, 'BASIC')
@@ -18,7 +18,7 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run }) {
   function build(p, pattern, keys = '', code = 0) {
     const from = p.output.length
     p.type('\x02' + keys)
-    p.runUntil(() => p.pc === s.EDKEY || p.ready(), 300e6, 'compiler return')
+    p.runUntil(() => editorKey(p) || p.ready(), 300e6, 'compiler return')
     const out = p.text(from)
     assert.equal(p.pc, s.EDKEY, out.slice(-400))
     assert.match(out.split('\r\n').at(-1), pattern)
@@ -100,7 +100,7 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run }) {
   for (
     const [missing, pattern, code] of [
       [null, /NOT IMPLEMENTED/, 2],
-      ['BAZC.RTL', /BAZC.RTL NOT FOUND/, 6],
+      ['BASEC.RTL', /BASEC.RTL NOT FOUND/, 6],
       ['BASEC.COM', /No BASEC.COM/, 0],
     ]
   ) {

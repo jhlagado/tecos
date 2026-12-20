@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export function checkChannels({ card, boot, edit, quit, volume, sha, s }) {
+export function checkChannels({ card, boot, edit, quit, volume, sha, editorKey }) {
   const path = '"B:SCORE.DAT"'
   const cases = [
     ['extra', [
@@ -117,13 +117,13 @@ export function checkChannels({ card, boot, edit, quit, volume, sha, s }) {
     }
     const mark = m.output.length
     m.type('\x02')
-    m.runUntil(() => m.pc === s.EDKEY || m.ready(), 300e6, 'return')
+    m.runUntil(() => editorKey(m) || m.ready(), 300e6, 'return')
     assert.match(m.text(mark), /COM WRITTEN/)
     edit(m, ' ')
     quit(m)
     const tools = volume(img, 'BASIC')
     for (
-      const f of ['BASE.COM', 'BASEC.COM', 'BAZ.COM', 'BAZC.COM', 'BAZC.RTL']
+      const f of ['BASE.COM', 'BASEC.COM', 'BASEC.RTL']
     ) tools.erase(f)
     work.write('SCORE.DAT', Buffer.from('OLD'), { text: true })
     const native = img.slice()

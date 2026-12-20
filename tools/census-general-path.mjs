@@ -12,7 +12,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHarness} from './tecos-harness.mjs';
 const [root,packet,out,...programs]=process.argv.slice(2);
 const h=await createHarness(root,packet);
-const build=JSON.parse(readFileSync(new URL('../dist/compiler-build.json',import.meta.url)));
+const build=JSON.parse(readFileSync(new URL('../base/compiler/compiler-build.json',import.meta.url)));
 const PARSER=build.arithmeticAddresses.parser,ATOM=build.arithmeticAddresses.atomCallback,LINEBUF=build.addresses.lineBuffer;
 const tokens=JSON.parse(readFileSync(new URL('../test/token-spellings.json',import.meta.url)));
 const detok=bytes=>bytes.map(b=>b>=0x80?(tokens[b.toString(16).toUpperCase()]??'{'+b.toString(16)+'}'):String.fromCharCode(b)).join('');
@@ -36,7 +36,7 @@ function classify(before,expr){
 }
 for(const prog of programs){
  const card=h.card(),v=h.volume(card);
- v.write('BAZC.COM',readFileSync(new URL('../dist/BAZC.COM',import.meta.url)));v.write('BAZC.RTL',readFileSync(new URL('../dist/BAZC.RTL',import.meta.url)));
+ v.write('BAZC.COM',readFileSync(new URL('../oracle/BAZC.COM',import.meta.url)));v.write('BAZC.RTL',readFileSync(new URL('../oracle/BAZC.RTL',import.meta.url)));
  v.write('P.BAS',readFileSync(prog),{text:true});
  const m=h.boot(card),step=m.step.bind(m);let rgon=null;const seen=new Set();
  let pending=null;

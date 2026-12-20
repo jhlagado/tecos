@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 const [tas, com] = process.argv.slice(2)
 const { assemble } = await import(resolve(tas, 'tools/tas.mjs'))
-const receipt = JSON.parse(readFileSync('dist/compiler-build.json'))
+const receipt = JSON.parse(readFileSync('base/compiler/compiler-build.json'))
 const dir = mkdtempSync(join(tmpdir(), 'basec-'))
 function checked(path, hash) {
   const data = readFileSync(path)
@@ -19,6 +19,9 @@ try {
   await channels(dir, assemble, com, symbols)
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
     let text = checked('src/' + name, hash)
+    if (name === 'data.asm') {
+      text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
+    }
     if (name === 'scan.asm') {
       text = text.replace(
         'StTab:\n',
@@ -29,6 +32,7 @@ try {
       )
     }
     if (name === 'libio.asm') {
+      text = text.replace('BAZC    RTL', 'BASEC   RTL').replaceAll('BAZC.RTL', 'BASEC.RTL')
       text = text.replace(
         '  ld (LIBPOS),de',
         '  bit 7,d\n  jp nz,fcImage\n  ld (LIBPOS),de',
@@ -73,6 +77,14 @@ try {
     return result.bytes
   }
   const image = await build()
+  const contents = Buffer.from(image).toString("latin1")
+  for (const value of ['Usage: BASEC ', 'BASEC   RTL', ' BASEC.RTL not', ' BASEC.RTL does']) {
+    assert(contents.includes(value), 'missing compiler string ' + value)
+  }
+  assert(!contents.includes('BAZC.RTL'))
+  assert(!contents.includes('BAZC    RTL'))
+  assert.equal(createHash('sha256').update(readFileSync('dist/BASEC.RTL')).digest('hex'),
+    receipt.librarySha256, 'runtime library does not match the compiler sources')
   assert(image.length + 256 <= 0x7100)
   assert.deepEqual(await build(), image)
   const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
