@@ -15,8 +15,8 @@
 ; This file defines startup variables,
 ; execution order and command-tail
 ; parsing. The remaining parts are in
-; startprj.asm, startses.asm,
-; startpro.asm and startplc.asm.
+; startprj.asm, startses.asm and
+; startplc.asm.
 
 ; Writes RST 1 to RST 5 for TED's most
 ; called routines, each call one byte
@@ -81,12 +81,11 @@ rstImg:
 ; staRtup validates the command tail
 ; before file access or build-result
 ; processing. An invalid tail ends the
-; run at that point. Recovery runs
-; before TED.PRJ is read. Takes the
-; command tail. Returns carry with an
-; error code in A on failure, or carry
-; clear with the file loaded. Changes
-; all registers.
+; run at that point. Takes the command
+; tail. Returns carry with an error
+; code in A on failure, or carry clear
+; with the file loaded. Changes all
+; registers.
 
 staRtup:
   call stTail    ; Takes the line number
@@ -96,25 +95,14 @@ staRtup:
   ret c          ; Carry: refused, and
                  ; no file has been
                  ; touched.
-  call stRecv    ; A rewrite cut short
-                 ; is finished here.
-  call stPrj     ; TED.PRJ's keys, read
-                 ; before the session.
   call stSes     ; The record every
                  ; later step reads.
   call stRes     ; After the session,
                  ; whose flags it
                  ; changes.
-  ld hl,(StBad)  ; Set when TED.PRJ has
-                 ; a bad line.
-  ld a,h         ; Invalid TED.PRJ
-                 ; blocks pending-MAIN
-                 ; promotion.
-  or l
-  call z,stProm
   call stChos    ; The file, its line
                  ; and the message.
-  call stDrvs    ; The project's drive,
+  call stDrvs    ; The session's drive,
                  ; into the Fcb.
   call stRun     ; A run key's program
                  ; may take over here.
@@ -210,8 +198,8 @@ stZfil:
 
 ; A run key's build came back good: the
 ; program runs, then TED. A name on the
-; tail, a bad TED.PRJ or a failed build
-; ends the run key. Takes nothing.
+; tail or a failed build ends the run
+; key. Takes nothing.
 ; Returns only if the run isn't due or
 ; the chain was refused, with StSta set
 ; in that case. Changes A, BC, DE, HL.
@@ -228,12 +216,6 @@ stRun:
                  ; ends it.
   ret nz         ; stRun returns and the
                  ; named file opens.
-  ld de,(StBad)
-  ld a,d         ; So does a bad
-                 ; TED.PRJ.
-  or e
-  ret nz         ; Invalid TED.PRJ
-                 ; blocks use of ARGS.
   bit 0,(hl)     ; The result: a failed
                  ; build shows its
                  ; error.
@@ -255,8 +237,6 @@ stRun:
   ld de,Dma      ; Function 47 takes its
                  ; line from the Dma.
   call bldTxt
-  call staRg     ; After the name,
-                 ; TED.PRJ's ARGS.
   ld hl,StTplt   ; The way back after
                  ; the program.
   call bldTxt    ; Then !TED, to come
@@ -282,71 +262,6 @@ stRun:
                  ; first draw.
   ld (StSta),a
   ret
-
-; Adds ARGS after the program's name: up
-; to a comment, a control, or a ! or an
-; & after a blank, which would split the
-; line. 100 at most, with no blanks left
-; at the end.
-; Takes DE at the line's end so far.
-; Returns DE after what it added.
-; Changes A, B, DE, HL.
-
-staRg:
-
-; Set by stVal at the ARGS line.
-
-  ld hl,(StaRgs)
-  ld a,h         ; The address is 0 with
-                 ; no ARGS line.
-  or l           ; Zero if TED.PRJ gave
-                 ; no ARGS.
-  ret z
-  ld a,' '       ; The blank between the
-                 ; name and the
-                 ; arguments.
-  ld (de),a
-  inc de
-  ld b,100       ; The most ARGS that
-                 ; goes on the line.
-                 ; Copies the value, up
-                 ; to any byte that ends
-                 ; it.
-
-.rg1:
-  ld a,(hl)
-  cp ';'         ; A comment.
-  jr z,.rg2      ; Ends the value, and
-                 ; so do the next two.
-  cp ' '         ; CR, LF or ^Z: the
-                 ; value's line has
-                 ; ended.
-  jr c,.rg2
-  ld (de),a      ; Kept only if DE then
-                 ; moves past it.
-  call bldSep    ; A ! or an & after a
-                 ; blank would split the
-                 ; chained line.
-  jr z,.rg2
-  inc de
-  inc hl
-  djnz .rg1      ; Stops at 100 even in
-                 ; mid-value. Back over
-                 ; blanks, an empty
-                 ; value's included.
-
-.rg2:
-  dec de
-  ld a,(de)
-  cp ' '         ; A blank at the end
-                 ; would reach the
-                 ; program.
-  jr z,.rg2      ; Keeps going back
-                 ; while blanks remain.
-  inc de         ; After the last byte
-                 ; that counts.
-  ret            ; DE at the place for
-                 ; the next text.
 
 ; After Run, waits for a key before the
 ; draw, so that the program's output can
@@ -462,8 +377,8 @@ stBlk:
   cp ' '
   jr z,.blk1     ; A blank: one more to
                  ; pass.
-  cp 9           ; Tab, which TED.PRJ
-                 ; may use for a blank.
+  cp 9           ; Tab, read as a
+                 ; blank.
   ret nz         ; Any byte but a tab
                  ; stops the scan. On to
                  ; the next byte.
@@ -662,43 +577,23 @@ stDrvp:
   xor a          ; No drive.
   ret
 
-; The project's drive: the tail's when a
-; name was typed, else MAIN's when the
-; session has none, else the session's.
+; The session's drive: the tail's when a
+; name was typed, else the session's.
 ; Every file TED opens and every chained
-; line takes it. Takes StTail0, StDrvt,
-; StMdrv and the session. Returns the
-; session's drive set and the Fcb's
-; drive byte. Changes A.
+; line takes it, the root's included.
+; Takes StTail0, StDrvt and the session.
+; Returns the session's drive set and
+; the Fcb's drive byte. Changes A.
 
 stDrvs:
   ld a,(StTail0)
   or a
-  jr z,.drs1     ; A bare start.
+  jr z,.drs3     ; A bare start keeps
+                 ; what the session
+                 ; holds.
   ld a,(StDrvt)  ; A typed name: its
                  ; drive, or the
                  ; current.
-  jr .drs2
-
-; A bare start keeps what the
-; session holds.
-
-.drs1:
-  ld a,(SesDrv)
-  or a
-  jr nz,.drs3    ; The session's drive
-                 ; stands.
-  ld hl,(StBad)
-  ld a,h
-  or l
-  jr nz,.drs3    ; A bad TED.PRJ gives
-                 ; no drive.
-  ld a,(StMdrv)  ; MAIN's, if TED.PRJ
-                 ; gave one. The drive
-                 ; chosen becomes the
-                 ; session's.
-
-.drs2:
   ld (SesDrv),a
 
 ; And the Fcb's, whatever opens.
@@ -707,19 +602,6 @@ stDrvs:
   ld a,(SesDrv)
   ld (Fcb),a     ; Read by loadFile and
                  ; by save.
-  ld a,(StTail0)
-  or a
-  ret nz         ; A typed name keeps
-                 ; its drive.
-  ld hl,(StBad)
-  ld a,h
-  or l
-  ret z          ; TED.PRJ is valid:
-                 ; nothing more.
-  xor a          ; A bare start opens a
-                 ; bad TED.PRJ,
-  ld (Fcb),a     ; which is on the
-                 ; current drive.
   ret
 
 ; stLdrv records TED's load drive for

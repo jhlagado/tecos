@@ -65,9 +65,12 @@ DOCERRCA  EQU   3
 
 DOCERRAL  EQU   4
 
-; TED.SES's fields and flags.
+; TED.SES's fields and flags. The root
+; at SOROOT names the source F9 and F5
+; build. Bytes 53 to 63 and flag bit 1
+; are spare.
 
-SESVER    EQU   3
+SESVER    EQU   4
 SOWORK    EQU   1
 SOCUR     EQU   12
 SOTOP     EQU   14
@@ -76,8 +79,7 @@ SOERL     EQU   27
 SOERC     EQU   29
 SOFLG     EQU   30
 SOBLD     EQU   31
-SOGOOD    EQU   42
-SOPMAI    EQU   53
+SOROOT    EQU   42
 SOPREV    EQU   64
 SOFL2     EQU   79
 SODRV     EQU   80
@@ -85,7 +87,6 @@ SOTLEN    EQU   81
 SOTEXT    EQU   82
 SOTMAX    EQU   46
 SFOK      EQU   1
-SFCHG     EQU   2
 SFSHO     EQU   4
 SFBLD     EQU   8
 SFERR     EQU   16
@@ -195,13 +196,12 @@ STAUNNAM  EQU   $83
 STASES    EQU   $84
 STANOS    EQU   $85
 STACHA    EQU   $86
-STAPRJ    EQU   $87
-STAFOU    EQU   $88
-STAWRA    EQU   $89
-STANOTFO  EQU   $8A
-STANOSEA  EQU   $8B
-STAREP    EQU   $8C
-STAHLP    EQU   $8D
+STAFOU    EQU   $87
+STAWRA    EQU   $88
+STANOTFO  EQU   $89
+STANOSEA  EQU   $8A
+STAREP    EQU   $8B
+STAHLP    EQU   $8C
 
 ; EditorStatusSaveConflict
 

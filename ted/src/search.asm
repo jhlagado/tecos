@@ -52,6 +52,17 @@ reaRet:
 litInp:
 
   xor a
+
+; Enters with A 1 for a filled-in name
+; that the first printable key replaces
+; whole. Backspace or DEL first edits
+; it instead. Any first key clears the
+; flag, and litInp clears it on entry.
+;@ROUTINE in A,DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+
+litFst:
+  ld (LitNew),a
+  xor a
   ld (DisStaVa),a
   ld (RenPoi),hl
   ld (RenCol),de
@@ -68,6 +79,9 @@ litInp:
 .inpRe:
 
   call readByte
+  ld hl,LitNew
+  ld b,(hl)      ; 1 for the first key.
+  ld (hl),0
   cp 27
   jr z,.inpCa
   cp 13
@@ -107,6 +121,11 @@ litInp:
 
   ld c,a
   ld hl,(RenPoi)
+  djnz .inpA1    ; Not the first key.
+  ld (hl),b      ; The first: B is 0,
+                 ; and the text goes.
+
+.inpA1:
   ld a,(hl)
   cp QUECAP
   jr nc,.inpRi

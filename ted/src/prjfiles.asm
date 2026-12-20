@@ -121,25 +121,9 @@ comOpn:
                  ; answer.
   ld a,(SesPrv)
   cp ' '
-  jr z,.ask
-  ld hl,SesPrv
-  ld (ScratchA),hl
-
-; TplTed's code 1 and its 0: the name
-; and its type.
-
-  ld hl,TplTed+5
-  ld de,Dma+1
-  call bldTxt
-  jr c,.ask      ; A name the line
-                 ; can't take.
-  ex de,hl
-  ld de,Dma+1
-  rst $28
-  ld a,l         ; The text's length.
-  ld (Dma),a
-
-.ask:
+  ld hl,SesPrv   ; LD keeps the zero
+                 ; flag of the CP.
+  call nz,dmaNam
   ld hl,Dma
   ld de,OpnPro
   call litInp    ; Fills the Dma with
@@ -165,7 +149,7 @@ comOpn:
                  ; file's name.
   jr nz,.new
   call opnFcb
-  jr comFlp      ; Back to it.
+  jp comFlp      ; Back to it.
 
 .new:
   ld hl,Fcb+1
@@ -187,17 +171,13 @@ comOpn:
                  ; old previous file.
   call keyPrv    ; The buffer's name and
                  ; place replace it.
-  ld a,2         ; Chained: the start
-                 ; leaves pending MAIN
-                 ; alone.
-  ld (SesFl2),a
   call sesWrf    ; The work file was
                  ; written just above.
   call bldCh0    ; Comes back only on a
                  ; refusal.
 
 ; Function 47 refused: the previous file
-; back as it was, and the chain flag
+; back as it was, and the place flag
 ; cleared on disk. Takes the old record
 ; at Dma+64. Leaves through bldFin.
 
@@ -206,13 +186,33 @@ keyUnd:
   ld de,SesPrv
   ld bc,15
   ldir
-  xor a          ; Nothing chained, so
-                 ; the flag goes.
+  xor a          ; No place to restore,
+                 ; so the flag goes.
   ld (SesFl2),a
   call sesWrf    ; Persist the restored
                  ; session record.
   jp bldFin      ; Then the Chain
                  ; refused message.
+
+; Writes the name at HL into the Dma as
+; a prompt's text, NAME.EXT after its
+; length. A name the line can't take
+; leaves the Dma as it was. Takes HL.
+; Changes A, BC, DE, HL.
+
+dmaNam:
+  ld (ScratchA),hl
+  ld hl,TplNam   ; The name and its
+                 ; type, with no drive.
+  ld de,Dma+1
+  call bldTxt
+  ret c          ; A ! or & in the name.
+  ex de,hl
+  ld de,Dma+1
+  rst $28
+  ld a,l         ; The text's length.
+  ld (Dma),a
+  ret
 
 ; A refused name: the buffer's own name
 ; back, and No name.
@@ -317,10 +317,6 @@ comFlp:
                  ; the flip.
   call keyPrv    ; The buffer goes into
                  ; the previous slot.
-  ld a,2         ; Chained, with no
-                 ; place to restore so
-                 ; far.
-  ld (SesFl2),a
 
 ; The target's type, after its eight.
 
@@ -333,8 +329,8 @@ comFlp:
   ld de,SesWrk
   ld bc,15
   ldir
-  ld a,3         ; Chained, and bit 0:
-                 ; restore the place.
+  ld a,1         ; Bit 0: restore the
+                 ; place.
   ld (SesFl2),a
 
 ; Text or source, the chain is the
@@ -358,12 +354,13 @@ comFlp:
 ; far as its 0. Byte 1 stands for the
 ; name at ScratchA and its type, byte 2
 ; for the name alone, byte 3 for the
-; drive TED was loaded from. Takes HL,
-; DE, ScratchA and LdrVl. Returns DE at
-; the copied 0, carry clear, or carry at
-; a ! or an & in the name that would
-; split the chained line. Changes A, BC,
-; DE, HL.
+; drive TED was loaded from, byte 4 for
+; the session's drive. Takes HL, DE,
+; ScratchA, LdrVl and SesDrv. Returns
+; DE at the copied 0, carry clear, or
+; carry at a ! or an & in the name that
+; would split the chained line. Changes
+; A, BC, DE, HL.
 
 bldTxt:
   ld a,(hl)
@@ -380,18 +377,26 @@ bldTxt:
                  ; byte.
   jr z,.ld       ; 3 is the load drive,
                  ; before a tool's name.
+  cp 4           ; 4 is the session's
+  jr z,.sd       ; drive, before a name.
   inc de         ; An ordinary byte of
                  ; the template.
   jr bldTxt
 
-; The load drive: bldDrv returns
-; to bldTxt.
+.sd:
+  ld a,(SesDrv)  ; 0 for the current.
+  jr .dr
 
 .ld:
-  ld bc,bldTxt
-  push bc
   ld a,(LdrVl)   ; 1 for A:, set at the
                  ; start.
+
+; Either drive: bldDrv returns to
+; bldTxt.
+
+.dr:
+  ld bc,bldTxt
+  push bc
 
 ; Writes drive A's letter and colon at
 ; DE, or nothing for 0. Takes A and DE.
@@ -416,14 +421,7 @@ bldDrv:
 
 bldTx1:
   push hl        ; The template's place.
-  ld c,a         ; The code, which
-                 ; bldDrv leaves.
-  ld a,(SesDrv)  ; The project's drive,
-                 ; 0 for the current.
-  call bldDrv    ; Its letter, or none.
-
-; The name bldTxt was given.
-
+  ld c,a         ; The code.
   ld hl,(ScratchA)
   ld b,8
   call bldCpy    ; The name, HL then at

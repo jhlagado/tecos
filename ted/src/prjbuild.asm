@@ -32,9 +32,7 @@ lanFnd:
   ld hl,LanTab
 
 ; Each row is the type, then the word
-; of its build line and the word of
-; its run line, 0 for a program that
-; is built and then run.
+; of its build line.
 
 .loo:
   ld a,(hl)
@@ -60,10 +58,8 @@ lanFnd:
   pop de
   ret z          ; All three matched. HL
                  ; at the build word.
-  inc hl         ; Over the two words to
-                 ; the next row.
-  inc hl
-  inc hl
+  inc hl         ; Over the word to the
+                 ; next row.
   inc hl
   jr .loo
 
@@ -228,31 +224,17 @@ thoWri:
                  ; before returning.
 
 .wr2:
-  ld de,Dma      ; TED.PRJ's room and
-                 ; Dma reads need it
+  ld de,Dma      ; Every other read
+                 ; and write needs it
                  ; back.
   jp setDma
 
-; Called for a good save. A source sets
-; the changed flag, since the last build
-; no longer matches it, then the
-; session is written, unless a key
-; saved, since the key writes it. Takes
-; nothing. Returns and changes as
-; sesWri does.
+; Called for a good save. The session
+; is written, unless a key saved, since
+; the key writes it. Takes nothing.
+; Returns and changes as sesWri does.
 
 sesSav:
-  call sesLan
-  jr nz,.sa1     ; A text file changes
-                 ; nothing a build uses.
-  ld hl,SesFlg
-  set 1,(hl)     ; SFCHG: bit 1 of the
-                 ; flags. The project
-                 ; command writes the
-                 ; session after
-                 ; its save.
-
-.sa1:
   ld a,(LdrVl)
   rla            ; Bit 7, set by keySav
                  ; for the save.
@@ -299,66 +281,124 @@ keySav:
                  ; failure's message
                  ; shows.
 
-; Selects the build source: MAIN,
-; the pending MAIN, the buffer if it is
-; a source, or the work file, in that
-; order. The pending MAIN comes before
-; the buffer so that an error opened in
-; an include doesn't change what is
-; built. The source's type then picks
-; its row in LanTab. Takes nothing.
-; Returns HL at the row's build-line
-; word and ScratchA at the 11-byte
-; name, or with no name or a type not
-; in the table stays on No source,
-; dropping the caller's return. Changes
-; A, BC, DE, HL.
+; Selects the build's source, the root,
+; into BldNam. The root builds at once
+; when it is the buffer and its file
+; opens. Otherwise Build: or Run: asks,
+; filled in with the root if its file
+; opens, else the buffer's name if it
+; is a source, else nothing. A name
+; with no type takes .ASM. Takes
+; StLine, the run flag. Returns BldNam
+; set, or goes to the main loop with
+; nothing changed on Esc, No name or No
+; source. Changes all.
 
-bldSel:
-  ld hl,MainNm   ; TED.PRJ's MAIN, as
-                 ; read at start-up.
+bldAsk:
+  ld hl,Dma
+  ld (hl),0      ; An empty answer, if
+                 ; nothing fills it.
+
+; The root's file, on the session's
+; drive.
+
+  ld hl,SesRot
   ld a,(hl)
-  cp ' '         ; An absent name is 11
-                 ; blanks.
-  jr nz,.lan     ; MAIN wins whenever
-                 ; the project names
-                 ; one.
-  ld hl,SesPmn   ; The source the last
-                 ; build key used.
-  ld a,(hl)
-  cp ' '
-  jr nz,.lan     ; The pending name is
-                 ; the next choice.
+  cp ' '         ; Blanks: no root.
+  jr z,.buf
+  ld de,TraFcb+1
+  ld bc,11
+  ldir
+  ld a,(SesDrv)
+  ld (TraFcb),a
+  xor a          ; The Fcb's other 24
+                 ; bytes go to zero.
+  ld b,24
+  call cleFcbTa
+  ld c,15        ; Open: is it there?
+  rst $18
+  inc a          ; 255, not found, goes
+                 ; to zero.
+  jr z,.buf
+  ld hl,SesRot
+  ld de,Fcb+1
+  ld b,11
+  call comExtLo  ; Zero if the buffer
+                 ; is the root.
+  push af
+  ld hl,SesRot
+  call dmaNam    ; The root's name, for
+                 ; the prompt or the
+                 ; parse.
+  pop af
+  jr z,.par      ; The root itself: no
+                 ; prompt.
+  jr .ask
+
+; No root that opens: the buffer's
+; name, if it's a source.
+
+.buf:
   call sesLan
   ld hl,Fcb+1    ; LD keeps the zero
                  ; flag sesLan gave.
-  jr z,.lan
-  ld hl,SesWrk   ; Last, the work file.
+  call z,dmaNam
+
+.ask:
+  ld de,BldPro
+  ld a,(StLine)  ; The run flag picks
+  or a           ; the prompt.
+  jr z,.as1
+  ld de,RunPro
+
+.as1:
+  ld hl,Dma
+  ld a,1         ; The first key typed
+                 ; replaces the name.
+  call litFst
+  jr c,.esc      ; Esc: nothing is
+                 ; saved or changed.
+
+; The answer, parsed beside the
+; buffer's name, which stays whole for
+; the save.
+
+.par:
+  ld hl,Dma
+  ld b,(hl)      ; The answer's length,
+                 ; its text after it.
+  inc hl
+  call comSkiSp
+  ld ix,BldNam
+  call comNamX   ; Edit's name rule.
+  ld a,STAUNNAM
+  jr c,.end      ; No name, or one the
+                 ; rule refuses.
+  ld hl,BldNam+8
   ld a,(hl)
-  cp ' '
-  jr z,.nos      ; No work file: no
-                 ; name at all.
+  cp ' '         ; No type: .ASM.
+  jr nz,.typ
+  ld (hl),'A'
+  inc hl
+  ld (hl),'S'
+  inc hl
+  ld (hl),'M'
 
-; The name chosen: its type's row.
-
-.lan:
-  ld (ScratchA),hl
-  ld de,8        ; The type follows the
-                 ; eight of the name.
-  add hl,de
-  ex de,hl
+.typ:
+  ld de,BldNam+8
   call lanFnd
-  ret z          ; A source: HL at its
-                 ; build word.
+  ret z          ; A source: built.
+  ld a,STANOS    ; Any other type.
 
-; Stays on No source, dropping the key's
-; return. Takes nothing.
+.end:
+  ld (Status),a
 
-.nos:
-  pop hl         ; The key's return: on
-                 ; to the main loop.
-  ld a,STANOS    ; The message for no
-                 ; usable name.
+; Drops the key's return and ends the
+; key.
+
+.esc:
+  pop hl
+  jp comRen
 
 ; Writes the session, which a key's save
 ; left to the key, then shows the status
@@ -377,119 +417,19 @@ bldSta:
   jp comRen      ; Redraws with it and
                  ; waits for a key.
 
-; F5: run. A source with a run line,
-; BASIC, is saved and run by its
-; interpreter, and the next TED waits
-; for a key. Otherwise it is built,
-; then run. When the buffer has no
-; unsaved edits, the last build of this
-; same source was good, nothing has
-; been saved since and NAME.COM is
-; there, the build is skipped: the
-; session records a good build with the
-; run pending, and a bare TED's start
-; runs the program as it does after a
-; build. Takes nothing. Leaves as comBld
-; does.
+; F5: builds the root, then runs the
+; program. The next TED runs it after
+; a good build and waits for a key.
+; Takes nothing. Leaves as comBld does.
 
 comRun:
-  ld a,(Flags)
-  and FLADIR     ; Unsaved edits: save
-                 ; and build.
-  jr nz,.bld
-  call bldSel    ; HL at the build word,
-                 ; ScratchA at the name.
-  call runWrd
-  jr nz,runInt   ; Interpreted: nothing
-                 ; to build.
-  ld a,(SesFlg)
-  and SFOK+SFCHG
-  cp SFOK        ; Good, and unchanged
-                 ; since?
-  jr nz,.bld
-  ld hl,(ScratchA)
-  ld de,SesGod   ; The last build's
-                 ; source.
-  ld b,11
-  call comExtLo  ; Zero if all 11 agree.
-  jr nz,.bld
-  ld hl,(ScratchA)
-
-; NAME.COM, on the current drive.
-
-  ld de,TraFcb+1
-  ld bc,8
-  ldir
-  ld hl,ComTyp
-  ld bc,3
-  ldir
-  xor a
-  ld (TraFcb),a
-  ld b,24
-  call cleFcbTa
-  ld c,15        ; Open: is it there?
-  rst $18
-  inc a
-  jr z,.bld      ; No NAME.COM.
-
-; SesBlt is that good build's NAME.COM:
-; the start runs it.
-
-  ld hl,SesFlg
-  ld a,(hl)
-  or SFOK+SFBLD+SFRUN
-  ld (hl),a
-  call sesWri
-  ld hl,TplAgn   ; A bare TED, which
-                 ; runs the program.
-  ld de,Dma
-  call bldTxt
-  jp bldChn
-
-.bld:
   ld a,SFRUN     ; The flag bldGo adds
                  ; to the session's.
   jr bldGo       ; The rest of the key
                  ; is the same.
 
-; Tests the row whose build word is at
-; HL for a run line. Takes HL. Returns
-; zero clear if it has one, HL kept.
-; Changes A.
-
-runWrd:
-  push hl
-  inc hl         ; Over the build word.
-  inc hl
-  ld a,(hl)
-  inc hl
-  or (hl)
-  pop hl
-  ret
-
-; Chains the run line of the row whose
-; build word is at HL. Takes HL and
-; ScratchA. Leaves by the chain, or to
-; the main loop with a message.
-
-runInt:
-  inc hl
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  ld de,Dma
-  call bldTxt
-  jp c,bldNoq    ; A ! or & in the name.
-  ld hl,SesFlg
-  set 7,(hl)     ; The next TED waits
-                 ; for a key, so the
-                 ; output can be read.
-  call sesWri
-  jp bldChn
-
-; F9: saves, writes TED.ERR then the
+; F9: asks for the root if need be,
+; saves, writes TED.ERR then the
 ; session, and chains the build.
 ; TED.ERR comes first: a session saying
 ; a build runs with no record would read
@@ -505,14 +445,14 @@ comBld:
 
 bldGo:
   ld (StLine),a
+  call bldAsk    ; BldNam, before
+                 ; anything is saved.
   call keySav
-  call bldSel    ; HL at the build word,
-                 ; ScratchA at the name.
-  ld a,(StLine)
-  or a           ; F9 builds whatever
-                 ; the row.
-  call nz,runWrd
-  jr nz,runInt   ; F5 on BASIC, saved.
+  ld hl,BldNam
+  ld (ScratchA),hl
+  ld de,BldNam+8
+  call lanFnd    ; HL at its build word:
+                 ; bldAsk found the row.
   ld a,(hl)      ; The build line's
                  ; template.
   inc hl
@@ -524,6 +464,11 @@ bldGo:
                  ; at the Dma.
   jp c,bldNoq    ; A ! or & in the name
                  ; would split the line.
+  ld hl,BldNam   ; Saved and on the
+                 ; line: the root.
+  ld de,SesRot
+  ld bc,11
+  ldir
   xor a          ; Clear, so that Status
                  ; reports this write.
   ld (Status),a
@@ -540,26 +485,8 @@ bldGo:
   jp z,bldSta    ; No record: the key
                  ; stays, the flag
                  ; unset.
-  ld hl,(ScratchA)
-  ld a,(MainNm)
-  cp ' '         ; Blanks mean no MAIN
-                 ; in TED.PRJ.
-  jr nz,.na1     ; MAIN stands, so there
-                 ; is no pending name
-                 ; to promote.
-  ld de,SesPmn   ; Pending MAIN is
-                 ; promoted only after
-                 ; a successful build.
-  ld bc,11
-  ldir
-
-; Restore the source-name pointer after
-; LDIR. The next copy records NAME.COM
-; for the following startup.
-
-  ld hl,(ScratchA)
-
-.na1:
+  ld hl,BldNam   ; NAME.COM, for the
+                 ; run.
   ld de,SesBlt
   ld bc,8        ; The name part only.
   ldir
@@ -571,12 +498,6 @@ bldGo:
   ld (hl),'O'
   inc hl
   ld (hl),'M'
-  ld hl,(ScratchA)
-  ld de,SesGod   ; The source, for F5's
-                 ; test of a current
-                 ; build.
-  ld bc,11
-  ldir
   xor a          ; An old message goes
                  ; with the old build.
   ld (SesTln),a

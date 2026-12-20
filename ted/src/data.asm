@@ -25,14 +25,6 @@ BacExt:   DB    "BAK"
 
 TemExt:   DB    "$$$"
 
-; The types of TED.PRJ's own rewrite
-; files, apart from save's $$$ and BAK,
-; so that a source named TED keeps its
-; own.
-
-PrTemp:   DB    "PR$"
-PrBack:   DB    "PRB"
-
 ; Printed by a failed start, ahead of
 ; the two-digit code.
 ; EditorErrorPrefix
@@ -125,11 +117,6 @@ StaMsg:
 
   DB "Chain refused",0
 
-; TED.PRJ is invalid or could not be
-; rewritten.
-
-  DB "Check TED.PRJ",0
-
 ; A search stopped on a match, found
 ; it from the top, found none, or had
 ; no query; then a replace.
@@ -187,52 +174,41 @@ ThoNam:   DB    0,"TED     "
 SesTyp:   DB    "SES"
 
 ; The languages: a source's type, then
-; the word of its build line. A new
-; language is one more row. A 0 ends
+; the word of its build line. A 0 ends
 ; the table. Any other type is text.
+; F9 builds a source and F5 builds it,
+; then runs the program.
 
 LanTab:   DB    "ASM"
-  DW TplBld      ; TAS builds it,
-  DW 0           ; and F5 runs the
-                 ; program.
-  DB "BAS"
-  DW TplBaz      ; BAZC compiles it,
-  DW TplBzr      ; and BAZ runs it.
+  DW TplBld      ; TAS builds it.
   DB 0
 
 ; Command lines for function 47. Byte 1
 ; stands for the name at ScratchA with
 ; its type, byte 2 for the name alone,
 ; byte 3 for the drive TED was loaded
-; from and its colon. !TED brings the
-; editor back afterwards. A build line
-; names its tool first, for TED.PRJ's
-; comment.
+; from and its colon, byte 4 for the
+; session's drive and its colon. !TED
+; brings the editor back afterwards.
 
-TplBld:   DB    3,"TAS ",1,"!",3,"TED",0
-TplBaz:   DB    3,"BAZC ",1
+TplBld:   DB    3,"TAS ",4,1
   DB "!",3,"TED",0
-
-; F5 on BASIC: the interpreter runs the
-; source and TED comes back.
-
-TplBzr:   DB    3,"BAZ ",1,"!",3,"TED",0
 
 ; Open and flip end here: the chained
 ; editor stays until the user quits.
+; TplNam alone gives a name and its
+; type, for a prompt's text.
 
-TplTed:   DB    3,"TED ",1,0
-
-; A bare TED, for F5 when the build is
-; current.
-
-TplAgn:   DB    3,"TED",0
-ComTyp:   DB    "COM"
+TplTed:   DB    3,"TED ",4
+TplNam:   DB    1,0
 
 ; The F3 prompt, read the way Save as:
-; is.
+; is, and F9's and F5's when the
+; buffer isn't the root.
 
 OpnPro:   DB    "Open: ",0
+BldPro:   DB    "Build: ",0
+RunPro:   DB    "Run: ",0
 
 ; The empty text that lets the session's
 ; own text use the separated print.

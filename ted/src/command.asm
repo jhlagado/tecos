@@ -34,30 +34,19 @@ preCom:
 ; and A = ERRCOM when it is not one CP/M
 ; 8.3 name with no drive, or names a
 ; reserved extension. The Fcb's drive is
-; the project's, SesDrv, so a name typed
+; the session's, SesDrv, so a name typed
 ; at a prompt stays on its drive.
 ;@ROUTINE in B,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorCommandName
 
 comName:
-  push hl
-  ld c,b
-  push bc
-  ld a,(SesDrv)  ; the project's drive,
+  ld a,(SesDrv)  ; the session's drive,
                  ; 0 for the current
                  ; drive
   ld (Fcb),a
-  ld hl,Fcb+1
-  ld de,Fcb+2
-  ld bc,10
-  ld (hl),' '
-  ldir
-  pop bc
-  pop hl
-  call comParNa
+  ld ix,Fcb+1
+  call comNamX
   jr c,comInv
-  call comSkiSp
-  jr nz,comInv
 
 ; EditorCommandReady
 
@@ -80,6 +69,33 @@ comInv:
   scf
   ret
 
+; Parses the name in the B bytes at HL
+; into the 11 bytes at IX, blanks
+; first. Returns carry if it is not one
+; 8.3 name with nothing after it.
+;@ROUTINE in B,HL,IX out A,B,HL,carry,zero clobbers sign,parity,halfCarry,C,DE,IX
+
+comNamX:
+  push hl
+  push bc
+  push ix
+  pop hl
+  ld d,h
+  ld e,l
+  inc de
+  ld (hl),' '
+  ld bc,10
+  ldir
+  pop bc
+  pop hl
+  call comParNa
+  ret c
+  call comSkiSp
+  ret z          ; Nothing after it,
+                 ; carry clear.
+  scf
+  ret
+
 ;@ROUTINE in B,HL out A,B,HL,zero clobbers carry,sign,parity,halfCarry
 ; EditorCommandSkipSpaces
 
@@ -94,11 +110,10 @@ comSkiSp:
   dec b
   jr comSkiSp
 
-;@ROUTINE in B,HL out A,B,HL,carry,zero clobbers sign,parity,halfCarry,C,D,IX
+;@ROUTINE in B,HL,IX out A,B,HL,carry,zero clobbers sign,parity,halfCarry,C,D,IX
 ; EditorCommandParseName
 
 comParNa:
-  ld ix,Fcb+1
   ld d,8
   ld c,0
 
@@ -119,7 +134,18 @@ comParNa:
   ld a,c
   or a
   jr z,.namBa
-  ld ix,Fcb+9
+
+; IX on to the type, past the name's
+; blanks.
+
+.namPa:
+  bit 3,c        ; C is 8 at the type.
+  jr nz,.namTy
+  inc ix
+  inc c
+  jr .namPa
+
+.namTy:
   ld d,3
   ld c,0
   jr .namTa

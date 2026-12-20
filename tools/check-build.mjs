@@ -2,8 +2,8 @@
 // A built COM against build.json: the bytes and hash recorded there, in build/ and
 // in dist. A byte that differs fails the build. After a change to the source,
 // --record writes the new figures into build.json. For TED it also reads
-// build/ted/ted.sym: TED.PRJ's 1,025-byte room after the start-up overlay
-// must end by the shadow state, STPLIM+1 <= TRMSHA, the workspace by the
+// build/ted/ted.sym: the start-up overlay's variables must end by the
+// shadow state, STAEND <= TRMSHA, the workspace by the
 // text, WOREND <= TEXTBASE, and the image must end where the map says,
 // IMGEND - CODEBASE bytes. The image holds no DS fill: a variable is placed
 // by EQU past the image, and the only DS in ted/src aligns an RST slot in
@@ -32,9 +32,9 @@ export function limits(sym, bytes) {
   const at = new Map(sym.trim().split(/\r?\n/).map((l) => l.trim().split(/\s+/)).map(([a, n]) => [n, parseInt(a, 16)]));
   const hex = (v) => `${v.toString(16).toUpperCase().padStart(4, "0")}h`;
   const out = [];
-  const need = ["STPLIM", "TRMSHA", "WOREND", "TEXTBASE", "IMGEND", "CODEBASE"].filter((n) => !at.has(n));
+  const need = ["STAEND", "TRMSHA", "WOREND", "TEXTBASE", "IMGEND", "CODEBASE"].filter((n) => !at.has(n));
   if (need.length) return need.map((n) => `ted.sym: no ${n}`);
-  if (at.get("STPLIM") + 1 > at.get("TRMSHA")) out.push(`ted.sym: STPLIM ${hex(at.get("STPLIM"))} reaches TRMSHA ${hex(at.get("TRMSHA"))}: TED.PRJ's room runs into the shadow state`);
+  if (at.get("STAEND") > at.get("TRMSHA")) out.push(`ted.sym: STAEND ${hex(at.get("STAEND"))} is past TRMSHA ${hex(at.get("TRMSHA"))}: the start-up's variables run into the shadow state`);
   if (at.get("WOREND") > at.get("TEXTBASE")) out.push(`ted.sym: WOREND ${hex(at.get("WOREND"))} is past TEXTBASE ${hex(at.get("TEXTBASE"))}: the workspace runs into the text`);
   const want = at.get("IMGEND") - at.get("CODEBASE");
   if (bytes !== want) out.push(`image: ${bytes} bytes, the map's IMGEND - CODEBASE is ${want}`);

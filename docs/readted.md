@@ -43,11 +43,10 @@ to recognise.
    templates. Workspace addresses are in `memory.asm`.
 6. Return to `staRtup` in [start.asm](../ted/src/start.asm), then read
    [startprj.asm](../ted/src/startprj.asm),
-   [startses.asm](../ted/src/startses.asm),
-   [startpro.asm](../ted/src/startpro.asm) and
-   [startplc.asm](../ted/src/startplc.asm). They cover project recovery and
-   parsing, saved session and build-result reads, pending `MAIN` promotion and
-   file choice and position. This startup code occupies the future shadow
+   [startses.asm](../ted/src/startses.asm) and
+   [startplc.asm](../ted/src/startplc.asm). They cover the session's files and
+   the names `TED.ERR` gives, saved session and build-result reads, and file
+   choice and position. This startup code occupies the future shadow
    screens and is overwritten by the first draw.
 7. Finish with [project.asm](../ted/src/project.asm), which includes the
    resident [prjbuild.asm](../ted/src/prjbuild.asm) and

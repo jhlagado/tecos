@@ -1,52 +1,35 @@
 ; Start-up, the choice of file and the
 ; cursor's place, then the overlay's
-; text and its end, after which TED.PRJ
-; is read and rewritten.
+; text and its end.
 
-; Selects the file, line and
-; message: a name on the tail first,
-; then the bare rule: a bad TED.PRJ, an
-; error not yet shown, the work file,
-; MAIN, then the area's only .ASM. With
-; none of those the buffer starts
-; unnamed. Takes nothing. Returns the
-; name in the Fcb, and StLine, StRest,
-; StSta. Changes all.
+; Selects the file, line and message: a
+; name on the tail first, then the bare
+; rule: an error not yet shown, the
+; work file, the root, then the area's
+; only .ASM. With none of those the
+; buffer starts unnamed. Takes nothing.
+; Returns the name in the Fcb, and
+; StLine, StRest, StSta. Changes all.
 
 stChos:
   ld a,(Fcb+1)
   cp ' '         ; Blank: no name on the
                  ; tail.
-  jr z,.ch0      ; No name: the bare
+  jr z,.ch1      ; No name: the bare
                  ; rule.
   ld a,1         ; Marks a named start.
   ld (StTail0),a
-  ld a,(MainNm)  ; Did TED.PRJ give a
-                 ; MAIN?
-  cp ' '
-  jr nz,.ch02    ; MAIN stands, so
-                 ; pending MAIN is not
-                 ; used.
-  ld a,(SesFl2)
-  and 2          ; A chained open or
-                 ; flip keeps pending
-                 ; MAIN.
-  jr nz,.ch02
-  ld hl,SesPmn   ; A name typed on the
-                 ; tail clears it.
-  call stClrn
 
 ; A flip back to the work file gets
 ; its place.
 
-.ch02:
   ld a,(SesFl2)  ; The second flags.
   and 1          ; The place flag.
-  jr z,.ch03
+  ret z
   ld hl,(StLine)
   ld a,h
   or l
-  jr nz,.ch03    ; A line on the tail
+  ret nz         ; A line on the tail
                  ; wins.
   ld hl,Fcb+1
   ld de,SesWrk
@@ -54,45 +37,11 @@ stChos:
                  ; The tail's name must
                  ; be the work file's.
   call comExtLo
-  jr nz,.ch03    ; Different: a plain
+  ret nz         ; Different: a plain
                  ; open at the top.
   ld a,1         ; stPlac restores the
                  ; saved place.
   ld (StRest),a
-
-; With a name, a bad TED.PRJ is only
-; a message.
-
-.ch03:
-  ld hl,(StBad)  ; Was TED.PRJ bad?
-  ld a,h
-  or l
-  ret z          ; Valid: nothing to
-                 ; show.
-  jr .chbt       ; Shared with the bare
-                 ; rule. The bare rule
-                 ; starts with a bad
-                 ; TED.PRJ.
-
-.ch0:
-  ld hl,(StBad)
-  ld a,h
-  or l
-  jr z,.ch1      ; Valid: on down the
-                 ; rule.
-
-; Open it at the bad line.
-
-  ld (StLine),hl
-  ld hl,StPnam
-  call stSetf    ; The file to open. The
-                 ; message, for either
-                 ; kind of start.
-
-.chbt:
-  ld a,STAPRJ
-  ld (StSta),a   ; Shown at the first
-                 ; draw.
   ret
 
 ; An error held and not yet shown
@@ -170,16 +119,16 @@ stNote:
   ld (StSta),a
   ret
 
-; No work file: MAIN, then the
+; No work file: the root, then the
 ; only .ASM.
 
 stCh3:
   call stNote    ; The text shows here
                  ; too, and only here.
-  ld hl,MainNm   ; TED.PRJ's MAIN.
+  ld hl,SesRot   ; The remembered root.
   ld a,(hl)
   cp ' '
-  jr nz,stSetf   ; MAIN is the file.
+  jr nz,stSetf   ; The root is the file.
   ld de,Dma      ; The search returns
                  ; directory records
                  ; here.
@@ -434,49 +383,16 @@ stClmp:
   ret
 
 ; The line a run chains, as templates
-; for bldTxt: the name alone, the
-; way back.
+; for bldTxt: the session's drive and
+; the name alone, the way back.
 
-StTplr:   DB    2,0
+StTplr:   DB    4,2,0
 StTplt:   DB    "!",3,"TED",0
 
 ; Printed by function 9, which stops at
 ; the $.
 
 StWatx:   DB    "Press a key$"
-
-; TED.PRJ's keys in number order, each
-; with its 0, and a 0 to end them.
-
-StKeys:   DB    "MAIN",0,"ARGS",0,0
-
-; TED.PRJ as the file to open, in
-; Fcb form.
-
-StPnam:   DB    "TED     PRJ"
-PrjTyp:   DB    "PRJ"
-
-; Any type, for the search of TED.???
-; before the recovery.
-
-StQtyp:   DB    "???"
-
-; The keys a rewrite adds, padded so
-; that their values line up.
-
-StMkey:   DB    "MAIN   ",0
-
-; Comment appended to a promoted
-; MAIN entry, the build's tool after
-; it, then the line's end.
-
-StLear:   DB    " ; learned from ",0
-StLend:   DB    13,10,0
-
-; The announcement's front: 10 bytes,
-; with no 0.
-
-StaNt:    DB    "TED.PRJ: "
 
 ; What runError prints after the error's
 ; code: the line's end alone, or a bad
@@ -500,43 +416,18 @@ imgEnd:
 
 StWend    EQU   imgEnd+15
 
-; TED.PRJ's bad line,
-; 0 while it is valid.
-
-StBad     EQU   StWend+2
-
-; The line being read in TED.PRJ.
-
-StPno     EQU   StBad+2
-
-; The end of TED.PRJ's text in memory.
-
-StPend    EQU   StPno+2
-
 ; The error's column, 0 for none.
 
-StCol     EQU   StPend+2
-
-; A bit for each key the file has given.
-
-StSeen    EQU   StCol+1
-
-; 1 when TED.PRJ exists.
-
-StPhas    EQU   StSeen+1
+StCol     EQU   StWend+2
 
 ; 1 restores the place,
 ; 2 goes to the error.
 
-StRest    EQU   StPhas+1
-
-; The keys added to the file so far.
-
-StCoun    EQU   StRest+1
+StRest    EQU   StCol+1
 
 ; 1 when TED.ERR was there to read.
 
-StErrf    EQU   StCoun+1
+StErrf    EQU   StRest+1
 
 ; The message for the first draw.
 
@@ -546,28 +437,19 @@ StSta     EQU   StErrf+1
 
 StTail0   EQU   StSta+1
 
-; TED.PRJ's ARGS value, 0 for none.
-
-StaRgs    EQU   StTail0+1
-
 ; The tail's drive,
 ; 1 for A:, 0 for none.
 
-StDrvt    EQU   StaRgs+2
-
-; MAIN's drive, likewise.
-
-StMdrv    EQU   StDrvt+1
+StDrvt    EQU   StTail0+1
 
 ; A refused byte's column.
 
-LoaCol    EQU   StMdrv+1
+LoaCol    EQU   StDrvt+1
 
-; TED.PRJ's room follows them.
+; The end of the start-up's variables.
 ; EditorStartEnd
 
 StaEnd    EQU   LoaCol+2
-StPlim    EQU   StaEnd+1024
 
 ; The bytes entry clears after the
 ; first, from the image's end to the

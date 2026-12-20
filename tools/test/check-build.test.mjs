@@ -24,18 +24,18 @@ test("each file is read: the second differing is found", () => {
   assert.equal(faults(row, [["build", bytes], ["dist", Buffer.from("TAZ")]])[0].slice(0, 5), "dist:");
 });
 
-const sym = (stplim, wor = "6000") => `0000 WARMBOOT\n0100 CODEBASE\n3000 IMGEND\n${stplim} STPLIM\n4000 TRMSHA\n${wor} WOREND\n6000 TEXTBASE\n`;
+const sym = (staend, wor = "6000") => `0000 WARMBOOT\n0100 CODEBASE\n3000 IMGEND\n${staend} STAEND\n4000 TRMSHA\n${wor} WOREND\n6000 TEXTBASE\n`;
 const IMAGE = 0x2f00;
 
 test("TED's partition within its limits passes, at each limit too", () => {
   assert.deepEqual(limits(sym("3000"), IMAGE), []);
-  assert.deepEqual(limits(sym("3FFF", "6000"), IMAGE), []);
+  assert.deepEqual(limits(sym("4000", "6000"), IMAGE), []);
 });
 
-test("TED.PRJ's room into the shadow state fails", () => {
-  const got = limits(sym("4000"), IMAGE);
+test("the start-up's variables past the shadow state fail", () => {
+  const got = limits(sym("4001"), IMAGE);
   assert.equal(got.length, 1);
-  assert.match(got[0], /STPLIM 4000h reaches TRMSHA 4000h/);
+  assert.match(got[0], /STAEND 4001h is past TRMSHA 4000h/);
 });
 
 test("a workspace past TEXTBASE fails", () => {
@@ -47,7 +47,7 @@ test("an image longer than the map fails", () => {
 });
 
 test("a missing symbol fails", () => {
-  assert.deepEqual(limits("0100 CODEBASE\n3000 IMGEND\n347A STPLIM\n4000 TRMSHA\n35EA TEXTBASE\n", IMAGE), ["ted.sym: no WOREND"]);
+  assert.deepEqual(limits("0100 CODEBASE\n3000 IMGEND\n347A STAEND\n4000 TRMSHA\n35EA TEXTBASE\n", IMAGE), ["ted.sym: no WOREND"]);
 });
 
 test("an RST slot's alignment is the only DS allowed", () => {

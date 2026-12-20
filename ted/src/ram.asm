@@ -543,8 +543,18 @@ LayScrmv  EQU   StaMesCe+1
 
 HelpPg    EQU   LayScrmv+1
 SesRec    EQU   HelpPg+1
-MainNm    EQU   SesRec+128
-StLine    EQU   MainNm+11
+
+; The name a build key was given, held
+; over the save until it becomes the
+; root.
+
+BldNam    EQU   SesRec+128
+
+; 1 while the next key at a prompt is
+; its first, which replaces the text.
+
+LitNew    EQU   BldNam+11
+StLine    EQU   LitNew+1
 LdrVl     EQU   StLine+1
 
 ; The document code's variables, after
@@ -665,8 +675,7 @@ SesEln    EQU   SesRec+SOERL
 SesEcl    EQU   SesRec+SOERC
 SesFlg    EQU   SesRec+SOFLG
 SesBlt    EQU   SesRec+SOBLD
-SesGod    EQU   SesRec+SOGOOD
-SesPmn    EQU   SesRec+SOPMAI
+SesRot    EQU   SesRec+SOROOT
 SesPrv    EQU   SesRec+SOPREV
 SesPcu    EQU   SesPrv+11
 SesPtp    EQU   SesPrv+13

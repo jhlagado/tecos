@@ -36,6 +36,5 @@ PDFIX     EQU   PDMAX*5+PDSLOTS*PDPAGE
 %INCLUDE "start.asm"
 %INCLUDE "startprj.asm"
 %INCLUDE "startses.asm"
-%INCLUDE "startpro.asm"
 %INCLUDE "load.asm"
 %INCLUDE "startplc.asm"

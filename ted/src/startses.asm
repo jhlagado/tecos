@@ -109,14 +109,8 @@ stRes:
                  ; written.
   ld (StErrf),a
   ld hl,SesFlg
-  ld a,(hl)      ; The flags as the
-                 ; build left them.
-  and SFCHG      ; Only the changed flag
-                 ; outlives a failed
-                 ; build.
-  or SFBLD       ; A build is held, its
+  ld (hl),SFBLD  ; A build is held, its
                  ; result bit clear.
-  ld (hl),a
   call stRpar    ; A place, if the line
                  ; gives one.
   jr nc,.re1     ; NC: HL is at the text
@@ -263,6 +257,6 @@ stRe5:
   or SFOK+SFBLD  ; A good build, and
                  ; held.
   ld (hl),a      ; The flags for a good
-                 ; build. SesGod already
+                 ; build. SesRot already
                  ; names its source.
   ret
