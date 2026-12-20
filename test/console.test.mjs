@@ -309,7 +309,9 @@ test("Fn with an arrow sends Page Up, Page Down, Home and End, Shift and Ctrl wi
     assert.ok(run(() => chord(0, key)).includes(hex(`\x1b[1;2${letter}`)), `Shift with key ${key} is ESC [ 1 ; 2 ${letter}`);
   for (const [key, letter] of [[3, "A"], [4, "B"], [5, "D"], [6, "C"]])
     assert.ok(run(() => chord(1, key)).includes(hex(`\x1b[1;5${letter}`)), `Ctrl with key ${key} is ESC [ 1 ; 5 ${letter}`);
-  assert.ok(run(() => m.typeMatrix("\x03\x04\x05\x06")).includes(hex("\x1b[A\x1b[B\x1b[D\x1b[C")), "the arrows alone are ESC [ A, B, D and C");
+  // KEYS.COM reads six bytes per launch, enough for two plain arrows.
+  assert.ok(run(() => m.typeMatrix("\x03\x04")).includes(hex("\x1b[A\x1b[B")), "plain Up and Down are ESC [ A and B");
+  assert.ok(run(() => m.typeMatrix("\x05\x06")).includes(hex("\x1b[D\x1b[C")), "plain Left and Right are ESC [ D and C");
   assert.ok(run(() => { chord(0, 9); m.typeMatrix("xyz"); }).includes(hex("\x1b[Zxyz")), "Shift with Tab, key 9, is back-tab, ESC [ Z");
   assert.ok(run(() => { chord(1, 9); m.typeMatrix("\t\txyz"); }).includes("09 09 09 78 79 7A "), "Ctrl with Tab, and Tab alone, are 09h");
   // The host's queue, as the page uses it: a queued key held with its modifier.

@@ -1048,8 +1048,20 @@ key:
   jr nc,.none    ; not an arrow
   add a,$80
   dec c
-  jp nz,ctrlAdd  ; no modifier
-  add a,8        ; Shift with it
+  ret m          ; plain arrow
+  jr nz,.none
+  ld e,a
+  ld a,b
+  ld c,8         ; Shift
+  cp 2
+  jr z,.offset
+  ld c,4         ; Ctrl
+  cp 5
+  jr nz,.none
+
+.offset:
+  ld a,e
+  add a,c
   ret
 
 ; Wait for a console byte.

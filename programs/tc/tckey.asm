@@ -4,7 +4,7 @@
 
 ; One key from the console. An escape
 ; sequence becomes one of the K codes,
-; KNONE when unknown or modified.
+; KNONE for unsupported sequences.
 
 getKey:
   call conIn
@@ -78,24 +78,26 @@ getKey:
   add a,KCOPY
   ret
 
-; Shift, modifier 2, adds SHIFT to an
-; arrow's code: Up and Down become
-; KSUP and KSDN, the rest keys TC
-; ignores. Other modifiers and other
-; final bytes are unknown.
+; CSI arrow modifiers: 2 adds SHIFT
+; for range marking, 5 adds 4 for
+; paging and ends. Plain arrows use
+; the code in FinTab.
 
 .final:
   ld c,0
   ld b,a
   ld a,(KeyMod)
   or a
-  jr z,.plain
+  jr z,.arrow
   ld a,(KeyNum)
-  cp 2
-  jr nz,.none
   ld c,SHIFT
+  cp 2
+  jr z,.arrow
+  ld c,4
+  cp 5
+  jr nz,.none
 
-.plain:
+.arrow:
   ld a,b
   ld hl,FinTab
   ld b,4
@@ -113,29 +115,11 @@ getKey:
 
 .hit:
   ld a,(hl)
-  add a,c        ; Shift's
-  inc c
-  dec c
-  ret nz
-  jr ctrlAdd     ; a plain arrow
+  add a,c        ; modifier offset
+  ret
 
 .esc:
   ld a,ESC
-  ret
-
-; The arrow in A, four higher when Ctrl
-; is held on the matrix. The ROM sends
-; a plain arrow's bytes for both.
-
-ctrlAdd:
-  push af
-  call modOn
-  pop bc         ; B: the arrow
-  rrca
-  rrca           ; CY: Ctrl
-  ld a,b
-  ret nc
-  add a,4
   ret
 
 ; The matrix's modifier row in A: bit

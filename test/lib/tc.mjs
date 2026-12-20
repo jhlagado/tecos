@@ -199,7 +199,7 @@ export function press(m, key, mod, until = polling, budget = 100_000_000) {
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
   m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
-  if (mod === KEY.CTRL && (key === KEY.ENTER || (key >= KEY.UP && key <= KEY.RIGHT))) held(m);
+  if (mod === KEY.CTRL && key === KEY.ENTER) held(m);
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => until(m), budget, `TC after key ${key}`);
 }
