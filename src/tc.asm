@@ -1,4 +1,4 @@
-; TECO.COM, Tec Commander. It renames,
+; CMDR.COM, Commander. It renames,
 ; copies, moves and deletes files on
 ; two volumes on the 20 x 4 LCD. Up and
 ; Down move. Fn with them pages, Fn
@@ -19,7 +19,7 @@
 ; again reads it again.
 ; Build it with node tools/tc.mjs.
 
-%INCLUDE "../../src/abi.inc"
+%INCLUDE "abi.inc"
 
 BDOS      EQU   $0005
 CURDSK    EQU   $0004
@@ -112,7 +112,7 @@ PSIZE     EQU   29
 ; the left and right drives. A file
 ; name on one makes its panel active
 ; with the cursor on that file, so
-; PROG!TECO B: C:PROG.COM comes back to
+; PROG!CMDR B: C:PROG.COM comes back to
 ; where PROG was started.
 
 start:
@@ -1494,12 +1494,12 @@ Notes:    DB    "Reading   "
 
 %INCLUDE "tccopy.asm"
 
-AbiMsg:   DB    "TECO needs Tecos ABI 6.6"
+AbiMsg:   DB    "CMDR needs Tecos ABI 6.6"
   DB CR,LF,"$"
-MemMsg:   DB    "TECO: not enough memory"
+MemMsg:   DB    "CMDR: not enough memory"
   DB CR,LF,"$"
-LcdMsg:   DB    "TECO: LCD busy",CR,LF,"$"
-VolMsg:   DB    "TECO: no volume"
+LcdMsg:   DB    "CMDR: LCD busy",CR,LF,"$"
+VolMsg:   DB    "CMDR: no volume"
   DB CR,LF,"$"
 
 %INCLUDE "tcload.asm"

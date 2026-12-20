@@ -1,4 +1,5 @@
-// Tec Commander's viewer and quick editor on real files. TC
+import { tecos } from "../tools/platform.mjs";
+// Commander's viewer and quick editor on real files. TC
 // reads the current file, checks its volume, its size against the panel's
 // listing and that it is text in one line-end convention, and passes the
 // text up to its 1Ah. V views and E edits: four rows, the cursor, fast
@@ -11,7 +12,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { volume } from "./lib/fixtures.mjs";
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import { KEY, body, ctrl, filesOf, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const blank = " ".repeat(20);

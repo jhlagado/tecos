@@ -1,4 +1,5 @@
-// KG-TC6: Tec Commander's launch and return. Enter on a .COM or .CMD file
+import { tecos } from "../tools/platform.mjs";
+// KG-TC6: Commander's launch and return. Enter on a .COM or .CMD file
 // hands the ROM one line through function 47 with the panel's drive made
 // current. A program returns to Commander with the cursor on the program.
 // A script runs at the prompt. Ctrl with Enter shows the line first with
@@ -9,7 +10,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KEY, bytes, failReads, inEditor, launch, measure, press, quit, rows, tcCard, tcMachine, waiting } from "./lib/tc.mjs";
-import { withTransient } from "./lib/transient.mjs";
+const { withTransient } = await tecos("test/lib/transient.mjs");
 
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
 const cost = (what, t) => console.log(`TC run cost ${what}: ${JSON.stringify({ ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes })}`);
@@ -58,7 +59,7 @@ test("Enter runs a program on its panel's drive and returns to both panels with 
     cost(`Enter on ${name} and back`, t);
     const out = m.text(before);
     const prog = name.slice(0, -4);
-    assert.match(out, new RegExp(`A:SYSTEM>B:\\r\\nB:WORK>${prog}\\.COM\\r\\n${ch}\\r\\nB:WORK>A:TECO A: B:${name.replace(".", "\\.")}`), name);
+    assert.match(out, new RegExp(`A:SYSTEM>B:\\r\\nB:WORK>${prog}\\.COM\\r\\n${ch}\\r\\nB:WORK>A:CMDR A: B:${name.replace(".", "\\.")}`), name);
     assert.ok(rows(m).includes(row(">", name, 128)), `${name} under the cursor again`);
     press(m, KEY.TAB);
     assert.equal(rows(m)[3], "→A:SYSTEM     B:WORK", "the left panel as it was");
@@ -76,7 +77,7 @@ test("Enter from the left panel names it first, and Tab shows the right one", ()
   to(m, "RET.COM");
   let before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /A:SYSTEM>A:\r\nA:SYSTEM>RET\.COM\r\nr\r\nA:SYSTEM>A:TECO A:RET\.COM B:/);
+  assert.match(m.text(before), /A:SYSTEM>A:\r\nA:SYSTEM>RET\.COM\r\nr\r\nA:SYSTEM>A:CMDR A:RET\.COM B:/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   press(m, KEY.TAB);
   assert.equal(rows(m)[3], " A:SYSTEM    →B:WORK");
@@ -91,7 +92,7 @@ for (const shell of [true, false]) test(`Enter runs a .CMD script and leaves its
   const before = m.text(0).length;
   press(m, KEY.ENTER, undefined, () => m.ready() && /from the script/.test(m.text(before)));
   assert.match(m.text(before), /A:SYSTEM>B:\r\nB:WORK>S\.CMD\r\n[^]*from the script/);
-  assert.doesNotMatch(m.text(before), /TECO/);
+  assert.doesNotMatch(m.text(before), /CMDR/);
   assert.deepEqual(m.violations, []);
 });
 
@@ -135,7 +136,7 @@ test("Ctrl with Enter offers the other panel's file, takes typing and Backspace,
   assert.deepEqual(rows(m).slice(1, 3), ["RET.COM A:b2.dat /x ", "0123456789012345678_"], "39 characters at most");
   before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>RET\.COM A:b2\.dat \/x 0123456789012345678\r\nr\r\nB:WORK>A:TECO A: B:RET\.COM/);
+  assert.match(m.text(before), /B:WORK>RET\.COM A:b2\.dat \/x 0123456789012345678\r\nr\r\nB:WORK>A:CMDR A: B:RET\.COM/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -239,10 +240,10 @@ test("both panels on one drive come back on that drive, and a script runs though
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } },
     { geometry: "G1M", label: "WORK", mount: "B", files: { ...PROGS, "S.CMD": SCRIPT, "S.COM": PROGS["RET.COM"] } },
   ])));
-  launch(m, "TECO B: B:RET.COM");
+  launch(m, "CMDR B: B:RET.COM");
   const before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TECO B: B:RET\.COM/);
+  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:CMDR B: B:RET\.COM/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   press(m, KEY.TAB);
   assert.equal(rows(m)[3], "→B:WORK       B:WORK", "B: on both");
@@ -267,7 +268,7 @@ test("with no shell on the card Enter still runs a program and returns: the ROM 
   to(m, "JP0.COM");
   const before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /JP0\.COM\r\nj\r\n[^]*A:TECO A: B:JP0\.COM/);
+  assert.match(m.text(before), /JP0\.COM\r\nj\r\n[^]*A:CMDR A: B:JP0\.COM/);
   assert.ok(rows(m).includes(row(">", "JP0.COM", 128)));
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -295,7 +296,7 @@ test("Enter on a data file runs the command TC.EXT gives its type and comes back
     const before = m.text(0).length;
     const t = away(m);
     if (name === "NOTE.TXT") cost("Enter on a registered file and back", t);
-    assert.ok(m.text(before).includes(`B:WORK>${line}\r\nB:WORK>A:TECO A: B:${name}`), `${name}: ${JSON.stringify(m.text(before))}`);
+    assert.ok(m.text(before).includes(`B:WORK>${line}\r\nB:WORK>A:CMDR A: B:${name}`), `${name}: ${JSON.stringify(m.text(before))}`);
     assert.ok(rows(m).some((r) => r.startsWith(`>${name}`)), `${name} under the cursor again`);
     quit(m);
     assert.deepEqual(m.violations, [], name);
@@ -337,7 +338,7 @@ test("a * line takes every other type, Ctrl with Enter shows the command first a
   m.runUntil(() => waiting(m), 100_000_000, "typed");
   before = m.text(0).length;
   away(m);
-  assert.ok(m.text(before).includes("B:WORK>RET.COM B:NOTE.TXT /w\r\nr\r\nB:WORK>A:TECO A: B:NOTE.TXT"), JSON.stringify(m.text(before)));
+  assert.ok(m.text(before).includes("B:WORK>RET.COM B:NOTE.TXT /w\r\nr\r\nB:WORK>A:CMDR A: B:NOTE.TXT"), JSON.stringify(m.text(before)));
   assert.ok(rows(m).some((r) => r.startsWith(">NOTE.TXT")));
   press(m, KEY.EDIT, undefined, waiting);
   assert.ok(inEditor(m), "E edits whatever is registered");

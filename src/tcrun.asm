@@ -4,7 +4,7 @@
 ; makes the panel's drive current,
 ; runs the file and brings TC back
 ; to the same panels and file, as in
-; B:!PROG.COM!A:TECO B:PROG.COM A:
+; B:!PROG.COM!A:CMDR B:PROG.COM A:
 ; The type is given so that no other
 ; file or command of the name runs.
 ; Ctrl-Enter opens a line on the
@@ -236,7 +236,7 @@ runGo:
   inc de
   ld hl,BackTx
   ld bc,6
-  ldir           ; :TECO and a space
+  ldir           ; :CMDR and a space
   xor a
   call runPan    ; the left panel
   ld a,SPACE
@@ -556,4 +556,4 @@ ComTx:    DB    "COM"
 CmdTx:    DB    "CMD"
 SvcTx:    DB    "SVC"
 ExtName:  DB    "TC      EXT"
-BackTx:   DB    ":TECO "
+BackTx:   DB    ":CMDR "

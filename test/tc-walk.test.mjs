@@ -1,4 +1,5 @@
-// KG-TC7: one session with Tec Commander from the standard shell, on the
+import { tecos } from "../tools/platform.mjs";
+// KG-TC7: one session with Commander from the standard shell, on the
 // LCD with matrix keys. Edit and save a file, mark a group, put another
 // volume on the other panel, copy the group, rename, move and delete the
 // copies, stop a batch with a key, reset and read every file back from the
@@ -8,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KEY, ctrl, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, queueKey, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
-import { withTransient } from "./lib/transient.mjs";
+const { withTransient } = await tecos("test/lib/transient.mjs");
 
 const RET = Uint8Array.from([0x1e, 0x72, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints r
 const WORK = { "ONE.TXT": textFile("one\n"), "TWO.TXT": textFile("two\n"), "BIG.DAT": data(128 * 40, 3), "RET.COM": RET };
@@ -120,7 +121,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.ok(same(c[done[0]], b[done[0]]), `C:${done[0]} byte for byte`);
 
   // Start again on WORK and SPARE, read the saved text, run a program and return to it.
-  launch(m, "TECO B: C:");
+  launch(m, "CMDR B: C:");
   assert.equal(rows(m)[3], "→B:WORK      C:SPARE");
   to(m, 0, "ONE.TXT");
   press(m, KEY.VIEW, undefined, waiting);
@@ -130,7 +131,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   const before = m.text(0).length;
   const from = m.cycles;
   press(m, KEY.ENTER, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TECO B:RET\.COM C:\r\n$/);
+  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:CMDR B:RET\.COM C:\r\n$/);
   assert.equal(names(m, 0)[panel(m, 0).cursor], "RET.COM", "the cursor on the program");
   press(m, KEY.TAB);
   assert.equal(rows(m)[3], " B:WORK     →C:SPARE", "both volumes as they were");

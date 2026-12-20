@@ -1,4 +1,5 @@
-// Tec Commander's editor entry and direct return. V and E read the
+import { tecos } from "../tools/platform.mjs";
+// Commander's editor entry and direct return. V and E read the
 // current file into the text at TC's WsEnd and enter the editor in TC's own
 // image, which returns directly: unchanged, cancelled or a save that a
 // protected drive refuses. Nothing is written, nothing warm boots or
@@ -12,9 +13,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { volume } from "./lib/fixtures.mjs";
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import { GUARD, KEY, bytes, edSym, cgram, enter, failReads, inEditor, launch, lowered, measure, press, quit, returned, rows, settle, tcCard, tcMachine, tcSym, textFile, type, visits, waiting } from "./lib/tc.mjs";
-import { transient, withTransient } from "./lib/transient.mjs";
+const { transient, withTransient } = await tecos("test/lib/transient.mjs");
 
 const blank = " ".repeat(20);
 const note = (text) => ` ${text}`.padEnd(20);
@@ -338,12 +339,12 @@ test("a failed descriptor read at entry refuses with no volume and leaves the co
   assert.ok(fault.failed > 0, "the descriptor read was rejected");
   assert.deepEqual(t.seen, { WBOOTR: 0, BDDEF: 0, CHDROP: 0, [tcSym("CGPUT")]: 0 }, "no abort, and the glyphs never taken");
   m.runUntil(() => m.ready(), 400_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /TECO: no volume/);
+  assert.match(rows(m).join(""), /CMDR: no volume/);
   assert.deepEqual(cgram(m), guest);
   assert.ok(transient(m));
   const from = m.output.length;
-  m.typeMatrix("DIR TECO.COM\r");
+  m.typeMatrix("DIR CMDR.COM\r");
   m.runUntil(() => m.ready(), 400_000_000, "DIR after the refusal");
-  assert.ok(m.text(from).includes("TECO"), "the card read at the next command");
+  assert.ok(m.text(from).includes("CMDR"), "the card read at the next command");
   assert.deepEqual(m.violations, []);
 });

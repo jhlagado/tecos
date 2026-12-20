@@ -1,4 +1,5 @@
-// Tec Commander's tests: TECO.COM built by TAS, cards for them
+import { tecos } from "../../tools/platform.mjs";
+// Commander's tests: CMDR.COM built by TAS, cards for them
 // and a machine with the 20 x 4 LCD and the matrix keyboard, keys pressed on
 // the matrix, and counters for the SD card, the BDOS and the stack while TC
 // runs.
@@ -6,10 +7,10 @@
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createContainer, parseContainer, volumePayload } from "../../tools/lib/container.mjs";
-import { CpmVolume } from "../../tools/lib/cpmfs.mjs";
-import { tcBuild } from "../../tools/tc.mjs";
-import { ROOT, boot, volume } from "./fixtures.mjs";
+const { createContainer, parseContainer, volumePayload } = await tecos("tools/lib/container.mjs");
+const { CpmVolume } = await tecos("tools/lib/cpmfs.mjs");
+import { tcBuild } from "../../tools/build.mjs";
+const { ROOT, boot, volume } = await tecos("test/lib/fixtures.mjs");
 
 export const TC = await tcBuild();
 const S = TC.symbols;
@@ -30,7 +31,7 @@ export const KEY = {
   MOVE: [0x19, 2], DRIVE: [0x1a, 2], DEL: [0x1b, 2], QUIT: [0x13, 2],
 };
 
-/** A card of VOLUMES ({ geometry, label, mount, files }) with TECO.COM, or TC, on A:. */
+/** A card of VOLUMES ({ geometry, label, mount, files }) with CMDR.COM, or TC, on A:. */
 export function tcCard(volumes, tc = TC.bytes) {
   const image = createContainer(volumes.map(({ files, ...v }) => v));
   for (const v of volumes) {
@@ -41,7 +42,7 @@ export function tcCard(volumes, tc = TC.bytes) {
       disk.write(name, bytes, { system, readOnly });
     }
   }
-  volume(image, "A").write("TECO.COM", tc);
+  volume(image, "A").write("CMDR.COM", tc);
   return image;
 }
 
@@ -132,7 +133,7 @@ export const waiting = (m) => (m.pc === tcSym("CONIN") || m.pc === edSym("CONIN"
 export const inEditor = (m) => m.pc === edSym("CONIN");
 
 /** Type LINE at M's prompt and run until TC's first instruction. */
-export function enter(m, line = "TECO") {
+export function enter(m, line = "CMDR") {
   m.typeMatrix(`${line}\r`);
   m.runUntil(() => m.pc === 0x100, 400_000_000, "TC's entry");
 }
@@ -141,7 +142,7 @@ export function enter(m, line = "TECO") {
 export const settle = (m) => m.runUntil(() => polling(m), 400_000_000, "TC's first key wait");
 
 /** Type TC at M's prompt and run until its first screen waits for a key. */
-export function launch(m, line = "TECO") {
+export function launch(m, line = "CMDR") {
   enter(m, line);
   settle(m);
 }
@@ -267,7 +268,7 @@ export const GUARD = 0xa5;
  * workspace or the jump a guard but that jump. Returns the entry SP, the
  * return address, the trampoline's visits and the guarded bytes as set.
  */
-export function lowered(m, ceiling, line = "TECO") {
+export function lowered(m, ceiling, line = "CMDR") {
   enter(m, line);
   const bdos = m.read(6) | (m.read(7) << 8);
   const end = tcSym("IMAGEEND"), top = Math.max(tcSym("WSEND"), ceiling + 3) + 32;

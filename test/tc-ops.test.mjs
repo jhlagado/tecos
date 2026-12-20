@@ -1,4 +1,5 @@
-// KG-TC4C: Tec Commander's R rename and Backspace delete. TECO.COM, built by TAS, on
+import { tecos } from "../tools/platform.mjs";
+// KG-TC4C: Commander's R rename and Backspace delete. CMDR.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. R renames one file in place
 // to a typed name and refuses a bad, wild, existing or hidden name, protection
 // and more than one mark with nothing written. A rename refused part way names
@@ -10,8 +11,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dirBlocks } from "./lib/coalesce.mjs";
-import { volume } from "./lib/fixtures.mjs";
+const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import {
   queueKey, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
   press, protect, lowered, waiting, inEditor, quit, reboot, rows, state, tcCard, tcMachine, tcSym, type,
@@ -278,7 +279,7 @@ test("Backspace names the first file, count and the volume, deletes current, mar
   let t = del(m);
   cost("Backspace delete of one record", t);
   assert.equal(rows(m)[3], noteRow("Deleted"));
-  assert.equal(names(m, 0)[panel(m, 0).cursor], "TECO.COM", "the cursor keeps its place");
+  assert.equal(names(m, 0)[panel(m, 0).cursor], "CMDR.COM", "the cursor keeps its place");
   assert.equal(filesOf(image, "A")["NOTE.TXT"], undefined);
   to(m, 0);
   press(m, KEY.DOWN, KEY.SHIFT);
@@ -289,12 +290,12 @@ test("Backspace names the first file, count and the volume, deletes current, mar
   t = measure(m, () => hit(m, "Y"));
   cost("Backspace delete of three ranged files", t);
   assert.equal(rows(m)[3], noteRow("Deleted", "3/3"));
-  assert.deepEqual(names(m, 0), ["TECO.COM"]);
+  assert.deepEqual(names(m, 0), ["CMDR.COM"]);
   assert.deepEqual(marks(m, 0), []);
   assert.deepEqual(state(m, 1), { marks: ["KEEP.DAT"], cursor: "KEEP.DAT" }, "the other panel kept");
   quit(m);
   reboot(m);
-  assert.deepEqual(names(m, 0), ["TECO.COM"]);
+  assert.deepEqual(names(m, 0), ["CMDR.COM"]);
   intact(image, {});
 });
 

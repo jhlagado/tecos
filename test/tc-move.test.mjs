@@ -1,4 +1,5 @@
-// KG-TC4C: Tec Commander's M move and its batches. TECO.COM, built by TAS, on
+import { tecos } from "../tools/platform.mjs";
+// KG-TC4C: Commander's M move and its batches. CMDR.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. M acts at once: it copies
 // each file as C does and deletes the source only after the copy is verified,
 // closed and flushed. It refuses the same volume and protection of either
@@ -11,8 +12,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dirBlocks } from "./lib/coalesce.mjs";
-import { volume } from "./lib/fixtures.mjs";
+const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import {
   queueKey, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect,
   quit, reboot, rows, state, tcCard, tcMachine, tcSym, waiting,
@@ -127,7 +128,7 @@ test("M moves marked files to the other volume, each source deleted after its ve
   cost("M move of three small files", t);
   assert.equal(rows(m)[3], noteRow("Moved", "3/3"));
   assert.equal(t.bdos[19], 3, "one delete a file");
-  assert.deepEqual(names(m, 0), ["BIG.DAT", "TECO.COM"]);
+  assert.deepEqual(names(m, 0), ["BIG.DAT", "CMDR.COM"]);
   assert.deepEqual(state(m, 0), { marks: [], cursor: "BIG.DAT" });
   assert.deepEqual(state(m, 1), { marks: ["KEEP.DAT"], cursor: "KEEP.DAT" }, "B: by name");
   const one = measure(m, () => f6(m));
@@ -135,7 +136,7 @@ test("M moves marked files to the other volume, each source deleted after its ve
   assert.equal(rows(m)[3], noteRow("Moved"));
   quit(m);
   reboot(m);
-  assert.deepEqual(names(m, 0), ["TECO.COM"]);
+  assert.deepEqual(names(m, 0), ["CMDR.COM"]);
   const b = filesOf(image, "B");
   for (const [n, bytes] of Object.entries(SOURCE)) assert.ok(b[n].equals(Buffer.from(bytes)), `B:${n} after a reset`);
   for (const d of ["A", "B"]) assert.deepEqual(volume(image, d).verify(), []);

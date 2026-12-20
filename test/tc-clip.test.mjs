@@ -1,3 +1,4 @@
+import { tecos } from "../tools/platform.mjs";
 // KG-TC8: the editor's line selection and its clipboard. Shift with Up or
 // Down selects whole lines, shown by a * in each row's last cell. Ctrl-C
 // copies them to TC.CLP on the edited file's drive in LIVE's form (lines
@@ -8,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { volume } from "./lib/fixtures.mjs";
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import { KEY, body, cardWrites, ctrl, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const pad = (t) => t.padEnd(20);

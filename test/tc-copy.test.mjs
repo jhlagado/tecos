@@ -1,4 +1,5 @@
-// KG-TC4A: Tec Commander's verified single copy. TECO.COM, built by TAS, on
+import { tecos } from "../tools/platform.mjs";
+// KG-TC4A: Commander's verified single copy. CMDR.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. C names the file or count
 // and both volumes and copies at once: the marked files, or the current one.
 // It refuses the same volume, a read-only destination, a changed source or
@@ -16,8 +17,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dirBlocks } from "./lib/coalesce.mjs";
-import { volume } from "./lib/fixtures.mjs";
+const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import { hit, KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, noteRow, press, queueKey, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const F5 = KEY.COPY;

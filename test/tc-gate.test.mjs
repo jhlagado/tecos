@@ -1,4 +1,5 @@
-// KG-TC6: what happens around Tec Commander's launch and return when the
+import { tecos } from "../tools/platform.mjs";
+// KG-TC6: what happens around Commander's launch and return when the
 // program or the line does something else: Ctrl+C, a BDOS error, TED, a
 // program that submits its own line, a startup script, a conditional piece,
 // a read-only system volume, a volume changed by the line and a resident
@@ -11,10 +12,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import { KEY, bytes, enter, launch, press, quit, rows, settle, tcCard, tcMachine, waiting } from "./lib/tc.mjs";
-import { withTransient } from "./lib/transient.mjs";
-import { TEST_CLOCK, romFor, service, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
-import { Machine } from "./lib/machine.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+const { withTransient } = await tecos("test/lib/transient.mjs");
+const { TEST_CLOCK, romFor, service, startupFile, volume, withDisplay } = await tecos("test/lib/fixtures.mjs");
+const { Machine } = await tecos("test/lib/machine.mjs");
+const { check, pinned } = await tecos("test/lib/inputs.mjs");
 
 const z = (s) => [...s].map((c) => c.charCodeAt(0));
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -82,7 +83,7 @@ function sound(m) {
   const before = m.text(0).length;
   enter(m, "ECHO still here");
   m.runUntil(() => /still here\r\n[A-P]:\w*>$/.test(m.text(before)), 100_000_000, "ECHO at the prompt");
-  launch(m, "A:TECO");
+  launch(m, "A:CMDR");
   assert.equal(rows(m)[3], "→B:WORK     A:SYSTEM", "Commander again, from the program's drive");
   assert.equal(rows(m)[0], row(">", "RET.COM", 128), "and the drive reads");
   press(m, KEY.TAB);
@@ -142,7 +143,7 @@ test("TED opens a file by TC.EXT and by Ctrl with Enter on TED.COM, and Ctrl+Q r
   press(m, KEY.ENTER, undefined, inTed);
   assert.match(m.text(before), /B:WORK>TED B:NOTE\.TXT\r\n/, "TC.EXT's command with the file");
   out();
-  assert.match(m.text(before), /B:WORK>A:TECO A: B:NOTE\.TXT\r\n/);
+  assert.match(m.text(before), /B:WORK>A:CMDR A: B:NOTE\.TXT\r\n/);
   assert.ok(rows(m).includes(row(">", "NOTE.TXT", 128)), "the cursor on the file again");
 
   press(m, KEY.TAB); // the left panel, with NOTE.TXT under the right one's cursor
@@ -153,7 +154,7 @@ test("TED opens a file by TC.EXT and by Ctrl with Enter on TED.COM, and Ctrl+Q r
   press(m, KEY.ENTER, undefined, inTed);
   assert.match(m.text(before), /A:SYSTEM>TED\.COM B:NOTE\.TXT\r\n/);
   out();
-  assert.match(m.text(before), /A:SYSTEM>A:TECO A:TED\.COM B:\r\n/);
+  assert.match(m.text(before), /A:SYSTEM>A:CMDR A:TED\.COM B:\r\n/);
   assert.ok(rows(m).some((r) => r.startsWith(">TED.COM")), "the cursor on TED.COM again");
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -161,17 +162,17 @@ test("TED opens a file by TC.EXT and by Ctrl with Enter on TED.COM, and Ctrl+Q r
 
 test("Commander started by STARTUP.CMD runs a program and returns, and Q goes on with the script", () => {
   const image = card({ shell: false });
-  volume(image, "A").write("STARTUP.CMD", startupFile("ECHO first", "TECO B:", "ECHO after"));
+  volume(image, "A").write("STARTUP.CMD", startupFile("ECHO first", "CMDR B:", "ECHO after"));
   withDisplay(image, { matrix: true });
   const { rom, symbols } = romFor();
   const m = new Machine({ rom, symbols, sdImage: image, ramFill: 0, highCapacity: true, matrix: true, mains: 2, expands: 2, clock: TEST_CLOCK });
   settle(m);
-  assert.match(m.text(0), /first\r\nA:SYSTEM>TECO B:\r\n$/);
+  assert.match(m.text(0), /first\r\nA:SYSTEM>CMDR B:\r\n$/);
   assert.equal(rows(m)[3], "→B:WORK     A:SYSTEM", "the script's tail names the left panel");
   to(m, "RET.COM");
   let before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TECO B:RET\.COM A:\r\n$/);
+  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:CMDR B:RET\.COM A:\r\n$/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   before = m.text(0).length;
   quit(m);
@@ -184,9 +185,9 @@ test("an & piece typed after the program runs only when it succeeds, a ! piece a
   const m = machine();
   press(m, KEY.TAB);
   for (const [name, tail, shown] of [
-    ["RET.COM", " &echo yes", /RET\.COM\r\nr\r\nB:WORK>echo yes\r\nyes\r\nB:WORK>A:TECO A: B:RET\.COM\r\n$/],
-    ["FAIL.COM", " &echo no", /B:WORK>FAIL\.COM\r\nB:WORK>A:TECO A: B:FAIL\.COM\r\n$/],
-    ["FAIL.COM", " !echo always", /B:WORK>FAIL\.COM\r\nB:WORK>echo always\r\nalways\r\nB:WORK>A:TECO A: B:FAIL\.COM\r\n$/],
+    ["RET.COM", " &echo yes", /RET\.COM\r\nr\r\nB:WORK>echo yes\r\nyes\r\nB:WORK>A:CMDR A: B:RET\.COM\r\n$/],
+    ["FAIL.COM", " &echo no", /B:WORK>FAIL\.COM\r\nB:WORK>A:CMDR A: B:FAIL\.COM\r\n$/],
+    ["FAIL.COM", " !echo always", /B:WORK>FAIL\.COM\r\nB:WORK>echo always\r\nalways\r\nB:WORK>A:CMDR A: B:FAIL\.COM\r\n$/],
   ]) {
     to(m, name);
     commandLine(m);
@@ -212,7 +213,7 @@ test("a line that names no program is refused by the ROM and Commander still ret
   assert.equal(rows(m)[1], "none.com_".padEnd(20));
   const before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>none\.com\r\nNONE\.COM\?\r\nB:WORK>A:TECO A: B:RET\.COM\r\n$/);
+  assert.match(m.text(before), /B:WORK>none\.com\r\nNONE\.COM\?\r\nB:WORK>A:CMDR A: B:RET\.COM\r\n$/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)), "the cursor on the program it was on");
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -224,7 +225,7 @@ test("with the system volume read-only a program still runs and Commander return
   to(m, "RET.COM");
   const before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:TECO A: B:RET\.COM\r\n$/);
+  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:CMDR A: B:RET\.COM\r\n$/);
   assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -239,10 +240,10 @@ test("a line that puts another volume on the panel's drive returns to that volum
   m.runUntil(() => waiting(m), 100_000_000, "the line typed");
   const before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>cd b:more\r\nB:MORE>A:TECO A: B:RET\.COM\r\n$/);
+  assert.match(m.text(before), /B:WORK>cd b:more\r\nB:MORE>A:CMDR A: B:RET\.COM\r\n$/);
   assert.deepEqual(rows(m), [row(">", "OTHER.TXT", 128), " ".repeat(20), " ".repeat(20), " A:SYSTEM    →B:MORE"]);
   press(m, KEY.TAB);
-  assert.ok(rows(m).some((r) => r.startsWith(">A1.TXT") || r.startsWith(">TECO.COM") || r.startsWith(">SHELL.COM")), "the left panel lists the system volume");
+  assert.ok(rows(m).some((r) => r.startsWith(">A1.TXT") || r.startsWith(">CMDR.COM") || r.startsWith(">SHELL.COM")), "the left panel lists the system volume");
   quit(m);
   assert.deepEqual(m.violations, []);
 });
@@ -281,7 +282,7 @@ test("Enter loads a selected .SVC on the active drive and returns to the same fi
   to(m, "RES.SVC");
   const before = m.text(0).length;
   away(m);
-  assert.match(m.text(before), /B:WORK>RES\.SVC\r\n[^]*B:WORK>A:TECO A: B:RES\.SVC\r\n/);
+  assert.match(m.text(before), /B:WORK>RES\.SVC\r\n[^]*B:WORK>A:CMDR A: B:RES\.SVC\r\n/);
   assert.ok(rows(m).includes(row(">", "RES.SVC", Math.ceil(body.length / 128) * 128)));
   assert.equal(word(m, 6), (top & 0xff00) - 0x100, "the service has taken a resident page");
   assert.deepEqual(owners(m), [{ page: word(m, 6) >> 8, name: "RES" }]);

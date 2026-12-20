@@ -1,5 +1,6 @@
-// KG-TC4B: Tec Commander's quick save. Confirming a save hands the edited text to
-// TECO.COM, which writes NAME.$$$, closes and flushes it, reads every record and
+import { tecos } from "../tools/platform.mjs";
+// KG-TC4B: Commander's quick save. Confirming a save hands the edited text to
+// CMDR.COM, which writes NAME.$$$, closes and flushes it, reads every record and
 // the end of file back against the text, renames NAME.EXT to NAME.BAK and
 // NAME.$$$ to NAME.EXT, checks both names and the record count, deletes the
 // NAME.BAK it made and returns to both panels, each read again with its
@@ -16,8 +17,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dirBlocks } from "./lib/coalesce.mjs";
-import { volume } from "./lib/fixtures.mjs";
+const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
+const { volume } = await tecos("test/lib/fixtures.mjs");
 import { KEY, cardWrites, inEditor, launch, measure, edSym, press, quit, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const pad = (t) => t.padEnd(20);
@@ -250,7 +251,7 @@ test("repeated saves on two panels showing one volume: both read again, sizes, c
       assert.equal(p.cursor, "NOTE.TXT", `save ${i + 1}: panel ${n}'s cursor`);
       assert.deepEqual(marked(p), marks[n], `save ${i + 1}: panel ${n}'s marks`);
     }
-    assert.deepEqual(Object.keys(filesOf(image, "A")).sort(), ["KEEP.DAT", "NOTE.TXT", "OTHER.TXT", "TECO.COM"]);
+    assert.deepEqual(Object.keys(filesOf(image, "A")).sort(), ["CMDR.COM", "KEEP.DAT", "NOTE.TXT", "OTHER.TXT"]);
   }
   assert.equal(filesOf(image, "A")["NOTE.TXT"].length, 128, "an empty text keeps its 1Ah record");
   quit(m);

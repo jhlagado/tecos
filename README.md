@@ -1,6 +1,6 @@
-# Tec Commander
+# Commander
 
-Tec Commander shows one of two file panels on the 20 × 4 LCD. A hollow
+Commander shows one of two file panels on the 20 × 4 LCD. A hollow
 triangle points to the current file and fills in when the file is
 marked. Each row shows the full filename and the space used in
 128-byte records. Large sizes appear in K. Each panel keeps its own
@@ -10,18 +10,33 @@ Press Tab to see the destination.
 
 ## Standalone use
 
-Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
-available. `TECO.COM` is on every boot volume of the starter card, so
-type `TECO` at the prompt. To try a build of your own, put
-`build/tc/TECO.COM` on a card. The one file holds the file browser and
-the editor.
+Put `dist/CMDR.COM` on a Tecos card and type `CMDR` at the prompt.
+The one file holds the browser and the quick editor. Use a Tecos ROM
+with CSI Ctrl+arrow support for keyboard paging and navigation.
 
-`TECO B: C:` opens B: on the left and C: on the right, and `TECO B: B:`
-opens B: on both. A file name on either one, as in `TECO B: C:NOTE.TXT`,
+`CMDR B: C:` opens B: on the left and C: on the right, and `CMDR B: B:`
+opens B: on both. A file name on either one, as in `CMDR B: C:NOTE.TXT`,
 makes that panel active with the cursor on the file. A command line
-can end with `!TECO` and these words
+can end with `!CMDR` and these words
 to come back to the same place after a program. If either drive is
 not mounted, Commander starts as it does with no words at all.
+
+## Build and test
+
+Use Node 22 or later and the Tecos commit in `tecos.json`. Put the
+checkout in `.inputs/tecos` or set `TECOS_DIR` to its absolute path.
+Prepare the pinned TAS inputs using that checkout's README.
+
+```sh
+npm ci
+npm run build
+```
+
+The build writes `build/CMDR.COM` and `build/cmdr.sym.json`.
+Run `npm ci`, `npm run build` and `npm run media` in the Tecos
+checkout to prepare the emulator and card fixtures, then run
+`npm run test:strict` here. The emulator tests exercise the
+matrix keyboard, the LCD and file operations on card images.
 
 | Key | Action |
 | --- | --- |
@@ -113,7 +128,7 @@ read from the board's keyboard.
 Commander does not come back when the program stops on a disk error
 or Ctrl+C, or hands the system a command line of its own. You are
 left at the prompt, on the program's drive while it is mounted.
-Type `TECO` to return, with its drive as in `A:TECO` when it is not on
+Type `CMDR` to return, with its drive as in `A:CMDR` when it is not on
 the current drive or A:. Under a startup script the script's next
 line runs first. A script after the first command in a line runs
 after Commander has come back and been left again.
