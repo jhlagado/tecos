@@ -298,28 +298,8 @@ bldAsk:
   ld hl,Dma
   ld (hl),0      ; An empty answer, if
                  ; nothing fills it.
-
-; The root's file, on the session's
-; drive.
-
-  ld hl,SesRot
-  ld a,(hl)
-  cp ' '         ; Blanks: no root.
-  jr z,.buf
-  ld de,TraFcb+1
-  ld bc,11
-  ldir
-  ld a,(SesDrv)
-  ld (TraFcb),a
-  xor a          ; The Fcb's other 24
-                 ; bytes go to zero.
-  ld b,24
-  call cleFcbTa
-  ld c,15        ; Open: is it there?
-  rst $18
-  inc a          ; 255, not found, goes
-                 ; to zero.
-  jr z,.buf
+  call rotOpn
+  jr z,.buf      ; No root that opens.
   ld hl,SesRot
   ld de,Fcb+1
   ld b,11
@@ -385,10 +365,13 @@ bldAsk:
   ld (hl),'M'
 
 .typ:
-  ld de,BldNam+8
-  call lanFnd
+  call bldLin    ; Its line, as a test.
+  ld a,STANOS
+  jr c,.end      ; A ! or & in the name
+                 ; would split it.
   ret z          ; A source: built.
-  ld a,STANOS    ; Any other type.
+                 ; Any other type ends
+                 ; on No source.
 
 .end:
   ld (Status),a
@@ -399,6 +382,53 @@ bldAsk:
 .esc:
   pop hl
   jp comRen
+
+; Opens the root on the session's
+; drive. Takes nothing. Returns zero
+; clear if the root is set and its file
+; opens. Changes A, BC, DE, HL.
+
+rotOpn:
+  ld hl,SesRot
+  ld a,(hl)
+  cp ' '         ; Blanks: no root.
+  ret z
+  ld de,TraFcb+1
+  ld bc,11
+  ldir
+  ld a,(SesDrv)
+  ld (TraFcb),a
+  xor a          ; The Fcb's other 24
+                 ; bytes go to zero.
+  ld b,24
+  call cleFcbTa
+  ld c,15        ; Open: is it there?
+  rst $18
+  inc a          ; 255, not found, goes
+                 ; to zero.
+  ret
+
+; Expands BldNam's build line into the
+; Dma, by its type's row in LanTab.
+; Takes BldNam. Returns zero clear for a
+; type not in the table, else carry for
+; a name with a ! or & that would split
+; the line. Changes A, BC, DE, HL.
+
+bldLin:
+  ld hl,BldNam
+  ld (ScratchA),hl
+  ld de,BldNam+8
+  call lanFnd
+  ret nz         ; Not a source.
+  ld a,(hl)      ; The build line's
+                 ; template.
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ld de,Dma      ; Function 47 takes its
+                 ; line from the Dma.
+  jp bldTxt
 
 ; Writes the session, which a key's save
 ; left to the key, then shows the status
@@ -448,27 +478,9 @@ bldGo:
   call bldAsk    ; BldNam, before
                  ; anything is saved.
   call keySav
-  ld hl,BldNam
-  ld (ScratchA),hl
-  ld de,BldNam+8
-  call lanFnd    ; HL at its build word:
-                 ; bldAsk found the row.
-  ld a,(hl)      ; The build line's
-                 ; template.
-  inc hl
-  ld h,(hl)
-  ld l,a
-  ld de,Dma      ; Function 47 takes its
-                 ; line from the Dma.
-  call bldTxt    ; The chained line, now
-                 ; at the Dma.
-  jp c,bldNoq    ; A ! or & in the name
-                 ; would split the line.
-  ld hl,BldNam   ; Saved and on the
-                 ; line: the root.
-  ld de,SesRot
-  ld bc,11
-  ldir
+  call bldLin    ; The chained line, now
+                 ; at the Dma: bldAsk
+                 ; tried it.
   xor a          ; Clear, so that Status
                  ; reports this write.
   ld (Status),a
@@ -485,6 +497,11 @@ bldGo:
   jp z,bldSta    ; No record: the key
                  ; stays, the flag
                  ; unset.
+  ld hl,BldNam   ; Saved, and TED.ERR
+                 ; written: the root,
+  ld de,SesRot   ; with the chain.
+  ld bc,11
+  ldir
   ld hl,BldNam   ; NAME.COM, for the
                  ; run.
   ld de,SesBlt

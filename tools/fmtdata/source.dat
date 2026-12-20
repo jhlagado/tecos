@@ -78,7 +78,7 @@
       "path": "ted/src/prjbuild.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "7bb665cf46acfb6b114afd4f07770c08249eaefd0c5be9b22bbab3af1db2c7c7"
+      "sha256": "95007ab0c53669821e2d20d0f7a2389c5b36c91e688644b2a4d53e5aba8765b1"
     },
     {
       "path": "ted/src/prjfiles.asm",
@@ -138,13 +138,13 @@
       "path": "ted/src/start.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "d413219a10248eafb034eba49ea69aae17eab22c367c3c94f1e9dda981392d9d"
+      "sha256": "ecc56ea0922d4cf98b7e6445831a3e47af40a5df96262f69a2e324a875f37700"
     },
     {
       "path": "ted/src/startplc.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "1bab6af7a5f19cd5d6a3016218ebccdfb30b64f98016c3c2f842000409988acc"
+      "sha256": "e754299c1dc5fd50a2dd2f3af9beb8e6559556cb743803581fafcc62ed64e960"
     },
     {
       "path": "ted/src/startprj.asm",
@@ -156,7 +156,7 @@
       "path": "ted/src/startses.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "0f88576c8af20f9a16ea85ade6b1711a0f34eb39b80737eb776ce224fd30f1e2"
+      "sha256": "ec0af7ba7c7df1dcd74af0f18920083c4741fe7923c3b6bd222aaaa21b183ddd"
     },
     {
       "path": "ted/src/ted.asm",

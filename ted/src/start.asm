@@ -126,8 +126,7 @@ staRtup:
   call stWait    ; Only after a run
                  ; key's program.
   xor a          ; This start has used
-                 ; the chain and place
-                 ; flags.
+                 ; the place flag.
   ld (SesFl2),a
   call stZfil    ; The record's bytes in
                  ; their final form.

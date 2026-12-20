@@ -77,8 +77,8 @@ stSes:
 
   ld (SesPtp),hl
   xor a          ; The second flags.
-  ld (SesFl2),a  ; No place and no
-                 ; chain.
+  ld (SesFl2),a  ; No place to
+                 ; restore.
   ret
 
 ; Takes the build's result: TED.ERR

@@ -119,15 +119,15 @@ stNote:
   ld (StSta),a
   ret
 
-; No work file: the root, then the
-; only .ASM.
+; No work file: the root if its file
+; opens, then the only .ASM.
 
 stCh3:
   call stNote    ; The text shows here
                  ; too, and only here.
+  call rotOpn    ; On the session's
+                 ; drive, read by stSes.
   ld hl,SesRot   ; The remembered root.
-  ld a,(hl)
-  cp ' '
   jr nz,stSetf   ; The root is the file.
   ld de,Dma      ; The search returns
                  ; directory records
