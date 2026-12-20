@@ -6,9 +6,12 @@
     "node": ">=20"
   },
   "scripts": {
+    "build": "node tools/build.mjs ../tas build/TAS.COM && node tools/build-rtl.mjs build/BASEC.RTL build/rtl.inc && node tools/compiler.mjs ../tas build/TAS.COM && node test/layout.mjs",
+    "test:editor": "node test/base.mjs ../tecos --editor",
+    "test:card": "node test/card.mjs ../tecos",
     "check": "node tools/check-spec.mjs",
     "model": "node tools/model.mjs",
-    "test": "node test/spec.test.mjs && node test/numeric-model.test.mjs && node test/numeric-contract.test.mjs && node test/template-provenance.test.mjs && node test/corpus-evidence.test.mjs && node test/numeric-binding.test.mjs && node test/numeric-provenance.test.mjs && node test/numeric-artifact.test.mjs && node test/arithmetic-binding.test.mjs && node test/expression-artifact.test.mjs && node test/floor-binding.test.mjs && node test/int-artifact.test.mjs && node test/declaration-columns.test.mjs && node test/logic-binding.test.mjs && node test/range-pipeline.test.mjs",
+    "test": "node test/debug-map.test.mjs && node test/spec.test.mjs && node test/numeric-model.test.mjs && node test/numeric-contract.test.mjs && node test/template-provenance.test.mjs && node test/corpus-evidence.test.mjs && node test/numeric-binding.test.mjs && node test/numeric-provenance.test.mjs && node test/numeric-artifact.test.mjs && node test/arithmetic-binding.test.mjs && node test/expression-artifact.test.mjs && node test/floor-binding.test.mjs && node test/int-artifact.test.mjs && node test/declaration-columns.test.mjs && node test/logic-binding.test.mjs && node test/range-pipeline.test.mjs",
     "model:numerics": "node tools/numeric-model.mjs",
     "study:f32": "node tools/f32-study.mjs",
     "model:formats": "node tools/basic-number-formats.mjs",

@@ -1,6 +1,6 @@
 # Transient native tokenizer
 
-`src/lex.asm` crunches one validated, zero-ended source body in place. It is a
+`src/compiler/lex.asm` crunches one validated, zero-ended source body in place. It is a
 compiler component, not a runtime interpreter. The compiler calls it after
 reading each canonical editor-normalized line in every source scan. Its
 statement dispatcher consumes token bytes for PRINT, END, GOTO, GO TO and REM;
@@ -19,7 +19,7 @@ outside the selected ASCII input profile.
 tokenizes BASIC nor compiles a program on the host. The native matcher preserves
 source/destination bounds, never grows the body and uses one scratch byte. Its
 buffer must be disjoint from code, immutable table, scratch and CPU stack; the
-helper is nonreentrant. `src/upper.asm` shares the existing ASCII fold routine.
+helper is nonreentrant. `src/compiler/upper.asm` shares the existing ASCII fold routine.
 Extracting it from command.asm preserves the delivered compiler byte-for-byte.
 
 Measured component costs are166instruction bytes,408vocabulary bytes and one

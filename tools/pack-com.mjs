@@ -1,5 +1,5 @@
 // Pack the compiler image into a self-extracting BAZC.COM. The loader and
-// decoder in src/unpack.asm are assembled by native TAS; this module only
+// decoder in src/compiler/unpack.asm are assembled by native TAS; this module only
 // chooses the packed bit stream and the addresses. The stream format:
 //   0, gamma(n), n literal bytes
 //   1, gamma(length-1), gamma(high+1), low byte    distance-1 = high*256+low
@@ -64,7 +64,7 @@ const constant=(s,name,v)=>{const re=new RegExp('^'+name+'( +)EQU   \\S+$','m');
 // The packed BAZC.COM for image, a TAS-built compiler that loads at 0100h,
 // whose stack ends at stackTop and starts at stackBase.
 export function packCompiler(h,image,{stackTop,stackBase}){
-  const src=readFileSync(new URL('../src/unpack.asm',import.meta.url),'utf8');
+  const src=readFileSync(new URL('../src/compiler/unpack.asm',import.meta.url),'utf8');
   const tokens=parse(image),{bytes:packed,marks}=encode(image,tokens);
   assert.deepEqual(decode(packed,image.length),Uint8Array.from(image),'the packed stream decodes to the image');
   const outEnd=0x100+image.length;

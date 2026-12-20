@@ -1,3 +1,4 @@
+import { compilerSource } from '../tools/sources.mjs'
 // Run from the BASEC root after building the development card.
 import { readFileSync as read } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -11,8 +12,8 @@ const { parseContainer, findVolume, volumePayload } = await import(
 const { CpmVolume } = await import(root + '/tools/lib/cpmfs.mjs')
 const rom = read(root + '/dist/tecos.rom'),
   symbols = symbolsFromD8(JSON.parse(read(root + '/dist/tecos.d8.json'))),
-  card = read(process.argv[3] ?? 'base/build/basec.img'),
-  s = JSON.parse(read('base/build/symbols.json'))
+  card = read(process.argv[3] ?? 'build/basec.img'),
+  s = JSON.parse(read('build/symbols.json'))
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 function vol(image, label = 'BASIC') {
   let v = findVolume(parseContainer(image), label)
@@ -128,7 +129,7 @@ function diagnostics() {
   attempt('10 PRINT "NEW"')
   return rows
 }
-const build = JSON.parse(read('base/compiler/compiler-build.json'))
+const build = JSON.parse(read('src/compiler/compiler-build.json'))
 const inputs = {
   compilerBytes: vol(card).read('BAZC.COM').length,
   libraryBytes: vol(card).read('BAZC.RTL').length,
@@ -141,10 +142,10 @@ const inputs = {
 }
 assert.equal(inputs.compiler, build.compilerSha256)
 assert.equal(inputs.library, build.librarySha256)
-assert.equal(inputs.base, sha(read('base/build/BASE.COM')))
-assert.equal(sha(read('src/bazc.asm')), build.sourceSha256)
+assert.equal(inputs.base, sha(read('build/BASE.COM')))
+assert.equal(sha(read(compilerSource('bazc.asm'))), build.sourceSha256)
 for (const [name, hash] of Object.entries(build.includeSourceHashes)) {
-  assert.equal(sha(read('src/' + name)), hash, name)
+  assert.equal(sha(read(compilerSource(name))), hash, name)
 }
 const exits = diagnostics()
 const old = exits[0].binary, updated = exits[6].binary

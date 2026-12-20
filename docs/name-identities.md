@@ -1,6 +1,6 @@
 # Native variable identity scanner
 
-`src/names.asm` implements NAMEKEY for the native parser. It scans at most255
+`src/compiler/names.asm` implements NAMEKEY for the native parser. It scans at most255
 zero-ended transient body bytes at HL, skips the selected space/TAB whitespace,
 folds returned ASCII characters without changing source, consumes a full
 alphanumeric spelling and optional suffix, and leaves the next nonspace byte

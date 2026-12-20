@@ -1,4 +1,12 @@
-# Corpus status
+# BASEC checks
+
+Run `npm test` for the host checks. After [building](../docs/guide.md#build-and-test),
+use `node test/base.mjs ../tecos` for interpreter and editor checks
+and `node test/maths.mjs ../tecos` for numerical comparisons.
+The [development card](../docs/guide.md#development-card) checks the
+editor and native compiler together on a pinned version of Tecos.
+
+## Historical corpus status
 
 cases.json stores BASIC input and expected contract observations for each token. Every case is unexecuted. These are seed cases, not an exhaustive semantic suite or a historical oracle transcript. Qualification must resolve the historical-oracle-required entries and add independent adversarial cases before native acceptance. `npm test` checks only specification infrastructure and model arithmetic. It cannot certify a language implementation.
 

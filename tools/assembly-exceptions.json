@@ -1,5 +1,5 @@
 {
-  "src/data.asm": {
+  "src/compiler/data.asm": {
     "reason": "Existing literal/receipt data preserved exactly; fixed declaration columns may exceed40. Exact data-only exceptions; no instruction exceptions.",
     "lines": [
       "UseMsg:   DB    \"Usage: BAZC [d:]name\",13,10,\"$\"",

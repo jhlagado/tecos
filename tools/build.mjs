@@ -1,4 +1,4 @@
-// Run with node base/build.mjs /path/to/tas [TAS.COM].
+// Run with node tools/build.mjs /path/to/tas [TAS.COM].
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -9,10 +9,10 @@ const [tas, com] = process.argv.slice(2)
 assert(tas, 'supply the TAS checkout')
 const { assemble } = await import(resolve(tas, 'tools/tas.mjs'))
 const { symbols } = await import(resolve(tas, 'tools/dbg-sym.mjs'))
-const dir = fileURLToPath(new URL('src/', import.meta.url))
-const output = fileURLToPath(new URL('build/', import.meta.url))
+const dir = fileURLToPath(new URL('../src/base/', import.meta.url))
+const output = fileURLToPath(new URL('../build/', import.meta.url))
 const build = async () => {
-  const result = await assemble({ dir, root: 'baz.asm', out: 'BASE.COM', com })
+  const result = await assemble({ dir, root: 'base.asm', out: 'BASE.COM', com })
   assert.equal(result.code, 0, result.console.slice(-240))
   assert(result.dbg, 'missing debug symbols')
   return result

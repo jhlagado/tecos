@@ -4,7 +4,7 @@
 
 `BAZC.COM` is 13,824 file bytes. It is self-extracting: a 43-byte loader,
 the compiler image packed into 13,617 bytes, and an 82-byte decoder, all
-from `src/unpack.asm` and assembled by native TAS. The loader moves the
+from `src/compiler/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
 compiler as it was built before packing: 18,048 file bytes, 17,969 of
@@ -87,7 +87,7 @@ to 4300h. Integer multiply and divide took it 10 bytes past that, so the
 workspace is at 4400h. The `OUT` and `POKE` shortcut used 129 of the
 252 bytes that left spare, and the five additions from BASIC-80 moved
 the workspace to 4600h, and the fixes from their review to 4700h.
-Integer values in expressions, `src/wordcomp.asm`, moved it to 4800h.
+Integer values in expressions, `src/compiler/wordcomp.asm`, moved it to 4800h.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History

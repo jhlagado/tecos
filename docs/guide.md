@@ -64,6 +64,20 @@ makes a writable copy. The source, tokens, clipboard, variables, frames,
 arrays and strings share the available memory. Open keeps the old text
 until the new file has loaded successfully.
 
+## Program size
+
+With the top of memory at B600h, a fresh editor can open 24,083 bytes
+of listing plus one end marker. CR LF counts as one byte. The editor
+stores one carriage return per line ending. Disk padding does not count.
+Opening another file also needs room for the old text and clipboard.
+Save your changes, quit and start BASE with the new filename to use
+the full space.
+
+Run needs room for tokens, variables, arrays, strings and control
+frames. There is no single runnable source limit. For example, with
+extra DATA lines, BOUNCE ran at 19,164 bytes and LIFE at 15,832.
+Use the shell compiler for larger listings such as CAVERNS.
+
 ## Sequential I/O
 
 ```basic
@@ -109,7 +123,7 @@ Use numbered lines with LET, PRINT, INPUT, IF…THEN…ELSE, GOTO,
 GOSUB, FOR…NEXT, DATA, READ, RESTORE, DIM and DEF FN. Use % for
 integer variables and $ for strings. The language includes SQR,
 powers, trigonometry, string functions, arrays and sequential I/O.
-See [native calls](../docs/call.md) for DEF CALL, CALL and REG.
+See [native calls](call.md) for DEF CALL, CALL and REG.
 
 * SWAP is unavailable. The interpreter has no TED session or error file.
   BASIC programs can use ON ERROR GOTO, ERR, ERL and RESUME with a line
@@ -121,7 +135,7 @@ See [native calls](../docs/call.md) for DEF CALL, CALL and REG.
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and
   numeric INPUT. Results use 32-bit floating point with seven displayed
-  digits. See [maths accuracy](../docs/differences.md#d7-maths-functions-bz-14-bz-31-bz-32).
+  digits. See [maths accuracy](differences.md#d7-maths-functions-bz-14-bz-31-bz-32).
   Whole powers of exact powers of two also use repeated squaring for
   exponents beyond 64. Large trig arguments lose accuracy above about
   6,400 radians.
@@ -203,8 +217,8 @@ Use the Tecos d554dba checkout with its revision 48 media built.
 From the BASEC repository root run
 
 ```sh
-node base/card.mjs ../tecos base/build/basec-4c.img
-node ../tecos/tools/tecvol.mjs verify base/build/basec-4c.img
+node test/card.mjs ../tecos build/basec.img
+node ../tecos/tools/tecvol.mjs verify build/basec.img
 ```
 
 The card check compares the two assemblies with the files in dist/,
@@ -213,7 +227,7 @@ It tests replacement and a full WORK volume on separate copies.
 The channel checks run the same programs with Ctrl-R and Ctrl-B,
 remove the development tools before starting the generated COM and
 compare the files after reboot. To run only these checks, use
-`node base/card.mjs ../tecos --channels`.
+`node test/card.mjs ../tecos --channels`.
 The full check builds the saved TIMES listing with BASEC and runs the COM. Omit the
 image path to run just the checks. Use a new path to keep any previous
 card and saved work intact.
@@ -225,16 +239,16 @@ dependencies installed. Run these commands from the BASEC repository root.
 The assembler comes from the TAS revision used for this build.
 
 ```sh
-mkdir -p base/build
-git -C ../tas show f3c4001f2610017dacbac2b2cd5093ccf3e75a9b:dist/TAS.COM > base/build/TAS.COM
-node base/build.mjs ../tas base/build/TAS.COM
-node base/compiler.mjs ../tas base/build/TAS.COM
-node base/test.mjs ../tecos
-node base/maths.mjs ../tecos
+mkdir -p build
+git -C ../tas show f3c4001f2610017dacbac2b2cd5093ccf3e75a9b:dist/TAS.COM > build/TAS.COM
+npm run build
+node test/base.mjs ../tecos
+node test/maths.mjs ../tecos
 ```
 
-The build assembles twice, compares bytes and checks the memory layout
-and provisional 20 KiB ceiling. Copy `base/build/BASE.COM` to a test disk. The tests
+The build assembles both programs twice, regenerates the library and
+checks the three outputs against dist/. Keep the checkout’s symbolic
+links intact. The editor has a 20 KiB file limit. The tests
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.
 Run the test command with `--editor` for editing checks or `--games`

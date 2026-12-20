@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out]=process.argv.slice(2);await checkAssemblyStyle(root);
-const h=await createHarness(root,packet),source=readFileSync(new URL('../test/programs/edline.asm',import.meta.url),'utf8'),library=readFileSync(new URL('../src/editor.asm',import.meta.url),'utf8');
+const h=await createHarness(root,packet),source=readFileSync(new URL('../test/programs/edline.asm',import.meta.url),'utf8'),library=readFileSync(new URL('../src/compiler/editor.asm',import.meta.url),'utf8');
 const a=h.assemble(source,'EDLINE',{'EDITOR.ASM':library}),b=h.assemble(source,'EDLINE',{'EDITOR.ASM':library});assert.deepEqual(a.bytes,b.bytes);const tag=Buffer.from(a.bytes).indexOf('BZED');assert.ok(tag>0);const names=['MAIN','TICK','CHECK','INPUT'],sym=Object.fromEntries(names.map((n,i)=>[n,a.bytes[tag+4+i*2]|a.bytes[tag+5+i*2]<<8]));
 const cases=[
  ['',2,0],['   ',2,0],['0',0,0,0,''],['63999  ',0,0,63999,''],['10PRINT "A"',1,0,10,'PRINT "A"'],['1 0 PRINT "A"',1,0,10,'PRINT "A"'],['0 0 1 0',0,0,10,''],['1 2 3 4 5 6',2,1],['64000 END',2,1],['65535 END',2,1],['65536 END',2,1],['9999999999 END',2,1],['-1 END',2,1],['+1 END',2,1],['PRINT "X"',2,1],['\t10 END',1,0,10,'END'],['10\tPRINT "X"',1,0,10,'PRINT "X"'],['1\t0 PRINT "X"',1,0,10,'PRINT "X"'],['10.5',1,0,10,'.5'],['10:END',1,0,10,':END'],['10 "x Y"',1,0,10,'"x Y"'],['0'.repeat(255),0,0,0,''],['0'.repeat(249)+'63999 ',0,0,63999,'']

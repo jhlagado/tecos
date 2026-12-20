@@ -12,5 +12,5 @@ Keep the filenames intact. The editor reloads part of BASE.COM for
 Ctrl-B. The compiler looks for BASEC.RTL on the current drive and
 then the drive it launched from. The generated COM runs independently.
 
-See the [guide](../base/README.md) for editing, compiling, building
+See the [guide](../docs/guide.md) for editing, compiling, building
 from source and verifying a development card.

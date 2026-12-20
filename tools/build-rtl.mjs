@@ -1,4 +1,5 @@
-// Build BAZC.RTL, the runtime library the compiler copies modules from
+import { extensions } from './sources.mjs'
+// Build BASEC.RTL, the runtime library the compiler copies modules from
 // (BZ-22, BZ-25), and src/generated/rtl.inc, the directory the compiler is
 // assembled with. Module bytes come only from natively assembled sources:
 // the console, transfer and control templates and their native fixup
@@ -18,7 +19,7 @@ import {encodeFixups} from './numeric-binding-format.mjs';
 import {verifyLogicSources} from './logic-provenance.mjs';
 
 const [libraryOut,includeOut=new URL('../src/generated/rtl.inc',import.meta.url)]=process.argv.slice(2);
-assert.ok(libraryOut,'usage: build-rtl.mjs BAZC.RTL [rtl.inc]');
+assert.ok(libraryOut,'usage: build-rtl.mjs BASEC.RTL [rtl.inc]');
 // A stale logic manifest would package old module bytes: refuse it.
 verifyLogicSources(JSON.parse(readFileSync(new URL('../test/logic-binding.json',import.meta.url))),p=>readFileSync(new URL('../'+p,import.meta.url)));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -93,7 +94,7 @@ text+='\n; Each module: library offset, bytes plus\n; fixups, then bytes alone.\
 for(const d of dir)text+=`RL_${d.id}:\n  DW ${hex(d.offset)},${hex(d.total)},${hex(d.bytes)}\n`;
 // A symbol no compiler source names is written as a comment, which the
 // build tools still read, so TAS spends no symbol space on it.
-const srcDir=new URL('../src/',import.meta.url),used=readdirSync(srcDir).filter(f=>f.endsWith('.asm')).map(f=>readFileSync(new URL(f,srcDir),'latin1')).join('\n');
+const srcDir=new URL('../src/compiler/',import.meta.url),used=readdirSync(srcDir).filter(f=>f.endsWith('.asm')&&!extensions.includes(f)).map(f=>readFileSync(new URL(f,srcDir),'latin1')).join('\n');
 text=text.replace(/^([A-Z][A-Z0-9_]*) EQU /gm,(line,name)=>new RegExp('\\b'+name+'\\b').test(used)?line:'; '+line);
 writeFileSync(includeOut,text);
 console.log(JSON.stringify({libraryBytes:records.length,logicalBytes:library.length,identity:hex(identity),modules:dir.map(d=>({id:d.id,bytes:d.bytes,fixupBytes:d.total-d.bytes}))}));

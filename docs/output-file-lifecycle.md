@@ -21,5 +21,5 @@ status0. `PUBLISH` always ends compilation.
 I/O failures enter `ERROR`. The primary diagnostic is printed before any
 secondary close warnings. An owned temporary is retained and its name is
 printed for recovery. Pre-existing temporary and final files are never deleted
-to reuse their names. These rules apply to the files in `src/files.asm` and
-its cleanup paths in `src/errors.asm`.
+to reuse their names. These rules apply to the files in `src/compiler/files.asm` and
+its cleanup paths in `src/compiler/errors.asm`.

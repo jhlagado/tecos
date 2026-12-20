@@ -1,3 +1,4 @@
+import { compilerSource } from './sources.mjs'
 // Compare native bytes and every defined symbol against the corrected,
 // unformatted baseline. Append address receipts only to probe assemblies;
 // neither production executable contains this extra metadata.
@@ -9,9 +10,9 @@ const [root,packet,baseline,out]=process.argv.slice(2);
 if(!out)throw Error('usage: check-assembly-preservation.mjs TECOS_ROOT PACKET BASELINE_DIR REPORT');
 const h=await createHarness(root,packet),read=p=>readFileSync(p,'utf8');
 const base=read(resolve(baseline,'baza.asm')),oldRuntime=read(resolve(baseline,'console.asm'));
-const source=read(new URL('../src/bazc.asm',import.meta.url)),runtime=read(new URL('../src/runtime/console.asm',import.meta.url));
+const source=read(new URL('../src/compiler/bazc.asm',import.meta.url)),runtime=read(new URL('../src/runtime/console.asm',import.meta.url));
 const includes={};
-function collect(s){for(const m of s.matchAll(/^%include\s+"([^"]+)"/gim)){const n=m[1];assert.match(n,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(n in includes)continue;includes[n]=read(new URL('../src/'+(n==='RT.INC'?'generated/runtime.inc':n.toLowerCase()),import.meta.url));collect(includes[n]);}}
+function collect(s){for(const m of s.matchAll(/^%include\s+"([^"]+)"/gim)){const n=m[1];assert.match(n,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(n in includes)continue;includes[n]=read(compilerSource(n==='RT.INC'?'generated/runtime.inc':n.toLowerCase()));collect(includes[n]);}}
 collect(source);
 function expand(s,files){return s.replace(/^%include\s+"([^"]+)"[^\n]*/gim,(_,n)=>expand(files[n],files));}
 // Names are taken in any case, as the assembler takes them.

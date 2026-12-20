@@ -658,7 +658,7 @@ for(const [id,initial,op] of [['positive','32767','+'],['negative','-32768','-']
 run({id:'array-int-index-offset-fallback',
  source:'10 DIM A%(2):I%=1\n20 A%(I%+.5)=3:B%=A%(I%+1-1):PRINT B%\n',
  expected:' 3 \r\n'});
-// Range analysis (src/range.asm to src/rgwide.asm): compound integer
+// Range analysis (src/compiler/range.asm to src/compiler/rgwide.asm): compound integer
 // assignments compiled from proven ranges. Values come from
 // tools/range-pipeline.mjs's reference, which matches the expression path.
 const rangeNum=n=>(n<0?'':' ')+n+' ';
@@ -743,7 +743,7 @@ run({id:'range-divzero',
 run({id:'range-div-quantity',
  source:'10 I%=-32768:J%=-1:A%=I%\\J%+1\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
-// f32 assignments without slots (src/f32let.asm): the right operand by
+// f32 assignments without slots (src/compiler/f32let.asm): the right operand by
 // its address, the left one in a temporary, X = X op b in place.
 run({id:'range-f32-let',
  source:'10 Y=1.5:Z=2.25:W=-3.75:I%=7\n20 X=Y+Z:PRINT X:X=Y*Z:PRINT X:X=Y+Z*W:PRINT X\n30 X=Y+1:PRINT X:X=Y+I%:PRINT X:X=X+Y:PRINT X:X=-Y-Z/W:PRINT X:X=1/3:PRINT X\n',

@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { encodeFixups } from '../tools/numeric-binding-format.mjs'
+import { encodeFixups } from './numeric-binding-format.mjs'
 
 const read = (name) => readFileSync(name, 'latin1')
 const put = (dir, name, text) => writeFileSync(join(dir, name), text, 'latin1')
@@ -45,10 +45,10 @@ export async function channels(dir, assemble, com, symbols) {
       'readline',
     ]
   ) {
-    put(dir, name + '.asm', read('base/src/' + name + '.asm'))
+    put(dir, name + '.asm', read('src/base/' + name + '.asm'))
   }
-  put(dir, 'channels.asm', read('base/compiler/channels.asm'))
-  put(dir, 'filecomp.asm', read('base/compiler/filecomp.asm'))
+  put(dir, 'channels.asm', read('src/compiler/channels.asm'))
+  put(dir, 'filecomp.asm', read('src/compiler/filecomp.asm'))
   async function build(text) {
     put(dir, 'module.asm', text)
     const result = await assemble({

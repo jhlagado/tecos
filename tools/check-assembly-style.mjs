@@ -1,3 +1,4 @@
+import { extensions } from './sources.mjs'
 import {declarationFaults} from './declaration-columns.mjs';
 // Apply pinned Tecos checks plus the Origo declaration-column refinement.
 // The checker is Tecos's at styleCheckerCommit, placed in the harness
@@ -16,7 +17,11 @@ const {checkCompactSource,checkNames}=await import(pathToFileURL(resolve(root,'s
 const swept=JSON.parse(readFileSync(new URL('./names-swept.json',import.meta.url)));
 const entries=JSON.parse(readFileSync(new URL('./assembly-routines.json',import.meta.url))),exceptions=JSON.parse(readFileSync(new URL('./assembly-exceptions.json',import.meta.url)));
 function assemblyFiles(dir){return readdirSync(new URL('../'+dir,import.meta.url),{withFileTypes:true}).flatMap(e=>e.isDirectory()?assemblyFiles(dir+'/'+e.name):e.name.endsWith('.asm')?[dir+'/'+e.name]:[]);}
-assert.deepEqual(Object.keys(entries).sort(),[...assemblyFiles('src'),...assemblyFiles('test/programs')].sort(),'every owned assembly source must be registered');
+// The pinned compact-style contract covers the original compiler,
+// runtime, BAZ and harness sources. BASE has a separate include check.
+const files = [...assemblyFiles('src/compiler'), ...assemblyFiles('src/runtime'),
+  ...assemblyFiles('src/generated'), ...assemblyFiles('oracle/baz'), ...assemblyFiles('test/programs')];
+assert.deepEqual([...Object.keys(entries), ...extensions.map(name => 'src/compiler/' + name)].sort(), files.sort(), 'assembly inventory');
 const rows=Object.entries(entries).map(([path,routines])=>{for(const l of exceptions[path]?.lines||[])assert.equal(parseLine(l).kind,'data','only preserved data exceptions');return{path,...checkCompactSource(readFileSync(new URL('../'+path,import.meta.url),'latin1'),basename(path),routines,exceptions[path])};});
 for(const row of rows){const text=readFileSync(new URL('../'+row.path,import.meta.url),'latin1');for(const [i,line]of text.split('\n').entries())row.faults.push(...declarationFaults(line,parseLine(line)).map(f=>({...f,line:i+1})));if(swept.includes(row.path))row.faults.push(...checkNames(text));}
 const report={declarationColumns:{label:1,directive:11,operand:17},checkerRepository:'jhlagado/tec-os',checkerCommit:inputs.styleCheckerCommit,namesSwept:swept,policy:'Origo bindings/z80-cpm/assembly-style.md and assembly-style-compact.md',rows};if(reportPath)writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');assert.ok(rows.every(r=>!r.faults.length),JSON.stringify(rows.filter(r=>r.faults.length)));return report;

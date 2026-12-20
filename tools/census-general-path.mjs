@@ -12,7 +12,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHarness} from './tecos-harness.mjs';
 const [root,packet,out,...programs]=process.argv.slice(2);
 const h=await createHarness(root,packet);
-const build=JSON.parse(readFileSync(new URL('../base/compiler/compiler-build.json',import.meta.url)));
+const build=JSON.parse(readFileSync(new URL('../src/compiler/compiler-build.json',import.meta.url)));
 const PARSER=build.arithmeticAddresses.parser,ATOM=build.arithmeticAddresses.atomCallback,LINEBUF=build.addresses.lineBuffer;
 const tokens=JSON.parse(readFileSync(new URL('../test/token-spellings.json',import.meta.url)));
 const detok=bytes=>bytes.map(b=>b>=0x80?(tokens[b.toString(16).toUpperCase()]??'{'+b.toString(16)+'}'):String.fromCharCode(b)).join('');

@@ -85,8 +85,8 @@ node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZC.COM buil
 ## Source metadata and REM
 
 The statement scanner skips REM before emitting a source-context record or
-statement code (`src/scan.asm`, STATEMEN). Numbered comment lines still take
-four-byte entries in the compiler's line table (`src/lines.asm`, LNOTE), and
+statement code (`src/compiler/scan.asm`, STATEMEN). Numbered comment lines still take
+four-byte entries in the compiler's line table (`src/compiler/lines.asm`, LNOTE), and
 source-line length and compilation capacity limits still apply.
 
 The author-refined Tecos Caverns source expanded its compact copyright,

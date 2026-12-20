@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,referencePath,out]=process.argv.slice(2);
-await checkAssemblyStyle(root);const h=await createHarness(root,packet),read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),library=read('src/names.asm'),source=read('test/programs/namrun.asm'),includes={'NAMES.ASM':library,'SPACE.ASM':read('src/space.asm'),'UPPER.ASM':read('src/upper.asm')};
+await checkAssemblyStyle(root);const h=await createHarness(root,packet),read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),library=read('src/compiler/names.asm'),source=read('test/programs/namrun.asm'),includes={'NAMES.ASM':library,'SPACE.ASM':read('src/compiler/space.asm'),'UPPER.ASM':read('src/compiler/upper.asm')};
 const native=h.assemble(source,'NAMTEST',includes),repeat=h.assemble(source,'NAMTEST',includes);assert.deepEqual(native.bytes,repeat.bytes);
 const marker=Buffer.from(native.bytes).indexOf('BZNM');assert.ok(marker>0);const names=['MAIN','TICK','CHECK','INPUT','GUARDLO','GUARDHI','STKBASE','STKTOP','NAMEKEY','SPACES','UPPER'],a=Object.fromEntries(names.map((n,i)=>[n,native.bytes[marker+4+i*2]|native.bytes[marker+5+i*2]<<8]));
 const reference=JSON.parse(readFileSync(referencePath)),cases=reference.rows.map(r=>({id:r.id,category:'historical-identity',input:r.sourceName+'=0',key:r.canonicalName,kind:r.kind,end:r.sourceName.length}));

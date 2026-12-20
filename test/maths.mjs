@@ -5,10 +5,10 @@ import { resolve } from 'node:path'
 const { createZ80Runtime } = await import(resolve(process.argv[2],
   'node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js'))
 const read = path => readFileSync(new URL(path, import.meta.url))
-const { rows } = JSON.parse(read('../test/f32-math-targets.json'))
+const { rows } = JSON.parse(read('f32-math-targets.json'))
 
 function runner(stock) {
-  const s = JSON.parse(read('build/symbols.json'))
+  const s = JSON.parse(read('../build/symbols.json'))
   const machine = createZ80Runtime({ memory: new Uint8Array(65536), startAddress: 0 }, 0)
   const mem = Buffer.from(machine.hardware.memory.buffer)
   if (stock) {
@@ -20,7 +20,7 @@ function runner(stock) {
     s.BZSTKTOP = 0x7800
     s.BZSTACK = 0x7000
   }
-  mem.set(read(stock ? '../oracle/BAZ.COM' : 'build/BASE.COM'), 256)
+  mem.set(read(stock ? '../oracle/BAZ.COM' : '../build/BASE.COM'), 256)
   const entries = ['sqrt', null, 'log', 'exp', 'cos', 'sin', 'tan', 'atan']
   const traps = new Map([[s.QHOOK,'ILLEGAL QUANTITY'],[s.OHOOK,'OVERFLOW'],[s.DHOOK,'DIVISION BY ZERO']])
   if (stock) traps.clear()

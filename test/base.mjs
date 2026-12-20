@@ -11,7 +11,7 @@ const { CpmVolume } = await import(root+'/tools/lib/cpmfs.mjs')
 const rom = readFileSync(root+'/dist/tecos.rom')
 const symbols = symbolsFromD8(JSON.parse(readFileSync(root+'/dist/tecos.d8.json')))
 const disk = readFileSync(root+'/dist/starter.img')
-const binary = readFileSync(new URL('build/BASE.COM', import.meta.url))
+const binary = readFileSync(new URL('../build/BASE.COM', import.meta.url))
 
 function boot(source, primeSerial = false) {
   const image = new Uint8Array(disk)
@@ -104,7 +104,7 @@ for (const n of ['1.23456789E+001','1.234567891','1E0001']) {
     ['INPUT '+n,'INPUT A:PRINT A','? '+n+' '+expected,n])
 }
 // Nested functions can grow the CPU stack before using any value slots.
-const s = JSON.parse(readFileSync(new URL('build/symbols.json',import.meta.url)))
+const s = JSON.parse(readFileSync(new URL('../build/symbols.json',import.meta.url)))
 function editorSession() {
   const { m, files } = boot('10 PRINT "ORIGINAL"', true)
   const wait = () => m.runUntil(()=>m.pc===s.EDKEY &&
@@ -254,6 +254,37 @@ function quickEditor() {
   assert.equal(word(s.CLIPLEN),lines.slice(0,2).join('\r').length+1)
   console.log('Quick editing passed')
   return word(6)
+}
+
+// A fresh editor reserves one byte for EOF. Exercise both sides of
+// that boundary using complete numbered lines and a final newline.
+function openLimit(ceiling) {
+  const size = ceiling - s.TEXTBASE - 1
+  let listing = ''
+  for (let n = 1; listing.length < size; n++) {
+    const left = size - listing.length
+    const length = left <= 255 ? left : Math.min(255, left - 16)
+    listing += (n + ' REM ').padEnd(length - 1, 'X') + '\n'
+  }
+  for (const extra of ['', 'X']) {
+    const {m} = boot(listing.slice(0, -1) + extra)
+    const word = a => m.read(a) + 256 * m.read(a + 1)
+    assert.equal(word(6), ceiling)
+    const from = m.output.length
+    m.type('BASE M\r')
+    if (extra) {
+      m.expect(/FILE I\/O/, {from, maxCycles:200e6})
+      assert.equal(word(s.TEXTEND), s.TEXTBASE)
+    } else {
+      m.runUntil(() => m.pc === s.EDKEY && word(m.cpu.cpu.sp) === s.EDWAIT + 3,
+        200e6, 'open at capacity')
+      assert.equal(word(s.TEXTEND), ceiling - 1)
+      assert.equal(m.read(ceiling - 1), 26)
+      assert.equal(Buffer.from(Array.from({length:size}, (_,i) => m.read(s.TEXTBASE+i)))
+        .toString('ascii'), listing.replaceAll('\n', '\r'))
+    }
+  }
+  console.log('Open limit passed', size)
 }
 
 // Fill the actual TPA with numbered lines through the normal disk loader.
@@ -636,6 +667,7 @@ stageEditor()
 if (process.argv.includes('--keys')) process.exit(0)
 
 const ceiling = quickEditor()
+openLimit(ceiling)
 clipboardLimit(ceiling)
 editorSession()
 if (process.argv.includes('--editor')) process.exit(0)

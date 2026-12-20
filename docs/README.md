@@ -1,10 +1,15 @@
-# BAZ engineering notes
+# BASEC documentation
 
-The authoritative study, decisions, architecture gates and specification live in [Origo P7](https://github.com/jhlagado/origo/tree/main/studies/p7-baza). This repository contains product source, tools and tests. No compiler has been implemented yet.
+Start with the [user guide](guide.md) for editing, interpreting,
+compiling, file operations and the development card.
 
-- `src/`: native Z80 compiler and runtime sources (future BZ2)
-- `test/`: source cases, expected results and native Tecos integration harness
-- `tools/`: reproducible local build and test entry points
-- `docs/`: product-side build and integration documentation
+- [Source layout](../src/README.md)
+- [Building and testing](guide.md#build-and-test)
+- [Distribution files](../dist/README.md)
+- [Calling machine code](call.md)
+- [Maths accuracy](differences.md#d7-maths-functions-bz-14-bz-31-bz-32)
+- [Runtime linking](runtime-linking.md)
 
-All platform dependencies must be pinned by full commit and any executable artifact by hash before implementation gates open.
+The remaining engineering notes and measurements describe individual
+implementation stages. References to BAZ and BAZC in them concern
+the [archived programs](../oracle/).

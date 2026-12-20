@@ -1,6 +1,6 @@
 # Bounded native compiler symbols
 
-`src/symbols.asm` stores the approved eight-byte compiler record shape in a
+`src/compiler/symbols.asm` stores the approved eight-byte compiler record shape in a
 caller-owned arena: canonical name bytes0..1,kind2,namespace flags3,runtime
 address/offset4..5 and auxiliary6..7. All four key bytes, including the entire
 namespace-flags byte, are immutable. Mutable binding/status information belongs

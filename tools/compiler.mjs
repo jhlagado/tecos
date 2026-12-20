@@ -1,24 +1,25 @@
+import { compilerSource } from './sources.mjs'
 import { channels } from './channels.mjs'
 // Build in scratch so the standalone compiler stays reproducible.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 const [tas, com] = process.argv.slice(2)
 const { assemble } = await import(resolve(tas, 'tools/tas.mjs'))
-const receipt = JSON.parse(readFileSync('base/compiler/compiler-build.json'))
+const receipt = JSON.parse(readFileSync('src/compiler/compiler-build.json'))
 const dir = mkdtempSync(join(tmpdir(), 'basec-'))
 function checked(path, hash) {
   const data = readFileSync(path)
-  assert.equal(createHash('sha256').update(data).digest('hex'), hash, path)
+  assert.equal(createHash('sha256').update(data).digest('hex'), hash, String(path))
   return data.toString('latin1')
 }
 try {
   const { symbols } = await import(resolve(tas, 'tools/dbg-sym.mjs'))
   await channels(dir, assemble, com, symbols)
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
-    let text = checked('src/' + name, hash)
+    let text = checked(compilerSource(name), hash)
     if (name === 'data.asm') {
       text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
     }
@@ -51,10 +52,10 @@ try {
   }
   writeFileSync(
     join(dir, 'bridge.asm'),
-    readFileSync('base/compiler/bridge.asm'),
+    readFileSync('src/compiler/bridge.asm'),
   )
   const root = 'bazc.asm'
-  const entry = checked('src/' + root, receipt.sourceSha256)
+  const entry = checked(compilerSource(root), receipt.sourceSha256)
     .replace('$5F00', '$7100').replace('  call cmdLine', '  call bcStart')
     .replace('  call lClose', '  call bcVerify\n  call lClose')
   writeFileSync(
@@ -77,7 +78,7 @@ try {
     return result.bytes
   }
   const image = await build()
-  const contents = Buffer.from(image).toString("latin1")
+  const contents = Buffer.from(image).toString('latin1')
   for (const value of ['Usage: BASEC ', 'BASEC   RTL', ' BASEC.RTL not', ' BASEC.RTL does']) {
     assert(contents.includes(value), 'missing compiler string ' + value)
   }
@@ -89,7 +90,8 @@ try {
   assert.deepEqual(await build(), image)
   const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
   file.set(image)
-  writeFileSync('base/build/BASEC.COM', file)
+  mkdirSync('build', { recursive: true })
+  writeFileSync('build/BASEC.COM', file)
   console.log({ image: image.length, file: file.length })
 } finally {
   rmSync(dir, { recursive: true, force: true })

@@ -1,13 +1,13 @@
 {
-  "src/bazc.asm": [
+  "src/compiler/bazc.asm": [
     "start"
   ],
-  "src/command.asm": [
+  "src/compiler/command.asm": [
     "cmdLine",
     "fileChar",
     "finalNam"
   ],
-  "src/source.asm": [
+  "src/compiler/source.asm": [
     "initFcb",
     "noFinal",
     "openSrc",
@@ -18,7 +18,7 @@
     "clrAttr",
     "openFcb"
   ],
-  "src/scan.asm": [
+  "src/compiler/scan.asm": [
     "scan",
     "print",
     "comma",
@@ -28,7 +28,7 @@
     "expect",
     "nameKs"
   ],
-  "src/emit.asm": [
+  "src/compiler/emit.asm": [
     "startJp",
     "runtime",
     "rtCopy",
@@ -55,7 +55,7 @@
     "setDma",
     "conOut"
   ],
-  "src/files.asm": [
+  "src/compiler/files.asm": [
     "makeTemp",
     "publish",
     "rename",
@@ -63,7 +63,7 @@
     "tempOpen",
     "tempType"
   ],
-  "src/errors.asm": [
+  "src/compiler/errors.asm": [
     "usage",
     "noMem",
     "proTecT",
@@ -90,7 +90,7 @@
     "cErrTxt",
     "prWarn"
   ],
-  "src/data.asm": [],
+  "src/compiler/data.asm": [],
   "src/runtime/console.asm": [
     "PRBYTES",
     "OUTBYTE",
@@ -105,7 +105,7 @@
     "EVEMPTY"
   ],
   "test/programs/probe.asm": [],
-  "src/editor.asm": [
+  "src/compiler/editor.asm": [
     "edLine",
     "edOver",
     "edEmpty"
@@ -113,7 +113,7 @@
   "test/programs/edline.asm": [
     "MAIN"
   ],
-  "src/lines.asm": [
+  "src/compiler/lines.asm": [
     "stInit",
     "lNote",
     "lLookup",
@@ -130,7 +130,7 @@
   "test/programs/gorun.asm": [
     "TESTAPP"
   ],
-  "src/transfer.asm": [
+  "src/compiler/transfer.asm": [
     "tryGoto",
     "tryGsub",
     "tryGo",
@@ -155,12 +155,12 @@
     "CTERROR",
     "RT_FAIL"
   ],
-  "src/lex.asm": [
+  "src/compiler/lex.asm": [
     "crunch",
     "kWord",
     "lxhPlace"
   ],
-  "src/upper.asm": [
+  "src/compiler/upper.asm": [
     "upper"
   ],
   "test/programs/lexrun.asm": [
@@ -169,10 +169,10 @@
   "src/runtime/ctrlboot.asm": [
     "CTRLBOOT"
   ],
-  "src/space.asm": [
+  "src/compiler/space.asm": [
     "spaces"
   ],
-  "src/names.asm": [
+  "src/compiler/names.asm": [
     "nameKey",
     "nameChr",
     "isNChar"
@@ -180,7 +180,7 @@
   "test/programs/namrun.asm": [
     "MAIN"
   ],
-  "src/symbols.asm": [
+  "src/compiler/symbols.asm": [
     "sInit",
     "sLookup",
     "sEnter",
@@ -191,14 +191,14 @@
   "test/programs/symrun.asm": [
     "MAIN"
   ],
-  "src/binding.asm": [
+  "src/compiler/binding.asm": [
     "vCell",
     "vCells",
     "fCell",
     "iCell",
     "cCell"
   ],
-  "src/strcomp.asm": [
+  "src/compiler/strcomp.asm": [
     "qLit",
     "tryLet",
     "genStore"
@@ -323,7 +323,7 @@
     "QISTART",
     "TRAP_IQ"
   ],
-  "src/numlit.asm": [
+  "src/compiler/numlit.asm": [
     "nlParse",
     "nlFov"
   ],
@@ -332,7 +332,7 @@
     "TRAP_FOV",
     "TRAP_IQ"
   ],
-  "src/numbind.asm": [
+  "src/compiler/numbind.asm": [
     "nmStream",
     "nmFRead",
     "nmZero"
@@ -343,12 +343,12 @@
     "QB_IQ2",
     "TRAP_IQ"
   ],
-  "src/numbody.asm": [
+  "src/compiler/numbody.asm": [
     "trap_Div",
     "trap_Iq",
     "trap_Fov"
   ],
-  "src/numcomp.asm": [
+  "src/compiler/numcomp.asm": [
     "nLayout",
     "numPRef",
     "nm_Byte",
@@ -364,7 +364,7 @@
     "QUSTART",
     "TRAP_IQ"
   ],
-  "src/expr.asm": [
+  "src/compiler/expr.asm": [
     "xpParse",
     "xpChar",
     "xpTake",
@@ -395,7 +395,7 @@
     "NM_BYTE",
     "QB_IQ"
   ],
-  "src/mathout.asm": [
+  "src/compiler/mathout.asm": [
     "mLayout",
     "mAdd",
     "mSlotLen",
@@ -409,7 +409,7 @@
     "mLen",
     "mHooks"
   ],
-  "src/exprcomp.asm": [
+  "src/compiler/exprcomp.asm": [
     "xpSelect",
     "retNz1",
     "xpSpan",
@@ -437,14 +437,14 @@
     "QBSTART",
     "TRAP_IQ"
   ],
-  "src/libio.asm": [
+  "src/compiler/libio.asm": [
     "libOpen",
     "libCopy",
     "libGet",
     "libByte",
     "libMiss"
   ],
-  "src/iflow.asm": [
+  "src/compiler/iflow.asm": [
     "tryIf",
     "nextLine",
     "tryOn",
@@ -456,7 +456,7 @@
     "elPush",
     "elEntry"
   ],
-  "src/forloop.asm": [
+  "src/compiler/forloop.asm": [
     "tryFor",
     "tryNext",
     "nxEmit",
@@ -476,7 +476,7 @@
     "FPCOUNT",
     "FPWHOLE"
   ],
-  "src/arrays.asm": [
+  "src/compiler/arrays.asm": [
     "tryDim",
     "tryArLet",
     "arParse",
@@ -519,7 +519,7 @@
     "STGMAKE",
     "ST_KEY"
   ],
-  "src/strexpr.asm": [
+  "src/compiler/strexpr.asm": [
     "xpSFn",
     "isFunc",
     "isUnFn",
@@ -533,7 +533,7 @@
     "DT_INIT",
     "DT_READ"
   ],
-  "src/datacomp.asm": [
+  "src/compiler/datacomp.asm": [
     "tryData",
     "dtItems",
     "dtIsNum",
@@ -565,7 +565,7 @@
   "src/runtime/fncall.asm": [
     "FN_CALL"
   ],
-  "src/fncomp.asm": [
+  "src/compiler/fncomp.asm": [
     "tryDef",
     "fnLDir4",
     "fnEnd",
@@ -601,7 +601,7 @@
     "MPWLRG",
     "MFZERO"
   ],
-  "src/level2.asm": [
+  "src/compiler/level2.asm": [
     "tryCls",
     "tryOut",
     "outArg",
@@ -617,7 +617,7 @@
     "trySwap",
     "swapOper"
   ],
-  "src/callcomp.asm": [
+  "src/compiler/callcomp.asm": [
     "tryDCall",
     "dcjp",
     "tryCall",
@@ -632,13 +632,13 @@
     "regArg",
     "callsUp"
   ],
-  "src/intcomp.asm": [
+  "src/compiler/intcomp.asm": [
     "intNum",
     "intDigS",
     "intHooks",
     "nlMark"
   ],
-  "src/unpack.asm": [
+  "src/compiler/unpack.asm": [
     "unLoad",
     "dePack",
     "dpGamma",
@@ -652,10 +652,10 @@
     "FRND",
     "MRSHL"
   ],
-  "src/mathcomp.asm": [
+  "src/compiler/mathcomp.asm": [
     "rndUse"
   ],
-  "src/baz/baz.asm": [
+  "oracle/baz/baz.asm": [
     "bzMain",
     "lines",
     "loaded",
@@ -668,7 +668,7 @@
     "lReserve",
     "tailRead"
   ],
-  "src/baz/bztoken.asm": [
+  "oracle/baz/bztoken.asm": [
     "bzTInit",
     "bzKInit",
     "kwMay",
@@ -706,7 +706,7 @@
     "bzTName",
     "noNumber"
   ],
-  "src/baz/bzexec.asm": [
+  "oracle/baz/bzexec.asm": [
     "runProg",
     "runLine",
     "runStmt",
@@ -734,7 +734,7 @@
     "xReturn",
     "unDefErr"
   ],
-  "src/baz/bzexpr.asm": [
+  "oracle/baz/bzexpr.asm": [
     "expr",
     "exprP",
     "skipN",
@@ -760,7 +760,7 @@
     "numWord",
     "numTag"
   ],
-  "src/baz/bzdata.asm": [
+  "oracle/baz/bzdata.asm": [
     "xData",
     "xRest",
     "dtReset",
@@ -773,7 +773,7 @@
     "inSlot",
     "inStore"
   ],
-  "src/baz/bzted.asm": [
+  "oracle/baz/bzted.asm": [
     "tedInit",
     "tedHook",
     "bzRaise",
@@ -788,7 +788,7 @@
     "wDec",
     "wdPlace"
   ],
-  "src/baz/bzktab.asm": [
+  "oracle/baz/bzktab.asm": [
     "ktBit",
     "tkMath",
     "tkDefTy",
@@ -802,7 +802,7 @@
     "tkReg",
     "tkDFirst"
   ],
-  "src/baz/bzmisc.asm": [
+  "oracle/baz/bzmisc.asm": [
     "prpeek",
     "prByte",
     "prPos",
@@ -824,13 +824,13 @@
     "prHex",
     "prvPtr"
   ],
-  "src/baz/bzfn.asm": [
+  "oracle/baz/bzfn.asm": [
     "xDef",
     "fnLdHl",
     "prFn",
     "fnBody"
   ],
-  "src/baz/bzrst.asm": [
+  "oracle/baz/bzrst.asm": [
     "rstSet",
     "rstEnd",
     "xcls",
@@ -841,7 +841,7 @@
     "lrText",
     "tokSkip"
   ],
-  "src/baz/bzcall.asm": [
+  "oracle/baz/bzcall.asm": [
     "xdCall",
     "xCall",
     "clName",
@@ -851,7 +851,7 @@
     "cladrs",
     "prReg"
   ],
-  "src/baz/bzint.asm": [
+  "oracle/baz/bzint.asm": [
     "xlIntF",
     "xlAIntF",
     "xIfInt",
@@ -877,11 +877,11 @@
     "WD_SUB",
     "WD_ELM"
   ],
-  "src/wordcomp.asm": [
+  "src/compiler/wordcomp.asm": [
     "nlWord"
   ],
-  "src/work.asm": [],
-  "src/range.asm": [
+  "src/compiler/work.asm": [],
+  "src/compiler/range.asm": [
     "rgAtom",
     "rgRed",
     "rgAdd",
@@ -905,7 +905,7 @@
     "rgLog2",
     "rgTrunc"
   ],
-  "src/rgemit.asm": [
+  "src/compiler/rgemit.asm": [
     "rgAdmit",
     "rgOne",
     "rgNarr",
@@ -921,7 +921,7 @@
     "rgPow2",
     "rgMulBy"
   ],
-  "src/rganal.asm": [
+  "src/compiler/rganal.asm": [
     "rgAnal",
     "rgOpsW",
     "rgAnLR",
@@ -943,7 +943,7 @@
     "rgNeg4",
     "rgMul4"
   ],
-  "src/rgwide.asm": [
+  "src/compiler/rgwide.asm": [
     "rgWide",
     "rgWdMk",
     "rgWdOp",
@@ -952,7 +952,7 @@
     "rgPost",
     "rgPushC"
   ],
-  "src/rglogic.asm": [
+  "src/compiler/rglogic.asm": [
     "rgParent",
     "rgTakA",
     "rgMark",
@@ -969,7 +969,7 @@
     "rgIdxA",
     "rgPostL"
   ],
-  "src/f32let.asm": [
+  "src/compiler/f32let.asm": [
     "f32Emit",
     "fEnd",
     "fPush",
@@ -987,11 +987,11 @@
     "fOper",
     "i16Call"
   ],
-  "src/intprt.asm": [
+  "src/compiler/intprt.asm": [
     "ipEmit",
     "NIpr"
   ],
-  "src/pipe.asm": [
+  "src/compiler/pipe.asm": [
     "pRec",
     "pInts",
     "pTyOk",
@@ -1009,7 +1009,7 @@
     "pArr",
     "pLetE"
   ],
-  "src/rgtype.asm": [
+  "src/compiler/rgtype.asm": [
     "rgTops",
     "rgNums",
     "rgType",
@@ -1022,7 +1022,7 @@
     "rgNeg8",
     "rgArr"
   ],
-  "src/stremit.asm": [
+  "src/compiler/stremit.asm": [
     "fTags",
     "fStr",
     "fsKey",
@@ -1056,7 +1056,7 @@
     "fsHlP",
     "fByteX"
   ],
-  "src/f32elem.asm": [
+  "src/compiler/f32elem.asm": [
     "fMarks",
     "fByteA",
     "fSubX",

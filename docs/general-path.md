@@ -2,7 +2,7 @@
 
 **Done.** Every expression now goes through one pipeline: the parser
 records it, the range pipeline compiles what it can prove an integer and
-[f32let.asm](../src/f32let.asm) the rest. The slot evaluator is gone, and
+[f32let.asm](../src/compiler/f32let.asm) the rest. The slot evaluator is gone, and
 an expression too long to record is `?FORMULA TOO COMPLEX`. The sections
 below record how it got there.
 
@@ -99,7 +99,7 @@ compound condition with elements is 24 records, past the limit.
 
 ## Step 3, first part: f32 assignments
 
-[f32let.asm](../src/f32let.asm) compiles an assignment to an f32 variable
+[f32let.asm](../src/compiler/f32let.asm) compiles an assignment to an f32 variable
 whose value has f32 and integer scalars, numeric literals, `+ - * /`,
 negation and brackets, without slots. A right operand goes to the binary
 helper, `F32BIN`, by its address: a variable's cell, or a temporary for a
@@ -155,7 +155,7 @@ programs too, every one prints the same.
 
 ## One pipeline for numbers
 
-[pipe.asm](../src/pipe.asm) is now the only front end for a numeric
+[pipe.asm](../src/compiler/pipe.asm) is now the only front end for a numeric
 value. An assignment, an `IF`, a `PRINT` item and a statement's argument
 record the value once, integer and f32 steps alike: word literals as
 words, other literals' f32 bytes in a pool of eight. Then:

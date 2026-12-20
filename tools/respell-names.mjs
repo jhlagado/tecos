@@ -2,7 +2,7 @@
 // Names: node tools/respell-names.mjs MAP.json PATH...
 //
 // The PATHs, files or directories, are the sources of one program,
-// which share its names: src/baz for BAZ, the files directly in src for
+// which share its names: oracle/baz for BAZ, src/compiler for
 // the compiler, a runtime module's own files. Programs assembled apart
 // may use the same name for different things, so a map applies only to
 // the program that defines its names.

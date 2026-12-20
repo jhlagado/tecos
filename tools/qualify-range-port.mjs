@@ -1,4 +1,5 @@
-// Run the BAZC port of the range pipeline, src/range.asm, rganal.asm,
+import { compilerSource } from './sources.mjs'
+// Run the BAZC port of the range pipeline, src/compiler/range.asm, rganal.asm,
 // rgemit.asm and rgwide.asm, natively on its own, and compare it with
 // tools/range-pipeline.mjs without the interval guard.
 //
@@ -21,7 +22,7 @@ import {FIXTURES} from './range-fixtures.mjs';
 const [root, packet, reportPath] = process.argv.slice(2);
 assert.ok(root && packet, 'usage: qualify-range-port.mjs TECOS_ROOT PACKET [REPORT.json]');
 const h = await createHarness(root, packet);
-const src = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
+const src = f => readFileSync(compilerSource(f), 'utf8');
 // WORK.ASM's range block, from RG_MAX to the stack, based at the driver's.
 const work = src('work.asm'), block = work.slice(work.indexOf('RG_MAX'), work.indexOf('STKBASE'))
   .replace(/^RGCOUNT(\s+)EQU\s+\S+/m, 'RGCOUNT$1EQU   TWS');

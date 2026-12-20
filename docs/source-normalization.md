@@ -1,12 +1,16 @@
-# Native source normalization
+# Historical source normalisation
+
+This note describes the earlier loader. Commit `c10655d` removed
+normalisation. BASEC reads lines in the order supplied and requires
+increasing BASIC line numbers. See the [guide](guide.md).
 
 The BZ-14 loading policy treats source text as successive numbered line
 insertions, replacements and deletions, then compiles the final logical program
-in numeric order. BAZC.COM now performs this phase before its three compiler
+in numeric order. BAZC.COM performed this phase before its three compiler
 scans. Statement syntax remains for the compiler, so a deleted/replaced line's
 unsupported statement does not become an unconditional error.
 
-`src/normal.asm` implements the bounded sorted index. Each retained entry has
+The former `normal.asm` implemented the bounded sorted index. Each retained entry has
 line u16, raw-source record u24, byte offset u8 and physical length u16, in that
 order. The arena extends from the compiler logical end to the actual TPA ceiling
 read at0006h. Each new line requires eight bytes; replacements and deletion work
@@ -15,7 +19,7 @@ Refusals preserve the entire arena and end pointer. Initialization must succeed;
 callers preserve table/pointer invariants and validate the opaque locator fields.
 The index is released before compiler semantic allocations are needed.
 
-`src/editor.asm` parses editor headers without interpreting statements. Historical
+`src/compiler/editor.asm` parses editor headers without interpreting statements. Historical
 source and pinned historical-derived probes confirm spaces joining digits:
 `1 0 PRINT "X"` is line10. The approved ASCII profile additionally treats TAB
 as space outside strings, including numeric headers; this is a deliberate
@@ -23,7 +27,7 @@ difference from historical TAB behavior.
 Blank space-only fragments have no edit effect; a numbered empty body deletes.
 Names, quoted bytes and statement bodies stay unchanged by header recognition.
 
-`src/normio.asm` captures each physical line's locator while streaming raw input.
+The former `normio.asm` captured each physical line's locator while streaming raw input.
 It visits the retained index in numeric order and creates an owned canonical
 source temporary on the source drive. CP/M random-read33 handles the locator's
 full u24 record field. A255-byte line beginning at offset127 spans three distinct

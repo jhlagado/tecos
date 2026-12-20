@@ -26,7 +26,7 @@ assert.equal(sha(starter),'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73e
 assert.equal(recipe.revision,'48')
 assert.equal(binary.length,20480)
 assert.equal(sha(binary),'899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65')
-assert.deepEqual(binary,local('build/BASE.COM'))
+assert.deepEqual(binary,local('../build/BASE.COM'))
 
 function volume(card,label) {
   const v = findVolume(parseContainer(card),label)
@@ -36,9 +36,10 @@ function volume(card,label) {
 // Replace the three tools in the pinned starter recipe.
 const legacy = ['BAZ.COM','BAZC.COM','BAZC.RTL']
 const library = local('../dist/BASEC.RTL')
+assert.deepEqual(library,local('../build/BASEC.RTL'))
 assert.equal(sha(library),'7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b')
 const compiler = local('../dist/BASEC.COM')
-assert.deepEqual(compiler,local('build/BASEC.COM'))
+assert.deepEqual(compiler,local('../build/BASEC.COM'))
 assert.equal(sha(compiler),'7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7')
 recipe.components = recipe.components.filter(c => !legacy.includes(c.name))
 const expected = new Uint8Array(starter)
@@ -69,7 +70,7 @@ for (const {label} of recipe.volumes) {
 console.log('Card',sha(card))
 
 const symbols = symbolsFromD8(JSON.parse(read('tecos.d8.json')))
-const s = JSON.parse(local('build/symbols.json'))
+const s = JSON.parse(local('../build/symbols.json'))
 function boot(sdImage) {
   const m = new Machine({rom,symbols,sdImage,tms:true,matrix:true,
     clock:new Date('2026-01-01T12:00:00Z')})

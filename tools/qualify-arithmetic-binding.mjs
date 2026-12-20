@@ -12,7 +12,7 @@ await checkAssemblyStyle(root);
 const h=await createHarness(root,packet),rawManifest=readFileSync(new URL('../test/arithmetic-binding.json',import.meta.url)),manifest=JSON.parse(rawManifest),sources=Object.fromEntries(arithmeticSources.map(p=>[p,readFileSync(new URL('../'+p,import.meta.url))])),metadata=readFileSync(new URL('../src/generated/arfix.inc',import.meta.url),'utf8');
 verifyArithmeticMetadata(metadata,sources,manifest,h.pins,JSON.parse(readFileSync(new URL('../test/f32-source.json',import.meta.url))));
 const groups=Object.fromEntries(manifest.groups.map(g=>[g.name,g])),profileNames=['binary','unary','both'];
-const includes={'NUMBIND.ASM':readFileSync(new URL('../src/numbind.asm',import.meta.url),'utf8'),'ARFIX.INC':metadata};
+const includes={'NUMBIND.ASM':readFileSync(new URL('../src/compiler/numbind.asm',import.meta.url),'utf8'),'ARFIX.INC':metadata};
 for(const [p,b]of Object.entries(sources))includes[p.split('/').at(-1).toUpperCase()]=b.toString('utf8');
 let byteSource='; Canonical native TAS module bytes.\n; Fixture input, never host assembly.\n\n';
 for(const g of manifest.groups){byteSource+=({loader:'AS_LOAD',unary:'AS_UNA',core:'AS_CORE',binary:'AS_BIN'})[g.name]+':\n';const bytes=Buffer.from(g.canonicalBytesHex,'hex');for(let i=0;i<bytes.length;i+=8)byteSource+='  DB '+[...bytes.subarray(i,i+8)].map(x=>'$'+x.toString(16).padStart(2,'0').toUpperCase()).join(',')+'\n';byteSource+='\n';}includes['ARBYTES.INC']=byteSource;

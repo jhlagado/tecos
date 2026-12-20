@@ -1,3 +1,4 @@
+import { compilerInputs, compilerSource, includePath } from './sources.mjs'
 // Bootstrap by executing native TAS.COM under real Tecos, not host assembly.
 // BZ4c: the runtime is in BAZC.RTL, built from natively assembled templates
 // and native binding manifests by build-rtl.mjs and written beside the
@@ -24,11 +25,9 @@ assert.ok(out.endsWith('.COM'),'compiler output path ends in .COM');
 const libraryOut=out.slice(0,-4)+'.RTL';
 await checkAssemblyStyle(root);
 const h=await createHarness(root,packet);
-const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
-const source=src('bazc.asm'),includes={},sourceHashes={};
-const f32=['DECSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM'];
-function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){const name=m[1];assert.match(name,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(includes[name]!==undefined)continue;const path=f32.includes(name)?'runtime/f32/'+name.toLowerCase():name.endsWith('.INC')?'generated/'+name.toLowerCase():name.toLowerCase();const body=src(path);includes[name]=body;sourceHashes[path]=sha(Buffer.from(body));collect(body);}}
-collect(source);
+const src=p=>readFileSync(compilerSource(p),'utf8');
+const {source,includes}=compilerInputs();
+const sourceHashes=Object.fromEntries(Object.entries(includes).map(([name,text])=>[includePath(name),sha(Buffer.from(text))]));
 assert.equal(includes['KEYWORDS.INC'],keywordTable(readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8')),'exact approved native vocabulary');
 
 // The library's inputs keep their native provenance checks.

@@ -308,7 +308,7 @@ operation sequences.
    `/` retains fractional division and the current narrowing behavior.
    Leave interpreter and runtime changes for separate work.
 5. **Port after measuring.** Try the recording path after the simple
-   assignment path declines in [intLet](../src/intcomp.asm). Delay
+   assignment path declines in [intLet](../src/compiler/intcomp.asm). Delay
    emission, module selection, and symbol allocation until admission.
    On rejection, restore the source and target before passing the
    expression to the existing compiler. If the native implementation
