@@ -55,6 +55,12 @@ function fkey(m, d, what, done = () => true) {
   keys(m, "", what, done);
 }
 
+/** F9 or F5 with no root stored yet: TED asks Build: or Run: with the buffer's name filled in, and Enter takes it. */
+function ask(m, d, status) {
+  const word = d === 9 ? "Build:" : "Run:";
+  fkey(m, d, `the ${word} prompt`, () => status().includes(word));
+}
+
 function editOnTecOs({ tms, cols = 80 }) {
   check(TED);
   const image = standardCard();
@@ -168,14 +174,17 @@ function round({ drive = "A", tms = true }) {
   if (drive !== "A") keys(m, `${drive}:\r`, "the drive", () => new RegExp(`${drive}(:\\S*)?>$`).test(since()));
   keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
 
+  ask(m, 9, status);
   mark = m.output.length;
-  chained(9, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
+  const n = loads();
+  keys(m, "\r", "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
+  assert.equal(loads(), n, "the failed build's return: no intervening shell load");
   assert.equal(word(m, CURSOR), 12, "at line 2, column 2: the error's place");
   assert.equal(volume(image, drive).list().some((f) => f.name === "HELLO.COM"), false, "a failed build leaves no HELLO.COM");
 
   keys(m, ";", "the fix", () => /L2 C3/.test(status()));
   mark = m.output.length;
-  chained(9, "the good build's return", () => /TED\r\n/.test(since()) && /TED\.PRJ: HELLO\.ASM/.test(status()));
+  chained(9, "the good build's return", () => /TED\r\n/.test(since()) && /HELLO\.COM written/.test(since()));
   assert.match(since(), /HELLO\.COM written/);
   assert.equal(text(image, drive, "HELLO.ASM"), FIXED, "F9 saves first");
   assert.equal(word(m, CURSOR), 13);
@@ -189,7 +198,8 @@ function round({ drive = "A", tms = true }) {
   assert.ok(transient(m), "the prompt's shell after the round");
   assert.deepEqual(m.violations, []);
   const names = volume(image, drive).list().map((f) => f.name);
-  for (const n of ["HELLO.COM", "HELLO.TBG", "TED.PRJ", "TED.SES"]) assert.ok(names.includes(n), `${n} on ${drive}:`);
+  for (const n of ["HELLO.COM", "HELLO.TBG", "TED.SES"]) assert.ok(names.includes(n), `${n} on ${drive}:`);
+  assert.ok(!names.includes("TED.PRJ"), `no TED.PRJ on ${drive}:`);
 }
 
 test("the transient shell stays out of the TED round on B:", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
@@ -231,9 +241,10 @@ function directRun() {
   assert.ok(transient(m), "the prompt's shell");
   keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
 
+  ask(m, 5, status);
   mark = m.output.length;
   let n = loads();
-  fkey(m, 5, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
+  keys(m, "\r", "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
   assert.equal(loads(), n, "the failed F5 bypasses A:SHELL.COM");
   assert.doesNotMatch(since(), />HELLO\b|Press a key/, "the stale HELLO.COM does not run");
   assert.equal(word(m, CURSOR), 12, "at line 2, column 2: the error's place");
@@ -269,8 +280,9 @@ test("TED B:HELLO.ASM from A: opens B:'s file, and F9 builds it on B: with A:'s 
   const m = boot(withTransient(image), { tms: true, matrix: true });
   const status = () => m.screen()[23];
   keys(m, "ted b:hello.asm\r", "TED on B:'s file", () => /TED .*HELLO\.ASM/.test(status()));
+  ask(m, 9, status);
   let mark = m.output.length;
-  fkey(m, 9, "the failed build's return", () => /TED\r\n/.test(m.text(mark)) && /operands are not valid/.test(status()));
+  keys(m, "\r", "the failed build's return", () => /TED\r\n/.test(m.text(mark)) && /operands are not valid/.test(status()));
   assert.equal(word(m, CURSOR), 12, "at the error's line and column");
   keys(m, ";", "the fix", () => /L2 C3/.test(status()));
   mark = m.output.length;
@@ -358,8 +370,9 @@ test("C:TED from B: edits B:'s file, and F9 runs C:'s TAS and comes back to C:'s
   let mark = m.output.length;
   keys(m, "b:\r", "the drive", () => /B(:\S*)?>$/.test(m.text(mark)));
   keys(m, "c:ted hello.asm\r", "C:'s TED on B:'s file", () => /TED .*HELLO\.ASM/.test(status()));
+  ask(m, 9, status);
   mark = m.output.length;
-  fkey(m, 9, "the failed build's return", () => /TED\r\n/.test(m.text(mark)) && /operands are not valid/.test(status()));
+  keys(m, "\r", "the failed build's return", () => /TED\r\n/.test(m.text(mark)) && /operands are not valid/.test(status()));
   assert.doesNotMatch(m.text(mark), /TAS\?|TED\?/, "both found on C:");
   assert.equal(word(m, CURSOR), 12, "at the error's line and column");
   keys(m, ";", "the fix", () => /L2 C3/.test(status()));
@@ -371,57 +384,6 @@ test("C:TED from B: edits B:'s file, and F9 runs C:'s TAS and comes back to C:'s
   assert.equal(m.read(4) & 15, 1, "the current drive still B:");
   assert.deepEqual(m.violations, []);
 });
-
-// A program that prints its command tail between brackets, so the tail's blanks show.
-const ECHO = ` ORG 100H
- LD HL,80H
- LD B,(HL)
- LD E,'['
- CALL PUT
- INC B
- JR NEXT
-LOOP: INC HL
- LD E,(HL)
- CALL PUT
-NEXT: DJNZ LOOP
- LD E,']'
-PUT: PUSH HL
- PUSH BC
- LD C,2
- CALL 5
- POP BC
- POP HL
- RET
-`;
-
-// TED.PRJ's ARGS goes on F5's run line. The shell splits a line at an &
-// after a blank, so TED stops ARGS there; an & inside a word is text.
-for (const [args, tail, what] of [
-  ["X &HELLO Z", " X", "stops at the & after a blank: the program runs once with X"],
-  ["/M:&HE000 Q&R", " /M:&HE000 Q&R", "keeps an & inside a word"],
-]) {
-  test(`under the shell, F5 with ARGS ${args} ${what}`, { skip: TED.skip || TAS.skip, timeout: 900_000 }, () => {
-    check(TED);
-    check(TAS);
-    const image = standardCard();
-    const a = volume(image, "A");
-    a.write("TED.COM", tedBytes());
-    a.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
-    a.write("HELLO.ASM", Buffer.from(ECHO), { text: true });
-    a.write("TED.PRJ", Buffer.from(`MAIN   HELLO.ASM\nARGS   ${args}\n`), { text: true });
-    const m = boot(withTransient(image), { tms: true, matrix: true });
-    const status = () => m.screen()[23];
-    keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
-    const mark = m.output.length;
-    fkey(m, 5, "the program and the wait", () => /Press a key/.test(m.text(mark)));
-    const out = m.text(mark);
-    keys(m, " ", "TED again", () => /TED +HELLO\.ASM/.test(status()));
-    const shown = tail.replace(/[/.]/g, "\\$&");
-    assert.match(out, new RegExp(`A(:\\S*)?>HELLO${shown}\\r\\n\\[${shown}\\]\\r\\n`), "the program's line and its tail");
-    assert.equal(out.match(/A(:\S*)?>HELLO/g)?.length, 1, "the program runs once");
-    assert.deepEqual(m.violations, []);
-  });
-}
 
 // TED's cost against the qualified ROM, from the shell's second stage: no
 // shell runs, only the editor at its read loop.
@@ -521,11 +483,11 @@ function tedCost(selected) {
 test("TED's typing, movement and save cost against the qualified ROM", { skip: TED.skip, timeout: 900_000 }, (t) => {
   const qualified = tedCost(QUALIFIED_POLL), current = tedCost(romFor());
   t.diagnostic(JSON.stringify({ qualified, current }));
-  // TED 1d09f4f (ABI 6, 64 KB documents, its workspace after its screens) on
-  // the qualified ABI 5 ROM, which has no RAM service entry: 19,056.69375,
-  // 4658.2025 and 847.07625. The typing check stays against TED dbcffc1's
+  // TED 165aa3c (one remembered build root, Ctrl+Up and Ctrl+Down for the
+  // matches) on the qualified ABI 5 ROM, which has no RAM service entry:
+  // 19,055.56875, 4657.6605 and 845.581. The typing check stays against TED dbcffc1's
   // 15,062.795 there, so the slower old-ROM figure loosens nothing.
-  assert.deepEqual(qualified, { type100: 19_056.69375, down40: 4658.2025, save: 847.07625 }); // TED 6d316cb: 19,889.88325, 4813.0355 and 848.71575; TED 716ce03: 19,889.103, 4880.988 and 848.708; before TED 716ce03: 15,062.795, 3874.30625 and 849.0035; TED dbcffc1 on the qualified ROM (9cbb955: 14,740.1025, 3844.23675 and 850.48475); TED 9cbb955 on the qualified ROM, its document on the card and its rows moved by ESC [ L and M (444cf3e: 14,672.73225, 3820.24775 and 849.96825; 28d9cc7: 14,308.53575, 3777.948 and 858.9065); its routine heads in RST 1 to RST 5 (70ff3df: 14,246.481, 3742.94325 and 858.75025; dc0cd0f: 14,245.581, 3742.44325 and 858.707; d97a5b2: save 858.5635; e5b72f4 and cf5460c: down40 3742.13325)
+  assert.deepEqual(qualified, { type100: 19_055.56875, down40: 4657.6605, save: 845.581 }); // TED 1d09f4f: 19,056.69375, 4658.2025 and 847.07625; TED 6d316cb: 19,889.88325, 4813.0355 and 848.71575; TED 716ce03: 19,889.103, 4880.988 and 848.708; before TED 716ce03: 15,062.795, 3874.30625 and 849.0035; TED dbcffc1 on the qualified ROM (9cbb955: 14,740.1025, 3844.23675 and 850.48475); TED 9cbb955 on the qualified ROM, its document on the card and its rows moved by ESC [ L and M (444cf3e: 14,672.73225, 3820.24775 and 849.96825; 28d9cc7: 14,308.53575, 3777.948 and 858.9065); its routine heads in RST 1 to RST 5 (70ff3df: 14,246.481, 3742.94325 and 858.75025; dc0cd0f: 14,245.581, 3742.44325 and 858.707; d97a5b2: save 858.5635; e5b72f4 and cf5460c: down40 3742.13325)
   assert.ok(current.type100 / 15_062.795 - 1 <= 0.05, `typing: ${current.type100} ms against TED dbcffc1 on the qualified ROM, 15,062.795`);
   assert.ok(current.down40 <= 4148.962, `movement: ${current.down40} ms`); // VDP.SVC drawing the VDP console in place of the ROM (KD-485): 1.03 ms more over 40 downs, the qualified ROM's figure the same; 4147.932 before; TED dbcffc1, 30 ms more over 40 downs (0.7%) on both ROMs; 4117.9025 before; the keys' tails in one scanned table, 0.47 ms more over 40 keys (47 T-states a key) as the ROM's later code moves; 4117.4325 before; TED 9cbb955, 69 ms slower over 40 arrows (1.7%) than 28d9cc7, as on the qualified ROM (444cf3e: 4093.4435); the ROM's Fn and Shift arrow tests add about 0.4 ms; 4048.42225 before; 4013.4175 before TED 28d9cc7, 35 ms slower over 40 arrows (0.9%), its RST calls; 4012.9175 before TED 70ff3df, 0.5 ms slower on both ROMs; 4012.4675 before TED d97a5b2 (0.31 ms on the qualified ROM) and the Fn tail pointer (0.14 ms over 40 arrows)
   assert.ok(current.save <= 1686.94425, `save: ${current.save} ms`); // VDP.SVC on A: (KD-485), which moves NOTES.TXT and adds a directory entry: 3.65 ms more; the qualified ROM's save, with VDP.SVC put on its card too, rose 12.7 ms; 1683.291 before; 1683.13475 before TED 28d9cc7, 0.16 ms slower; 1683.0915 before TED 70ff3df, 0.043 ms slower on both ROMs; 1682.95425 before TED dc0cd0f, 0.14 ms slower on both ROMs

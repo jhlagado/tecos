@@ -72,11 +72,11 @@ is always a console. Loading a display service ends `CON LCD`'s choice.
 
 The shell, ROM prompt and programs using BDOS function 10 share the line
 editor. It consumes terminal key sequences without storing or echoing them.
-At the shell prompt plain Up recalls older commands and Down newer ones,
-just like Ctrl-W and Ctrl-N. Recall replaces the current partial line; down
-past the newest gives an empty line. Bare CCP and program line input ignore
-arrows. Other CSI and SS3 keys, including modified arrows, left, right,
-Home and End, remain ignored.
+At the shell prompt Up recalls older commands and Down newer ones, just
+like Ctrl-W and Ctrl-N, and an arrow with Shift or Ctrl acts as the plain
+one. Recall replaces the current partial line; down past the newest gives an
+empty line. Bare CCP and program line input ignore arrows. Other CSI and SS3
+keys, including left, right, Home and End, remain ignored.
 
 A lone Escape is ignored. An Escape followed by `[` or `O` begins a sequence,
 including when those characters were typed by hand. Enter or an editing

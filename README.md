@@ -236,10 +236,7 @@ Enter retry before normal commands resume
 ([docs/recovery.md](docs/recovery.md)). Under the
 shell a line joins commands with `!`, which always runs the next, and `&` after
 a blank, which runs it only if the last command succeeded, as in
-`TED X.ASM!TAS X &X`. TED, from TED `28d9cc7` (`TED.COM`
-`6a462b5b`, 12,356 bytes), stops a file name and `TED.PRJ`'s `ARGS` at the
-same `!` and `&`, so a project's `ARGS X &Y` gives Fn+5's program the tail
-` X` and runs nothing after it.
+`TED X.ASM!TAS X &X`. TED stops a file name at the same `!` and `&`.
 `SAMPLE.ASM` on the starter card is a first program to build and read:
 `TAS SAMPLE` assembles it and `SAMPLE` runs it, printing the screen's size,
 writing the LCD, lighting the digits and beeping through the ROM's services by
@@ -247,11 +244,10 @@ writing the LCD, lighting the digits and beeping through the ROM's services by
 keywords in capitals and its names in lower case: it asks a name and a number
 and prints that number's times table.
 `BAZC TIMES` compiles it with the card's `BAZC.COM` and `BAZC.RTL` and `TIMES`
-runs it; in `TED TIMES.BAS`, Fn+9 builds it with BAZC as it builds an `.ASM` with
-TAS, and Fn+5 runs the source under `BAZ.COM`, the interpreter, a preview that
-runs Caverns' 26.8 KB source with the five-page resident shell of earlier
-cards and stops a statement it
-doesn't run yet with `NOT IMPLEMENTED`.
+runs it. `BAZ TIMES.BAS` runs the source under `BAZ.COM`, the interpreter, a
+preview that stops a statement it doesn't run yet with `NOT IMPLEMENTED`. TED
+reads and edits a `.BAS` file, and its build keys, F9 and F5, build and run
+assembly with TAS.
 
 BASIC holds Caverns' author-refined BASIC source and `CAVERNS.TXT`.
 There, select `CON VDP 80`, compile with `BAZC CAVERNS`, then run

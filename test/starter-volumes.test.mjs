@@ -3,8 +3,8 @@
 // the card is compiled from a source the card ships, and every file is
 // source, a program or a service, CAVERNS.TXT, the adventure's rules and
 // commands, aside. Each volume's workflows run where its files are: TAS
-// SAMPLE on SYSTEM and ASM, TAS then MRUN for SNAKE9 on ASM, and TED's
-// build key on BASIC. LIVE HELLO, BAZC BOUNCE and BAZC CAVERNS have their
+// SAMPLE on SYSTEM and ASM and TAS then MRUN for SNAKE9 on ASM. LIVE
+// HELLO, BAZC BOUNCE and BAZC CAVERNS have their
 // own tests (test/starter.test.mjs, test/caverns.test.mjs). Emulator
 // evidence; external programs are pinned in test/inputs.json.
 
@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ROOT, boot, fnPress, starterOn, volume } from "./lib/fixtures.mjs";
+import { ROOT, boot, starterOn, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { lcdRows, runFor } from "./lib/mon3.mjs";
 import { parseContainer } from "../tools/lib/container.mjs";
@@ -121,25 +121,5 @@ test("on ASM, TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9
   runFor(m, 8_000_000);
   assert.ok(rgb > 4096, `the game drives the 8x8 display: ${rgb} writes`);
   assert.doesNotMatch(m.text(from), /\?\r\n|not found|error/i, "MRUN found and ran it");
-  assert.deepEqual(m.violations, []);
-});
-
-test("on BASIC, TED TIMES.BAS and its build key, F9, build TIMES.COM with BAZC and come back to TED", { skip, timeout: 900_000 }, () => {
-  PINS.forEach(check);
-  const image = starterOn("BASIC", Uint8Array.from(starter()));
-  const m = boot(image, { tms: true, matrix: true });
-  const status = () => m.screen()[23];
-  const keys = (s, what, done) => {
-    m.enqueueInput(s, "matrix");
-    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), 100_000_000, what);
-  };
-  keys("ted times.bas\r", "TED", () => /TED +TIMES\.BAS/.test(status()));
-  const mark = m.output.length;
-  fnPress(m, 9);
-  keys("", "the build's return", () => /TED\r\n/.test(m.text(mark)) && /TED\.PRJ: TIMES\.BAS/.test(status()));
-  assert.match(m.text(mark), /A:BASIC>A:BAZC TIMES\.BAS\r\n(?:[|\/\\-]\x08)*COM written\r\n/, "BAZC from BASIC");
-  assert.ok(names(image, "A").includes("TIMES.COM"), "TIMES.COM on BASIC");
-  assert.ok(!names(image, "A").includes("TED.ERR"), "no TED.ERR");
-  keys("\x11", "the prompt", () => /A:BASIC>$/.test(m.text(mark)));
   assert.deepEqual(m.violations, []);
 });

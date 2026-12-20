@@ -253,7 +253,7 @@ async function main() {
       root: ROOT, entry: "programs/shell.asm", origin: 0x100, phase: "final", target: "SHELL.COM", flat: true,
     })).image,
   }));
-  files.push({ name: "TED.COM", description: "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run", bytes: ted });
+  files.push({ name: "TED.COM", description: "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit", bytes: ted });
   files.push({ name: "CMDR.COM", description: "Commander: two file panels with copy, move, rename, edit and run", bytes: pinnedBytes("CMDR.COM") });
   // SAMPLE.ASM, a first program for TAS, and TIMES.BAS, a first program for
   // BAZC, as CP/M text files. The card holds no text file but source, apart
@@ -318,7 +318,8 @@ async function main() {
   // its one shell, with no SHELL.SVC; 47 tidies the card (KD-527): one
   // core on SYSTEM, ASM and BASIC, no GAMES or MON3 volume, nothing compiled
   // from a source on the card, and no text file but source and CAVERNS.TXT;
-  // 49 renames TC.COM to TECO.COM. 50 ships the pinned CMDR.COM.
+  // 49 renames TC.COM to TECO.COM. 50 ships the pinned CMDR.COM, TED
+  // 165aa3c and TAS 763cc5a, with the ROM giving Ctrl+arrows their own keys.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
