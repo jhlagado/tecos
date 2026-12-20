@@ -418,7 +418,7 @@ function exercise(name,target,extra=0,play=false) {
   return true
 }
 function games() {
-  for (const [name,target,previous,limit] of [['BOUNCE',640,78,146],['LIFE',360,70,128]]) {
+  for (const [name,target,previous,limit] of [['BOUNCE',640,78,146],['LIFE',360,70,129]]) {
     assert(exercise(name,target))
     assert(exercise(name,target,previous))
     assert(exercise(name,target,previous+1,true))
@@ -446,13 +446,13 @@ function stageEditor() {
     assert.equal(m.read(s.DIRTY),0)
     edit('\x1b[F\x1b[D\x1b[D')
     assert.equal(word(s.CURSOR),s.TEXTBASE+9)
-    edit('\x7f')
-    assert.equal(text(),'10 REM ABD\r')
+    edit('\x7f\x1b[3~')
+    assert.equal(text(),'10 REM ABCD\r')
     assert.equal(word(s.CURSOR),s.TEXTBASE+9)
-    edit('\x1b[3~')
-    assert.equal(text(),'10 REM AB\r')
+    assert.equal(m.read(s.DIRTY),0)
     edit('\x08')
-    assert.equal(text(),'10 REM A\r')
+    assert.equal(text(),'10 REM ACD\r')
+    assert.equal(word(s.CURSOR),s.TEXTBASE+8)
   }
   {
     const {m,word,edit} = session('')

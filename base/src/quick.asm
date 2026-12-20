@@ -215,8 +215,6 @@ edCSI:
   jp z,edPgUp
   cp '6'
   jp z,edPgDn
-  cp '3'
-  jp z,edDelete
   jp edWait
 
 ; A modifier must be exactly 1;2 or

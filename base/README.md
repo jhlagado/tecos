@@ -30,7 +30,6 @@ unsaved changes.
 | Ctrl-Y | Delete the selection or current line |
 | Return | Split the line and check the completed line with the tokeniser |
 | Backspace | Remove the preceding character |
-| Delete | Delete the character under the cursor |
 | Ctrl-R | Tokenise and run from the beginning with fresh variables |
 | Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
 | Ctrl-S | Save, entering a filename such as B:TRI.BAS |

@@ -192,8 +192,6 @@ edWait:
   jp z,edEsc
   cp 8
   jp z,edRub
-  cp 127         ; Delete
-  jp z,edDelete
   cp 13
   jr z,edInsert
   cp 32
@@ -307,16 +305,10 @@ edRub:
   add hl,de
   dec hl
   ld (Cursor),hl
-edDelete:
-  ld hl,(Anchor)
-  ld a,h
-  or l
-  jp nz,edKill
-  ld de,(Cursor)
+  ex de,hl       ; gap before cursor
   ld hl,(TextEnd)
   or a
-  sbc hl,de
-  jp z,edWait
+  sbc hl,de      ; includes EOF
   ld b,h
   ld c,l
   ld h,d
@@ -672,7 +664,7 @@ getNext:
   cp 8
   jr z,getRub
   cp 127
-  jr z,getRub
+  jr z,getNext
   cp 32
   jr c,getNext
   ld c,a
