@@ -357,10 +357,10 @@ cases.push({
     return x;
   },
   expect: (x) => /F5 Run  F9 Build/.test(x.pages[0]) && /F3 Open  \^S Save/.test(x.pages[1])
-    && /\^F Find  \^L Line/.test(x.pages[2]) && /\^R Repl  \^Q Quit/.test(x.pages[3])
-    && /Fn\+Up\/Dn  Pages/.test(x.pages[4]) && /Fn\+< >  Home End/.test(x.pages[5])
-    && /\^C Copy  \^X Cut/.test(x.pages[6]) && /\^V Paste  Sh Sel/.test(x.pages[7])
-    && /\^Up\/Dn Prev Next/.test(x.pages[8]) && /\^Y Del  Tab Ind/.test(x.pages[9])
+    && /\^F Find  \^L Line/.test(x.pages[2]) && /\^Up\/Dn Prev Next/.test(x.pages[3])
+    && /\^R Repl  \^Q Quit/.test(x.pages[4]) && /Fn\+Up\/Dn  Pages/.test(x.pages[5])
+    && /Fn\+< >  Home End/.test(x.pages[6]) && /\^C Copy  \^X Cut/.test(x.pages[7])
+    && /\^V Paste  Sh Sel/.test(x.pages[8]) && /\^Y Del  Tab Ind/.test(x.pages[9])
     && /L1 C1/.test(x.pages[10]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
     && !x.chained,
 });
@@ -402,15 +402,20 @@ cases.push({
 const SHIFT = 0, CTRL = 1, FN = 2, UP = 3, DOWN = 4, LEFT = 5, RIGHT = 6;
 const letter = (c) => c.charCodeAt(0) - 0x3d;
 
-/** KEY pressed on the matrix with MOD held, or alone for none, until Tecos reads it; both let go, then until DONE. */
+/**
+ * KEY pressed on the matrix with MOD held, or alone for none, until Tecos
+ * reads it; both let go, then until DONE. Each wait has PRESS cycles, so
+ * a key that does nothing fails soon.
+ */
+const PRESS = 50_000_000;
 function press(r, mod, key, what, done = () => true) {
   const m = r.m, kblast = m.sym("KBLAST");
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
-  m.runUntil(() => m.read(kblast) === key, LIMIT, what);
+  m.runUntil(() => m.read(kblast) === key, PRESS, what);
   m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
-  m.runUntil(() => m.read(kblast) === 0xff && m.waitingForInput() && done(), LIMIT, what);
+  m.runUntil(() => m.read(kblast) === 0xff && m.waitingForInput() && done(), PRESS, what);
 }
 const fnDigit = (r, d, what, done) => press(r, FN, 0x13 + d, what, done);
 cases.push({
@@ -532,9 +537,10 @@ cases.push({
       return { key: `^${c.toUpperCase()}`, bell: s.bell, same: look() === before, status: r.status().trim() };
     });
     const typed = step(r, undefined, letter("x"), "a typed x");
-    return { keys, typed: word(m, LENGTH) - JSON.parse(before).length, bell: typed.bell };
+    return { keys, typed: word(m, LENGTH) - JSON.parse(before).length, bell: typed.bell, top: m.screen()[0].trimEnd(), status: r.status().trim() };
   },
-  expect: (x) => x.keys.every((k) => k.bell && k.same && /L1 C1/.test(k.status)) && x.typed === 1 && !x.bell,
+  expect: (x) => x.keys.every((k) => k.bell && k.same && /L1 C1/.test(k.status)) && x.typed === 1 && !x.bell
+    && x.top === "xmatch one" && /L1 C2/.test(x.status),
 });
 
 // 9. RST 1 to RST 5 (0008h to 002Fh) are the running program's: TED writes

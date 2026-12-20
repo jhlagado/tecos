@@ -27,7 +27,7 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | F9 | Build the root, and come back to the error or the place |
 | `^S` `^Q` | Save, quit |
 | `^F` `^R` | Find, replace |
-| Ctrl+Down, Ctrl+Up | The next and previous match of the last query. Each goes past the end or start to the other, and says `Wrapped` |
+| Ctrl+Down, Ctrl+Up | The next and previous match of the last query. Each goes past the end or start to the other, and says `Wrapped`. They need a Tecos whose matrix keyboard sends `ESC [ 1 ; 5` for Ctrl with an arrow |
 | `^L` | Go to a line by its number; past the end, the last |
 | `^Y` | Delete the cursor's line |
 | Enter | A new line with the indent of the line it splits |
@@ -36,6 +36,9 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | Fn+Left, Fn+Right | Home, End: the line's start and end |
 | Shift with a move key | Select, shown reversed. A plain move or ESC drops the selection; typing, Enter, Backspace and Delete replace it |
 | `^C` `^X` `^V` | Copy, cut, paste, through `TED.CLP`, plain text on TED's load drive |
+
+The TEC-1G's matrix keyboard has no Delete key, so a forward delete there is
+Right, then Backspace.
 
 Cut removes the selection after TED has written and closed the clipboard.
 A read or write failure during the copy rings the bell and keeps the selected

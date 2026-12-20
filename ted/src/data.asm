@@ -132,12 +132,12 @@ StaMsg:
   DB "F5 Run  F9 Build",0
   DB "F3 Open  ^S Save",0
   DB "^F Find  ^L Line",0
+  DB "^Up/Dn Prev Next",0
   DB "^R Repl  ^Q Quit",0
   DB "Fn+Up/Dn  Pages",0
   DB "Fn+< >  Home End",0
   DB "^C Copy  ^X Cut",0
   DB "^V Paste  Sh Sel",0
-  DB "^Up/Dn Prev Next",0
   DB "^Y Del  Tab Ind",0
 
 ; A failed save: the cause is printed

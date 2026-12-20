@@ -1,7 +1,9 @@
 // TED's find on Tecos, in emulation: each case's screens against a
 // reference TED's.
 // Usage: TECOS=/path/to/tecos node ted/test/findos.mjs REF.COM TED.COM...
-// The first image is the reference. Each case types its keys on a fresh
+// The first image is the reference, a TED from before the match keys: it
+// gets ^N and ^P, and every later image Ctrl+Down and Ctrl+Up. At least
+// two images are needed. Each case types its keys on a fresh
 // card and records the whole screen after each step; every later image
 // must show the same screens. Cases: a match across a 512-byte page of
 // the file, a match across a piece boundary after an edit, a match in
@@ -16,6 +18,11 @@
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+
+if (process.argv.length < 4) {
+  console.error("usage: TECOS=/path/to/tecos node ted/test/findos.mjs REF.COM TED.COM...");
+  process.exit(1);
+}
 
 const TECOS = process.env.TECOS;
 if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");

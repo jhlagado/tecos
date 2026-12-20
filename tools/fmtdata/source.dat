@@ -42,7 +42,7 @@
       "path": "ted/src/data.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "18fed78261270c27d1a82487445d7deef1bc7da92e24d96b3dd33534ccd4ed6c"
+      "sha256": "c6e6e6070f36b6bd64cb42eccdff07362451224a9c50311efb0fcdf75802c8fa"
     },
     {
       "path": "ted/src/layout.asm",
@@ -84,7 +84,7 @@
       "path": "ted/src/prjfiles.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "26301e39f040ee180c2bcbdfee672401581b0e1ee9771025e44963e1d727dc98"
+      "sha256": "d0e7e29899e2d7a2c79a819e3dc4cb6ef1672deaf88aadc2b03447c80af01d4c"
     },
     {
       "path": "ted/src/project.asm",
@@ -2599,43 +2599,43 @@
     {
       "path": "ted/src/data.asm",
       "line": 135,
+      "text": "  DB \"^Up/Dn Prev Next\",0",
+      "sha256": "f8c4f7989980432a26187c48d780144ea3c00bd3ff196005667bad96a0c0902e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/data.asm",
+      "line": 136,
       "text": "  DB \"^R Repl  ^Q Quit\",0",
       "sha256": "cd5bc87c1c4c6422a580e26fc7247484196f9ba60c34bda94a5370ae6be19669",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 136,
+      "line": 137,
       "text": "  DB \"Fn+Up/Dn  Pages\",0",
       "sha256": "bb7c289a8e98ba459a3968120d585b5a7391dc2597b0542024b8c3c58c729922",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 137,
+      "line": 138,
       "text": "  DB \"Fn+< >  Home End\",0",
       "sha256": "dafb48c7bacf8e50749777dd0c9742e24463e4f9917fabd87f6c910e9d5ad735",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 138,
+      "line": 139,
       "text": "  DB \"^C Copy  ^X Cut\",0",
       "sha256": "d01b4df1464bb61767b0dd8b66fadc177e481f4e9409edab3dd1776051261306",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 139,
+      "line": 140,
       "text": "  DB \"^V Paste  Sh Sel\",0",
       "sha256": "6169f698222131e994043efe1a62ec8dce70cd55c0c7e9bda3422f64230f0428",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "ted/src/data.asm",
-      "line": 140,
-      "text": "  DB \"^Up/Dn Prev Next\",0",
-      "sha256": "f8c4f7989980432a26187c48d780144ea3c00bd3ff196005667bad96a0c0902e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {

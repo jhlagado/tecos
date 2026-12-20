@@ -17,7 +17,7 @@ const { boot, standardCard, volume, withShell } = await import(pathToFileURL(res
 
 const LIMIT = 2_000_000_000;
 const D = "\x1b[B", U = "\x1b[A", R = "\x1b[C", SD = "\x1b[1;2B", STAB = "\x1b[Z", ESC = "\x1b";
-const DELLINE = "\x19", GOTO = "\x0c", FIND = "\x06", NEXT = "\x1b[1;5B", PREV = "\x1b[1;5A", SAVE = "\x13", TAB = "\t";
+const DELLINE = "\x19", GOTO = "\x0c", FIND = "\x06", PREV = "\x1b[1;5A", SAVE = "\x13", TAB = "\t";
 const n = (k, c) => k.repeat(c);
 const lines = (k) => Array.from({ length: k }, (_, i) => `line ${i + 1}`).join("\n") + "\n";
 

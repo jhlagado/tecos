@@ -74,7 +74,7 @@ comFkey:
 ; and Up, go to the next and previous
 ; match. Other modifiers move as the key
 ; does. D holds the modifier's last
-; digit other than 2.
+; byte, 1 after a 2.
 
 .mod:
   ld d,a
