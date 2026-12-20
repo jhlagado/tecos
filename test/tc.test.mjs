@@ -99,17 +99,22 @@ test("TC opens on four full rows with the orientation row, which the next key re
   assert.deepEqual(m.violations, []);
 });
 
-test("Space marks and advances, stops at the last file, and one cell combines the mark and chevron", () => {
+test("Space marks and advances, stops at the last file, and fills its triangle when marked", () => {
   const m = tcMachine(twoVolumes());
   launch(m);
-  const shapes = { 2: [0, 0, 24, 28, 24, 0, 0, 0], 6: [8, 4, 26, 29, 26, 4, 8, 0] };
+  const shapes = { 2: [0, 0, 24, 28, 24, 0, 0, 0], 4: [16, 24, 20, 18, 20, 24, 16, 0], 6: [16, 24, 28, 30, 28, 24, 16, 0] };
   for (const [slot, shape] of Object.entries(shapes)) assert.deepEqual(cgram(m).slice(slot * 8, slot * 8 + 8), shape, `slot ${slot}`);
+  const lcd = m.tec1g.state.lcdCtrl.lcd;
+  assert.equal(lcd[0], 4, "the current file uses the hollow triangle");
+  assert.equal(lcd[60], 0x7e, "the active drive uses the built-in arrow");
   press(m, KEY.SPACE);
   assert.deepEqual(rows(m).map((r) => r[0]), ["+", ">", " ", " "]);
   repeat(m, KEY.SPACE, 3); // README, BIG.DAT, then TC.COM: marked, and the last stays current
   assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", "*"]);
+  assert.equal(lcd[60], 6, "the marked current file uses the filled triangle");
   press(m, KEY.SPACE); // the last again: unmarked
   assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", ">"]);
+  assert.equal(lcd[60], 4, "unmarking restores the hollow triangle");
   press(m, KEY.UP);
   assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "*", " "]);
   quit(m);
@@ -266,7 +271,7 @@ test("Q gives back the screen, the prompt and every CGRAM byte the program befor
   lcd.lcdCgram.set(guest);
   const before = rows(m);
   launch(m);
-  for (const slot of [0, 1, 3, 4, 5, 7]) {
+  for (const slot of [0, 1, 3, 5, 7]) {
     const start = slot * 8;
     assert.deepEqual(cgram(m).slice(start, start + 8), guest.slice(start, start + 8), `slot ${slot} left alone`);
   }

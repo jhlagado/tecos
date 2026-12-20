@@ -224,7 +224,7 @@ start:
 ; return to TC until Q sets it again.
 
 .glyphs:
-  call cgPut     ; file marks
+  call cgPut     ; slots 2, 4 and 6
   ld e,$FF       ; errors return
   ld c,45
   call BDOS
@@ -1046,7 +1046,7 @@ drawRow:
   push hl
   call markAt
   and (hl)
-  ld c,SPACE
+  ld c,0
   jr z,.cur
   ld c,2         ; the small mark
 
@@ -1059,14 +1059,13 @@ drawRow:
   ld a,(ix+PCUR+1)
   cp h
   jr nz,.cell
-  ld a,'>'       ; built-in chevron
-  bit 1,c        ; slot 2 if marked
-  jr z,.put
-  ld a,6         ; chevron with mark
-  jr .put
+  set 2,c        ; the triangle, 4 or 6
 
 .cell:
   ld a,c
+  or a
+  jr nz,.put
+  ld a,SPACE
 
 .put:
   ld hl,(RowPtr)
@@ -1359,8 +1358,8 @@ cgSave:
   or a
   ret
 
-; Slot 2 marks a file. Slot 6 adds
-; those dots to the A00 chevron.
+; Slots 2, 4 and 6 hold the mark,
+; hollow triangle and filled triangle.
 
 cgPut:
   ld d,$50
@@ -1375,7 +1374,7 @@ cgPut:
   outi
   jr nz,.row
   ld a,d
-  add a,24       ; skip three slots
+  add a,8        ; skip the next slot
   ld d,a
   jp p,.glyph
   jr cgDone
@@ -1416,7 +1415,8 @@ cgWait:
   ret
 
 Glyphs:   DB    0,0,24,28,24,0,0,0
-  DB 8,4,26,29,26,4,8,0
+  DB 16,24,20,18,20,24,16,0
+  DB 16,24,28,30,28,24,16,0
 
 KeyTab:   DB    SPACE
   DW markKey

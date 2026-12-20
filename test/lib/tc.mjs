@@ -74,10 +74,10 @@ export const bytes = (n, v = 0x41) => new Uint8Array(n).fill(v);
 /** A machine booted on IMAGE with the LCD as its console and the matrix. */
 export const tcMachine = (image) => boot(image, { matrix: true });
 
-/** The LCD's four rows, with + and * for file marks and → for the A00 arrow. */
+/** The LCD's four rows, with +, > and * for the file glyphs and → for the A00 arrow. */
 export function rows(m) {
   const l = m.tec1g.state.lcdCtrl.lcd;
-  const glyph = { 2: "+", 6: "*", 0x7e: "→" };
+  const glyph = { 2: "+", 4: ">", 6: "*", 0x7e: "→" };
   return [0, 1, 2, 3].map((r) => Array.from(l.slice(r * 20, r * 20 + 20), (c) => glyph[c] ?? String.fromCharCode(c)).join(""));
 }
 
