@@ -334,7 +334,7 @@ test("a failed descriptor read at entry refuses with no volume and leaves the co
   assert.ok(fault.failed > 0, "the descriptor read was rejected");
   assert.deepEqual(t.seen, { WBOOTR: 0, BDDEF: 0, CHDROP: 0, [tcSym("CGPUT")]: 0 }, "no abort, and the glyphs never taken");
   m.runUntil(() => m.ready(), 400_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /TC: no volume/);
+  assert.match(rows(m).join(""), /TECO: no volume/);
   assert.deepEqual(cgram(m), guest);
   assert.ok(transient(m));
   const from = m.output.length;

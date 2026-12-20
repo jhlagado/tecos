@@ -364,7 +364,7 @@ for (const [what, at] of [
     assert.ok(e.via.seen[ceiling] > 0, "the message went through the lowered vector");
     assert.deepEqual(e.snap(), e.before, "no byte from 0100h to past the workspace changed, guards and jump included");
     m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-    assert.match(rows(m).join(""), /TC: not enough memory/);
+    assert.match(rows(m).join(""), /TECO: not enough memory/);
     m.typeMatrix("ECHO still here\r");
     m.runUntil(() => m.ready(), 400_000_000, "ECHO after the refusal");
     assert.match(rows(m).join("\n"), /\nstill here/);

@@ -1496,10 +1496,10 @@ Notes:    DB    "Reading   "
 
 AbiMsg:   DB    "TECO needs Tecos ABI 6.6"
   DB CR,LF,"$"
-MemMsg:   DB    "TC: not enough memory"
+MemMsg:   DB    "TECO: not enough memory"
   DB CR,LF,"$"
-LcdMsg:   DB    "TC: LCD busy",CR,LF,"$"
-VolMsg:   DB    "TC: no volume"
+LcdMsg:   DB    "TECO: LCD busy",CR,LF,"$"
+VolMsg:   DB    "TECO: no volume"
   DB CR,LF,"$"
 
 %INCLUDE "tcload.asm"
