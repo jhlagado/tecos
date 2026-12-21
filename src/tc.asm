@@ -103,8 +103,9 @@ PSIZE     EQU   29
 
   ORG $0100
 
-; Check the ABI and the room before
-; any write or stack use, then note
+; Check the ABI, the console and the
+; room before any write, using only
+; the caller's stack, then note
 ; where TC came from, find both
 ; volumes, borrow the panel and its
 ; glyphs and read the first panel.
