@@ -4,6 +4,8 @@
 pkPrint:
   ld de,PkCanon
   call pkDigits
+  ld a,32
+  call pkChar
 pkMore:
   ld a,(hl)
   or a
@@ -255,6 +257,24 @@ pMatched:
 ; inserts itself. Bit 7 copies 1..32,
 ; bit 6 folds case, bit 5 adds space.
 pkDiff:
+  ; No script for exact canonical text.
+  ld hl,PkCanon
+  ld de,PkSrc
+pkExact:
+  ld a,(de)
+  cp 13
+  jr z,pkAtCr
+  cp (hl)
+  jr nz,pkScript
+  inc hl
+  inc de
+  jr pkExact
+pkAtCr:
+  ld de,(PkTail)
+  ld a,(hl)
+  or a
+  ret z
+pkScript:
   ld de,(PkTail)
   ld hl,PkCanon
   ld ix,PkSrc
@@ -374,6 +394,20 @@ pkLabel:
   dec hl
   jr z,pkDraft
   call pkPrint
+  ld bc,(PkLimit)
+  or a
+  sbc hl,bc
+  add hl,bc
+  jr nz,pkEdited
+  ld hl,PkCanon
+  ld de,PkLine
+pkPlain:
+  ld a,(hl)
+  or a
+  jr z,pkDone
+  ldi
+  jr pkPlain
+pkEdited:
   ld de,PkLine
   ld ix,PkCanon
 pkApply:

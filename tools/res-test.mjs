@@ -28,6 +28,8 @@ call(s.PKINIT)
 for (const [line,want=line] of [
   ['10   print  ab% ; xy$'],['0010 pRiNt\t12'],
   ...[31,32,33,64,247].map(n=>['1 rem '+'Q'.repeat(n)]),
+  ['0 DATA 1,2,3'],['0DATA 1,2,3'],['001 DATA 1,2,3'],
+  ['1 DATA '+'1,'.repeat(42)+'1'],['10 REM '+ 'a'.repeat(248)],
   ['10 PRINT "HELLO"'],['10 PRINT AB12ANDCD34:PRINT AF1ORCD2','10 PRINT ABANDCD:PRINT AF ORCD'],
   ['10 DATA "unfinished'],['10 CALL change,HLXYZ=AB123','10 CALL change,HLXYZ=AB'],['100 AB123=7:XY=99','100 AB=7:XY=99'],
   ['20 DEF FNAB1(XY1)=XY1+AB','20 DEF FNAB(XY)=XY+AB'],
@@ -42,6 +44,7 @@ for (const [line,want=line] of [
   const at=word(s.PKSTART),end=word(s.PKTAIL)
   const encoded=m.subarray(at,end)
   assert(end<=word(s.MEMTOP))
+  if(line==='0 DATA 1,2,3')assert.equal(encoded.at(-1),0,'canonical row has no script')
   const raw=encoded.readUInt16LE(encoded[0]?1:3)===65535
   assert.equal(raw,!line||line==='hello'||line.includes('unfinished')||line==='4 GOTO',line)
   m.fill(0,s.PKLINE,s.PKLINE+256)

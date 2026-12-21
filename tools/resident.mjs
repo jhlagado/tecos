@@ -30,6 +30,90 @@ ImageEnd:`)
     patch('base',/  DS \$5000-\$[^]*?FileEnd:/,'FileEnd:')
     patch('base','TextBase  EQU   Record+128',readFileSync('src/packed/space.inc','utf8')+'TextBase  EQU   Record+128')
     patch('bzexec',/lineEnd:\n  inc hl[^]*?nextLine:/,'lineEnd:\nnextLine:')
+    // Advance from the header, past both the tokens and spelling.
+    // Keep the common one-byte length out of the extended decoder.
+    patch('bzexec','  call rowAfter\n  jp runLine',`  ld a,(hl)
+  or a
+  jr z,longNext
+  ld e,a
+  ld d,0
+  add hl,de
+  jp runLine
+longNext:
+  call rowAfter
+  jp runLine`)
+    // False IF scans keep the nesting count in B. Slots have one
+    // operand and bytes above the DEF keyword have none.
+    patch('bzexec','xIfSkip:\n  call tokSkip',`xIfSkip:
+  ld a,(hl)
+  cp $97
+  jr nc,xiOne
+  cp 8
+  jr nc,xiOther
+  inc hl
+xiOne:
+  inc hl
+  jr xIfScan
+xiOther:
+  call tokSkip`)
+    // Inline the same three statement terminators on the integer path.
+    patch('bzint','  call atEnd     ; then the end?',`  ld a,(hl)
+  or a
+  jr z,ivDone
+  cp ':'
+  jr z,ivDone
+  cp $CC
+ivDone:`)
+    patch('bzint',/  push hl\n  ld l,a +; varCell, inline[^]*?  pop hl\n  or a/,`  ex de,hl       ; source in DE
+  ld l,a
+  ld h,0
+  add hl,hl
+  add hl,hl
+  ld bc,(VarBase)
+  add hl,bc
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ex de,hl
+  or a`)
+    // Test frequently read cells before decoding literal payloads.
+    patch('bzexpr',/  cp 11\n  jp z,prTiny[^]*?  jp z,prsVar/,`  cp BZVAR
+  jp z,prVar
+  cp 11
+  jp z,prTiny
+  cp BZVAR+2
+  jp z,prsVar
+  cp BZSTR
+  jp z,prStr
+  cp BZVAR+1
+  jp z,priVar
+  cp BZINT
+  jp z,print16
+  cp BZNUM
+  jp z,prText
+  cp BZF32
+  jp z,prF32`)
+    // Expand the byte directly into a word slot. A preceding
+    // float still selects the normal exact conversion.
+    patch('bzexpr',/prTiny:[^]*?byteNum:  DW    0/,`prTiny:
+  inc hl
+  ld a,(LastTag)
+  or a
+  jr z,tinyF
+  call newWord
+  ldi
+  xor a
+  ld (de),a
+  ret
+tinyF:
+  ld a,(hl)
+  inc hl
+  push hl
+  ld hl,byteNum
+  ld (hl),a
+  jp privf
+byteNum:  DW    0`)
     patch('bzktab',/cvBad:[^]*?MsgSyb    EQU/,'cvBad:\n  jp pkRaw\nMsgSyb    EQU')
     patch('bzktab','tdDone:', 'tdDone:\n  ld a,1\n  ld (PkTypes),a')
     patch('bzktab','tkReg:',`tkReg:

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {boot} from './res-boot.mjs'
@@ -186,3 +187,14 @@ assert.equal(draft(),'10 Q=5:REM '+rows[0])
 assert.equal(m.read(s.NSLOTS),0)
 save('10 Q=5:REM '+near)
 console.log('Native editor, error recovery, Run, compiler return and draft rescue passed')
+
+// A separate shell compile is possible even when the listing cannot
+// enter the resident editor. Compare the native compiler's output.
+const caverns=boot({'BASEC.COM':compiler()})
+assert.match(caverns.m.command('BASEC CAVERNS',{maxCycles:800e6}),/COM written/i)
+const game=Buffer.from(caverns.disk.read('CAVERNS.COM'))
+const fixture=JSON.parse(readFileSync(process.argv[2]+'/test/caverns-basic.json'))
+assert.equal(createHash('sha256').update(game).digest('hex'),fixture.comSha256)
+caverns.m.type('CAVERNS\r')
+caverns.m.expect(/Take the compass!/, {maxCycles:100e6})
+console.log('CAVERNS shell compile and compiled opening passed',game.length)
