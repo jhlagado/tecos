@@ -1,7 +1,11 @@
 ; Empty document always has one row.
 ; Draft, transaction backup and search
 ; fields share the idle runtime stack.
+; A build returns here, so reset any
+; scroll region first.
 pNew:
+  ld de,Region
+  call edMsg
   call pkInit
   ld hl,TextBase
   ld (Cursor),hl
@@ -114,9 +118,11 @@ pEof:
   ld hl,FileFCB
   jp docSet
 
+; An error keeps the top row and drops
+; the preferred column.
 pCancel:
-  ld hl,$FFFF
-  ld (PkTop),hl
+  ld hl,WantCol
+  ld (hl),255
   push de
   ld a,(Loading)
   or a
@@ -250,7 +256,7 @@ pSpace:
 pAppend:
   ld hl,(NewTail)
   call pkStage
-  jp c,pFull
+  jr c,pFull
   ld hl,(PkTail)
   ld de,(PkStart)
   or a
@@ -312,14 +318,14 @@ pkReloc:
   push hl
   or a
   sbc hl,bc
-  jp c,pFull
+  jr c,pFull
   push hl
   ld de,(TextEnd)
   inc de
   inc de
   or a
   sbc hl,de
-  jp c,pFull
+  jr c,pFull
   pop de
   pop hl
   ld (Win),hl

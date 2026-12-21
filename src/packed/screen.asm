@@ -23,27 +23,20 @@ pSize:
   ld (Width),hl
   ld de,Clear
   call edMsg
-  ld a,(Dirty)
-  or a
-  jr z,pTitle
-  ld e,'*'
-  ld c,6
-  call 5
-pTitle:
-  ld de,DocName
-  call edMsg
-  ld de,Header
-  call edMsg
+  call pHead
   call pTop
   call pRange
   ld hl,(PkTop)
   ld a,2
+  ld (PRow),a
+  push hl
+  jr pPaint1
 pPaint:
   ld (PRow),a
   push hl
-  cp 2
   ld de,Newline
-  call nz,edMsg
+  call edMsg
+pPaint1:
   pop hl
   push hl
   ld de,(Cursor)
@@ -181,8 +174,9 @@ pWinEnd:
   ret
 
 ; Keep the top row when the cursor is
-; within a page of it. Open, returns
-; and errors set PkTop to FFFFh.
+; within a page of it, with Z. Open and
+; returns set PkTop to FFFFh. Centring
+; returns NZ.
 pTop:
   ld hl,(Cursor)
   ld de,(PkTop)
@@ -219,10 +213,26 @@ pUpPage:
   djnz pUpPage
 pFirst:
   ld (PkTop),hl
+  or h
 pRowIs:
   ld a,c
   ld (Row),a
   ret
+
+; The title: the change mark, document
+; name and keys.
+pHead:
+  ld a,(Dirty)
+  or a
+  jr z,pTitle
+  ld e,'*'
+  ld c,6
+  call 5
+pTitle:
+  ld de,DocName
+  call edMsg
+  ld de,Header
+  jp edMsg
 
 pDraw:
   ld a,(Width)
@@ -261,7 +271,14 @@ pSet:
   pop hl
   ret
 
+; Up and Down keep the preferred column.
+; Every other arrow key resets it.
 edArrow:
+  ld a,(NavKey)
+  cp 'C'
+  jp c,pTravel
+  ld hl,WantCol
+  ld (hl),255
   ld a,(KeyArg)
   cp 5
   jr nz,pNormal
@@ -280,20 +297,16 @@ edArrow:
   call pPrior
   ld a,255
   ld (Pos),a
-  jp pGo
+  jr pGo
 pToStart:
   ld a,(Pos)
   or a
   jr nz,pHome
   call pFlush
   ld hl,TextBase
-  jp pGo
+  jr pGo
 pNormal:
   ld a,(NavKey)
-  cp 'A'
-  jp z,pTravel
-  cp 'B'
-  jp z,pTravel
   cp 'H'
   jr z,pHome
   cp 'F'
@@ -333,31 +346,39 @@ pAt:
   ld a,h
   or l
   ld hl,(Cursor)
-  jp nz,pGo
-  ld a,255
-  ld (WantCol),a
-  jp pPlace
+  jp z,pPlace
+pGo:
+  ld de,0
+  ld (Anchor),de
+pGoV:
+  ld (Cursor),hl
+  call pArrive
+  jp pShow
+
+; Crossing a row end moves as Up or
+; Down would, to the end or the start
+; as the preferred column.
 pAcrossL:
   ld hl,(Cursor)
   call pPrior
   jr z,pHome
-  push hl
-  call pFlush
-  pop hl
   ld a,255
-  ld (Pos),a
-  jp pGo
+  ld b,'A'
+  jr pAcross
 pAcrossR:
   ld hl,(Cursor)
   call rowAfter
   call pAtEnd
   jr z,pLast
-  call pFlush
-  ld hl,(Cursor)
-  call rowAfter
   xor a
-  ld (Pos),a
-  jp pGo
+  ld b,'B'
+pAcross:
+  ld (WantCol),a
+  ld a,b
+  ld (NavKey),a
+  xor a
+  ld (KeyArg),a
+  jr pWant
 
 edPgUp:
   ld a,'A'
@@ -370,8 +391,10 @@ pPage:
   ld (KeyArg),a
 
 ; Vertical moves keep WantCol. A plain
-; step from a clean row with nothing
-; selected moves only the cursor.
+; step with nothing selected moves only
+; the cursor, after committing and
+; redrawing a changed row. Pos changes
+; only once the commit succeeds.
 pTravel:
   ld hl,WantCol
   ld a,(hl)
@@ -380,16 +403,20 @@ pTravel:
   ld a,(Pos)
   ld (hl),a
 pWant:
-  ld a,(hl)
-  ld (Pos),a
   ld a,(KeyArg)
   ld hl,(Anchor)
   or h
   or l
-  ld hl,Changed
-  or (hl)
+  jr nz,pSlow
+  ld a,(Changed)
+  or a
   jr z,pVert
   call pFlush
+  jr pLeave
+pSlow:
+  call pFlush
+  ld a,(WantCol)
+  ld (Pos),a
   ld hl,(Cursor)
   ld a,(KeyArg)
   cp 2
@@ -432,30 +459,23 @@ pNext:
   push bc
 pStop:
   pop bc
-  jr pGoV
-pGo:
-  ld a,255
-  ld (WantCol),a
-  ld de,0
-  ld (Anchor),de
-pGoV:
-  ld (Cursor),hl
-  call pArrive
-  jp pShow
+  jp pGoV
 
-; Leave a shifted row at offset 0, then
-; step. At a page edge scroll one row
-; below the title and draw the new row.
+; Leave a shifted or committed row at
+; offset 0, then step. At a page edge
+; scroll one row below the title and
+; draw the new row.
 pVert:
   ld a,(HShift)
   or a
   jr z,pFrom
+pLeave:
   xor a
   ld (Pos),a
   call pRowOut
+pFrom:
   ld a,(WantCol)
   ld (Pos),a
-pFrom:
   ld hl,(Cursor)
   ld a,(NavKey)
   cp 'A'
@@ -520,6 +540,8 @@ pScroll:
 ; Fresh address binding, no unlink.
 pRun:
   call pBind
+  ld hl,(Anchor)
+  push hl
   ld hl,0
   ld (Anchor),hl
   xor a
@@ -527,6 +549,7 @@ pRun:
   ld hl,TextBase
   ld de,PkCanon
   call lklink
+  pop de
   or a
   jr nz,pLinkErr
   ld hl,LoadTop
@@ -543,18 +566,51 @@ pRun:
   ld hl,(TextEnd)
   ld (PEnd),hl
   jp edReady
+; A link error moves to column 0 of
+; the row. Run committed any draft, so
+; redraw the row being left. On the
+; page, report on the title row and
+; repaint nothing. A selection or a row
+; off the page needs the page.
 pLinkErr:
-  ld (Cursor),hl
+  ld b,a
+  xor a
+  ld (Pos),a
+  ld a,d
+  or e
   push af
-  call pArrive
-  pop af
+  ld a,b
   ld de,Unfin
   dec a
-  jp z,edError
+  jr z,pLinkAt
   ld de,Dupl
   dec a
-  jp z,edError
+  jr z,pLinkAt
   ld de,Missing
+pLinkAt:
+  pop af
+  push de
+  jr nz,pLinkAll
+  push hl
+  call pRowOut
+  pop hl
+  ld (Cursor),hl
+  call pTop
+  jr nz,pLinkPg
+  ld de,PkHead
+  call edMsg
+  pop de
+  call edMsg
+  call edKey
+  ld de,PkHead
+  call edMsg
+  call pHead
+  ld hl,Row
+  jp pVRow
+pLinkAll:
+  ld (Cursor),hl
+pLinkPg:
+  pop de
   jp edError
 pFault:
   ld hl,TextBase
@@ -577,6 +633,13 @@ pReturn:
   ld (Clip),hl
   jp pFresh
 
+; After the key that ends a run, reset
+; any scroll region the program left.
+pAgain:
+  ld de,Region
+  call edMsg
+  jp pShow
+
 NavKey:   DB    0
 KeyArg:   DB    0
 Unfin:    DB    "Unfinished line$"
@@ -585,3 +648,6 @@ Missing:  DB    "Missing label$"
 Normal:   DB    27,"[0m$"
 Reverse:  DB    27,"[7m$"
 Line2:    DB    27,"[2;1H",27,"[$"
+Region:   DB    27,"[r$"
+; Messages go to the title row.
+PkHead:   DB    27,"[H",27,"[K$"

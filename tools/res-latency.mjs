@@ -3,8 +3,8 @@
 // Parts: keys:DOC:EDITOR (DOC is TEST, LIFE, BOUNCE or NEAR, EDITOR
 // release or packed), expand, prior, find, defects. Each part runs
 // twice in fresh sessions, must match, and is merged into OUT.json.
-// screen walks LIFE and BOUNCE, comparing every cell after each key
-// with a host rendering of the saved source.
+// screen walks LIFE, BOUNCE and NEAR with edits, asserting every cell
+// after each key against a host model of the editor contract.
 import assert from 'node:assert/strict'
 import {readFileSync as read,writeFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -92,7 +92,7 @@ function session(name,files,doc){
       let err=false
       run(()=>{if(m.pc===s.EDERROR)err=true;return !m.pending.length&&idle()},1.5e9,String(k))
       if(err)key(' ')
-      return
+      return {error:err}
     }
     assert.equal(m.read(s.EDKEY+6),0xc9)
     run(()=>m.pc===s.EDKEY+6,1e8,'delivery')
@@ -327,88 +327,347 @@ function defectsPart(){
   return r
 }
 
-// Walk a listing with cursor keys and compare the screen after each
-// key with a host rendering of the saved source. The host keeps its
-// own top row, cursor, column and preferred column from the keys.
+// The screen walk. A host model of the written contract keeps its own
+// document, top row, cursor, column, preferred column, selection and
+// change mark from the keys alone. After every key each cell of the
+// displayed VDP table, its reverse bit and the cursor are compared with
+// the host's rendering, and the editor's own cursor, top row, window and
+// anchor with the host's. Geometry comes from the console: Width is one
+// less than its columns, so no row reaches the last column, and the
+// page is rows 2 to its height. Any mismatch fails the run. A known
+// open defect is an expected failure with a named reason, and fails the
+// run if it passes.
+const KNOWN={
+  escape:'Escape keeps a selection: the packed edShow is pShow (defect ledger)',
+  f1:'F1 clears the anchor and leaves the reverse rows (defect ledger)'
+}
+// NEAR leaves 12 bytes free, so a commit that grows a row by more
+// fails under any storage design.
+const FREE={NEAR:12}
+const WALK={down:K.down,up:K.up,left:K.left,right:K.right,home:K.home,end:K.end,
+  shiftDown:[4,0],shiftUp:[3,0],esc:K.esc,f1:K.f1,bs:K.bs,cr:K.cr,run:'\x12'}
+const LINK={1:'Unfinished line',2:'Duplicate label',3:'Missing label'}
+
 function screenPart(){
   const out={}
-  for(const doc of ['LIFE','BOUNCE']){
-    const e=session('packed',{[doc+'.BAS']:fileOf(doc)},doc)
-    const {m,s,key,word}=e
-    const W=m.read(s.WIDTH),H=m.read(s.HEIGHT),{cols}=m.tmsLayout()
-    const rows=fileOf(doc).toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/)
-    const last=rows.length-1,len=i=>rows[i].length
+  for(const doc of ['LIFE','BOUNCE','NEAR'])out[doc]=walk(doc)
+  const bad=Object.entries(out).filter(([,r])=>r.failures.length||r.unexpected.length)
+  if(bad.length)throw Error('screen walk: '+JSON.stringify(Object.fromEntries(bad.map(([d,r])=>[d,{failures:r.failures,unexpected:r.unexpected}]))))
+  return out
+}
+
+// Run the editor's own expander on a record from the idle editor.
+function expandAt(m,s,at){
+  const cpu=m.cpu.cpu,ret=cpu.pc,sp=cpu.sp
+  const keep=Object.entries(cpu).filter(([k,v])=>typeof v!=='object'||/^flags/.test(k)).map(([k,v])=>[k,typeof v==='object'?{...v}:v])
+  cpu.sp=sp-2
+  m.write(sp-2,ret&255)
+  m.write(sp-1,ret>>8)
+  Object.assign(cpu,{pc:s.PKEXPAND,h:at>>8,l:at&255})
+  m.runUntil(()=>m.pc===ret&&cpu.sp===sp,50e6,'pkExpand')
+  for(const [k,v] of keep)
+    if(typeof v==='object')Object.assign(cpu[k],v)
+    else cpu[k]=v
+  let n=0
+  while(m.read(s.PKLINE+n)!==13)n++
+  return Buffer.from(Array.from({length:n},(_,i)=>m.read(s.PKLINE+i))).toString('latin1')
+}
+
+function walk(doc){
+  const file=fileOf(doc)
+  const e=session('packed',{[doc+'.BAS']:file},doc)
+  const {m,s,word}=e
+  const cols=m.read(m.sym('VWID')),H=m.read(m.sym('VWID')+1)
+  assert.equal(m.tmsLayout().cols,cols)
+  const W=cols-1,half=W>>1
+  const st={rows:file.toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/),
+    top:0,cur:0,pos:0,want:null,anchor:null,dirty:false,changed:false,base:''}
+  const last=()=>st.rows.length-1,len=i=>st.rows[i].length
+  const bottom=()=>st.top+H-2
+  // The window: the smallest multiple of half the width that holds
+  // the column. Other rows are drawn from column 0.
+  const win=p=>p<W?0:(Math.floor((p-W)/half)+1)*half
+  // Leaving the page by one row scrolls it by one row.
+  const follow=()=>{if(st.cur>bottom())st.top=st.cur-(H-2);else if(st.cur<st.top)st.top=st.cur}
+  const centre=()=>{st.top=Math.max(0,st.cur-(H-1>>1))}
+  const unsel=()=>{st.anchor=null}
+  // A commit that cannot fit leaves everything as it was.
+  const commit=()=>{
+    if(!st.changed)return true
+    if(len(st.cur)-st.base.length>(FREE[doc]??1e9))return false
+    st.changed=false
+    return true
+  }
+  function vert(d,shift){
+    if(!commit())return 'error'
+    st.want??=st.pos
+    if(shift)st.anchor??=st.cur
+    else unsel()
+    if(st.cur+d>=0&&st.cur+d<=last())st.cur+=d
+    st.pos=Math.min(st.want,len(st.cur))
+    follow()
+  }
+  function across(d){
+    if(!commit())return 'error'
+    unsel()
+    st.cur+=d
+    st.pos=d<0?len(st.cur):0
+    follow()
+  }
+  function type(c){
+    if(len(st.cur)>=255)return 'error'
+    if(!st.changed){st.changed=true;st.base=st.rows[st.cur]}
+    const t=st.rows[st.cur]
+    st.rows[st.cur]=t.slice(0,st.pos)+c+t.slice(st.pos)
+    st.pos++
+    st.dirty=true
+  }
+  const rawRow=()=>st.rows.findIndex(t=>t.trim()&&!/^\d/.test(t))
+  const host={
+    down:()=>vert(1),up:()=>vert(-1),
+    shiftDown:()=>vert(1,true),shiftUp:()=>vert(-1,true),
+    left(){if(st.pos){unsel();st.pos--}else if(st.cur)return across(-1);else unsel()},
+    right(){if(st.pos<len(st.cur)){unsel();st.pos++}else if(st.cur<last())return across(1);else unsel()},
+    home(){unsel();st.pos=0},
+    end(){unsel();st.pos=len(st.cur)},
+    bs(){
+      if(st.pos){
+        if(!st.changed){st.changed=true;st.base=st.rows[st.cur]}
+        const t=st.rows[st.cur]
+        st.rows[st.cur]=t.slice(0,st.pos-1)+t.slice(st.pos)
+        st.pos--
+        st.dirty=true
+        return
+      }
+      if(!st.cur)return
+      const a=st.rows[st.cur-1],b=st.rows[st.cur]
+      if(a.length+b.length>255)return 'error'
+      st.rows.splice(st.cur-1,2,a+b)
+      st.cur--
+      st.pos=a.length
+      st.changed=false
+      st.dirty=true
+      follow()
+    },
+    cr(){
+      const t=st.rows[st.cur]
+      st.rows.splice(st.cur,1,t.slice(0,st.pos),t.slice(st.pos))
+      st.cur++
+      st.pos=0
+      st.changed=false
+      st.dirty=true
+      follow()
+    },
+    esc(){if(st.anchor!==null){unsel();return 'expect:escape'}},
+    f1(){if(st.anchor!==null){unsel();return 'expect:f1'}},
+    // Run commits, then a link error moves to column 0 of the first
+    // unfinished row. On the page only the title row changes.
+    run(){
+      if(!commit())return 'error'
+      unsel()
+      st.cur=rawRow()
+      assert(st.cur>=0,'run would start the program')
+      st.pos=0
+      if(st.cur>=st.top&&st.cur<=bottom())return 'link'
+      centre()
+      return 'error'
+    }
+  }
+  let title=''
+  function screen(){
+    const {vram}=m.tec1g.state.display.tms9918.stateSnapshot(),{base}=m.tmsLayout()
+    return (y,x)=>vram[base+y*cols+x]
+  }
+  // The expected cell: its character and whether it shows reversed.
+  function expected(y,x){
+    if(!y)return [(st.dirty?'*'+title:title).charCodeAt(x)||32,false]
+    const r=st.top+y-1
+    if(y>=H||r>last())return [32,false]
+    const sh=r===st.cur?win(st.pos):0
+    const vis=st.rows[r].replaceAll('\t',' ').slice(sh,sh+W)
+    const sel=st.anchor!==null&&r>=Math.min(st.anchor,st.cur)&&r<=Math.max(st.anchor,st.cur)
+    let rev=sel&&x<vis.length
+    if(r===st.cur&&x===st.pos-sh)rev=!rev
+    return [x<vis.length?vis.charCodeAt(x):32,rev]
+  }
+  function records(){
     const at=[]
     for(let p=s.TEXTBASE;p!==word(s.TEXTEND);p+=m.read(p)||2+256*m.read(p+1)+m.read(p+2)){
       at.push(p)
-      assert(at.length<=rows.length,doc+' row count')
+      assert(at.length<=st.rows.length+1,doc+' record count')
     }
-    assert.equal(at.length,rows.length,doc+' rows')
-    const st={top:0,cur:0,pos:0,want:null}
-    const win=p=>{let x=p;while(x>=W)x-=W>>1;return p-x}
-    const page=()=>{if(st.cur<st.top||st.cur>st.top+H-2)st.top=Math.max(0,st.cur-(H-1>>1))}
-    const host={
-      left(){st.want=null;if(st.pos)st.pos--;else if(st.cur){st.cur--;st.pos=len(st.cur);page()}},
-      right(){st.want=null;if(st.pos<len(st.cur))st.pos++;else if(st.cur<last){st.cur++;st.pos=0;page()}},
-      home(){st.want=null;st.pos=0},
-      end(){st.want=null;st.pos=len(st.cur)},
-      down(){st.want??=st.pos;if(st.cur<last&&++st.cur>st.top+H-2)st.top++;st.pos=Math.min(st.want,len(st.cur))},
-      up(){st.want??=st.pos;if(st.cur&&--st.cur<st.top)st.top--;st.pos=Math.min(st.want,len(st.cur))}
+    return at
+  }
+  function compare(){
+    const cell=screen(),bad=[]
+    for(let y=0;y<24;y++)for(let x=0;x<cols;x++){
+      const c=cell(y,x),[ch,rev]=expected(y,x)
+      if((c&127)!==ch||!!(c&128)!==rev)bad.push([y+1,x+1,String.fromCharCode(c&127),String.fromCharCode(ch),!!(c&128),rev])
     }
-    const title=Array.from({length:cols},(_,x)=>m.cell(0,x))
-    // VDP row y is screen row y+1. The cursor is the one reversed cell.
-    function compare(){
-      const sh=win(st.pos),bad=[]
-      for(let y=0;y<24;y++)for(let x=0;x<cols;x++){
-        const r=st.top+y-1,off=r===st.cur?sh:0
-        const text=y===0||y>=H||r>last?'':rows[r].replaceAll('\t',' ').slice(off,off+W)
-        const c=m.cell(y,x),want=y===0?title[x]&127:(text.charCodeAt(x)||32)
-        const cursor=y===st.cur-st.top+1&&x===st.pos-sh
-        if((c&127)!==want||!!(c&128)!==cursor)bad.push([y+1,x+1,String.fromCharCode(c&127),String.fromCharCode(want),cursor])
-      }
-      const model={top:word(s.PKTOP),cursor:word(s.CURSOR),row:m.read(s.ROW),pos:m.read(s.POS),shift:m.read(s.HSHIFT)}
-      const expect={top:at[st.top],cursor:at[st.cur],row:st.cur-st.top+2,pos:st.pos,shift:sh}
-      return {cells:bad,model:JSON.stringify(model)===JSON.stringify(expect)?null:{model,expect}}
-    }
-    // A seeded script: runs of each key, long enough to reach both
-    // page edges and to cross the window on long rows.
-    let seed=doc==='LIFE'?1:2
-    const rnd=n=>((seed=(seed*1103515245+12345)%2147483648)>>16)%n
-    // Start with both page edges and a vertical walk from the end of
-    // a row, then mix.
-    const script=[...Array(40).fill('down'),...Array(45).fill('up'),
-      ...Array(20).fill('down'),'end',...Array(30).fill('down'),...Array(30).fill('up'),'home']
-    while(script.length<500){
-      const k=['down','down','up','up','right','left','home','end'][rnd(8)]
-      const n=k==='home'||k==='end'?1:k==='right'||k==='left'?1+rnd(60):1+rnd(30)
-      for(let i=0;i<n;i++)script.push(k)
-    }
-    const r={keys:script.length,counts:{},scrolls:0,windows:0,clamped:0,leftShifted:0,arrivedShifted:0,paints:0,mismatches:[]}
-    // The cursor appears at the first poll for a key.
+    const at=records(),ix=p=>p?at.indexOf(p):null
+    const model={rows:at.length,cur:ix(word(s.CURSOR)),top:ix(word(s.PKTOP)),row:m.read(s.ROW),
+      pos:m.read(s.POS),shift:m.read(s.HSHIFT),anchor:ix(word(s.ANCHOR)),dirty:!!m.read(s.DIRTY)}
+    const expect={rows:st.rows.length,cur:st.cur,top:st.top,row:st.cur-st.top+2,
+      pos:st.pos,shift:win(st.pos),anchor:st.anchor,dirty:st.dirty}
+    return {cells:bad,model:JSON.stringify(model)===JSON.stringify(expect)?null:{model,expect}}
+  }
+  let seed={LIFE:1,BOUNCE:2,NEAR:3}[doc]
+  const rnd=n=>((seed=(seed*1103515245+12345)%2147483648)>>16)%n
+  const r={keys:0,counts:{},scrolls:0,windows:0,paints:0,commits:0,errors:0,links:0,
+    expected:[],failures:[],unexpected:[]}
+  const history=[]
+  // Apply one key to the host and the editor, then compare.
+  function go(k){
+    const i=r.keys++,was={top:st.top,shift:win(st.pos),changed:st.changed,cur:st.cur}
+    const want=k in host?host[k]():type(k)
+    st.want=k==='up'||k==='down'||k==='shiftUp'||k==='shiftDown'?st.want:null
+    history.push(k)
+    r.counts[k.length>1?k:'char']=(r.counts[k.length>1?k:'char']??0)+1
+    const from=m.output.length
+    const got=e.key(WALK[k]??k)
+    if(want==='link'){
+      const head=String.fromCharCode(...Array.from({length:cols},(_,x)=>m.cell(0,x)&127))
+      const msg=LINK[1]
+      if(!head.startsWith(msg)||m.text(from).includes('\x1b[2J'))
+        r.failures.push({key:i,label:'link on the page',title:head.trim(),painted:m.text(from).includes('\x1b[2J')})
+      r.links++
+      e.key(' ')
+    }else if(!!got.error!==(want==='error'))
+      r.failures.push({key:i,label:'error',want:want==='error',got:!!got.error,keys:history.slice(-12).join(' ')})
+    // An error drops the preferred column.
+    if(want==='error'){r.errors++;st.want=null}
+    if(was.changed&&!st.changed&&want!=='error')r.commits++
+    if(Math.abs(st.top-was.top)===1)r.scrolls++
+    if(win(st.pos)!==was.shift)r.windows++
+    if(m.text(from).includes('\x1b[2J'))r.paints++
+    // The cursor appears at the next poll for a key.
     e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
     e.run(()=>e.idle(),1e8,'idle')
-    let first=compare()
-    if(first.cells.length||first.model)r.mismatches.push({after:'open',...first,cells:first.cells.slice(0,8)})
-    for(let i=0;i<script.length;i++){
-      const k=script[i],top=st.top,cur=st.cur,sh=win(st.pos),from=m.output.length
-      host[k]()
-      key(K[k])
-      r.counts[k]=(r.counts[k]??0)+1
-      if((k==='up'||k==='down')&&st.top!==top&&Math.abs(st.top-top)===1)r.scrolls++
-      if(win(st.pos)!==sh)r.windows++
-      if(k==='up'||k==='down'){
-        if(st.want>st.pos)r.clamped++
-        if(sh&&st.cur!==cur)r.leftShifted++
-        if(win(st.pos))r.arrivedShifted++
-      }
-      if(m.text(from).includes('\x1b[2J'))r.paints++
-      const c=compare()
-      if((c.cells.length||c.model)&&r.mismatches.length<5)
-        r.mismatches.push({key:i,keys:script.slice(Math.max(0,i-12),i+1).join(' '),...c,cells:c.cells.slice(0,8)})
-    }
-    out[doc]=r
+    const c=compare(),wrong=c.cells.length||c.model
+    const note={key:i,keys:history.slice(-12).join(' '),...c,cells:c.cells.slice(0,6),count:c.cells.length}
+    if(want?.startsWith?.('expect:')){
+      const name=want.slice(7)
+      if(wrong)r.expected.push({key:i,case:name,reason:KNOWN[name],cells:c.cells.length,model:!!c.model})
+      else r.unexpected.push({key:i,case:name,reason:KNOWN[name]})
+    }else if(wrong)r.failures.push(note)
+    if(r.failures.length>=4)throw Error('screen walk '+doc+': '+JSON.stringify(r.failures))
   }
-  return out
+  const rep=(k,n)=>{for(let i=0;i<n;i++)go(k)}
+  // Columns where typing keeps the row's spelling: REM text or the
+  // inside of the first string. Raw rows keep all their text.
+  function zone(i){
+    const t=st.rows[i]
+    if(!/^\d/.test(t))return [0,t.length]
+    const rem=/^\d+ REM /.exec(t)
+    if(rem)return [rem[0].length,t.length]
+    const q=t.indexOf('"'),q2=t.indexOf('"',q+1)
+    return q<0||q2<0?null:[q+1,q2]
+  }
+  function toCol(c){
+    if(c<=len(st.cur)>>1){go('home');rep('right',c)}
+    else{go('end');rep('left',len(st.cur)-c)}
+  }
+  // Type inside the zone, then rub some of it out.
+  function edit(n=3+rnd(6),text='ab cd'){
+    const [a,b]=zone(st.cur)
+    toCol(a+rnd(b-a+1))
+    for(let i=0;i<n;i++)go(text[i%text.length])
+    for(let i=rnd(n);i>0&&st.pos>zone(st.cur)[0];i--)go('bs')
+  }
+  const toRow=t=>{while(st.cur<t)go('down');while(st.cur>t)go('up')}
+  // Reach the bottom or top page row, scrolling until test holds.
+  function atBottom(test){
+    while(st.cur<Math.min(bottom(),last()))go('down')
+    while(!test(st.cur)&&st.cur<last())go('down')
+    assert(test(st.cur)&&st.cur===bottom(),doc+' bottom row')
+  }
+  function atTop(test){
+    while(st.cur>st.top)go('up')
+    while(!test(st.cur)&&st.cur>0)go('up')
+    assert(test(st.cur)&&st.cur===st.top,doc+' top row')
+  }
+  // A row in the middle of the page passing test, if any.
+  function mid(test){
+    for(let t=st.top+2;t<=Math.min(bottom()-4,last());t++)if(test(t)){toRow(t);return true}
+    return false
+  }
+  function moves(n){
+    while(n>0){
+      const k=['down','down','up','up','right','left','home','end'][rnd(8)]
+      const c=k==='home'||k==='end'?1:k==='right'||k==='left'?1+rnd(60):1+rnd(30)
+      rep(k,Math.min(c,n))
+      n-=c
+    }
+  }
+  const isRem=i=>/^\d+ REM /.test(st.rows[i])
+  const hasZone=i=>!!zone(i)
+
+  // The cursor appears at the first poll for a key.
+  e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
+  e.run(()=>e.idle(),1e8,'idle')
+  const cell=screen()
+  title=String.fromCharCode(...Array.from({length:cols},(_,x)=>cell(0,x)&127))
+  const first=compare()
+  if(first.cells.length||first.model)r.failures.push({after:'open',...first,cells:first.cells.slice(0,6)})
+  if(doc==='NEAR'){
+    // A link error off the page recentres on the row.
+    rep('down',30)
+    go('run')
+    // A join too long on the top row keeps the page.
+    atBottom(()=>true)
+    rep('down',3)
+    atTop(i=>i>0)
+    go('home')
+    go('bs')
+    // A changed row that cannot be committed at the bottom row, by
+    // Down, Right at its end, Left at its start and Up.
+    atBottom(()=>true)
+    go('end')
+    rep('x',13)
+    go('down')
+    go('right')
+    go('home')
+    go('left')
+    go('up')
+    rep('right',45)
+  }else{
+    rep('down',40);rep('up',45);rep('down',20);go('end');rep('down',30);rep('up',30);go('home')
+    moves(150)
+    // Leaving a changed row in the middle of the page.
+    assert(mid(hasZone),doc+' middle row');edit();go('down')
+    assert(mid(hasZone),doc+' middle row');edit();go('up')
+    // At the page edges: Down and Right at the end of the bottom row,
+    // Up and Left at the start of the top row.
+    atBottom(hasZone);edit();go('down')
+    atBottom(hasZone);edit();go('end');go('right')
+    atTop(i=>i>0&&hasZone(i));edit();go('up')
+    atTop(i=>i>0&&hasZone(i));edit();go('home');go('left')
+    moves(60)
+    // Return on the bottom row scrolls; a join puts the rows back.
+    atBottom(hasZone);edit();go('end');go('cr');go('bs')
+    // Return in the middle, an unfinished row and a link error on
+    // the page. Empty the row, commit it and join the next row to it.
+    assert(mid(hasZone),doc+' middle row')
+    go('end');go('cr');go('q');go('q');go('up');go('up')
+    go('run')
+    go('end');go('bs');go('bs');go('down');go('home');go('bs')
+    // Joins into a REM row, in the middle and on the top row.
+    if(mid(i=>i>0&&isRem(i-1))){go('home');go('bs')}
+    rep('down',H)
+    atTop(i=>i>0&&isRem(i-1));go('home');go('bs')
+    // A selection, cleared by Escape and by F1. Escape also keeps the
+    // preferred column, so Home brings the editor back to the host.
+    assert(mid(()=>true));rep('shiftDown',3);go('esc');go('home')
+    rep('shiftUp',2);go('f1');go('esc')
+    moves(60)
+  }
+  // The document holds what the host holds.
+  const at=records()
+  const text=at.map(p=>p===word(s.CURSOR)&&m.read(s.CHANGED)?cursorRow(m,s):expandAt(m,s,p))
+  if(JSON.stringify(text)!==JSON.stringify(st.rows))
+    r.failures.push({label:'document',rows:text.length,want:st.rows.length,
+      first:text.findIndex((t,i)=>t!==st.rows[i])})
+  return r
 }
 
 const report=existsSync(out)?JSON.parse(read(out)):{}
@@ -421,7 +680,7 @@ report.method=[
   'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J.',
   'pkExpand, pkSweep, pIndex and pPrior give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call.',
   'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
-  'screen walks LIFE and BOUNCE with a seeded script of Left, Right, Home, End, Up and Down. After each key every cell of the displayed VDP table, its reverse bit (the cursor) and the editor model (top row, cursor, row, column, window) are compared with a host rendering of the saved source from the host\'s own top row, cursor, column and preferred column.',
+  'screen walks LIFE, BOUNCE and NEAR with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, Return and join, a link error on and off the page, Shift selection with Escape and F1, and failed commits near capacity. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection and change mark. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. A known defect is an expected failure with its reason and fails the run if it passes. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
   'The release is BASE.COM pinned in Tecos test/inputs.json, installed over the BAZ.COM still on dist/starter.img. Each part ran twice in fresh sessions and the results were identical.']
 let failed=0
 for(const part of parts){

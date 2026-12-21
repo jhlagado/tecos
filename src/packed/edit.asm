@@ -301,11 +301,22 @@ pSplit:
   call pCopy
   call pAppend
   call pSwap
-  ld hl,(Cursor)
-  call rowAfter
+
+; On the bottom row redraw the first
+; half and scroll up to the second.
   xor a
   ld (Pos),a
-  jp pGo
+  ld a,(Height)
+  ld hl,Row
+  cp (hl)
+  push af
+  call z,pRowOut
+  ld hl,(Cursor)
+  call rowAfter
+  pop af
+  jp nz,pGo
+  ld (Cursor),hl
+  jp pScrUp
 
 ; Go to a physical row or reject an
 ; invalid compiler reply.
@@ -463,7 +474,7 @@ pBindRow:
   call pkExpand
   ld (BindEnd),hl
   call pkScan
-  jp c,pBindErr
+  jr c,pBindErr
   ld hl,(BindEnd)
   ld de,(BindAt)
   or a
@@ -476,7 +487,7 @@ pBindRow:
   sbc hl,de
   or a
   sbc hl,bc
-  jp nz,pBindErr
+  jr nz,pBindErr
   ld hl,(PkStart)
   ld de,(BindAt)
   ldir

@@ -197,6 +197,9 @@ edPos:`)
   call pFault
 edDone:`)
     patch('editor','  call ioFinish\n  ld de,Ready','  call pReturn\n  call ioFinish\n  ld de,Ready')
+    patch('editor','  jr z,edPause\n  jp edShow','  jr z,edPause\n  jp pAgain')
+    // Errors report on the title row, inside no page row.
+    patch('editor','  push de\n  ld de,Newline\n  call edMsg\n  pop de\n  call edMsg\n  call edKey','  push de\n  ld de,PkHead\n  call edMsg\n  pop de\n  call edMsg\n  call edKey')
     patch('editor',/badByte:[^]*?edError:/,`badByte:
   jp pkRaw
 edError:
