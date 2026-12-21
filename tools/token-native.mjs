@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {execFileSync} from 'node:child_process'
 
-export function native() {
+export function native(configure) {
   const dir=mkdtempSync(join(tmpdir(),'packed-'))
   const read=p=>readFileSync(join(dir,p))
   try {
@@ -346,6 +346,7 @@ refAddr:
   ret
 
 ; INPUT, with`)
+    if (configure) return configure(dir,patch)
     execFileSync(process.execPath,['tools/build.mjs',...process.argv.slice(3,5).map(p=>resolve(p))],{cwd:dir})
     return {s:JSON.parse(read('build/symbols.json')),bytes:read('build/BASE.COM')}
   } finally {rmSync(dir,{recursive:true,force:true})}
