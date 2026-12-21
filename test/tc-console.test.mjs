@@ -1,12 +1,13 @@
 // Commander follows the console. On the serial terminal, the console with
 // no display, it says what it needs and returns to the prompt with the card,
-// the LCD's text and its CGRAM as they were. Emulator evidence.
+// the LCD's text and its CGRAM as they were. On the GLCD and the VDP it draws
+// there: tc-term.test.mjs. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { tecos } from "../tools/platform.mjs";
-import { cgram, launch, quit, rows, tcCard, textFile } from "./lib/tc.mjs";
+import { cgram, tcCard, textFile } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const card = () => tcCard([
@@ -30,13 +31,3 @@ test("on the serial terminal CMDR says it needs a display and returns to the pro
   assert.match(m.command("B:"), /B:WORK>$/, "the prompt takes a command after it");
 });
 
-for (const [what, opts] of [["the GLCD", { display: "glcd" }], ["the VDP at 40 columns", { tms: true, width: 40 }]]) {
-  test(`with ${what} as the console CMDR still shows its panel on the LCD`, () => {
-    const m = boot(card(), { matrix: true, ...opts });
-    assert.equal(m.consoleDisplay(), opts.display ?? "vdp");
-    launch(m);
-    assert.deepEqual([rows(m)[0].slice(0, 9), rows(m)[3]], [">CMDR.COM", "→A:SYSTEM     B:WORK"], JSON.stringify(rows(m)));
-    quit(m);
-    assert.equal(m.consoleDisplay(), opts.display ?? "vdp", "the console kept");
-  });
-}

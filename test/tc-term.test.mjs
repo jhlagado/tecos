@@ -3,13 +3,13 @@
 // key the terminal's top-left 20 x 4 cells hold the LCD's cells as plain
 // characters, the rest of the screen stays blank, and the terminal's cursor
 // is the editor's when the editor shows one and waits in the last cell
-// otherwise. The LCD of the terminal machine is never touched. Emulator
-// evidence.
+// otherwise. The LCD of the terminal machine is never touched, and both
+// stacks stay within their bounds with CONOUT on them. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import { KEY, TC, cgram, ctrl, inEditor, launch, press, tcCard, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, TC, cgram, ctrl, inEditor, launch, measure, press, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -41,9 +41,12 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
   test(`on ${what} each screen of the tour matches the LCD's and the LCD is left alone`, () => {
     const lcd = boot(card({ "CMDR.COM": TC.bytes, [driver]: new Uint8Array(size), "STARTUP.CMD": textFile("") }), { matrix: true });
     const term = boot(card(), { matrix: true, ...opts });
-    const lcdText = Array.from(term.tec1g.state.lcdCtrl.lcd);
-    const glyphs = cgram(term);
-    let steps = 0;
+    const lcdState = () => {
+      const s = term.tec1g.state.lcdCtrl;
+      return JSON.stringify([Array.from(s.lcd), cgram(term), s.lcdAddr, s.lcdCursorOn, s.lcdCursorBlink]);
+    };
+    const lcdBefore = lcdState();
+    let steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
 
     const check = (label) => {
       steps += 1;
@@ -53,13 +56,16 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       const got = screen(term);
       assert.deepEqual(got.slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
       assert.ok(got.every((l, r) => (r < 4 ? l.slice(20) : l) === ""), `${label}: nothing else drawn ${JSON.stringify(got)}`);
+      assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
       assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols - 1] : [c.row, c.col], `${label}: the cursor`);
     };
     const both = (label, f) => {
       f(lcd);
-      f(term);
+      const t = measure(term, () => f(term));
+      sp = Math.min(sp, t.sp);
+      edSp = Math.min(edSp, t.edSp);
       check(label);
     };
     const key = (k, mod) => (m) => press(m, k, mod, waiting);
@@ -77,13 +83,14 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     both("a command typed", (m) => type(m, "DIR"));
     keys("the command line left", [[KEY.ESC]]);
     keys("HIGH.TXT refused", [[KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.VIEW[0], KEY.VIEW[1]]]);
+    assert.match(screen(term)[3], /^ Not text/, "HIGH.TXT refused unopened");
     keys("A.TXT", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]]]);
     assert.ok(inEditor(term), "the editor");
     keys("moves", [[KEY.DOWN], [KEY.DOWN], [KEY.RIGHT], [KEY.RIGHT], [KEY.UP], [KEY.UP]]);
     for (let i = 0; i < 18; i += 1) both(`along the line ${i}`, key(KEY.RIGHT));
     both("typing", (m) => type(m, "xy"));
     keys("a selection", [[KEY.LEFT, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT]]);
-    keys("editor Help", [[KEY.ONE, KEY.FN], [KEY.DOWN], [KEY.ESC]]);
+    keys("editor Help", [[KEY.ONE, KEY.FN], ...Array(10).fill([KEY.DOWN]), [KEY.ESC]]);
     both("Find", (m) => ctrl(m, "f"));
     both("the pattern", (m) => type(m, "four"));
     keys("found", [[KEY.ENTER], [KEY.ESC]]);
@@ -91,12 +98,14 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     both("discarded", (m) => type(m, "n"));
     assert.ok(!inEditor(term), "back in the browser");
     assert.ok(steps > 60, `${steps} screens compared`);
+    assert.ok(sp >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - sp} of 64 bytes`);
+    assert.ok(edSp >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - edSp} of 96 bytes`);
+    console.log(`${what}: TC's stack ${tcSym("STKTOP") - sp} of 64, the editor's ${edSym("STACK") - edSp} of 96`);
 
     for (const m of [lcd, term]) press(m, KEY.QUIT, undefined, () => m.ready(), 200_000_000);
     const out = screen(term);
     assert.match(out[0] + out[1], /^A:SYSTEM>$/, `the screen cleared for the prompt ${JSON.stringify(out)}`);
     assert.ok(out.slice(2).every((l) => l === ""), "nothing else on it");
-    assert.deepEqual(Array.from(term.tec1g.state.lcdCtrl.lcd), lcdText, "the terminal machine's LCD text");
-    assert.deepEqual(cgram(term), glyphs, "the terminal machine's CGRAM");
+    assert.equal(lcdState(), lcdBefore, "the terminal machine's LCD after leaving");
   });
 }
