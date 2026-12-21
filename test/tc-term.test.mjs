@@ -1,5 +1,6 @@
 // Commander on the GLCD and the VDP. The same tour runs on an LCD machine
-// and on a machine whose console is the GLCD or the 40-column VDP. After each
+// and on a machine whose console is the GLCD or the VDP at 32, 40 or 80
+// columns. After each
 // key the terminal's top-left 20 x 4 cells hold the LCD's cells as plain
 // characters, the rest of the screen stays blank, and the terminal's cursor
 // is the editor's when the editor shows one and waits in the last cell
@@ -13,7 +14,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import { KEY, TC, cgram, ctrl, inEditor, launch, measure, press, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, press, queueKey, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -87,6 +88,8 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     keys("Help", [[KEY.ONE, KEY.FN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.UP], [KEY.ESC]]);
     keys("the command line", [[KEY.ENTER, KEY.CTRL]]);
     both("a command typed", (m) => type(m, "DIR"));
+    keys("the command line left", [[KEY.ESC], [KEY.ENTER, KEY.CTRL]]);
+    both("DIR typed again", (m) => type(m, "DIR"));
     both("DIR run and Commander back", (m) => {
       const from = m.cycles;
       press(m, KEY.ENTER, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
@@ -140,3 +143,40 @@ test("a Down that moves the marker costs at most the shadow's limit on each cons
     assert.ok(cycles >= lo && cycles <= hi, `${what}: ${cycles} cycles`);
   }
 });
+
+// The shadow sits above the text and a copy's records: a text filling all
+// but a few bytes of the room, and a copy larger than the room, leave its
+// 80 bytes as the screen shows them.
+test("on the GLCD a near-full text and a large copy stop below the shadow", () => {
+  const glcd = { matrix: true, display: "glcd" };
+  const probe = boot(card(), glcd);
+  launch(probe);
+  const memTop = () => probe.read(tcSym("MEMTOP")) | (probe.read(tcSym("MEMTOP") + 1) << 8);
+  const room = memTop() - tcSym("WSEND");
+  const lines = Math.floor((room - 140) / 21); // 19 characters and CR LF
+  const near = textFile(Array.from({ length: lines }, (_, i) => `${String(i).padStart(5, "0")} the text runs`).join("\n") + "\n");
+  const big = Uint8Array.from({ length: 40 * 1024 }, (_, i) => (i * 7) & 0x7f);
+  const image = tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G8M", label: "WORK", mount: "B", files: { "NEAR.TXT": near, "BIG.DAT": big } },
+  ]);
+  const m = boot(image, glcd);
+  launch(m);
+  const top = m.read(tcSym("MEMTOP")) | (m.read(tcSym("MEMTOP") + 1) << 8);
+  const shadowed = (label) => {
+    const shadow = Array.from({ length: 4 }, (_, r) => Buffer.from(Array.from({ length: 20 }, (_, c) => m.read(top + r * 20 + c))).toString("latin1").trimEnd());
+    assert.deepEqual(m.glcdScreen(21, 8).slice(0, 4).map((l) => l.slice(0, 20)), shadow, `${label}: the shadow holds the screen`);
+  };
+  press(m, KEY.TAB, undefined, waiting);
+  press(m, ...KEY.VIEW, waiting); // NEAR.TXT, the first
+  assert.ok(inEditor(m), `NEAR.TXT, ${near.length} bytes in ${room} of room, opens`);
+  press(m, KEY.DOWN, KEY.CTRL, waiting);
+  shadowed("NEAR.TXT's end");
+  press(m, KEY.ESC, undefined, waiting);
+  press(m, KEY.DOWN, undefined, waiting); // BIG.DAT
+  queueKey(m, KEY.COPY);
+  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 2_000_000_000, "TC after the copy");
+  shadowed("BIG.DAT copied");
+  assert.equal(filesOf(m.sdImage, "A")["BIG.DAT"]?.length, big.length, "the copy whole");
+});
+

@@ -149,7 +149,12 @@ start:
   ld de,TtyMsg
   jr z,.no       ; no display console
   ld hl,(BDOS+1)    ; the TPA's end
+  and HWBLCD
+  ld de,WsEnd
+  jr nz,.ws      ; no shadow needed
   ld de,WsEnd+SHAD
+
+.ws:
   or a
   sbc hl,de
   ld de,MemMsg

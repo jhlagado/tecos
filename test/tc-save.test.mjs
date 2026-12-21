@@ -19,7 +19,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
 const { volume } = await tecos("test/lib/fixtures.mjs");
-import { KEY, cardWrites, inEditor, launch, measure, edSym, press, quit, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, enter, settle, cardWrites, inEditor, launch, measure, edSym, press, quit, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const pad = (t) => t.padEnd(20);
 const note = (t) => ` ${t}`.padEnd(20);
@@ -305,11 +305,12 @@ test("record forms: whole records with and without a 1Ah, an empty file and one 
 function limited(n, cap) {
   const image = card({ "T.TXT": textFile("Z".repeat(n)) });
   const m = tcMachine(image);
-  launch(m);
+  enter(m);
   const ceiling = TEXT + cap, bdos = word(m, 6);
   [0xc3, bdos & 0xff, bdos >> 8].forEach((b, i) => m.write(ceiling + i, b));
   m.write(6, ceiling & 0xff);
   m.write(7, ceiling >> 8);
+  settle(m);
   press(m, KEY.TAB);
   pick(m, "T.TXT");
   return { image, m, ceiling, bdos };

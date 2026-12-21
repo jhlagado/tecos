@@ -97,7 +97,8 @@ Lst       EQU   ShRow+1
 Parked    EQU   Lst+1
 
 ; The editor's workspace. Its stack's
-; deepest measured use is 20.
+; deepest measured use is 46, with
+; CONOUT on the GLCD or the VDP.
 
 EdMode    EQU   Parked+1
 Dirty     EQU   EdMode+1
