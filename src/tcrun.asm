@@ -157,7 +157,7 @@ runKey:
 .noCmd:
   ld a,(RunAsk)
   or a
-  jp z,f4Key
+  jp z,f4Edit
 
 .blank:
   call runPre    ; no preset command

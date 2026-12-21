@@ -266,8 +266,9 @@ store:
 .ren:
   xor a
   ld (Own),a     ; never deleted now
-  ld a,(NewOn)
-  and 2
+  ld hl,NewOn
+  res 2,(hl)     ; a backup by default
+  bit 1,(hl)
   jr nz,.new
   ld a,5
   ld (Stage),a   ; backing up
@@ -285,6 +286,17 @@ store:
   call swap
   ld a,NWRIT
   jp c,svFail
+
+; A new file is NAME.EXT from here, so
+; a retry replaces it as any file.
+
+  ld hl,NewOn
+  bit 1,(hl)
+  jr z,.check
+  ld (hl),5      ; made, no NAME.BAK
+  call .put      ; its records
+
+.check:
   call srcOpen
   jp c,svFail
   call count
@@ -294,10 +306,9 @@ store:
   sbc hl,de      ; NC from count
   ld a,NWRIT
   jp nz,svFail   ; not every record
-  ld hl,NewOn
-  bit 1,(hl)
-  res 1,(hl)     ; saved
-  jr nz,.size
+  ld a,(NewOn)
+  and 4
+  jr nz,.size    ; no NAME.BAK
   ld a,7
   ld (Stage),a   ; deleting
   ld hl,Bak
@@ -306,14 +317,21 @@ store:
   jp c,svFail
 
 .size:
+  call .put
+  ld a,NSAVED    ; NC
+  ret
+
+; The records into the entry at (Ent)
+; for the next save. Keeps flags.
+
+.put:
   ld hl,(Ent)
   ld de,(Recs)
-  ld (hl),e      ; next save's size
+  ld (hl),e
   inc hl
   ld (hl),d
   inc hl
   ld (hl),0
-  ld a,NSAVED    ; NC
   ret
 
 ; The save failed at (Stage) with note

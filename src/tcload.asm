@@ -23,6 +23,11 @@ f4Key:
   call modOn
   rra            ; bit 0: Shift
   jp c,newKey    ; a new file
+
+; Enter on a file with no command edits
+; it, Shift or not.
+
+f4Edit:
   ld a,OMEDIT
 
 ; Read the file and enter the editor

@@ -79,8 +79,10 @@ Repl      EQU   Place+1
 
 ; Shift+F4's file: NewOn bit 0 while
 ; it is edited, bit 1 until its first
-; save. NewRec holds its name and end
-; record as a table entry does.
+; save renames it, bit 2 after that
+; rename, with no NAME.BAK to delete.
+; NewRec holds its name and end record
+; as a table entry does.
 
 NewOn     EQU   Repl+1
 NewRec    EQU   NewOn+1
