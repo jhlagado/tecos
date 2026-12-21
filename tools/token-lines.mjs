@@ -1,6 +1,7 @@
 // Host line-conversion experiment. Use the released scanner as the oracle.
 // Replaying accepted lines after a rejection avoids committing partial slots
 // or partial default-type changes. This is a test harness, not the edit loop.
+import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { capture, destinations, readSource } from './token-audit.mjs'
 import { format } from './token-formats.mjs'
@@ -31,7 +32,7 @@ function incomplete(tokens, line) {
   return reason
 }
 
-function convert(source) {
+export function convert(source, physical = false) {
   assert(!/[^\t\r -~]/.test(source))
   const lines = source ? source.replace(/\r$/, '').split('\r') : []
   const reasons = lines.map(line => {
@@ -42,7 +43,7 @@ function convert(source) {
   for (;;) {
     const rows = lines.map((_,i) => i).filter(i => !reasons[i])
     accepted = rows.map(i => lines[i])
-    probe = capture('edit', accepted, true)
+    probe = capture('edit', accepted, true, physical)
     if (probe.rejected) {
       const {index,message} = probe.rejected
       assert(index >= 0 && index < rows.length)
@@ -56,17 +57,17 @@ function convert(source) {
     }
     if (!rows.some(r => reasons[r])) break
   }
-  const input = format({lines:accepted, source:accepted.join('\r')+'\r', probe})
+  const input = format({lines:accepted, source:accepted.join('\r')+'\r', probe},physical)
   input.source = source
   for (const [i,reason] of reasons.entries()) {
     if (!reason) continue
     input.records.splice(i,0,{raw:lines[i]})
     for (const mode of input.modes) mode.tails.splice(i,0,[])
   }
-  const bytes = pack(input,3,true)
-  const decoded = unpack(bytes)
+  const bytes = pack(input,3,true,physical ? 'zero' : 'tail')
+  const decoded = unpack(bytes,physical)
   assert.equal(decoded.source,source)
-  for (const style of ['front','list']) {
+  for (const style of physical ? [] : ['front','list']) {
     const alt = unpack(pack(input,3,true,style))
     assert.equal(alt.source,source)
     assert.deepEqual(alt.records,decoded.records)
@@ -83,9 +84,12 @@ function convert(source) {
       assert.deepEqual(operands(row),operands(before))
     }
   }
-  return { decoded, bytes, raw, slots:probe.slots }
+  return { decoded, bytes, raw, slots:probe.slots, rows:input.records }
 }
 
+if (process.argv[1] === fileURLToPath(import.meta.url)) check()
+
+function check() {
 const mixed = [
   '10 dEfInT a-c: a=1',
   '20 PRINT a;A;Alpha;alpha;Alpine',
@@ -173,3 +177,4 @@ for (const name of ['TIMES','LIFE','BOUNCE','CAVERNS']) {
   examples[name] = report(result)
 }
 console.log(JSON.stringify({mixed:report(test),draft:report(draft),corrected:report(after),examples},null,2))
+}

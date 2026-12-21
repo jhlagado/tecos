@@ -64,7 +64,7 @@ function decode(m, start, end, line, word, bytes, positions) {
   return { number, size: end - start, tokens }
 }
 
-export function capture(name, lines, feed) {
+export function capture(name, lines, feed, physical = false) {
   const image = Uint8Array.from(card)
   if (feed) disk(image).write('ROW.BAS', Buffer.from(' '.repeat(255) + '\n'), { text: true })
   const m = new Machine({ rom, symbols, sdImage: image, tms: true, matrix: true,
@@ -76,6 +76,12 @@ export function capture(name, lines, feed) {
   m.type('BASE ' + (feed ? 'ROW' : name) + '\r')
   m.runUntil(() => m.pc === s.EDKEY && word(m.cpu.cpu.sp) === s.EDWAIT + 3, 200e6, 'editor')
   assert.equal(word(s.CLIP), 0xb600)
+  // In a feed only, defer the ascending-order check to the linker.
+  // Keep the scanner's real label, spelling positions and slot bindings.
+  if (physical) {
+    assert(feed && m.read(s.BLFIRST-3) === 0xd2 && word(s.BLFIRST-2) === s.ORDER)
+    for (let p=s.BLFIRST-3;p<s.BLFIRST;p++) m.write(p,0)
+  }
   m.enqueueInput('\x12', 'matrix')
   const records = [], comments = [], directives = []
   let rejected
@@ -142,11 +148,21 @@ export function capture(name, lines, feed) {
   return { records, comments, directives, slots, cells, stream, cycles: m.cycles - first }
 }
 
-// Branch grammar exercised by these four listings, including ON lists.
+// Recognise line operands only. Leave expression syntax to the evaluator.
 export function destinations(tokens, visit, pending) {
   const refs = []
   for (let i = 0; i < tokens.length; i++) {
     const tag = tokens[i].tag
+    if (pending && tag === 0xcb && tokens[i+1]?.tag !== 0xa4) return pending()
+    if (pending && tag === 0x91) {
+      let k = i+1
+      if (tokens[k]?.tag === 0xd3) {
+        if (tokens[k+1]?.tag !== 0xb0 || tokens[k+2]?.tag !== 0x89) return pending()
+      } else {
+        while (k < tokens.length && ![58,0xcc,0x89,0x8d].includes(tokens[k].tag)) k++
+        if (k === i+1 || ![0x89,0x8d].includes(tokens[k]?.tag)) return pending()
+      }
+    }
     const branch = tag === 0x89 || tag === 0x8d || tag === 0xd5 ||
       (tag === 0xa4 && tokens[i-1]?.tag === 0xcb)
     if (!branch && tag !== 0xa7 && tag !== 0xcc) continue
@@ -154,7 +170,7 @@ export function destinations(tokens, visit, pending) {
     if (!branch && ![8,12].includes(tokens[j]?.tag)) continue
     for (;;) {
       const t = tokens[j]
-      const digits = String(t?.payload).trim()
+      const digits = String(t?.payload).replace(/[ \t]/g,'')
       const n = Number(digits)
       if (![8,12].includes(t?.tag) || !/^\d+$/.test(digits) || n >= 64000) {
         if (pending) return pending()
@@ -165,9 +181,18 @@ export function destinations(tokens, visit, pending) {
         tokens[i-1]?.tag === 0xb0 && tokens[i-2]?.tag === 0xd3 && tokens[i-3]?.tag === 0x91
       if (!disarm) {
         refs.push(n)
-        visit?.(j, n, i)
+        visit?.(j, n, i, tag === 0x89 && tokens[i-1]?.tag === 0xb0 &&
+          tokens[i-2]?.tag === 0xd3 && tokens[i-3]?.tag === 0x91)
       }
-      if (tokens[j+1]?.tag !== 44) break
+      const next = tokens[j+1]?.tag
+      if (next !== 44) {
+        if (pending && next !== undefined && next !== 58 && next !== 0xcc) return pending()
+        break
+      }
+      let k = i-1
+      while (k >= 0 && ![58,0xcc,0xa7,0x91].includes(tokens[k].tag)) k--
+      if (pending && (![0x89,0x8d].includes(tag) || tokens[k]?.tag !== 0x91 ||
+          tokens[k+1]?.tag === 0xd3 && tokens[k+2]?.tag === 0xb0)) return pending()
       j += 2
     }
   }

@@ -96,6 +96,11 @@ function encodeRow(row, tail, variant, numeric, front) {
 }
 
 export function pack({records, dict, mode, modes, source, profile}, variant, numeric = false, style = 'tail') {
+  const zero = style === 'zero'
+  if (zero) {
+    assert(variant === 3 && numeric)
+    style = 'list'
+  }
   assert(['tail','front','list'].includes(style))
   const front = style === 'front', list = style === 'list'
   assert(style === 'tail' || variant)
@@ -115,12 +120,17 @@ export function pack({records, dict, mode, modes, source, profile}, variant, num
     bytes.push(0)
   }
   for (const [i,row] of records.entries()) {
-    bytes.push(...encodeRow(row, list ? [] : tails[i], variant, numeric, front))
+    const encoded = encodeRow(row, list ? [] : tails[i], variant, numeric, front)
+    if (zero && encoded[0] === 255) {
+      const distance = encoded.length-2
+      if (distance === 255) bytes.push(255,...encoded.slice(3))
+      else bytes.push(0,distance >> 8,distance & 255,...encoded.slice(3))
+    } else bytes.push(...encoded)
   }
   return Buffer.from([...bytes, 0, 0])
 }
 
-export function unpack(buf) {
+export function unpack(buf, zero = false) {
   let p = 0, limit = buf.length
   function take(n) {
     assert(p+n <= limit, 'truncated record')
@@ -146,16 +156,18 @@ export function unpack(buf) {
       exceptions.set(row,take(count()))
     }
   }
+  const first = p
   const caches = [], decimals = [], stubs = [], records = [], lines = [], sizes = []
   for (;;) {
     const start = p
     let length = variant ? byte() : u16()
+    if (zero && !length && buf[p]) length = take(2).readUInt16BE()+2
     if (!length) {
       if (variant) assert.equal(byte(),0)
       assert.equal(p,buf.length)
       break
     }
-    const extended = variant && length === 255
+    const extended = !zero && variant && length === 255
     if (extended) length = u16()
     sizes.push(length)
     limit = start + length
@@ -214,7 +226,7 @@ export function unpack(buf) {
     limit = buf.length
   }
   assert.equal(exceptions.size,0)
-  return { source:lines.join('\r') + (flags & 8 ? '\r' : ''), records, caches, decimals, stubs, sizes }
+  return { first, source:lines.join('\r') + (flags & 8 ? '\r' : ''), records, caches, decimals, stubs, sizes }
 }
 
 function check(name) {
