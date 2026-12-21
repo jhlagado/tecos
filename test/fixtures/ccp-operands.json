@@ -5,295 +5,295 @@
     {
       "input": "DIR",
       "output": "DIR\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "DIR *.TXT",
       "output": "DIR *.TXT\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "DIR B:",
       "output": "DIR B:\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "DIR NOFILE.TXT",
       "output": "DIR NOFILE.TXT\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "DIR <",
       "output": "DIR <\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "DIR A B",
       "output": "DIR A B\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "DIR HELLO.TXT X",
       "output": "DIR HELLO.TXT X\r\r\nDIR?\r\n\r\nA:SYSTEM>",
-      "calls": "2656f912e524702de2eddc9da0a6e620e65615f2942112dc713d2c262009f8b5",
+      "calls": "2b1a11da1972a1673bbf3c1783c761c6fa11ad0d7870dac8bb3cb790b7309648",
       "peak": 16
     },
     {
       "input": "<",
       "output": "<\r\r\n<?\r\n\r\nA:SYSTEM>",
-      "calls": "c53a828c6b04284ff41e7eb8f92e9fbb56702813c3c860897b8260fea5fc1bab",
+      "calls": "63a26e1cab8628918203177eae7ca433c646344c58d6d4a1c257163f4f9a3631",
       "peak": 16
     },
     {
       "input": "ABCDEFGHIJ",
       "output": "ABCDEFGHIJ\r\r\nABCDEFGHIJ?\r\n\r\nA:SYSTEM>",
-      "calls": "d9d87b9cfba36c0c427013e8f230c3ce0cb677661e9a608347015a4ba3f0ccbe",
+      "calls": "34bffa5806af8da48ceb082f0bc7043fc413d15421b7217915075dc3e99f5807",
       "peak": 16
     },
     {
       "input": "NOSUCH",
       "output": "NOSUCH\r\r\nNOSUCH?\r\n\r\nA:SYSTEM>",
-      "calls": "27461c361054aa9f4f960b52162c1541577cd5939fc942a26203c17ccf1aaf07",
+      "calls": "48ac58e94580ca11313300024eb24033a26c2fd6d7b1be70bd29562a9c35bd21",
       "peak": 16
     },
     {
       "input": "B:",
       "output": "B:\r\r\nB:WORK>",
-      "calls": "e11595cd682ceaaf7fb79a1a56930f5b2007a37d1ad4a3385f262ce7825efbab",
+      "calls": "e60d69c5fe7da52c67673cd044ca2d69778fdf573292affbadab324fa4fb6837",
       "peak": 16
     },
     {
       "input": "A:",
       "output": "A:\r\r\nA:SYSTEM>",
-      "calls": "fafc54df62877e2510985f52069116b567e272f92ca8ef29017f7ae2dd4dd3e2",
+      "calls": "cc3b835462a97ff48b2c220f90b41367a3eab27ba1bbcb06de909eb9e5fae5d2",
       "peak": 16
     },
     {
       "input": "TYPE",
       "output": "TYPE\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "TYPE HELLO.TXT",
       "output": "TYPE HELLO.TXT\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "TYPE NOFILE.TXT",
       "output": "TYPE NOFILE.TXT\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "TYPE ABCDEFGHIJ",
       "output": "TYPE ABCDEFGHIJ\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "TYPE <",
       "output": "TYPE <\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "TYPE *.COM",
       "output": "TYPE *.COM\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "TYPE HELLO.TXT X",
       "output": "TYPE HELLO.TXT X\r\r\nTYPE?\r\n\r\nA:SYSTEM>",
-      "calls": "e1d2683a98256268f688cb2699fecbd61b6317866dfdf878b5e315504d73889a",
+      "calls": "7bba9c71f908f181a59147730af0e8e01ccdcfce25af86321b638b4a339a0be3",
       "peak": 16
     },
     {
       "input": "ERA",
       "output": "ERA\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "ERA NOFILE.TXT",
       "output": "ERA NOFILE.TXT\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "ERA A B",
       "output": "ERA A B\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "ERA <",
       "output": "ERA <\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "REN GONE.TMP=SHELLC.PRL",
       "output": "REN GONE.TMP=SHELLC.PRL\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "ERA GONE.TMP",
       "output": "ERA GONE.TMP\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "ERA *.ZZZ",
       "output": "ERA *.ZZZ\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "ERA *.*",
       "output": "ERA *.*\r\r\nERA?\r\n\r\nA:SYSTEM>",
-      "calls": "89bb8d85030c9ee5cac37f5bc66ede849bd9c6103207724431249a6c3596b586",
+      "calls": "014c5dc24d96cfe24474182ddfe70d260508ac4dcc8e0e1f9d470f08e40e520c",
       "peak": 16
     },
     {
       "input": "REN",
       "output": "REN\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN =B",
       "output": "REN =B\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A",
       "output": "REN A\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A=",
       "output": "REN A=\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A= B",
       "output": "REN A= B\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A==B",
       "output": "REN A==B\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN <=B",
       "output": "REN <=B\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN *.A=B",
       "output": "REN *.A=B\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A=*.B",
       "output": "REN A=*.B\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A=<",
       "output": "REN A=<\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN A=B C",
       "output": "REN A=B C\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN NEW.TXT=NOFILE.TXT",
       "output": "REN NEW.TXT=NOFILE.TXT\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN KEEP.TXT=HELLO.TXT",
       "output": "REN KEEP.TXT=HELLO.TXT\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN NEW.TXT=HELLO.TXT",
       "output": "REN NEW.TXT=HELLO.TXT\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "REN HELLO.TXT=NEW.TXT",
       "output": "REN HELLO.TXT=NEW.TXT\r\r\nREN?\r\n\r\nA:SYSTEM>",
-      "calls": "3414ffcefebf33652a5105cd1624cf1221c48d4ae5e2693387829cd52a274f74",
+      "calls": "2e9c28993407dff420fb864f8b6db78745c04f4287083bf3bc280b557544c151",
       "peak": 16
     },
     {
       "input": "CON",
       "output": "CON\r\r\nCON: TTY\r\nA:SYSTEM>",
-      "calls": "5bbccc5ced4c81a1bff74f3452fe850f058ba581181b0743dd101e661a1829c0",
+      "calls": "5300ad829671487a7e0591009457b58fe23a5bac8a3de898faf0fbe0bbb69acf",
       "peak": 16
     },
     {
       "input": "CON TTY",
       "output": "CON TTY\r\r\nCON: TTY\r\nA:SYSTEM>",
-      "calls": "5bbccc5ced4c81a1bff74f3452fe850f058ba581181b0743dd101e661a1829c0",
+      "calls": "5300ad829671487a7e0591009457b58fe23a5bac8a3de898faf0fbe0bbb69acf",
       "peak": 16
     },
     {
       "input": "CON TTY:",
       "output": "CON TTY:\r\r\nCON: TTY\r\nA:SYSTEM>",
-      "calls": "5bbccc5ced4c81a1bff74f3452fe850f058ba581181b0743dd101e661a1829c0",
+      "calls": "5300ad829671487a7e0591009457b58fe23a5bac8a3de898faf0fbe0bbb69acf",
       "peak": 16
     },
     {
       "input": "CON TTY X",
       "output": "CON TTY X\r\r\nX?\r\n\r\nA:SYSTEM>",
-      "calls": "4223b7e5fda8b595001e82e9ec801dc1cca102c62f8ef79353cb7ee9135cde2e",
+      "calls": "ce85fb799269459cf8c16d6f06aaef99108d3c58246062f834eafab86d598ae0",
       "peak": 16
     },
     {
       "input": "CON XYZ",
       "output": "CON XYZ\r\r\nXYZ?\r\n\r\nA:SYSTEM>",
-      "calls": "5a9938e89347d5d819641365a5cb22a07ab379e1beac3d7884ad975da345eb4e",
+      "calls": "4de2024394ab2462d22564fd39f8001aff082cc39b4f8635576a26929e831b7f",
       "peak": 16
     },
     {
       "input": "CON UC1",
       "output": "CON UC1\r\r\nCON: TTY\r\nA:SYSTEM>",
-      "calls": "5bbccc5ced4c81a1bff74f3452fe850f058ba581181b0743dd101e661a1829c0",
+      "calls": "5300ad829671487a7e0591009457b58fe23a5bac8a3de898faf0fbe0bbb69acf",
       "peak": 16
     },
     {
       "input": "CON TTY",
       "output": "CON TTY\r\r\nCON: TTY\r\nA:SYSTEM>",
-      "calls": "5bbccc5ced4c81a1bff74f3452fe850f058ba581181b0743dd101e661a1829c0",
+      "calls": "5300ad829671487a7e0591009457b58fe23a5bac8a3de898faf0fbe0bbb69acf",
       "peak": 16
     },
     {
@@ -371,7 +371,7 @@
     {
       "input": "CON VDP",
       "output": "CON VDP\r\r\nCON: VDP\r\nA:SYSTEM>",
-      "calls": "aa62f4ac815d3c81af5b7636a5e1616ab48f6d4bdc4d0b45253defce297180a4",
+      "calls": "3df4e4a406dd0d873e88119e074e29f09a8d583d0229874c06ee54b11df6f70f",
       "peak": 20
     }
   ],

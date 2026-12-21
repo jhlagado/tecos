@@ -311,6 +311,34 @@ test("TN_ROW is refused with TN_ENODV on the serial terminal", () => {
   assert.deepEqual([out.a, out.carry], [ABI.TN_ENODV, 1]);
 });
 
+test("TN_ROW is refused with TN_ENODV while a program has claimed the VDP", () => {
+  const m = start(at(80));
+  const before = m.screen(80);
+  hw(m, VIDEO, 1);
+  const out = row(m, "HELLO", 5, 10);
+  assert.deepEqual([out.a, out.carry], [ABI.TN_ENODV, 1]);
+  hw(m, VIDEO, 0);
+  assert.equal(m.screen(80)[5], before[5], "nothing written");
+});
+
+test("TN_ROW takes the drawn cursor off its row, under the run or beside it", () => {
+  const cell = (m, r, c) => callAt(m, m.sym("VGET"), { b: r, c }).a;
+  for (const [col, at0] of [[12, 10], [30, 10]]) {
+    const m = start(at(80));
+    callAt(m, m.sym("CURHIDE"), {});
+    m.write(m.sym("VROW"), 5);
+    m.write(m.sym("VCOL"), col);
+    const under = cell(m, 5, col);
+    callAt(m, m.sym("CURSHOW"), {});
+    assert.equal(cell(m, 5, col), under ^ 0x80, "the cursor drawn");
+    assert.equal(row(m, "HELLO", 5, at0).a, 0);
+    assert.equal(m.read(m.sym("VCURV")), 0, "the cursor hidden");
+    for (let c = 0; c < 80; c += 1) assert.equal(cell(m, 5, c) & 0x80, 0, `column ${c} of a cursor at ${col}`);
+    assert.equal(cell(m, 5, 30), col === 30 ? under : 0x20);
+    assert.equal(m.screen(80)[5].slice(at0, at0 + 5), "HELLO");
+  }
+});
+
 test("TN_ROW writes a 79-cell row on the VDP many times faster than function 6 a byte at a time", (t) => {
   const m = start(at(80));
   const text = "R".repeat(79);

@@ -4,8 +4,9 @@
 ; 45.
 
 ; Print zero-terminated text at HL
-; through OUTCHAR with tab expansion and
-; ^S/^P checking. Return HL at the zero.
+; through OUTCHAR with tab expansion,
+; keeping a key typed meanwhile. Return
+; HL at the zero.
 ; Clobbers A, C and OUTCHAR clobbers.
 ; Save the scan pointer across output.
 
@@ -32,8 +33,8 @@ BADSECT:
 ; Handle a BDOS error: HL=message and
 ; B=code. ERRMODE=FFh returns silently.
 ; FEh prints through OUTCHAR before
-; returning. Its normal key handling can
-; abort output. Returned errors exit
+; returning, keeping a key typed
+; meanwhile. Returned errors exit
 ; nonlocally through RETWORD with
 ; A=L=FFh and B=H=code, preserving CHPOS
 ; (KD-181).

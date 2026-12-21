@@ -44,10 +44,11 @@ function ctrlC(m){
  m.tec1g.applyMatrixKey(4,6,false);m.tec1g.applyMatrixKey(0,1,false);
  m.runUntilChecked(()=>m.read(m.sym('KBLAST'))===255,100_000_000,'Ctrl+C release');
 }
-for(const mode of ['input','paused FF output'])test('BASEC gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
+// Output through function 2 no longer pauses or warm boots (ABI 6.11), so input is the one Ctrl-C exit.
+for(const mode of ['input'])test('BASEC gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
  const image=starterOn('BASIC'),a=volume(image,'A'); // BASEC is on the BASIC volume
  a.write('STARTUP.CMD',startupFile('SHELL.COM')); // the ROM's GLCD console needs no file
- a.write('BREAKIN.BAS',Buffer.from(mode==='input'?'10 INPUT a$\n20 PRINT a$\n':'10 PRINT CHR$(255);\n20 GOTO 10\n'),{text:true});
+ a.write('BREAKIN.BAS',Buffer.from('10 INPUT a$\n20 PRINT a$\n'),{text:true});
  const m=boot(image,{matrix:true});
  assert.ok(transient(m),'SHELL.COM holds the prompt');
  const original=vectors(m),exits=[];
@@ -58,16 +59,9 @@ for(const mode of ['input','paused FF output'])test('BASEC gives restart vectors
  assert.match(drive(m,'basec breakin\r',()=>m.ready()),/COM written/);
  assert.deepEqual(exits.at(-1),original,'compiler restored all six vectors before exit');
  exits.length=0;
- if(mode==='input'){
-  drive(m,'breakin\r',()=>m.waitingForInput()&&m.text().endsWith('? '));
-  assert.deepEqual(vectors(m),original,'aborting BDOS input runs with the original vectors');
-  ctrlC(m);m.runUntilChecked(()=>m.ready(),100_000_000,'input Ctrl-C returns');
- }else{
-  m.typeMatrix('breakin\r');
-  m.runUntilChecked(()=>vectors(m)[0].some((v,i)=>v!==original[0][i]),100_000_000,'program owns RST 1');
-  m.typeMatrix('\x13');ctrlC(m);
-  m.runUntilChecked(()=>m.ready(),100_000_000,'paused output Ctrl-C returns');
- }
+ drive(m,'breakin\r',()=>m.waitingForInput()&&m.text().endsWith('? '));
+ assert.deepEqual(vectors(m),original,'aborting BDOS input runs with the original vectors');
+ ctrlC(m);m.runUntilChecked(()=>m.ready(),100_000_000,'input Ctrl-C returns');
  assert.equal(exits.length,1,'one normal warm-boot entry');
  assert.deepEqual(exits[0],original,'program restored vectors before warm boot could mask a defect');
  drive(m,'services\r',()=>m.ready());

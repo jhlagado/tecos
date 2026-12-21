@@ -672,7 +672,7 @@ PUTSTR:
   jr TOBDOS
 
 ; Print E through BDOS 2 with OUTCHAR
-; bookkeeping and printer echo.
+; bookkeeping.
 ; Save/restore BC/HL around the call.
 ; AF/DE may change. Callers rely on that
 ; traversal/count preservation.

@@ -527,6 +527,12 @@ const program = (r, code) => {
 
 test("AC2 warm boot", () => {
   const rows = {
+    // ^C typed while A prints is kept, then ends the function 10 line that follows.
+    "^C": (r) => {
+      r.m.write(0x2000, 20);
+      program(r, [0x0e, 2, 0x1e, 0x41, 0xcd, 5, 0, 0x0e, 10, 0x11, 0x00, 0x20, 0xcd, 5, 0, 0x18, 0xfe]);
+      r.m.enqueueInput("\x03");
+    },
     "JP 0000h": (r) => program(r, [0xc3, 0, 0]),
     "BDOS 0": (r) => program(r, [0x0e, 0, 0xcd, 5, 0]),
     "function 47": (r) => {

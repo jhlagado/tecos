@@ -361,8 +361,8 @@ function outputEscape(kind) {
   assert.equal(counts.WBOOTR, 1);
   r.m.enqueueInput("\x03");
   run(
-    () => recovery() && classic(r.m, r.m.sym("PENDING")) === 0,
-    "a Ctrl-C typed during the recovery output is kept, then read by its input",
+    () => counts.FNCIN >= 2 && recovery() && !r.m.pending.length,
+    "a Ctrl-C typed during the recovery output, read and ignored by its input",
   );
   assert.equal(counts.CHDROP, 0, "output never warm boots on Ctrl-C");
   assert.ok(!prompt(), "no normal CCP prompt on incomplete disk state");

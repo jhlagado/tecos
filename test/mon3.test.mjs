@@ -182,7 +182,7 @@ test("KG58 rom cap", () => {
   // of the VDP's 96, from the BDOS entry's base.
   // ABI 6.6 (KD-488): the ROM's LCD console's 82 bytes and 8 more for the
   // CCP's stack in place of the GLCD console's 209.
-  assert.equal(word(m, 6) - 0x100, 47091 - LCD_STATE.tpa - (209 - 96 + 1) + (209 - 82 - 8), "TPA 47,093 with the ROM's LCD console, ABI 6.3's three LCD mode bytes, the shared recovery allocation, COMVEC and the CCP's history, pager and labels (46,974 before ABI 6.6, 47,088 before ABI 6.5, 47,238 before ABI 5.6)");
+  assert.equal(word(m, 6) - 0x100, 47091 - LCD_STATE.tpa - (209 - 96 + 1) + (209 - 82 - 8) + 1, "TPA 47,094, LISTEN's byte back from the BDOS, with the ROM's LCD console, ABI 6.3's three LCD mode bytes, the shared recovery allocation, COMVEC and the CCP's history, pager and labels (46,974 before ABI 6.6, 47,088 before ABI 6.5, 47,238 before ABI 5.6)");
   console.log(`ROM ${used} used, ${free} free, ${used - BASELINE.used} over the baseline, ${first.hash}`);
 });
 
