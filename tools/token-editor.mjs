@@ -1,6 +1,7 @@
 // Full-screen controller for the packed editor experiment. The cursor
 // and anchor are physical coordinates. Only the active text is retained.
 import { ascii, Document } from './token-document.mjs'
+import { scan } from './token-row.mjs'
 import { Arena } from './token-arena.mjs'
 
 export class Editor {
@@ -33,7 +34,8 @@ export class Editor {
     const d=this.doc, row=this.row, text=this.text
     const virtual=row===d.count
     if (!virtual || text) d.change(row,virtual?0:1,[text],virtual?false:d.final)
-    this.text=text
+    this.text=d.line(row)
+    this.goal=this.col=Math.min(this.col,this.length)
     this.pending=false
   }
   open(chunks,name) {
@@ -45,7 +47,14 @@ export class Editor {
     this.arrive(0,0)
   }
   save(write,name=this.name) {
-    write(name,this.doc.save(this.row,this.text))
+    // Save must also work when there is no room to commit the draft.
+    const text=this.text
+    const saved=this.pending ? scan(text,{...this.doc.env}).text??text : text
+    write(name,this.doc.save(this.row,saved))
+    if (saved!==text) {
+      this.text=saved
+      this.goal=this.col=Math.min(this.col,this.length)
+    }
     this.name=name
     this.dirty=false
   }
