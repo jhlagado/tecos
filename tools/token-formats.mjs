@@ -7,7 +7,7 @@ import { destinations, listing } from './token-audit.mjs'
 
 const table = name => JSON.parse(readFileSync(new URL('../test/token-' + name + '.json', import.meta.url)))
 const words = { ...table('spellings'), ...table('extensions') }
-const regs = { 0:'a', 1:'c', 2:'b', 129:'bc', 131:'de', 133:'hl' }
+const regs = { 0:'a', 1:'c', 2:'b', 3:'e', 4:'d', 5:'l', 6:'h', 129:'bc', 131:'de', 133:'hl' }
 const isName = t => t.tag >= 1 && t.tag <= 7
 const domain = t => Number(t.tag === 3)
 const ascii = text => [...Buffer.from(text, 'ascii')]

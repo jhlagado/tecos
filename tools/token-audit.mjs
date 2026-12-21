@@ -120,9 +120,13 @@ export function capture(name, lines, feed) {
     }
     if (m.pc === s.TKREM && !seen) {
       seen = true
-      let p = c.h * 256 + c.l, text = ''
-      while (m.read(p) >= 32) text += String.fromCharCode(m.read(p++))
-      assert(lines[i-1].endsWith(text))
+      const p = c.h * 256 + c.l
+      const text = lines[i-1].slice(p-lineStart)
+      if (text.includes('\t')) {
+        rejected = {index:i-1,message:'tab in comment'}
+        return true
+      }
+      assert.equal(bytes(p,text.length).toString('latin1'),text)
       comments.push({row:i-1, text})
     }
     return m.pc === s.EDREADY

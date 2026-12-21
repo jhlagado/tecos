@@ -103,6 +103,11 @@ function exercise(input) {
   const tails = input.modes[input.mode].tails
   for (const [i,row] of input.records.entries()) {
     assert.equal(replace(doc,i,''),'raw')
+    const blank = unpack(bytes(doc))
+    assert.equal(blank.records[i].raw,'')
+    const lines = input.lines.slice()
+    lines[i] = ''
+    assert.equal(blank.source,lines.join('\r')+(input.source.endsWith('\r') ? '\r' : ''))
     assert.equal(replace(doc,i,input.lines[i],row,tails[i]),'token')
     assert.deepEqual(bytes(doc),initial)
   }

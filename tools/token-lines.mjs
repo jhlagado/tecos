@@ -12,7 +12,6 @@ function pending(line) {
   if (!prefix || String(Number(prefix[1])) !== prefix[1]) return 'label spelling'
   if (!prefix[3]) return 'empty body'
   if (/^\d/.test(prefix[3])) return 'label spelling'
-  if (/REM.*\t/i.test(prefix[3])) return 'tab in comment'
 }
 
 function incomplete(tokens, line) {
@@ -47,7 +46,7 @@ function convert(source) {
     if (probe.rejected) {
       const {index,message} = probe.rejected
       assert(index >= 0 && index < rows.length)
-      assert.match(message,/syntax|line number/i)
+      assert.match(message,/syntax|line number|tab in comment/i)
       reasons[rows[index]] = message
       continue
     }
@@ -119,6 +118,21 @@ assert.deepEqual(test.decoded.caches.map(p => test.bytes.readUInt16LE(p-2)),
   [32767,32768,63999,0,63999,32768,32767,63999])
 const reopened = convert(test.decoded.source)
 assert.deepEqual(reopened.bytes,test.bytes)
+
+const calls = convert(['A','c','B','e','D','l','H','bC','De','hL']
+  .map((reg,i) => (i+1)+' CALL X,'+reg+'=1').join('\r'))
+assert.deepEqual(calls.raw,[])
+assert.deepEqual(calls.decoded.records.map(row => row.tokens.find(t => t.tag === 9).payload),
+  [0,1,2,3,4,5,6,129,131,133])
+const comments = convert('10 DEFINT A:PRINT "REM"\t:END\r20 PRINT A\r30 REM x\ty')
+assert.deepEqual(comments.raw,[[3,'tab in comment']])
+assert.equal(comments.decoded.records[1].tokens[1].tag,2)
+const zero = convert('10 ON ERROR GOTO 0\r20 GOTO 0')
+assert.equal(zero.decoded.caches.length,1)
+assert(zero.bytes.includes(Buffer.from([0x89,11,0])))
+const high = convert('10 GOTO 32768 :END')
+assert.equal(high.decoded.caches.length,1)
+assert.equal(high.bytes.readUInt16LE(high.decoded.caches[0]-2),32768)
 
 const editing = [
   '10 DEFINT a', '20 a=1', '', '  ', '30 PRINT "still typing', '40 GOTO',
