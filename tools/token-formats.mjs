@@ -37,29 +37,89 @@ function gap(parts, i, spaced) {
   return /[A-Z]$/.test(a) || /^[A-Z]/.test(b) && !/[:,;=+*/<>-]/.test(a) ? ' ' : ''
 }
 
-// One-based positions toggle a space. Zero introduces a literal replacement
-// for the complete span including its preceding whitespace.
-function exceptions(parts, spans, spaced) {
+// One preference byte. Learn each class from its first occurrence.
+// Keep spacing independent of the original and displayed keyword case.
+const caseBits = word => [...word].reduce((mask,c,i) =>
+  mask | (/[a-z]/.test(c) ? 1 << i : 0),0)
+
+function caseDefaults(records,lines) {
+  let rem, data, lower
+  for (const [r,row] of records.entries()) for (const {tag,pos} of row.tokens) {
+    const at = lines[r].slice(pos)
+    if (tag === 0x8f) rem ??= caseBits(at.slice(0,3))
+    else if (tag === 0x83) data ??= caseBits(at.slice(0,4))
+    else if (tag >= 128 && /^[a-z]/i.test(at)) lower ??= /^[a-z]/.test(at)
+  }
+  return (rem ?? 0) | ((data ?? 0) << 3) | (lower ? 128 : 0)
+}
+
+function display(part,tag,profile) {
+  if (!profile || tag < 128) return part
+  if (tag !== 0x83 && tag !== 0x8f) return profile & 128 ? part.toLowerCase() : part
+  const n = tag === 0x83 ? 4 : 3
+  const mask = n === 4 ? profile >> 3 : profile
+  let keyword = ''
+  for (let i=0;i<n;i++) keyword += mask & (1 << i) ? part[i].toLowerCase() : part[i]
+  return keyword + part.slice(n)
+}
+
+const literal = t => [10,0x83,0x8f].includes(t.tag) && t.payload.length
+
+// Positions toggle a space. Zero introduces a span replacement.
+// In profiled documents 80h inserts the token's existing payload.
+function exceptions(tokens, parts, spans, spaced, profile) {
   const out = []
   parts.forEach((part, i) => {
     const space = gap(parts, i, spaced)
-    if (spans[i] === space + part) return
+    const t = tokens[i]
+    const shown = display(part,t.tag,profile)
+    if (spans[i] === space + shown) return
     assert(i < 255)
-    if (spans[i] === (space ? '' : ' ') + part) out.push(i+1)
-    else out.push(0, i+1, spans[i].length, ...ascii(spans[i]))
+    if (spans[i] === (space ? '' : ' ') + shown) out.push(i+1)
+    else {
+      // Zero is never a token index. Use it for case alone and keep
+      // both the keyword and its payload out of the replacement text.
+      if (profile !== undefined && (t.tag === 0x83 || t.tag === 0x8f)) {
+        const n = t.tag === 0x83 ? 4 : 3
+        const mask = caseBits(spans[i].slice(space.length,space.length+n)) << (n === 4 ? 3 : 0)
+        if (spans[i] === space + display(part,t.tag,mask)) {
+          out.push(0,0,i+1,mask)
+          return
+        }
+      }
+      const bytes = ascii(spans[i])
+      if (profile !== undefined && literal(t)) {
+        const at = spans[i].lastIndexOf(t.payload)
+        assert(at >= 0)
+        bytes.splice(at,t.payload.length,128)
+      }
+      out.push(0,i+1,bytes.length,...bytes)
+    }
   })
   return Buffer.from(out)
 }
 
-export function restore(row, names, tail, spaced) {
+export function restore(row, names, tail, spaced, profile) {
   const parts = row.tokens.map(t => spelling(t, names))
-  const spans = parts.map((part, i) => gap(parts, i, spaced) + part)
+  const shown = parts.map((part,i) => display(part,row.tokens[i].tag,profile))
+  const spans = shown.map((part, i) => gap(parts, i, spaced) + part)
   for (let p = 0; p < tail.length;) {
     const i = tail[p++] - 1
-    if (i >= 0) spans[i] = (gap(parts, i, spaced) ? '' : ' ') + parts[i]
+    if (i >= 0) spans[i] = (gap(parts, i, spaced) ? '' : ' ') + shown[i]
     else {
+      if (!tail[p]) {
+        assert(profile !== undefined)
+        p++
+        const j = tail[p++] - 1
+        spans[j] = gap(parts,j,spaced) + display(parts[j],row.tokens[j].tag,tail[p++])
+        continue
+      }
       const index = tail[p++] - 1, length = tail[p++]
-      spans[index] = tail.toString('ascii', p, p + length)
+      const text = tail.toString('latin1',p,p+length)
+      spans[index] = text.replace('\x80',() => {
+        assert(profile !== undefined && literal(row.tokens[index]))
+        return row.tokens[index].payload
+      })
       p += length
     }
   }
@@ -70,7 +130,7 @@ export function sample(name) {
   return format(listing(name))
 }
 
-export function format({ source, lines, probe }) {
+export function format({ source, lines, probe }, compact = false) {
   const { records, comments, slots, stream } = probe
   const names = [[], []]
   for (const {row, text} of comments) {
@@ -82,6 +142,7 @@ export function format({ source, lines, probe }) {
     const next = tokens.findIndex(t => t.pos > pos)
     tokens.splice(next < 0 ? tokens.length : next, 0, {tag:18, payload:text, pos})
   }
+  const profile = compact ? caseDefaults(records,lines) : undefined
   let inlineNames = 0
   const spans = records.map(({number,tokens}, r) => {
     let cursor = String(number).length
@@ -103,6 +164,8 @@ export function format({ source, lines, probe }) {
       assert(part, 'missing spelling for ' + t.tag)
       const start = cursor
       cursor = i+1 === tokens.length ? end : t.pos + text.length
+      // DATA owns trailing spaces before the colon, including all padding.
+      if (compact && t.tag === 0x83) cursor = Math.max(cursor,t.pos+4+t.payload.length)
       return lines[r].slice(start, cursor)
     })
   })
@@ -118,14 +181,14 @@ export function format({ source, lines, probe }) {
   assert.deepEqual(decoded, names)
   const modes = [false,true].map(spaced => {
     const tails = records.map(({tokens}, r) =>
-      exceptions(tokens.map(t => spelling(t, decoded)), spans[r], spaced))
-    const recovered = records.map((row,r) => restore(row, decoded, tails[r], spaced))
+      exceptions(tokens,tokens.map(t => spelling(t, decoded)),spans[r],spaced,profile))
+    const recovered = records.map((row,r) => restore(row,decoded,tails[r],spaced,profile))
     assert.deepEqual(recovered, lines)
     assert.equal(recovered.join('\r') + '\r', source)
     return { tails, bytes:tails.reduce((n,t) => n+t.length, 0) }
   })
   const mode = Number(modes[1].bytes < modes[0].bytes)
-  return { source, records, mode, dict, modes, inlineNames, stream, lines }
+  return { source, records, profile, mode, dict, modes, inlineNames, stream, lines }
 }
 
 export function measure(name, input = sample(name)) {

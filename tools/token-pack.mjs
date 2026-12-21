@@ -61,12 +61,14 @@ function encodeRow(row, tail, variant, numeric, front) {
   return frame([...body, 0, ...tail], variant)
 }
 
-export function pack({records, dict, mode, modes, source}, variant, numeric = false, style = 'tail') {
+export function pack({records, dict, mode, modes, source, profile}, variant, numeric = false, style = 'tail') {
   assert(['tail','front','list'].includes(style))
   const front = style === 'front', list = style === 'list'
   assert(style === 'tail' || variant)
   const flags = (front ? 32 : 0) + (numeric ? 16 : 0) + variant*2 + mode + (source.endsWith('\r') ? 8 : 0)
-  const bytes = [flags + (list ? 64 : 0), ...dict]
+  const bytes = [flags + (list ? 64 : 0) + (profile === undefined ? 0 : 128)]
+  if (profile !== undefined) bytes.push(profile)
+  bytes.push(...dict)
   const tails = modes[mode].tails
   if (list) {
     const count = n => n < 255 ? [n] : [255,...word(n)]
@@ -95,7 +97,8 @@ export function unpack(buf) {
   const u16 = () => take(2).readUInt16LE()
   const text = () => take(byte()).toString('ascii')
   const flags = byte(), variant = (flags >> 1) & 3
-  assert(flags < 96)
+  assert((flags & 127) < 96)
+  const profile = flags & 128 ? byte() : undefined
   const names = [0,1].map(() => Array.from({length:byte()}, text))
   const exceptions = new Map()
   if (flags & 64) {
@@ -171,7 +174,7 @@ export function unpack(buf) {
       }
       const row = {number,tokens}
       records.push(row)
-      lines.push(restore(row,names,prefix ?? take(limit-p),flags & 1))
+      lines.push(restore(row,names,prefix ?? take(limit-p),flags & 1,profile))
     }
     assert.equal(p,limit)
     limit = buf.length
