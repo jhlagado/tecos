@@ -120,17 +120,21 @@ export function pack({records, dict, mode, modes, source, profile}, variant, num
     bytes.push(0)
   }
   for (const [i,row] of records.entries()) {
-    const encoded = encodeRow(row, list ? [] : tails[i], variant, numeric, front)
-    if (zero && encoded[0] === 255) {
-      const distance = encoded.length-2
-      if (distance === 255) bytes.push(255,...encoded.slice(3))
-      else bytes.push(0,distance >> 8,distance & 255,...encoded.slice(3))
-    } else bytes.push(...encoded)
+    if (zero) bytes.push(...packedRow(row))
+    else bytes.push(...encodeRow(row, list ? [] : tails[i], variant, numeric, front))
   }
   return Buffer.from([...bytes, 0, 0])
 }
 
-export function unpack(buf, zero = false) {
+export function packedRow(row) {
+  const encoded = encodeRow(row, [], 3, true, false)
+  if (encoded[0] !== 255) return encoded
+  const distance = encoded.length-2
+  if (distance === 255) return [255,...encoded.slice(3)]
+  return [0,distance >> 8,distance & 255,...encoded.slice(3)]
+}
+
+export function unpack(buf, zero = false, single) {
   let p = 0, limit = buf.length
   function take(n) {
     assert(p+n <= limit, 'truncated record')
@@ -140,12 +144,13 @@ export function unpack(buf, zero = false) {
   const byte = () => take(1)[0]
   const u16 = () => take(2).readUInt16LE()
   const text = () => take(byte()).toString('ascii')
-  const flags = byte(), variant = (flags >> 1) & 3
+  const flags = single?.flags ?? byte(), variant = (flags >> 1) & 3
   assert((flags & 127) < 96)
-  const profile = flags & 128 ? byte() : undefined
-  const names = [0,1].map(() => Array.from({length:byte()}, text))
+  const profile = single?.profile ?? (flags & 128 ? byte() : undefined)
+  const names = single?.names ?? [0,1].map(() => Array.from({length:byte()}, text))
   const exceptions = new Map()
-  if (flags & 64) {
+  if (single) exceptions.set(0,single.tail)
+  else if (flags & 64) {
     const count = () => {
       const n = byte()
       return n === 255 ? u16() : n
@@ -223,6 +228,7 @@ export function unpack(buf, zero = false) {
       lines.push(restore(row,names,prefix ?? take(limit-p),flags & 1,profile))
     }
     assert.equal(p,limit)
+    if (single) break
     limit = buf.length
   }
   assert.equal(exceptions.size,0)

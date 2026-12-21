@@ -23,7 +23,7 @@ assert.deepEqual(Buffer.from(disk(card).read('BASE.COM')),
   readFileSync(new URL('../build/BASE.COM', import.meta.url)))
 
 // Walk only pre-execution records. Preserve payloads before reusing the feed.
-function decode(m, start, end, line, word, bytes, positions) {
+export function decode(m, start, end, line, word, bytes, positions) {
   if (!line.trim()) {
     assert.equal(start, end)
     return null

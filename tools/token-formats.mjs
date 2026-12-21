@@ -130,9 +130,9 @@ export function sample(name) {
   return format(listing(name))
 }
 
-export function format({ source, lines, probe }, compact = false) {
+export function format({ source, lines, probe }, compact = false, context) {
   const { records, comments, slots, stream } = probe
-  const names = [[], []]
+  const names = context?.names ?? [[], []]
   for (const {row, text} of comments) {
     records[row].tokens.push({tag:0x8f, payload:text, size:1+text.length,
       pos:lines[row].length - text.length - 3})
@@ -142,7 +142,7 @@ export function format({ source, lines, probe }, compact = false) {
     const next = tokens.findIndex(t => t.pos > pos)
     tokens.splice(next < 0 ? tokens.length : next, 0, {tag:18, payload:text, pos})
   }
-  const profile = compact ? caseDefaults(records,lines) : undefined
+  const profile = context?.profile ?? (compact ? caseDefaults(records,lines) : undefined)
   let inlineNames = 0
   const spans = records.map(({number,tokens}, r) => {
     let cursor = String(number).length

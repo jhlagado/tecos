@@ -7,7 +7,7 @@ import { capture, destinations, readSource } from './token-audit.mjs'
 import { format } from './token-formats.mjs'
 import { pack, unpack } from './token-pack.mjs'
 
-function pending(line) {
+export function pending(line) {
   if (!line.trim()) return 'blank'
   const prefix = /^(\d+)([ \t]*)(.*)$/.exec(line)
   if (!prefix || String(Number(prefix[1])) !== prefix[1]) return 'label spelling'
@@ -15,7 +15,7 @@ function pending(line) {
   if (/^\d/.test(prefix[3])) return 'label spelling'
 }
 
-function incomplete(tokens, line) {
+export function incomplete(tokens, line) {
   for (let i = 0; i < tokens.length; i++) {
     const {tag,payload,pos} = tokens[i]
     if (tag === 10 && line[pos+payload.length+1] !== '"') return 'open quote'
