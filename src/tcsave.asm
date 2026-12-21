@@ -554,11 +554,11 @@ alt:
   ret
 
 ; (Room): the records from WsEnd to
-; (0006h). CY and A NROOM: too few for
+; MemTop. CY and A NROOM: too few for
 ; a panel's names.
 
 roomy:
-  ld hl,(BDOS+1)
+  ld hl,(MemTop)
   ld de,WsEnd
   or a
   sbc hl,de

@@ -10,15 +10,25 @@
 FF        EQU   12
 
 ; The display chosen from INFO: Term,
-; and the terminal's size in Size.
+; the terminal's size in Size, and
+; MemTop below the terminal's shadow.
 
 scrSet:
   ld c,TN_INFO
   call TEC_SVC   ; B: the devices
   ld (Size),hl   ; columns, then rows
+  xor a
+  ld (CurOn),a   ; no editor's cursor
+  ld hl,(BDOS+1)
   ld a,b
   and HWBGLCD+HWBVDC
   ld (Term),a
+  jr z,.top      ; the LCD: no shadow
+  ld de,-SHAD
+  add hl,de
+
+.top:
+  ld (MemTop),hl
   ret
 
 ; C rows of 20 bytes from HL to the
@@ -27,13 +37,14 @@ scrSet:
 ; through txtOut and keep 7Eh, a "~".
 
 txtOut:
-  ld d,$7F       ; 7Eh, a "~", as is
+  ld a,$7F       ; 7Eh, a "~", as is
   jr rowsD
 
 rowsOut:
-  ld d,$7E       ; 7Eh, 7Fh: arrows
+  ld a,$7E       ; 7Eh, 7Fh: arrows
 
 rowsD:
+  ld (XLim),a
   ld a,(Term)
   or a
   jr nz,tRows
@@ -48,44 +59,119 @@ lcdRows:
   jr nz,lcdRows
   ret
 
+; On the terminal each row goes to its
+; 20 bytes of the shadow at MemTop as
+; characters, and only the cells from
+; the first change to the last are
+; sent.
+
 tRows:
   push bc
+  push hl
   ld a,b
-  ld e,0
-  call tAt       ; the row's first cell
-  ld b,20
+  ld (ShRow),a
+  add a,a
+  add a,a
+  add a,b
+  add a,a
+  add a,a        ; the row times 20
+  ld hl,(MemTop)
+  add a,l
+  ld l,a
+  jr nc,.sh
+  inc h
 
-.cell:
+.sh:
+  ex de,hl       ; DE: the row's shadow
+  pop hl
+  ld bc,$FF00    ; no change, column 0
+
+.cmp:
   ld a,(hl)
   inc hl
   call xlat
+  ex de,hl
+  cp (hl)
+  jr z,.same
+  ld (hl),a      ; the shadow follows
+  ld a,c
+  ld (Lst),a     ; the last change
+  ld a,b
+  inc a
+  jr nz,.same    ; not the first
+  ld b,c
+
+.same:
+  ex de,hl
+  inc de
+  inc c
+  ld a,c
+  cp 20
+  jr c,.cmp
+  ld a,b
+  inc a
+  jr z,.next     ; the row as it was
+  push hl
+  ld a,(Lst)
+  sub b
+  inc a
+  ld c,a         ; the cells to send
+  ld hl,-20
+  add hl,de
+  ld e,b
+  ld d,0
+  add hl,de      ; the first changed
+  ld a,(ShRow)
+  call tAt       ; to row A, column E
+  ld b,c
+
+.send:
+  ld a,(hl)
+  inc hl
   call chOut
-  djnz .cell
+  djnz .send
+  pop hl
+
+.next:
   pop bc
   inc b
   dec c
   jr nz,tRows
 
 ; The terminal's cursor waits in its
-; last cell: the GLCD and the VDP draw
-; it at each wait for a key.
+; last cell, where the GLCD and the VDP
+; draw it at each wait for a key, but
+; for the editor's, placed next.
+
+  ld a,(CurOn)
+  cp $0E
+  ret z
 
 park:
+  ld a,(Parked)
+  or a
+  ret nz         ; there already
   ld de,(Size)
   ld a,d
   dec a
   dec e
-  jr tAt
+  call tAt
+  ld a,1
+  ld (Parked),a
+  ret
 
 ; Byte A as a terminal character, with
-; D the first one that is not. Codes 0
-; to 7 are the glyphs. The editor's
-; text holds only 20h to 7Eh.
+; XLim the first one that is not.
+; Codes 0 to 7 are the glyphs. The
+; editor's text holds only 20h to 7Eh.
 
 xlat:
   cp SPACE
   jr c,.low
-  cp d
+  push hl
+  ld hl,XLim
+  cp (hl)
+  pop hl
   ret c          ; as it is
   cp $80
   jr nc,.dot
@@ -130,10 +216,13 @@ curAt:
 
 ; The terminal's cursor to row A,
 ; column E, from 0: ESC [ r ; c H.
+; Keeps BC, DE and HL.
 
 tAt:
   push bc
   push af
+  xor a
+  ld (Parked),a
   ld a,ESC
   call chOut
   ld a,'['
@@ -203,14 +292,24 @@ chOut:
   pop af
   ret
 
-; The terminal cleared.
+; The terminal cleared and its shadow
+; all spaces, as the screen is.
 
 clear:
   ld a,(Term)
   or a
+  ret z
+  ld hl,(MemTop)
+  ld b,SHAD
+
+.sp:
+  ld (hl),SPACE
+  inc hl
+  djnz .sp
+  xor a
+  ld (Parked),a  ; the cursor goes home
   ld a,FF
-  jr nz,chOut
-  ret
+  jr chOut
 
 ; The cursor shown or hidden. Keeps
 ; BC, DE and HL.
@@ -241,12 +340,14 @@ lcdOp:
   push bc
   ld b,a
   ld c,0         ; 256 polls at most
+
 .wait:
   in a,(LCDCMD)
   rlca
   jr nc,.go      ; not busy
   dec c
   jr nz,.wait
+
 .go:
   ld a,b
   out (LCDCMD),a

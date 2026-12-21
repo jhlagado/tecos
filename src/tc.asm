@@ -33,6 +33,7 @@ ESC       EQU   27
 TAB       EQU   9
 SPACE     EQU   32
 LCDARR    EQU   $7E       ; A00 arrow
+SHAD      EQU   80        ; 20 x 4
 
 ; Each panel holds up to CAP files of
 ; ESIZE bytes: eleven name bytes and a
@@ -148,7 +149,7 @@ start:
   ld de,TtyMsg
   jr z,.no       ; no display console
   ld hl,(BDOS+1)    ; the TPA's end
-  ld de,WsEnd
+  ld de,WsEnd+SHAD
   or a
   sbc hl,de
   ld de,MemMsg
@@ -161,6 +162,7 @@ start:
 .fits:
   ld (SavSp),sp  ; the caller's stack
   ld sp,StkTop   ; a private stack
+  call scrSet    ; and MemTop
   ld a,(LOADDRV)
   dec a          ; 0 current, 1 A:
   cp 16
@@ -218,7 +220,8 @@ start:
   ld de,DEFDMA
   ld c,26        ; entries at 0080h
   call dosCall
-  call scrSet
+  ld a,(Term)
+  or a
   jr z,.lcd
   call clear
   jr .glyphs     ; the LCD untouched

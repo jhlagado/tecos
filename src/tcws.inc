@@ -78,17 +78,28 @@ Place     EQU   PRecs+2
 Repl      EQU   Place+1
 
 ; The display: Term set for the GLCD
-; or the VDP, its columns and rows, and
-; the editor's cursor, 0Eh when shown.
+; or the VDP, its columns and rows, the
+; editor's cursor, 0Eh when shown, and
+; MemTop, the TPA's end below the
+; terminal's shadow, SHAD bytes. XLim
+; is the first byte xlat changes, ShRow
+; and Lst the row and its last changed
+; cell, Parked set while the cursor
+; waits in the last cell.
 
 Term      EQU   Repl+1
 Size      EQU   Term+1
 CurOn     EQU   Size+2
+MemTop    EQU   CurOn+1
+XLim      EQU   MemTop+2
+ShRow     EQU   XLim+1
+Lst       EQU   ShRow+1
+Parked    EQU   Lst+1
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 20.
 
-EdMode    EQU   CurOn+1
+EdMode    EQU   Parked+1
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1

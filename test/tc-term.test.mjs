@@ -4,7 +4,10 @@
 // characters, the rest of the screen stays blank, and the terminal's cursor
 // is the editor's when the editor shows one and waits in the last cell
 // otherwise. The LCD of the terminal machine is never touched, and both
-// stacks stay within their bounds with CONOUT on them. Emulator evidence.
+// stacks stay within their bounds with CONOUT on them. A command run from
+// the command line leaves its output on the screen, and Commander's return
+// redraws it. Down in the panel costs what the shadow's gate allows.
+// Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -34,7 +37,9 @@ const plain = (b, text) =>
 
 const TERMS = [
   ["the GLCD", { display: "glcd" }, (m) => m.glcdScreen(21, 8), [21, 8], ["GLCD.SVC", 1024]],
+  ["the VDP at 32 columns", { tms: true, width: 32 }, (m) => m.screen(32, 24), [32, 24], ["VDP.SVC", 896]],
   ["the VDP at 40 columns", { tms: true, width: 40 }, (m) => m.screen(40, 24), [40, 24], ["VDP.SVC", 896]],
+  ["the VDP at 80 columns", { tms: true, width: 80 }, (m) => m.screen(80, 24), [80, 24], ["VDP.SVC", 896]],
 ];
 
 for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
@@ -81,7 +86,10 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     keys("Help", [[KEY.ONE, KEY.FN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.UP], [KEY.ESC]]);
     keys("the command line", [[KEY.ENTER, KEY.CTRL]]);
     both("a command typed", (m) => type(m, "DIR"));
-    keys("the command line left", [[KEY.ESC]]);
+    both("DIR run and Commander back", (m) => {
+      const from = m.cycles;
+      press(m, KEY.ENTER, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
+    });
     keys("HIGH.TXT refused", [[KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.VIEW[0], KEY.VIEW[1]]]);
     assert.match(screen(term)[3], /^ Not text/, "HIGH.TXT refused unopened");
     keys("A.TXT", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]]]);
@@ -104,8 +112,30 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
 
     for (const m of [lcd, term]) press(m, KEY.QUIT, undefined, () => m.ready(), 200_000_000);
     const out = screen(term);
-    assert.match(out[0] + out[1], /^A:SYSTEM>$/, `the screen cleared for the prompt ${JSON.stringify(out)}`);
+    assert.match(out[0] + out[1], /^B:WORK>$/, `the screen cleared for the prompt ${JSON.stringify(out)}`);
     assert.ok(out.slice(2).every((l) => l === ""), "nothing else on it");
     assert.equal(lcdState(), lcdBefore, "the terminal machine's LCD after leaving");
   });
 }
+
+// The gate's figures: Tab to B:, then Down, from the key to the next wait.
+const LIMIT = { lcd: [49_738, 50_742], glcd: [0, 250_000], vdp: [0, 130_000] };
+
+test("Down in the panel costs at most the shadow's limit on each console", () => {
+  const text = Array.from({ length: 40 }, (_, i) => `line ${i} of the text`).join("\n") + "\n";
+  const figures = tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": textFile(text), "B.TXT": textFile("b\n") } },
+  ]);
+  for (const [what, opts, kind] of [["the LCD", {}, "lcd"], ["the GLCD", { display: "glcd" }, "glcd"], ["the VDP at 32", { tms: true, width: 32 }, "vdp"], ["the VDP at 40", { tms: true, width: 40 }, "vdp"], ["the VDP at 80", { tms: true, width: 80 }, "vdp"]]) {
+    const m = boot(figures.slice(), { matrix: true, ...opts });
+    launch(m);
+    press(m, KEY.TAB, undefined, waiting);
+    const { cycles } = measure(m, () => press(m, KEY.DOWN, undefined, waiting));
+    const cap = m.read(tcSym("MEMTOP")) | (m.read(tcSym("MEMTOP") + 1) << 8);
+    console.log(`${what}: Down ${cycles} cycles, text to ${cap.toString(16)}h, ${cap - tcSym("WSEND")} bytes from WsEnd`);
+    const [lo, hi] = LIMIT[kind];
+    assert.ok(cycles >= lo && cycles <= hi, `${what}: ${cycles} cycles`);
+  }
+});
+
