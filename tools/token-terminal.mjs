@@ -1,10 +1,8 @@
 import { basename } from 'node:path'
-// Interactive host for the packed document experiment. The linker
-// validates references. Execution belongs to the next experiment.
+// Interactive host for the packed document and Tecos execution experiment.
 import { emitKeypressEvents } from 'node:readline'
 import { closeSync, fsyncSync, lstatSync, openSync, readSync, renameSync,
   unlinkSync, writeFileSync } from 'node:fs'
-import { Editor } from './token-editor.mjs'
 
 export function* read(name) {
   const fd=openSync(name,'r')
@@ -33,15 +31,44 @@ export function save(name,chunks) {
 }
 
 export function terminal(editor,input,out) {
-  let message='',prompt,answer=''
+  let message='',prompt,answer='',running=false,paused=false
+  function execute() {
+    const m=editor.m,steps=editor.execute({limit:Infinity})
+    let from=m.output.length
+    running=true
+    function advance() {
+      let result
+      try {result=steps.next()}
+      catch(e) {
+        running=false
+        message=e.message
+        paint()
+        return
+      }
+      if(m.output.length>from) {
+        // Keep terminal control local. BASIC output is plain text here.
+        out.write(m.text(from).replaceAll('\x1b[2J\x1b[H','').replace(/[^\t\n\r -~]/g,''))
+        from=m.output.length
+      }
+      if(!result.done) {setImmediate(advance);return}
+      running=false
+      message=result.value.error||'Ready'
+      if (result.value.out) paused=true
+      else paint()
+    }
+    out.write('\x1b[2J\x1b[H')
+    advance()
+  }
   function ask(label,done) {
     prompt={label,done}
     answer=''
   }
   function paint() {
+    if (running || paused) return
     const width=Math.max(2,out.columns||80), height=Math.max(3,out.rows||24)
+    const help=editor.execute?'^R Run  ^B Build  F5 Link  ^S Save  ^O Open  ^Q Quit':'^S Save  ^O Open  ^F Find  ^T Replace  F5 Link  ^Q Quit'
     const info=(editor.dirty?'*':'')+basename(editor.name||'Untitled').slice(-Math.floor(width/3))+'  '+(editor.row+1)+
-      ','+(editor.col+1)+'  '+(message||'^S Save  ^O Open  ^F Find  ^T Replace  F5 Link  ^Q Quit')
+      ','+(editor.col+1)+'  '+(message||help)
     const header=(prompt?prompt.label+answer:info).replace(/[^ -~]/g,'?')
     out.write('\x1b[H\x1b[2J'+(prompt?header.slice(1-width):header.slice(0,width)))
     let cursor=''
@@ -63,6 +90,11 @@ export function terminal(editor,input,out) {
     else fn()
   }
   function key(ch,{name,ctrl,shift,meta}) {
+    if (running) {
+      if(ch) editor.key(ch)
+      return
+    }
+    if (paused) {paused=false;paint();return}
     message=''
     try {
       if (prompt) {
@@ -73,6 +105,19 @@ export function terminal(editor,input,out) {
           done(answer)
         } else if (name==='backspace') answer=answer.slice(0,-1)
         else if (!ctrl && !meta && /^[ -~]$/.test(ch)) answer+=ch
+      } else if (editor.execute && ctrl && name==='r') {
+        execute()
+        return
+      } else if (editor.build && ctrl && name==='b') {
+        if (!editor.name) throw new Error('Save first')
+        editor.save(save)
+        const result=editor.build()
+        message=result.message
+        if(result.program) ask('Save COM as ',path=>{
+          if (!path) return
+          const fd=openSync(path,'wx',0o600)
+          try {writeFileSync(fd,result.program)} finally {closeSync(fd)}
+        })
       } else if (ctrl && name==='q') confirm(quit)
       else if (ctrl && name==='s') {
         if (editor.name) editor.save(save)
@@ -110,7 +155,8 @@ export function terminal(editor,input,out) {
 
 if (import.meta.main) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('Terminal required')
-  const editor=new Editor(),name=process.argv[5]
+  const {Session}=await import('./token-execute.mjs')
+  const editor=new Session(),name=process.argv[5]
   if (name) editor.open(read(name),name)
   terminal(editor,process.stdin,process.stdout)
 }

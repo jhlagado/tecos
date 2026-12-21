@@ -1,3 +1,4 @@
+import {orderCompiler} from './token-compiler.mjs'
 // Physical-order experiment. Build both tools in a temporary tree.
 // Keep the pinned compiler receipt and the normal build untouched.
 import assert from 'node:assert/strict'
@@ -66,20 +67,7 @@ blFirst:`)
 lrtNext:
   djnz lrtLoop
   call findLine`)
-  // Apply after receipt verification, just like the channel extension.
-  patch('tools/compiler.mjs','    let text = checked(compilerSource(name), hash)',String.raw`    let text = checked(compilerSource(name), hash)
-    if (name === 'lines.asm') {
-      text = text.replace(/  jr c,lMissing[^\n]*\n/, '')
-      assert(!text.includes('jr c,lMissing'))
-    }
-    if (name === 'scan.asm') {
-      text = text.replace(/  ld a,\(LINSEEN\)[^]*?firstLin:/,
-        '  ld a,(PASS)\n  cp 1\n  jr nz,firstLin\n  ld de,(NUMBER)\n  call lLookup\n  jp nc,orderErr\nfirstLin:')
-      assert(text.includes('jp nc,orderErr'))
-    }
-    if (name === 'data.asm') {
-      text = text.replace(/OrdMsg:[^]*?13,10,"\$"/,'OrdMsg:   DB    "Duplicate line",13,10,"$"')
-    }`)
+  orderCompiler(patch)
   for (const tool of ['build','compiler']) execFileSync(process.execPath,['tools/'+tool+'.mjs',tas,com],{cwd:tmp})
 }
 const data = name => readFileSync(root+'/dist/'+name)
