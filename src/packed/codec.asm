@@ -4,6 +4,8 @@
 ; at PkStart includes spelling edits.
 
 PkSP:     DW    0
+PkBody:   DW    0
+PkEndIn:  DW    0
 PkStart:  DW    0
 PkTail:   DW    0
 PkAt:     DW    0
@@ -18,14 +20,24 @@ pkInit:
   ld hl,LoadTop
   ld b,57
   call edZero
-  ld hl,KeyEnd
+  ld hl,(Clip)
   ld (Win),hl
   ld (MemTop),hl
-  ld hl,KeyBase
+  ld hl,(TextEnd)
+  inc hl
+  inc hl
   ld (LResv),hl
   ret
 
 pkScan:
+  ld hl,(TextEnd)
+  inc hl
+  inc hl
+pkStage:
+  inc hl
+  inc hl
+  inc hl
+  ld (PkBody),hl
   xor a
   ld (PkIndexV),a
   ld (PkSP),sp
@@ -36,7 +48,21 @@ pkScan:
   ld hl,PkLine
   ld de,PkSrc
   ld bc,256
-  ldir
+pkInput:
+  ld a,(hl)
+  ldi
+  cp 13
+  jr nz,pkInput
+  ld (PkEndIn),de
+  ; Even the raw form must fit.
+  ld hl,PkSrc
+  ex de,hl
+  or a
+  sbc hl,de
+  ld de,(PkBody)
+  add hl,de
+  inc hl
+  call pkBound
   xor a
   ld (PkPrev),a
   ld (PkBack),a
@@ -45,7 +71,7 @@ pkScan:
   ld (CallNm),a
   ld hl,PkSrc
   call bzLine
-  ld hl,PkBuf+3
+  ld hl,(PkBody)
   call pkPrint
   call pkDiff
   jr pkSize
@@ -68,7 +94,7 @@ pkRaw:
   ld sp,(PkSP)
   call pkUndo
   ld hl,PkLine
-  ld de,PkBuf+3
+  ld de,(PkBody)
   ld a,$FF
   ld (de),a
   inc de
@@ -86,7 +112,8 @@ pkRawC:
 pkSize:
   ld (PkTail),de
   ex de,hl
-  ld de,PkBuf+2
+  ld de,(PkBody)
+  dec de
   or a
   sbc hl,de
   ex de,hl
@@ -101,12 +128,39 @@ pkSize:
 pkShort:
   ld (hl),e
   ld (PkStart),hl
+  ld hl,(PkSave+53)
+  ld (LResv),hl
   or a
   ret
 
 ; Observe only completed emissions.
 ; A comma extends a list of targets.
+; Before an emission reserve up to
+; the remaining text plus six bytes
+; for a decimal token, or 19 for DEF.
+; New keys check this same frontier.
 pObserve:
+  push hl
+  push de
+  ex de,hl
+  ld hl,(PkEndIn)
+  or a
+  sbc hl,de
+  ld de,5
+  add hl,de
+  ld a,h
+  or a
+  jr nz,pkWide
+  ld a,l
+  cp 19
+  jr nc,pkWide
+  ld l,19
+pkWide:
+  pop de
+  add hl,de
+  ld (LResv),hl
+  call pkBound
+  pop hl
   push hl
   ld hl,(PkAt)
   or a
@@ -329,13 +383,17 @@ pkSweep:
   call pkWalk
   ld a,(NSlots)
   ld b,a
+  ld a,(PkTypes)
+  push af
   push bc
   call pkInit
   pop bc
+  pop af
+  ld (PkTypes),a
   ld a,b
   or a
   ret z
-  ld hl,KeyEnd
+  ld hl,(Win)
 pkEntryK:
   push bc
   dec hl
@@ -411,7 +469,6 @@ pkIndex:
   add hl,bc
   ret
 PkPass:   DB    0
-PkTypes:  DB    0
 PkIndexV: DB    0
 
 ; If removing the tail joins a name
@@ -464,3 +521,15 @@ pkWordQ:
   cp 'A'
   ret c
   jp kWord
+
+; HL is the exclusive end. Do not
+; let an unfinished row touch a key.
+pkBound:
+  push de
+  ld de,(MemTop)
+  or a
+  sbc hl,de
+  pop de
+  ret c
+  ret z
+  jp pkFull

@@ -1,5 +1,5 @@
 Draft     EQU   BzStack+64
-KeyCopy   EQU   Draft+256
+KeyCopy   EQU   PkSrc
 
 ; Render a page containing the active
 ; row. Only the current draft survives
@@ -307,6 +307,8 @@ pRun:
   call pBind
   ld hl,0
   ld (Anchor),hl
+  xor a
+  ld (PkIndexV),a
   ld hl,TextBase
   ld de,PkCanon
   call lklink
@@ -316,6 +318,8 @@ pRun:
   ld de,PkSave
   ld bc,57
   ldir
+  ld hl,(MemTop)
+  ld (Clip),hl
   call edReset
   ld hl,(PkSave+11)
   ld (nNum),hl
@@ -354,6 +358,8 @@ pLocate:
   ret
 pReturn:
   call pkUndo
+  ld hl,(Win)
+  ld (Clip),hl
   jp pArrive
 
 NavKey:   DB    0

@@ -22,8 +22,12 @@ function call(pc,hl=0) {
   }
   assert.equal(c.sp,sp+2)
 }
+m.writeUInt16LE(0xb600,s.CLIP)
+m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
 call(s.PKINIT)
 for (const [line,want=line] of [
+  ['10   print  ab% ; xy$'],['0010 pRiNt\t12'],
+  ...[31,32,33,64,247].map(n=>['1 rem '+'Q'.repeat(n)]),
   ['10 PRINT "HELLO"'],['10 PRINT AB12ANDCD34:PRINT AF1ORCD2','10 PRINT ABANDCD:PRINT AF ORCD'],
   ['10 DATA "unfinished'],['10 CALL change,HLXYZ=AB123','10 CALL change,HLXYZ=AB'],['100 AB123=7:XY=99','100 AB=7:XY=99'],
   ['20 DEF FNAB1(XY1)=XY1+AB','20 DEF FNAB(XY)=XY+AB'],
@@ -37,7 +41,7 @@ for (const [line,want=line] of [
   call(s.PKSCAN)
   const at=word(s.PKSTART),end=word(s.PKTAIL)
   const encoded=m.subarray(at,end)
-  assert(end<=s.KEYBASE)
+  assert(end<=word(s.MEMTOP))
   const raw=encoded.readUInt16LE(encoded[0]?1:3)===65535
   assert.equal(raw,!line||line==='hello'||line.includes('unfinished')||line==='4 GOTO',line)
   m.fill(0,s.PKLINE,s.PKLINE+256)
@@ -47,6 +51,7 @@ for (const [line,want=line] of [
 let p=s.TEXTBASE
 function append(line){
   m.write(line+'\r',s.PKLINE)
+  m.writeUInt16LE(p,s.TEXTEND)
   call(s.PKSCAN)
   p+=m.copy(m,p,word(s.PKSTART),word(s.PKTAIL))
   m.writeUInt16LE(0,p)
@@ -65,3 +70,18 @@ c.e=s.PKCANON&255
 call(s.LKLINK,s.TEXTBASE)
 assert.equal(c.a,0)
 assert.equal(word(m.indexOf(Buffer.from([16,255,249]),s.TEXTBASE)+3),dest)
+
+// Try every gap up to a full row. Keys and clipboard above it
+// must survive rejection during token emission or spelling.
+for(const line of ['10 DEF FNA(X)=X+1','20 '+'.:'.repeat(100),'30 '+'pRiNt 1:'.repeat(25)]){
+  for(let gap=0;gap<=520;gap++){
+    const top=s.TEXTBASE+2+gap
+    m.writeUInt16LE(top,s.CLIP)
+    m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
+    call(s.PKINIT)
+    m.fill(0x5a,top,top+32)
+    m.write(line+'\r',s.PKLINE)
+    call(s.PKSCAN)
+    assert(m.subarray(top,top+32).every(b=>b===0x5a),line+' gap '+gap)
+  }
+}

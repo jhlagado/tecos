@@ -293,7 +293,11 @@ pPrior:
   ret z
   ld (Target),hl
   call pIndex
-  ld hl,PkBuf
+  ld hl,TextBase
+  jr c,pFindRow
+  ld hl,(TextEnd)
+  inc hl
+  inc hl
 pNear:
   ld e,(hl)
   inc hl
@@ -340,9 +344,20 @@ pIndex:
   ld a,(PkIndexV)
   or a
   ret nz
+  ld bc,(TextEnd)
+  inc bc
+  inc bc
   ld hl,TextBase
-  ld bc,PkBuf
 pBlock:
+  push hl
+  ld hl,(MemTop)
+  or a
+  sbc hl,bc
+  ld de,4
+  or a
+  sbc hl,de
+  pop hl
+  ret c
   ld a,l
   ld (bc),a
   inc bc
@@ -366,6 +381,7 @@ pIndexOk:
   inc bc
   ld (bc),a
   ld (PkIndexV),a
+  or a
   ret
 Near:     DW    0
 
@@ -396,6 +412,8 @@ pBind:
   ld a,(Rebind)
   or a
   ret z
+  xor a
+  ld (PkTypes),a
   ld hl,DefTab
   ld b,26
   call edZero
@@ -429,6 +447,8 @@ pBindRow:
   ld (Rebind),a
   jp pkSweep
 pBindErr:
+  ld a,1
+  ld (PkTypes),a
   call pkSweep
   jp pFull
 BindAt:   DW    0

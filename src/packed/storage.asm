@@ -24,16 +24,18 @@ pSetEnd:
 ; dictionary. Old rows remain in place.
 pLoad:
   call ioRead
-  ld hl,KeyBase
-  ld de,KeyCopy
-  ld bc,1020
-  ldir
   ld hl,LoadTop
+  ld de,PkState
   ld bc,57
   ldir
   ld a,1
   ld (Loading),a
+  ld hl,(MemTop)
+  push hl
   call pkInit
+  pop hl
+  ld (Win),hl
+  ld (MemTop),hl
   call pStage
   xor a
   ld (WasCR),a
@@ -84,6 +86,8 @@ pStore:
 pEof:
   ld (hl),13
   call pAppend
+  ld hl,(Clip)
+  call pkReloc
   ld hl,(Stage)
   ld de,(NewTail)
   ex de,hl
@@ -96,6 +100,8 @@ pEof:
   ldir
   ex de,hl
   call pSetEnd
+  inc hl
+  ld (LResv),hl
   xor a
   ld (Loading),a
   ld (Rebind),a
@@ -115,20 +121,15 @@ pCancel:
   jr z,pBack
   xor a
   ld (Loading),a
-  ld hl,KeyCopy
-  ld de,KeyBase
-  ld bc,1020
-  ldir
-  ld de,LoadTop
-  ld bc,57
-  ldir
+  jr pUndo
 pBack:
   ld a,(Staging)
   or a
   jr z,pResume
   xor a
   ld (Staging),a
-  ld hl,KeyCopy+1077
+pUndo:
+  ld hl,PkState
   ld de,LoadTop
   ld bc,57
   ldir
@@ -232,7 +233,7 @@ pStage:
   or a
   jr nz,pSpace
   ld hl,LoadTop
-  ld de,KeyCopy+1077
+  ld de,PkState
   ld bc,57
   ldir
   ld a,1
@@ -245,7 +246,8 @@ pSpace:
   ld (NewTail),hl
   ret
 pAppend:
-  call pkScan
+  ld hl,(NewTail)
+  call pkStage
   jp c,pFull
   ld hl,(PkTail)
   ld de,(PkStart)
@@ -262,7 +264,7 @@ pAppend:
   ret
 pRoom:
   push de
-  ld de,(Clip)
+  ld de,(MemTop)
   or a
   sbc hl,de
   pop de
@@ -291,3 +293,54 @@ pSaved:
   ld bc,256
   ldir
   jp pClamp
+
+; HL new top of the dictionary. Move
+; in the direction safe for overlap.
+; The old keys stay live until Open or
+; the clipboard replacement succeeds.
+pkReloc:
+  ex de,hl
+  ld hl,(Win)
+  ld bc,(MemTop)
+  or a
+  sbc hl,bc
+  ld b,h
+  ld c,l
+  ex de,hl
+  push hl
+  or a
+  sbc hl,bc
+  jp c,pFull
+  push hl
+  ld de,(TextEnd)
+  inc de
+  inc de
+  or a
+  sbc hl,de
+  jp c,pFull
+  pop de
+  pop hl
+  ld (Win),hl
+  ld hl,(MemTop)
+  ld (MemTop),de
+  xor a
+  ld (PkIndexV),a
+  ld a,b
+  or c
+  ret z
+  or a
+  sbc hl,de
+  add hl,de
+  ret z
+  jr c,pkHigher
+  ldir
+  ret
+pkHigher:
+  add hl,bc
+  dec hl
+  ex de,hl
+  add hl,bc
+  dec hl
+  ex de,hl
+  lddr
+  ret

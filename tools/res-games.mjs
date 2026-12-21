@@ -2,13 +2,48 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {boot} from './res-boot.mjs'
+import {resolve} from 'node:path'
+const {createZ80Runtime}=await import(resolve(process.argv[2],'node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js'))
 const s=JSON.parse(readFileSync('build/packed.json'))
 const base=readFileSync('build/packed.com')
 const report={
   bytes:base.length,sha256:createHash('sha256').update(base).digest('hex'),
   resident:s.IMAGEEND-256,work:s.BZSTACK-s.WORK,stack:s.BZSTKTOP-s.BZSTACK,
-  fileBuffers:s.PKLINE-s.FILEFCB,scratch:s.KEYBASE-s.PKLINE,keys:s.KEYEND-s.KEYBASE,
+  fileBuffers:s.TEXTBASE-s.FILEFCB,scratch:0,
   textBase:s.TEXTBASE,workloads:{}
+}
+// Measure every row independently in the same native scanner.
+// Keep the dictionary and type declarations between rows. This
+// gives a storage floor even when the listing cannot be opened.
+function footprint(src,ceiling){
+  const z=createZ80Runtime({memory:new Uint8Array(65536),startAddress:0},0)
+  const mem=Buffer.from(z.hardware.memory.buffer)
+  const word=p=>mem.readUInt16LE(p)
+  function call(pc){
+    const sp=s.BZSTKTOP-2
+    mem.writeUInt16LE(0xf000,sp)
+    Object.assign(z.cpu,{pc,sp})
+    let cycles=0
+    while(z.cpu.pc!==0xf000){
+      cycles+=z.step().cycles
+      if(cycles>5e6)throw Error('scanner timeout')
+    }
+    assert.equal(z.cpu.sp,sp+2)
+  }
+  mem.set(base,256)
+  mem.writeUInt16LE(ceiling,s.CLIP)
+  mem.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
+  call(s.PKINIT)
+  let packed=0
+  for(const line of src.toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/)){
+    assert(line.length<=255)
+    mem.write(line+'\r',s.PKLINE,'latin1')
+    mem.writeUInt16LE(0,s.PKSTART)
+    call(s.PKSCAN)
+    assert(word(s.PKSTART)>s.TEXTBASE)
+    packed+=word(s.PKTAIL)-word(s.PKSTART)
+  }
+  return {packed,keys:ceiling-word(s.MEMTOP)}
 }
 for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   const {m,disk}=boot({'BASE.COM':base})
@@ -18,13 +53,18 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   const from=m.output.length
   m.runUntil(()=>m.pc===s.EDKEY,250e6,name+' open')
   const run=report.workloads[name]={ceiling:word(6),available:word(6)-s.TEXTBASE}
+  const measured=footprint(src,run.ceiling)
   if(name==='CAVERNS' && /Out of memory/i.test(m.text(from))){
     assert.equal(word(s.TEXTEND),s.TEXTBASE+3)
     run.open='Out of memory'
+    run.individualRows=measured
+    run.shortfall=measured.packed+measured.keys+2-run.available
     continue
   }
   run.packed=word(s.TEXTEND)-s.TEXTBASE
-  run.remaining=word(6)-word(s.TEXTEND)-2
+  run.keys=word(6)-word(s.MEMTOP)
+  assert.deepEqual(measured,{packed:run.packed,keys:run.keys})
+  run.remaining=word(s.MEMTOP)-word(s.TEXTEND)-2
   run.cells=m.read(s.NNUM)*4+m.read(s.NSTR)*3
   assert(word(s.TEXTEND)>s.TEXTBASE+3)
   m.type('\x13CHECK.BAS\r')

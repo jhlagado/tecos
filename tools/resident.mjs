@@ -28,7 +28,7 @@ PkOrg:
 %include "BIND.INC"
 ImageEnd:`)
     patch('base',/  DS \$5000-\$[^]*?FileEnd:/,'FileEnd:')
-    patch('base','TextBase  EQU   Record+128',readFileSync('src/packed/space.inc','utf8')+'TextBase  EQU   KeyEnd')
+    patch('base','TextBase  EQU   Record+128',readFileSync('src/packed/space.inc','utf8')+'TextBase  EQU   Record+128')
     patch('bzexec',/lineEnd:\n  inc hl[^]*?nextLine:/,'lineEnd:\nnextLine:')
     patch('bzktab',/cvBad:[^]*?MsgSyb    EQU/,'cvBad:\n  jp pkRaw\nMsgSyb    EQU')
     patch('bzktab','tdDone:', 'tdDone:\n  ld a,1\n  ld (PkTypes),a')
@@ -40,7 +40,7 @@ ImageEnd:`)
   or a
   jr nz,tkRNo`)
     patch('bztoken',/; Above the last number[^]*?blFirst:/,'blFirst:')
-    patch('bztoken',/  call lReserve[^]*?  ld \(hl\),e +; the line number/,`  ld hl,PkBuf+3
+    patch('bztoken',/  call lReserve[^]*?  ld \(hl\),e +; the line number/,`  ld hl,(PkBody)
   ld (hl),e      ; the line number`)
     patch('bztoken','tkLoop:',`  ld (PkAt),de
 tkLoop:
@@ -82,23 +82,25 @@ pkRem:
     patch('bztoken',/tkTDone:[^]*?tkTLen:/,'tkTDone:')
     patch('bztoken',/  ld \(hl\),c +; the length\n  pop hl\n  jp tkLoop/,'  ld (hl),c\n  pop hl\n  ld b,4\n  jp tkBodyB')
     patch('bztoken',/putInt:[^]*?; As written: the value/,'putInt:\n  jp pkInt\n\n; As written: the value')
-    patch('bztoken',/noNumber:[^]*?MsgNum:/,`noNumber:
+    patch('bztoken',/noNumber:[^]*?MsgMem:/,`noNumber:
   jp pkRaw
 noMem:
   jp pkFull
-MsgNum:`)
+MsgMem:`)
     patch('editor',/; TextBase[^]*?edPos:/,`%include "SESSION.ASM"
 Clip:     DW    0
 edShow:
   jp pShow
 edPos:`)
+    patch('editor',/^MsgBad:.*\n/m,'')
+    patch('editor',/^ScanPtr:.*\n/m,'')
     patch('editor',/edCheck:[^]*?edReset:/,'edReset:')
     patch('editor',/edFault:[^]*?edDone:/,`edFault:
   ld sp,BzStkTop
   call ioAbort
   call pFault
 edDone:`)
-    patch('editor','  call ioFinish\n  ld de,Ready','  call ioFinish\n  call pReturn\n  ld de,Ready')
+    patch('editor','  call ioFinish\n  ld de,Ready','  call pReturn\n  call ioFinish\n  ld de,Ready')
     patch('editor',/badByte:[^]*?edError:/,`badByte:
   jp pkRaw
 edError:
@@ -123,7 +125,7 @@ bcAt:`)
     execFileSync(process.execPath,[resolve('tools/res-link.mjs'),tas,resolve(process.argv[4])],{cwd:dir,stdio:'inherit'})
     const bytes=readFileSync(join(dir,'out')),s=JSON.parse(readFileSync(join(dir,'map')))
     assert(s.FILEEND<=s.DRAFT)
-    assert(s.KEYCOPY+1134<s.BZSTKTOP-512)
+    assert(s.PKCANON+768<=s.BZSTKTOP-512)
     assert.equal(bytes.length,s.FILEEND-256)
     return {s,bytes}
   })

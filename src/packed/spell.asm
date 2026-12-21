@@ -8,10 +8,21 @@ pkMore:
   ld a,(hl)
   or a
   jr z,pPrinted
+  ; At most two canonical bytes per
+  ; source byte can be consumed. Stop
+  ; after 510, allowing a final item
+  ; of up to 255 bytes plus its tag.
+  push hl
+  ld hl,PkCanon+509
+  or a
+  sbc hl,de
+  pop hl
+  jr c,pkPast
   push hl
   inc hl
   call pkItem
   pop hl
+pkPast:
   call tokSkip
   jr pkMore
 pPrinted:
@@ -185,7 +196,7 @@ pLetters:
 pkVar:
   ld c,(hl)
   ld b,a
-  ld hl,KeyEnd
+  ld hl,(Win)
 pkKey:
   dec hl
   ld a,(hl)
@@ -239,10 +250,10 @@ pMatched:
   ret z
   jp pkChar
 
-; Script after the token zero. ASCII
-; inserts one byte, 80..BF copies 1..64,
-; C0..FF skips 1..64 canonical bytes.
-; Zero ends the physical row.
+; Row length delimits the script.
+; 1 skips a canonical byte. ASCII
+; inserts itself. Bit 7 copies 1..32,
+; bit 6 folds case, bit 5 adds space.
 pkDiff:
   ld de,(PkTail)
   ld hl,PkCanon
@@ -250,11 +261,17 @@ pkDiff:
 pCompare:
   ld a,(ix+0)
   cp 13
-  jr z,pkFinish
+  ret z
   cp 1
   jr z,pkOmit
+  ld c,$80
   cp (hl)
   jr z,pkSame
+  call pkLower
+  cp (ix+0)
+  ld c,$C0
+  jr z,pkSame
+  ld a,(ix+0)
   cp 32
   jr z,pLiteral
   cp 9
@@ -269,35 +286,72 @@ pCompare:
   inc hl
   ld a,(ix+0)
   cp (hl)
-  ld a,$C0
-  call pkChar
+  ld a,1
+  call pkEmit
   jr z,pCompare
 pLiteral:
   ld a,(ix+0)
-  call pkChar
+  call pkEmit
 pkOmit:
   inc ix
   jr pCompare
 pkSame:
-  ld b,64
+  push hl
+  ld hl,(PkTail)
+  or a
+  sbc hl,de
+  pop hl
+  jr z,pkRun
+  dec de
+  ld a,(de)
+  cp 32
+  jr z,pkLead
+  inc de
+  jr pkRun
+pkLead:
+  set 5,c
 pkRun:
   inc ix
   inc hl
+  ld a,c
+  and 31
+  cp 31
+  jr z,pkCopyN
   ld a,(ix+0)
-  cp (hl)
-  jr nz,pkRunEnd
-  djnz pkRun
-  ld b,1
-  ld a,$BF
-  jr pkCopyN
-pkRunEnd:
-  ld a,$C0
-  sub b
+  cp 13
+  jr z,pkCopyN
+  cp 1
+  jr z,pkCopyN
+  bit 6,c
+  ld a,(hl)
+  call nz,pkLower
+  cp (ix+0)
+  jr nz,pkCopyN
+  inc c
+  jr pkRun
 pkCopyN:
-  call pkChar
-  jr pCompare
-pkFinish:
-  xor a
+  ld a,c
+  call pkEmit
+  jp pCompare
+
+pkLower:
+  ld a,(hl)
+  cp 'A'
+  ret c
+  cp 'Z'+1
+  ret nc
+  add a,32
+  ret
+
+pkEmit:
+  push af
+  push hl
+  ld hl,(MemTop)
+  or a
+  sbc hl,de
+  jp z,pkFull
+  pop hl
+  pop af
   jp pkChar
 
 ; HL at the header. Return a CR-ended
@@ -323,28 +377,50 @@ pkLabel:
   ld de,PkLine
   ld ix,PkCanon
 pkApply:
+  ld bc,(PkLimit)
+  or a
+  sbc hl,bc
+  add hl,bc
+  jr z,pkDone
   ld a,(hl)
   inc hl
-  or a
-  jr z,pkDone
-  jp p,pkInsert
-  ld b,a
-  and 63
-  inc a
+  cp 1
+  jr z,pkSkipN
+  bit 7,a
+  jr z,pkInsert
   ld c,a
-  bit 6,b
-  ld b,0
-  jr nz,pkSkipN
+  bit 5,c
+  jr z,pkCopies
+  ld a,32
+  ld (de),a
+  inc de
+pkCopies:
+  ld a,c
+  and 31
+  inc a
+  ld b,a
   push hl
   push ix
   pop hl
+  bit 6,c
+  jr nz,pkFold
+  ld c,b
+  ld b,0
   ldir
+  jr pkResume
+pkFold:
+  call pkLower
+  ld (de),a
+  inc hl
+  inc de
+  djnz pkFold
+pkResume:
   push hl
   pop ix
   pop hl
   jr pkApply
 pkSkipN:
-  add ix,bc
+  inc ix
   jr pkApply
 pkInsert:
   ld (de),a

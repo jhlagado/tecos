@@ -15,11 +15,12 @@ while(free>245){
 rows.push('x'.repeat(free-3))
 const near=rows.join('\r')
 const {m,disk}=boot({'BASE.COM':base,
+  'CLOSE.BAS':Buffer.from('10 AB=7:OPEN 1,"TRY.DAT","W":PRINT#1,AB\x1a'),
   'LOOP.BAS':Buffer.from('10 GOTO 10\x1a'),
   'NEAR.BAS':Buffer.from(near+'\x1a'),
   'JOIN.BAS':Buffer.from('10 AB1234="\r"\x1a'),
   'MANY.BAS':Buffer.from(Array.from({length:60},(_,i)=>(i+1)+' PRINT '+i).join('\r')+'\x1a'),
-  'FAIL.BAS':Buffer.from('10 AB=78\r20 Y=2\r'+ 'x'.repeat(256)+'\x1a'),
+  'FAIL.BAS':Buffer.from('5 DEFINT A-C\r10 AB=78\r20 Y=2\r'+ 'x'.repeat(256)+'\x1a'),
   'BASEC.COM':compiler(),'BAD.BAS':Buffer.from('90 REM TEST\r\r20 LIST\x1a'),
   'TYPES.BAS':Buffer.from('10 DEFINT A-C\r20 A=1.5:PRINT A\x1a'),
   'LABEL.BAS':Buffer.from('100 PRINT "A";:GOTO 32768 :END\r0 PRINT "C":END\r32768 PRINT "B";:GOTO 0\x1a'),
@@ -93,9 +94,11 @@ assert.match(keys('\x12',s.EDPAUSE),/ 1.5 /)
 keys(' ')
 keys('\x13TYPES.BAS\r')
 keys('\x0fLABEL.BAS\r')
+assert.equal(m.read(s.PKTYPES),0)
 assert.match(keys('\x12',s.EDPAUSE),/ABC/)
 keys(' ')
 keys(down+home+'\r')
+assert.equal(m.read(s.PKTYPES),0)
 assert.match(keys('\x12',s.EDPAUSE),/ABC/)
 keys(' ')
 keys('\x13LABEL.BAS\r')
@@ -145,8 +148,23 @@ keys('\x0fDRAFT.BAS\r')
 assert.equal(draft(),'10 PRINT "unfinished')
 keys('\x0fNAMES.BAS\r')
 keys('\x0fFAIL.BAS\r ')
+assert.equal(m.read(s.PKTYPES),0)
 assert.equal(draft(),'10 AB=7:XY=99')
 assert.match(keys('\x12',s.EDPAUSE),/10\s+99\s+7/)
+keys(' ')
+// Inject a failed BDOS rename during implicit close at END.
+keys('\x0fCLOSE.BAS\r')
+const before=[draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)]
+m.type('\x12')
+m.runUntil(()=>m.pc===s.IORENAME,10e6,'implicit close')
+m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,5000,'rename call')
+assert.equal(word(m.pc+1),s.IOFILE)
+m.cpu.cpu.a=255
+m.cpu.cpu.pc+=3
+m.runUntil(()=>m.pc===s.EDERROR,1e6,'rename error')
+assert.match(keys(' '),/FILE I\/O/)
+assert.deepEqual([draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)],before)
+assert.match(keys('\x12',s.EDPAUSE),/Edit/)
 keys(' ')
 keys('\x0fLOOP.BAS\r')
 m.type('\x12')

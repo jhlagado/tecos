@@ -115,6 +115,8 @@ pCount:
   add hl,de
   jr nz,pCount
   ld hl,(ClipAt)
+  call pkReloc
+  ld hl,(ClipAt)
   ld (Clip),hl
   ld hl,(Low)
 pCopyRow:
