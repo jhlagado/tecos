@@ -26,7 +26,7 @@ const card = (extra = {}) => tcCard([
   { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A.TXT": textFile("old\n"), ...extra } },
   {
     geometry: "G8M", label: "WORK", mount: "B", files: {
-      "A.TXT": textFile("one ~ two three\nline two\n\tthree\nfour\nfive\n"),
+      "A.TXT": textFile("one ~ two three\nline two\n\tthree\nfour\nfive\nsix runs on well past the twentieth column\n"),
       "B.TXT": textFile("b\n"), "C.TXT": textFile("c\n"), "D.TXT": textFile("d\n"),
       "HIGH.TXT": HIGH,
     },
@@ -109,6 +109,22 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     keys("leaving the editor", [[KEY.ESC]]);
     both("discarded", (m) => type(m, "n"));
     assert.ok(!inEditor(term), "back in the browser");
+
+    // The cursor on the last cell with the view moved sideways, on the last
+    // row under a message, and over a selected line's "*" in that cell.
+    const at = () => [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
+    keys("A.TXT again", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]], ...Array(5).fill([KEY.DOWN])]);
+    for (let i = 0; i < 27; i += 1) both(`past the edge ${i}`, key(KEY.RIGHT));
+    assert.ok(term.read(tcSym("EDLEFT")) > 0, "the view moved sideways");
+    assert.deepEqual(at(), [3, 19], "the last cell of the last row");
+    both("unchanged, not saved", (m) => ctrl(m, "s"));
+    assert.ok((term.read(tcSym("MSG")) | (term.read(tcSym("MSG") + 1) << 8)) !== 0, "a message on the last row");
+    assert.deepEqual(at(), [3, 19], "the cursor on the message's row");
+    keys("a selection back to the edge", [[KEY.UP, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT]]);
+    assert.equal(screen(term)[3][19], "*", "the selected line's mark");
+    assert.deepEqual(at(), [3, 19], "the cursor on the mark");
+    keys("leaving again", [[KEY.ESC], [KEY.ESC]]);
+    assert.ok(!inEditor(term), "back in the browser again");
     assert.ok(steps > 60, `${steps} screens compared`);
     assert.ok(sp >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - sp} of 64 bytes`);
     assert.ok(edSp >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - edSp} of 96 bytes`);

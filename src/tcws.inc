@@ -103,8 +103,9 @@ CurOn     EQU   Size+2
 XLim      EQU   CurOn+1
 
 ; The editor's workspace. Its stack's
-; deepest measured use is 46, with
-; CONOUT on the GLCD or the VDP.
+; deepest measured use is 34, with
+; TN_ROW on the GLCD or the VDP, in
+; test/tc-term.test.mjs's tour.
 
 EdMode    EQU   XLim+1
 Dirty     EQU   EdMode+1

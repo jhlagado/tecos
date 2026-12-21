@@ -25,9 +25,11 @@ scrSet:
   ret
 
 ; C rows of 20 bytes from HL to the
-; display from row B. HL ends past
-; them. The editor's text rows come
-; through txtOut and keep 7Eh, a "~".
+; display from row B. On the LCD HL
+; ends past them. On the terminal no
+; register is kept.
+; The editor's text rows come through
+; txtOut and keep 7Eh, a "~".
 
 txtOut:
   ld a,$7F       ; 7Eh, a "~", as is
