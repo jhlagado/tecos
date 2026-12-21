@@ -2,6 +2,7 @@
 // The one-line feed is a sizing probe only. Never execute its expired pointers.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 
@@ -22,7 +23,7 @@ assert.deepEqual(Buffer.from(disk(card).read('BASE.COM')),
   readFileSync(new URL('../build/BASE.COM', import.meta.url)))
 
 // Walk only pre-execution records. Preserve payloads before reusing the feed.
-function decode(m, start, end, line, word, bytes) {
+function decode(m, start, end, line, word, bytes, positions) {
   if (!line.trim()) {
     assert.equal(start, end)
     return null
@@ -56,7 +57,7 @@ function decode(m, start, end, line, word, bytes) {
       assert(bytes(p, 18).every(b => b === 0))
       p += 18
     } else assert(tag >= 32, 'unknown marker ' + tag)
-    tokens.push({ tag, payload, size: p - at })
+    tokens.push({ tag, payload, size: p - at, pos: positions.get(at - start) })
   }
   assert.equal(p, end - 1)
   assert.equal(m.read(p), 0)
@@ -77,14 +78,14 @@ function capture(name, lines, feed) {
   assert.equal(word(s.CLIP), 0xb600)
   m.enqueueInput('\x12', 'matrix')
   const records = [], comments = []
-  let i = 0, start, seen = false, first
+  let i = 0, start, lineStart, positions, seen = false, first
   m.runUntil(() => {
     m.pumpInput()
     const c = m.cpu.cpu
     if (m.pc === s.EDSCAN) {
       const end = word(s.PEND)
       if (start !== undefined) {
-        const row = decode(m, start, end, lines[i-1], word, bytes)
+        const row = decode(m, start, end, lines[i-1], word, bytes, positions)
         if (row) records.push(row)
       } else first = m.cycles
       seen = false
@@ -97,7 +98,11 @@ function capture(name, lines, feed) {
         c.h = s.TEXTBASE >> 8
         c.l = s.TEXTBASE & 255
       }
+      lineStart = c.h * 256 + c.l
+      positions = new Map()
     }
+    // A skipped space re-enters tkLoop at the same output offset.
+    if (m.pc === s.TKLOOP) positions.set(c.d * 256 + c.e - start, c.h * 256 + c.l - lineStart)
     if (m.pc === s.TKREM && !seen) {
       seen = true
       let p = c.h * 256 + c.l, text = ''
@@ -118,7 +123,7 @@ function capture(name, lines, feed) {
 }
 
 // Branch grammar exercised by these four listings, including ON lists.
-function destinations(tokens) {
+export function destinations(tokens, visit) {
   const refs = []
   for (let i = 0; i < tokens.length; i++) {
     const tag = tokens[i].tag
@@ -132,7 +137,10 @@ function destinations(tokens) {
       assert([8,12].includes(t.tag))
       const n = Number(t.payload)
       assert(Number.isInteger(n) && n >= 0 && n < 64000)
-      if (n || tokens[i-1]?.tag !== 0xd3) refs.push(n)
+      if (n || tokens[i-1]?.tag !== 0xd3) {
+        refs.push(n)
+        visit?.(j, n, i)
+      }
       if (tokens[j+1]?.tag !== 44) break
       j += 2
     }
@@ -140,13 +148,18 @@ function destinations(tokens) {
   return refs
 }
 
-function measure(name) {
+export function listing(name) {
   const file = Buffer.from(disk(card).read(name + '.BAS'))
   assert(file.includes(26))
   const source = file.subarray(0,file.indexOf(26)).toString('latin1').replaceAll('\r\n','\r')
   const lines = source.replace(/\r$/, '').split('\r')
   const probe = capture(name, lines, true)
   if (name !== 'CAVERNS') assert.deepEqual(capture(name, lines, false), probe)
+  return { lines, source, probe }
+}
+
+function measure(name) {
+  const { lines, source, probe } = listing(name)
   const { records, comments, slots, cells, stream, cycles } = probe
   const refs = records.flatMap(r => destinations(r.tokens))
   const labels = new Set(records.map(r => r.number))
@@ -190,4 +203,5 @@ function measure(name) {
     maxRecord: Math.max(...records.map(r=>r.size)), projectedInline:inline,
     projectedWithCaches:inline+2*refs.length, histogram }
 }
-console.log(JSON.stringify(['TIMES','LIFE','BOUNCE','CAVERNS'].map(measure),null,2))
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  console.log(JSON.stringify(['TIMES','LIFE','BOUNCE','CAVERNS'].map(measure),null,2))
