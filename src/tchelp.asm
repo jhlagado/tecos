@@ -1,5 +1,7 @@
 ; Help for the browser and editor.
-; HL points to B rows of 20 bytes.
+; HL points to B rows of up to 20
+; bytes, bit 7 set on each row's last.
+; Spaces pad each row to 20.
 ; Four rows show at once. Up and Down
 ; scroll a row. Esc and F1 go back.
 
@@ -21,10 +23,45 @@ help:
 
 .draw:
   push bc
-  push hl        ; top row
+  push hl        ; the first row
+  ld b,c
+  inc b
+  jr .from
+
+.past:
+  bit 7,(hl)
+  inc hl
+  jr z,.past     ; a row above
+
+.from:
+  djnz .past
   ld de,Scr
-  ld bc,80
-  ldir           ; all four rows
+  ld c,4         ; rows in view
+
+.row:
+  ld b,20
+
+.ch:
+  ld a,(hl)
+  and 7Fh
+  ld (de),a
+  inc de
+  dec b
+  cp (hl)
+  inc hl
+  jr z,.ch       ; bit 7 clear
+  ld a,SPACE
+  inc b
+  jr .pad
+
+.sp:
+  ld (de),a
+  inc de
+
+.pad:
+  djnz .sp       ; spaces to 20
+  dec c
+  jr nz,.row
   call lcdOut
 
 .key:
@@ -44,8 +81,6 @@ help:
   jr z,.draw     ; last row in view
   dec b
   inc c
-  ld de,20
-  add hl,de
   jr .draw
 
 .up:
@@ -56,8 +91,6 @@ help:
   jr z,.draw     ; first row in view
   dec c
   inc b
-  ld de,-20
-  add hl,de
   jr .draw
 
 .done:
@@ -70,40 +103,52 @@ help:
   ld bc,16*256+LCDDAT
   jp cgSlots
 
-HelpTC:   DB    "F1 Help    F2 Rename"
-  DB "F3 View    F4 Edit  "
-  DB "F5 Copy    F6 Move  "
-  DB "F7 Volume  F8 Delete"
-  DB "F10 Exit            "
-  DB "Shift+F4 New file   "
-  DB "Tab Switch panel    "
-  DB "Space Mark          "
-  DB "Shift+",LCDUP,"/",LCDDOWN," Select    "
-  DB "Enter Open/Run      "
-  DB "^Enter Command      "
-  DB "Esc Clear/Cancel    "
-  DB "^",LCDUP,"/^",LCDDOWN," Page          "
-TcHRows   EQU   ($-HelpTC)/20
+; Rows end at the byte with bit 7 set.
 
-HelpEd:   DB    "Y Save  N Discard   "
-  DB "Enter Split BS Erase"
-  DB "Esc Exit            "
-  DB "^X Cut   ^V Paste   "
-  DB "^Y Delete line(s)   "
-  DB "Type replaces lines "
-  DB "^S Save             "
-  DB "^R Replace          "
+HelpTC:
+  DB "F1 Help    F2 Renam",'e'+80h
+  DB "F3 View    F4 Edi",'t'+80h
+  DB "F5 Copy    F6 Mov",'e'+80h
+  DB "F7 Volume  F8 Delet",'e'+80h
+  DB "F10 Exi",'t'+80h
+  DB "Shift+F4 New fil",'e'+80h
+  DB "Tab Switch pane",'l'+80h
+  DB "Space Mar",'k'+80h
+  DB "Shift+",LCDUP,"/",LCDDOWN
+  DB " Selec",'t'+80h
+  DB "Enter Open/Ru",'n'+80h
+  DB "^Enter Comman",'d'+80h
+  DB "Esc Clear/Cance",'l'+80h
+  DB "^",LCDUP,"/^",LCDDOWN
+  DB " Pag",'e'+80h
+TcHRows   EQU   13
 
-HelpView: DB    LCDUP,LCDDOWN,LCDLEFT,LCDARR," Move           "
-  DB "^",LCDUP,"/^",LCDDOWN," Page          "
-  DB "^",LCDLEFT,"/^",LCDARR," Line or text  "
-  DB "Shift+",LCDLEFT,"/",LCDARR," 20 columns"
-  DB "Shift+",LCDUP,"/",LCDDOWN," Select    "
-  DB "^C Copy line(s)     "
-  DB "^F Find             "
+HelpEd:
+  DB "Y Save  N Discar",'d'+80h
+  DB "Enter Split BS Eras",'e'+80h
+  DB "Esc Exi",'t'+80h
+  DB "^X Cut   ^V Past",'e'+80h
+  DB "^Y Delete line(s",')'+80h
+  DB "Type replaces line",'s'+80h
+  DB "^S Sav",'e'+80h
+  DB "^R Replac",'e'+80h
 
-EdHRows   EQU   ($-HelpEd)/20
-VwHRows   EQU   ($-HelpView)/20
+HelpView:
+  DB LCDUP,LCDDOWN,LCDLEFT,LCDARR
+  DB " Mov",'e'+80h
+  DB "^",LCDUP,"/^",LCDDOWN
+  DB " Pag",'e'+80h
+  DB "^",LCDLEFT,"/^",LCDARR
+  DB " Line or tex",'t'+80h
+  DB "Shift+",LCDLEFT,"/",LCDARR
+  DB " 20 column",'s'+80h
+  DB "Shift+",LCDUP,"/",LCDDOWN
+  DB " Selec",'t'+80h
+  DB "^C Copy line(s",')'+80h
+  DB "^F Fin",'d'+80h
+
+EdHRows   EQU   15  ; edit, then view
+VwHRows   EQU   7
 
 ; A00 supplies the horizontal arrows.
 
