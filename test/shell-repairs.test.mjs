@@ -97,6 +97,32 @@ test("a shell that warm boots with a line drop at every prompt reaches SHELL.COM
   assert.deepEqual(m.violations, []);
 });
 
+test("a Ctrl+C typed while a command prints is kept, stops the listing at [more] and keeps the shell", () => {
+  const long = Buffer.from(Array.from({ length: 60 }, (_, i) => `line ${i}\r\n`).join("") + "\x1a", "latin1");
+  const m = shellMachine(card({ "L.TXT": long }));
+  for (let round = 1; round <= 4; round += 1) {
+    m.mark = m.output.length;
+    m.type("TYPE L.TXT\r");
+    m.runUntil(() => /line 5\r\n/.test(m.text(m.mark)), 400_000_000, "TYPE printing");
+    m.type("\x03");
+    m.runUntil(() => m.ready() && PROMPT.test(m.text(m.mark)), 400_000_000, "the prompt after Ctrl+C");
+    const out = m.text(m.mark);
+    assert.match(out, /\[more\]/, `round ${round}: the output ran on to the pager`);
+    assert.doesNotMatch(out, /line 59/, `round ${round}: and the kept Ctrl+C stopped it there`);
+    assert.doesNotMatch(out, /SHELL\.COM\?/, `round ${round}: no refusal`);
+    // The line typed cleared the count, so the stop is one prompt load.
+    assert.deepEqual([selected(m), loads(m)], [1, 1], `round ${round}: the shell kept`);
+  }
+  // A Ctrl+C typed ahead, taken while SAY or the prompt prints or at the empty line, is one prompt load.
+  m.mark = m.output.length;
+  m.type("SAY\r\x03");
+  m.runUntil(() => m.ready() && !m.pending?.length && PROMPT.test(m.text(m.mark)), 400_000_000, "the prompt after SAY and Ctrl+C");
+  assert.doesNotMatch(m.text(m.mark), /SHELL\.COM\?/);
+  assert.equal(selected(m), 1, "the shell kept");
+  assert.ok(loads(m) <= 2, `${loads(m)} prompt loads since SAY`);
+  assert.deepEqual(m.violations, []);
+});
+
 test("after CLS the prompt is on the top row of the serial, VDP, GLCD and LCD consoles, and the next command still gets its new row", () => {
   // Serial: nothing between the clear and the prompt.
   const s = shellMachine(card());

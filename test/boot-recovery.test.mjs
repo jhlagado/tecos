@@ -359,16 +359,12 @@ function outputEscape(kind) {
     "failed reset reaches recovery before its output",
   );
   assert.equal(counts.WBOOTR, 1);
-  r.m.enqueueInput("\x13\x03");
+  r.m.enqueueInput("\x03");
   run(
-    recovery,
-    "deliberate pause/Ctrl-C escape re-enters the recovery console",
+    () => recovery() && classic(r.m, r.m.sym("PENDING")) === 0,
+    "a Ctrl-C typed during the recovery output is kept, then read by its input",
   );
-  assert.equal(
-    counts.CHDROP,
-    1,
-    "output pause plus Ctrl-C takes the explicit user escape",
-  );
+  assert.equal(counts.CHDROP, 0, "output never warm boots on Ctrl-C");
   assert.ok(!prompt(), "no normal CCP prompt on incomplete disk state");
   assert.match(r.m.text(mark), /Disk reset failed\r\nEnter retries/);
   assert.deepEqual(
@@ -379,7 +375,7 @@ function outputEscape(kind) {
       counts.STBOOT,
       counts.MLTAKE,
     ],
-    [2, 2, 2, 0, 0],
+    [1, 1, 1, 0, 0],
   );
   const recoverySP = r.m.cpu.cpu.sp;
   const retries = [];
@@ -398,12 +394,12 @@ function outputEscape(kind) {
     );
     assert.equal(
       counts.WBOOTR,
-      2,
-      "only the deliberate user escape warm boots; failed retries do not",
+      1,
+      "failed retries do not warm boot",
     );
     assert.equal(
       counts.CHDROP,
-      1,
+      0,
       "Ctrl-C returned by ordinary input is ignored",
     );
     assert.deepEqual(
@@ -1059,11 +1055,11 @@ test("the recovery, shell, container, compatibility and MON3 documents keep thei
   assert.match(container, /\| 15 \| 1 \| Reserved: written zero, never read/);
   assert.doesNotMatch(container, /--volume [^ ]*:wb/, "no :wb taught");
   const compat = flat("docs/compatibility.md");
-  assert.ok(compat.includes("47,157 bytes"), "compatibility.md: 47,157 bytes");
+  assert.ok(compat.includes("47,158 bytes"), "compatibility.md: 47,158 bytes");
   assert.doesNotMatch(compat, /46,564|45,568 is the least|47,152|47,038|44,288|44,032/, "the old ceiling's figures gone");
   // The card's standalone MON3.SVC, twelve pages, under the shell's
   // startup, and with VDP.SVC's three pages or GLCD.SVC's four too.
-  assert.match(flat("docs/mon3.md"), /takes it to `AD00h` and the TPA from 47,157 bytes to \*\*44,032\*\*/);
+  assert.match(flat("docs/mon3.md"), /takes it to `AD00h` and the TPA from 47,158 bytes to \*\*44,032\*\*/);
   assert.match(flat("docs/mon3.md"), /it is `AA00h`, a TPA of \*\*43,264\*\*/);
   assert.match(flat("docs/mon3.md"), /`A900h`, \*\*43,008\*\*/);
   // The figures are measured ones: no doc speaks of a projection or of a qualification still to come.

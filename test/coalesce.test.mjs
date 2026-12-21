@@ -32,7 +32,7 @@ const LANDING = { used: 14769, tpa: 47273, abi: "7aed95f4062b414350385658a87760e
 // B930h before). ABI 6.6 (KD-488): the ROM's LCD console's 82 bytes and 8
 // more for the CCP's stack in place of the GLCD console's 209 give each card's
 // TPA 119 (46,974, 47,038 and B8BEh before).
-const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives
+const INTEGRITY = { used: 16144, tpa: 47094, starter: 47158, entry: 0xb936 }; // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives. LISTEN out gives each one byte (47,093 and 47,157 before)
 
 // Qualified control's costs in this exact returned-input fixture: one empty
 // status call, and 32 write/status pairs on each logged drive. The integrity
@@ -73,9 +73,9 @@ test("AC12 version fields", () => {
   const page = inc.match(/\n; PAGE: E through the ROM's pager[\s\S]*?\nTNPRMPT EQU 20\n/)[0];
   assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(inc).replace(exrmv, "").replace(page, "").replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 19")), "utf8")), LANDING.abi, "abi.inc's declarations as at TN_PARSE's landing (ABI 5.4), with EXRMV's block added at 5.5 and TN_PAGE's and TN_PRMPT's at 5.6");
   assert.match(inc, /^SVCFMT EQU 4$/m);
-  assert.equal(ABI.TN_COUNT, 31);
+  assert.equal(ABI.TN_COUNT, 32);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 10], "TNA 6.10 with the RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 11], "TNA 6.11 with the RAM entry");
   assert.match(readText("tools/build.mjs"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });
 
@@ -527,8 +527,6 @@ const program = (r, code) => {
 
 test("AC2 warm boot", () => {
   const rows = {
-    // A program printing A for ever, stopped by ^S then ^C.
-    "^C": (r) => (program(r, [0x0e, 2, 0x1e, 0x41, 0xcd, 5, 0, 0x18, 0xf7]), r.m.enqueueInput("\x13\x03")),
     "JP 0000h": (r) => program(r, [0xc3, 0, 0]),
     "BDOS 0": (r) => program(r, [0x0e, 0, 0xcd, 5, 0]),
     "function 47": (r) => {

@@ -176,7 +176,7 @@ test("KG58 rom cap", () => {
   assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(asPinned(prePico(abi.toString("utf8")))).replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 21")), "utf8")), BASELINE.abi, "abi.inc preserves the ABI 5.6 declarations");
   assert.match(abi.toString("latin1"), /^SVCFMT EQU 4\b/m, "SVCFMT 4");
   const { rom, symbols } = romFor();
-  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 10], "ABI 6.10");
+  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 11], "ABI 6.11");
   const m = machine(card());
   // ABI 6.5: the ROM's GLCD console's 209 bytes of the BIOS's state in place
   // of the VDP's 96, from the BDOS entry's base.
@@ -1591,7 +1591,7 @@ test("KG63 warm boot and reset", async () => {
   m.expect(/A(:\S*)?>$/, { from: m.output.length, maxCycles: 400_000_000 });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt after a reset");
   assert.deepEqual(services(m), [], "a reset removes it");
-  assert.equal(word(m, 6), 0xb8f5, "B8F5h (B87Eh before the ROM's LCD console, ABI 6.6; B8F0h before the ROM's GLCD console's state, ABI 6.5)");
+  assert.equal(word(m, 6), 0xb8f6, "B8F6h (B8F5h before LISTEN left the BDOS; B87Eh before the ROM's LCD console, ABI 6.6; B8F0h before the ROM's GLCD console's state, ABI 6.5)");
 });
 
 async function unloads(svc) {
@@ -1602,7 +1602,7 @@ async function unloads(svc) {
     exitBy(m, how);
     m.command("UNLOAD");
     assert.deepEqual(services(m), [], `after ${how}: UNLOAD takes the pages`);
-    assert.equal(word(m, 6), 0xb8f5, `after ${how}: (0006h) back at B8F5h`);
+    assert.equal(word(m, 6), 0xb8f6, `after ${how}: (0006h) back at B8F6h`);
     assert.equal(warmTarget(m), m.sym("WBOOTR"), `after ${how}: the hook is out`);
     assert.match(line(m, "X", { maxCycles: 100_000_000 }).out, /A(:\S*)?>$/, `after ${how}: a .COM exits to the prompt`);
   }
@@ -1691,14 +1691,14 @@ test("KG68 docs agree", async () => {
   const cardPages = Math.ceil(((cardSvc[6] | (cardSvc[7] << 8)) + (cardSvc[8] | (cardSvc[9] << 8))) / 256);
   assert.ok(mon3.includes(`it takes **${cardPages} pages**, ${cardSvc.length.toLocaleString("en")} bytes as a file`), "the size");
   const tpa = (top) => (top - 0x100).toLocaleString("en");
-  // The starter card's four drive vectors take the bare ROM's word to B935h
-  // (B8BEh before the ROM's LCD console, B733h before the drives field):
+  // The starter card's four drive vectors take the bare ROM's word to B936h
+  // (B935h before LISTEN left the BDOS, B8BEh before the ROM's LCD console, B733h before the drives field):
   // MON3.SVC's pages go below page B9h.
   const bare = (0xb9 - cardPages) << 8;
   // The starter card's transient SHELL.COM keeps no page:
   // MON3.SVC's pages go below the stub's, and VDP.SVC's three or GLCD.SVC's
   // four lower still.
-  assert.ok(mon3.includes(`word at \`0006h\` to \`B935h\`, so \`MON3.SVC\` takes it to \`${h4(bare)}\` and the TPA from 47,157 bytes to **${tpa(bare)}**`), "(0006h) and the TPA under the transient shell");
+  assert.ok(mon3.includes(`word at \`0006h\` to \`B936h\`, so \`MON3.SVC\` takes it to \`${h4(bare)}\` and the TPA from 47,158 bytes to **${tpa(bare)}**`), "(0006h) and the TPA under the transient shell");
   assert.ok(mon3.includes(`it is \`${h4(bare - 0x300)}\`, a TPA of **${tpa(bare - 0x300)}**`), "and with VDP.SVC too");
   assert.ok(mon3.includes(`\`${h4(bare - 0x400)}\`, **${tpa(bare - 0x400)}**`), "or with GLCD.SVC");
   const src = mon3Text();
@@ -1719,7 +1719,7 @@ test("KG68 docs agree", async () => {
   const listedIn = (head) => [...mon3.slice(mon3.indexOf(head)).split(". ")[0].matchAll(/(\d+) `/g)].map((x) => Number(x[1]));
   assert.deepEqual(listedIn("calls implemented, 42 of them:"), built.filter((i) => !(i in TRANSLATED)), "the implemented calls");
   assert.deepEqual(listedIn("Translated, on Tecos's resources, 4 of them:"), Object.keys(TRANSLATED).map(Number), "the translated calls");
-  assert.match(mon3, /accepted disk hazard\.\*\* A MON-3 program that writes from the bare BDOS entry through BFFFh \(`B935h` on the starter, `B8F5h` on the two-volume reference card\)/);
+  assert.match(mon3, /accepted disk hazard\.\*\* A MON-3 program that writes from the bare BDOS entry through BFFFh \(`B936h` on the starter, `B8F6h` on the two-volume reference card\)/);
   // The refused calls the doc lists are those the table sends to the error display, and RTCAPI.
   const refusedCalls = words.flatMap((w, i) => ((w === "DISPERR" && i !== 11) || w === "RTCAPI" ? [i] : []));
   const notBuilt = mon3.slice(mon3.indexOf("Not built, and refused:")).split(". Each")[0];

@@ -28,7 +28,7 @@ test("cold boot leaves the overlay off, the classic bank selected and the CCP pr
   assert.equal(m.physicalBank, -1);
   const bdosVector = m.read(6) | (m.read(7) << 8);
   assert.equal(bdosVector, m.read(m.sym("STUBAD")) | (m.read(m.sym("STUBAD") + 1) << 8));
-  assert.equal(bdosVector, 0xb8f5, "the two-volume reference card's BDOS entry, 119 bytes higher at ABI 6.6 for the ROM's LCD console (82 bytes of state in place of the GLCD's 209, and 8 more of CCP stack), 114 bytes lower at ABI 6.5 for the ROM's GLCD console's state (209 bytes in place of the VDP's 96), 144 lower at ABI 5.6 for the CCP's history, pager and labels");
+  assert.equal(bdosVector, 0xb8f6, "the two-volume reference card's BDOS entry, 1 byte higher with LISTEN out, 119 bytes higher at ABI 6.6 for the ROM's LCD console (82 bytes of state in place of the GLCD's 209, and 8 more of CCP stack), 114 bytes lower at ABI 6.5 for the ROM's GLCD console's state (209 bytes in place of the VDP's 96), 144 lower at ABI 5.6 for the CCP's history, pager and labels");
   assert.equal(m.read(0), 0xc3);
   assert.equal((m.read(1) | (m.read(2) << 8)) - 3, m.sym("RAMBIOS"));
   assert.equal(m.sym("RAMBIOS"), 0xbf00, "the RAM BIOS table is in the top page");
@@ -193,9 +193,9 @@ const G8M = (mount, label) => ({ geometry: "G8M", label, mount });
 const CARDS = [
   // ABI 6.6 (KD-488): each 119 bytes higher for the ROM's LCD console (B87Eh, B83Eh and B5BEh before).
   // ABI 6.5 (KD-485): each 114 bytes lower for the ROM's GLCD console's state (B8F0h, B8B0h and B630h before).
-  { name: "the two-volume reference card", volumes: [G1M("A", "SYSTEM"), G8M("B", "WORK")], entry: 0xb8f5 },
-  { name: "the reference card with C:", volumes: [G1M("A", "SYSTEM"), G8M("B", "WORK"), G1M("C", "MORE")], entry: 0xb8b5 },
-  { name: "four 8 MiB volumes", volumes: ["A", "B", "C", "D"].map((d) => G8M(d, `VOL${d}`)), entry: 0xb635 },
+  { name: "the two-volume reference card", volumes: [G1M("A", "SYSTEM"), G8M("B", "WORK")], entry: 0xb8f6 },
+  { name: "the reference card with C:", volumes: [G1M("A", "SYSTEM"), G8M("B", "WORK"), G1M("C", "MORE")], entry: 0xb8b6 },
+  { name: "four 8 MiB volumes", volumes: ["A", "B", "C", "D"].map((d) => G8M(d, `VOL${d}`)), entry: 0xb636 },
 ];
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 

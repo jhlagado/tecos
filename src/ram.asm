@@ -264,7 +264,6 @@ ERRMODE:
 
 PARAM: DS 2
 COLUMN: DS 1
-LISTEN: DS 1
 
 ; CPMINIT saves these adjacent bytes
 ; across warm boot. COLDZ clears both.

@@ -137,7 +137,7 @@ instead:
 
 - Ctrl+C on an empty line at the shell's BDOS 10
 - a BDOS error exit
-- Ctrl+C at a `TN_PAGE` pause, or Ctrl+S then Ctrl+C during output
+- Ctrl+C at a `TN_PAGE` pause
 - a write that could not be flushed at warm boot
 - a saved drive that could not be selected again at warm boot
 

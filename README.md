@@ -12,10 +12,10 @@ ROM table at `C003h`.
   addresses.
 - 64 KiB of RAM: 32 KiB fixed at `0000h–7FFFh` and a 32 KiB chip in U9
   whose two halves, EXPAND 0 and EXPAND 1, share the window at
-  `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,157 bytes on the
+  `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,158 bytes on the
   starter card with nothing loaded, its four drives' vectors taken. The
   card's `STARTUP.CMD` starts the transient shell, `SHELL.COM`, which keeps
-  no resident pages, so the TPA stays 47,157 bytes with the LCD's console or
+  no resident pages, so the TPA stays 47,158 bytes with the LCD's console or
   the serial terminal, 46,336 with the VDP's driver and 46,080 with the
   GLCD's. `SHELL.COM` is the one shell.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half

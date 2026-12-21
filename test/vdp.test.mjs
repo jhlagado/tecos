@@ -227,7 +227,7 @@ test("the console at 32 columns writes the colours and an empty sprite table", (
  * and again at KD-488, when the LCD's 82 took the GLCD's place and the CCP's
  * stack grew 8.
  */
-const TPA_NONE = 47093; // 46,974 before KD-488, 47,088 before the swap, 47,091 before ABI 6.3, 47,238 before ABI 5.6
+const TPA_NONE = 47094; // 47,093 before LISTEN left the BDOS, 46,974 before KD-488, 47,088 before the swap, 47,091 before ABI 6.3, 47,238 before ABI 5.6
 const TPA_VDP = 46080; // VDP.SVC's three pages under the stub's page, B500h; GLCD.SVC's four were 45,824
 
 test("TPA after boot: the ROM's LCD console alone, VDP.SVC, and both displays", () => {
@@ -255,6 +255,79 @@ for (const cols of [80, 40, 32]) {
     assert.deepEqual(screens(m, cols), REF[cols]);
   });
 }
+
+/** TN_ROW with COUNT bytes of TEXT at 2000h to ROW and COL. */
+const row = (m, text, r, c, count = text.length) => {
+  Buffer.from(text, "latin1").forEach((v, i) => m.write(0x2000 + i, v));
+  const t0 = m.cycles;
+  const out = callAt(m, m.sym("TEC_SVC"), { b: count, c: ABI.TN_ROW, d: r, e: c, h: 0x20, l: 0 });
+  return { a: out.a, carry: out.flags.C ? 1 : 0, cycles: m.cycles - t0 };
+};
+const cursor = (m) => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
+
+test("TN_ROW writes a run of cells at a row and column, cut at the edge, and leaves the cursor after it (ABI 6.11)", () => {
+  const m = start(at(80));
+  assert.equal(m.read(m.sym("VWID")), 80);
+  const before = m.screen(80);
+  const first = row(m, "HELLO", 5, 10);
+  assert.deepEqual([first.a, first.carry], [0, 0], "accepted");
+  const screen = m.screen(80);
+  assert.equal(screen[5].slice(10, 15), "HELLO", "the cells at row 5, column 10");
+  assert.equal(screen[5].slice(0, 10).trim(), before[5].slice(0, 10).trim(), "the row's other cells kept");
+  for (let r = 0; r < 24; r += 1) if (r !== 5) assert.equal(screen[r], before[r], `row ${r} untouched`);
+  assert.deepEqual(cursor(m), [5, 15], "the cursor after the run");
+  // A control byte is a cell, not an action.
+  assert.equal(row(m, "A\rB", 6, 0).a, 0);
+  assert.deepEqual(cursor(m), [6, 3]);
+  // Cut at the right edge, the cursor at the edge waiting to wrap.
+  assert.equal(row(m, "WXYZ", 7, 78).a, 0);
+  assert.equal(m.screen(80)[7].slice(76), "  WX");
+  assert.deepEqual(cursor(m), [7, 80]);
+  // Nothing to write: accepted, nothing moved.
+  assert.deepEqual([row(m, "Q", 8, 0, 0).a, cursor(m)], [0, [7, 80]]);
+  assert.equal(m.screen(80)[8].charAt(0), before[8].charAt(0));
+  // Off the screen: refused.
+  for (const [r, c] of [[24, 0], [0, 80], [200, 3]]) {
+    const out = row(m, "Q", r, c);
+    assert.deepEqual([out.a, out.carry], [ABI.TN_EBAD, 1], `row ${r}, column ${c}`);
+  }
+  assert.deepEqual(m.violations, []);
+});
+
+test("TN_ROW writes on the ROM's LCD console, cut at its 20 columns", () => {
+  const m = start({}, { tms: false, glcd: false });
+  assert.equal(m.read(3) & 3, UC1);
+  assert.equal(row(m, "HELLO", 1, 3).a, 0);
+  assert.equal(lcdRow(m, 1).slice(3, 8), "HELLO");
+  assert.equal(row(m, "ABCDEFG", 2, 16).a, 0);
+  assert.equal(lcdRow(m, 2).slice(16), "ABCD");
+  assert.deepEqual(cursor(m), [2, 20]);
+  assert.equal(row(m, "Q", 4, 0).a, ABI.TN_EBAD, "a fifth row");
+});
+
+test("TN_ROW is refused with TN_ENODV on the serial terminal", () => {
+  const m = start({}, { tms: false, glcd: false, matrix: false });
+  const out = row(m, "HELLO", 0, 0);
+  assert.deepEqual([out.a, out.carry], [ABI.TN_ENODV, 1]);
+});
+
+test("TN_ROW writes a 79-cell row on the VDP many times faster than function 6 a byte at a time", (t) => {
+  const m = start(at(80));
+  const text = "R".repeat(79);
+  const fast = row(m, text, 3, 0).cycles;
+  // ESC [ 5 ; 1 H, then 79 bytes, each through function 6.
+  const bytes = Buffer.from(`\x1b[5;1H${text}`, "latin1");
+  bytes.forEach((v, i) => m.write(0x2000 + i, v));
+  const loop = [0x21, 0x00, 0x20, 0x06, bytes.length, 0xc5, 0xe5, 0x5e, 0x0e, 6, 0xcd, 5, 0, 0xe1, 0xc1, 0x23, 0x10, 0xf3, 0xc9];
+  loop.forEach((v, i) => m.write(0x2100 + i, v));
+  const t0 = m.cycles;
+  callAt(m, 0x2100, {});
+  const slow = m.cycles - t0;
+  assert.equal(m.screen(80)[4].slice(0, 79), text, "function 6's row");
+  assert.equal(m.screen(80)[3].slice(0, 79), text, "TN_ROW's row");
+  t.diagnostic(`TN_ROW ${fast} T, function 6 ${slow} T, ${(slow / fast).toFixed(1)} times`);
+  assert.ok(slow > 10 * fast, `TN_ROW ${fast} T against ${slow} T`);
+});
 
 test("a scroll, then ESC[2@ keeps the row it opens", () => {
   const m = boot(standardCard(), { tms: true, matrix: true });

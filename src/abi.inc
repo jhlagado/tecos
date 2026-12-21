@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.10: TNA, major and
+; Public Tecos ABI 6.11: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -18,7 +18,9 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 10: services 10, 14,
+; minor version, 11: TN_ROW, and BDOS
+; output keeps any key typed, with no
+; ^S pause or ^P echo. Minor 10: services 10, 14,
 ; 16 and 28 retired, each refused with
 ; TN_EBAD. Minor 9: TN_FRESH. Minor 8:
 ; resident control.
@@ -340,7 +342,22 @@ RES_TOP EQU 2
 
 TN_FRESH EQU 30
 
-TN_COUNT EQU 31
+; ROW: B cells from HL to row D from
+; column E of a display console, as they
+; are: no controls, no wrap, cut at the
+; right edge, bit 7 showing a cell
+; reversed. The cursor goes after the
+; last cell, hidden until the next key
+; wait. Function 6 and BIOS CONOUT
+; output may follow. Serial or a claimed
+; VDP: TN_ENODV. A row or column off the
+; screen: TN_EBAD. B=0 writes nothing.
+; Changes AF/BC/DE/HL. Added at ABI
+; 6.11.
+
+TN_ROW EQU 31
+
+TN_COUNT EQU 32
 
 TN_EBAD EQU 1
 

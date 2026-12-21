@@ -285,8 +285,8 @@ All three are the ROM's, at the bare prompt and under the shell alike.
   move the cursor; a printable key or tab goes in at it; BS or DEL takes the
   byte before it. CR or LF ends the line, and so does filling it. ^C on an
   empty line drops the rest of the line and warm boots, with no echo; on a
-  line with text it is ignored. ^P toggles the printer echo. Other keys,
-  modified arrows among them, are ignored.
+  line with text it is ignored. Other keys, ^P and modified arrows among
+  them, are ignored.
 - The history keeps the lines typed at the prompt, newest first, in 95 bytes
   with a zero after each, so a line of more than 93 characters is not kept,
   nor an empty one. A repeat is kept again. Up shows an older line and Down a

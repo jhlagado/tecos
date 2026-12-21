@@ -2,16 +2,16 @@
 
 Tecos runs unmodified COM programs that use the documented CP/M 2.2
 interfaces, size themselves from the BDOS address at `0006h` and fit the TPA:
-47,157 bytes (`0100h–B934h`) on the starter card with nothing loaded, and at
-least 46,389 on any card, since cold boot places the BDOS entry below the
+47,158 bytes (`0100h–B935h`) on the starter card with nothing loaded, and at
+least 46,390 on any card, since cold boot places the BDOS entry below the
 allocation vectors of the drives the card asks for: the starter card asks for
 four 64-byte vectors, a page, while a four-drive card with a G8M volume needs four
-256-byte vectors. The G1M/G8M reference card with no drives field gives 47,093. Every
+256-byte vectors. The G1M/G8M reference card with no drives field gives 47,094. Every
 board has the same with nothing loaded: the LCD's console is in the ROM and
 its RAM in the BIOS's state (KD-488). The VDP's driver takes three pages
 under the stub's page and the GLCD's four. The
 starter card starts the transient `SHELL.COM`, which takes no resident pages,
-leaving 47,157 bytes, 46,336 with the VDP's driver and 46,080 with the GLCD's.
+leaving 47,158 bytes, 46,336 with the VDP's driver and 46,080 with the GLCD's.
 The CCP loads a `.COM` up to
 the start of the page holding the word at `0006h`, so the largest it loads on
 the starter card with nothing loaded is 47,104 bytes (`0100h–B8FFh`), 53
@@ -269,12 +269,12 @@ and run.
 - **`[more]`** (the ROM's pager). The key is tested with `AND DFh`, so `#` and `;` stop a listing as
   ^C, Esc and Q do.
 - **TPA ceiling.** Programs that assume a BDOS at a fixed high address, or
-  more than 46,389 bytes of TPA, may fail; how much a card gives depends on
+  more than 46,390 bytes of TPA, may fail; how much a card gives depends on
   its drives and what is loaded. On the starter card, the bare CCP and SHELL.COM leave
-  47,157 bytes, or 46,336 with VDP and 46,080 with GLCD.
+  47,158 bytes, or 46,336 with VDP and 46,080 with GLCD.
 - **BDOS internals.** Programs that patch the BDOS or BIOS code fail: both are
   in ROM. The BIOS jump table in RAM is the place to hook. The one BDOS call
-  that does not go through it is the check for `^S` while the BDOS writes,
+  that does not go through it is the check for a key while the BDOS writes,
   which calls the ROM's console status directly so that it draws no cursor.
 - **CCP overwrite.** Programs that expect to reclaim CCP memory below the BDOS
   gain nothing: the CCP is in ROM and its workspace is above the TPA.

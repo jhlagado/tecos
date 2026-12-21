@@ -113,7 +113,7 @@ Other escape sequences are read and ignored. `VTOUT` drops output bytes 7Fh to
 FFh. A cell holding 80h–FFh shows the reverse image of 00h–7Fh. The cursor is the reverse image of the cell under it. It
 is drawn while a program waits for a key, through BIOS `CONIN` or by polling
 BIOS `CONST` (as BDOS functions 6 and 11 do), and removed by the next output,
-so output never pays for redrawing it. The BDOS's own check for `^S` during
+so output never pays for redrawing it. The BDOS's own check for a key during
 output does not draw it.
 
 Insert and delete move whole rows inside the display. On the VDP a row
@@ -128,7 +128,7 @@ otherwise). The first move after the screen was last shown is built in the
 hidden table, copying the rows that do not move; later output goes there too.
 The hidden table is shown, by one write to register 2, when a program asks
 for a key through BIOS `CONST` or `CONIN`, which includes the BDOS's check for
-`^S` after each character it prints. A second move before that shows the first
+a key after each character it prints. A second move before that shows the first
 one first, so output is never more than one move behind. The effect is that a
 scroll appears in one frame instead of sweeping down the screen. A character written in the last column leaves the cursor past
 the edge; the line wraps only when another printable character follows, as

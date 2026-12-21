@@ -103,9 +103,9 @@ Enter to retry the disk reset; normal commands resume once the default disk
 state is valid. Other keys, including LF, do not retry it. Printing and
 reading input still provide housekeeping opportunities. Enter does not
 initialise a newly inserted card. If cold startup was already buffered, it
-waits until recovery succeeds and then runs once. Pausing output with ^S and
-then pressing ^C deliberately warm boots back into recovery; ^C at the retry
-input is ignored. Pending data survives these retries, while reset still
+waits until recovery succeeds and then runs once. A key typed while
+recovery prints is kept for its input, and ^C at the retry input is
+ignored. Pending data survives these retries, while reset still
 discards it.
 
 ## What a successful write means

@@ -206,7 +206,7 @@ test("the starter's SHELL.COM leaves the whole TPA, EXIT leaves it and A:SHELL.C
   const image = Uint8Array.from(starter().card);
   const m = shellMachine(image);
   const top = word(m, 6);
-  assert.equal(top - 0x100, 47157, "the starter's bare TPA");
+  assert.equal(top - 0x100, 47158, "the starter's bare TPA"); // 47,157 before LISTEN left the BDOS
   assert.match(at(m, "SERVICES"), /\r\n/, "the transient shell's SERVICES");
   at(m, "EXIT");
   assert.equal(m.read(m.sym("STPOS")) & 1, 0);

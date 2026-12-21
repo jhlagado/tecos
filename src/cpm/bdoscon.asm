@@ -182,9 +182,7 @@ TABLOOP:
   ret
 
 ; Output C without tab expansion. CHKKEY
-; handles ready input: ^S pauses, ^P
-; toggles printer echo and ordinary keys
-; are staged. Save BC over that check,
+; keeps a ready key for the next read. Save BC over that check,
 ; then enter ECHORAW.
 
 OUTONE:
@@ -206,22 +204,12 @@ ECHOONE:
 
 ; Output raw character C. Update logical
 ; COLUMN through ECHOCOL before BIOS
-; hooks can clobber C.
-; With LISTEN nonzero save BC across
-; BIOLST to retain C for console output.
-; Then tail-jump through BIOCOT.
+; hooks can clobber C, then tail-jump
+; through BIOCOT.
 ; Clobbers A, C and BIOS-call clobbers.
 
 ECHORAW:
   call ECHOCOL   ; account before hooks
-  ld a,(LISTEN)  ; printer echo enabled
-  or a
-  jr z,ECHOCON   ; console only
-  push bc        ; save byte for console
-  call BIOLST
-  pop bc
-
-ECHOCON:
   jp BIOCOT      ; RAM console hook
 
 ; Update COLUMN for C: CR sets 0, BS
@@ -288,13 +276,9 @@ COLBACK:
 ; cursor. Return immediately if no key
 ; is ready. Otherwise GETCHAR consumes
 ; it.
-; ^S waits for a second key to resume.
-; Only ^C in that second position enters
-; CHDROP to drop the rest of the line
-; and warm boot. Other resume keys are
-; discarded.
-; A first key other than ^S goes to
-; CHKPRN. Clobbers A and
+; The key, ^C, ^S and ^P among them, is
+; kept for the next read: output never
+; pauses or warm boots. Clobbers A and
 ; status/input-hook clobbers.
 
 CHKKEY:
@@ -302,23 +286,6 @@ CHKKEY:
   or a
   ret z          ; not ready: continue
   call GETCHAR   ; consume ready key
-  cp CTRLS       ; ^S: wait for resume
-  jr nz,CHKPRN
-  call GETCHAR   ; consume resume key
-  cp CTRLC       ; resume ^C: abort
-  jp z,CHDROP    ; drop the rest, warm
-                 ; boot
-  ret            ; discard resume key
-
-; Handle output-time key A, already
-; known not to be ^S. ^P enters TOGLIST.
-; Any other byte goes to PENDCHR with
-; PENDING=1 for later input.
-; Clobbers A and flags.
-
-CHKPRN:
-  cp CTRLP
-  jr z,TOGLIST   ; ^P: printer toggle
 
 ; Keep byte A for later input: PENDCHR,
 ; with PENDING=1. Function 11 enters
@@ -329,16 +296,6 @@ CHKPND:
   ld (PENDCHR),a
   ld a,1
   ld (PENDING),a
-  ret
-
-; Toggle LISTEN bit 0. Initialised state
-; 0/1 represents printer echo off/on.
-; Clobbers A and flags.
-
-TOGLIST:
-  ld a,(LISTEN)
-  xor 1          ; 0 off, 1 on
-  ld (LISTEN),a
   ret
 
 ; ROM addresses always have bit 15 set.

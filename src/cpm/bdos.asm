@@ -38,8 +38,6 @@ BACKSP EQU 8
 TAB EQU 9
 LF EQU 10
 CR EQU 13
-CTRLP EQU 16
-CTRLS EQU 19
 ESC EQU $1B
 SPACE EQU 32
 DELETE EQU $7F
@@ -268,9 +266,8 @@ FNCIN:
   ret
 
 ; Function 2: send E through OUTCHAR
-; with tab expansion and ready-key
-; handling for ^S, ^P and ordinary
-; input. Return zero.
+; with tab expansion, keeping a key
+; typed meanwhile. Return zero.
 
 FNCOUT:
   ld c,e         ; E: output byte
@@ -376,12 +373,11 @@ PRLOOP:
 ; byte is one cell. CR or LF ends the
 ; line, echoed as CR; so does filling
 ; it. ^C on an empty line drops the
-; rest and warm boots; ^P toggles the
-; printer echo. While HFLAG is set (a
-; prompt), Up and Down bring back older
-; and newer lines, and the line typed is
-; kept. Other keys are ignored. Returns
-; zero. Any register may change.
+; rest and warm boots. While HFLAG is
+; set (a prompt), Up and Down bring back
+; older and newer lines, and the line
+; typed is kept. Other keys are ignored.
+; Returns zero. Any register may change.
 
 FNLINE:
   call CKEY      ; write every line
@@ -417,8 +413,6 @@ LINLOOP:
   jp z,LINVRT
   cp $C2         ; Down
   jp z,LINVRT
-  cp CTRLP
-  jp z,TOGLIST
   cp TAB
   jr z,LININS
   cp SPACE

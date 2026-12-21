@@ -539,20 +539,33 @@ test("SHOWVOL lists the drives without touching LINEBUF, the video terminal's bu
   assert.match(m.serialText(), /A: SYSTEM {5}\r\nB: WORK {7}\r\n/);
 });
 
-test("^C as the key that ends a ^S pause ends the program by warm boot, as CP/M 2.2 does (KE-180)", () => {
-  const { m } = rig();
+/** Print 400 x's through function 9 with KEYS queued, returning to 0F00h; run until that return or warm boot. */
+function printWith(keys) {
+  const r = rig();
+  const { m } = r;
   const text = 0x2000;
   [...Buffer.from("x".repeat(400)), 0x24].forEach((v, i) => m.write(text + i, v));
-  const cpu = m.cpu.cpu;
   m.write(0x0ffe, 0x00);
   m.write(0x0fff, 0x0f);
-  Object.assign(cpu, { c: 9, d: text >> 8, e: text & 0xff, sp: 0x0ffe, pc: 0x0005 });
-  m.enqueueInput("\x13\x03");
+  Object.assign(m.cpu.cpu, { c: 9, d: text >> 8, e: text & 0xff, sp: 0x0ffe, pc: 0x0005 });
+  m.mark = m.output.length;
+  m.enqueueInput(keys);
   const wboot = m.sym("RAMBIOS") + 3;
   m.runUntil(() => (m.pumpInput(), m.pc === 0x0f00 || m.pc === wboot), 200_000_000, "the end of the output");
-  assert.equal(m.pending.length, 0, "both keys taken");
-  assert.equal(m.pc, wboot, "the program ended by warm boot, not returned to");
-});
+  return { r, m, warm: m.pc === wboot, printed: m.text(m.mark).split("x").length - 1 };
+}
+
+for (const [name, key] of [["^C", "\x03"], ["^S", "\x13"], ["^P", "\x10"], ["a letter", "q"]]) {
+  test(`${name} typed during output neither pauses nor ends it, and is kept for the next read (KE-180)`, () => {
+    const { r, m, warm, printed } = printWith(key);
+    assert.ok(!warm, "the program returned");
+    assert.equal(printed, 400, "every byte printed");
+    assert.equal(m.read(m.sym("PENDING")), 1, "a key kept");
+    assert.equal(m.read(m.sym("PENDCHR")), key.charCodeAt(0), "the key typed");
+    // Function 6 reads the kept key, unlike CP/M 2.2's, which bypassed it.
+    assert.equal(r.bdos(6, 0xff), key.charCodeAt(0), "function 6 returns it");
+  });
+}
 
 test("console output keeps the character for its column when a program's CONOUT in the RAM jump table destroys C (KE-181)", () => {
   const r = rig();

@@ -396,6 +396,70 @@ SVDRV2:
   xor a
   ret
 
+; TN_ROW: B cells from HL to row D from
+; column E, as they are: no controls, no
+; wrap, cut at the right edge, bit 7 a
+; reversed cell. The cursor goes after
+; the last cell, hidden until the next
+; key wait. Serial or a claimed VDP:
+; TN_ENODV. Off the screen: TN_EBAD.
+; B=0 writes nothing. Changes AF/BC/DE/
+; HL and driver registers.
+
+SVROW:
+  ld a,(CONMOD)
+  rra            ; odd modes: a display
+  jr nc,SVROWN
+  call VTOWN     ; a program's VDP?
+  jr nz,SVROWN
+  ld a,(VHGT)
+  dec a
+  cp d
+  jp c,HWBAD     ; past the last row
+  ld a,(VWID)
+  sub e          ; cells to the edge
+  jp z,HWBAD
+  jp c,HWBAD
+  cp b
+  jr nc,SVROW1
+  ld b,a         ; cut at the edge
+
+SVROW1:
+  ld a,b
+  or a
+  ret z          ; nothing: A=0, NC
+  push hl        ; the text
+  push de        ; row, column
+  push bc        ; count
+  call CURHIDE
+  pop bc
+  pop de
+  push de
+  push bc
+  ld b,d
+  call VRDROW    ; the row to LINEBUF
+  pop bc
+  pop de
+  ld a,e
+  call LBADR     ; HL=LINEBUF+E, keeps A
+  add a,b
+  ld (VCOL),a    ; after the run
+  ld a,d
+  ld (VROW),a
+  ex de,hl       ; DE: the cells
+  pop hl         ; HL: the text
+  ld c,b
+  ld b,0
+  ldir
+  ld b,a         ; the row
+  call VWRROW    ; LINEBUF to the row
+  xor a
+  ret
+
+SVROWN:
+  ld a,TN_ENODV
+  jp HWERR
+
 ; Character LCD commands and streams use the bounded busy check.
 HWSLCM:
   ld a,b

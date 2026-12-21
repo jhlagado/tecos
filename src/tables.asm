@@ -84,7 +84,7 @@ KEYTAB: DB "ECHO",0
   DB 0
 
 ; Services in abi.inc order: TN_INFO to
-; TN_FRESH. Each retired number, TN_FONT
+; TN_ROW. Each retired number, TN_FONT
 ; (15) among them, is refused through
 ; HWSNO.
 
@@ -160,6 +160,11 @@ SVTAB: DW HWSINFO,HWSNO
 ; ABI 6.9.
 
   DW svFresh
+
+; 31: a run of cells at a row and
+; column, ABI 6.11.
+
+  DW SVROW
 
 ; Twelve-byte FCB prefixes for CMDFCB:
 ; explicit drive A, eight-byte name and

@@ -7,7 +7,7 @@ the GLCD's console into the ROM and the VDP's out to `VDP.SVC` (KD-485), and on
 (KD-488). 2026-11-10:
 the execution record (KS53 S1). 2026-11-11: enter-on-install
 ([shell.md](shell.md)). 2026-12-19: the resident shell's hook retired at
-ABI 6.10, with `SHELL.COM` the one shell.
+ABI 6.10, with `SHELL.COM` the one shell. 2026-12-21: `TN_ROW` at ABI 6.11.
 `test/svc.test.mjs`, `test/startup.test.mjs`, `test/vdp.test.mjs`,
 `test/ks39.test.mjs`, `test/mon3.test.mjs` and `test/shell.test.mjs` hold them.
 

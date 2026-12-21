@@ -78,8 +78,8 @@ the `/E` is only a tail, which `MON3.SVC` doesn't read.
 
 On the starter card it takes **12 pages**, 3,093 bytes as a file with its
 relocation data. The starter card's transient `SHELL.COM` keeps no resident
-pages, and its four drives take the bare ROM's word at `0006h` to `B935h`, so
-`MON3.SVC` takes it to `AD00h` and the TPA from 47,157 bytes to **44,032**. On
+pages, and its four drives take the bare ROM's word at `0006h` to `B936h`, so
+`MON3.SVC` takes it to `AD00h` and the TPA from 47,158 bytes to **44,032**. On
 a board with a VDP, where the starter card's `VDP.SVC` line loads the VDP's
 console too, it is `AA00h`, a TPA of **43,264**, and on a board with the GLCD
 and no VDP, where its `GLCD.SVC` line loads the GLCD's, `A900h`, **43,008**.
@@ -488,7 +488,7 @@ its two `LD A,R` on both sides. The console's return is tested with
   and starts nothing while a write is pending, so no earlier write is lost
   with a hung program.
 - **The accepted disk hazard.** A MON-3 program that writes from the bare
-  BDOS entry through BFFFh (`B935h` on the starter, `B8F5h` on the two-volume
+  BDOS entry through BFFFh (`B936h` on the starter, `B8F6h` on the two-volume
   reference card) can damage the allocation vectors, workspace and RAM BIOS
   table. It can
   damage Tecos's disk tables. The protections are the flush before `GO`,

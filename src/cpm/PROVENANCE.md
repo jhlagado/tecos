@@ -40,10 +40,15 @@ Changes made for ROM residency in Tecos:
 - `DIR`, and the shell's `TYPE` by `TN_PAGE`, print through a pager (`PGINIT`, `PGPUT`, `PGCRLF`,
   `PGNEWL`) that counts lines, including wrapped ones, against the console
   size and pauses with `[more]`; ^C, Esc or Q stops the listing.
-- `CHKKEY` keeps a key that arrives during console output, other than ^S and
-  ^P, as the pending character for the next read. Portable CP/M discarded it,
-  so typing while a program was drawing its screen was lost; CP/M 2.2 keeps it.
-- The BDOS's check for `^S` and `^P` during output (`CHKKEY`) calls the
+- `CHKKEY` keeps any key that arrives during console output, ^C, ^S and ^P
+  among them, as the pending character for the next read. Portable CP/M
+  discarded it, so typing while a program was drawing its screen was lost.
+  CP/M 2.2 kept it but paused on ^S, ended the program on ^C after ^S and
+  toggled printer echo on ^P. Tecos does none of these: output never pauses
+  or warm boots. ^C warm boots at the prompt and at the start of a function
+  10 line, as CP/M 2.2 does. Functions 6 and 11 read the kept key, where
+  CP/M 2.2's function 6 bypassed it.
+- The BDOS's check for a key during output (`CHKKEY`) calls the
   BIOS's `BCONST` directly through `CONSTQ`. The BIOS table's `CONST` entry
   draws the video cursor when no key is waiting, because a program that polls
   is waiting for a key; the check made for every printed character must not.

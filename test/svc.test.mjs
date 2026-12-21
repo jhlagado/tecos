@@ -569,10 +569,11 @@ test("the table has no removal: function 2 is refused and the service stays", as
   assert.equal(t.find("DEMO").carry, 0);
 });
 
-test("the last service, TN_FRESH, is taken: it marks the next prompt and keeps the caller's registers", async () => {
+test("TN_FRESH is taken: it marks the next prompt and keeps the caller's registers, and TN_ROW is the last service", async () => {
   const t = await machine();
   const stpos = t.m.sym("STPOS");
-  assert.equal(ABI.TN_FRESH, ABI.TN_COUNT - 1, "the last number");
+  assert.equal(ABI.TN_ROW, ABI.TN_COUNT - 1, "the last number");
+  assert.equal(ABI.TN_FRESH, ABI.TN_ROW - 1);
   assert.equal(t.m.read(stpos) & 0x10, 0);
   const r = t.call(t.m.sym("TEC_SVC"), { b: 0x12, c: ABI.TN_FRESH, d: 0x34, e: 0x56, h: 0x78, l: 0x9a });
   const c = t.m.cpu.cpu;
