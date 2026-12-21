@@ -59,8 +59,7 @@ edEntry:
   ld (Sp0),sp    ; TC's, for back
   ld sp,Stack
   push af
-  ld a,$0E       ; underline cursor
-  call edLcd     ; keeps BC
+  call curShow    ; keeps BC
   pop af
   ld (Len0),bc   ; for Same or Cancel
   cp OMMORE
@@ -148,8 +147,7 @@ loop:
 ; The viewer gets the read-only keys.
 
 edHelp:
-  ld a,$0C
-  call edLcd
+  call curHide
   ld hl,HelpView
   ld b,VwHRows
   ld a,(EdMode)
@@ -160,8 +158,7 @@ edHelp:
 
 .view:
   call help
-  ld a,$0E
-  jp edLcd
+  jp curShow
 
 ; Run key A's handler from EdKeys with
 ; A the key. Others are characters to
@@ -380,8 +377,7 @@ edPack:
 
 back:
   push af
-  ld a,$0C       ; no cursor
-  call edLcd
+  call curHide
   pop af
   ld sp,(Sp0)
   ret
@@ -881,52 +877,15 @@ show:
 
 .send:
   ld hl,Rows
-  ld b,0         ; B: the row
-
-.row:
-  push bc
-  ld c,TN_LCD
-  call TEC_SVC   ; HL advances 20
-  pop bc
-  inc b
-  ld a,b
-  cp 4
-  jr nz,.row
-  ld a,(Row)
-  ld hl,RowAt
-  add a,l
-  ld l,a
-  jr nc,.h
-  inc h          ; HL: its address
-
-.h:
+  ld bc,4        ; rows 0 to 3
+  call rowsOut
   ld a,(EdLeft)
   ld b,a
   ld a,(Col)
-  sub b          ; the cell, 0 to 19
-  add a,(hl)     ; the cursor's place
-
-; LCD command A, sent directly so the
-; ROM's record of the modes stays.
-; Keeps BC.
-
-edLcd:
-  push bc
-  ld b,a
-  ld c,0         ; 256 polls at most
-
-.wait:
-  in a,(LCDCMD)
-  rlca
-  jr nc,.go      ; not busy
-  dec c
-  jr nz,.wait
-
-.go:
-  ld a,b
-  out (LCDCMD),a
-  pop bc
-  ret
+  sub b
+  ld e,a         ; the cell, 0 to 19
+  ld a,(Row)
+  jp curAt
 
 ; The line from HL in the 20 cells at
 ; DE, from column Left. HL: the next
@@ -1142,7 +1101,6 @@ EdAsk:    DB    "Save changes? Y/N   "
 NotMsg:   DB    "Not saved: text kept"
 SaveMsg:  DB    "Saved               "
 SameMsg:  DB    "Unchanged           "
-RowAt:    DB    $80,$C0,$94,$D4
 
 EdKeys:   DB    KUP
   DW up

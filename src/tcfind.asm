@@ -226,8 +226,7 @@ findIn:
   ld de,FndInp
   ld bc,20
   ldir
-  ld a,$0C       ; input uses an _
-  call edLcd
+  call curHide   ; input uses an _
 
 .draw:
   call clrScr
@@ -283,14 +282,12 @@ findIn:
   ld de,(FndDst)
   ld bc,20
   ldir
-  ld a,$0E
-  call edLcd
+  call curShow
   or a
   ret
 
 .cancel:
-  ld a,$0E
-  call edLcd
+  call curShow
   scf
   ret
 

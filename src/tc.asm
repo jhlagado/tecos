@@ -1037,18 +1037,8 @@ draw:
 
 lcdOut:
   ld hl,Scr
-  ld b,0
-
-.send:
-  push bc
-  ld c,TN_LCD
-  call TEC_SVC   ; HL advances 20
-  pop bc
-  inc b
-  ld a,b
-  cp 4
-  jr nz,.send
-  ret
+  ld bc,4        ; rows 0 to 3
+  jp rowsOut
 
 ; Row DE for file HL of IX's panel: one
 ; marker, NAME.EXT in twelve cells, a
@@ -1520,6 +1510,7 @@ VolMsg:   DB    "CMDR: no volume"
 %INCLUDE "tcclip.asm"
 %INCLUDE "tchelp.asm"
 %INCLUDE "tcfind.asm"
+%INCLUDE "tcscr.asm"
 %INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

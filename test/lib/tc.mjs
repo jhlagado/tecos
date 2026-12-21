@@ -5,7 +5,7 @@ import { tecos } from "../../tools/platform.mjs";
 // runs.
 
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 const { createContainer, parseContainer, volumePayload } = await tecos("tools/lib/container.mjs");
 const { CpmVolume } = await tecos("tools/lib/cpmfs.mjs");
@@ -188,6 +188,17 @@ export function held(m) {
 }
 
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
+/**
+ * With TC_TRACE set to a file, one line per key the helpers press: the LCD's
+ * 80 cells and its cursor, for comparing two builds key by key.
+ */
+const TRACE = process.env.TC_TRACE;
+export function trace(m, what) {
+  if (!TRACE) return;
+  const cells = Buffer.from(m.tec1g.state.lcdCtrl.lcd.slice(0, 80)).toString("latin1");
+  appendFileSync(TRACE, `${JSON.stringify({ what: String(what), cells, cursor: m.lcdCursor() })}\n`);
+}
+
 export function press(m, key, mod, until = polling, budget = 100_000_000) {
   if (Array.isArray(key)) [key, mod] = key;
   if (typeof key === "string") {
@@ -203,6 +214,7 @@ export function press(m, key, mod, until = polling, budget = 100_000_000) {
   if (mod === KEY.CTRL && key === KEY.ENTER) held(m);
   if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
   m.runUntil(() => until(m), budget, `TC after key ${key}`);
+  trace(m, key);
 }
 
 /** Queue a held chord or a character for a command that can outlast a key press. */
@@ -215,6 +227,7 @@ export function queueKey(m, key) {
 export function type(m, text, budget = 100_000_000) {
   m.typeMatrix(text, budget);
   m.runUntil(() => waiting(m), budget, `TC after ${JSON.stringify(text)}`);
+  trace(m, text);
 }
 
 /**
@@ -246,6 +259,7 @@ export function ctrl(m, ch, budget = 2_000_000_000) {
   m.tec1g.applyMatrixKey(c.row, c.col, false);
   m.tec1g.applyMatrixKey(0, KEY.CTRL, false);
   m.runUntil(() => waiting(m), budget, `the editor after Ctrl-${ch}`);
+  trace(m, `^${ch}`);
 }
 
 /** Press KEY COUNT times. */
