@@ -140,6 +140,12 @@ start:
   jr .no
 
 .room:
+  ld c,TN_INFO
+  call TEC_SVC   ; B: the devices
+  ld a,b
+  and HWBLCD+HWBGLCD+HWBVDC
+  ld de,TtyMsg
+  jr z,.no       ; no display console
   ld hl,(BDOS+1)    ; the TPA's end
   ld de,WsEnd
   or a
@@ -1499,6 +1505,8 @@ AbiMsg:   DB    "CMDR needs Tecos ABI 6.6"
 MemMsg:   DB    "CMDR: not enough memory"
   DB CR,LF,"$"
 LcdMsg:   DB    "CMDR: LCD busy",CR,LF,"$"
+TtyMsg:   DB    "CMDR needs the LCD, GLCD or VDP.",CR,LF
+          DB    "Use SHELL on the serial terminal.",CR,LF,"$"
 VolMsg:   DB    "CMDR: no volume"
   DB CR,LF,"$"
 

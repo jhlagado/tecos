@@ -8,6 +8,9 @@ cursor, scroll position and marks. The right arrow beside a volume
 label shows the active panel, which is the source for a copy or move.
 Press Tab to see the destination.
 
+On the serial terminal, which has no display, `CMDR` says so and
+returns to the prompt. Use SHELL there.
+
 ## Standalone use
 
 Put `dist/CMDR.COM` on a Tecos card and type `CMDR` at the prompt.
