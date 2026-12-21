@@ -55,6 +55,7 @@ matrix keyboard, the LCD and file operations on card images.
 | Ctrl+Enter | Open a command line on the active drive |
 | F2 | Rename one file on this volume |
 | F3, F4 | View or edit the file under the cursor |
+| Shift+F4 | Name a file to edit, new or listed |
 | F5, F6 | Copy or move to the other panel |
 | F7 | Choose a drive and volume for this panel |
 | F8 | Delete on this panel |

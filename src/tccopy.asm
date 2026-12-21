@@ -28,6 +28,7 @@
   DB "Saved     Moved     "
   DB "Deleted   Renamed   "
   DB "Bad name  Too big   "
+  DB "Panel full"
 
 NMANY     EQU   11
 NSAMEF    EQU   12

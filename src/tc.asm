@@ -8,7 +8,8 @@
 ; a range and Escape clears the marks.
 ; Tab swaps panels, Left and Right pick
 ; one. F7 picks a panel's volume.
-; F3 views, F4 edits. F2 renames one
+; F3 views, F4 edits and Shift+F4
+; makes a file. F2 renames one
 ; file, F5 copies and F6 moves to the
 ; other panel. F8 deletes files. Enter
 ; opens a file and Ctrl-Enter opens a
@@ -1539,6 +1540,7 @@ VolMsg:   DB    "CMDR: no volume"
 %INCLUDE "tchelp.asm"
 %INCLUDE "tcfind.asm"
 %INCLUDE "tcscr.asm"
+%INCLUDE "tcnew.asm"
 %INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

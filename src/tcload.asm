@@ -20,6 +20,9 @@ f3Key:
   jr edit
 
 f4Key:
+  call modOn
+  rra            ; bit 0: Shift
+  jp c,newKey    ; a new file
   ld a,OMEDIT
 
 ; Read the file and enter the editor
@@ -35,11 +38,18 @@ edit:
   or e
   ret z          ; no current file
   xor a
+  ld (NewOn),a   ; a listed file
+
+; A new file joins here with A zero.
+
+edJoin:
   ld (Wrote),a   ; nothing written
   ld (Own),a     ; no NAME.$$$ made
   ld (Pend),a    ; no rename to finish
   call user
-  call file      ; CY: A its note
+  ld a,(NewOn)
+  or a           ; NC
+  call z,file    ; CY: A its note
   call nc,run    ; A: the result's note
   ld (Shown),a
   ld de,DEFDMA
@@ -48,8 +58,36 @@ edit:
   call user
   ld a,(Wrote)
   or a
-  call nz,fresh  ; the saved volume
+  call nz,edFresh    ; the saved volume
   jp cgPut       ; slots 2, 4 and 6
+
+; Shift+F4's file named at Tmp: no
+; text, a 1Ah to end it and NewRec in
+; place of a listed entry.
+
+edNew:
+  ld hl,Tmp
+  ld de,NewRec
+  ld bc,11
+  ldir
+  ex de,hl
+  ld b,3
+  call zero      ; no records
+  ld h,b
+  ld l,b
+  ld (Len),hl
+  ld hl,(MemTop)
+  ld de,WsEnd
+  or a
+  sbc hl,de
+  ld (TxtCap),hl
+  ld (TxtEnd),de
+  ld a,$81       ; OMEDIT, 1Ah ends it
+  ld (Mode),a
+  ld a,3         ; edited, not saved
+  ld (NewOn),a
+  xor a
+  jr edJoin
 
 ; TC's user again.
 
@@ -348,6 +386,12 @@ run:
   pop ix
   cp OSEDIT
   jr nc,.edit
+  ld hl,NewOn
+  bit 1,(hl)
+  jr z,.note
+  ld a,OSCANC    ; no file: Cancelled
+
+.note:
   add a,NSAME    ; or NCANC
   push af
   ld a,(Clip)

@@ -402,52 +402,10 @@ renKey:
   ld a,e
   sub LOW(Inp)   ; its length
   ld (InpLen),a
-
-.key:
-  call renScr
-  call getKey
-  ld b,a
-  cp CR
-  jr z,.go
-  cp ESC
+  ld hl,renScr
+  call field     ; Z: Enter
   ld a,NCANC
-  jp z,opEnd
-  ld a,b
-  ld hl,InpLen
-  cp 8
-  jr z,.rub
-  cp $7F
-  jr z,.rub
-  jr nc,.key     ; not a character
-  cp SPACE+1
-  jr c,.key
-  cp 'a'
-  jr c,.put
-  cp 'z'+1
-  jr nc,.put
-  sub $20        ; upper case
-
-.put:
-  ld c,a
-  ld a,(hl)
-  cp 12
-  jr nc,.key     ; full
-  inc (hl)
-  ld e,a
-  ld d,0
-  ld hl,Inp
-  add hl,de
-  ld (hl),c
-  jr .key
-
-.rub:
-  ld a,(hl)
-  or a
-  jr z,.key
-  dec (hl)
-  jr .key
-
-.go:
+  jp nz,opEnd
   call parse
   ld a,NBADN
   call nc,rename
@@ -466,9 +424,14 @@ renScr:
   ld hl,Nm
   call nameAt
   ld hl,RenMsg+7
+
+; Row 1's five bytes at HL, the field
+; and a _, the volume and the keys.
+
+fldScr:
   ld de,Scr+20
   ld bc,5
-  ldir           ; to
+  ldir           ; the label
   ld hl,Inp
   ld a,(InpLen)
   ld c,a

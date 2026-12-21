@@ -40,8 +40,14 @@ store:
   ld a,$80
   ld (Stage),a   ; the volume unknown
   call user
+  ld hl,NewRec
+  ld a,(NewOn)
+  or a
+  jr nz,.name    ; a new file's
   call panLd
   call entAddr   ; HL: the listing
+
+.name:
   ld de,Nm
   ld bc,11
   ldir
@@ -85,9 +91,19 @@ store:
   ld (Own),a
 
 ; The file as listed and writable, and
-; neither other name there.
+; neither other name there. A file not
+; yet saved must not be there either.
 
 .old:
+  ld a,(NewOn)
+  and 2
+  jr z,.was      ; saved before
+  ld hl,Nm
+  call absent
+  jp c,svFail
+  jr .tmp
+
+.was:
   call srcOpen   ; CY: A its note
   jp c,svFail
   ld a,(Fcb+9)
@@ -103,12 +119,19 @@ store:
   call same
   ld a,NGONE
   jp nz,svFail   ; another size
+
+.tmp:
   ld hl,Tmp
   call absent
   jp c,svFail
+  ld a,(NewOn)
+  and 2
+  jr nz,.make    ; no NAME.BAK made
   ld hl,Bak
   call absent
   jp c,svFail
+
+.make:
 
 ; NAME.$$$ made, then its records: the
 ; text's whole ones, then any part one
@@ -237,11 +260,15 @@ store:
 ; The checked copy holds the text. The
 ; old file becomes NAME.BAK, the copy
 ; NAME.EXT with every record, and the
-; NAME.BAK made here goes.
+; NAME.BAK made here goes. A new file
+; has no old file and no NAME.BAK.
 
 .ren:
   xor a
   ld (Own),a     ; never deleted now
+  ld a,(NewOn)
+  and 2
+  jr nz,.new
   ld a,5
   ld (Stage),a   ; backing up
   ld hl,Nm
@@ -249,6 +276,8 @@ store:
   call swap
   ld a,NWRIT
   jp c,svFail
+
+.new:
   ld a,6
   ld (Stage),a   ; renaming
   ld hl,Tmp
@@ -265,12 +294,18 @@ store:
   sbc hl,de      ; NC from count
   ld a,NWRIT
   jp nz,svFail   ; not every record
+  ld hl,NewOn
+  bit 1,(hl)
+  res 1,(hl)     ; saved
+  jr nz,.size
   ld a,7
   ld (Stage),a   ; deleting
   ld hl,Bak
   call del
   ld a,NWRIT
   jp c,svFail
+
+.size:
   ld hl,(Ent)
   ld de,(Recs)
   ld (hl),e      ; next save's size
@@ -338,8 +373,26 @@ svFail:
   push bc
   ld hl,Nm
   call named
+  ld a,(NewOn)
+  and 2
+  jr z,.bak
+
+; A new file has no NAME.BAK. It counts
+; as found, so NAME.EXT and NAME.$$$
+; both found make Split name.
+
+  ld hl,Role
+  rrc (hl)
+  rrc (hl)       ; NAME.$$$'s role next
+  ld hl,Hits
+  inc (hl)
+  jr .tmp
+
+.bak:
   ld hl,Bak
   call named
+
+.tmp:
   ld hl,Tmp
   call named
   pop bc

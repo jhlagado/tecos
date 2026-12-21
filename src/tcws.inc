@@ -77,6 +77,14 @@ PRecs     EQU   PTmp+11
 Place     EQU   PRecs+2
 Repl      EQU   Place+1
 
+; Shift+F4's file: NewOn bit 0 while
+; it is edited, bit 1 until its first
+; save. NewRec holds its name and end
+; record as a table entry does.
+
+NewOn     EQU   Repl+1
+NewRec    EQU   NewOn+1
+
 ; The display: Term set for the GLCD
 ; or the VDP, its columns and rows, the
 ; editor's cursor, 0Eh when shown, and
@@ -87,7 +95,7 @@ Repl      EQU   Place+1
 ; cell, Parked set while the cursor
 ; waits in the last cell.
 
-Term      EQU   Repl+1
+Term      EQU   NewRec+ESIZE
 Size      EQU   Term+1
 CurOn     EQU   Size+2
 MemTop    EQU   CurOn+1
