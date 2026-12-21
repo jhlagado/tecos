@@ -319,7 +319,7 @@ and run.
 
 ## The contract at this commit
 
-Tecos implements ABI 6.9. The ROM and its clients use the declarations in
+Tecos implements ABI 6.11. The ROM and its clients use the declarations in
 `src/abi.inc`. The ABI can change until release.
 
 ### The ROM table
