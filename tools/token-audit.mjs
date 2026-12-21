@@ -64,7 +64,7 @@ function decode(m, start, end, line, word, bytes, positions) {
   return { number, size: end - start, tokens }
 }
 
-function capture(name, lines, feed) {
+export function capture(name, lines, feed) {
   const image = Uint8Array.from(card)
   if (feed) disk(image).write('ROW.BAS', Buffer.from(' '.repeat(255) + '\n'), { text: true })
   const m = new Machine({ rom, symbols, sdImage: image, tms: true, matrix: true,
@@ -77,11 +77,17 @@ function capture(name, lines, feed) {
   m.runUntil(() => m.pc === s.EDKEY && word(m.cpu.cpu.sp) === s.EDWAIT + 3, 200e6, 'editor')
   assert.equal(word(s.CLIP), 0xb600)
   m.enqueueInput('\x12', 'matrix')
-  const records = [], comments = []
+  const records = [], comments = [], directives = []
+  let rejected
   let i = 0, start, lineStart, positions, seen = false, first
   m.runUntil(() => {
     m.pumpInput()
     const c = m.cpu.cpu
+    if (m.pc === s.FAIL && start !== undefined) {
+      const message = bytes(c.d*256+c.e,64).toString('latin1').split('$')[0].trim()
+      rejected = { index:i-1, message }
+      return true
+    }
     if (m.pc === s.EDSCAN) {
       const end = word(s.PEND)
       if (start !== undefined) {
@@ -102,7 +108,16 @@ function capture(name, lines, feed) {
       positions = new Map()
     }
     // A skipped space re-enters tkLoop at the same output offset.
-    if (m.pc === s.TKLOOP) positions.set(c.d * 256 + c.e - start, c.h * 256 + c.l - lineStart)
+    if (m.pc === s.TKLOOP || m.pc === s.TKFNUP) {
+      positions.set(c.d * 256 + c.e - start, c.h * 256 + c.l - lineStart)
+    }
+    // A default type declaration changes DefTab without emitting a token.
+    if (m.pc === s.TDDONE) {
+      const pos = positions.get(word(c.sp) - start)
+      const end = c.h * 256 + c.l - lineStart
+      assert(pos >= 0 && pos < end)
+      directives.push({row:i-1, pos, text:lines[i-1].slice(pos,end)})
+    }
     if (m.pc === s.TKREM && !seen) {
       seen = true
       let p = c.h * 256 + c.l, text = ''
@@ -112,6 +127,7 @@ function capture(name, lines, feed) {
     }
     return m.pc === s.EDREADY
   }, 500e6, name + ' tokenisation')
+  if (rejected) return { rejected }
   assert.equal(i, lines.length + 1)
   const slots = m.read(s.NSLOTS)
   assert.equal(word(s.CLIP) - word(s.MEMTOP), 4 * slots)
@@ -119,11 +135,11 @@ function capture(name, lines, feed) {
   assert.equal(stream, 2 + records.reduce((n,r) => n + r.size, 0))
   const cells = 4*m.read(s.NNUM) + 3*m.read(s.NSTR)
   assert.equal(m.read(s.NNUM) + m.read(s.NSTR), slots)
-  return { records, comments, slots, cells, stream, cycles: m.cycles - first }
+  return { records, comments, directives, slots, cells, stream, cycles: m.cycles - first }
 }
 
 // Branch grammar exercised by these four listings, including ON lists.
-export function destinations(tokens, visit) {
+export function destinations(tokens, visit, pending) {
   const refs = []
   for (let i = 0; i < tokens.length; i++) {
     const tag = tokens[i].tag
@@ -134,10 +150,16 @@ export function destinations(tokens, visit) {
     if (!branch && ![8,12].includes(tokens[j]?.tag)) continue
     for (;;) {
       const t = tokens[j]
-      assert([8,12].includes(t.tag))
-      const n = Number(t.payload)
-      assert(Number.isInteger(n) && n >= 0 && n < 64000)
-      if (n || tokens[i-1]?.tag !== 0xd3) {
+      const digits = String(t?.payload).trim()
+      const n = Number(digits)
+      if (![8,12].includes(t?.tag) || !/^\d+$/.test(digits) || n >= 64000) {
+        if (pending) return pending()
+        assert.fail('expected an unsigned BASIC label')
+      }
+      // xOnErr consumes ON, ERR, OR, GOTO and a word zero to disarm.
+      const disarm = !n && t.tag === 8 && tag === 0x89 && j === i+1 &&
+        tokens[i-1]?.tag === 0xb0 && tokens[i-2]?.tag === 0xd3 && tokens[i-3]?.tag === 0x91
+      if (!disarm) {
         refs.push(n)
         visit?.(j, n, i)
       }
@@ -148,12 +170,17 @@ export function destinations(tokens, visit) {
   return refs
 }
 
-export function listing(name) {
+export function readSource(name) {
   const file = Buffer.from(disk(card).read(name + '.BAS'))
   assert(file.includes(26))
-  const source = file.subarray(0,file.indexOf(26)).toString('latin1').replaceAll('\r\n','\r')
+  return file.subarray(0,file.indexOf(26)).toString('latin1').replaceAll('\r\n','\r')
+}
+
+export function listing(name) {
+  const source = readSource(name)
   const lines = source.replace(/\r$/, '').split('\r')
   const probe = capture(name, lines, true)
+  assert.equal(probe.rejected,undefined)
   if (name !== 'CAVERNS') assert.deepEqual(capture(name, lines, false), probe)
   return { lines, source, probe }
 }

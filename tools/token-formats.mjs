@@ -18,6 +18,8 @@ function spelling(t, names) {
   if (tag === 8) return String(payload)
   if (tag === 9) return regs[payload]
   if (tag === 10) return '"' + payload + '"'
+  if (tag === 18) return payload
+  if (tag === 0xd0) return '-'
   if (tag === 12) return payload.trimEnd()
   if (tag === 0x83) return 'DATA' + payload
   if (tag === 0x8f) return 'REM' + payload
@@ -65,17 +67,29 @@ export function restore(row, names, tail, spaced) {
 }
 
 export function sample(name) {
-  const { source, lines, probe } = listing(name)
+  return format(listing(name))
+}
+
+export function format({ source, lines, probe }) {
   const { records, comments, slots, stream } = probe
   const names = [[], []]
   for (const {row, text} of comments) {
     records[row].tokens.push({tag:0x8f, payload:text, size:1+text.length,
       pos:lines[row].length - text.length - 3})
   }
+  for (const {row, pos, text} of probe.directives) {
+    const tokens = records[row].tokens
+    const next = tokens.findIndex(t => t.pos > pos)
+    tokens.splice(next < 0 ? tokens.length : next, 0, {tag:18, payload:text, pos})
+  }
   let inlineNames = 0
   const spans = records.map(({number,tokens}, r) => {
     let cursor = String(number).length
     assert(lines[r].startsWith(String(number)))
+    // A negative hex literal emits both a D0 prefix and its magnitude.
+    for (let i = 1; i < tokens.length; i++) {
+      if (tokens[i-1].tag === 0xd0) tokens[i].pos = tokens[i-1].pos
+    }
     return tokens.map((t, i) => {
       assert(t.pos >= cursor && t.pos < lines[r].length)
       const end = tokens[i+1]?.pos ?? lines[r].length

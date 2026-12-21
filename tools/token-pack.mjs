@@ -1,6 +1,7 @@
 // Experimental in-memory layouts. Feed the real tokeniser's captured output
 // into a byte writer, then recover text and operands from the bytes alone.
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { destinations } from './token-audit.mjs'
 import { measure, restore, sample } from './token-formats.mjs'
@@ -38,7 +39,7 @@ function encodeRow(row, tail, variant, numeric) {
       if (variant === 3 && payload <= 255) body.push(small, payload)
       else body.push(tag, ...word(payload))
     } else if (tag <= 7 || tag === 9) body.push(tag,payload)
-    else if ([10,12,0x83,0x8f].includes(tag)) {
+    else if ([10,12,18,0x83,0x8f].includes(tag)) {
       assert(payload.length <= 255)
       body.push(tag)
       if (tag !== 0x8f) body.push(payload.length)
@@ -53,14 +54,14 @@ function encodeRow(row, tail, variant, numeric) {
   return frame([...body, 0, ...tail], variant)
 }
 
-function pack({records, dict, mode, modes, source}, variant, numeric = false) {
+export function pack({records, dict, mode, modes, source}, variant, numeric = false) {
   const flags = (numeric ? 16 : 0) + variant*2 + mode + (source.endsWith('\r') ? 8 : 0)
   const bytes = [flags, ...dict]
   for (const [i,row] of records.entries()) bytes.push(...encodeRow(row, modes[mode].tails[i], variant, numeric))
   return Buffer.from([...bytes, 0, 0])
 }
 
-function unpack(buf) {
+export function unpack(buf) {
   let p = 0, limit = buf.length
   function take(n) {
     assert(p+n <= limit, 'truncated record')
@@ -118,7 +119,7 @@ function unpack(buf) {
             decimals.push([at,p])
             take(4)
           }
-        } else if (tag === 10 || tag === 0x83) payload = text()
+        } else if (tag === 10 || tag === 18 || tag === 0x83) payload = text()
         else if (tag === 0x8f) {
           const end = buf.subarray(p,limit).indexOf(0)
           assert(end >= 0)
@@ -217,5 +218,7 @@ function edges() {
   return { labels, rawRows:unfinished.length, rows:records.length, cases:layouts.length*2 }
 }
 
-const examples = ['TIMES','LIFE','BOUNCE','CAVERNS'].map(check)
-console.log(JSON.stringify({ examples, edges:edges() },null,2))
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const examples = ['TIMES','LIFE','BOUNCE','CAVERNS'].map(check)
+  console.log(JSON.stringify({ examples, edges:edges() },null,2))
+}
