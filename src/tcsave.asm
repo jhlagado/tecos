@@ -194,8 +194,7 @@ store:
   push bc
   call recAt
   ex de,hl
-  ld c,26
-  call dosCall   ; DMA at record BC
+  call dmaSet    ; DMA at record BC
   ld c,21
   call dstDo
   pop bc
@@ -255,7 +254,7 @@ store:
 
 .bad:
   ld a,NBAD
-  jp svFail
+  jr svFail
 
 ; The checked copy holds the text. The
 ; old file becomes NAME.BAK, the copy
@@ -276,7 +275,7 @@ store:
   ld de,Bak
   call swap
   ld a,NWRIT
-  jp c,svFail
+  jr c,svFail
 
 .new:
   ld a,6
@@ -285,7 +284,7 @@ store:
   ld de,Nm
   call swap
   ld a,NWRIT
-  jp c,svFail
+  jr c,svFail
 
 ; A new file is NAME.EXT from here, so
 ; a retry replaces it as any file.
@@ -298,14 +297,14 @@ store:
 
 .check:
   call srcOpen
-  jp c,svFail
+  jr c,svFail
   call count
   call c,srcErr
-  jp c,svFail
+  jr c,svFail
   ld de,(Recs)
   sbc hl,de      ; NC from count
   ld a,NWRIT
-  jp nz,svFail   ; not every record
+  jr nz,svFail   ; not every record
   ld a,(NewOn)
   and 4
   jr nz,.size    ; no NAME.BAK
@@ -314,7 +313,7 @@ store:
   ld hl,Bak
   call del
   ld a,NWRIT
-  jp c,svFail
+  jr c,svFail
 
 .size:
   call .put
@@ -635,10 +634,7 @@ altOf:
 ; a panel's names.
 
 roomy:
-  ld hl,(BDOS+1)
-  ld de,WsEnd
-  or a
-  sbc hl,de
+  call wsRoom
   add hl,hl
   ld l,h
   ld h,0

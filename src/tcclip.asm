@@ -200,9 +200,7 @@ clipErr:
 
 clipDrop:
   ld hl,ClpTmp
-  call dstFcb
-  ld c,19
-  call dirDo
+  call dstDel
 
 clipSay:
   ld hl,ClipNo
@@ -220,9 +218,7 @@ clipSay:
 
 clipSwap:
   ld hl,ClpName
-  call dstFcb
-  ld c,19
-  call dirDo
+  call dstDel
   jr nc,.name
   or a
   scf
@@ -239,7 +235,7 @@ clipSwap:
   call dirDo
   ret nc
   pop hl         ; not to clipOut: the
-  jp clipSay     ; lines stay in TC.$$$
+  jr clipSay     ; lines stay in TC.$$$
 
 ; A character typed with lines selected
 ; replaces them with a line holding it.
@@ -317,13 +313,9 @@ clipNew:
   ret c          ; protected
   ld a,1
   ld (Clip),a    ; the panels read again
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   ld hl,ClpTmp
-  call dstFcb
-  ld c,19
-  call dirDo
+  call dstDel
   jr nc,.make
   or a
   scf
@@ -351,9 +343,7 @@ clipIn:
   call goto
   ld hl,(Gap)
   ld (SelOff),hl ; to take it back
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   ld hl,ClpName
   ld a,(Dd)
   call open

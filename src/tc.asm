@@ -148,10 +148,7 @@ start:
   and HWBLCD+HWBGLCD+HWBVDC
   ld de,TtyMsg
   jr z,.no       ; no display console
-  ld hl,(BDOS+1)    ; the TPA's end
-  ld de,WsEnd
-  or a
-  sbc hl,de
+  call wsRoom    ; HL: the room left
   ld de,MemMsg
   jr nc,.fits    ; tables fit
 
@@ -217,9 +214,7 @@ start:
   jp z,fail      ; current one unknown
 
 .found:
-  ld de,DEFDMA
-  ld c,26        ; entries at 0080h
-  call dosCall
+  call dmaDef    ; entries at 0080h
   ld a,(Term)
   or a
   jr z,.lcd
@@ -364,6 +359,14 @@ fail:
   ld sp,(SavSp)
   ld c,9
   jp BDOS        ; returns to the caller
+
+; DMA to 0080h, or to DE from dmaSet.
+
+dmaDef:
+  ld de,DEFDMA
+
+dmaSet:
+  ld c,26
 
 ; BDOS function C with IX kept.
 

@@ -147,9 +147,7 @@ opKey:
 
 opEnd:
   push af
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   ld a,(Touch)
   ld (Place),a   ; cursors keep places
   or a
@@ -257,9 +255,7 @@ prep:
   call roomy     ; save names at WsEnd
   ret c
   call user
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   ld a,(ix+PDRV)
   ld (Sd),a
   ld (Dd),a
@@ -330,10 +326,8 @@ delOne:
   ret c          ; A: its note
   ld a,1
   ld (Touch),a
-  ld hl,Nm
-  call dstFcb    ; on Dd, the same drive
-  ld c,19
-  call dirDo     ; CY: A the error
+  ld hl,Nm       ; on Dd, the same drive
+  call dstDel    ; CY: A the error
   jr nc,.flush   ; deleted
   ld b,a
   or a
@@ -547,9 +541,7 @@ rename:
   call roomy     ; save names at WsEnd
   ret c
   call user
-  ld de,DEFDMA
-  ld c,26
-  call dosCall   ; entries at 0080h
+  call dmaDef    ; entries at 0080h
   ld a,(ix+PDRV)
   ld (Sd),a
   ld (Dd),a

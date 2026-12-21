@@ -251,9 +251,7 @@ what:
 
 copy:
   call user
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   call roomy
   ret c          ; too little
   call other
@@ -384,9 +382,9 @@ copy:
   push af
   call act
   pop af
-  jp nz,.gone
+  jr nz,.gone
   call ident
-  jp nz,.gone
+  jr nz,.gone
 
 .tmp:
   ld hl,Tmp
@@ -523,7 +521,7 @@ make:
   call dosCall   ; DMA still 0080h
   dec a
   ld a,NGONE
-  jp nz,cpFail   ; the source grew
+  jr nz,cpFail   ; the source grew
   call next
   dec a
   ld a,NBAD
@@ -538,15 +536,13 @@ make:
   inc a
   ld (Repl),a    ; 2: its delete began
   ld hl,DNm
-  call dstFcb
-  ld c,19
-  call dirDo
+  call dstDel
   jr nc,.name
   or a
   jr z,.name     ; gone already
   cp 3
   ld a,NWRIT
-  jp nz,cpFail
+  jr nz,cpFail
 
 ; Read-only after all: the old file
 ; stays and the copy goes.
@@ -554,14 +550,12 @@ make:
   ld a,1
   ld (Repl),a
   ld hl,Tmp
-  call dstFcb
-  ld c,19
-  call dirDo
+  call dstDel
   ld a,NWRIT
-  jp c,cpFail
+  jr c,cpFail
   call flush
   ld a,NRO
-  jp keep
+  jr keep
 
 ; NAME.$$$ becomes NAME.EXT, then
 ; neither may be left as it was.
@@ -636,9 +630,7 @@ cpFail:
 
 keep:
   push af
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   pop af
   ret
 
@@ -849,8 +841,7 @@ io:
   push de
   push hl
   ex de,hl
-  ld c,26
-  call dosCall   ; DMA at the record
+  call dmaSet    ; DMA at the record
   pop hl
   pop de
   push de
@@ -897,9 +888,7 @@ rdNote:
 ; its result.
 
 next:
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   ld c,20
 
 ; Function C on Dst.
@@ -907,6 +896,12 @@ next:
 dstDo:
   ld de,Dst
   jp dosCall
+
+; Delete the file named at HL on Dd.
+
+dstDel:
+  call dstFcb
+  ld c,19
 
 ; Function C on Dst, a delete or a
 ; rename. CY: A the BDOS's error, 0
@@ -971,9 +966,7 @@ flush:
 
 seek:
   push hl
-  ld de,DEFDMA
-  ld c,26
-  call dosCall   ; entries at 0080h
+  call dmaDef    ; entries at 0080h
   pop hl
   call dstFcb
   ld a,'?'

@@ -57,9 +57,7 @@ edJoin:
   call z,file    ; CY: A its note
   call nc,run    ; A: the result's note
   ld (Shown),a
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   call user
   ld a,(Wrote)
   or a
@@ -81,10 +79,7 @@ edNew:
   ld h,b
   ld l,b
   ld (Len),hl
-  ld hl,(BDOS+1)
-  ld de,WsEnd
-  or a
-  sbc hl,de
+  call wsRoom
   ld (TxtCap),hl
   ld (TxtEnd),de
   ld a,$81       ; OMEDIT, 1Ah ends it
@@ -101,6 +96,16 @@ user:
   ld e,a
   ld c,32
   jp dosCall
+
+; HL: the TPA above the workspace, DE
+; WsEnd. CY: the workspace overruns.
+
+wsRoom:
+  ld hl,(BDOS+1)
+  ld de,WsEnd
+  or a
+  sbc hl,de
+  ret
 
 ; Open the file named by the 11 bytes
 ; at HL in user Usr on drive A. NC:
@@ -227,10 +232,7 @@ file:
   pop bc         ; BC: the records
   jr nz,.gone    ; another size
   ld (Recs),bc
-  ld hl,(BDOS+1)
-  ld de,WsEnd
-  or a
-  sbc hl,de
+  call wsRoom
   ld (TxtCap),hl
   ld (TxtEnd),de ; where text goes
   ld a,b
@@ -244,9 +246,7 @@ file:
   rr e           ; DE: records - 1
   sbc hl,de      ; times 128
   jr c,.room
-  ld de,DEFDMA
-  ld c,26        ; records to 0080h
-  call dosCall
+  call dmaDef    ; records to 0080h
 
 ; Check each record, then copy its text
 ; on. C holds the form while it checks,

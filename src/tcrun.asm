@@ -151,7 +151,7 @@ runKey:
   jr z,.noCmd    ; no command at all
   ld a,(RunAsk)
   or a
-  jp z,.submit
+  jr z,.submit
   jr .ask
 
 .noCmd:
@@ -392,10 +392,7 @@ runDrv:
 ; Past EXTCAP only whole lines count.
 
 assoc:
-  ld hl,(BDOS+1)
-  ld de,WsEnd
-  or a
-  sbc hl,de      ; the room there
+  call wsRoom    ; the room there
   ld de,EXTCAP+1 ; with its end
   sbc hl,de
   ret c          ; no room
@@ -422,8 +419,7 @@ assoc:
   push hl
   push bc
   ex de,hl
-  ld c,26        ; the record here
-  call dosCall
+  call dmaSet    ; the record here
   ld de,Fcb
   ld c,20
   call dosCall
@@ -459,9 +455,7 @@ assoc:
 .end:
   ld (hl),$1A    ; the text's end
   push af
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
+  call dmaDef
   pop af
   inc a
   jr z,.disk     ; FFh: a disk error
@@ -519,7 +513,7 @@ assoc:
 .skip:
   ld a,(hl)
   cp $1A
-  jp z,.no
+  jr z,.no
   inc hl
   cp LF
   jr nz,.skip
