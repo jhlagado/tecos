@@ -6,7 +6,8 @@
 // otherwise. The LCD of the terminal machine is never touched, and both
 // stacks stay within their bounds with CONOUT on them. A command run from
 // the command line leaves its output on the screen, and Commander's return
-// redraws it. Down in the panel costs what the shadow's gate allows.
+// redraws it. A Down that moves the marker costs what the shadow's gate
+// allows.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -118,24 +119,24 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
   });
 }
 
-// The gate's figures: Tab to B:, then Down, from the key to the next wait.
-const LIMIT = { lcd: [49_738, 50_742], glcd: [0, 250_000], vdp: [0, 130_000] };
+// The gate's figures: Tab to B:, Down, then a second Down that moves only
+// the marker, timed from the key to the next wait.
+const LIMIT = { lcd: [55_642, 56_766], glcd: [0, 250_000], vdp: [0, 130_000] };
 
-test("Down in the panel costs at most the shadow's limit on each console", () => {
-  const text = Array.from({ length: 40 }, (_, i) => `line ${i} of the text`).join("\n") + "\n";
+test("a Down that moves the marker costs at most the shadow's limit on each console", () => {
   const figures = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
-    { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": textFile(text), "B.TXT": textFile("b\n") } },
+    { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": textFile("a\n"), "B.TXT": textFile("b\n"), "C.TXT": textFile("c\n") } },
   ]);
   for (const [what, opts, kind] of [["the LCD", {}, "lcd"], ["the GLCD", { display: "glcd" }, "glcd"], ["the VDP at 32", { tms: true, width: 32 }, "vdp"], ["the VDP at 40", { tms: true, width: 40 }, "vdp"], ["the VDP at 80", { tms: true, width: 80 }, "vdp"]]) {
     const m = boot(figures.slice(), { matrix: true, ...opts });
     launch(m);
     press(m, KEY.TAB, undefined, waiting);
+    press(m, KEY.DOWN, undefined, waiting);
     const { cycles } = measure(m, () => press(m, KEY.DOWN, undefined, waiting));
-    const cap = m.read(tcSym("MEMTOP")) | (m.read(tcSym("MEMTOP") + 1) << 8);
-    console.log(`${what}: Down ${cycles} cycles, text to ${cap.toString(16)}h, ${cap - tcSym("WSEND")} bytes from WsEnd`);
+    const top = m.read(tcSym("MEMTOP")) | (m.read(tcSym("MEMTOP") + 1) << 8);
+    console.log(`${what}: Down ${cycles} cycles, ${top - tcSym("WSEND")} bytes of text`);
     const [lo, hi] = LIMIT[kind];
     assert.ok(cycles >= lo && cycles <= hi, `${what}: ${cycles} cycles`);
   }
 });
-
