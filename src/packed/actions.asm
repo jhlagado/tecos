@@ -22,6 +22,8 @@ pBounds:
   pop bc
   pop hl
   ret
+; NZ, after reverse video, when the row
+; at HL is selected.
 pMark:
   ld de,(Anchor)
   ld a,d
@@ -30,14 +32,19 @@ pMark:
   ld de,(Low)
   or a
   sbc hl,de
-  ret c
+  jr c,pUnmark
   add hl,de
   ld de,(High)
   or a
   sbc hl,de
-  ret nc
+  jr nc,pUnmark
   ld de,Reverse
-  jp edMsg
+  call edMsg
+  or 1
+  ret
+pUnmark:
+  xor a
+  ret
 
 ; Count ASCII bytes before replacing
 ; the clipboard at the TPA ceiling.

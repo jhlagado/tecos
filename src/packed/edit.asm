@@ -12,6 +12,13 @@ pSwap:
   ld hl,(Low)
   ld (LowBack),hl
 pSwapTo:
+  ld hl,(PkTop)
+  ld de,(Low)
+  or a
+  sbc hl,de
+  jr c,pTopOk
+  ld (PkTop),de
+pTopOk:
   xor a
   ld (Staging),a
   ld hl,(High)
@@ -89,23 +96,57 @@ pCopyCh:
   jr nz,pCopyCh
   ret
 
+; Arriving leaves the draft unloaded.
+; The paint or the page lengths give
+; Len. Open and returns recentre.
+pFresh:
+  ld hl,$FFFF
+  ld (PkTop),hl
 pArrive:
-  ld hl,(Cursor)
-  call pkExpand
-  ld hl,PkLine
+  xor a
+  ld (Changed),a
+  ret
+
+; Load the draft on the first edit.
+pEdit:
+  call pText
+  ret nz
   ld de,Draft
   ld bc,256
   ldir
-  xor a
-  ld (Changed),a
-pClamp:
-  ld hl,Draft
+  ret
+
+; A row's length from its CR. HL kept.
+pLength:
+  push hl
   ld bc,256
   ld a,13
   cpir
   ld a,255
   sub c
+  pop hl
+  ret
+
+; Row text at HL: NZ for the draft, Z
+; for the record expanded at PkLine.
+pText:
+  ld hl,Draft
+  ld a,(Changed)
+  or a
+  ret nz
+  ld hl,(Cursor)
+  call pkExpand
+  ld hl,PkLine
+  xor a
+  ret
+
+pClamp:
+  ld hl,Draft
+pClampAt:
+  call pLength
   ld (Len),a
+pFit:
+  ld a,(Len)
   ld b,a
   ld a,(Pos)
   cp b
@@ -139,6 +180,7 @@ pInsert:
   call pSwap
   jp pShow
 pOrd:
+  call pEdit
   ld a,(Len)
   cp 255
   jp z,pLong
@@ -176,9 +218,6 @@ pChange:
   ld (hl),a
   ld a,b
   or a
-  push af
-  call pClamp
-  pop af
   jp z,pShow
   jp pRedraw
 
@@ -187,6 +226,7 @@ pRub:
   ld a,h
   or l
   jp nz,pKill
+  call pEdit
   ld a,(Pos)
   or a
   jr z,pJoin
@@ -239,7 +279,6 @@ pJoinCh:
   call pSwap
   ld a,(GoCol)
   ld (Pos),a
-  call pClamp
   jp pShow
 
 pSplit:
@@ -247,6 +286,7 @@ pSplit:
   ld a,h
   or l
   jp nz,pKill
+  call pEdit
   call pOne
   ld hl,Draft
   call pCopy

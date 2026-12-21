@@ -12,7 +12,7 @@ pNew:
   ld (hl),255
   inc hl
   call pSetEnd
-  jp pArrive
+  jp pFresh
 pSetEnd:
   ld (TextEnd),hl
   ld (hl),0
@@ -110,11 +110,13 @@ pEof:
   ld (Anchor),hl
   ld hl,TextBase
   ld (Cursor),hl
-  call pArrive
+  call pFresh
   ld hl,FileFCB
   jp docSet
 
 pCancel:
+  ld hl,$FFFF
+  ld (PkTop),hl
   push de
   ld a,(Loading)
   or a

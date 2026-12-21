@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {boot} from './res-boot.mjs'
+import {boot,cursorRow} from './res-boot.mjs'
 
 import {compiler} from './token-compiler.mjs'
 const s=JSON.parse(readFileSync('build/packed.json'))
@@ -34,7 +34,10 @@ function keys(text,stop=s.EDKEY){
   m.type(text)
   try{
     if(m.pc===s.EDKEY) m.runUntil(()=>m.pc!==s.EDKEY,1e5,'leave')
-    m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12,100e6,'keys '+text)
+    // Output through function 6 polls no keys, so the pause can
+    // already be waiting in edKey when the typed key is released.
+    const paused=()=>stop===s.EDPAUSE&&m.pc===s.EDKEY&&word(m.cpu.cpu.sp)===s.EDPAUSE+3
+    m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12||paused(),100e6,'keys '+text)
   }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
   const out=m.text(start)
   if(process.env.TRACE)console.log(JSON.stringify([text,word(s.CURSOR),word(s.TEXTEND),m.read(s.LEN),out.slice(-120)]))
@@ -44,7 +47,18 @@ keys('BASE T\r')
 keys('\x12',s.EDPAUSE)
 keys(' ')
 const esc='\x1b[',home=esc+'H',end=esc+'F',down=esc+'B',up=esc+'A'
-const draft=()=>Buffer.from(Array.from({length:m.read(s.LEN)},(_,i)=>m.read(s.DRAFT+i))).toString()
+// The cursor row. Arriving on a row leaves the draft unloaded.
+const draft=()=>cursorRow(m,s)
+// Deliver a key and run to PC without waiting for the key's release.
+// Editor output no longer polls the keyboard, so a program can reach
+// PC before anything notices the release.
+function press(ch,pc,budget,what){
+  m.enqueueInput(ch,'matrix')
+  for(const end=m.cycles+budget;m.pc!==pc;m.step()){
+    if(m.cycles>end)throw Error('no '+what)
+    m.pumpInput()
+  }
+}
 function save(want){
   keys('\x13OUT.BAS\r')
   const file=Buffer.from(disk.read('OUT.BAS'))
@@ -156,8 +170,7 @@ keys(' ')
 // Inject a failed BDOS rename during implicit close at END.
 keys('\x0fCLOSE.BAS\r')
 const before=[draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)]
-m.type('\x12')
-m.runUntil(()=>m.pc===s.IORENAME,10e6,'implicit close')
+press('\x12',s.IORENAME,10e6,'implicit close')
 m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,5000,'rename call')
 assert.equal(word(m.pc+1),s.IOFILE)
 m.cpu.cpu.a=255
@@ -168,8 +181,7 @@ assert.deepEqual([draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)],before)
 assert.match(keys('\x12',s.EDPAUSE),/Edit/)
 keys(' ')
 keys('\x0fLOOP.BAS\r')
-m.type('\x12')
-m.runUntil(()=>m.pc===s.RUNLINE,5e6,'loop')
+press('\x12',s.RUNLINE,5e6,'loop')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,true)
 m.runUntil(()=>m.pc===s.BRSTOP,5e6,'break')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,false)

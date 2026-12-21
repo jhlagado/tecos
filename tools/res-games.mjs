@@ -79,8 +79,12 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   run.saved=true
   const hits=[]
   const t=m.output.length
-  m.type('\x12')
+  // Queue Ctrl-R rather than wait for its release: editor output no
+  // longer polls the keyboard, so the program can reach line 50
+  // before anything notices the release.
+  m.enqueueInput('\x12','matrix')
   const until=m.cycles+200e6
+  while(!m.read(s.RUNNING)&&m.cycles<until){m.pumpInput();m.step()}
   while(m.pc!==s.EDPAUSE && m.pc!==s.EDKEY && m.cycles<until){
     if(m.pending?.length)m.pumpInput()
     if(m.pc===s.RUNSTMT){

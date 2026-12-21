@@ -5,6 +5,10 @@ PkState   EQU   BzStack+320
 PkLine    EQU   PkState+57
 PkSrc     EQU   PkLine+256
 PkCanon   EQU   PkSrc+256
+; The page: top row and row lengths,
+; above the expander's 768 bytes.
+PkTop     EQU   PkCanon+768
+PkLens    EQU   PkTop+2
 ; Between LastNo and NStart. Include
 ; type state in scanner transactions.
 PkTypes   EQU   LoadTop+41

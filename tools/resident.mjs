@@ -176,6 +176,18 @@ Clip:     DW    0
 edShow:
   jp pShow
 edPos:`)
+    // Editor output goes through function 6 a byte at a time.
+    patch('editor','edMsg:\n  ld c,9\n  jp 5',`edMsg:
+  ld a,(de)
+  cp '$'
+  ret z
+  push de
+  ld e,a
+  ld c,6
+  call 5
+  pop de
+  inc de
+  jr edMsg`)
     patch('editor',/^MsgBad:.*\n/m,'')
     patch('editor',/^ScanPtr:.*\n/m,'')
     patch('editor',/edCheck:[^]*?edReset:/,'edReset:')
@@ -209,7 +221,8 @@ bcAt:`)
     execFileSync(process.execPath,[resolve('tools/res-link.mjs'),tas,resolve(process.argv[4])],{cwd:dir,stdio:'inherit'})
     const bytes=readFileSync(join(dir,'out')),s=JSON.parse(readFileSync(join(dir,'map')))
     assert(s.FILEEND<=s.DRAFT)
-    assert(s.PKCANON+768<=s.BZSTKTOP-512)
+    assert(s.PKCANON+768<=s.PKTOP&&s.PKLENS===s.PKTOP+2)
+    assert(s.PKLENS+24<=s.BZSTKTOP-512)
     assert.equal(bytes.length,s.FILEEND-256)
     return {s,bytes}
   })

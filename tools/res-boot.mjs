@@ -19,3 +19,26 @@ export function boot(replacements={}) {
   m.command('CD A:BASIC')
   return {m,disk}
 }
+
+// The packed editor's cursor row: the draft once the row has changed,
+// otherwise the record expanded by the editor's own pkExpand, run as a
+// subroutine from the idle editor with every register restored.
+export function cursorRow(m,s){
+  const word=p=>m.read(p)+256*m.read(p+1)
+  const len=n=>Buffer.from(Array.from({length:n},(_,i)=>m.read(s.DRAFT+i))).toString('latin1')
+  if(m.read(s.CHANGED))return len(m.read(s.LEN))
+  const cpu=m.cpu.cpu,ret=cpu.pc,sp=cpu.sp
+  const keep=Object.entries(cpu).filter(([k,v])=>typeof v!=='object'||/^flags/.test(k)).map(([k,v])=>[k,typeof v==='object'?{...v}:v])
+  cpu.sp=sp-2
+  m.write(sp-2,ret&255)
+  m.write(sp-1,ret>>8)
+  const at=word(s.CURSOR)
+  Object.assign(cpu,{pc:s.PKEXPAND,h:at>>8,l:at&255})
+  m.runUntil(()=>m.pc===ret&&cpu.sp===sp,50e6,'pkExpand')
+  for(const [k,v] of keep)
+    if(typeof v==='object')Object.assign(cpu[k],v)
+    else cpu[k]=v
+  let n=0
+  while(m.read(s.PKLINE+n)!==13)n++
+  return Buffer.from(Array.from({length:n},(_,i)=>m.read(s.PKLINE+i))).toString('latin1')
+}

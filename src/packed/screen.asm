@@ -1,10 +1,14 @@
 Draft     EQU   BzStack+64
 KeyCopy   EQU   PkSrc
 
-; Render a page containing the active
-; row. Only the current draft survives
-; a redraw. Other rows stream through
-; the shared spelling buffer.
+HShift    EQU   PageX
+PRow      EQU   Column
+
+; Paint rows 2 to Height and note each
+; row's length. The title ends in CR
+; LF. The top row stays while the
+; cursor is on its page. The cursor row
+; is drawn last, in its window.
 pShow:
   ld sp,BzStkTop
   ld c,0
@@ -30,34 +34,16 @@ pTitle:
   call edMsg
   ld de,Header
   call edMsg
-  ld hl,(Cursor)
-  ld a,(Height)
-  dec a
-  srl a
-  ld b,a
-  ld c,2
-pUpPage:
-  push bc
-  call pPrior
-  pop bc
-  jr z,pFirst
-  inc c
-  djnz pUpPage
-pFirst:
-  ld a,c
-  ld (Row),a
-  ld a,(Height)
-  dec a
-  ld b,a
+  call pTop
   call pRange
+  ld hl,(PkTop)
+  ld a,2
 pPaint:
-  push bc
+  ld (PRow),a
   push hl
+  cp 2
   ld de,Newline
-  call edMsg
-  pop hl
-  push hl
-  call pMark
+  call nz,edMsg
   pop hl
   push hl
   ld de,(Cursor)
@@ -68,55 +54,54 @@ pPaint:
   push hl
   call pkExpand
   ld hl,PkLine
-  call pDraw
-pBlank:
-  ld de,Normal
-  call edMsg
+  call pLength
+  ld b,a
+  ld a,(PRow)
+  call pSet
   pop hl
-  pop bc
-  push bc
+  push hl
+  call pMark
+  push af
+  ld hl,PkLine
+  call pDraw
+  pop af
+  ld de,Normal
+  call nz,edMsg
+pBlank:
+  pop hl
   call rowAfter
   call pAtEnd
-  pop bc
   jr z,pRedraw
-  djnz pPaint
-pRedraw:
-  ld a,1
-  call edPos
-  ld de,Erase
-  call edMsg
-  ld hl,(Cursor)
-  call pMark
-  ld a,(Width)
+  ld a,(Height)
   ld b,a
-  srl a
-  ld c,a
-  ld a,(Pos)
-  ld hl,Draft
-pWindow:
+  ld a,(PRow)
   cp b
-  jr c,pPlace
-  sub c
-  ld e,c
-  ld d,0
-  add hl,de
-  jr pWindow
-pPlace:
+  jr z,pRedraw
   inc a
-  push af
-  call pDraw
-  ld de,Normal
-  call edMsg
-  pop af
+  jr pPaint
+
+; Redraw the cursor row if its window
+; moved, then place the cursor.
+pRedraw:
+  call pRowOut
+pPlace:
+  call pWin
+  ld hl,HShift
+  cp (hl)
+  jr nz,pRedraw
+  ld a,e
+  inc a
   call edPos
 pWait:
   call edKey
+  cp 27
+  jp z,edEsc
+  ld hl,WantCol
+  ld (hl),255
   cp 8
   jp z,pRub
   cp 13
   jp z,pSplit
-  cp 27
-  jp z,edEsc
   cp 17
   jp z,edQuit
   cp 32
@@ -150,6 +135,95 @@ pCmd:
   jp z,pReplace
   jp pShow
 
+; Draw the cursor row from the draft or
+; its record, setting Len and HShift.
+pRowOut:
+  ld a,1
+  call edPos
+  ld de,Erase
+  call edMsg
+  ld hl,(Cursor)
+  call pMark
+  push af
+  call pText
+  call pClampAt
+  ld a,(Row)
+  call pSet
+  call pWin
+  ld (HShift),a
+  ld e,a
+  ld d,0
+  add hl,de
+  call pDraw
+  pop af
+  ret z
+  ld de,Normal
+  jp edMsg
+
+; A window start and E screen column
+; for Pos. The window moves by half.
+pWin:
+  ld a,(Width)
+  ld b,a
+  srl a
+  ld c,a
+  ld a,(Pos)
+  ld d,a
+pWinCol:
+  cp b
+  jr c,pWinEnd
+  sub c
+  jr pWinCol
+pWinEnd:
+  ld e,a
+  ld a,d
+  sub e
+  ret
+
+; Keep the top row when the cursor is
+; within a page of it. Open, returns
+; and errors set PkTop to FFFFh.
+pTop:
+  ld hl,(Cursor)
+  ld de,(PkTop)
+  or a
+  sbc hl,de
+  jr c,pCentre
+  ex de,hl
+  ld a,(Height)
+  dec a
+  ld b,a
+  ld c,2
+pOnPage:
+  ld de,(Cursor)
+  or a
+  sbc hl,de
+  add hl,de
+  jr z,pRowIs
+  call rowAfter
+  inc c
+  djnz pOnPage
+pCentre:
+  ld hl,(Cursor)
+  ld a,(Height)
+  dec a
+  srl a
+  ld b,a
+  ld c,2
+pUpPage:
+  push bc
+  call pPrior
+  pop bc
+  jr z,pFirst
+  inc c
+  djnz pUpPage
+pFirst:
+  ld (PkTop),hl
+pRowIs:
+  ld a,c
+  ld (Row),a
+  ret
+
 pDraw:
   ld a,(Width)
   ld b,a
@@ -172,12 +246,25 @@ pPut:
   djnz pChar
   ret
 
+; HL at the length of screen row A.
+pSlot:
+  ld hl,PkLens-2
+  add a,l
+  ld l,a
+  ret nc
+  inc h
+  ret
+pSet:
+  push hl
+  call pSlot
+  ld (hl),b
+  pop hl
+  ret
+
 edArrow:
   ld a,(KeyArg)
   cp 5
   jr nz,pNormal
-  ld hl,0
-  ld (Anchor),hl
   ld a,(NavKey)
   cp 'D'
   jr z,pToStart
@@ -204,11 +291,9 @@ pToStart:
 pNormal:
   ld a,(NavKey)
   cp 'A'
-  jr z,pTravel
+  jp z,pTravel
   cp 'B'
-  jr z,pTravel
-  ld hl,0
-  ld (Anchor),hl
+  jp z,pTravel
   cp 'H'
   jr z,pHome
   cp 'F'
@@ -217,6 +302,8 @@ pNormal:
   jr z,pRight
   cp 'D'
   jr z,pLeft
+  ld hl,0
+  ld (Anchor),hl
   jp pWait
 pHome:
   xor a
@@ -227,7 +314,7 @@ pLast:
 pLeft:
   ld a,(Pos)
   or a
-  jp z,pAcrossL
+  jr z,pAcrossL
   dec a
   jr pAt
 pRight:
@@ -235,14 +322,42 @@ pRight:
   ld b,a
   ld a,(Pos)
   cp b
-  jp z,pAcrossR
+  jr z,pAcrossR
   inc a
+
+; Move within the row. Only clearing a
+; selection needs the page.
 pAt:
   ld (Pos),a
-  ld hl,0
-  ld (Anchor),hl
-  call pClamp
-  jp pShow
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  ld hl,(Cursor)
+  jp nz,pGo
+  ld a,255
+  ld (WantCol),a
+  jp pPlace
+pAcrossL:
+  ld hl,(Cursor)
+  call pPrior
+  jr z,pHome
+  push hl
+  call pFlush
+  pop hl
+  ld a,255
+  ld (Pos),a
+  jp pGo
+pAcrossR:
+  ld hl,(Cursor)
+  call rowAfter
+  call pAtEnd
+  jr z,pLast
+  call pFlush
+  ld hl,(Cursor)
+  call rowAfter
+  xor a
+  ld (Pos),a
+  jp pGo
 
 edPgUp:
   ld a,'A'
@@ -253,7 +368,27 @@ pPage:
   ld (NavKey),a
   ld a,5
   ld (KeyArg),a
+
+; Vertical moves keep WantCol. A plain
+; step from a clean row with nothing
+; selected moves only the cursor.
 pTravel:
+  ld hl,WantCol
+  ld a,(hl)
+  inc a
+  jr nz,pWant
+  ld a,(Pos)
+  ld (hl),a
+pWant:
+  ld a,(hl)
+  ld (Pos),a
+  ld a,(KeyArg)
+  ld hl,(Anchor)
+  or h
+  or l
+  ld hl,Changed
+  or (hl)
+  jr z,pVert
   call pFlush
   ld hl,(Cursor)
   ld a,(KeyArg)
@@ -294,13 +429,93 @@ pUp:
 pNext:
   pop bc
   djnz pStep
-  jr pGo
+  push bc
 pStop:
   pop bc
+  jr pGoV
 pGo:
+  ld a,255
+  ld (WantCol),a
+  ld de,0
+  ld (Anchor),de
+pGoV:
   ld (Cursor),hl
   call pArrive
   jp pShow
+
+; Leave a shifted row at offset 0, then
+; step. At a page edge scroll one row
+; below the title and draw the new row.
+pVert:
+  ld a,(HShift)
+  or a
+  jr z,pFrom
+  xor a
+  ld (Pos),a
+  call pRowOut
+  ld a,(WantCol)
+  ld (Pos),a
+pFrom:
+  ld hl,(Cursor)
+  ld a,(NavKey)
+  cp 'A'
+  jr z,pVUp
+  call rowAfter
+  call pAtEnd
+  jr z,pVStay
+  ld (Cursor),hl
+  ld a,(Height)
+  ld hl,Row
+  cp (hl)
+  jr z,pScrUp
+  inc (hl)
+  jr pVRow
+pVUp:
+  call pPrior
+  jr z,pVStay
+  ld (Cursor),hl
+  ld hl,Row
+  ld a,2
+  cp (hl)
+  jr z,pScrDn
+  dec (hl)
+pVRow:
+  ld a,(hl)
+  call pSlot
+  ld a,(hl)
+  ld (Len),a
+pVStay:
+  call pFit
+  jp pPlace
+
+; Rows move by one in the 24 lengths.
+pScrUp:
+  ld hl,(PkTop)
+  call rowAfter
+  ld (PkTop),hl
+  ld hl,PkLens+1
+  ld de,PkLens
+  ld bc,23
+  ldir
+  ld a,'M'
+  jr pScroll
+pScrDn:
+  ld hl,(Cursor)
+  ld (PkTop),hl
+  ld hl,PkLens+22
+  ld de,PkLens+23
+  ld bc,23
+  lddr
+  ld a,'L'
+pScroll:
+  push af
+  ld de,Line2
+  call edMsg
+  pop af
+  ld e,a
+  ld c,6
+  call 5
+  jp pRedraw
 
 ; Fresh address binding, no unlink.
 pRun:
@@ -360,7 +575,7 @@ pReturn:
   call pkUndo
   ld hl,(Win)
   ld (Clip),hl
-  jp pArrive
+  jp pFresh
 
 NavKey:   DB    0
 KeyArg:   DB    0
@@ -369,21 +584,4 @@ Dupl:     DB    "Duplicate label$"
 Missing:  DB    "Missing label$"
 Normal:   DB    27,"[0m$"
 Reverse:  DB    27,"[7m$"
-
-pAcrossL:
-  call pFlush
-  ld hl,(Cursor)
-  call pPrior
-  jp z,pShow
-  ld a,255
-  ld (Pos),a
-  jp pGo
-pAcrossR:
-  call pFlush
-  ld hl,(Cursor)
-  call rowAfter
-  call pAtEnd
-  jp z,pShow
-  xor a
-  ld (Pos),a
-  jp pGo
+Line2:    DB    27,"[2;1H",27,"[$"

@@ -3,10 +3,13 @@
 // Parts: keys:DOC:EDITOR (DOC is TEST, LIFE, BOUNCE or NEAR, EDITOR
 // release or packed), expand, prior, find, defects. Each part runs
 // twice in fresh sessions, must match, and is merged into OUT.json.
+// screen walks LIFE and BOUNCE, comparing every cell after each key
+// with a host rendering of the saved source.
 import assert from 'node:assert/strict'
 import {readFileSync as read,writeFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {boot} from './res-boot.mjs'
+import {execFileSync} from 'node:child_process'
+import {boot,cursorRow} from './res-boot.mjs'
 
 const [,,,out,...parts]=process.argv
 const hash=b=>createHash('sha256').update(b).digest('hex')
@@ -16,7 +19,6 @@ const eds={
   packed:{s:JSON.parse(read('build/packed.json')),com:read('build/packed.com')}
 }
 assert.equal(hash(eds.release.com),pinned)
-assert.equal(eds.packed.com.length,23173)
 const P=eds.packed.s
 
 // The near-capacity listing res-editor builds: 12 bytes free.
@@ -114,10 +116,7 @@ function session(name,files,doc){
   const word=p=>m.read(p)+256*m.read(p+1)
   // The cursor row and column as each editor holds them.
   function where(){
-    if(s.DRAFT){
-      const len=m.read(s.LEN)
-      return {text:Buffer.from(Array.from({length:len},(_,i)=>m.read(s.DRAFT+i))).toString('latin1'),col:m.read(s.POS),at:word(s.CURSOR)}
-    }
+    if(s.DRAFT)return {text:cursorRow(m,s),col:m.read(s.POS),at:word(s.CURSOR)}
     const cur=word(s.CURSOR)
     let a=cur,b=cur
     while(a>s.TEXTBASE&&m.read(a-1)!==13)a--
@@ -171,6 +170,8 @@ function keysPart(doc,name){
     sample('home',K.home)
     sample('down',K.down)
     sample('up',K.up)
+    sample('downAgain',K.down)
+    sample('upAgain',K.up)
     back()
     key(K.home)
     sample('end',K.end)
@@ -192,17 +193,16 @@ function keysPart(doc,name){
     else sample('join',K.bs)
     sample('pgDn',K.pgDn)
     sample('pgUp',K.pgUp)
-    // The release moves the cursor inside a fixed page. The packed
-    // editor recentres on every key, so it has no page edge to cross.
+    // Both editors keep the page while the cursor is on it. Cross
+    // its bottom and top edges where the document allows.
     r.downAtPageBottom=null
     r.upAtPageTop=null
-    if(name==='release'){
-      const H=e.m.read(s.HEIGHT),row=()=>e.m.read(s.ROW)
-      for(let i=0;i<40&&row()<H;i++){const was=e.word(s.CURSOR);key(K.down);if(e.word(s.CURSOR)===was)break}
-      if(row()===H)sample('downAtPageBottom',K.down)
-      for(let i=0;i<40&&row()>2;i++)key(K.up)
-      if(row()===2&&e.word(s.LINEPTR)!==s.TEXTBASE)sample('upAtPageTop',K.up)
-    }
+    const H=e.m.read(s.HEIGHT),row=()=>e.m.read(s.ROW)
+    const top=()=>e.word(name==='release'?s.LINEPTR:s.CURSOR)
+    for(let i=0;i<40&&row()<H;i++){const was=e.word(s.CURSOR);key(K.down);if(e.word(s.CURSOR)===was)break}
+    if(row()===H)sample('downAtPageBottom',K.down)
+    for(let i=0;i<40&&row()>2;i++)key(K.up)
+    if(row()===2&&top()!==s.TEXTBASE)sample('upAtPageTop',K.up)
     r.final=where().text.slice(0,24)
     out[pos]=r
   }
@@ -327,20 +327,106 @@ function defectsPart(){
   return r
 }
 
+// Walk a listing with cursor keys and compare the screen after each
+// key with a host rendering of the saved source. The host keeps its
+// own top row, cursor, column and preferred column from the keys.
+function screenPart(){
+  const out={}
+  for(const doc of ['LIFE','BOUNCE']){
+    const e=session('packed',{[doc+'.BAS']:fileOf(doc)},doc)
+    const {m,s,key,word}=e
+    const W=m.read(s.WIDTH),H=m.read(s.HEIGHT),{cols}=m.tmsLayout()
+    const rows=fileOf(doc).toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/)
+    const last=rows.length-1,len=i=>rows[i].length
+    const at=[]
+    for(let p=s.TEXTBASE;p!==word(s.TEXTEND);p+=m.read(p)||2+256*m.read(p+1)+m.read(p+2)){
+      at.push(p)
+      assert(at.length<=rows.length,doc+' row count')
+    }
+    assert.equal(at.length,rows.length,doc+' rows')
+    const st={top:0,cur:0,pos:0,want:null}
+    const win=p=>{let x=p;while(x>=W)x-=W>>1;return p-x}
+    const page=()=>{if(st.cur<st.top||st.cur>st.top+H-2)st.top=Math.max(0,st.cur-(H-1>>1))}
+    const host={
+      left(){st.want=null;if(st.pos)st.pos--;else if(st.cur){st.cur--;st.pos=len(st.cur);page()}},
+      right(){st.want=null;if(st.pos<len(st.cur))st.pos++;else if(st.cur<last){st.cur++;st.pos=0;page()}},
+      home(){st.want=null;st.pos=0},
+      end(){st.want=null;st.pos=len(st.cur)},
+      down(){st.want??=st.pos;if(st.cur<last&&++st.cur>st.top+H-2)st.top++;st.pos=Math.min(st.want,len(st.cur))},
+      up(){st.want??=st.pos;if(st.cur&&--st.cur<st.top)st.top--;st.pos=Math.min(st.want,len(st.cur))}
+    }
+    const title=Array.from({length:cols},(_,x)=>m.cell(0,x))
+    // VDP row y is screen row y+1. The cursor is the one reversed cell.
+    function compare(){
+      const sh=win(st.pos),bad=[]
+      for(let y=0;y<24;y++)for(let x=0;x<cols;x++){
+        const r=st.top+y-1,off=r===st.cur?sh:0
+        const text=y===0||y>=H||r>last?'':rows[r].replaceAll('\t',' ').slice(off,off+W)
+        const c=m.cell(y,x),want=y===0?title[x]&127:(text.charCodeAt(x)||32)
+        const cursor=y===st.cur-st.top+1&&x===st.pos-sh
+        if((c&127)!==want||!!(c&128)!==cursor)bad.push([y+1,x+1,String.fromCharCode(c&127),String.fromCharCode(want),cursor])
+      }
+      const model={top:word(s.PKTOP),cursor:word(s.CURSOR),row:m.read(s.ROW),pos:m.read(s.POS),shift:m.read(s.HSHIFT)}
+      const expect={top:at[st.top],cursor:at[st.cur],row:st.cur-st.top+2,pos:st.pos,shift:sh}
+      return {cells:bad,model:JSON.stringify(model)===JSON.stringify(expect)?null:{model,expect}}
+    }
+    // A seeded script: runs of each key, long enough to reach both
+    // page edges and to cross the window on long rows.
+    let seed=doc==='LIFE'?1:2
+    const rnd=n=>((seed=(seed*1103515245+12345)%2147483648)>>16)%n
+    // Start with both page edges and a vertical walk from the end of
+    // a row, then mix.
+    const script=[...Array(40).fill('down'),...Array(45).fill('up'),
+      ...Array(20).fill('down'),'end',...Array(30).fill('down'),...Array(30).fill('up'),'home']
+    while(script.length<500){
+      const k=['down','down','up','up','right','left','home','end'][rnd(8)]
+      const n=k==='home'||k==='end'?1:k==='right'||k==='left'?1+rnd(60):1+rnd(30)
+      for(let i=0;i<n;i++)script.push(k)
+    }
+    const r={keys:script.length,counts:{},scrolls:0,windows:0,clamped:0,leftShifted:0,arrivedShifted:0,paints:0,mismatches:[]}
+    // The cursor appears at the first poll for a key.
+    e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
+    e.run(()=>e.idle(),1e8,'idle')
+    let first=compare()
+    if(first.cells.length||first.model)r.mismatches.push({after:'open',...first,cells:first.cells.slice(0,8)})
+    for(let i=0;i<script.length;i++){
+      const k=script[i],top=st.top,cur=st.cur,sh=win(st.pos),from=m.output.length
+      host[k]()
+      key(K[k])
+      r.counts[k]=(r.counts[k]??0)+1
+      if((k==='up'||k==='down')&&st.top!==top&&Math.abs(st.top-top)===1)r.scrolls++
+      if(win(st.pos)!==sh)r.windows++
+      if(k==='up'||k==='down'){
+        if(st.want>st.pos)r.clamped++
+        if(sh&&st.cur!==cur)r.leftShifted++
+        if(win(st.pos))r.arrivedShifted++
+      }
+      if(m.text(from).includes('\x1b[2J'))r.paints++
+      const c=compare()
+      if((c.cells.length||c.model)&&r.mismatches.length<5)
+        r.mismatches.push({key:i,keys:script.slice(Math.max(0,i-12),i+1).join(' '),...c,cells:c.cells.slice(0,8)})
+    }
+    out[doc]=r
+  }
+  return out
+}
+
 const report=existsSync(out)?JSON.parse(read(out)):{}
-report.images??={release:{bytes:eds.release.com.length,sha256:pinned,source:'BASE.COM pinned in Tecos test/inputs.json (basec 74da77f)'},
-  packed:{bytes:eds.packed.com.length,sha256:hash(eds.packed.com),source:'build/packed.com at token-program cdd8545'}}
+const head=execFileSync('git',['rev-parse','--short','HEAD']).toString().trim()
+report.images={release:{bytes:eds.release.com.length,sha256:pinned,source:'BASE.COM pinned in Tecos test/inputs.json (basec 74da77f)'},
+  packed:{bytes:eds.packed.com.length,sha256:hash(eds.packed.com),source:'build/packed.com at token-program '+head}}
 report.method=[
   'Cycles run from the edKey return that hands the editor its key to its next entry to edKey at the top of its stack. Later bytes of an escape sequence are read inside that span. 4,000 cycles are 1 ms.',
   'Keys are matrix presses as on the board: arrows are keys 3 to 6, Fn with an arrow gives PgUp, PgDn, Home and End, Shift-Down is Shift with key 4. The card ROM gives a plain arrow for Ctrl with an arrow, so the move to the bottom types ESC [ 1 ; 5 C.',
   'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J.',
   'pkExpand, pkSweep, pIndex and pPrior give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call.',
-  'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. The page-edge keys exist only in the release: the packed editor recentres on every key.',
+  'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
+  'screen walks LIFE and BOUNCE with a seeded script of Left, Right, Home, End, Up and Down. After each key every cell of the displayed VDP table, its reverse bit (the cursor) and the editor model (top row, cursor, row, column, window) are compared with a host rendering of the saved source from the host\'s own top row, cursor, column and preferred column.',
   'The release is BASE.COM pinned in Tecos test/inputs.json, installed over the BAZ.COM still on dist/starter.img. Each part ran twice in fresh sessions and the results were identical.']
 let failed=0
 for(const part of parts){
   const [kind,doc,name]=part.split(':')
-  const fn={keys:()=>keysPart(doc,name),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart}[kind]
+  const fn={keys:()=>keysPart(doc,name),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
   const t=Date.now()
   try{
     const a=fn(),b=fn()
