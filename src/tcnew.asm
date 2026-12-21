@@ -122,6 +122,7 @@ twin:
   ld de,DNm
   ld bc,11
   ldir
+  call ask       ; shown while it runs
   xor a          ; Z, NC
   ret
 

@@ -75,6 +75,22 @@ function op(m, key) {
 const f5 = (m) => op(m, KEY.COPY);
 const prompt = (src, typed = src) => [pad(`Copy ${src}`), pad(`to   ${typed}_`), pad("on   B:WORK"), pad("Enter yes  Esc no")];
 
+/** The LCD as TC starts on the copy's file while F runs. */
+function during(m, f) {
+  const step = m.step.bind(m), at = tcSym("OPONE");
+  let seen;
+  m.step = () => {
+    if (m.pc === at) seen ??= rows(m);
+    return step();
+  };
+  try {
+    f();
+  } finally {
+    m.step = step;
+  }
+  return seen;
+}
+
 /** F5 on the cursor's or marked file, its name replaced by NAME, then Enter: the costs. */
 function copyAs(m, name, rub = 12) {
   f5(m);
@@ -130,7 +146,9 @@ test("BIG.DAT copies to BIG2.DAT with its exact bytes across extents", () => {
   const before = image.slice();
   const m = onB(image);
   to(m, "BIG.DAT");
-  const t = copyAs(m, "BIG2.DAT");
+  let t;
+  const shown = during(m, () => (t = copyAs(m, "BIG2.DAT")));
+  assert.deepEqual(shown, [pad("Copy BIG.DAT"), pad("from B:WORK"), pad("to   B:WORK"), pad("")], "the copy screen while it runs");
   cost("BIG2.DAT from BIG.DAT, 300 records", t);
   assert.ok(tcSym("STKTOP") - t.sp <= 64, "within TC's stack");
   assert.equal(rows(m)[3], noteRow("Copied"));
@@ -244,6 +262,30 @@ test("a full directory and a full disk refuse the copy with the card's files as 
     same(image, before);
     quit(m);
   }
+});
+
+test("an existing C.$$$ and a source X.$$$ give Exists with nothing written, and A.TXT copies to A.$$$", () => {
+  for (const [extra, src, dst] of [[{ "C.$$$": B_TXT }, "A.TXT", "C.TXT"], [{ "X.$$$": B_TXT }, "X.$$$", "X.TXT"]]) {
+    const image = card(extra);
+    const before = image.slice();
+    const m = onB(image);
+    to(m, src);
+    const w = cardWrites(m);
+    copyAs(m, dst);
+    assert.equal(rows(m)[3], noteRow("Exists"), `${src} to ${dst}`);
+    assert.equal(w.blocks.length, 0, `${src} to ${dst}: no block written`);
+    assert.ok(Buffer.from(image).equals(Buffer.from(before)), `${src} to ${dst}: the card's image`);
+  }
+  const image = card();
+  const before = image.slice();
+  const m = onB(image);
+  to(m, "A.TXT");
+  copyAs(m, "A.$$$");
+  assert.equal(rows(m)[3], noteRow("Copied"));
+  const { "A.$$$": made, ...rest } = filesOf(image, "B");
+  assert.ok(made.equals(Buffer.from(A_TXT)), "A.TXT's exact bytes");
+  assert.deepEqual(rest, filesOf(before, "B"), "no A.$$0 left, the rest as before");
+  assert.equal(state(m, 0).cursor, "A.$$$");
 });
 
 /**
