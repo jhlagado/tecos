@@ -425,15 +425,22 @@ SVROW:
   ld b,a         ; cut at the edge
 
 SVROW1:
-  ld a,b
-  or a
-  ret z          ; nothing: A=0, NC
   push hl        ; the text
   push de        ; row, column
   push bc        ; count
   call CURHIDE
   pop bc
   pop de
+  ld a,e
+  add a,b
+  ld h,a         ; column after the run
+  ld l,d
+  ld (VROW),hl   ; the cursor there
+  pop hl
+  ld a,b
+  or a
+  ret z          ; B=0: A=0, NC
+  push hl
   push de
   push bc
   ld b,d
@@ -441,12 +448,9 @@ SVROW1:
   pop bc
   pop de
   ld a,e
-  call LBADR     ; HL=LINEBUF+E, keeps A
-  add a,b
-  ld (VCOL),a    ; after the run
-  ld a,d
-  ld (VROW),a
-  ex de,hl       ; DE: the cells
+  call LBADR     ; HL=LINEBUF+E
+  ex de,hl       ; DE: the cells, H=row
+  ld a,h
   pop hl         ; HL: the text
   ld c,b
   ld b,0

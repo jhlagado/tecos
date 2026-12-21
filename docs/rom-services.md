@@ -1,6 +1,6 @@
 # The ROM table and the hardware services
 
-This candidate implements ABI 6.11. The ROM header at `C003h` identifies the ABI.
+This candidate implements ABI 6.12. The ROM header at `C003h` identifies the ABI.
 Call `TEC_SVC` at `BF40h` in classic RAM, with C selecting a service from
 0 to 31.
 The first nine operate the hardware. The others cover volumes, the display
@@ -10,7 +10,7 @@ drive prompt, and service 31 writes a run of cells on the display. Slot 15 is re
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,237 bytes (`tecos`) and has 147 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,239 bytes (`tecos`) and has 145 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -93,7 +93,7 @@ these services, as `SHELL.COM` does.
 | 20, `TN_PRMPT` | E = drive number, 0 for A | Prints the drive and its volume label. Cold boot and mount update the label in RAM. |
 | 29, `TN_RES` | B selects load (0), unload (1) or query (2) | Foreground supervisor with interrupts disabled. Load uses DE for a 36-byte FCB and HL for the exclusive protected end. Unload requires the expected top in HL. Returns the actual top in HL and removal generation in B. See [abi.inc](../src/abi.inc) for callback exclusions and result registers. |
 | 30, `TN_FRESH` | None | The ROM prints no new row before the next prompt or echoed piece, once. For a program that clears the screen as it leaves, as the starter shell's `CLS` does. Returns A = 0 with carry clear and keeps BC, DE and HL. Added at ABI 6.9. |
-| 31, `TN_ROW` | HL = the cells, B = their count, D = row, E = column | Writes the bytes as cells, as they are: no control or escape handling, no wrap and no scroll, cut at the right edge. Bit 7 shows a cell reversed. The cursor goes after the last cell written, hidden until the next key wait, so function 6 or BIOS `CONOUT` output may follow. It reads the row, places the cells and writes the row back through the display's driver, so a 79-cell row on the VDP takes about 7,400 T-states against about 133,000 through function 6. B = 0 writes nothing. A display console only: on the serial terminal, or with the VDP claimed by a program, it returns `TN_ENODV` with carry. A row or column off the screen returns `TN_EBAD` with carry. Changes AF, BC, DE and HL. Added at ABI 6.11. |
+| 31, `TN_ROW` | HL = the cells, B = their count, D = row, E = column | Writes the bytes as cells, as they are: no control or escape handling, no wrap and no scroll, cut at the right edge. Bit 7 shows a cell reversed. The cursor goes after the last cell written, hidden until the next key wait, so function 6 or BIOS `CONOUT` output may follow. It reads the row, places the cells and writes the row back through the display's driver, so a 79-cell row on the VDP takes about 7,400 T-states against about 133,000 through function 6. B = 0 writes nothing and puts the cursor at row D, column E, with the same range checks (ABI 6.12). A display console only: on the serial terminal, or with the VDP claimed by a program, it returns `TN_ENODV` with carry. A row or column off the screen returns `TN_EBAD` with carry. Changes AF, BC, DE and HL. Added at ABI 6.11. |
 
 ## Retired services
 
@@ -391,7 +391,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->147<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->145<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector; a multiply, a 32 ÷ 16

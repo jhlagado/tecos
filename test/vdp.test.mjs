@@ -265,7 +265,7 @@ const row = (m, text, r, c, count = text.length) => {
 };
 const cursor = (m) => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
 
-test("TN_ROW writes a run of cells at a row and column, cut at the edge, and leaves the cursor after it (ABI 6.11)", () => {
+test("TN_ROW writes a run of cells at a row and column, cut at the edge, and leaves the cursor after it (ABI 6.11), and B=0 places the cursor (ABI 6.12)", () => {
   const m = start(at(80));
   assert.equal(m.read(m.sym("VWID")), 80);
   const before = m.screen(80);
@@ -283,9 +283,15 @@ test("TN_ROW writes a run of cells at a row and column, cut at the edge, and lea
   assert.equal(row(m, "WXYZ", 7, 78).a, 0);
   assert.equal(m.screen(80)[7].slice(76), "  WX");
   assert.deepEqual(cursor(m), [7, 80]);
-  // Nothing to write: accepted, nothing moved.
-  assert.deepEqual([row(m, "Q", 8, 0, 0).a, cursor(m)], [0, [7, 80]]);
-  assert.equal(m.screen(80)[8].charAt(0), before[8].charAt(0));
+  // Nothing to write: accepted, nothing written, and the cursor at the row and column (ABI 6.12).
+  const kept = m.screen(80);
+  assert.deepEqual([row(m, "Q", 8, 4, 0).a, cursor(m)], [0, [8, 4]]);
+  assert.deepEqual(m.screen(80), kept, "no cell changed");
+  assert.equal(m.read(m.sym("VCURV")), 0, "the cursor hidden until the next key wait");
+  for (const [r, c] of [[24, 0], [0, 80]]) {
+    const out = row(m, "Q", r, c, 0);
+    assert.deepEqual([out.a, out.carry, cursor(m)], [ABI.TN_EBAD, 1, [8, 4]], `B=0 at row ${r}, column ${c}: refused, cursor kept`);
+  }
   // Off the screen: refused.
   for (const [r, c] of [[24, 0], [0, 80], [200, 3]]) {
     const out = row(m, "Q", r, c);
