@@ -20,41 +20,75 @@ function frame(body, variant) {
   return [255, ...word(body.length+3), ...body]
 }
 
-function encodeRow(row, tail, variant, numeric, front) {
-  if (row.raw !== undefined) {
-    const data = [...word(raw), ...Buffer.from(row.raw,'ascii')]
-    if (front && data.length+1 > 254) return [255,...word(data.length+5),0,0,...data]
-    return frame(data,variant)
-  }
+// Both the counter and writer see exactly the same token emissions.
+function emit(row,variant,numeric,put) {
   const {number, tokens} = row
   assert(number < 64000)
-  const body = word(number)
+  put(...word(number))
   const refs = new Map(), fused = new Set()
   destinations(tokens, (j, n, i) => {
     refs.set(j,n)
     if (variant >= 2 && j === i+1 && [0x89,0x8d].includes(tokens[i].tag)) fused.add(i)
   })
   tokens.forEach(({tag,payload}, i) => {
-    if (fused.has(i)) body.push(tag === 0x89 ? jump : sub)
+    if (fused.has(i)) put(tag === 0x89 ? jump : sub)
     else if (refs.has(i)) {
-      if (!fused.has(i-1)) body.push(reference)
-      body.push(...word(refs.get(i)), 0, 0)
+      if (!fused.has(i-1)) put(reference)
+      put(...word(refs.get(i)), 0, 0)
     } else if (tag === 8) {
-      if (variant === 3 && payload <= 255) body.push(small, payload)
-      else body.push(tag, ...word(payload))
-    } else if (tag <= 7 || tag === 9) body.push(tag,payload)
+      if (variant === 3 && payload <= 255) put(small, payload)
+      else put(tag, ...word(payload))
+    } else if (tag <= 7 || tag === 9) put(tag,payload)
     else if ([10,12,18,0x83,0x8f].includes(tag)) {
       assert(payload.length <= 255)
-      body.push(tag)
-      if (tag !== 0x8f) body.push(payload.length)
-      body.push(...Buffer.from(payload,'ascii'))
-      if (numeric && tag === 12) body.push(0,0,0,0)
-    } else if (tag === 0x96) body.push(tag,...Array(18).fill(0))
+      put(tag)
+      if (tag !== 0x8f) put(payload.length)
+      put(...Buffer.from(payload,'ascii'))
+      if (numeric && tag === 12) put(0,0,0,0)
+    } else if (tag === 0x96) put(tag,...Array(18).fill(0))
     else {
       assert(tag >= 32)
-      body.push(tag)
+      put(tag)
     }
   })
+}
+
+// Sparse variant with decimal caches. Count before requesting space,
+// then emit directly to the reserved interval. Raw text has no token zero.
+export function sparseRow(row, output) {
+  const rawLine = row.raw !== undefined
+  if (!output) {
+    let n = rawLine ? 2+row.raw.length : 1
+    if (!rawLine) emit(row,3,true,(...bytes) => { n += bytes.length })
+    return n+(n+1 <= 254 ? 1 : 3)
+  }
+  const size = output.length
+  const width = size <= 254 ? 1 : 3
+  output[0] = width === 1 ? size : 255
+  if (width === 3) output.writeUInt16LE(size,1)
+  if (rawLine) {
+    output.writeUInt16LE(raw,width)
+    output.write(row.raw,width+2,'ascii')
+  } else {
+    let p = width
+    emit(row,3,true,(...bytes) => {
+      output.set(bytes,p)
+      p += bytes.length
+    })
+    assert.equal(p,size-1)
+    output[p] = 0
+  }
+  return size
+}
+
+function encodeRow(row, tail, variant, numeric, front) {
+  if (row.raw !== undefined) {
+    const data = [...word(raw), ...Buffer.from(row.raw,'ascii')]
+    if (front && data.length+1 > 254) return [255,...word(data.length+5),0,0,...data]
+    return frame(data,variant)
+  }
+  const body = []
+  emit(row,variant,numeric,(...bytes) => body.push(...bytes))
   if (front && (tail.length || body.length+2 > 254)) {
     return [255,...word(6+tail.length+body.length),...word(tail.length),...tail,...body,0]
   }
