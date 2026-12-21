@@ -67,6 +67,11 @@ function convert(source) {
   const bytes = pack(input,3,true)
   const decoded = unpack(bytes)
   assert.equal(decoded.source,source)
+  for (const style of ['front','list']) {
+    const alt = unpack(pack(input,3,true,style))
+    assert.equal(alt.source,source)
+    assert.deepEqual(alt.records,decoded.records)
+  }
   const raw = []
   for (const [i,row] of decoded.records.entries()) {
     if (reasons[i]) {
