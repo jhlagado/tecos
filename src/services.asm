@@ -403,8 +403,9 @@ SVDRV2:
 ; the last cell, hidden until the next
 ; key wait. Serial or a claimed VDP:
 ; TN_ENODV. Off the screen: TN_EBAD.
-; B=0 writes nothing. Changes AF/BC/DE/
-; HL and driver registers.
+; B=0 writes nothing and puts the
+; cursor at D,E. Changes AF/BC/DE/HL
+; and driver registers.
 
 SVROW:
   ld a,(CONMOD)
