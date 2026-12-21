@@ -1,0 +1,221 @@
+// Experimental in-memory layouts. Feed the real tokeniser's captured output
+// into a byte writer, then recover text and operands from the bytes alone.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { destinations } from './token-audit.mjs'
+import { measure, restore, sample } from './token-formats.mjs'
+
+const word = n => {
+  assert(Number.isInteger(n) && n >= 0 && n <= 65535)
+  return [n & 255, n >> 8]
+}
+const layouts = ['full', 'short', 'branch', 'byte']
+const small = 11, reference = 13, jump = 16, sub = 17
+const raw = 65535
+
+function frame(body, variant) {
+  if (!variant) return [...word(body.length+2), ...body]
+  if (body.length+1 <= 254) return [body.length+1, ...body]
+  return [255, ...word(body.length+3), ...body]
+}
+
+function encodeRow(row, tail, variant, numeric) {
+  if (row.raw !== undefined) return frame([...word(raw), ...Buffer.from(row.raw,'ascii')], variant)
+  const {number, tokens} = row
+  assert(number < 64000)
+  const body = word(number)
+  const refs = new Map(), fused = new Set()
+  destinations(tokens, (j, n, i) => {
+    refs.set(j,n)
+    if (variant >= 2 && j === i+1 && [0x89,0x8d].includes(tokens[i].tag)) fused.add(i)
+  })
+  tokens.forEach(({tag,payload}, i) => {
+    if (fused.has(i)) body.push(tag === 0x89 ? jump : sub)
+    else if (refs.has(i)) {
+      if (!fused.has(i-1)) body.push(reference)
+      body.push(...word(refs.get(i)), 0, 0)
+    } else if (tag === 8) {
+      if (variant === 3 && payload <= 255) body.push(small, payload)
+      else body.push(tag, ...word(payload))
+    } else if (tag <= 7 || tag === 9) body.push(tag,payload)
+    else if ([10,12,0x83,0x8f].includes(tag)) {
+      assert(payload.length <= 255)
+      body.push(tag)
+      if (tag !== 0x8f) body.push(payload.length)
+      body.push(...Buffer.from(payload,'ascii'))
+      if (numeric && tag === 12) body.push(0,0,0,0)
+    } else if (tag === 0x96) body.push(tag,...Array(18).fill(0))
+    else {
+      assert(tag >= 32)
+      body.push(tag)
+    }
+  })
+  return frame([...body, 0, ...tail], variant)
+}
+
+function pack({records, dict, mode, modes, source}, variant, numeric = false) {
+  const flags = (numeric ? 16 : 0) + variant*2 + mode + (source.endsWith('\r') ? 8 : 0)
+  const bytes = [flags, ...dict]
+  for (const [i,row] of records.entries()) bytes.push(...encodeRow(row, modes[mode].tails[i], variant, numeric))
+  return Buffer.from([...bytes, 0, 0])
+}
+
+function unpack(buf) {
+  let p = 0, limit = buf.length
+  function take(n) {
+    assert(p+n <= limit, 'truncated record')
+    p += n
+    return buf.subarray(p-n,p)
+  }
+  const byte = () => take(1)[0]
+  const u16 = () => take(2).readUInt16LE()
+  const text = () => take(byte()).toString('ascii')
+  const flags = byte(), variant = (flags >> 1) & 3
+  assert(flags < 32)
+  const names = [0,1].map(() => Array.from({length:byte()}, text))
+  const caches = [], decimals = [], stubs = [], records = [], lines = [], sizes = []
+  for (;;) {
+    const start = p
+    let length = variant ? byte() : u16()
+    if (!length) {
+      if (variant) assert.equal(byte(),0)
+      assert.equal(p,buf.length)
+      break
+    }
+    if (variant && length === 255) length = u16()
+    sizes.push(length)
+    limit = start + length
+    assert(limit <= buf.length)
+    const number = u16()
+    if (number === raw) {
+      const line = take(limit-p).toString('ascii')
+      records.push({raw:line})
+      lines.push(line)
+    } else {
+      assert(number < 64000)
+      const tokens = []
+      for (;;) {
+        let tag = byte(), payload
+        if (!tag) break
+        if (tag === jump || tag === sub || tag === reference) {
+          if (tag !== reference) tokens.push({tag:tag === jump ? 0x89 : 0x8d})
+          tag = 8
+          payload = u16()
+          assert(payload < 64000)
+          caches.push(p)
+          take(2)
+        } else if (tag === small) {
+          tag = 8
+          payload = byte()
+        } else if (tag === 8) payload = u16()
+        else if (tag <= 7 || tag === 9) payload = byte()
+        else if (tag === 12 || tag === 14) {
+          assert(tag === 12 || (flags & 16))
+          tag = 12
+          const at = p-1
+          payload = text()
+          if (flags & 16) {
+            decimals.push([at,p])
+            take(4)
+          }
+        } else if (tag === 10 || tag === 0x83) payload = text()
+        else if (tag === 0x8f) {
+          const end = buf.subarray(p,limit).indexOf(0)
+          assert(end >= 0)
+          payload = take(end).toString('ascii')
+        } else if (tag === 0x96) {
+          stubs.push(p)
+          take(18)
+        }
+        else assert(tag >= 32)
+        tokens.push({tag,payload})
+      }
+      const row = {number,tokens}
+      records.push(row)
+      lines.push(restore(row,names,take(limit-p),flags & 1))
+    }
+    limit = buf.length
+  }
+  return { source:lines.join('\r') + (flags & 8 ? '\r' : ''), records, caches, decimals, stubs, sizes }
+}
+
+function check(name) {
+  const input = sample(name)
+  const projected = measure(name,input).layouts
+  const tokens = records => records.map(({number,tokens}) =>
+    [number, tokens.map(({tag,payload}) => [tag,payload])])
+  const expected = tokens(input.records)
+  const refs = input.records.flatMap(row => destinations(row.tokens))
+  const results = {}
+  for (const key of [...layouts,'cached']) {
+    const numeric = key === 'cached'
+    const variant = numeric ? 3 : layouts.indexOf(key)
+    const buf = pack(input,variant,numeric)
+    const result = unpack(buf)
+    if (!numeric) {
+      assert.equal(buf.length,projected[key].bytes)
+      assert.equal(Math.max(...result.sizes),projected[key].maxRow)
+    } else {
+      const count = input.records.flatMap(r => r.tokens).filter(t => t.tag === 12).length
+      assert.equal(result.decimals.length,count)
+      assert.equal(buf.length,projected.byte.bytes + 4*count)
+    }
+    assert.deepEqual(tokens(result.records),expected)
+    assert.equal(result.source,input.source)
+    assert.deepEqual(result.caches.map(p => buf.readUInt16LE(p-2)),refs)
+    results[key] = { bytes:buf.length, sha256:createHash('sha256').update(buf).digest('hex') }
+    for (const p of result.caches) buf.writeUInt16LE(0xffff,p)
+    for (const p of result.stubs) buf.fill(0xa5,p,p+18)
+    for (const [at,p] of result.decimals) {
+      buf[at] = 14
+      buf.writeUInt32LE(0x123400ff,p)
+    }
+    assert.deepEqual(unpack(buf),result)
+    assert.throws(() => unpack(buf.subarray(0,-1)), /truncated record/)
+  }
+  return { name, rows:expected.length, references:refs.length, results }
+}
+
+// Constructed operands exercise the record boundary independently of the
+// released scanner, which cannot import unnumbered and out-of-order rows.
+function edges() {
+  const unfinished = ['','  ', '42 PRINT "still typing', '   10\tgo', 'X'.repeat(255)]
+  const labels = [32767,32768,63999,0]
+  const records = [
+    ...unfinished.map(raw => ({raw})),
+    ...labels.map((n,i) => ({number:labels[(i+1)%labels.length],
+      tokens:[{tag:0x89},{tag:n > 32767 ? 12 : 8,payload:n > 32767 ? String(n) : n}]})),
+    {number:20,tokens:[{tag:0x8f,payload:' GOTO 100:REM'}]},
+    {number:30,tokens:[{tag:0x83,payload:' "GOTO 90:END",2'}]},
+    {number:40,tokens:[{tag:0x99},{tag:10,payload:'GoTo 50'}]},
+    {number:50,tokens:[{tag:0x99},{tag:12,payload:'1.25'}]},
+    {number:60,tokens:[{tag:0x99},{tag:8,payload:255},{tag:44},{tag:8,payload:256}]}
+  ]
+  const lines = [...unfinished, '32768 GOTO 32767','63999 GOTO 32768','0 GOTO 63999',
+    '32767 GOTO 0','20 REM GOTO 100:REM','30 DATA "GOTO 90:END",2',
+    '40 PRINT "GoTo 50"','50 PRINT 1.25','60 PRINT 255, 256']
+  const modes = [null,{tails:records.map(() => [])}]
+  for (const variant of layouts.keys()) {
+    for (const ending of ['', '\r']) {
+      const source = lines.join('\r') + ending
+      const buf = pack({records,dict:[0,0],mode:1,modes,source},variant,true)
+      const result = unpack(buf)
+      assert.equal(result.source,source)
+      assert.deepEqual(result.caches.map(p => buf.readUInt16LE(p-2)), labels)
+      assert.equal(result.decimals.length,1)
+      assert.equal(result.sizes[4],variant ? 260 : 259)
+      for (const p of result.caches) buf.writeUInt16LE(0x6000,p)
+      assert.equal(unpack(buf).source,source)
+    }
+  }
+  for (const n of [251,252]) {
+    const bytes = encodeRow({raw:'x'.repeat(n)},[],1,true)
+    assert.equal(bytes.length,n === 251 ? 254 : 257)
+    assert.equal(bytes[0],n === 251 ? 254 : 255)
+  }
+  assert.throws(() => encodeRow({number:64000,tokens:[]},[],1,true),assert.AssertionError)
+  return { labels, rawRows:unfinished.length, rows:records.length, cases:layouts.length*2 }
+}
+
+const examples = ['TIMES','LIFE','BOUNCE','CAVERNS'].map(check)
+console.log(JSON.stringify({ examples, edges:edges() },null,2))

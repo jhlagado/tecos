@@ -2,6 +2,7 @@
 // the tokens. Only the extra spelling and layout data is encoded here.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { destinations, listing } from './token-audit.mjs'
 
 const table = name => JSON.parse(readFileSync(new URL('../test/token-' + name + '.json', import.meta.url)))
@@ -48,7 +49,7 @@ function exceptions(parts, spans, spaced) {
   return Buffer.from(out)
 }
 
-function restore(row, names, tail, spaced) {
+export function restore(row, names, tail, spaced) {
   const parts = row.tokens.map(t => spelling(t, names))
   const spans = parts.map((part, i) => gap(parts, i, spaced) + part)
   for (let p = 0; p < tail.length;) {
@@ -63,7 +64,7 @@ function restore(row, names, tail, spaced) {
   return row.number + spans.join('')
 }
 
-function measure(name) {
+export function sample(name) {
   const { source, lines, probe } = listing(name)
   const { records, comments, slots, stream } = probe
   const names = [[], []]
@@ -110,6 +111,11 @@ function measure(name) {
     return { tails, bytes:tails.reduce((n,t) => n+t.length, 0) }
   })
   const mode = Number(modes[1].bytes < modes[0].bytes)
+  return { source, records, mode, dict, modes, inlineNames, stream, lines }
+}
+
+export function measure(name, input = sample(name)) {
+  const { source, records, mode, dict, modes, inlineNames, stream, lines } = input
   const fixed = dict.length + 1 + 2 // dictionary, spacing mode, EOF word
   const rows = records.map(({tokens}, r) => {
     const refs = new Set()
@@ -138,4 +144,5 @@ function measure(name) {
     dictionary:dict.length, inlineNames, tight:modes[0].bytes, spaced:modes[1].bytes,
     recoveredRows:lines.length, layouts }
 }
-console.log(JSON.stringify(['TIMES','LIFE','BOUNCE','CAVERNS'].map(measure),null,2))
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  console.log(JSON.stringify(['TIMES','LIFE','BOUNCE','CAVERNS'].map(name => measure(name)),null,2))
