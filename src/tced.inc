@@ -878,7 +878,7 @@ show:
 .send:
   ld hl,Rows
   ld bc,4        ; rows 0 to 3
-  call rowsOut
+  call txtOut
   ld a,(EdLeft)
   ld b,a
   ld a,(Col)

@@ -77,10 +77,18 @@ PRecs     EQU   PTmp+11
 Place     EQU   PRecs+2
 Repl      EQU   Place+1
 
+; The display: Term set for the GLCD
+; or the VDP, its columns and rows, and
+; the editor's cursor, 0Eh when shown.
+
+Term      EQU   Repl+1
+Size      EQU   Term+1
+CurOn     EQU   Size+2
+
 ; The editor's workspace. Its stack's
 ; deepest measured use is 20.
 
-EdMode    EQU   Repl+1
+EdMode    EQU   CurOn+1
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1

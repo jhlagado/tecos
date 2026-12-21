@@ -68,7 +68,7 @@ help:
 .glyphs:
   ld d,$40       ; first CGRAM byte
   ld bc,16*256+LCDDAT
-  jp cgWrite
+  jp cgSlots
 
 HelpTC:   DB    "F1 Help    F2 Rename"
   DB "F3 View    F4 Edit  "

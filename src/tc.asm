@@ -218,6 +218,12 @@ start:
   ld de,DEFDMA
   ld c,26        ; entries at 0080h
   call dosCall
+  call scrSet
+  jr z,.lcd
+  call clear
+  jr .glyphs     ; the LCD untouched
+
+.lcd:
   ld b,0         ; save and lend
   ld hl,LcdSave
   ld c,TN_LSAV
@@ -339,6 +345,9 @@ leave:
   ld e,0         ; the CCP's mode
   ld c,45
   call BDOS
+  ld a,(Term)
+  or a
+  jp nz,clear    ; the terminal's
   call cgFree    ; the prior CGRAM
   ld b,1
   ld hl,LcdSave
@@ -1372,6 +1381,9 @@ cgSave:
 ; hollow triangle and filled triangle.
 
 cgPut:
+  ld a,(Term)
+  or a
+  ret nz         ; not on the terminal
   ld d,$50
   ld hl,Glyphs
 
@@ -1395,6 +1407,14 @@ cgFree:
   ld hl,CgBuf
   ld d,$40
   ld bc,64*256+LCDDAT
+
+; B bytes from HL to CGRAM from D, on
+; the LCD only.
+
+cgSlots:
+  ld a,(Term)
+  or a
+  ret nz
 
 cgWrite:
   call cgAddr
