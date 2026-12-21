@@ -187,6 +187,29 @@ export function held(m) {
   for (let i = 0; i < 4000; i += 1) m.step();
 }
 
+/**
+ * Shift+Fn+4 as a person presses it: Shift and Fn held, then 4. The ROM keeps
+ * Fn and 4, so the byte stream is F4's. 4 and Fn go up once Tecos has the key,
+ * Shift once TC has dispatched the key and read the modifier row or, when TC
+ * never reads it, once TC or the editor waits again. Then run until UNTIL.
+ */
+export function shiftF4(m, until = waiting, budget = 400_000_000) {
+  const [key, fn] = KEY.EDIT, kblast = m.sym("KBLAST"), at = tcSym("MODON");
+  const set = (k, down) => m.tec1g.applyMatrixKey(k >> 3, k & 7, down);
+  set(KEY.SHIFT, true);
+  set(fn, true);
+  set(key, true);
+  m.runUntil(() => m.read(kblast) === key, 50_000_000, "Shift+Fn+4");
+  set(key, false);
+  set(fn, false);
+  m.runUntil(() => m.pc === tcSym("DISPATCH"), budget, "TC's dispatch of F4");
+  m.runUntil(() => [at, tcSym("CONIN"), edSym("CONIN")].includes(m.pc), budget, "TC's read of the modifier row");
+  if (m.pc === at) for (let i = 0; i < 4000; i += 1) m.step();
+  set(KEY.SHIFT, false);
+  m.runUntil(() => until(m), budget, "TC after Shift+Fn+4");
+  trace(m, "Shift+F4");
+}
+
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
 /**
  * With TC_TRACE set to a file, one line per key the helpers press: the LCD's
