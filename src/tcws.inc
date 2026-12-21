@@ -95,27 +95,18 @@ NewRec    EQU   NewOn+1
 ; The display: Term set for the GLCD
 ; or the VDP, its columns and rows, the
 ; editor's cursor, 0Eh when shown, and
-; MemTop, the TPA's end below the
-; terminal's shadow, SHAD bytes. XLim
-; is the first byte xlat changes, ShRow
-; and Lst the row and its last changed
-; cell, Parked set while the cursor
-; waits in the last cell.
+; XLim, the first byte xlat changes.
 
 Term      EQU   NewRec+ESIZE
 Size      EQU   Term+1
 CurOn     EQU   Size+2
-MemTop    EQU   CurOn+1
-XLim      EQU   MemTop+2
-ShRow     EQU   XLim+1
-Lst       EQU   ShRow+1
-Parked    EQU   Lst+1
+XLim      EQU   CurOn+1
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 46, with
 ; CONOUT on the GLCD or the VDP.
 
-EdMode    EQU   Parked+1
+EdMode    EQU   XLim+1
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1
@@ -150,6 +141,11 @@ StkLo     EQU   Rows+80
 Stack     EQU   StkLo+96
 
 LcdSave   EQU   Stack
+
+; The terminal's row on its way, in
+; LcdSave, which only the LCD uses.
+
+RowBuf    EQU   LcdSave
 CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
 Keys      EQU   Scr+80

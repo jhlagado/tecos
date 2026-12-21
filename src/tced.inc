@@ -5,7 +5,7 @@
 ; edits it and asks TC to save.
 ;
 ; Entry: A mode, HL text, BC length,
-; DE capacity; text ends at MemTop.
+; DE capacity; text ends at (0006h).
 ; The text is the file's up to its
 ; first 1Ah: printable bytes and tabs
 ; in lines that all end in CR LF or

@@ -631,11 +631,11 @@ altOf:
   ret
 
 ; (Room): the records from WsEnd to
-; MemTop. CY and A NROOM: too few for
+; (0006h). CY and A NROOM: too few for
 ; a panel's names.
 
 roomy:
-  ld hl,(MemTop)
+  ld hl,(BDOS+1)
   ld de,WsEnd
   or a
   sbc hl,de

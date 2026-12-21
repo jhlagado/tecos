@@ -7,8 +7,8 @@
 // otherwise. The LCD of the terminal machine is never touched, and both
 // stacks stay within their bounds with CONOUT on them. A command run from
 // the command line leaves its output on the screen, and Commander's return
-// redraws it. A Down that moves the marker costs what the shadow's gate
-// allows.
+// redraws it. A Down that moves the marker costs at most the gate's
+// figure on each console.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -123,10 +123,11 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
 }
 
 // The gate's figures: Tab to B:, Down, then a second Down that moves only
-// the marker, timed from the key to the next wait.
-const LIMIT = { lcd: [55_642, 56_766], glcd: [0, 250_000], vdp: [0, 130_000] };
+// the marker, timed from the key to the next wait. The LCD's is within 1 %
+// of 56,217 and the GLCD keeps at least 16,000 bytes of text.
+const LIMIT = { lcd: [55_655, 56_779], glcd: [0, 130_000], vdp: [0, 75_000] };
 
-test("a Down that moves the marker costs at most the shadow's limit on each console", () => {
+test("a Down that moves the marker costs at most the gate's limit on each console", () => {
   const figures = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
     { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": textFile("a\n"), "B.TXT": textFile("b\n"), "C.TXT": textFile("c\n") } },
@@ -135,24 +136,23 @@ test("a Down that moves the marker costs at most the shadow's limit on each cons
     const m = boot(figures.slice(), { matrix: true, ...opts });
     launch(m);
     press(m, KEY.TAB, undefined, waiting);
-    press(m, KEY.DOWN, undefined, waiting);
+    const first = measure(m, () => press(m, KEY.DOWN, undefined, waiting)).cycles;
     const { cycles } = measure(m, () => press(m, KEY.DOWN, undefined, waiting));
-    const top = m.read(tcSym("MEMTOP")) | (m.read(tcSym("MEMTOP") + 1) << 8);
-    console.log(`${what}: Down ${cycles} cycles, ${top - tcSym("WSEND")} bytes of text`);
+    const text = (m.read(6) | (m.read(7) << 8)) - tcSym("WSEND");
+    console.log(`${what}: Down after Tab ${first} cycles, Down ${cycles} cycles, ${text} bytes of text`);
     const [lo, hi] = LIMIT[kind];
     assert.ok(cycles >= lo && cycles <= hi, `${what}: ${cycles} cycles`);
+    if (kind === "glcd") assert.ok(text >= 16_000, `${what}: ${text} bytes of text`);
   }
 });
 
-// The shadow sits above the text and a copy's records: a text filling all
-// but a few bytes of the room, and a copy larger than the room, leave its
-// 80 bytes as the screen shows them.
-test("on the GLCD a near-full text and a large copy stop below the shadow", () => {
+// A text filling all but a few bytes of the room below (0006h), and a copy
+// larger than the room, still draw on the GLCD as on the LCD.
+test("on the GLCD a near-full text and a large copy draw as on the LCD", () => {
   const glcd = { matrix: true, display: "glcd" };
   const probe = boot(card(), glcd);
   launch(probe);
-  const memTop = () => probe.read(tcSym("MEMTOP")) | (probe.read(tcSym("MEMTOP") + 1) << 8);
-  const room = memTop() - tcSym("WSEND");
+  const room = (probe.read(6) | (probe.read(7) << 8)) - tcSym("WSEND");
   const lines = Math.floor((room - 140) / 21); // 19 characters and CR LF
   const near = textFile(Array.from({ length: lines }, (_, i) => `${String(i).padStart(5, "0")} the text runs`).join("\n") + "\n");
   const big = Uint8Array.from({ length: 40 * 1024 }, (_, i) => (i * 7) & 0x7f);
@@ -161,22 +161,27 @@ test("on the GLCD a near-full text and a large copy stop below the shadow", () =
     { geometry: "G8M", label: "WORK", mount: "B", files: { "NEAR.TXT": near, "BIG.DAT": big } },
   ]);
   const m = boot(image, glcd);
+  const lcd = boot(image.slice(), { matrix: true });
   launch(m);
-  const top = m.read(tcSym("MEMTOP")) | (m.read(tcSym("MEMTOP") + 1) << 8);
-  const shadowed = (label) => {
-    const shadow = Array.from({ length: 4 }, (_, r) => Buffer.from(Array.from({ length: 20 }, (_, c) => m.read(top + r * 20 + c))).toString("latin1").trimEnd());
-    assert.deepEqual(m.glcdScreen(21, 8).slice(0, 4).map((l) => l.slice(0, 20)), shadow, `${label}: the shadow holds the screen`);
+  launch(lcd);
+  const drawn = (label) => {
+    const text = inEditor(lcd);
+    const cells = lcd.tec1g.state.lcdCtrl.lcd;
+    const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
+    assert.deepEqual(m.glcdScreen(21, 8).slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
   };
-  press(m, KEY.TAB, undefined, waiting);
-  press(m, ...KEY.VIEW, waiting); // NEAR.TXT, the first
+  const both = (f) => [m, lcd].forEach(f);
+  both((x) => press(x, KEY.TAB, undefined, waiting));
+  both((x) => press(x, ...KEY.VIEW, waiting)); // NEAR.TXT, the first
   assert.ok(inEditor(m), `NEAR.TXT, ${near.length} bytes in ${room} of room, opens`);
-  press(m, KEY.DOWN, KEY.CTRL, waiting);
-  shadowed("NEAR.TXT's end");
-  press(m, KEY.ESC, undefined, waiting);
-  press(m, KEY.DOWN, undefined, waiting); // BIG.DAT
-  queueKey(m, KEY.COPY);
-  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 2_000_000_000, "TC after the copy");
-  shadowed("BIG.DAT copied");
+  both((x) => press(x, KEY.DOWN, KEY.CTRL, waiting));
+  drawn("NEAR.TXT's end");
+  both((x) => press(x, KEY.ESC, undefined, waiting));
+  both((x) => press(x, KEY.DOWN, undefined, waiting)); // BIG.DAT
+  both((x) => {
+    queueKey(x, KEY.COPY);
+    x.runUntil(() => (x.pumpInput(), x.pending.length === 0 && waiting(x)), 2_000_000_000, "TC after the copy");
+  });
+  drawn("BIG.DAT copied");
   assert.equal(filesOf(m.sdImage, "A")["BIG.DAT"]?.length, big.length, "the copy whole");
 });
-

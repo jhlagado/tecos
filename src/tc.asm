@@ -34,7 +34,6 @@ ESC       EQU   27
 TAB       EQU   9
 SPACE     EQU   32
 LCDARR    EQU   $7E       ; A00 arrow
-SHAD      EQU   80        ; 20 x 4
 
 ; Each panel holds up to CAP files of
 ; ESIZE bytes: eleven name bytes and a
@@ -135,7 +134,7 @@ start:
   jr nz,.abi
   inc hl
   ld a,(hl)
-  cp 6           ; minor 6: the loan
+  cp 11          ; minor 11: TN_ROW
   jr nc,.room
 
 .abi:
@@ -150,12 +149,7 @@ start:
   ld de,TtyMsg
   jr z,.no       ; no display console
   ld hl,(BDOS+1)    ; the TPA's end
-  and HWBLCD
   ld de,WsEnd
-  jr nz,.ws      ; no shadow needed
-  ld de,WsEnd+SHAD
-
-.ws:
   or a
   sbc hl,de
   ld de,MemMsg
@@ -168,7 +162,7 @@ start:
 .fits:
   ld (SavSp),sp  ; the caller's stack
   ld sp,StkTop   ; a private stack
-  call scrSet    ; and MemTop
+  call scrSet
   ld a,(LOADDRV)
   dec a          ; 0 current, 1 A:
   cp 16
@@ -1520,7 +1514,7 @@ Notes:    DB    "Reading   "
 
 %INCLUDE "tccopy.asm"
 
-AbiMsg:   DB    "CMDR needs Tecos ABI 6.6"
+AbiMsg:   DB    "CMDR needs Tecos ABI 6.11"
   DB CR,LF,"$"
 MemMsg:   DB    "CMDR: not enough memory"
   DB CR,LF,"$"

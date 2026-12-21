@@ -392,7 +392,7 @@ runDrv:
 ; Past EXTCAP only whole lines count.
 
 assoc:
-  ld hl,(MemTop)
+  ld hl,(BDOS+1)
   ld de,WsEnd
   or a
   sbc hl,de      ; the room there

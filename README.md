@@ -14,8 +14,9 @@ returns to the prompt. Use SHELL there.
 ## Standalone use
 
 Put `dist/CMDR.COM` on a Tecos card and type `CMDR` at the prompt.
-The one file holds the browser and the quick editor. Use a Tecos ROM
-with CSI Ctrl+arrow support for keyboard paging and navigation.
+The one file holds the browser and the quick editor. Commander needs
+a Tecos ROM of ABI 6.11 or later. On an older ROM it prints
+`CMDR needs Tecos ABI 6.11` and returns to the prompt.
 
 `CMDR B: C:` opens B: on the left and C: on the right, and `CMDR B: B:`
 opens B: on both. A file name on either one, as in `CMDR B: C:NOTE.TXT`,

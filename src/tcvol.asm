@@ -19,7 +19,7 @@ volKey:
 ; Each row 16 bytes: the descriptor's
 ; flags, drive or FFh, a reserved byte
 ; and label. Rows stop at the
-; first refusal, or at MemTop. A
+; first refusal, or at (0006h). A
 ; refusal is the end or a failed read:
 ; the ABI does not say which.
 
@@ -30,7 +30,7 @@ volKey:
   ld de,16
   add hl,de
   ex de,hl       ; DE: the row's end
-  ld hl,(MemTop)
+  ld hl,(BDOS+1)
   or a
   sbc hl,de
   pop de         ; DE: the row

@@ -2,16 +2,16 @@
 ; On the LCD, rows of 20 cells go
 ; through TN_LCD and the cursor through
 ; the controller's ports. On the GLCD
-; or the VDP, Term is set and both go
-; through BIOS CONOUT as the console
-; terminal's sequences, the glyphs as
-; plain characters.
+; or the VDP, Term is set and rows go
+; through TN_ROW as plain characters,
+; the glyphs among them, and the cursor
+; follows one cell written again.
 
+BS        EQU   8
 FF        EQU   12
 
-; The display chosen from INFO: Term,
-; the terminal's size in Size, and
-; MemTop below the terminal's shadow.
+; The display chosen from INFO: Term
+; and the terminal's size in Size.
 
 scrSet:
   ld c,TN_INFO
@@ -19,16 +19,9 @@ scrSet:
   ld (Size),hl   ; columns, then rows
   xor a
   ld (CurOn),a   ; no editor's cursor
-  ld hl,(BDOS+1)
   ld a,b
   and HWBGLCD+HWBVDC
   ld (Term),a
-  jr z,.top      ; the LCD: no shadow
-  ld de,-SHAD
-  add hl,de
-
-.top:
-  ld (MemTop),hl
   ret
 
 ; C rows of 20 bytes from HL to the
@@ -59,80 +52,45 @@ lcdRows:
   jr nz,lcdRows
   ret
 
-; On the terminal each row goes to its
-; 20 bytes of the shadow at MemTop as
-; characters, and only the cells from
-; the first change to the last are
-; sent.
+; On the terminal each row goes to
+; RowBuf as characters and all 20 cells
+; go from there to the screen.
 
 tRows:
   push bc
-  push hl
-  ld a,b
-  ld (ShRow),a
-  add a,a
-  add a,a
-  add a,b
-  add a,a
-  add a,a        ; the row times 20
-  ld hl,(MemTop)
-  add a,l
-  ld l,a
-  jr nc,.sh
-  inc h
+  ld de,RowBuf
+  ld a,(XLim)
+  ld c,a
+  ld b,20
 
-.sh:
-  ex de,hl       ; DE: the row's shadow
-  pop hl
-  ld bc,$FF00    ; no change, column 0
-
-.cmp:
+.x:
   ld a,(hl)
   inc hl
+  cp SPACE
+  jr c,.t        ; a glyph or control
+  cp c
+  jr c,.k        ; as it is
+
+.t:
   call xlat
-  ex de,hl
-  cp (hl)
-  jr z,.same
-  ld (hl),a      ; the shadow follows
-  ld a,c
-  ld (Lst),a     ; the last change
-  ld a,b
-  inc a
-  jr nz,.same    ; not the first
-  ld b,c
 
-.same:
-  ex de,hl
+.k:
+  ld (de),a
   inc de
-  inc c
-  ld a,c
-  cp 20
-  jr c,.cmp
-  ld a,b
-  inc a
-  jr z,.next     ; the row as it was
+  djnz .x
+
+; TN_ROW's carry is ignored: Commander
+; holds the console while it runs.
+
+  pop bc
+  push bc
   push hl
-  ld a,(Lst)
-  sub b
-  inc a
-  ld c,a         ; the cells to send
-  ld hl,-20
-  add hl,de
-  ld e,b
-  ld d,0
-  add hl,de      ; the first changed
-  ld a,(ShRow)
-  call tAt       ; to row A, column E
-  ld b,c
-
-.send:
-  ld a,(hl)
-  inc hl
-  call chOut
-  djnz .send
+  ld d,b
+  ld e,0         ; row D, column 0
+  ld hl,RowBuf
+  ld bc,20*256+TN_ROW
+  call TEC_SVC   ; the cursor after it
   pop hl
-
-.next:
   pop bc
   inc b
   dec c
@@ -141,24 +99,21 @@ tRows:
 ; The terminal's cursor waits in its
 ; last cell, where the GLCD and the VDP
 ; draw it at each wait for a key, but
-; for the editor's, placed next.
+; for the editor's, placed next. The
+; 20 by 4 cells never reach that cell,
+; the smallest console being the
+; GLCD's 21 by 8, so it is a space.
 
   ld a,(CurOn)
   cp $0E
   ret z
-
-park:
-  ld a,(Parked)
-  or a
-  ret nz         ; there already
   ld de,(Size)
   ld a,d
   dec a
   dec e
-  call tAt
-  ld a,1
-  ld (Parked),a
-  ret
+  ld d,a         ; the last row
+  ld a,SPACE
+  jr tAt
 
 ; Byte A as a terminal character, with
 ; XLim the first one that is not.
@@ -202,7 +157,10 @@ xlat:
 
 GlyTx:    DB    "^v+.>.*."
 
-; The cursor to row A, column E.
+; The cursor to row A, column E. On
+; the terminal it is the editor's,
+; over its text in Rows as txtOut sent
+; it, XLim still set.
 
 curAt:
   ld d,a
@@ -213,28 +171,38 @@ curAt:
   cp $0E
   ret nz         ; hidden: stays parked
   ld a,d
+  add a,a
+  add a,a
+  add a,d
+  add a,a
+  add a,a        ; the row times 20
+  add a,e
+  ld hl,Rows
+  add a,l
+  ld l,a
+  jr nc,.c
+  inc h
 
-; The terminal's cursor to row A,
-; column E, from 0: ESC [ r ; c H.
-; Keeps BC, DE and HL.
+.c:
+  ld a,(hl)
+  call xlat      ; the cell as shown
+
+; The terminal's cursor to row D,
+; column E, over the cell A there.
+; TN_ROW writes the cell again and
+; leaves the cursor past it, and BS
+; steps back. The console's BS, as
+; Tecos's console.md gives it, goes
+; from past the last column to that
+; column. Cheaper than sending
+; ESC [ r ; c H in decimal.
 
 tAt:
-  push bc
-  push af
-  xor a
-  ld (Parked),a
-  ld a,ESC
-  call chOut
-  ld a,'['
-  call chOut
-  pop af
-  call num
-  ld a,';'
-  call chOut
-  ld a,e
-  call num
-  pop bc
-  ld a,'H'
+  ld hl,RowBuf
+  ld (hl),a
+  ld bc,1*256+TN_ROW
+  call TEC_SVC
+  ld a,BS
   jr chOut
 
 lcdAt:
@@ -249,23 +217,6 @@ lcdAt:
   ld a,(hl)
   add a,e
   jr lcdOp
-
-; A+1 in decimal, 1 to 99.
-
-num:
-  inc a
-  ld c,'0'-1
-
-.ten:
-  inc c
-  sub 10
-  jr nc,.ten
-  add a,'0'+10
-  push af
-  ld a,c
-  cp '0'
-  call nz,chOut  ; the tens
-  pop af
 
 ; Character A to the console through
 ; BIOS CONOUT. Keeps every register.
@@ -292,22 +243,12 @@ chOut:
   pop af
   ret
 
-; The terminal cleared and its shadow
-; all spaces, as the screen is.
+; The terminal cleared.
 
 clear:
   ld a,(Term)
   or a
   ret z
-  ld hl,(MemTop)
-  ld b,SHAD
-
-.sp:
-  ld (hl),SPACE
-  inc hl
-  djnz .sp
-  xor a
-  ld (Parked),a  ; the cursor goes home
   ld a,FF
   jr chOut
 

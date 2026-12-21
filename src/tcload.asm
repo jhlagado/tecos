@@ -81,7 +81,7 @@ edNew:
   ld h,b
   ld l,b
   ld (Len),hl
-  ld hl,(MemTop)
+  ld hl,(BDOS+1)
   ld de,WsEnd
   or a
   sbc hl,de
@@ -156,7 +156,7 @@ count:
 ; to WsEnd. It must be the file the
 ; panel listed, on the volume it
 ; listed, text in one convention that
-; fits below MemTop. NC: Len its
+; fits below (0006h). NC: Len its
 ; length. CY: A a note.
 
 file:
@@ -227,7 +227,7 @@ file:
   pop bc         ; BC: the records
   jr nz,.gone    ; another size
   ld (Recs),bc
-  ld hl,(MemTop)
+  ld hl,(BDOS+1)
   ld de,WsEnd
   or a
   sbc hl,de
@@ -333,7 +333,7 @@ file:
   ld a,c
   ld (Mode),a
   ld c,e
-  ld hl,(MemTop)
+  ld hl,(BDOS+1)
   ld de,(TxtEnd)
   or a
   sbc hl,de      ; the room left
@@ -366,7 +366,7 @@ file:
   ret            ; NC
 
 ; Enter the editor with the text and
-; the capacity to MemTop. A: the note
+; the capacity to (0006h). A: the note
 ; for what it returns. Resume after a
 ; failed save or an in-place save.
 
