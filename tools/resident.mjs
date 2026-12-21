@@ -12,24 +12,26 @@ export function resident() {
     for (const name of ['base','bztoken','editor']) put(name+'.asm',source(name))
     const link=readFileSync('test/tokens/link.asm','utf8').replace('  ORG $0100','')
       .replace('jr z,collect\n  cp 32','jr z,skipRow\n  cp 32')
-    const labels=new Set(Array.from(link.matchAll(/^(\w+):/gm),m=>m[1]))
-    put('resolve.asm',link.replace(/\b\w+\b/g,w=>labels.has(w)&&['header','link'].includes(w)?'lk'+w:w))
-    put('screen.asm','')
+    assert(link.includes('jr z,skipRow'))
+    put('resolve.asm',link.replace(/\b(header|link)\b/g,'lk$1'))
+    const quick=source('quick')
+    const keys=quick.slice(quick.indexOf('edMore:'),quick.indexOf('edArrow:'))
+      .replaceAll('edWait','pWait').replace('jr edArrow','jp edArrow')
+    const screen=['screen','edit','storage','actions']
+      .map(n=>readFileSync('src/packed/'+n+'.asm','utf8'))
+    put('screen.asm',[...screen,keys].join('\n'))
     for(const name of ['codec','spell']) put(name+'.asm',readFileSync('src/packed/'+name+'.asm','utf8'))
     patch('base',/; Reserve one byte[^]*?Win       EQU/,'Win       EQU')
-    patch('base','EdSpaceX  EQU   $5100','EdSpaceX: DS    32')
+    patch('base','EdSpaceX  EQU   $5100','EdSpaceX: DS    24')
     patch('base','ImageEnd:',`%include "COMPILE.ASM"
 PkOrg:
 %include "BIND.INC"
 ImageEnd:`)
     patch('base',/  DS \$5000-\$[^]*?FileEnd:/,'FileEnd:')
     patch('base','TextBase  EQU   Record+128',readFileSync('src/packed/space.inc','utf8')+'TextBase  EQU   KeyEnd')
-    patch('base','BzStack   EQU   Work+137','BzStack   EQU   Work+169')
-    patch('editor','%include "RELOAD.ASM"','edBuild:\n  jp bcLaunch')
-    patch('editor',/edCheck:[^]*?edReset:/,'edCheck:\n  jp edShow\nedRun:\n  jp edShow\nedReset:')
     patch('bzexec',/lineEnd:\n  inc hl[^]*?nextLine:/,'lineEnd:\nnextLine:')
-    patch('bzexec','  inc hl         ; past TO','  inc hl         ; past TO\n  jp xGoto')
     patch('bzktab',/cvBad:[^]*?MsgSyb    EQU/,'cvBad:\n  jp pkRaw\nMsgSyb    EQU')
+    patch('bzktab','tdDone:', 'tdDone:\n  ld a,1\n  ld (PkTypes),a')
     patch('bzktab','tkReg:',`tkReg:
   ld a,(PkPrev)
   cp ','
@@ -85,10 +87,43 @@ pkRem:
 noMem:
   jp pkFull
 MsgNum:`)
+    patch('editor',/; TextBase[^]*?edPos:/,`%include "SESSION.ASM"
+Clip:     DW    0
+edShow:
+  jp pShow
+edPos:`)
+    patch('editor',/edCheck:[^]*?edReset:/,'edReset:')
+    patch('editor',/edFault:[^]*?edDone:/,`edFault:
+  ld sp,BzStkTop
+  call ioAbort
+  call pFault
+edDone:`)
+    patch('editor','  call ioFinish\n  ld de,Ready','  call ioFinish\n  call pReturn\n  ld de,Ready')
+    patch('editor',/badByte:[^]*?edError:/,`badByte:
+  jp pkRaw
+edError:
+  call pCancel`)
+    patch('files',/edLoad:[^]*?edSave:/,`edLoad:
+  jp pLoad
+edSave:`)
+    patch('files',/saveDoc:[^]*?edSaved:/,`saveDoc:
+  call ioWrite
+  call pSave
+edSaved:`)
+    patch('files','edSaved:\n  call ioCommit','edSaved:\n  call ioCommit\n  call pSaved')
+    patch('boot',/  ld hl,TextBase[^]*?  ld a,\(\$5D\)/,`  call pNew
+  ld a,($5D)`)
+    patch('boot',/  ld hl,\(TextEnd\)[^]*?  jr bcAt/, '  ld h,b\n  ld l,c\n  call pValid\n  jr bcAt')
+    patch('boot',/bcRow:[^]*?bcAt:/,`bcRow:
+  call pSeek
+bcAt:`)
+    patch('boot','  ld (Cursor),hl','  ld (Cursor),hl\n  call pArrive')
+    patch('compile',/bcHash:[^]*?bcByte:/,'bcHash:\n  jp pHash\nbcByte:')
     const tas=resolve(process.argv[3])
     execFileSync(process.execPath,[resolve('tools/res-link.mjs'),tas,resolve(process.argv[4])],{cwd:dir,stdio:'inherit'})
     const bytes=readFileSync(join(dir,'out')),s=JSON.parse(readFileSync(join(dir,'map')))
-    assert(s.FILEEND<s.BZSTKTOP-512)
+    assert(s.FILEEND<=s.DRAFT)
+    assert(s.KEYCOPY+1134<s.BZSTKTOP-512)
     assert.equal(bytes.length,s.FILEEND-256)
     return {s,bytes}
   })

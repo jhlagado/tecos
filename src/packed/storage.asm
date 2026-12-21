@@ -1,0 +1,293 @@
+; Empty document always has one row.
+; Draft, transaction backup and search
+; fields share the idle runtime stack.
+pNew:
+  call pkInit
+  ld hl,TextBase
+  ld (Cursor),hl
+  ld (hl),3
+  inc hl
+  ld (hl),255
+  inc hl
+  ld (hl),255
+  inc hl
+  call pSetEnd
+  jp pArrive
+pSetEnd:
+  ld (TextEnd),hl
+  ld (hl),0
+  inc hl
+  ld (hl),0
+  ret
+
+; A failed Open restores the previous
+; dictionary. Old rows remain in place.
+pLoad:
+  call ioRead
+  ld hl,KeyBase
+  ld de,KeyCopy
+  ld bc,1020
+  ldir
+  ld hl,LoadTop
+  ld bc,57
+  ldir
+  ld a,1
+  ld (Loading),a
+  call pkInit
+  call pStage
+  xor a
+  ld (WasCR),a
+pLine:
+  ld hl,PkLine
+pRead:
+  push hl
+  call ioGet
+  pop hl
+  cp 26
+  jr z,pEof
+  cp 10
+  jr nz,pNotLF
+  ld a,(WasCR)
+  or a
+  jr z,pBreak
+  xor a
+  ld (WasCR),a
+  jr pRead
+pNotLF:
+  ld b,a
+  xor a
+  ld (WasCR),a
+  ld a,b
+  cp 13
+  jr nz,pAscii
+  ld (WasCR),a
+pBreak:
+  ld (hl),13
+  call pAppend
+  jr pLine
+pAscii:
+  cp 9
+  jr z,pStore
+  cp 32
+  jp c,ioError
+  cp 127
+  jp nc,ioError
+pStore:
+  ld (hl),a
+  ld de,PkLine+255
+  or a
+  sbc hl,de
+  jp nc,pLong
+  add hl,de
+  inc hl
+  jr pRead
+pEof:
+  ld (hl),13
+  call pAppend
+  ld hl,(Stage)
+  ld de,(NewTail)
+  ex de,hl
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ex de,hl
+  ld de,TextBase
+  ldir
+  ex de,hl
+  call pSetEnd
+  xor a
+  ld (Loading),a
+  ld (Rebind),a
+  ld (Pos),a
+  ld hl,0
+  ld (Anchor),hl
+  ld hl,TextBase
+  ld (Cursor),hl
+  call pArrive
+  ld hl,FileFCB
+  jp docSet
+
+pCancel:
+  push de
+  ld a,(Loading)
+  or a
+  jr z,pBack
+  xor a
+  ld (Loading),a
+  ld hl,KeyCopy
+  ld de,KeyBase
+  ld bc,1020
+  ldir
+  ld de,LoadTop
+  ld bc,57
+  ldir
+pBack:
+  ld a,(Staging)
+  or a
+  jr z,pResume
+  xor a
+  ld (Staging),a
+  ld hl,KeyCopy+1077
+  ld de,LoadTop
+  ld bc,57
+  ldir
+pResume:
+  pop de
+  ret
+
+; Stream ASCII with CRLF between rows.
+; The compiler hashes the same stream.
+pSave:
+  ld a,1
+  jr pStream
+pHash:
+  xor a
+pStream:
+  ld (WriteOut),a
+  ld hl,$FFFF
+  ld (Sum),hl
+  ld hl,TextBase
+pSaveRow:
+  ld a,(Changed)
+  or a
+  jr z,pStored
+  ld de,(Cursor)
+  or a
+  sbc hl,de
+  add hl,de
+  jr nz,pStored
+  call rowAfter
+  push hl
+  ld hl,Draft
+  call pCopy
+  call pkScan
+  jr c,pDraft
+  ld hl,(PkStart)
+  call pkExpand
+  call pkUndo
+pDraft:
+  ld hl,PkLine
+  ld de,KeyCopy
+  ld bc,256
+  ldir
+  pop hl
+  jr pEmit
+pStored:
+  call pkExpand
+pEmit:
+  push hl
+  ld hl,PkLine
+pSaveCh:
+  ld a,(hl)
+  cp 13
+  jr z,pSep
+  call pSend
+  inc hl
+  jr pSaveCh
+pSep:
+  pop hl
+  call pAtEnd
+  jr z,pFinish
+  ld a,13
+  call pSend
+  ld a,10
+  call pSend
+  jr pSaveRow
+pFinish:
+  ld a,(WriteOut)
+  or a
+  ret nz
+  ld a,26
+  ld hl,(Sum)
+  jp bcByte
+pSend:
+  push hl
+  ld b,a
+  ld a,(WriteOut)
+  or a
+  ld a,b
+  jr z,pCrc
+  call ioPut
+  pop hl
+  ret
+pCrc:
+  ld hl,(Sum)
+  call bcByte
+  ld (Sum),hl
+  pop hl
+  ret
+
+; Validate all offsets before moving
+; any byte of the live document.
+pAtEnd:
+  ld de,(TextEnd)
+  or a
+  sbc hl,de
+  add hl,de
+  ; ADD does not change the zero flag.
+  ret
+pStage:
+  ld a,(Loading)
+  or a
+  jr nz,pSpace
+  ld hl,LoadTop
+  ld de,KeyCopy+1077
+  ld bc,57
+  ldir
+  ld a,1
+  ld (Staging),a
+pSpace:
+  ld hl,(TextEnd)
+  inc hl
+  inc hl
+  ld (Stage),hl
+  ld (NewTail),hl
+  ret
+pAppend:
+  call pkScan
+  jp c,pFull
+  ld hl,(PkTail)
+  ld de,(PkStart)
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ld de,(NewTail)
+  add hl,de
+  ld (NewTail),hl
+  call pRoom
+  ld hl,(PkStart)
+  ldir
+  ret
+pRoom:
+  push de
+  ld de,(Clip)
+  or a
+  sbc hl,de
+  pop de
+  ret c
+pFull:
+  ld de,MsgMem
+  jp edError
+pLong:
+  ld de,MsgLong
+  jp edError
+Staging:  DB    0
+Loading:  DB    0
+WriteOut: DB    0
+WasCR:    DB    0
+Sum:      DW    0
+NewTail:  DW    0
+
+; Change the display only once the
+; file transaction has committed.
+pSaved:
+  ld a,(Changed)
+  or a
+  ret z
+  ld hl,KeyCopy
+  ld de,Draft
+  ld bc,256
+  ldir
+  jp pClamp

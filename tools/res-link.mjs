@@ -10,7 +10,7 @@ const read=name=>readFileSync(resolve(dir,name),'latin1')
 const put=(name,data)=>writeFileSync(resolve(dir,name),data)
 async function build(root) {
   const a=await assemble({dir,root,out:root==='base.asm'?'TEST.COM':'TEST.BIN',com:process.argv[3]})
-  if(a.code) throw Error(a.console.split('\b').at(-1))
+  if(a.code) {const msg=a.console.split('\b').at(-1); throw Error(msg.trim()+' '+read(root).split('\n')[Number(msg.split(':')[1])-1])}
   return {bytes:Buffer.from(a.bytes),s:Object.fromEntries(symbols(a.dbg))}
 }
 function refs(text){

@@ -214,22 +214,9 @@ pkFound:
   ld a,(hl)
   or a
   call nz,pkChar
-  ld a,b
-  cp 4
-  jr c,pkSuffix
-  sub 3
-pkSuffix:
-  cp 2
-  ld a,'%'
-  jp z,pkChar
-  ld a,b
-  cp 3
-  jr z,pkDollar
-  cp 6
-  ret nz
-pkDollar:
-  ld a,'$'
-  jp pkChar
+  ; Explicit suffixes belong to the
+  ; spelling, independent of DEF type.
+  ret
 pkReg:
   ld c,(hl)
   ld hl,CRegT+2
@@ -271,6 +258,10 @@ pCompare:
   cp 32
   jr z,pLiteral
   cp 9
+  jr z,pLiteral
+  cp '%'
+  jr z,pLiteral
+  cp '$'
   jr z,pLiteral
   ld a,(hl)
   or a

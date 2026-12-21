@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {boot} from './res-boot.mjs'
+
+import {compiler} from './token-compiler.mjs'
+const s=JSON.parse(readFileSync('build/packed.json'))
+const base=readFileSync('build/packed.com')
+const remaining=0xb600-s.TEXTBASE-2-12
+const rows=[]
+let free=remaining
+while(free>245){
+  rows.push('x'.repeat(200))
+  free-=203
+}
+rows.push('x'.repeat(free-3))
+const near=rows.join('\r')
+const {m,disk}=boot({'BASE.COM':base,
+  'LOOP.BAS':Buffer.from('10 GOTO 10\x1a'),
+  'NEAR.BAS':Buffer.from(near+'\x1a'),
+  'JOIN.BAS':Buffer.from('10 AB1234="\r"\x1a'),
+  'MANY.BAS':Buffer.from(Array.from({length:60},(_,i)=>(i+1)+' PRINT '+i).join('\r')+'\x1a'),
+  'FAIL.BAS':Buffer.from('10 AB=78\r20 Y=2\r'+ 'x'.repeat(256)+'\x1a'),
+  'BASEC.COM':compiler(),'BAD.BAS':Buffer.from('90 REM TEST\r\r20 LIST\x1a'),
+  'TYPES.BAS':Buffer.from('10 DEFINT A-C\r20 A=1.5:PRINT A\x1a'),
+  'LABEL.BAS':Buffer.from('100 PRINT "A";:GOTO 32768 :END\r0 PRINT "C":END\r32768 PRINT "B";:GOTO 0\x1a'),
+  'NAMES.BAS':Buffer.from('10 AB=7:XY=99\r20 DEF FNAB1(XY1)=XY1+AB\r30 PRINT FNAB2(3);XY;AB\x1a'),
+  'T.BAS':Buffer.from('10 PRINT "HI"\r\n20 END\x1a')})
+const word=p=>m.read(p)+256*m.read(p+1)
+const name=pc=>Object.entries(s).find(([,v])=>v===pc)?.[0]
+function keys(text,stop=s.EDKEY){
+  const start=m.output.length
+  m.type(text)
+  try{
+    if(m.pc===s.EDKEY) m.runUntil(()=>m.pc!==s.EDKEY,1e5,'leave')
+    m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12,100e6,'keys '+text)
+  }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
+  const out=m.text(start)
+  if(process.env.TRACE)console.log(JSON.stringify([text,word(s.CURSOR),word(s.TEXTEND),m.read(s.LEN),out.slice(-120)]))
+  return out
+}
+keys('BASE T\r')
+keys('\x12',s.EDPAUSE)
+keys(' ')
+const esc='\x1b[',home=esc+'H',end=esc+'F',down=esc+'B',up=esc+'A'
+const draft=()=>Buffer.from(Array.from({length:m.read(s.LEN)},(_,i)=>m.read(s.DRAFT+i))).toString()
+function save(want){
+  keys('\x13OUT.BAS\r')
+  const file=Buffer.from(disk.read('OUT.BAS'))
+  assert.equal(file.subarray(0,file.indexOf(26)).toString(),want.replaceAll('\r','\r\n'))
+}
+keys(end+'\r15 PRINT 3')
+assert.equal(draft(),'15 PRINT 3')
+assert.match(keys('\x12',s.EDPAUSE),/HI\r\n 3 /)
+keys(' ')
+save('10 PRINT "HI"\r15 PRINT 3\r20 END')
+keys(home+'\x08')
+assert.equal(draft(),'10 PRINT "HI"15 PRINT 3')
+keys('\r')
+keys('\x14HI\rHello\r')
+assert.equal(draft(),'10 PRINT "Hello"')
+keys(down+'\x18')
+assert.equal(draft(),'20 END')
+keys('\x16')
+assert.equal(draft(),'15 PRINT 3')
+save('10 PRINT "Hello"\r15 PRINT 3\r20 END')
+keys('\x0fOUT.BAS\r')
+assert.equal(draft(),'10 PRINT "Hello"')
+keys(esc+'1;2B'+'\x18')
+assert.equal(draft(),'20 END')
+keys('\x16')
+assert.equal(draft(),'10 PRINT "Hello"')
+save('10 PRINT "Hello"\r15 PRINT 3\r20 END')
+m.enqueueKey(41,1)
+while(m.pending.length){m.pumpInput();m.step()}
+keys('3\r')
+assert.equal(draft(),'15 PRINT 3')
+keys(end+'\x081/0')
+assert.match(keys('\x12',s.EDPAUSE),/DIVISION BY ZERO ERROR IN 15/)
+keys(' ')
+assert.equal(draft(),'15 PRINT 1/0')
+keys(end+'\x082')
+assert.match(keys('\x12',s.EDPAUSE),/0?\.5 /)
+keys(' ')
+save('10 PRINT "Hello"\r15 PRINT 1/2\r20 END')
+keys('\x0fMIS.BAS\r ')
+assert.equal(draft(),'15 PRINT 1/2')
+keys('\x0fTYPES.BAS\r')
+keys(end+' ')
+assert.match(keys('\x12',s.EDPAUSE),/ 1 /)
+keys(' ')
+keys(home+'\x14INT\rSNG\r')
+assert.match(keys('\x12',s.EDPAUSE),/ 1.5 /)
+keys(' ')
+keys('\x13TYPES.BAS\r')
+keys('\x0fLABEL.BAS\r')
+assert.match(keys('\x12',s.EDPAUSE),/ABC/)
+keys(' ')
+keys(down+home+'\r')
+assert.match(keys('\x12',s.EDPAUSE),/ABC/)
+keys(' ')
+keys('\x13LABEL.BAS\r')
+keys('\x0fNAMES.BAS\r')
+assert.match(keys('\x12',s.EDPAUSE),/10\s+99\s+7/)
+keys(' ')
+function build(){
+  const at=m.output.length
+  m.type('\x02')
+  m.runUntil(()=>m.pc===s.EDKEY && m.cpu.cpu.sp>=s.BZSTKTOP-32,600e6,'compiler return')
+  const reply=m.text(at)
+  if(process.env.TRACE)console.log('build',reply.slice(-160))
+  return reply
+}
+assert.match(build(),/COM WRITTEN/)
+keys(' ')
+keys('\x0fBAD.BAS\r')
+assert.match(build(),/NOT IMPLEMENTED/)
+keys(' ')
+assert.equal(draft(),'20 LIST')
+keys('\x0fJOIN.BAS\r')
+keys(down+home+'\x08')
+assert.equal(draft(),'10 AB=""')
+assert.equal(m.read(s.POS),draft().length)
+keys(':END')
+assert.equal(draft(),'10 AB="":END')
+keys('\x13JOIN.BAS\r')
+keys('\x0fMANY.BAS\r')
+keys(esc+'1;5C'+esc+'1;5C')
+assert.equal(draft(),'60 PRINT 59')
+keys(up.repeat(18))
+assert.equal(draft(),'42 PRINT 41')
+keys(esc+'1;5D'+esc+'1;5D')
+assert.equal(draft(),'1 PRINT 0')
+keys(end+esc+'C')
+assert.equal(draft(),'2 PRINT 1')
+keys(esc+'D')
+assert.equal(draft(),'1 PRINT 0')
+keys(esc+'1;2B'+'X'+'\x08')
+assert.equal(draft(),'')
+assert.equal(word(s.ANCHOR),0)
+keys('10 PRINT "unfinished')
+assert.match(keys('\x12 '),/Unfinished line/)
+assert.equal(draft(),'10 PRINT "unfinished')
+keys('\x13DRAFT.BAS\r')
+keys('\x0fDRAFT.BAS\r')
+assert.equal(draft(),'10 PRINT "unfinished')
+keys('\x0fNAMES.BAS\r')
+keys('\x0fFAIL.BAS\r ')
+assert.equal(draft(),'10 AB=7:XY=99')
+assert.match(keys('\x12',s.EDPAUSE),/10\s+99\s+7/)
+keys(' ')
+keys('\x0fLOOP.BAS\r')
+m.type('\x12')
+m.runUntil(()=>m.pc===s.RUNLINE,5e6,'loop')
+for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,true)
+m.runUntil(()=>m.pc===s.BRSTOP,5e6,'break')
+for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,false)
+m.runUntil(()=>m.pc===s.EDPAUSE,5e6,'back')
+keys(' ')
+assert.equal(draft(),'10 GOTO 10')
+m.type('\x11')
+m.runUntil(()=>m.ready(),60e6,'quit')
+keys('BASE NEAR\r')
+assert.equal(word(6)-word(s.TEXTEND)-2,12)
+keys('10 Q=5:REM ')
+assert.equal(draft(),'10 Q=5:REM '+rows[0])
+assert.match(keys(down+' '),/Out of memory/)
+assert.equal(draft(),'10 Q=5:REM '+rows[0])
+assert.equal(m.read(s.NSLOTS),0)
+save('10 Q=5:REM '+near)
+console.log('Native editor, error recovery, Run, compiler return and draft rescue passed')

@@ -26,6 +26,8 @@ pkInit:
   ret
 
 pkScan:
+  xor a
+  ld (PkIndexV),a
   ld (PkSP),sp
   ld hl,LoadTop
   ld de,PkSave
@@ -409,6 +411,8 @@ pkIndex:
   add hl,bc
   ret
 PkPass:   DB    0
+PkTypes:  DB    0
+PkIndexV: DB    0
 
 ; If removing the tail joins a name
 ; to a keyword, check both possible
