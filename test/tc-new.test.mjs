@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
 import {
   KEY, TC, cardWrites, ctrl, filesOf, inEditor, launch, measure, names, noteRow, panel, press, protect, quit, reboot,
-  rows, shiftF4, state, tcCard, tcMachine, tcSym, edSym, textFile, type, waiting,
+  rows, chord, shiftF4, state, tcCard, tcMachine, tcSym, edSym, textFile, type, waiting,
 } from "./lib/tc.mjs";
 const { boot, volume } = await tecos("test/lib/fixtures.mjs");
 
@@ -103,7 +103,9 @@ test("Shift+Fn+4 asks for a name, and HELLO WORLD saves as a new B:NEW.TXT under
   assert.ok(b["NEW.TXT"].equals(saved("HELLO\r\nWORLD")), "HELLO CR LF WORLD and 1Ah to the record's end");
   assert.equal(b["NEW.TXT"].length, 128);
   assert.ok(!("NEW.$$$" in b) && !("NEW.BAK" in b), "no scratch name or backup");
-  for (const n of ["A.TXT", "B.TXT", "HID.SYS"]) assert.ok(b[n].equals(filesOf(before, "B")[n]), `${n} as before`);
+  const { "NEW.TXT": made, ...rest } = b;
+  assert.deepEqual(rest, filesOf(before, "B"), "A.TXT, B.TXT and HID.SYS as before");
+  assert.deepEqual(filesOf(image, "A"), filesOf(before, "A"), "A:'s files as before");
   assert.deepEqual(volume(image, "B").verify(), []);
   assert.ok(sp >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - sp} of 64 bytes`);
   assert.ok(edSp >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - edSp} of 96 bytes`);
@@ -198,11 +200,13 @@ test("bad, wild, protected and hidden names, read-only drives and a full panel a
   const before = image.slice();
   const m = onB(image);
   const w = cardWrites(m);
+  let sp = tcSym("STKTOP");
   for (const [want, text] of [
     ["Bad name", "A?.TXT"], ["Bad name", "*.TXT"], ["Bad name", "A.B.C"], ["Bad name", ""],
     ["Bad name", "X.BAK"], ["Bad name", "X.$$$"], ["Bad name", "TC.CLP"], ["Exists", "HID.SYS"],
   ]) {
     const t = named(m, text);
+    sp = Math.min(sp, t.sp);
     assert.ok(!inEditor(m), JSON.stringify(text));
     assert.equal(rows(m)[3], noteRow(want), JSON.stringify(text));
     assert.equal(t.writes, 0);
@@ -210,6 +214,14 @@ test("bad, wild, protected and hidden names, read-only drives and a full panel a
   }
   assert.equal(w.blocks.length, 0, "no block written");
   assert.ok(Buffer.from(image).equals(Buffer.from(before)), "the card's image");
+  // F2's rename through the same field, Escape and a refused name.
+  sp = Math.min(sp, measure(m, () => press(m, KEY.RENAME[0], KEY.RENAME[1])).sp);
+  assert.deepEqual(rows(m)[1], pad("to   B.TXT_"), "F2's field");
+  sp = Math.min(sp, measure(m, () => press(m, KEY.ESC)).sp);
+  sp = Math.min(sp, measure(m, () => press(m, KEY.RENAME[0], KEY.RENAME[1])).sp);
+  sp = Math.min(sp, measure(m, () => type(m, "\b\b\b\b\bA.TXT")).sp);
+  sp = Math.min(sp, measure(m, () => press(m, KEY.ENTER, undefined, waiting, 2_000_000_000)).sp);
+  assert.equal(rows(m)[3], noteRow("Exists"), "F2 onto A.TXT");
   quit(m);
 
   for (const [what, vol, soft] of [["a read-only volume", { readOnly: true }], ["BDOS 28", {}, true]]) {
@@ -220,7 +232,7 @@ test("bad, wild, protected and hidden names, read-only drives and a full panel a
     else launch(m);
     press(m, KEY.TAB);
     const w = cardWrites(m);
-    named(m, "N.TXT");
+    sp = Math.min(sp, named(m, "N.TXT").sp);
     assert.ok(!inEditor(m), what);
     assert.equal(rows(m)[3], noteRow("Read-only"), what);
     assert.equal(w.blocks.length, 0, what);
@@ -243,6 +255,8 @@ test("bad, wild, protected and hidden names, read-only drives and a full panel a
   assert.equal(rows(f)[3], noteRow("Panel full"));
   assert.equal(fw.blocks.length, 0);
   assert.ok(Buffer.from(full).equals(Buffer.from(was)));
+  assert.ok(sp >= tcSym("STKBASE"), `TC's stack on refusals and F2: ${tcSym("STKTOP") - sp} of 64 bytes`);
+  console.log(`refusals and F2: TC's stack ${tcSym("STKTOP") - sp} of 64`);
 });
 
 test("a full directory and a full disk keep the text in the editor and leave no NEW.$$$", () => {
@@ -274,6 +288,104 @@ test("a full directory and a full disk keep the text in the editor and leave no 
   }
 });
 
+// Refused writes: before the rename a retry after the card heals makes the
+// file. A refused rename leaves the checked NEW.$$$, which TC never deletes,
+// so the retry is refused and names it, as for any save.
+
+test("a first save refused at each card write keeps the text, and a retry after the card heals makes the file or names NEW.$$$", () => {
+  for (let n = 0; n < 4; n += 1) {
+    const image = card();
+    const before = image.slice();
+    const m = onB(image);
+    named(m, "new.txt");
+    type(m, "HELLO");
+    const w = cardWrites(m, n);
+    exitSave(m);
+    assert.ok(w.refused > 0, `write ${n} refused`);
+    assert.match(rows(m)[0], /^Write fail/, `write ${n}`);
+    w.heal();
+    key(m, KEY.SPACE);
+    assert.equal(rows(m)[3], pad("Not saved: text kept"), `write ${n}`);
+    exitSave(m);
+    const b = filesOf(image, "B");
+    const { "NEW.TXT": made, "NEW.$$$": left, ...rest } = b;
+    if (n < 3) {
+      assert.equal(rows(m)[3], noteRow("Saved"), `write ${n}: the retry`);
+      assert.ok(made.equals(saved("HELLO")), `write ${n}: the bytes`);
+      assert.ok(!left && !("NEW.BAK" in b), `write ${n}: no scratch name or backup`);
+    } else {
+      assert.deepEqual(rows(m), [pad("Exists     check"), pad("New   B:NEW.$$$"), pad(""), pad("")], "the rename refused");
+      assert.ok(!made && left.equals(saved("HELLO")), "the checked copy kept");
+    }
+    assert.deepEqual(rest, filesOf(before, "B"), `write ${n}: the other files`);
+    assert.deepEqual(volume(image, "B").verify(), []);
+  }
+});
+
+// A failure once NEW.$$$ is NEW.TXT: no card fault reaches it, since the
+// checks after the rename read only what the BDOS holds, so the open after
+// the rename is made to fail as a read error would.
+
+test("a first save failing after its rename names NEW.TXT, and the retry replaces it through the ordinary save", () => {
+  const image = card();
+  const m = onB(image);
+  named(m, "new.txt");
+  type(m, "HELLO");
+  const at = tcSym("SRCOPEN"), stage = tcSym("STAGE"), step = m.step.bind(m);
+  let failed = 0;
+  m.step = () => {
+    if (m.pc === at && m.read(stage) === 6 && !failed) {
+      failed = 1;
+      const c = m.cpu.cpu;
+      c.a = 2; // Read error
+      c.flags.C = 1;
+      c.pc = m.read(c.sp) | (m.read(c.sp + 1) << 8);
+      c.sp += 2;
+    }
+    return step();
+  };
+  exitSave(m);
+  m.step = step;
+  assert.equal(failed, 1, "the open after the rename failed");
+  assert.deepEqual(rows(m), [pad("Read error rename"), pad("New   B:NEW.TXT"), pad(""), pad("")]);
+  assert.ok(filesOf(image, "B")["NEW.TXT"].equals(saved("HELLO")), "NEW.TXT made");
+  key(m, KEY.SPACE);
+  type(m, " WORLD");
+  const t = exitSave(m);
+  assert.equal(rows(m)[3], noteRow("Saved"), "the retry");
+  assert.equal(t.bdos[23], 2, "NEW.TXT to NEW.BAK and NEW.$$$ to NEW.TXT");
+  const b = filesOf(image, "B");
+  assert.ok(b["NEW.TXT"].equals(saved("HELLO WORLD")), "the retry's bytes");
+  assert.ok(!("NEW.$$$" in b) && !("NEW.BAK" in b), "no scratch name or backup");
+  assert.equal(state(m, 1).cursor, "NEW.TXT");
+  assert.deepEqual(volume(image, "B").verify(), []);
+});
+
+test("in one run a new file, then plain F4 on B.TXT, save each, and B.TXT is replaced through the ordinary save", () => {
+  const image = card();
+  const before = image.slice();
+  const m = onB(image);
+  named(m, "new.txt");
+  type(m, "HELLO");
+  exitSave(m);
+  assert.equal(state(m, 1).cursor, "NEW.TXT");
+  key(m, KEY.LEFT, KEY.CTRL);
+  while (state(m, 1).cursor !== "B.TXT") key(m, KEY.DOWN);
+  press(m, ...KEY.EDIT, waiting);
+  assert.ok(inEditor(m));
+  assert.equal(rows(m)[0], pad("b"));
+  type(m, "x");
+  const t = exitSave(m);
+  assert.equal(rows(m)[3], noteRow("Saved"));
+  assert.equal(t.bdos[23], 2, "B.TXT to B.BAK and B.$$$ to B.TXT");
+  const b = filesOf(image, "B");
+  assert.ok(b["B.TXT"].equals(saved("xb\r\n")), "B.TXT's new bytes");
+  assert.ok(b["NEW.TXT"].equals(saved("HELLO")), "NEW.TXT unchanged");
+  assert.ok(!("B.BAK" in b) && !("B.$$$" in b) && !("NEW.BAK" in b), "no backup or scratch name left");
+  assert.ok(b["A.TXT"].equals(filesOf(before, "B")["A.TXT"]) && b["HID.SYS"].equals(filesOf(before, "B")["HID.SYS"]));
+  assert.equal(state(m, 1).cursor, "B.TXT");
+});
+
 test("on an empty panel Shift+Fn+4 makes the panel's only file", () => {
   const image = card({}, { plain: true });
   const m = tcMachine(image);
@@ -293,6 +405,15 @@ test("on an empty panel Shift+Fn+4 makes the panel's only file", () => {
   assert.ok(filesOf(image, "B")["NEW.TXT"].equals(saved("HELLO")));
 });
 
+test("Enter, with Shift held or not, opens a text file in the editor and never the prompt", () => {
+  for (const [what, enter] of [["Shift+Enter", (m) => chord(m, KEY.SHIFT, [KEY.ENTER])], ["Enter", (m) => press(m, KEY.ENTER, undefined, waiting)]]) {
+    const m = onB(card());
+    enter(m);
+    assert.ok(inEditor(m), `${what}: the editor, not ${JSON.stringify(rows(m))}`);
+    assert.deepEqual(rows(m), [pad("b"), pad(""), pad(""), pad("Esc Exit     F1 Help")], `${what}: B.TXT's text`);
+  }
+});
+
 test("plain Fn+4 still edits the cursor's file", () => {
   const m = onB(card());
   press(m, ...KEY.EDIT, waiting);
@@ -307,6 +428,7 @@ test("on the GLCD the prompt, the editor and the cancelled paths match the LCD, 
   ]);
   const lcd = boot(files({ "CMDR.COM": TC.bytes, "GLCD.SVC": new Uint8Array(1024), "STARTUP.CMD": textFile("") }), { matrix: true });
   const term = boot(files({}), { matrix: true, display: "glcd" });
+  const aBefore = [lcd, term].map((m) => filesOf(m.sdImage, "A"));
   let steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
   const plain = (b, text) => (b < 8 ? "^v+.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? (text ? "~" : ">") : b === 0x7f ? "<" : String.fromCharCode(b));
   const both = (label, f) => {
@@ -346,6 +468,9 @@ test("on the GLCD the prompt, the editor and the cancelled paths match the LCD, 
   both("N", (m) => type(m, "n"));
   assert.equal(rows(lcd)[3], noteRow("Cancelled"));
   assert.deepEqual(filesOf(term.sdImage, "B"), filesOf(lcd.sdImage, "B"), "the cards' B: files");
+  assert.deepEqual([lcd, term].map((m) => filesOf(m.sdImage, "A")), aBefore, "each card's A: files as before");
+  const { "NEW.TXT": made, ...rest } = filesOf(term.sdImage, "B");
+  assert.deepEqual(rest, filesOf(files({}), "B"), "B:'s other files as before");
   assert.ok(filesOf(term.sdImage, "B")["NEW.TXT"].equals(saved("HELLO\r\nWORLD")));
   assert.ok(steps > 30, `${steps} screens compared`);
   assert.ok(sp >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - sp} of 64 bytes`);

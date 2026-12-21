@@ -188,27 +188,30 @@ export function held(m) {
 }
 
 /**
- * Shift+Fn+4 as a person presses it: Shift and Fn held, then 4. The ROM keeps
- * Fn and 4, so the byte stream is F4's. 4 and Fn go up once Tecos has the key,
- * Shift once TC has dispatched the key and read the modifier row or, when TC
- * never reads it, once TC or the editor waits again. Then run until UNTIL.
+ * KEYS pressed with modifier MOD held, as a person presses a chord: the keys
+ * go up once Tecos has the last of them, MOD once TC has dispatched the key
+ * and TC or the editor waits again, so every read of the modifier row on the
+ * way sees MOD down. Then run until UNTIL.
  */
-export function shiftF4(m, until = waiting, budget = 400_000_000) {
-  const [key, fn] = KEY.EDIT, kblast = m.sym("KBLAST"), at = tcSym("MODON");
+export function chord(m, mod, keys, until = waiting, budget = 400_000_000) {
+  const kblast = m.sym("KBLAST"), key = keys[keys.length - 1];
   const set = (k, down) => m.tec1g.applyMatrixKey(k >> 3, k & 7, down);
-  set(KEY.SHIFT, true);
-  set(fn, true);
-  set(key, true);
-  m.runUntil(() => m.read(kblast) === key, 50_000_000, "Shift+Fn+4");
-  set(key, false);
-  set(fn, false);
-  m.runUntil(() => m.pc === tcSym("DISPATCH"), budget, "TC's dispatch of F4");
-  m.runUntil(() => [at, tcSym("CONIN"), edSym("CONIN")].includes(m.pc), budget, "TC's read of the modifier row");
-  if (m.pc === at) for (let i = 0; i < 4000; i += 1) m.step();
-  set(KEY.SHIFT, false);
-  m.runUntil(() => until(m), budget, "TC after Shift+Fn+4");
-  trace(m, "Shift+F4");
+  set(mod, true);
+  for (const k of keys) set(k, true);
+  m.runUntil(() => m.read(kblast) === key, 50_000_000, `chord ${keys}`);
+  for (const k of keys) set(k, false);
+  m.runUntil(() => m.pc === tcSym("DISPATCH"), budget, "TC's dispatch of the chord");
+  m.runUntil(() => [tcSym("CONIN"), edSym("CONIN")].includes(m.pc), budget, "TC's next key wait");
+  set(mod, false);
+  m.runUntil(() => until(m), budget, `TC after chord ${keys}`);
+  trace(m, `chord ${keys}`);
 }
+
+/**
+ * Shift+Fn+4: Shift and Fn held, then 4. The ROM keeps Fn and 4, so the byte
+ * stream is F4's, and Shift stays down until TC has read the modifier row.
+ */
+export const shiftF4 = (m, until = waiting, budget = 400_000_000) => chord(m, KEY.SHIFT, [KEY.FN, KEY.EDIT[0]], until, budget);
 
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */
 /**
