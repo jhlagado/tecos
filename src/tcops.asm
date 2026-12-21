@@ -76,7 +76,9 @@ opKey:
   ld (Pend),a    ; no rename to finish
   ld (Touch),a
   call tally
-  call ask
+  call twin      ; CY: A its note
+  jr c,opEnd
+  call nz,ask    ; not F5 on one
   ld a,NCANC
   jr c,opEnd
   ld hl,(Total)
@@ -162,13 +164,19 @@ opEnd:
 ; Copy reads the other panel again,
 ; move both, delete and rename the
 ; active one and the other when it
-; shows the same volume.
+; shows the same volume. F5 on one
+; volume reads both and puts the
+; cursor on the copy.
 
 after:
   call act
   ld a,(Op)
   cp 2
   jp nc,fresh    ; delete or rename
+  or a
+  call z,oneVol
+  jp z,dupEnd    ; F5 on one volume
+  ld a,(Op)
   or a
   call nz,renew  ; the moved sources
   call other
@@ -390,20 +398,8 @@ renKey:
   or l
   ld a,NMANY
   jp nz,opEnd    ; one file only
-  ld hl,(Src)
-  call entAddr
-  push hl
-  ld de,Nm
-  ld bc,11
-  ldir
-  pop hl
-  ld de,Inp
-  call nameAt    ; the old name first
-  ld a,e
-  sub LOW(Inp)   ; its length
-  ld (InpLen),a
   ld hl,renScr
-  call field     ; Z: Enter
+  call srcFld    ; Z: Enter
   ld a,NCANC
   jp nz,opEnd
   call parse

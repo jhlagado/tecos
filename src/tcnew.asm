@@ -9,6 +9,14 @@
 ; opens the editor empty, and the file
 ; is made by its first save.
 ;
+; F5 with both panels on one volume
+; asks for a name for the copy of the
+; one marked file or the cursor's. Its
+; own name, a full panel and a name
+; already on the volume are refused,
+; and a copy that stops before its
+; rename leaves no NAME.$$$.
+;
 ; The field below serves every prompt
 ; for a name.
 
@@ -71,6 +79,94 @@ newScr:
   ldir           ; New file
   jp fldScr      ; name
 
+; F5 with both panels on one volume:
+; the copy's name to DNm. CY: A its
+; note. NC: Z for the copy to DNm, NZ
+; for any other copy or move.
+
+twin:
+  ld a,(Op)
+  or a
+  ret nz         ; a move
+  call oneVol
+  ret nz         ; two volumes
+  ld hl,(Total)
+  dec hl
+  ld a,h
+  or l
+  ld a,NMANY
+  scf
+  ret nz         ; one file only
+  ld hl,cpyScr
+  call srcFld    ; Z: Enter
+  ld a,NCANC
+  scf
+  ret nz
+  call parse     ; the name to Tmp
+  ld a,NBADN
+  ret c
+  ld hl,Nm
+  ld de,Tmp
+  ld b,11
+  call same
+  ld a,NSAMEF
+  scf
+  ret z          ; its own name
+  ld l,(ix+PCNT)
+  ld h,(ix+PCNT+1)
+  ld de,-CAP
+  add hl,de      ; CY: CAP files
+  ld a,NPFULL
+  ret c
+  ld hl,Tmp
+  ld de,DNm
+  ld bc,11
+  ldir
+  xor a          ; Z, NC
+  ret
+
+; Z and NC when both panels show one
+; volume.
+
+oneVol:
+  ld a,(Pan0+PIDX)
+  ld hl,Pan1+PIDX
+  xor (hl)
+  ret
+
+; The copy's screen.
+
+cpyScr:
+  call clrScr
+  ld hl,Verbs
+  ld de,Scr
+  ld bc,5
+  ldir           ; Copy
+  ld hl,Nm
+  call nameAt
+  ld hl,RenMsg+7
+  jp fldScr      ; to
+
+; The field holding (Src)'s name, also
+; put in Nm, edited under screen HL.
+; Z: Enter, NZ: Escape.
+
+srcFld:
+  push hl
+  ld hl,(Src)
+  call entAddr
+  push hl
+  ld de,Nm
+  ld bc,11
+  ldir
+  pop hl
+  ld de,Inp
+  call nameAt    ; the old name first
+  ld a,e
+  sub LOW(Inp)   ; its length
+  ld (InpLen),a
+  pop hl
+
 ; Edit the name in Inp, InpLen long,
 ; drawing screen HL before each key.
 ; Backspace and Delete rub out, and
@@ -124,6 +220,27 @@ field:
 
 .draw:
   jp (hl)
+
+; A copy on one volume that stopped
+; before its rename deletes its
+; NAME.$$$.
+
+drop:
+  ld hl,DNm
+  call seek      ; CY failed, NZ found
+  ret c
+  ret nz         ; the rename began
+  ld hl,Tmp
+  jp del
+
+; After F5 on one volume both panels
+; read again, and the cursor goes to
+; the copy.
+
+dupEnd:
+  call fresh
+  ld de,DNm
+  jr onName
 
 ; After a save the saved volume's
 ; panels read again, and the cursor

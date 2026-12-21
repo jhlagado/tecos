@@ -57,6 +57,7 @@ matrix keyboard, the LCD and file operations on card images.
 | F3, F4 | View or edit the file under the cursor |
 | Shift+F4 | Name a file to edit, new or listed |
 | F5, F6 | Copy or move to the other panel |
+| F5 on one volume | Copy one file under a new name |
 | F7 | Choose a drive and volume for this panel |
 | F8 | Delete on this panel |
 | F10 | Leave Commander |
@@ -156,6 +157,12 @@ after Commander has come back and been left again.
 F2 starts with the old name. Backspace over the part to change, type
 the replacement and press Enter. F2 accepts one mark or the current
 file when nothing is marked.
+
+With both panels on the same volume, F5 asks for a name for the copy
+and starts with the file's own name. Edit it as for F2 and press
+Enter. It copies one mark or the current file, refuses a name already
+on the volume and puts the cursor on the copy. F6 on one volume is
+refused, since F2 renames in place.
 
 F8 deletes all marked files on the active panel, or the current
 file. Check the first filename, count and volume, then press Y to

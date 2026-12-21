@@ -601,20 +601,26 @@ absent:
 ; be Nm itself.
 
 alt:
+  ld bc,Nm
+
+; The same for name BC.
+
+altOf:
   push hl
   ex de,hl
   push hl
-  ld hl,Nm
+  ld h,b
+  ld l,c
   ld bc,8
-  ldir
-  pop hl
+  ldir           ; HL: BC's type
+  ex (sp),hl
   ld c,3
   ldir
+  pop de
   pop hl
-  ld de,8
-  add hl,de      ; its type
+  ld bc,8
+  add hl,bc      ; its type
   push hl
-  ld de,Nm+8
   ld b,3
   call same
   pop hl

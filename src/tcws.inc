@@ -46,7 +46,12 @@ Off       EQU   Todo+2
 NmEnd     EQU   Off+2
 Sd        EQU   NmEnd+2
 Dd        EQU   Sd+1
-Nm        EQU   Dd+1
+
+; A copy's destination name: Nm, or
+; the name F5 asks for on one volume.
+
+DNm       EQU   Dd+1
+Nm        EQU   DNm+11
 Tmp       EQU   Nm+11
 Dst       EQU   Tmp+11
 Bak       EQU   Dst+36

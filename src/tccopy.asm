@@ -3,8 +3,10 @@
 ; whose table these continue. C and
 ; M copy each file of a batch here,
 ; to the other panel's volume under
-; the same name. Nothing is overwritten
-; and the source is only read.
+; the same name, and F5 on one volume
+; copies one file to the name typed.
+; Nothing is overwritten and the
+; source is only read.
 ;
 ; TC checks both volumes, the user,
 ; the listed size, a name without ?,
@@ -283,24 +285,37 @@ copy:
   ret c
 
 .vol:
-  ld a,(Pan0+PIDX)
-  ld hl,Pan1+PIDX
-  cp (hl)
+  call oneVol
+  jr nz,.src     ; two volumes
+  ld a,(Op)
+  or a
   ld a,NSAMEF
-  ret z          ; one volume
+  ret nz         ; a move: F2 renames
 
 ; The file as listed: its name, then
-; its size from the BDOS.
+; its size from the BDOS. On one
+; volume F5 has set DNm.
 
+.src:
+  push af        ; Z: DNm set
   ld hl,(Src)
   call entAddr
+  pop af
   push hl
   ld de,Nm
   ld bc,11
-  ldir
+  ldir           ; keeps Z
+  jr z,.alt
+  ld hl,Nm
+  ld de,DNm
+  ld c,11
+  ldir           ; the same name
+
+.alt:
   ld hl,Tmp
   ld de,Dollar
-  call alt       ; NAME.$$$ or $$0
+  ld bc,DNm
+  call altOf     ; NAME.$$$ or $$0
   call wild
   call nc,srcOpen
   pop hl
@@ -334,12 +349,15 @@ copy:
 
   xor a
   ld (Repl),a
-  ld hl,Nm
+  ld hl,DNm
   call absent
   jr nc,.tmp
   cp NEXIST
   scf
   ret nz         ; a failed search
+  call oneVol
+  ld a,NEXIST
+  ret z          ; no Replace on one
   ld a,b
   dec a
   rrca
@@ -519,7 +537,7 @@ make:
   jr z,.name
   inc a
   ld (Repl),a    ; 2: its delete began
-  ld hl,Nm
+  ld hl,DNm
   call dstFcb
   ld c,19
   call dirDo
@@ -551,7 +569,7 @@ make:
 .name:
   ld hl,Tmp
   call dstFcb
-  ld hl,Nm
+  ld hl,DNm
   ld de,Dst+17
   ld bc,11
   ldir
@@ -567,7 +585,7 @@ make:
   ld a,NWRIT
   jr c,cpFail
   jr nz,cpFail   ; NAME.$$$ is left
-  ld hl,Nm
+  ld hl,DNm
   call seek
   ld a,NWRIT
   jr c,cpFail
@@ -577,10 +595,14 @@ make:
 
 ; Name what is left: NAME.$$$ on row
 ; 2, Split name for any NAME.EXT. A
-; failed search shows Check.
+; failed search shows Check. On one
+; volume NAME.$$$ goes first unless
+; the rename began.
 
 cpFail:
   push af
+  call oneVol
+  call z,drop
   ld hl,Tmp
   call seek      ; CY failed, NZ found
   ld a,(Dd)
@@ -598,7 +620,7 @@ cpFail:
   ld a,(Repl)
   dec a
   jr z,.old      ; its old file whole
-  ld hl,Nm
+  ld hl,DNm
   call seek
   pop bc
   ld a,b

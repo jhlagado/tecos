@@ -2,8 +2,9 @@ import { tecos } from "../tools/platform.mjs";
 // KG-TC4A: Commander's verified single copy. CMDR.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. C names the file or count
 // and both volumes and copies at once: the marked files, or the current one.
-// It refuses the same volume, a read-only destination, a changed source or
-// volume and an existing scratch name with nothing written. A name already on
+// On one volume it asks for a name and refuses the source's own. It refuses
+// a read-only destination, a changed source or volume and an existing
+// scratch name with nothing written. A name already on
 // the destination, hidden or not, asks Replace: Y replaces it, N keeps it and
 // goes on, Escape stops. A copy goes to NAME.$$$, is closed, flushed, compared
 // record by record with both ends of file and only then renamed, a replaced
@@ -210,10 +211,16 @@ test("C refuses the same volume, a scratch name, a read-only volume and a change
     assert.ok(Buffer.from(image).equals(Buffer.from(before)));
   }
   const one = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SOURCE }]);
+  const oneBefore = one.slice();
   let m = tcMachine(one);
   launch(m);
+  const oneW = cardWrites(m);
   copy(m);
-  assert.equal(rows(m)[3], note("Same file"), "one volume in both panels");
+  assert.equal(rows(m)[0], "Copy EMPTY.DAT".padEnd(20), "one volume in both panels asks for a name");
+  hit(m, KEY.ENTER);
+  assert.equal(rows(m)[3], note("Same file"), "the source's own name on one volume");
+  assert.equal(oneW.blocks.length, 0, "Same file: nothing written");
+  assert.ok(Buffer.from(one).equals(Buffer.from(oneBefore)));
   // The listed size, then the other panel's volume id, no longer the card's.
   for (const at of [tcSym("TAB0") + 13, tcSym("PAN1") + tcSym("PID")]) {
     const image = card();
