@@ -1,6 +1,8 @@
 // Size patches for the resident build. The released sources stay as
 // they are, because they still build the baseline editor.
-export function compact(patch) {
+import {readFileSync} from 'node:fs'
+
+export function compact(patch,put) {
   // Run links and never renumbers.
   patch('resolve','  xor a\n  ld (pageNo),a\n  ld (renMode),a','  xor a\n  ld (pageNo),a')
   patch('resolve','  ld a,(renMode)\n  or a\n  jp nz,copyNo\n\n','')
@@ -39,4 +41,21 @@ export function compact(patch) {
   const target={cvBad:'pkRaw',badByte:'pkRaw',noNumber:'pkRaw',noMem:'pkFull',putInt:'pkInt'}
   for(const name of ['bztoken','bzktab','editor'])
     patch(name,/\b(jp (?:\w+,)?)(cvBad|badByte|noNumber|noMem|putInt)\b/g,(_,jump,label)=>jump+target[label])
+
+  // Maths steps take two bytes and follow the call that runs them.
+  put('maths.asm',readFileSync('src/packed/maths.asm','utf8'))
+  patch('base',/; Function A updates the f32 at HL\.[^]*?(?=; The cells: eight work values)/,'%include "MATHS.ASM"\n')
+  patch('base',/MROOT     EQU   Work\+115[^]*?MQSUM     EQU   Work\+136/,`MREM      EQU   Work+115
+MROOT     EQU   Work+119
+MT        EQU   Work+122
+MSQEX     EQU   Work+126
+MN        EQU   Work+127
+MFDST     EQU   Work+129
+MSIGN     EQU   Work+131
+MQSUM     EQU   Work+132
+MPASS     EQU   Work+133`)
+  patch('base','BzStack   EQU   Work+137','BzStack   EQU   Work+134')
+
+  // BuildErr is zero in the file.
+  patch('boot','edMain:\n  xor a\n  ld (BuildErr),a','edMain:')
 }

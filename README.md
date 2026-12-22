@@ -32,7 +32,7 @@ compiler reports a source error, press a key to edit the offending line.
 
 Use `BASEC B:TRIAL` to build a saved listing from the shell. This
 also works for programs too large to open in the editor. The CAVERNS
-sample does not yet fit in the editor. It is about 6.1 KB short and
+sample does not yet fit in the editor. It is about 5.7 KB short and
 will return after the size work.
 
 ## Repository
