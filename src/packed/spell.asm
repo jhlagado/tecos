@@ -5,70 +5,111 @@ pkPrint:
   ld de,PkCanon
   call pkDigits
   ld a,32
-  call pkChar
+
+pkChar:
+  ld (de),a
+  inc de
+
+; Characters copy themselves.
 pkMore:
   ld a,(hl)
+  cp 32
+  jr c,pkTag
+  cp 128
+  jr nc,pkTag
+  ldi
+  jr pkMore
+
+pkTag:
   or a
   jr z,pPrinted
-  ; At most two canonical bytes per
-  ; source byte can be consumed. Stop
-  ; after 510, allowing a final item
-  ; of up to 255 bytes plus its tag.
-  push hl
-  ld hl,PkCanon+509
-  or a
-  sbc hl,de
-  pop hl
-  jr c,pkPast
-  push hl
+
+; At most two canonical bytes per source
+; byte can be consumed. Stop after 510,
+; leaving room for the last item and the
+; characters after it.
+  ld a,e
+  sub LOW(PkCanon+510)
+  ld a,d
+  sbc a,HIGH(PkCanon+510)
+  jr nc,pkPast
+  ld a,(hl)
+  inc hl         ; at the operand
+  cp 128
+  jp nc,pkHigh
+  cp 8
+  jp c,pkVar
+  jr z,pkWhole
+  cp 11
+  jr z,pkByte
+  cp 10
+  jr z,pkQuote
+  cp 9
+  jp z,pkReg
+  cp 18
+  jr z,pkText
+  cp 16
+  jr z,pkGo
+  cp 17
+  jr z,pkGs
+  cp 13
+  jr z,pkLine2
+  call pkCount   ; 12 or 14
+  inc hl         ; and four bytes
   inc hl
-  call pkItem
-  pop hl
+  jr pkCache
+
 pkPast:
   call tokSkip
-  jr pkMore
+  ld a,(hl)
+  or a
+  jr nz,pkPast
+
 pPrinted:
   xor a
   ld (de),a
   inc hl
   ret
 
-pkItem:
-  cp 8
-  jp c,pkVar
-  jp z,pkDigits
-  cp 9
-  jp z,pkReg
-  cp 10
-  jr z,pkQuote
-  cp 11
-  jr z,pkByte
-  cp 12
-  jr z,pkCount
-  cp 13
-  jp z,pkDigits
-  cp 14
-  jr z,pkCount
-  cp 16
-  jr z,pkGo
-  cp 17
-  jr z,pkGs
-  cp 18
-  jr z,pkCount
-  cp $83
-  jr z,pkData
-  cp $8F
-  jr z,pkRemark
-  cp 128
-  jr nc,pkWordAt
-pkChar:
-  ld (de),a
-  inc de
-  ret
+; A label, then its two cache bytes.
+pkGo:
+  ld a,$89
+  jr pkBranch
+
+pkGs:
+  ld a,$8D
+
+pkBranch:
+  call pkWordAt
+
+pkLine2:
+  call pkDigits
+
+pkCache:
+  inc hl
+  inc hl
+  jr pkMore
+
+pkWhole:
+  call pkDigits
+  jr pkMore
+
 pkByte:
-  ld l,(hl)
+  ld a,(hl)
+  inc hl
+  cp 10          ; one digit
+  jr nc,pkBytes
+  add a,'0'
+  jr pkChar
+
+pkBytes:
+  push hl
+  ld l,a
   ld h,0
-  jp wDec
+  call wDec
+  pop hl
+  jr pkMore
+
 pkDigits:
   ld c,(hl)
   inc hl
@@ -80,125 +121,137 @@ pkDigits:
   call wDec
   pop hl
   ret
+
 pkQuote:
   ld a,34
-  call pkChar
+  ld (de),a
+  inc de
   call pkCount
   ld a,34
-  jr pkChar
-pkData:
-  call pkWordAt
+  jp pkChar
+
+pkText:
+  call pkCount
+  jp pkMore
+
 pkCount:
-  ld c,(hl)
+  ld a,(hl)
   inc hl
-  ld b,0
-  ld a,c
   or a
   ret z
+  ld c,a
+  ld b,0
   ldir
   ret
-pkRemark:
+
+pkHigh:
   call pkWordAt
+  ld a,c
+  cp $83         ; DATA
+  jr z,pkText
+  cp $8F         ; REM
+  jr z,pComment
+  cp $96         ; DEF keeps 18
+  jp nz,pkMore
+  ld c,18
+  add hl,bc
+  jp pkMore
+
 pComment:
   ld a,(hl)
   or a
-  ret z
+  jr z,pPrinted
   ldi
   jr pComment
-pkGo:
-  ld a,$89
-  jr pkBranch
-pkGs:
-  ld a,$8D
-pkBranch:
-  call pkWordAt
-  jr pkDigits
 
-; Reverse the existing keyword lists.
+; Write the operator or keyword in A.
+; HL is kept. C returns the token and B
+; zero. PkFirst gives an operator, or
+; the letter whose list holds the rest.
 pkWordAt:
-  push hl
   ld c,a
-  ld hl,PkOps
-  sub $AA
-  cp 9
-  jr nc,pkLookup
-  cp 5
-  jr z,pkLookup
-  cp 6
-  jr z,pkLookup
   ld b,0
-  ld c,a
+  push hl
+  ld hl,PkFirst-128
   add hl,bc
   ld a,(hl)
-  call pkChar
-  pop hl
-  ret
-PkOps:    DB    "+-*/^  >="
-pkLookup:
-  ld a,c
-  cp $B3
-  jr nz,pkLists
-  ld a,'<'
-  call pkChar
-  pop hl
-  ret
-pkLists:
-  ld b,0
-pkList:
+  or a           ; the sign mark
+  jr z,pkWrote
+  ld (de),a
+  inc de
+  sub 'A'
+  cp 26
+  jr nc,pkWrote
   push de
-  ld e,b
-  ld d,0
+  ld e,a
+  ld d,b
   ld hl,KEYWORDS
   add hl,de
   ld e,(hl)
   ld hl,KWNOLIST
-  ld a,b
   cp 13
   jr c,pkBase
   ld hl,KWL_N-1
+
 pkBase:
   add hl,de
   pop de
+  jr pkEntry
+
+pkMiss:
+  bit 7,(hl)
+  inc hl
+  jr z,pkMiss
+
 pkEntry:
   ld a,(hl)
   inc hl
   cp c
-  jr z,pkHit
-  or a
-  jr z,pNextLis
-pkMiss:
-  ld a,(hl)
-  inc hl
-  rlca
-  jr nc,pkMiss
-  jr pkEntry
-pNextLis:
-  inc b
-  ld a,b
-  cp 26
-  jr c,pkList
-  pop hl
-  ret
-pkHit:
-  ld a,b
-  add a,'A'
-  call pkChar
+  jr nz,pkMiss
+
 pLetters:
   ld a,(hl)
   and 127
-  call pkChar
+  ld (de),a
+  inc de
   bit 7,(hl)
   inc hl
   jr z,pLetters
+
+pkWrote:
   pop hl
   ret
 
+; The first character of each token from
+; 80h. Zero is the mark on a negative
+; hex number, which prints nothing.
+PkFirst:  DB    "EFNDIIDRLGRIRGRR"
+          DB    "SOWLSVDPPPCLCCSO"
+          DB    "CGNTTFSTNS+-*/^A"
+          DB    "O>=<SIAUFPSRLECS"
+          DB    "TAPLSVACLRMGEIIO"
+          DB    0,"SCEERRRCRRVXMHS"
+
 ; String scalars use their own index.
 ; All other slots are numeric cells.
+; Slots count up in the order of keys,
+; so slot C is key C or a later one.
 pkVar:
   ld c,(hl)
+  inc hl
+  push hl
+  push de
   ld b,a
+  ld l,c
+  ld h,0
+  add hl,hl
+  add hl,hl
+  ex de,hl
   ld hl,(Win)
+  or a
+  sbc hl,de
+  pop de
+
 pkKey:
   dec hl
   ld a,(hl)
@@ -214,84 +267,90 @@ pkKey:
   ld a,b
   cp 7
   jr z,pkFound
+
 pkNot:
   dec hl
   dec hl
   jr pkKey
+
+; Explicit suffixes belong to the
+; spelling, independent of DEF type.
 pkFound:
   dec hl
   dec hl
+
+pkPair:
   ld a,(hl)
-  call pkChar
+  ld (de),a
+  inc de
   inc hl
   ld a,(hl)
+  pop hl
   or a
-  call nz,pkChar
-  ; Explicit suffixes belong to the
-  ; spelling, independent of DEF type.
-  ret
+  jp z,pkMore
+  jp pkChar
+
 pkReg:
   ld c,(hl)
+  inc hl
+  push hl
   ld hl,CRegT+2
+
 pkRegAt:
   ld a,(hl)
+  inc hl
+  inc hl
+  inc hl
   cp c
-  jr z,pMatched
-  inc hl
-  inc hl
-  inc hl
-  jr pkRegAt
-pMatched:
-  dec hl
-  dec hl
-  ld a,(hl)
-  call pkChar
-  inc hl
-  ld a,(hl)
-  or a
-  ret z
-  jp pkChar
+  jr nz,pkRegAt
+  ld bc,-5
+  add hl,bc
+  jr pkPair
 
 ; Row length delimits the script.
 ; 1 skips a canonical byte. ASCII
 ; inserts itself. Bit 7 copies 1..32,
 ; bit 6 folds case, bit 5 adds space.
+; DE reads the source, HL the canonical
+; text and IX writes the script. Neither
+; CR nor 1 is ever canonical, so both
+; end a match.
 pkDiff:
   ; No script for exact canonical text.
   ld hl,PkCanon
   ld de,PkSrc
+
 pkExact:
   ld a,(de)
-  cp 13
-  jr z,pkAtCr
   cp (hl)
-  jr nz,pkScript
   inc hl
   inc de
-  jr pkExact
-pkAtCr:
-  ld de,(PkTail)
+  jr z,pkExact
+  ld ix,(PkTail)
+  cp 13
+  jr nz,pkScript
+  dec hl
   ld a,(hl)
   or a
-  ret z
+  jr z,pkFinis
+
 pkScript:
-  ld de,(PkTail)
   ld hl,PkCanon
-  ld ix,PkSrc
+  ld de,PkSrc
+
 pCompare:
-  ld a,(ix+0)
+  ld a,(de)
   cp 13
-  ret z
+  jr z,pkFinis
   cp 1
   jr z,pkOmit
   ld c,$80
   cp (hl)
   jr z,pkSame
-  call pkLower
-  cp (ix+0)
   ld c,$C0
+  call pkCased
   jr z,pkSame
-  ld a,(ix+0)
+  ld a,(de)
   cp 32
   jr z,pLiteral
   cp 9
@@ -304,55 +363,69 @@ pCompare:
   or a
   jr z,pLiteral
   inc hl
-  ld a,(ix+0)
-  cp (hl)
   ld a,1
   call pkEmit
-  jr z,pCompare
-pLiteral:
-  ld a,(ix+0)
-  call pkEmit
-pkOmit:
-  inc ix
-  jr pCompare
-pkSame:
-  push hl
-  ld hl,(PkTail)
-  or a
-  sbc hl,de
-  pop hl
-  jr z,pkRun
-  dec de
   ld a,(de)
-  cp 32
-  jr z,pkLead
+  cp (hl)
+  jr z,pCompare
+
+pLiteral:
+  ld a,(de)
+  call pkEmit
+
+pkOmit:
   inc de
-  jr pkRun
-pkLead:
+  jr pCompare
+
+; Take back a space before the run. The
+; zero before the script is not one.
+pkSame:
+  ld a,(ix-1)
+  cp 32
+  jr nz,pkRun
+  dec ix
   set 5,c
+
 pkRun:
-  inc ix
+  ld b,31
+
+pkNear:
+  inc de
   inc hl
-  ld a,c
-  and 31
-  cp 31
-  jr z,pkCopyN
-  ld a,(ix+0)
-  cp 13
-  jr z,pkCopyN
-  cp 1
-  jr z,pkCopyN
   bit 6,c
-  ld a,(hl)
-  call nz,pkLower
-  cp (ix+0)
+  ld a,(de)
+  jr nz,pkCaseN
+  cp (hl)
+
+pkNearQ:
   jr nz,pkCopyN
   inc c
-  jr pkRun
+  djnz pkNear
+  inc de
+  inc hl
+
 pkCopyN:
   ld a,c
   call pkEmit
-  jp pCompare
+  jr pCompare
+
+pkCaseN:
+  call pkCased
+  jr pkNearQ
+
+pkFinis:
+  push ix
+  pop de
+  ret
+
+; Z when the source is the canonical
+; byte folded to lower case.
+pkCased:
+  call pkLower
+  ex de,hl
+  cp (hl)
+  ex de,hl
+  ret
 
 pkLower:
   ld a,(hl)
@@ -364,15 +437,19 @@ pkLower:
   ret
 
 pkEmit:
-  push af
   push hl
+  push de
+  push ix
+  pop de
   ld hl,(MemTop)
   or a
   sbc hl,de
   jp z,pkFull
+  pop de
   pop hl
-  pop af
-  jp pkChar
+  ld (ix+0),a
+  inc ix
+  ret
 
 ; HL at the header. Return a CR-ended
 ; spelling at PkLine and DE at the CR.
@@ -399,67 +476,85 @@ pkLabel:
   sbc hl,bc
   add hl,bc
   jr nz,pkEdited
+
+; The canonical text is the row.
+  ex de,hl
+  ld de,PkCanon
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ex de,hl
+  ld de,PkLine
+  ldir
+  jr pkDone
+
+; Apply the script at HL. A zero in the
+; byte after it, put back at the end,
+; stops the loop.
+pkEdited:
+  ld a,(bc)
+  push af
+  xor a
+  ld (bc),a
+  push hl
+  pop ix
   ld hl,PkCanon
   ld de,PkLine
-pkPlain:
-  ld a,(hl)
-  or a
-  jr z,pkDone
-  ldi
-  jr pkPlain
-pkEdited:
-  ld de,PkLine
-  ld ix,PkCanon
+
 pkApply:
-  ld bc,(PkLimit)
-  or a
-  sbc hl,bc
-  add hl,bc
-  jr z,pkDone
-  ld a,(hl)
-  inc hl
-  cp 1
-  jr z,pkSkipN
-  bit 7,a
-  jr z,pkInsert
+  ld a,(ix+0)
+  inc ix
   ld c,a
+  rlca
+  jr c,pkCopies
+  ld a,c
+  or a
+  jr z,pkEnded
+  dec a
+  jr z,pkSkipN
+  ld a,c
+  ld (de),a
+  inc de
+  jr pkApply
+
+pkSkipN:
+  inc hl
+  jr pkApply
+
+pkCopies:
   bit 5,c
-  jr z,pkCopies
+  jr z,pkCopyAt
   ld a,32
   ld (de),a
   inc de
-pkCopies:
+
+pkCopyAt:
   ld a,c
   and 31
   inc a
   ld b,a
-  push hl
-  push ix
-  pop hl
   bit 6,c
   jr nz,pkFold
   ld c,b
   ld b,0
   ldir
-  jr pkResume
+  jr pkApply
+
 pkFold:
   call pkLower
   ld (de),a
   inc hl
   inc de
   djnz pkFold
-pkResume:
-  push hl
-  pop ix
-  pop hl
   jr pkApply
-pkSkipN:
-  inc ix
-  jr pkApply
-pkInsert:
-  ld (de),a
-  inc de
-  jr pkApply
+
+pkEnded:
+  pop af
+  ld hl,(PkLimit)
+  ld (hl),a
+  jr pkDone
+
 pkDraft:
   inc hl
   inc hl

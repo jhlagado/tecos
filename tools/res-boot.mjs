@@ -6,10 +6,20 @@ const {parseContainer,findVolume,volumePayload}=await import(root+'/tools/lib/co
 const {CpmVolume}=await import(root+'/tools/lib/cpmfs.mjs')
 const read=n=>readFileSync(root+'/dist/'+n)
 const rom=read('tecos.rom'),symbols=symbolsFromD8(JSON.parse(read('tecos.d8.json')))
-export function boot(replacements={}) {
+function basic(){
   const sdImage=Uint8Array.from(read('starter.img'))
   const volume=findVolume(parseContainer(sdImage),'BASIC')
-  const disk=new CpmVolume(volumePayload(sdImage,volume),volume.g)
+  return {sdImage,disk:new CpmVolume(volumePayload(sdImage,volume),volume.g)}
+}
+// The rows of a listing on the starter's BASIC volume.
+export function listing(name){
+  const text=Buffer.from(basic().disk.read(name+'.BAS')).toString('latin1').split('\x1a')[0]
+  const rows=text.split(/\r\n|\r|\n/)
+  if(!rows.at(-1))rows.pop()
+  return rows
+}
+export function boot(replacements={}) {
+  const {sdImage,disk}=basic()
   for(const [name,file] of Object.entries(replacements)) {
     if(disk.list().some(f=>f.name===name)) disk.erase(name)
     disk.write(name,file)
