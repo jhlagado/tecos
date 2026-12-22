@@ -285,7 +285,8 @@ A filename alone cannot establish which version survived.
   been written and compared, and the copy is renamed after that. If
   a replace stops, the old file is whole or the new copy is whole
   under its scratch name, shown on the Left row. Split name after a
-  replace means the old file or the new name is only partly there.
+  replace means the old file or the new name is only partly there. That
+  also happens when only a later part of the old file is read-only.
   The source is whole in every case, so delete what is left on the
   destination and copy again.
 * **Quick save.** Commander verifies the scratch file before renaming

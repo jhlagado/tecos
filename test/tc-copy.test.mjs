@@ -657,6 +657,25 @@ test("C onto a read-only file says Read-only without a question and leaves it, t
   check();
 });
 
+test("C replacing a file with a later entry read-only keeps the whole copy under its scratch name and says Split name", () => {
+  const image = card({ files: { "KEEP.DAT": KEEP, "BIG.DAT": data(200 * 128, 9) } });
+  const v = volume(image, "B"), { entries } = v.find("BIG.DAT");
+  assert.equal(entries.length, 2, "two directory entries");
+  v.entry(entries[1].index)[9] |= 0x80; // T1 on the second alone
+  const m = tcMachine(image);
+  launch(m);
+  for (let k = 0; k < Object.keys(SOURCE).indexOf("BIG.DAT"); k += 1) press(m, KEY.DOWN);
+  f5(m);
+  assert.deepEqual(rows(m), replace("BIG.DAT"), "its first entry is writable");
+  op(m, KEY.YES);
+  assert.equal(rows(m)[3], note("Split name"));
+  assert.equal(rows(m)[2], "Left  B:BIG.$$$".padEnd(20));
+  const left = volume(image, "B");
+  assert.equal(left.find("BIG.DAT").entries.length, 1, "the BDOS deleted the first entry before it refused the second");
+  assert.ok(Buffer.from(left.read("BIG.$$$")).equals(Buffer.from(SOURCE["BIG.DAT"])), "the copy whole on the card");
+  assert.ok(filesOf(image, "A")["BIG.DAT"].equals(Buffer.from(SOURCE["BIG.DAT"])), "the source whole");
+});
+
 /** C then Y on BIN.DAT over an old B:BIN.DAT with block writes refused from the Nth, and the writes before the delete and the rename. */
 function replaced(n) {
   const image = card({ files: { "KEEP.DAT": KEEP, "BIN.DAT": OLD } });

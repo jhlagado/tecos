@@ -506,7 +506,11 @@ make:
   ret nz         ; no end of file
 
 ; A replaced file goes now that its
-; copy is whole.
+; copy is whole. Its first entry was
+; writable when Replace was asked, so a
+; refusal comes after an entry went.
+; The copy then stays, as after any
+; delete that stops part way.
 
   ld a,(Repl)
   or a
@@ -514,26 +518,9 @@ make:
   inc a
   ld (Repl),a    ; 2: its delete began
   ld hl,DNm
-  call noFile
-  jr nc,.name    ; or gone already
-  cp 3
-  ld a,NWRIT
-  scf
-  ret nz
-
-; Read-only after all: the old file
-; stays and the copy goes.
-
-  ld a,1
-  ld (Repl),a
-  ld hl,Tmp
-  call dstDel
+  call noFile    ; NC: or gone already
   ld a,NWRIT
   ret c
-  call flush
-  ld a,NRO
-  or a           ; NC: nothing left
-  ret
 
 ; NAME.$$$ becomes NAME.EXT, then
 ; neither may be left as it was.
