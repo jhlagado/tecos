@@ -1153,7 +1153,7 @@ for (const display of ["lcd", "vdp", "glcd"]) {
       wait(/0100>LD A,41.*DEBUG/);
       assert.ok(top() < before);
       key(40);
-      wait(/>LD A,41.*EDIT/);
+      wait(/0100~LD A,41.*EDIT  Esc to exit/);
       key(12);
       wait(/DEBUG/);
       key(52);
