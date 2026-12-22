@@ -15,8 +15,8 @@ returns to the prompt. Use SHELL there.
 
 Put `dist/CMDR.COM` on a Tecos card and type `CMDR` at the prompt.
 The one file holds the browser and the quick editor. Commander needs
-a Tecos ROM of ABI 6.11 or later. On an older ROM it prints
-`CMDR needs Tecos ABI 6.11` and returns to the prompt.
+a Tecos ROM of ABI 6.12 or later. On an older ROM it prints
+`CMDR needs Tecos ABI 6.12` and returns to the prompt.
 
 `CMDR B: C:` opens B: on the left and C: on the right, and `CMDR B: B:`
 opens B: on both. A file name on either one, as in `CMDR B: C:NOTE.TXT`,
@@ -266,5 +266,7 @@ A filename alone cannot establish which version survived.
 * **Interrupted deletion.** Kept can mean only part of the file remains.
   Repeat F8 only if you intend to remove the remaining entries.
 
-These checks cannot guarantee recovery after a torn sector write or
-physical power loss.
+The read-back verify after a copy or save reads through the system's
+block cache, so it checks the file system's logic and not the card's
+media. These checks cannot guarantee recovery after a torn sector
+write or physical power loss.
