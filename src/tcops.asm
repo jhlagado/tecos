@@ -197,39 +197,56 @@ after:
 ; zero.
 
 tally:
-  ld (Src),hl
   ld (CurWas),hl
   ld (TopWas),bc
-  ld hl,0
-  ld (Total),hl
-
-.file:
   ld a,d
   or e
-  jr z,.one
-  dec de         ; the last first
-  push de
-  ex de,hl
-  push hl
-  call markAt
-  and (hl)
-  pop hl         ; HL: the file
-  pop de
-  jr z,.file
-  ld (Src),hl    ; the lowest so far
-  ld hl,(Total)
-  inc hl
+  ld hl,0
+  call nz,ixMks  ; not a chord
   ld (Total),hl
-  jr .file
-
-.one:
-  ld hl,(Total)
   ld a,h
   or l
   ld (Mkd),a
-  ret nz         ; marked files
+  ld hl,-1
+  jr nz,nextHL   ; the first
+  ld hl,1
+  ld (Total),hl
+  ld hl,(CurWas)
+  ld (Src),hl    ; the cursor's
+  ret
+
+; HL: the files marked in IX's panel or
+; panel HL. Z: none. Changes all.
+
+ixMks:
+  push ix
+  pop hl
+
+marked:
+  ld de,PMRK
+  add hl,de
+  ld a,(hl)
   inc hl
-  ld (Total),hl  ; the cursor's
+  ld h,(hl)
+  ld l,a
+  ld b,64
+  ld de,0
+
+.byte:
+  ld a,(hl)
+  inc hl
+
+.bit:
+  add a,a
+  jr nc,.zero
+  inc de         ; the flags kept
+
+.zero:
+  jr nz,.bit     ; bits left
+  djnz .byte
+  ex de,hl
+  ld a,h
+  or l
   ret
 
 ; (Src): the next marked file after
@@ -237,6 +254,8 @@ tally:
 
 nextMk:
   ld hl,(Src)
+
+nextHL:
 
 .f:
   inc hl

@@ -150,6 +150,7 @@ ToRight:  DB    ">>>"
 NoStep:   DB    "   "      ; ToRight's too
 Dots:     DB    "..."
 ToLeft:   DB    "  <<<"
+MarkTx:   DB    " ",'('+80h
 
 ; Build the panel in Scr four rows at
 ; a time and send each band down the
@@ -158,12 +159,11 @@ ToLeft:   DB    "  <<<"
 ; panel of one band is the LCD's.
 ; A terminal is sent only the cursor's
 ; row as it was, in PBND, and as it is,
-; unless the top moved, a note shows or
-; the panel is stale. CY then, with the
-; active volume's row left to main. The
-; panel not active goes first, and only
-; when its PBND has bit 7. Its cursor
-; shows as "-".
+; then the volumes, unless the top
+; moved, a note shows or the panel is
+; stale. The panel not active goes
+; first, and only when its PBND has bit
+; 7. Its cursor shows as "-".
 
 draw:
   ld a,(Pan1+PCOL)
@@ -176,7 +176,6 @@ draw:
   ld (PanCh),a   ; its cursor
   xor a          ; no note there
   call .pan
-  call c,volOut
   ld a,'>'
   ld (PanCh),a
 
@@ -190,8 +189,6 @@ draw:
   ld (NoteNo),a
   cp NREAD
   call nc,stale  ; a note: every band
-  call isTerm
-  call z,stale   ; the LCD: its band
   call panLd     ; HL cursor, BC top
   call z,stale   ; no files: a note
   sbc hl,bc      ; NC from panLd
@@ -214,8 +211,18 @@ draw:
   ld a,(NewR)
   ld (ix+PBND),a
   call .cur      ; as it is
-  scf
-  ret
+
+; The last two rows, with IX's volume
+; or both.
+
+  call clrScr
+  call volRow1
+  ld a,(LastB)
+  add a,2
+  ld b,a
+  ld c,2
+  ld hl,Scr+40
+  jp panOut
 
 ; Row A of IX's files.
 
@@ -308,15 +315,17 @@ draw:
 
 ; The cursor's row kept, when no note
 ; shows: the next key takes one off,
-; with every row. NC.
+; with every row.
 
 .rec:
+  ld a,(Term)
+  or a
+  ret z          ; the LCD: its band
   ld a,(NoteNo)
   cp NREAD
   ret nc
   ld a,(NewR)
   ld (ix+PBND),a
-  or a
   ret
 
 ; IX's rows on the screen are not its
@@ -325,19 +334,6 @@ draw:
 stale:
   ld (ix+PBND),$FF
   ret
-
-; The last two rows of a terminal, with
-; IX's volume or both, sent.
-
-volOut:
-  call clrScr
-  call volRow1
-  ld a,(LastB)
-  add a,2
-  ld b,a
-  ld c,2
-  ld hl,Scr+40
-  jp panOut
 
 ; The bottom row: both volumes, or with
 ; both panels shown IX's own, with an
@@ -353,3 +349,118 @@ volRow1:
   ld a,(PanCh)
   cp '>'
   jp volArr
+
+; The orientation: the left volume at
+; the left of the bottom row, the right
+; at its right, the arrow on the
+; active one. Two long names take the
+; bottom two rows.
+
+orient:
+  ld a,(Active)
+  or a
+  ld hl,Pan0
+  ld de,VolL
+  call volArr
+  ld (LenL),a
+  ld a,(Active)
+  dec a
+  ld hl,Pan1
+  ld de,VolR
+  call volArr
+  ld c,a         ; right's length
+  ld a,(LenL)
+  add a,c
+  ld hl,Scr+60
+  ld b,20
+  cp 21
+  jr c,.rows     ; one row holds both
+  ld hl,Scr+40
+  ld b,40
+
+.rows:
+  push hl
+  call fill
+  pop de         ; the left one's row
+  ld hl,VolL
+  push bc
+  ld a,(LenL)
+  ld c,a
+  ldir           ; B is zero
+  pop bc         ; C: right's length
+  ld hl,Scr+80
+  or a
+  sbc hl,bc
+  ex de,hl       ; right-aligned
+  ld hl,VolR
+  ldir
+  ret
+
+; Marker A, drive and trimmed label of
+; panel HL at DE. Returns A its length.
+; volArr: the arrow for Z, else space,
+; and on a terminal the number of files
+; marked after the label.
+
+volArr:
+  ld c,LCDARR
+  jr z,.mark
+  ld c,SPACE
+
+.mark:
+  ld a,(Term)
+  or a
+  ld a,c
+  jr z,volName   ; the LCD
+  push hl
+  call volName
+  add hl,de      ; past the label
+  ex (sp),hl     ; the panel
+  push de
+  call marked
+  pop bc         ; the start
+  pop de         ; the end
+  jr z,.len      ; none
+  push bc
+  push hl
+  ld hl,MarkTx
+  call text
+  pop hl
+  call numL
+  ld a,')'
+  ld (de),a
+  inc de
+  pop bc
+
+.len:
+  ld a,e
+  sub c
+  ret
+
+volName:
+  push de
+  ld (de),a
+  inc de
+  ld a,(hl)      ; PDRV
+  call drvAt
+  ld bc,PLBL
+  add hl,bc
+  call name11
+  ex de,hl
+  ld b,11
+  ld a,SPACE
+
+.trim:
+  dec hl
+  cp (hl)
+  jr nz,.end
+  djnz .trim
+  dec hl
+
+.end:
+  inc hl
+  pop de         ; the start
+  or a
+  sbc hl,de
+  ld a,l
+  ret

@@ -414,7 +414,8 @@ function records(m, n) {
 function volLabel(m, n, active, term) {
   const base = tcSym(n ? "PAN1" : "PAN0");
   const label = String.fromCharCode(...Array.from({ length: 11 }, (_, k) => m.read(base + tcSym("PLBL") + k))).trim();
-  return `${active ? (term ? ">" : "→") : " "}${String.fromCharCode(65 + m.read(base + tcSym("PDRV")))}:${label}`;
+  const count = term ? marks(m, n).length : 0;
+  return `${active ? (term ? ">" : "→") : " "}${String.fromCharCode(65 + m.read(base + tcSym("PDRV")))}:${label}${count ? ` (${count})` : ""}`;
 }
 
 /**
@@ -471,14 +472,15 @@ function onePanel(m, n, note, pointer = ">") {
   const out = Array.from({ length: page }, (_, r) => row(top + r));
   if (!list.length) out[0] = noteRow(notes(m, m.read(tcSym(n ? "PAN1" : "PAN0") + tcSym("PSCN"))));
   const left = volLabel(m, 0, n === 0, term), right = volLabel(m, 1, n === 1, term);
-  const vols = left + right.padStart(20 - left.length);
+  const two = columns(m).length === 1 && left.length + right.length > 20; // too long for one row
+  const vols = two ? right.padStart(20) : left + right.padStart(20 - left.length);
   const shown = m.read(tcSym("SHOWN"));
   if (note === undefined && shown >= tcSym("NREAD")) note = noteRow(notes(m, shown));
-  const bottom = note ?? vols;
+  const bottom = note ?? vols, above = two && note === undefined ? left : undefined;
   if (height === 4) {
-    if (note !== undefined || shown === 1) out[3] = bottom;
+    if (note !== undefined || shown === 1) [out[2], out[3]] = [above ?? out[2], bottom];
   } else {
-    out.push("", bottom);
+    out.push(above ?? "", bottom);
   }
   return out.map((l) => l?.trimEnd());
 }

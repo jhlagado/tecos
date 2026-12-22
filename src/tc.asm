@@ -278,7 +278,6 @@ start:
 
 main:
   call draw
-  call c,volOut
   call getKey
   cp KHELP
   jr nz,.act
@@ -1253,89 +1252,6 @@ copyNs:
 
 .skip:
   djnz copyNs
-  ret
-
-; The orientation: the left volume at
-; the left of the bottom row, the right
-; at its right, the arrow on the
-; active one. Two long names take the
-; bottom two rows.
-
-orient:
-  ld a,(Active)
-  or a
-  ld hl,Pan0
-  ld de,VolL
-  call volArr
-  ld (LenL),a
-  ld a,(Active)
-  dec a
-  ld hl,Pan1
-  ld de,VolR
-  call volArr
-  ld c,a         ; right's length
-  ld a,(LenL)
-  add a,c
-  ld hl,Scr+60
-  ld b,20
-  cp 21
-  jr c,.rows     ; one row holds both
-  ld hl,Scr+40
-  ld b,40
-
-.rows:
-  push hl
-  call fill
-  pop de         ; the left one's row
-  ld hl,VolL
-  push bc
-  ld a,(LenL)
-  ld c,a
-  ldir           ; B is zero
-  pop bc         ; C: right's length
-  ld hl,Scr+80
-  or a
-  sbc hl,bc
-  ex de,hl       ; right-aligned
-  ld hl,VolR
-  ldir
-  ret
-
-; Marker A, drive and trimmed label of
-; panel HL at DE. Returns A its length.
-; volArr: the arrow for Z, else space.
-
-volArr:
-  ld a,LCDARR
-  jr z,volName
-  ld a,SPACE
-
-volName:
-  push de
-  ld (de),a
-  inc de
-  ld a,(hl)      ; PDRV
-  call drvAt
-  ld bc,PLBL
-  add hl,bc
-  call name11
-  ld b,11
-
-.trim:
-  dec de
-  ld a,(de)
-  cp SPACE
-  jr nz,.end
-  djnz .trim
-  dec de
-
-.end:
-  inc de
-  pop hl
-  ex de,hl
-  or a
-  sbc hl,de
-  ld a,l
   ret
 
 %INCLUDE "tckey.asm"

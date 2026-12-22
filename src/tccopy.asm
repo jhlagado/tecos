@@ -159,18 +159,29 @@ what:
   call one
   jp z,srcAt
   ld hl,(Total)
-  call setNum
-  push de
-  ld hl,3        ; up to 512
-  add hl,de
-  call putNum    ; right-aligned
-  pop hl
-  ld d,h
-  ld e,l
-  ld b,3
-  call copyNs    ; then at the left
-  ld hl,Files    ; over what is left
+  call numL
+  ld hl,Files
   jp text
+
+; HL in decimal at DE, left past it.
+
+numL:
+  call setNum
+
+.digit:
+  push de
+  call div10
+  pop de
+  push af        ; the last digit
+  ld hl,(NumV)
+  ld a,h
+  or l
+  call nz,.digit ; those before it
+  pop af
+  add a,'0'
+  ld (de),a
+  inc de
+  ret
 
 ; Z when (Total) is one file.
 

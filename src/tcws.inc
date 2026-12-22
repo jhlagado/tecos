@@ -186,8 +186,8 @@ CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
 Keys      EQU   Scr+80
 VolL      EQU   Keys+8
-VolR      EQU   VolL+14
-Heads     EQU   VolR+14
+VolR      EQU   VolL+20
+Heads     EQU   VolR+20
 Links     EQU   Heads+256
 StkBase   EQU   Links+CAP*2
 StkTop    EQU   StkBase+64
