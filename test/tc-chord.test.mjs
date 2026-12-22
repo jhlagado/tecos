@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
 import {
-  KEY, cardWrites, chord, edSym, filesOf, inEditor, launch, measure, names, press, queueKey, rows, state, tcCard, tcSym, textFile, type, waiting,
+  KEY, cardWrites, chord, data, edSym, filesOf, inEditor, launch, measure, names, press, queueKey, rows, state, tcCard, tcSym, textFile, type, waiting,
 } from "./lib/tc.mjs";
 const { boot, volume } = await tecos("test/lib/fixtures.mjs");
 
@@ -323,3 +323,60 @@ each("Help names the chords", (m) => {
   assert.deepEqual(top(m).slice(0, 2), ["^/Shift+F3-F6 Name", "Tab Switch panel"]);
   plain(m, KEY.ESC);
 });
+
+const BIG = data(300 * 128, 5); // more than one directory entry
+const bigCard = () => card({}, { ...TEXT, "BIG.DAT": BIG });
+
+/** Both panels on B: and Ctrl+F6 on BIG.DAT to BIG.NEW, its second directory write refused. */
+function split(m) {
+  bothB(m);
+  to(m, "BIG.DAT");
+  const w = cardWrites(m, 1);
+  ask(m, CTRL, KEY.MOVE);
+  rub(m, 3, "new");
+  op(m, "\r");
+  assert.equal(note(m), "Split name");
+  w.heal();
+  to(m, "BIG.DAT");
+}
+
+each("a rename the F6 chord left split keeps through Escape and a bad name, and the chord again finishes it", (m, image, before) => {
+  assert.ok(volume(image, "B").find("BIG.DAT").entries.length > 1);
+  split(m);
+  ask(m, CTRL, KEY.MOVE);
+  plain(m, KEY.ESC);
+  assert.equal(note(m), "Cancelled");
+  ask(m, SHIFT, KEY.MOVE);
+  type(m, "a?");
+  op(m, "\r");
+  assert.equal(note(m), "Bad name");
+  ask(m, CTRL, KEY.MOVE);
+  assert.deepEqual(top(m), named("Move", "BIG.DAT", "BIG.DAT", "B:WORK"));
+  rub(m, 3, "new");
+  op(m, "\r");
+  assert.equal(note(m), "Renamed");
+  assert.equal(state(m, 1).cursor, "BIG.NEW");
+  const { "BIG.DAT": big, ...rest } = filesOf(before, "B");
+  assert.deepEqual(filesOf(image, "B"), { ...rest, "BIG.NEW": big }, "the file whole under its new name");
+}, bigCard);
+
+// What ended the chance to finish before the chords still does, as does a
+// chord whose copy goes ahead: another operation came between.
+each("plain F5, F6 and F8, and a chord's copy that goes ahead, end the chance to finish a split rename", (m, image) => {
+  split(m);
+  const pend = () => m.read(tcSym("PEND"));
+  const kept = pend();
+  assert.notEqual(kept, 0);
+  const ends = (what, f) => {
+    m.write(tcSym("PEND"), kept);
+    f();
+    assert.equal(pend(), 0, what);
+  };
+  to(m, "A.TXT");
+  ends("plain F5, then Escape", () => { op(m, KEY.COPY); assert.equal(pend(), 0, "at its prompt"); plain(m, KEY.ESC); });
+  ends("plain F6", () => op(m, KEY.MOVE));
+  ends("F8, then N", () => { op(m, KEY.DEL); type(m, "n"); });
+  ends("Ctrl+F5 to E.TXT", () => { ask(m, CTRL, KEY.COPY); rub(m, 5, "e.txt"); op(m, "\r"); });
+  assert.equal(note(m), "Copied");
+  assert.deepEqual(filesOf(image, "B")["E.TXT"], same(TEXT["A.TXT"]));
+}, bigCard);

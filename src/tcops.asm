@@ -70,12 +70,19 @@ opKey:
   or e
   ret z          ; no current file
   xor a
-  ld (Pend),a    ; no rename to finish
   ld (Touch),a
   ld a,(Keys)
   and 3
-  jr z,.all
-  ld de,0        ; a chord: no marks
+  jr nz,.one
+  ld (Pend),a    ; no rename to finish
+  jr .all
+
+; A chord takes no marks. Its prompt
+; keeps a split rename to finish, and
+; twin ends that when it goes on.
+
+.one:
+  ld de,0
 
 .all:
   call tally

@@ -54,7 +54,8 @@ edJoin:
   call nz,edFresh    ; the saved volume
   jp cgPut       ; slots 2, 4 and 6
 
-; Shift+F4's file named at Tmp: no
+; A new file from Ctrl or Shift with F4,
+; its name at Tmp: no
 ; text, a 1Ah to end it and NewRec in
 ; place of a listed entry.
 

@@ -285,7 +285,8 @@ A filename alone cannot establish which version survived.
   an operation. Check its contents before moving it elsewhere.
 * **Split rename.** A large file has several directory entries. If F2
   stops between entries, select the old name and repeat F2 with the
-  same new name immediately, in the same session. After a reset or
+  same new name immediately, in the same session. F6 with Ctrl or Shift
+  on one volume recovers the same way. After a reset or
   another operation, preserve both names for manual recovery. Do not
   treat either fragment as a complete file.
 * **Interrupted deletion.** Kept can mean only part of the file remains.

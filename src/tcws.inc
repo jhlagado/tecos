@@ -82,7 +82,8 @@ PRecs     EQU   PTmp+11
 Place     EQU   PRecs+2
 Repl      EQU   Place+1
 
-; Shift+F4's file: NewOn bit 0 while
+; A new file from Ctrl or Shift with F4:
+; NewOn bit 0 while
 ; it is edited, bit 1 until its first
 ; save renames it, bit 2 after that
 ; rename, with no NAME.BAK to delete.

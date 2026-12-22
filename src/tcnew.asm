@@ -160,6 +160,7 @@ twin:
   ldir
   call ask       ; shown while it runs
   xor a          ; Z, NC
+  ld (Pend),a    ; no rename to finish
   ret
 
 ; Z and NC when both panels show one
