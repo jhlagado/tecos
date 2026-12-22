@@ -70,6 +70,7 @@ opKey:
   xor a
   ld (Touch),a
   ld (Calls),a   ; march steps at once
+  ld (All),a     ; ask at each clash
   call mods
   jr nz,.one
   ld (Pend),a    ; no rename to finish

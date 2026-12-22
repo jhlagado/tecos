@@ -166,6 +166,7 @@ ViewTx:   DB    "View    F4 Edi",'t'+80h
   DB "Space Mar",'k'+80h
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
+  DB "A Replace al",'l'+80h
   DB "Enter Open/"
 
 ; The command line's title too.
@@ -175,7 +176,7 @@ RunTx:    DB    "Ru",'n'+80h
   DB "Esc Clear/Cance",'l'+80h
   DB "^",LCDUP,"/^",LCDDOWN
   DB " Pag",'e'+80h
-TcHRows   EQU   13
+TcHRows   EQU   14
 
 HelpEd:
   DB "Y Save  N Discar",'d'+80h

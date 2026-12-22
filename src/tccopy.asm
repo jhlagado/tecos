@@ -80,7 +80,8 @@ ask:
 ; Row 1 names IX's volume and row 3 the
 ; keys. IX: the active panel after.
 ; Y is yes. N and Escape are no: CY
-; with the key in A.
+; with the key in A. A is Y but for a
+; delete, and sets (All).
 
 yesNo:
   ld de,Scr+20
@@ -96,6 +97,16 @@ yesNo:
   call upper
   cp 'Y'
   ret z          ; NC
+  cp 'A'
+  jr nz,.not
+  ld a,(Op)
+  sub 2
+  jr z,.key      ; not for a delete
+  ld (All),a
+  or a           ; NC
+  ret
+
+.not:
   cp ESC
   jr z,.no
   cp 'N'
@@ -118,17 +129,29 @@ verb:
   ret
 
 ; DNm is on the other panel's volume:
-; ask before replacing it. NC for Y.
-; CY: A is NSKIP for N, which keeps the
-; file and goes on, NCANC for Escape.
+; ask before replacing it, or not after
+; an A. NC for Y or A. CY: A is NSKIP
+; for N, which keeps the file and goes
+; on, NCANC for Escape. Keys typed
+; before the question are dropped.
 
 askRep:
+  ld a,(All)
+  or a
+  ret nz         ; NC
   ld hl,NoStep   ; not at work now
   call cells
   ld hl,ReplTx
   call title     ; Replace
   ld hl,DNm
   call nameAt
+  ld de,Scr+71   ; after N no
+  ld hl,AllTx
+  call text
+
+.drop:
+  call poll
+  jr nz,.drop
   call other
   call yesNo     ; IX active again
   ret nc
@@ -1085,6 +1108,7 @@ leftOf:
 
 OnTx:     DB    "on ",SPACE+80h
 DelAsk:   DB    "Y yes  N n",'o'+80h
+AllTx:    DB    "  A al",'l'+80h
 DelOneTx: DB    "1 fil",'e'+80h
 FirstTx:  DB    "First",SPACE+80h
 Verbs:    DB    "Cop",'y'+80h

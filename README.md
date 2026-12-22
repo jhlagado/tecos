@@ -189,6 +189,7 @@ after Commander has come back and been left again.
 4. When the destination already has a file of that name, Commander
    asks before replacing it. Y replaces it. N keeps it and goes on
    with the next marked file, which leaves the kept file marked.
+   A replaces it and every later one of the batch without asking.
    Escape stops there. A read-only file is refused without a
    question.
 5. To interrupt a batch, press a key. Commander finishes the current

@@ -130,7 +130,8 @@ NoteNo    EQU   NewR+1
 ; cells' last step.
 
 Calls     EQU   NoteNo+1
-Step3     EQU   Calls+1
+All       EQU   Calls+1
+Step3     EQU   All+1
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with

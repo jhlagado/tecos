@@ -63,7 +63,7 @@ const f5 = (m) => op(m, F5);
 const copy = (m) => measure(m, () => f5(m));
 
 /** The Replace question for NAME on B:. */
-const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no".padEnd(20)];
+const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no  A all".padEnd(20)];
 const OLD = data(256, 9);
 
 /** Panel N's marked files, from its 64-byte map. */

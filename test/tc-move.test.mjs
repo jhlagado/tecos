@@ -92,7 +92,7 @@ function op(m, ch) {
 const f6 = (m) => op(m, KEY.MOVE);
 
 /** The Replace question for NAME on B:. */
-const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no".padEnd(20)];
+const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no  A all".padEnd(20)];
 
 test("M moves marked files to the other volume, each source deleted after its verified copy, and keeps both panels", () => {
   const image = card();
