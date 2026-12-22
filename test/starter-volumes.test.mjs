@@ -21,7 +21,7 @@ import { parseContainer } from "../tools/lib/container.mjs";
 const PINS = ["TED.COM", "LIVE TAS.COM", "BASEC.COM", "BASEC.RTL", "BASE.COM", "BASET.COM", "BOUNCE.BAS", "LIFE.BAS", "MON3.SVC", "MRUN.COM"].map(pinned);
 const skip = PINS.find((p) => p.skip)?.skip ?? false;
 
-const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
 const OWN = {
   SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
   WORK: null,
@@ -31,7 +31,7 @@ const OWN = {
 
 // Each kind of file the card may hold, by type. STARTUP.CMD is the shell's
 // source of commands, a TBG the program's debug record from TAS, and
-// LIVEDBG.HLP the help that LIVEDBG.SVC shows.
+// LIVE.HLP the help that LIVEDBG.SVC shows.
 const KIND = {
   ASM: "source", INC: "source", BAS: "source", CMD: "source",
   COM: "program", BIN: "program", TBG: "program", RTL: "program",

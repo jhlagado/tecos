@@ -17,6 +17,7 @@ import { fontBytes } from "../tools/lib/font.mjs";
 import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
+import { STOCK_TBG3 } from "../host/hello.mjs";
 import { prepareCard, setDisplayLine } from "../host/card.mjs";
 import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
@@ -83,7 +84,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
-    ...Object.fromEntries(["LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
+    ...Object.fromEntries(["LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
       const pin = pinned(name);
       check(pin);
       return [name, sha(readFileSync(pin.path))];
@@ -115,7 +116,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(textAt("test/programs/hello3.asm")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -751,6 +752,34 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
   assert.ok(bytesOf(card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "BASIC's BASEC.COM put back");
 });
 
+test("LIVE refresh replaces only the unchanged TBG3 example and retires writable old help", { skip: PAGE_SKIP }, () => {
+  assert.equal(sha(STOCK_TBG3), "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa");
+  for (const variant of ["stock", "edited COM", "edited TBG", "read-only", "blocked"]) {
+    const card = starter().card.slice();
+    const disk = volume(card, "SYSTEM");
+    disk.write("TAS.COM", OLD);
+    disk.write("LIVE.SVC", OLD);
+    disk.write("LIVEDBG.HLP", OLD);
+    disk.erase("LIVEOV3.SVC");
+    if (variant === "blocked") disk.write("LIVEIDX.SVC", OLD, { readOnly: true });
+    if (variant === "edited COM") disk.write("HELLO.COM", HELLO_EDIT);
+    const project = STOCK_TBG3.slice();
+    if (variant === "edited TBG") project[20] ^= 1;
+    disk.write("HELLO.TBG", project, { readOnly: variant === "read-only" });
+    const com = disk.read("HELLO.COM").slice();
+    prepareCard(card, "lcd", 40, starter().card);
+    const after = volume(card, "SYSTEM");
+    assert.deepEqual(after.read("HELLO.COM"), com);
+    assert.deepEqual(Buffer.from(after.read("HELLO.TBG")), variant === "stock" ? shipped("SYSTEM", "HELLO.TBG") : Buffer.from(project));
+    const blocked = variant === "blocked";
+    assert.equal(!!after.find("LIVEDBG.HLP"), blocked);
+    assert.equal(!!after.find("LIVEOV3.SVC"), !blocked);
+    for (const name of ["TAS.COM", "LIVE.SVC"]) {
+      assert.deepEqual(Buffer.from(after.read(name)), blocked ? padded(OLD) : shipped("SYSTEM", name));
+    }
+  }
+});
+
 test("the web host: BASEC reuses the three BAZ files' space and retires only writable user-0 copies", { skip: PAGE_SKIP }, () => {
   const card = Uint8Array.from(starter().card);
   setDisplayLine(card, "lcd");
@@ -1106,8 +1135,12 @@ for (const display of ["lcd", "vdp", "glcd"]) {
       const initial = vectors();
       assert.equal(m.consoleDisplay(), display);
       const armed = () => !!(m.read(m.sym("STPOS")) & 1);
-      const wait = re => m.runUntil(() => m.pc === 0xbf40 && m.cpu.cpu.c === 6 &&
-        re.test(m.lcdScreen().join("|")), 200e6, String(re));
+      const wait = re => {
+        m.runUntilChecked(() => re.test(m.lcdScreen().join("|")), 200e6, String(re));
+        // LIVE reads the matrix directly after painting the LCD.
+        const settled = m.cycles + 350000;
+        m.runUntil(() => m.cycles >= settled, 400000, "LCD settled");
+      };
       function key(k) {
         for (const down of [true, false]) {
           m.tec1g.applyMatrixKey(k >> 3, k & 7, down);

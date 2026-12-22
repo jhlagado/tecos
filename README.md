@@ -166,10 +166,12 @@ with the starter card, by label, a `.COM`, `.SVC`, `.HLP` or `.RTL` file the
 starter card ships is written in user area 0 where the card lacks it or holds
 other bytes. Files in other user areas are left alone. A file that can't be
 read or written is skipped, and the note names it. Sources,
-text files, `STARTUP.CMD`, LIVE's `HELLO.COM` and `HELLO.TBG`, read-only
+text files, `STARTUP.CMD`, edited LIVE projects, read-only
 files and the user's own files are left as they are, so a developer keeps a
 build of their own, `TED.COM` say, by marking it read-only. A program that doesn't
-fit is skipped, and the page's note names it. A card with two volumes named
+fit is skipped, and the page's note names it. TAS and LIVE update together
+on each volume. Only an unchanged, writable HELLO example receives the
+new TBG4 companion. Rebuild older projects from source with TAS. A card with two volumes named
 alike but for case keeps its programs as they are, and the note says why. A
 card that can't take the display's line still gets its programs. To boot to
 the bare CCP, remove the shell line from `STARTUP.CMD`. Type `A:SHELL.COM` to
@@ -214,7 +216,9 @@ it again. The starter card has four drives.
 A: holds a bootable volume, SYSTEM at boot, ASM or BASIC, each with the same
 core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`, `MON3.SVC` and
 `MRUN.COM`, TAS, TED, CMDR, and LIVE's services, help and `LIVEX.COM`. SYSTEM
-adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example. ASM holds
+adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example.
+Run `LIVE HELLO` from A:SYSTEM and watch the LCD. The trial supports
+same-length edits in programs without DB. Project creation is unavailable. ASM holds
 the assembly examples `SAMPLE.ASM`, `DEMO.ASM`, `LIFE.ASM` and `SNAKE9.ASM`,
 the MON-3 examples `HELLO3.ASM` and `M3DEMO.ASM`, and the includes they use.
 BASIC holds the BASE editor and interpreter, BASEC and its runtime with the sources `TIMES.BAS`,

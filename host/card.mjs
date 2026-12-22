@@ -10,6 +10,8 @@
 
 import { findVolume, parseContainer, volumePayload } from "../tools/lib/container.mjs";
 import { CpmError, CpmVolume } from "../tools/lib/cpmfs.mjs";
+import { STOCK_TBG3 } from "./hello.mjs";
+import { LIVE } from "../tools/lib/live.mjs";
 import { FORMAT } from "../tools/lib/svc-format.mjs";
 import { fromLatin1, toLatin1 } from "../tools/lib/bytes.mjs";
 
@@ -83,6 +85,15 @@ function volumesOf(image) {
 // build of TED.COM, say, read-only to keep it.
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
+const LIVE_TOOLS = ["TAS.COM", ...LIVE];
+// Only the original, untouched TBG3 example can be upgraded without
+// replacing a project. Its COM is identical in the TBG4 starter.
+function stockHello(to, from) {
+  return ["HELLO.COM", "HELLO.TBG"].every(name => to.find(name)?.readOnly === false) &&
+    same(to.read("HELLO.COM"), from.read("HELLO.COM")) &&
+    same(to.read("HELLO.TBG"), STOCK_TBG3);
+}
+
 const OLD_CMDR = ["TC.COM", "TECO.COM"];
 const BASEC = ["BASE.COM", "BASEC.COM", "BASEC.RTL"];
 const OLD_BASIC = ["BAZ.COM", "BAZC.COM", "BAZC.RTL"];
@@ -130,20 +141,31 @@ function refresh(image, starter) {
     if (!to || to.readOnly) continue;
     // Only a complete starter set on BASIC supersedes the old tools.
     let basicHandled = false;
+    let liveHandled = false;
     for (const { name } of from.list({ user: 0 })) {
       if (!PROGRAM.test(name) || KEEP.has(name)) continue;
+      const live = LIVE_TOOLS.includes(name);
+      if (live) {
+        if (liveHandled) continue;
+        liveHandled = true;
+      }
       const group = label === "BASIC" && BASEC.includes(name);
       if (group) {
         if (basicHandled) continue;
         basicHandled = true;
       }
-      const old = group ? OLD_BASIC : name === "CMDR.COM" ? OLD_CMDR : [];
+      const old = group ? OLD_BASIC : live ? ["LIVEDBG.HLP"] : name === "CMDR.COM" ? OLD_CMDR : [];
       try {
-        if (refreshPrograms(to, from, group ? BASEC : [name], old)) wrote += 1;
+        let names = group ? BASEC : [name];
+        if (live) {
+          names = label === "SYSTEM" && stockHello(to, from)
+            ? [...LIVE_TOOLS, "HELLO.TBG"] : LIVE_TOOLS;
+        }
+        if (refreshPrograms(to, from, names, old)) wrote += 1;
       } catch (e) {
         // A full volume or directory, or a damaged file: skip this update.
         if (!(e instanceof CpmError)) throw e;
-        (/full$/.test(e.message) ? full : failed).push(`${label}:${group ? "BASEC" : name}`);
+        (/full$/.test(e.message) ? full : failed).push(`${label}:${group ? "BASEC" : live ? "LIVE" : name}`);
       }
     }
   }
