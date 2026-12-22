@@ -18,8 +18,8 @@ an operation. The first column holds `>` at the cursor, the second `*`
 for a marked file, and every name starts in the third. The number of
 marked files follows the volume's label, as in `>A:SYSTEM (3)`. Two
 volumes too long for one row take two. Questions, prompts, the volume
-picker, Help, the viewer and the editor use the top four rows, as on the
-LCD, and the whole panel returns when they close.
+picker, the viewer and the editor use the top four rows, as on the LCD,
+and the whole panel returns when they close.
 
 The VDP at 40 and 80 columns shows both panels side by side, each 20
 columns wide and 24 rows tall with its own volume on the bottom row. At
@@ -27,7 +27,7 @@ columns wide and 24 rows tall with its own volume on the bottom row. At
 29 and 50 to 69, counting from 0. The active panel has `>` at its cursor
 and on its volume, and the other shows `-` at its cursor. Tab moves
 between them. A note after an operation shows on the active panel's
-bottom row, and questions, prompts, the picker, Help, the viewer and the
+bottom row, and questions, prompts, the picker, the viewer and the
 editor use the top four rows of the left panel's columns. Both
 directories are read at the start and after each program. Both panels
 say Reading until then, and keys pressed meanwhile are lost. At the start,
@@ -93,8 +93,10 @@ card images.
 | F1 | Show the browser keys |
 
 On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in
-the browser, viewer and editor. In Help, `^` means Ctrl. Up and Down
-scroll one line at a time. Escape or F1 returns to your place.
+the browser, viewer and editor. In Help, `^` means Ctrl. On the LCD it
+shows four rows. Elsewhere it takes the panel that is not active, or the
+one panel shown, at its full height. Up and Down scroll one line at a
+time when there are more. Escape or F1 returns to your place.
 
 On the LCD the volume line clears on the next key. That key still works.
 On the other displays it stays on the bottom row. The picker shows drive

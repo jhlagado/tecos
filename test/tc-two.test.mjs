@@ -159,7 +159,10 @@ for (const w of [40, 80]) {
     assert.ok(names(m, 1).includes("Z.TXT"), "the new name");
 
     // Help, then a command and the return to both panels.
-    over(m, "Help", /^F1 Help/, KEY.ONE, KEY.FN);
+    const active = pane(m, shot(m), 1);
+    press(m, KEY.ONE, KEY.FN, waiting);
+    assert.match(pane(m, shot(m), 0)[0], /^F1 Help/, "Help over the left panel");
+    assert.deepEqual(pane(m, shot(m), 1), active, "the active panel as it was");
     key(m, "Help left", KEY.ESC);
     over(m, "the command line", /^Run/, KEY.ENTER, KEY.CTRL);
     key(m, "the command line left", KEY.ESC);

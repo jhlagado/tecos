@@ -1,78 +1,120 @@
 ; Help for the browser and editor.
-; HL points to B rows of up to 20
-; bytes, bit 7 set on each row's last.
-; Spaces pad each row to 20.
-; Four rows show at once. Up and Down
-; scroll a row. Esc and F1 go back.
+; HL points to rows of up to 20 bytes,
+; bit 7 set on each one's last, with
+; ENDROW after them. They take the full
+; height of the display in IX's panel,
+; whose files are drawn again after.
+; Up and Down scroll a row when there
+; are more. Esc and F1 go back.
 
 LCDUP     EQU   0
 LCDDOWN   EQU   1
 LCDLEFT   EQU   $7F
+ENDROW    EQU   $80
 
 help:
-  push bc
   push hl
   ld hl,HelpArw
   call .glyphs
   pop hl
-  pop bc
-  ld a,b
-  sub 4
-  ld b,a         ; rows below the view
-  ld c,0         ; rows above it
+  ld c,0         ; rows above the view
 
 .draw:
+  push hl
   push bc
-  push hl        ; the first row
   ld a,c
-  call skipTx    ; the rows above
-  ld de,Scr
-  ld c,4         ; rows in view
+  call skipTx
+  ld b,0
 
 .row:
-  call rowTx
-  dec c
+  push bc
+  push hl
+  call clrScr
+  pop hl
+  ld de,Scr
+  ld a,(hl)
+  cp ENDROW
+  call nz,helpTx ; else a blank row
+  pop af         ; the row
+  push af
+  push hl
+  call rowOut
+  pop hl
+  pop bc
+  inc b
+  ld a,(Height)
+  cp b
   jr nz,.row
-  call lcdOut
-
-.key:
+  push hl        ; the row below
   call getKey
+  pop de
+  pop bc
+  pop hl
   cp ESC
   jr z,.done
   cp KHELP
   jr z,.done
-  cp KUP
-  jr z,.up
   cp KDOWN
-  jr nz,.key     ; stay here
-  pop hl
-  pop bc
-  ld a,b
-  or a
-  jr z,.draw     ; last row in view
-  dec b
+  jr z,.down
+  cp KUP
+  jr nz,.draw
+  inc c
+  dec c
+  jr z,.draw     ; the first in view
+  dec c
+  jr .draw
+
+.down:
+  ld a,(de)
+  cp ENDROW
+  jr z,.draw     ; the last in view
   inc c
   jr .draw
 
-.up:
-  pop hl
-  pop bc
-  ld a,c
-  or a
-  jr z,.draw     ; first row in view
-  dec c
-  inc b
-  jr .draw
-
 .done:
-  pop hl
-  pop bc
+  call stale
   ld hl,CgBuf    ; restore slots 0, 1
 
 .glyphs:
   ld d,$40       ; first CGRAM byte
   ld bc,16*256+LCDDAT
   jp cgSlots
+
+; The row at HL to DE, HL past it. A
+; terminal has no arrows and gets words.
+
+helpTx:
+  call isTerm
+  jr z,text
+
+.ch:
+  ld a,(hl)
+  and 7Fh
+  cp LCDARR
+  jr nc,.arrow
+  cp LCDDOWN+1
+  jr c,.arrow
+  ld (de),a
+  inc de
+
+.next:
+  bit 7,(hl)
+  inc hl
+  jr z,.ch
+  ret
+
+.arrow:
+  push hl
+  and 3          ; 7Eh right, 7Fh left
+  ld hl,ArrowTx
+  call textA
+  pop hl
+  jr .next
+
+ArrowTx:  DB    "U",'p'+80h
+  DB "D",'n'+80h
+  DB "Righ",'t'+80h
+  DB "Lef",'t'+80h
 
 ; The row of text at HL to the 20 cells
 ; at DE: its bytes to the one with bit
@@ -163,6 +205,8 @@ ViewTx:   DB    "View    F4 Edi",'t'+80h
   DB "F10 Exi",'t'+80h
   DB "^/Shift+F3-F6 Nam",'e'+80h
   DB "Tab Switch pane",'l'+80h
+  DB LCDLEFT,"/",LCDARR
+  DB " Pane",'l'+80h
   DB "Space Mar",'k'+80h
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
@@ -176,7 +220,12 @@ RunTx:    DB    "Ru",'n'+80h
   DB "Esc Clear/Cance",'l'+80h
   DB "^",LCDUP,"/^",LCDDOWN
   DB " Pag",'e'+80h
-TcHRows   EQU   14
+  DB "^",LCDLEFT,"/^",LCDARR
+  DB " End",'s'+80h
+  DB ENDROW
+
+; The editor has these, then the
+; viewer's.
 
 HelpEd:
   DB "Y Save  N Discar",'d'+80h
@@ -189,14 +238,15 @@ HelpEd:
   DB "^R Replac",'e'+80h
 
 HelpView:
-  DB LCDUP,LCDDOWN,LCDLEFT,LCDARR
-  DB " Mov",'e'+80h
+  DB LCDUP,"/",LCDDOWN,"/"
+  DB LCDLEFT,"/",LCDARR
+  DB " G",'o'+80h
   DB "^",LCDUP,"/^",LCDDOWN
   DB " Pag",'e'+80h
   DB "^",LCDLEFT,"/^",LCDARR
-  DB " Line or tex",'t'+80h
+  DB " End",'s'+80h
   DB "Shift+",LCDLEFT,"/",LCDARR
-  DB " 20 column",'s'+80h
+  DB " 2",'0'+80h
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
   DB "^C Copy line(s",')'+80h
@@ -205,9 +255,7 @@ HelpView:
 ; The search's title too.
 
 FindTx:   DB    "Fin",'d'+80h
-
-EdHRows   EQU   15  ; edit, then view
-VwHRows   EQU   7
+  DB ENDROW
 
 ; A00 supplies the horizontal arrows.
 

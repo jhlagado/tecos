@@ -126,19 +126,21 @@ loop:
 ; Hide the text cursor while reading
 ; help and turn it on for the redraw.
 ; The viewer gets the read-only keys.
+; Help is over the right panel.
 
 edHelp:
   call curHide
+  ld ix,Pan1
   ld hl,HelpView
-  ld b,VwHRows
   ld a,(EdMode)
   or a
   jr z,.view
   ld hl,HelpEd
-  ld b,EdHRows   ; edit, then view
 
 .view:
   call help
+  call act
+  call clear
   jp curShow
 
 ; Run key A's handler from EdKeys with

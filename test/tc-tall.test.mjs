@@ -3,9 +3,9 @@
 // whole display equals the panel computed from Commander's state: the panel
 // the display's height in whole bands of four rows, the volumes or a note on
 // the bottom row, nothing past column 19. The VDP at 40 and 80 columns shows
-// both panels, each with its own volume. A question, the picker, Help and
-// the editor show their four rows at the top, and the panel returns whole
-// when they close, so the partial redraw leaves no stale row. Cycles from a
+// both panels, each with its own volume. A question, the picker and the
+// editor show their four rows at the top, Help all of its panel's rows, and
+// the panel returns whole when they close, so the partial redraw leaves no stale row. Cycles from a
 // key to the next key wait meet the gate's limits on the GLCD and the VDP,
 // and on the LCD stay within 1 % of main 4a2ed92's own, built and run here.
 // Both stacks stay within their areas.
@@ -122,7 +122,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     assert.equal(m.read(tcSym("PAGE")), page, "the page");
 
     // The display equals the panel; with OVER, rows 0 to 3 are not the
-    // panel's (a question, the picker or Help) and only the rest is, with the
+    // panel's (a question or the picker) and only the rest is, with the
     // right panel's part of them where two panels show.
     const shot = () => screen(m).map((l) => l.trimEnd());
     const at0 = columns(m)[0], two = columns(m).length === 2;
@@ -192,8 +192,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     check("the picker's Down", true);
     key("the picker left", KEY.ESC);
     key("Up after the picker", KEY.UP);
-    press(m, KEY.ONE, KEY.FN, waiting);
-    check("Help", true);
+    press(m, KEY.ONE, KEY.FN, waiting); // its rows: tc-help
     press(m, KEY.DOWN, undefined, waiting);
     key("Help left", KEY.ESC);
     key("Down after Help", KEY.DOWN);
@@ -252,7 +251,7 @@ for (const [what, opts] of CONSOLES.slice(1, 3)) {
 
 test("CMDR.COM within the gate's size, and the figures", () => {
   const bytes = TC.bytes.length;
-  assert.ok(bytes <= 11_965, `CMDR.COM ${bytes} bytes`);
+  assert.ok(bytes <= 12_068, `CMDR.COM ${bytes} bytes`);
   const cell = (c) => (c === undefined ? "-" : `${c} ${(c / CLOCK * 1000).toFixed(1)}ms`);
   const out = [`CMDR.COM ${bytes} bytes, workspace to ${TC.symbols.WSEND.toString(16)}h`, ["console", "rows", ...KEYS, "text", "stacks"].join(" | ")];
   for (const [what, h, fig, text, sp, ed] of table) out.push([what, h, ...KEYS.map((k) => cell(fig[k])), text, `${sp} ${ed}`].join(" | "));

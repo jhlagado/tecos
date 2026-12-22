@@ -131,7 +131,7 @@ test("F1 opens browser help and returns to the same drive, cursor and marks", ()
   press(m, KEY.RIGHT);
   const before = rows(m);
   const first = ["F1 Help    F2 Rename", "F3 View    F4 Edit  ", "F5 Copy    F6 Move  ", "F7 Volume  F8 Delete"];
-  const last = ["Enter Open/Run      ", "^Enter Command      ", "Esc Clear/Cancel    ", "^↑/^↓ Page          "];
+  const last = ["^Enter Command      ", "Esc Clear/Cancel    ", "^↑/^↓ Page          ", "^←/^→ Ends          "];
   const beforeGlyphs = cgram(m);
   const help = measure(m, () => {
     press(m, KEY.ONE, KEY.FN);

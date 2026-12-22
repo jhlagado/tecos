@@ -92,6 +92,16 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       check(label);
     };
     const key = (k, mod) => (m) => press(m, k, mod, waiting);
+    // Help: the terminal shows more rows than the LCD, which tc-help checks.
+    const help = (label, count) => {
+      for (const m of [lcd, term]) {
+        key(KEY.ONE, KEY.FN)(m);
+        for (let i = 0; i < count; i += 1) key(KEY.DOWN)(m);
+        key(KEY.UP)(m);
+      }
+      assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
+      keys(`${label} left`, [[KEY.ESC]]);
+    };
     const keys = (label, list) => list.forEach(([k, mod], i) => both(`${label} ${i}`, key(k, mod)));
 
     both("start", (m) => launch(m));
@@ -101,7 +111,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     both("the copy answered no", (m) => type(m, "n"));
     keys("rename", [[KEY.RENAME[0], KEY.RENAME[1]], [KEY.ESC]]);
     keys("the volume picker", [[KEY.DRIVE[0], KEY.DRIVE[1]], [KEY.DOWN], [KEY.ESC]]);
-    keys("Help", [[KEY.ONE, KEY.FN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.UP], [KEY.ESC]]);
+    help("Help", 4);
     keys("the command line", [[KEY.ENTER, KEY.CTRL]]);
     both("a command typed", (m) => type(m, "DIR"));
     keys("the command line left", [[KEY.ESC], [KEY.ENTER, KEY.CTRL]]);
@@ -118,7 +128,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     for (let i = 0; i < 18; i += 1) both(`along the line ${i}`, key(KEY.RIGHT));
     both("typing", (m) => type(m, "xy"));
     keys("a selection", [[KEY.LEFT, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT]]);
-    keys("editor Help", [[KEY.ONE, KEY.FN], ...Array(10).fill([KEY.DOWN]), [KEY.ESC]]);
+    help("editor Help", 10);
     both("Find", (m) => ctrl(m, "f"));
     both("the pattern", (m) => type(m, "four"));
     keys("found", [[KEY.ENTER], [KEY.ESC]]);
@@ -218,10 +228,10 @@ test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrow
       key(KEY.ONE, KEY.FN);
       let help = "";
       for (let i = 0; i < 12; i += 1) {
-        help += cells().join("\n");
+        help += pane(m, screen(m), 1).join("\n");
         key(KEY.DOWN);
       }
-      assert.match(help, /\^<\/\^>/, `${what}: Help's arrows`);
+      assert.match(help, /\^Left\/\^Right/, `${what}: Help names the arrows`);
       key(KEY.ESC);
     }
   }

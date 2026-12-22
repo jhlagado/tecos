@@ -154,7 +154,7 @@ test("F1 in the editor and viewer opens mode-specific help, preserving the text 
   fkey(m, KEY.VIEW);
   const view = rows(m);
   pressHere(KEY.ONE, KEY.FN);
-  assert.deepEqual(rows(m), ["↑↓←→ Move           ", "^↑/^↓ Page          ", "^←/^→ Line or text  ", "Shift+←/→ 20 columns"]);
+  assert.deepEqual(rows(m), ["↑/↓/←/→ Go          ", "^↑/^↓ Page          ", "^←/^→ Ends          ", "Shift+←/→ 20        "]);
   pressHere(KEY.DOWN);
   assert.equal(rows(m)[0], "^↑/^↓ Page          ");
   pressHere(KEY.DOWN);

@@ -281,8 +281,10 @@ main:
   call getKey
   cp KHELP
   jr nz,.act
+  ld a,(Pan1+PCOL)
+  or a
+  call nz,other  ; over the other one
   ld hl,HelpTC   ; browser key list
-  ld b,TcHRows
   call help
   jr main        ; redraw as before
 
