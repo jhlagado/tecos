@@ -379,16 +379,9 @@ pRest:
   ld hl,PkSrc
   call pCopyCh
   ld hl,(HitRow)
-  ld (Low),hl
-  call rowAfter
-  ld (High),hl
-  call pStage
+  call pOneAt
   call pAppend
   call pUnshift
-  ld a,(HitAt)
-  ld hl,INBUF+1
-  add a,(hl)
-  ld (Pos),a
 
 ; A row above the page becomes its top.
   ld hl,(Low)
@@ -397,6 +390,10 @@ pRest:
   sbc hl,de
   push af
   call pSwap
+  ld a,(HitAt)
+  ld hl,INBUF+1
+  add a,(hl)
+  ld (Pos),a
   pop af
   jp c,pShow
   call pHeadOn

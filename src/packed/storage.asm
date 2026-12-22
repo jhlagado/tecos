@@ -246,7 +246,13 @@ pStage:
   ldir
   ld a,1
   ld (Staging),a
+; The staged rows overlay the row index.
+; Low and High no longer bound the rows
+; a cleared selection left to draw.
 pSpace:
+  xor a
+  ld (PkIndexV),a
+  ld (Some),a
   ld hl,(TextEnd)
   inc hl
   inc hl
@@ -361,8 +367,6 @@ pkReloc:
   ld (Win),hl
   ld hl,(MemTop)
   ld (MemTop),de
-  xor a
-  ld (PkIndexV),a
 
 ; Move BC bytes from HL to DE in the
 ; direction safe for overlap.

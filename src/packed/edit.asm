@@ -3,6 +3,7 @@
 ; once by the length difference.
 pOne:
   ld hl,(Cursor)
+pOneAt:
   ld (Low),hl
   call rowAfter
   ld (High),hl
@@ -64,7 +65,6 @@ pTopOk:
   xor a
   ld (Staging),a
   ld (PkIndexV),a
-  ld (Some),a
   ld (Changed),a
   ld h,a
   ld l,a

@@ -16,7 +16,10 @@ while(free>245){
 }
 rows.push('x'.repeat(free-3))
 const near=rows.join('\r')
+// Half the memory, so that copying 41 of its rows runs out of room.
+const fullRows=Array.from({length:50},(_,i)=>i+10+' REM '+String.fromCharCode(65+i%26).repeat(230))
 const {m,disk}=boot({'BASE.COM':base,
+  'FULL.BAS':Buffer.from(fullRows.join('\r')+'\x1a'),
   'CLOSE.BAS':Buffer.from('10 AB=7:OPEN 1,"TRY.DAT","W":PRINT#1,AB\x1a'),
   'LOOP.BAS':Buffer.from('10 GOTO 10\x1a'),
   'NEAR.BAS':Buffer.from(near+'\x1a'),
@@ -257,6 +260,28 @@ for(const n of [5,30]){
     assert.doesNotMatch(out,/Out of memory/)
     save([...big.slice(0,-1),...big,big.at(-1)].join('\r'))
   }
+}
+// A copy or cut that runs out of room has used the memory of the row
+// index, so Up must build it again.
+for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInput('\x18','matrix')]]){
+  m.type('\x11')
+  m.runUntil(()=>m.ready(),60e6,'quit')
+  keys('BASE FULL\r')
+  keys(down+up)
+  assert.notEqual(m.read(s.PKINDEXV),0)
+  keys((esc+'1;2B').repeat(40))
+  const start=m.output.length
+  key()
+  for(const end=m.cycles+600e6;m.pending.length||!paused(s.EDERROR);m.step()){
+    if(m.cycles>end)throw Error('no failed '+name)
+    m.pumpInput()
+  }
+  assert.match(m.text(start),/Out of memory/)
+  keys(' ')
+  assert.equal(draft(),fullRows[40],name)
+  keys(up)
+  assert.equal(draft(),fullRows[39],name+' then Up')
+  save(fullRows.join('\r'))
 }
 console.log('Native editor, error recovery, Run, compiler return and draft rescue passed')
 

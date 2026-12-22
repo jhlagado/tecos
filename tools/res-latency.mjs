@@ -54,7 +54,7 @@ const docs={TEST:Buffer.from('10 PRINT 1\r\n20 END\x1a'),NEAR:Buffer.from(rows.j
 const K={up:[3],down:[4],left:[5],right:[6],pgUp:[3,2],pgDn:[4,2],
   home:[5,2],end:[6,2],ctrlEnd:'\x1b[1;5C',shiftDown:[4,0],f1:[20,2],
   backTab:[9,0],find:[41,1],esc:'\x1b',bs:'\x08',cr:'\r'}
-const ROUTINES=['RAWPOLL','PKEXPAND','PKSWEEP','PINDEX','PPRIOR','PMOVE']
+const ROUTINES=['RAWPOLL','PLOOK','PKEXPAND','PKSWEEP','PINDEX','PPRIOR','PMOVE']
 
 function session(name,files,doc,cols=40){
   const {s,com}=eds[name]
@@ -113,7 +113,7 @@ function session(name,files,doc,cols=40){
       r.calls++
       const stale=!m.read(s.PKINDEXV)
       if(name==='PINDEX'&&stale)r.rebuilds++
-      if(!frames.some(f=>f.name===name))frames.push({name,sp:cpu.sp,at:m.cycles,stale,ret:name==='RAWPOLL'?m.read(cpu.sp)+256*m.read(cpu.sp+1):undefined})
+      if(!frames.some(f=>f.name===name))frames.push({name,sp:cpu.sp,at:m.cycles,stale,ret:name==='RAWPOLL'||name==='PLOOK'?m.read(cpu.sp)+256*m.read(cpu.sp+1):undefined})
     }
   }
   function run(stop,budget=1.5e9,what=''){
@@ -164,7 +164,7 @@ function session(name,files,doc,cols=40){
       clears:text.split('\x1b[2J').length-1,polls:c.polls}
     if(s.PKEXPAND){
       const {PKEXPAND:pkExpand,PKSWEEP:pkSweep,PINDEX:pIndex,PPRIOR:pPrior}=c.routines
-      Object.assign(r,{rawPoll:c.routines.RAWPOLL,pkExpand,pkSweep,pIndex,pPrior,priors:c.prior,move:c.move+(c.routines.PMOVE?.cycles??0),
+      Object.assign(r,{rawPoll:c.routines.RAWPOLL,look:c.routines.PLOOK,pkExpand,pkSweep,pIndex,pPrior,priors:c.prior,move:c.move+(c.routines.PMOVE?.cycles??0),
         grew:word(s.TEXTEND)-end})
     }
     if(c.error)r.error=text.replace(/\x1b\[[0-9;]*[A-Za-z]/g,' ').trim().split(/\r\n/).at(-1)
@@ -964,7 +964,7 @@ function walk(doc,width=40){
       up()
       pass(160000)
     }
-    if(at<H&&(hit===null||hit>H))r.failures.push({key:i,label:'key did not stop the paint',at,hit,longest:e.rows.longest,keys:history.slice(-6).join(' ')})
+    if(hit===null||at<H&&hit>H)r.failures.push({key:i,label:'key did not stop the paint',at,hit,longest:e.rows.longest,keys:history.slice(-6).join(' ')})
     if(hit<=H)r.stopped++
     settle(i)
     if(r.failures.length>=4)throw Error('screen walk '+doc+': '+JSON.stringify(r.failures))
@@ -1007,6 +1007,18 @@ function walk(doc,width=40){
     if(got?res.error:message!=='No match')r.failures.push({key:i,label:'find '+needle,want:!!got,message})
     if(st.top===top)unpainted(i,'find',pages)
     r.counts.find=(r.counts.find??0)+1
+    settle(i)
+  }
+  // A replacement too long for the memory left changes nothing but the
+  // selection it clears. Rows selected before it lose their marks.
+  function replaceFails(needle,text){
+    const i=r.keys++
+    unsel();st.want=null
+    history.push('replace '+needle+' fails')
+    e.key('\x14');e.key(needle);e.key('\r');e.key(text)
+    message=null
+    const res=e.key('\r')
+    if(!res.error||message!=='Out of memory')r.failures.push({key:i,label:'replacement fitted',message})
     settle(i)
   }
   // Finds and replacements on the page and off it, from a shifted row,
@@ -1084,9 +1096,9 @@ function walk(doc,width=40){
       let took=false
       pass(80000,()=>{if(m.pc===s.EDARROW)took=true})
       up()
-      const over=m.cycles,looks=e.rows.looks,a=looks.findIndex(c=>c>=down)
+      const over=m.cycles,looks=e.rows.looks,a=looks.findIndex(c=>c>=down),before=looks.at(a<0?-1:a-1)
       // A look takes under 6,000 cycles, or more where it reads the key.
-      const held=a>=0&&looks[a]<over-6000,part=a>=0&&!held&&looks[a]<over||looks[a-1]>down-6000
+      const held=a>=0&&looks[a]<over-6000,part=a>=0&&!held&&looks[a]<over||a&&before>down-6000
       // The work ends at the first wait for a key, where a kept one is
       // still to be read.
       e.run(()=>{if(m.pc===s.EDARROW)took=true;return !m.pending.length&&e.idle()},1e9,'work after a tap')
@@ -1253,6 +1265,11 @@ function walk(doc,width=40){
     // A link error off the page recentres on the row.
     rep('down',30)
     go('run')
+    // A replacement that cannot fit, with rows selected.
+    for(const k of ['shiftDown','shiftUp']){
+      toRow(st.top+6);go('home');rep(k,2)
+      replaceFails(st.rows[st.cur].slice(0,6),'x'.repeat(W-8))
+    }
     // A join too long on the top row keeps the page. Its message is
     // dismissed by an arrow key, read whole.
     atBottom(()=>true)
@@ -1476,22 +1493,29 @@ function walk(doc,width=40){
     // join only after a closing quote or bracket.
     const joins=i=>i>0&&len(i-1)+len(i)<=255&&/[")]$/.test(st.rows[i-1])
     const land=(d,i)=>d>0?Math.min(last(),i+H-2):Math.max(0,i-(H-2))
-    const join=(row,from)=>{
+    // With top set the join starts from the top row: come up to it from
+    // a page below.
+    const join=(row,from,top)=>{
       for(const d of [1,-1])for(let i=0;i<=last();i++)if(joins(land(d,i))&&from(i,d)){
+        if(top)toRow(Math.min(last(),i+H-1))
         toRow(i);go('home')
-        if(!from(st.cur,d,st.top))continue
+        if(top&&i!==st.top)continue
         during(d>0?'pgDn':'pgUp',['bs'],row)
         go('cr')
         return
       }
-      assert(false,doc+' join row')
+      assert(false,doc+' join row '+row+' of '+st.rows.map((t,i)=>joins(i)?i:'').filter(String)+' in '+st.rows.length)
     }
     rep('pgUp',12)
-    join(7,(i,d,top=i)=>i===top);join(5,()=>true);join(H-1,(i,d)=>d<0)
+    join(7,()=>true,true);join(5,()=>true);join(H-1,(i,d)=>d<0)
     // Escape redraws the selected rows alone, and a key stops that too.
     // Escape while the page is stale draws the whole page.
     rep('pgUp',12);rep('down',3);rep('shiftDown',9);during('f1',['x'],7);go('bs')
     rep('shiftDown',9);during('f1',['cr'],8);go('bs')
+    // So do keys that set new bounds before the old rows are redrawn.
+    for(const k of ['shiftDown','shiftUp','copy']){
+      rep('pgUp',12);rep('down',3);rep('shiftDown',Math.min(H-6,last()-5));during('f1',[k],6);go('esc')
+    }
     rep('shiftUp',2);during('shiftUp',['f1'],5)
   }
   if(doc==='RUNS'){
@@ -1582,7 +1606,7 @@ report.method=[
   'Keys are matrix presses as on the board: arrows are keys 3 to 6, Fn with an arrow gives PgUp, PgDn, Home and End, Shift-Down is Shift with key 4. The card ROM gives a plain arrow for Ctrl with an arrow, so the move to the bottom types ESC [ 1 ; 5 C.',
   'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J. calls.row and bytes.row count TN_ROW calls through TEC_SVC and the cells they pass. With --fallback every TN_ROW call returns TN_ENODV with carry, as on the serial terminal.',
   'pkExpand, pkSweep, pIndex, pPrior and pMove give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call. move is the cycles spent between pSwapTo and pFlush, which held the three pFlip reversals before increment 4, plus pMove. grew is the change in TextEnd, the encoded length difference.',
-  'rawPoll gives the calls and cycles spent looking for a key inside the span: once a row in a page paint, and while an escape sequence is read.',
+  'rawPoll gives the calls and cycles spent looking for a key inside the span: once a row in a page paint, and while an escape sequence is read. look gives those of pLook, which asks function 11 during a commit, a copy, a cut, a paste and a Find.',
   'commit leaves the row after typeFirst, typeEnd, typeMid and backMid, so it holds two more characters. commitLonger types one character at the middle column and leaves the row, commitShorter rubs it out and leaves it, and commitSame types and rubs out a character and leaves it. Each leaves by Down. ROOM is the NEAR listing with 300 bytes free, enough to stage its longest row.',
   'open runs from the entry to edLoad to the first wait for a key with the page drawn, and includes reading the card. pkStage and pkExpand give the cycles in the scanner and the expander.',
   'run measures Ctrl-R from the key to edReady, on the document as opened and after typing and rubbing out a character on the middle row and leaving it by Down.',

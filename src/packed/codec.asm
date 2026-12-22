@@ -108,6 +108,8 @@ pkRaw:
   inc de
   ld (de),a
   inc de
+  inc a
+  ld (Respelt+1),a
 pkRawC:
   ld a,(hl)
   cp 13
