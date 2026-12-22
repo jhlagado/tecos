@@ -17,7 +17,11 @@ MathPart: DB    0,MathRec,MathCnt
           DW    MathsOrg
 EditPart: DB    1,0,EditCnt
           DW    EditOrg
-LdName:   DB    "BASE    COM"
+; The drive BASE came from, 1 for A, and
+; the name. The start fills in the drive,
+; as a program can select another.
+LdDrive:  DB    0
+          DB    "BASE    COM"
 LdMsg:    DB    13,10
           DB    "BASE.COM missing "
           DB    "or changed",13,10
@@ -44,9 +48,13 @@ ldMaths:
   call nz,ldPart
   jp partGo
 
-; Load the editor after a run.
+; Load the editor after a run, from user
+; area 0, where every program starts.
 goEdit:
   ld sp,RunFoot
+  ld e,0
+  ld c,32
+  call 5
   ld hl,EditPart
   call ldPart
   jp partGo
@@ -78,11 +86,8 @@ ldAgain:
 ldTry:
   push hl
   ld de,FileFCB
-  ld a,($50)     ; the tool's drive
-  ld (de),a
-  inc de
-  ld hl,LdName
-  ld bc,11
+  ld hl,LdDrive
+  ld bc,12
   ldir
   ex de,hl
   ld b,24

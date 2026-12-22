@@ -18,7 +18,7 @@ export function listing(name){
   if(!rows.at(-1))rows.pop()
   return rows
 }
-export function boot(replacements={}) {
+export function boot(replacements={},drive='A') {
   const {sdImage,disk}=basic()
   for(const [name,file] of Object.entries(replacements)) {
     if(disk.list().some(f=>f.name===name)) disk.erase(name)
@@ -26,7 +26,7 @@ export function boot(replacements={}) {
   }
   const m=new Machine({rom,symbols,sdImage,tms:true,matrix:true,clock:new Date('2026-01-01T12:00:00Z')})
   m.runUntil(()=>m.ready(),100e6,'boot')
-  m.command('CD A:BASIC')
+  m.command('CD '+drive+':BASIC')
   return {m,disk}
 }
 

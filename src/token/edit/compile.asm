@@ -7,7 +7,7 @@ bcLaunch:
   ld de,FileFCB+1
   ld bc,11
   ldir
-  ld a,($50)
+  ld a,(LdDrive)
   ld (FileFCB),a
   call ioFind
   ld de,BcMiss
@@ -41,20 +41,17 @@ bcCheck:
   djnz bcCheck
   call saveDoc
 
-; Prefix the tool's drive if the CCP
-; supplied one. DMA is back at 0080h.
+; The compiler is on the tool's drive. DMA
+; is back at 0080h.
 
   ld de,$80
-  ld a,($50)
-  or a
-  jr z,bcCmd
+  ld a,(LdDrive)
   add a,'A'-1
   ld (de),a
   inc de
   ld a,':'
   ld (de),a
   inc de
-bcCmd:
   ld hl,Builder
 bcName:
   ld a,(hl)

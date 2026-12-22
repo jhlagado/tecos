@@ -4,6 +4,10 @@
 
 edBack:
   ld sp,EdStkTop
+  ld a,(Home)    ; the drive to save on
+  ld e,a
+  ld c,14
+  call 5
   call edReset
   call pClipDn
   ld a,(errCode)

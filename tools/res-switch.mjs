@@ -1,7 +1,7 @@
 // The loads at Run and at the return: a missing, changed or unreadable
 // BASE.COM, a retry, and what must outlive a run. After every failure the
 // document saves byte for byte and the clipboard is whole.
-// node tools/res-switch.mjs TECOS [run|return|ends] [CASE]
+// node tools/res-switch.mjs TECOS [run|return|ends|drive] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,cursorRow,watchIndex} from './res-boot.mjs'
@@ -17,7 +17,8 @@ const note=/BASE\.COM missing or changed/
 
 function session(lines,start={}) {
   const doc=Buffer.from(lines.join('\r')+'\x1a')
-  const {m,disk}=boot({'BASE.COM':base,'P.BAS':doc,...Object.fromEntries(Object.entries(partAt).map(([n,p])=>[n.toUpperCase()+'.BAD',spoil(p)]))})
+  const {m,disk}=boot({'BASE.COM':base,'P.BAS':doc,...start.build?{'BASEC.COM':read('dist/BASEC.COM'),'BASEC.RTL':read('dist/BASEC.RTL')}:{},...Object.fromEntries(Object.entries(partAt).map(([n,p])=>[n.toUpperCase()+'.BAD',spoil(p)]))},start.drive)
+  if(start.drive)m.command(start.drive+':')
   watchIndex(m,s,on)
   const word=p=>m.read(p)+256*m.read(p+1)
   // Card transfers fail from the COUNTth on, as they do with no card.
@@ -70,7 +71,7 @@ function session(lines,start={}) {
       assert.deepEqual(disk.verify(),[],what)
     }
   }
-  m.type('BASE P\r');t.edit('open')
+  m.type((start.with??'')+'BASE P\r');t.edit('open')
   // Copy the first row, or all of them, so that the clipboard is in use.
   const rows=start.all?lines.length:1
   for(let i=1;i<rows;i++)m.enqueueInput('\x1b[1;2B','matrix')
@@ -203,6 +204,30 @@ if(part('ends')){
     if(row)assert.equal(cursorRow(t.m,s),row,what)
     t.same(what);done()
   }
+}
+// A program leaves another drive or user area selected. The editor loads,
+// saves where it did before and finds the compiler.
+if(part('drive'))for(const [what,call,start] of [
+  ['drive B',['C=14,E=1'],{}],
+  ['drive A, from B',['C=13'],{drive:'B'}],
+  ['drive A, named B',['C=14,E=0'],{drive:'B',with:'B:'}],
+  ['no such drive',['C=14,E=15'],{}],
+  ['user 3',['C=32,E=3'],{}],
+  ['both',['C=32,E=31','C=14,E=1'],{}],
+  ['page zero',null,{}]
+]){
+  if(pick&&pick!==what)continue
+  const t=session(['10 REM first','20 DEF CALL BD=5',call?call.map(c=>'CALL BD,'+c).join(':').replace(/^/,'30 '):'30 POKE 80,2','40 PRINT "SUM 1"','50 REM last'],{...start,build:true})
+  t.key('\x12')
+  t.until(()=>/to retry/i.test(t.text())||/\[Edit\]$/.test(t.text()),what)
+  assert.doesNotMatch(t.text(),/retry/i,what)
+  t.edit(what);t.key(' ');t.edit(what+' page')
+  t.same(what)
+  t.key('\x12');assert.match(t.edit(what+' again'),/SUM 1/,what)
+  t.key(' ');t.edit(what+' again page')
+  t.key('\x02')
+  assert.match(t.edit(what+' build'),/COM WRITTEN/,what)
+  assert.deepEqual(t.disk.verify(),[],what);done()
 }
 // RND goes on from one run to the next, as in one run.
 if(part('ends')){

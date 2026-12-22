@@ -4,6 +4,8 @@
 Dirty:    DB    0
 Running:  DB    0
 Console:  DB    0
+; The default drive at the start, 0 for A.
+Home:     DB    0
 ; The row of the cursor and its column.
 Cursor:   DW    0
 Pos:      DB    0
@@ -53,6 +55,20 @@ launch:
   ld e,255
   ld c,45
   call 5
+
+; The CCP leaves 0 for BASE's drive if the
+; command named none.
+  ld c,25
+  call 5
+  ld (Home),a
+  inc a
+  ld b,a
+  ld a,($50)
+  or a
+  jr nz,launched
+  ld a,b
+launched:
+  ld (LdDrive),a
   jp EditWork
           DS    INBUF+82-$
 
