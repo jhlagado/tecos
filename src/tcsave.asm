@@ -621,7 +621,8 @@ mkTmp:
   ld c,22
   call nameDo
   ret nc         ; made
-  or h           ; H: a disk error
+  ld a,h
+  or a           ; H: a disk error
   ld a,NDIRF
   scf
   ret z          ; no free entry

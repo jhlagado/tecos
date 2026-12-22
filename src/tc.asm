@@ -370,7 +370,15 @@ lcdSv:
 fail:
   ld sp,(SavSp)
 
+; CMDR, then message DE.
+
 sayDE:
+  push de
+  ld de,NameTx
+  call .out
+  pop de
+
+.out:
   ld c,9
   jp BDOS        ; returns to the caller
 
@@ -399,12 +407,15 @@ dmaDef:
 dmaSet:
   ld c,26
 
-; BDOS function C with IX kept.
+; BDOS function C with IX kept. CY: A is
+; FFh.
 
 dosCall:
   push ix
   call BDOS
   pop ix
+  cp $FF
+  ccf
   ret
 
 ; Fill both panel records from the
@@ -1437,14 +1448,15 @@ Notes:    DB    "Reading   "
 
 %INCLUDE "tccopy.asm"
 
-AbiMsg:   DB    "CMDR needs Tecos ABI 6.12"
+NameTx:   DB    "CMDR$"
+AbiMsg:   DB    " needs Tecos ABI 6.12"
   DB CR,LF,"$"
-MemMsg:   DB    "CMDR: not enough memory"
+MemMsg:   DB    ": not enough memory"
   DB CR,LF,"$"
-LcdMsg:   DB    "CMDR: LCD busy",CR,LF,"$"
-TtyMsg:   DB    "CMDR needs the LCD, GLCD or VDP.",CR,LF
+LcdMsg:   DB    ": LCD busy",CR,LF,"$"
+TtyMsg:   DB    " needs the LCD, GLCD or VDP.",CR,LF
           DB    "Use SHELL on the serial terminal.",CR,LF,"$"
-VolMsg:   DB    "CMDR: no volume"
+VolMsg:   DB    ": no volume"
   DB CR,LF,"$"
 
 %INCLUDE "tcload.asm"

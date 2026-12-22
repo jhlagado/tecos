@@ -104,9 +104,9 @@ open:
   call mkFcb
   ld c,15        ; open
   call fcbDo
-  add a,1
   ret nc         ; open
-  or h           ; H: a disk error
+  ld a,h
+  or a           ; H: a disk error
   scf
   ret
 

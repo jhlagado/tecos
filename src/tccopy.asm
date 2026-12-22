@@ -291,7 +291,6 @@ copy:
   ld a,NEXIST
   ret z          ; no Replace on one
   ld a,b
-  dec a
   rrca
   rrca
   rrca           ; 32 bytes an entry
@@ -741,7 +740,6 @@ renTo:
 
 dirDo:
   call dstDo
-  add a,1        ; CY: FFh
   ret nc         ; done
   ld a,h         ; H: the error
   or a
@@ -807,9 +805,7 @@ nameDo:
   push bc
   call dstFcb
   pop bc
-  call dstDo
-  add a,1
-  ret
+  jp dstDo
 
 ; Open NAME.$$$. CY: A NBAD.
 
@@ -867,22 +863,18 @@ big:
 seal:
   ld c,16
   call dstDo
-  inc a
-  scf
-  ret z          ; FFh
+  ret c
 
 flush:
   ld e,0
   ld c,48
-  call dosCall
-  add a,1        ; CY: FFh
-  ret
+  jp dosCall
 
 ; Search drive Dd for name HL, any
 ; extent, with the DMA at 0080h. CY: a
 ; disk error, A NREAD and the drive
 ; reset. NC and Z: none, NZ: found,
-; B its entry at 0080h, 1 to 4.
+; B its entry at 0080h, 0 to 3.
 
 seek:
   push hl
@@ -893,14 +885,14 @@ seek:
   ld (Dst+12),a
   ld c,17
   call dstDo
-  inc a
-  jr z,.ff
+  jr c,.ff
   ld b,a
   or 1           ; NZ, NC
   ret
 
 .ff:
-  or h           ; H: a disk error
+  ld a,h
+  or a           ; H: a disk error
   ret z
   call dstErr    ; log in again next
   scf

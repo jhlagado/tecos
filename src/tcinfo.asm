@@ -115,7 +115,6 @@ freeAt:
   ld e,(ix+PDRV)
   ld c,46
   call dosCall
-  add a,1        ; CY: FFh
   ret c
   ld hl,DEFDMA
   jp sizeOf      ; NC
