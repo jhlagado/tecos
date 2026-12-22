@@ -38,7 +38,7 @@ infoKey:
   inc hl
   ld c,(hl)      ; CDE: its records
   ld hl,Sum
-  call .add
+  call add24
   ld a,(Desc+12)
   rra
   sbc a,a
@@ -48,7 +48,7 @@ infoKey:
   or e
   ld e,a
   inc de         ; whole blocks
-  call .add      ; to Whole
+  call add24     ; to Whole
   call nextMk
   jr nc,.file
   ld hl,Sum
@@ -69,14 +69,18 @@ infoKey:
 .none:
   pop af
 
+; Scr shown, then a key to A. F9 does no
+; more with it.
+
 .show:
+shwKey:
   call lcdOut
-  jp getKey      ; it does no more
+  jp getKey
 
 ; CDE added to the three bytes at HL,
 ; HL past them.
 
-.add:
+add24:
   ld a,(hl)
   add a,e
   ld (hl),a

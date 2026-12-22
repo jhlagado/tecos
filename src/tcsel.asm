@@ -27,8 +27,7 @@ range:
   call mrkHL
   ex de,hl
   ldir           ; the marks before
-  ld l,(ix+PCUR)
-  ld h,(ix+PCUR+1)
+  call panLd
   ld de,(Anc)
   call cmpDE
   jr c,.mark     ; cursor the lower

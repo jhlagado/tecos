@@ -346,6 +346,8 @@ up:
   add hl,de
   dec hl         ; its LF
   call lineSt    ; the line before
+
+colGo:
   call toCol
   jr goto
 
@@ -354,8 +356,7 @@ down:
   ld (Vert),a
   call nextLn    ; HL: the next line
   ret nz         ; this is the last
-  call toCol
-  jr goto
+  jr colGo
 
 pgUp:
   call .two      ; four lines
@@ -798,8 +799,12 @@ show:
   ld a,h
   or l
   jr z,.send     ; none
+  push hl
+  ld hl,Rows+60
+  call fill20
+  pop hl
   ld de,Rows+60
-  call rowTx     ; over the last row
+  call text      ; over the last row
 
 .send:
   ld hl,Rows

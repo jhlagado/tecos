@@ -90,10 +90,9 @@ yesNo:
   ld hl,DelAsk
   ld de,Scr+60
   call text
-  call lcdOut
 
 .key:
-  call getKey
+  call shwKey
   call upper
   cp 'Y'
   ret z          ; NC
@@ -499,11 +498,11 @@ make:
 ; The copy then stays, as after any
 ; delete that stops part way.
 
-  ld a,(Repl)
+  ld hl,Repl
+  ld a,(hl)
   or a
   jr z,.name
-  inc a
-  ld (Repl),a    ; 2: its delete began
+  inc (hl)       ; 2: its delete began
   ld hl,DNm
   call noFile    ; NC: or gone already
   ld a,NWRIT
@@ -628,21 +627,7 @@ renew:
 ; scan left. CY: none.
 
 look:
-  push de
-  ex de,hl
-  ld b,11
-  xor a
-
-.hash:
-  ld c,a
-  add a,a
-  add a,a
-  add a,c        ; times 5, as addEnt
-  add a,(hl)
-  inc hl
-  djnz .hash
-  pop de
-  call find
+  call findNm
   ld h,b
   ld l,c
   ret
@@ -686,32 +671,26 @@ io:
   push de
   push hl
   ld c,e
-  ld a,e
   ld de,Fcb
-  cp 20
-  jr z,.do
+  bit 0,c
+  jr z,.do       ; 20
   ld de,Dst
 
 .do:
   call dosCall
   pop hl
+  ld bc,128
+  add hl,bc
   pop de
   pop bc
-  or a
-  jr nz,.err
-  push de
-  ld de,128
-  add hl,de
-  pop de
+  cp 1
+  ccf
+  ret c          ; not 0
   dec bc
   ld a,b
   or c
   jr nz,.rec
   ret            ; NC from or
-
-.err:
-  scf
-  ret
 
 ; Source read result A: 1 the end
 ; early, else a disk error. Keeps CY.

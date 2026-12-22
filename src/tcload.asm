@@ -110,9 +110,8 @@ open:
   scf
   ret
 
-; The open file's records in HL and
-; its padded bytes in DE. CY: a disk
-; error. NZ: 512 records or more.
+; The open file's records in HL. CY: a
+; disk error. NZ: 512 or more.
 
 count:
   ld c,35        ; records
@@ -122,12 +121,6 @@ count:
   scf
   ret nz         ; a disk error
   ld hl,(Fcb+33)
-  ld d,l
-  ld e,a         ; A is zero
-  ld a,h
-  srl a
-  rr d
-  rr e           ; DE: records * 128
   ld a,(Fcb+35)
   or a
   ret nz         ; 8 MB or more
@@ -190,7 +183,7 @@ file:
   ld bc,11
   add hl,bc      ; the listed end
   push hl
-  call count     ; HL records, DE bytes
+  call count     ; HL: records
   pop de         ; the listed end
   jr c,.disk
   jr nz,.room    ; 64K or more
@@ -477,6 +470,25 @@ known:
   ret nz         ; on another drive
   ld hl,Desc
   ld b,4
+  jr same
+
+; Z when the entry of IX's file HL has
+; the 11 bytes at DE for its name, HL
+; and DE then past both. sameNm: Nm and
+; Tmp.
+
+sameNm:
+  ld hl,Nm
+  ld de,Tmp
+  jr same11
+
+sameEnt:
+  push de
+  call entAddr
+  pop de
+
+same11:
+  ld b,11
 
 ; Z when B bytes at HL and DE match.
 

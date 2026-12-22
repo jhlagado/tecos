@@ -290,13 +290,10 @@ fair:
   ld a,(ExeDrv)
   cp c
   jr z,.no       ; TC's own volume
-  ld a,(Active)
-  or a
-  ld a,(Pan1+PDRV)
-  jr z,.o
-  ld a,(Pan0+PDRV)
-
-.o:
+  call other
+  ld b,(ix+PDRV)
+  call act
+  ld a,b
   cp c
   jr z,.no       ; the other panel's
   ld a,c
@@ -352,10 +349,9 @@ confirm:
   ld hl,EntTx
   ld de,Scr+61
   call text
-  call lcdOut
 
 .key:
-  call getKey
+  call shwKey
   cp CR
   ret z          ; NC
   cp ESC

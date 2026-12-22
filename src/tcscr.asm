@@ -248,11 +248,14 @@ tAt:
   jp TEC_SVC
 
 lcdAt:
-  ld c,d
-  ld b,0
-  ld hl,RowAt
-  add hl,bc      ; HL: the row's
-  ld a,(hl)
+  ld a,d
+  rrca
+  rrca           ; bits 1 and 0 to 7, 6
+  jr nc,.up
+  add a,$94      ; rows 2 and 3: 14h on
+
+.up:
+  add a,$80      ; 80h, C0h, 94h, D4h
   add a,e
   jr lcdOp
 
@@ -310,5 +313,3 @@ lcdOp:
   call cgAddr
   pop de
   ret
-
-RowAt:    DB    $80,$C0,$94,$D4

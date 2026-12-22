@@ -301,11 +301,7 @@ listed:
   ret c          ; past the last
   push hl
   push de
-  call entAddr   ; changes DE
-  pop de
-  push de
-  ld b,11
-  call same      ; Z and NC: the name
+  call sameEnt   ; Z and NC: the name
   pop de
   pop hl
   ret z

@@ -663,32 +663,25 @@ addEnt:
   pop hl
   ret nz
   push hl
-  ld l,(ix+PCNT)
-  ld h,(ix+PCNT+1)
+  call panLd
+  ex de,hl       ; HL: the count
   call entAddr   ; the next free slot
   ld (Slot),hl
   ex de,hl       ; DE: the slot
   pop hl
   inc hl         ; past the user
   ld b,11
-  xor a          ; the hash so far
 
 .key:
-  ld c,a
-  add a,a
-  add a,a
-  add a,c        ; the hash times 5
-  ld c,a
   ld a,(hl)
   and $7F        ; no attributes
   ld (de),a
-  add a,c        ; plus the byte
   inc hl
   inc de
   djnz .key
   call recEnd    ; HL at EX, DE record
   ld de,(Slot)
-  call find
+  call findNm
   jr nc,maxRec   ; the same name
   call atCap
   ret c          ; full: dropped
@@ -715,19 +708,33 @@ addEnt:
 ; less CAP, DE: -CAP.
 
 atCap:
-  ld l,(ix+PCNT)
-  ld h,(ix+PCNT+1)
+  call panLd
+  ex de,hl
   ld de,-CAP
   add hl,de
   ret
 
 ; The file IX lists by the 11 bytes at
-; DE, whose hash is A, through the 128
-; chains scan left. NC: BC its number,
-; HL and DE past the two names. CY:
-; none, and (Link) its chain's end.
+; DE, through the 128 chains scan left
+; by the names' hashes. NC: BC its
+; number, HL and DE past the two names.
+; CY: none, and (Link) its chain's end.
 
-find:
+findNm:
+  push de
+  ex de,hl
+  ld b,11
+  xor a
+
+.hash:
+  ld c,a
+  add a,a
+  add a,a
+  add a,c        ; times 5
+  add a,(hl)     ; plus the byte
+  inc hl
+  djnz .hash
+  pop de
   and $7F
   add a,a        ; a word each
   ld c,a
@@ -747,11 +754,7 @@ find:
   dec hl
   push hl
   push de
-  call entAddr
-  pop de
-  push de
-  ld b,11
-  call same
+  call sameEnt
   pop bc         ; the name
   jr z,.hit
   ld d,b
@@ -797,10 +800,9 @@ less24:
 
 ; HL at an entry's EX. Write its end
 ; record ((S2&63)*32+(EX&31))*128+RC
-; at DE, as SHELL's DIR does. Keeps A.
+; at DE, as SHELL's DIR does.
 
 recEnd:
-  push af
   push de
   ld a,(hl)
   and $1F
@@ -839,7 +841,6 @@ recEnd:
   ld (hl),d
   inc hl
   ld (hl),b
-  pop af
   ret
 
 ; HL = IX's entry for its cursor, for
@@ -1055,11 +1056,11 @@ past:
 
 less4:
   ld a,(Page)
-  neg
   ld e,a
-  ld d,$FF       ; minus a page
-  add hl,de
-  ret c
+  ld d,0
+  or a
+  sbc hl,de
+  ret nc
   ld hl,0
   ret
 
@@ -1073,29 +1074,23 @@ less4:
 
 drawRow:
   ld (RowPtr),de
-  ld c,(ix+PCNT)
-  ld b,(ix+PCNT+1)
-  or a
-  sbc hl,bc
+  call inCnt
   ret nc         ; past the last
-  add hl,bc
   push hl
+  push hl
+  call panLd     ; HL: the cursor, NC
+  pop de
+  sbc hl,de
+  ld c,0
+  jr nz,.mark
+  ld c,4         ; the triangle
+
+.mark:
+  ex de,hl
   call markAt
   and (hl)
-  ld c,0
-  jr z,.cur
-  ld c,2         ; the small mark
-
-.cur:
-  pop hl
-  push hl
-  ld a,(ix+PCUR)
-  cp l
-  jr nz,.cell
-  ld a,(ix+PCUR+1)
-  cp h
-  jr nz,.cell
-  set 2,c        ; the triangle, 4 or 6
+  jr z,.cell
+  set 1,c        ; the small mark, or 6
 
 .cell:
   ld hl,(RowPtr)

@@ -422,8 +422,7 @@ svFail:
   ld hl,Stages
   ld de,Scr+11
   call textA
-  call lcdOut
-  call getKey
+  call shwKey
   scf
   ret
 
@@ -446,9 +445,10 @@ named:
   ld a,5         ; Check
   jr c,.row
   ret z          ; not there
-  ld a,(Hits)
-  inc a
-  ld (Hits),a
+  ex de,hl
+  ld hl,Hits
+  inc (hl)
+  ex de,hl
   ld a,b
   and 3
 
@@ -527,11 +527,9 @@ swap:
   pop hl
   ret c
   push de
-  call seek
+  call absent
   pop hl
-  ret c
-  scf
-  ret nz         ; still there
+  ret c          ; still there
   call seek
   ret c
   ret nz         ; NC: there
@@ -548,11 +546,7 @@ del:
   call nc,flush
   pop hl
   ret c
-  call seek
-  ret c
-  ret z          ; NC: gone
-  scf
-  ret
+  jr absent
 
 ; NC when Tmp, or name HL, is not on Dd.
 ; CY: A NEXIST, or NREAD for a failed

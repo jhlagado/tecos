@@ -141,13 +141,13 @@ clipOut:
   dec a
   ld a,LF
   jr nz,.put     ; its CR went before
-  ld a,CR
-  call clipPut
-  jr c,clipErr
-  ld a,LF
+  call clipEnd
+  jr .sent
 
 .put:
   call clipPut
+
+.sent:
   jr nc,.byte
   jr clipErr
 
@@ -164,11 +164,7 @@ clipOut:
   ld a,(hl)
   cp LF
   jr z,.eof
-  ld a,CR
-  call clipPut
-  jr c,clipErr
-  ld a,LF
-  call clipPut
+  call clipEnd
   jr c,clipErr
 
 .eof:
@@ -264,9 +260,15 @@ typeOver:
   pop af
   ret
 
-; Byte A to the record at DE, written
-; when it fills. Keeps HL. CY: the
-; write failed.
+; CR and LF, or byte A, to the record at
+; DE, written when it fills. Keeps HL.
+; CY: the write failed.
+
+clipEnd:
+  ld a,CR
+  call clipPut
+  ret c
+  ld a,LF
 
 clipPut:
   ld (de),a

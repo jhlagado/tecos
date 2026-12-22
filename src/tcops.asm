@@ -214,8 +214,7 @@ tally:
   ld hl,1
   ld (Total),hl
   ld hl,(CurWas)
-  ld (Src),hl    ; the cursor's
-  ret
+  jr setSrc      ; the cursor's
 
 ; HL: the files marked in IX's panel or
 ; panel HL. Z: none. Changes all.
@@ -269,6 +268,8 @@ nextHL:
   and (hl)       ; NC
   pop hl
   jr z,.f
+
+setSrc:
   ld (Src),hl
   ret
 
@@ -376,10 +377,10 @@ delOne:
   cp 3           ; a read-only file
   ld a,NRO
   jr z,kept
-  jr unwrit
+  scf
 
 .flush:
-  call flush
+  call nc,flush
   ret nc         ; deleted
   jr unwrit
 
@@ -530,14 +531,6 @@ parse:
   ret z          ; no name
   or a
   ret
-
-; Z when the names Nm and Tmp are one.
-
-sameNm:
-  ld hl,Nm
-  ld de,Tmp
-  ld b,11
-  jp same
 
 ; Rename Nm to Tmp on IX's volume. CY:
 ; A the note, NC: A NRENAM.

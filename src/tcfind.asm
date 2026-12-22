@@ -227,10 +227,9 @@ findIn:
   call curHide   ; input uses an _
 
 .draw:
-  call clrScr
   ld hl,(FndHdr)
-  ld de,Scr
-  call rowTx
+  call title
+  ld de,Scr+20
   ld hl,FndInp+1
   ld a,(FndInp)
   call fldTx
