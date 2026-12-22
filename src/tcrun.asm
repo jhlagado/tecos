@@ -383,17 +383,11 @@ assoc:
 ; its last whole one.
 
   ld bc,EXTCAP
-
-.back:
   dec hl
-  ld a,(hl)
-  cp LF
-  jr z,.whole
-  dec bc
-  ld a,b
-  or c
-  jr nz,.back
-  dec hl         ; not one line end
+  ld a,LF
+  cpdr           ; back to an LF
+  jr nz,.whole   ; not one line end
+  inc hl
 
 .whole:
   inc hl

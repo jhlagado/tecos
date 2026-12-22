@@ -12,13 +12,14 @@
 
 cols:
   ld a,(Size)
+  ld c,a
   sub 40
   ret c          ; both 0: one panel
   rrca
   rrca           ; 0 of 40, 10 of 80
   ld (Pan0+PCOL),a
   ld b,a
-  ld a,(Size)
+  ld a,c
   rrca           ; half the width on
   add a,b
   ld (Pan1+PCOL),a

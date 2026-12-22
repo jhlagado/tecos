@@ -42,6 +42,8 @@ DELCH     EQU   $7F
 ; cursor on, then the gap after the
 ; text and the cursor at its start.
 
+EDZERO    EQU   28         ; to RepStr's length
+
 edEntry:
   ld (Sp0),sp    ; TC's, for back
   ld sp,Stack
@@ -61,14 +63,9 @@ edEntry:
   pop hl
   add hl,bc
   ld (Gap),hl    ; the gap at the end
-  ld hl,0
-  ld (Dirty),hl  ; and Vert
-  ld (EdLeft),hl ; column 0 at the left
-  xor a
-  ld (Clip),a
-  ld (SelOn),a
-  ld (FndStr),a
-  ld (RepStr),a
+  ld hl,Dirty    ; to RepStr's length
+  ld b,EDZERO
+  call zero
   call eolOf     ; the text's line end
   ld hl,HelpV
   ld a,(EdMode)
@@ -248,18 +245,14 @@ msgNo:
 ; same cursor, with its selection.
 
 save:
-  ld a,(EdMode)
-  or a
-  ld hl,ViewMsg
-  jr z,.say
+  call mayCut
+  ret c          ; viewing
   call findBack  ; the selection
   ld a,(Dirty)
   or a
   ld a,OSKEEP
   jr nz,edDone
   ld hl,SameMsg
-
-.say:
   jp setMsg
 
 ; Escape clears an active selection
@@ -447,8 +440,6 @@ goto:
   jr c,.back
   add hl,de      ; HL again
   call subTail
-  ld a,h
-  or l
   ret z          ; HL is Tail
   ld b,h
   ld c,l         ; BC: bytes to move
@@ -489,9 +480,7 @@ lineSt:
   call subBuf
   ld b,h
   ld c,l         ; BC: bytes before
-  add hl,de
-  ld a,b
-  or c
+  add hl,de      ; Z kept
   ret z          ; the first byte
   dec hl
   ld a,LF
@@ -510,10 +499,8 @@ nextLn:
   ld b,h
   ld c,l         ; BC: bytes after
   ex de,hl       ; HL: Tail
-  ld a,b
-  or c
-  jr z,.none
   ld a,LF
+  jr z,.none     ; Z from subTail
   cpir           ; Z: found
   ret
 
@@ -740,19 +727,12 @@ fix:
 
 .rows:
   ld hl,(EdStart)
-  ld de,(Top)
-  call cmpDE     ; CY: above Top
-  jr nc,.find
-  ld (Top),hl    ; the top row
-  xor a
-  jr .row
-
-.find:
   ld b,0         ; B: rows above
 
 .back:
   ld de,(Top)
   call cmpDE
+  jr c,.top      ; above Top
   jr z,.found    ; HL is Top
   ld a,b
   cp 3
@@ -769,8 +749,6 @@ fix:
 
 .found:
   ld a,b
-
-.row:
   ld (Row),a     ; the cursor's row
   ret
 

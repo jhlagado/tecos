@@ -840,8 +840,7 @@ entAddr:
   ld e,l
   add hl,hl
   add hl,hl
-  add hl,hl
-  or a
+  add hl,hl      ; NC: 512 files
   sbc hl,de      ; times 7
   add hl,hl      ; times 14
   ld e,(ix+PTAB)
@@ -868,7 +867,7 @@ markAt:
   add hl,hl
   add hl,hl
   ld l,h
-  ld h,0         ; file / 8
+  ld h,b         ; file / 8
   ld e,(ix+PMRK)
   ld d,(ix+PMRK+1)
   add hl,de
@@ -1128,9 +1127,7 @@ drawRow:
   rr h
   rr l
   djnz .shr      ; records / 8
-  ld (NumV),hl
-  xor a
-  ld (NumV+2),a
+  call setNum
   pop hl
   ld bc,19
   add hl,bc

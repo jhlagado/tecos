@@ -289,20 +289,15 @@ here:
 
 opOne:
   ld a,(Op)
-  cp 1
-  jr z,.move
-  jr nc,delOne
-  call copy
-  cp NCOPY
-  ret z          ; NC: copied
-  scf
-  ret
-
-.move:
+  cp 2
+  jr z,delOne
   call copy
   cp NCOPY
   scf
   ret nz         ; the source kept
+  ld a,(Op)
+  or a
+  ret z          ; NC: copied
   ld a,(Sd)
   ld (Dd),a
   ld hl,Nm
@@ -476,23 +471,17 @@ parse:
   jr .name
 
 .dot:
+  bit 7,c
+  scf
+  ret nz         ; a second dot
   ld a,e
   cp LOW(Tmp)
   scf
   ret z          ; no name
   ld de,Tmp+8
   ld b,3
-
-.type:
-  call .char
-  ret c
-  jr z,.end
-  cp '.'
-  scf
-  ret z          ; a second dot
-  call .add
-  ret c
-  jr .type
+  set 7,c        ; the type now
+  jr .name
 
 .end:
   ld a,(Tmp)
@@ -507,7 +496,7 @@ parse:
 
 .char:
   ld a,c
-  or a
+  and $7F
   ret z
   dec c
   ld a,(hl)
@@ -515,19 +504,13 @@ parse:
   push hl
   push bc
   ld hl,Delims
-  ld b,12
-
-.cmp:
-  cp (hl)
-  scf
-  jr z,.out      ; refused
-  inc hl
-  djnz .cmp
-  or a           ; NZ, NC
-
-.out:
+  ld bc,12
+  cpir
   pop bc
   pop hl
+  scf
+  ret z          ; refused
+  or a           ; NZ, NC
   ret
 
 ; A to DE when B has room. CY: full.

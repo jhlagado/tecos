@@ -24,10 +24,8 @@ shDnKey:
 ; from the anchor to the cursor marked.
 
 range:
-  ld e,(ix+PMRK)
-  ld d,(ix+PMRK+1)
-  ld hl,Base
-  ld bc,64
+  call mrkHL
+  ex de,hl
   ldir           ; the marks before
   ld l,(ix+PCUR)
   ld h,(ix+PCUR+1)
@@ -62,13 +60,20 @@ anchor:
   or a
   ret nz         ; open already
   ld (Anc),hl    ; the cursor
+  call mrkHL
+  ldir
+  or h           ; NZ, A nonzero
+  ld (AncOn),a
+  ret
+
+; HL: IX's marks, 64 bytes, in BC.
+; DE: Base.
+
+mrkHL:
   ld l,(ix+PMRK)
   ld h,(ix+PMRK+1)
   ld de,Base
   ld bc,64
-  ldir
-  or h           ; NZ, A nonzero
-  ld (AncOn),a
   ret
 
 ; Escape: no marks. Every reading of a
@@ -76,7 +81,6 @@ anchor:
 
 escKey:
   call stale     ; every row changes
-  ld l,(ix+PMRK)
-  ld h,(ix+PMRK+1)
-  ld b,64
+  call mrkHL
+  ld b,c
   jp zero

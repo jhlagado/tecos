@@ -131,9 +131,7 @@ NoteNo    EQU   NewB+1
 
 OutCol    EQU   NoteNo+1
 EdMode    EQU   OutCol+1
-Dirty     EQU   EdMode+1
-Vert      EQU   Dirty+1
-Eol       EQU   Vert+1
+Eol       EQU   EdMode+1
 Row       EQU   Eol+1
 Sp0       EQU   Row+1
 Buf       EQU   Sp0+2
@@ -141,24 +139,30 @@ Lim       EQU   Buf+2
 Gap       EQU   Lim+2
 Tail      EQU   Gap+2
 Top       EQU   Tail+2
-EdLeft    EQU   Top+2
-EdStart   EQU   EdLeft+2
+EdStart   EQU   Top+2
 Col       EQU   EdStart+2
 Want      EQU   Col+2
 Cur       EQU   Want+2
 Len0      EQU   Cur+2
 Msg       EQU   Len0+2
-SelOn     EQU   Msg+2
-SelWas    EQU   SelOn+1
-SelOff    EQU   SelWas+1
-Clip      EQU   SelOff+2
-FndHow    EQU   Clip+1
+SelOff    EQU   Msg+2
+FndHow    EQU   SelOff+2
 FndDir    EQU   FndHow+1
 FndEnd    EQU   FndDir+1
 FndHdr    EQU   FndEnd+2
 FndDst    EQU   FndHdr+2
-FndStr    EQU   FndDst+2
-RepStr    EQU   FndStr+20
+
+; Zero as the editor starts, as far as
+; RepStr's length.
+
+Dirty     EQU   FndDst+2
+Vert      EQU   Dirty+1
+EdLeft    EQU   Vert+1
+Clip      EQU   EdLeft+2
+SelOn     EQU   Clip+1
+SelWas    EQU   SelOn+1
+FndStr    EQU   SelWas+1
+RepStr    EQU   Dirty+EDZERO-1
 FndInp    EQU   RepStr+20
 Rows      EQU   FndInp+20
 StkLo     EQU   Rows+80
