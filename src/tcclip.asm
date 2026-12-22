@@ -34,8 +34,12 @@ selKeep:
 ; offset into the text.
 
 curOff:
-  ld hl,(Gap)
-  call lineSt
+  call gapSt
+
+; HL as an offset into the text, DE its
+; start. Z: at the start, CY: before.
+
+subBuf:
   ld de,(Buf)
   or a
   sbc hl,de
@@ -86,8 +90,7 @@ span:
 ; delete the lines.
 
 delSpan:
-  ld c,0
-  call edRoom
+  call mayCut
   ret c          ; viewing
   call span
 
@@ -102,20 +105,18 @@ cutAt:
   ld hl,(Top)
   or a
   sbc hl,de
-  jp c,changed
+  jr c,.done
   ld (Top),de    ; the top row went too
+
+.done:
   jp changed
 
-; Ctrl-C copies the lines to TC.CLP.
-; Ctrl-X deletes them once it is
-; written.
-
-clipCopy:
-  jr clipOut
+; Ctrl-C copies the lines to TC.CLP
+; with clipOut. Ctrl-X deletes them
+; once it is written.
 
 clipCut:
-  ld c,0
-  call edRoom
+  call mayCut
   ret c
   call clipOut
   ret c
@@ -204,9 +205,7 @@ clipDrop:
 
 clipSay:
   ld hl,ClipNo
-  ld (Msg),hl
-  scf
-  ret
+  jp msgNo
 
 ; The written TC.$$$ takes TC.CLP's
 ; name once any old one is gone. CY:
@@ -233,8 +232,7 @@ clipSwap:
 
 typeOver:
   push af
-  ld c,0
-  call edRoom
+  call mayCut
   jr c,.no       ; viewing
   call span      ; HL: their start
   push hl
@@ -318,11 +316,9 @@ clipNew:
 ; is not text, pastes nothing.
 
 clipIn:
-  ld c,0
-  call edRoom
+  call mayCut
   ret c
-  ld hl,(Gap)
-  call lineSt
+  call gapSt
   call goto
   ld hl,(Gap)
   ld (SelOff),hl ; to take it back
@@ -430,8 +426,7 @@ clipIn:
   ld (Gap),de
 
 .say:
-  ld (Msg),hl
-  ret
+  jp setMsg
 
 ; A * in the last cell of row DE when
 ; the line at HL is selected. Keeps DE.
@@ -454,9 +449,7 @@ selMark:
   add hl,de      ; as with no gap
 
 .off:
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   push hl        ; the line's offset
   call curOff
   ex de,hl

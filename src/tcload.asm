@@ -240,7 +240,7 @@ file:
   jr z,.next     ; no CR waits
 
 .bin:
-  jp .not        ; a CR alone
+  jr .not        ; a CR alone
 
 .ctl:
   cp TAB
@@ -401,35 +401,44 @@ mine:
   ld de,ClpName
   ld hl,Fcb+1
   ld b,11
-  call .eq
+  call nameEq
   scf
   ret z          ; the clipboard
   ld de,OwnTy
   ld c,4
-
-.type:
   ld hl,Fcb+9
-  ld b,3
-  call .eq       ; DE: the next type
+  call typeIn
   scf
   ret z
-  dec c
-  jr nz,.type
   or a           ; NC: any other file
+  ret
+
+; Z when the type at HL is one of the C
+; at DE, flag bits left out.
+
+typeIn:
+  push hl
+  ld b,3
+  call nameEq    ; DE: the next type
+  pop hl
+  ret z
+  dec c
+  jr nz,typeIn
+  inc c          ; NZ
   ret
 
 ; Z when the B bytes at DE are those
 ; at HL without their flag bits. DE
 ; ends after them either way.
 
-.eq:
+nameEq:
   ld a,(de)
   xor (hl)
   and $7F
   inc hl
   inc de
   jr nz,.skip
-  djnz .eq
+  djnz nameEq
   ret            ; Z
 
 .skip:

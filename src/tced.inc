@@ -59,17 +59,14 @@ edEntry:
   ld (Lim),hl    ; the capacity's end
   ld (Tail),hl
   pop hl
-  push hl
   add hl,bc
   ld (Gap),hl    ; the gap at the end
-  pop hl
+  ld hl,0
+  ld (Dirty),hl  ; and Vert
+  ld (EdLeft),hl ; column 0 at the left
   xor a
-  ld (Dirty),a
   ld (Clip),a
   ld (SelOn),a
-  ld (Vert),a
-  ld (EdLeft),a
-  ld (EdLeft+1),a ; column 0 at the left
   ld (FndStr),a
   ld (RepStr),a
   call eolOf     ; the text's line end
@@ -95,10 +92,7 @@ again:
   ld (Gap),hl    ; the gap at the end
   ld hl,(Lim)
   ld (Tail),hl
-  ld hl,(Cur)
-  ld de,(Buf)
-  add hl,de      ; the cursor's place
-  call goto
+  call toCur
   ld hl,NotMsg
   pop af
   cp OMWROTE
@@ -217,22 +211,25 @@ rubout:
   ld a,(SelWas)
   or a
   jp nz,delSpan  ; the selected lines
-  ld c,0         ; no room needed
-  call edRoom
+  call mayCut
   ret c          ; viewing
   call before    ; HL: where it starts
   ret z          ; at the start
   ld (Gap),hl    ; into the gap
   jr changed
 
-; NC when edits may add C bytes. CY:
-; refused with a message.
+; NC when edits may add C bytes, or
+; none for mayCut. CY: refused with a
+; message.
+
+mayCut:
+  ld c,0
 
 edRoom:
   ld a,(EdMode)
   or a
   ld hl,ViewMsg
-  jr z,.no       ; viewing
+  jr z,msgNo     ; viewing
   ld hl,(Tail)
   ld de,(Gap)
   or a
@@ -242,7 +239,9 @@ edRoom:
   ret nc
   ld hl,FullMsg
 
-.no:
+; Message HL. CY.
+
+msgNo:
   ld (Msg),hl
   scf
   ret
@@ -253,24 +252,17 @@ edRoom:
 save:
   ld a,(EdMode)
   or a
-  jr nz,.edit
   ld hl,ViewMsg
-  ld (Msg),hl
-  ret
-
-.edit:
-  ld a,(SelWas)
-  ld (SelOn),a
+  jr z,.say
+  call findBack  ; the selection
   ld a,(Dirty)
   or a
-  jr nz,.save
-  ld hl,SameMsg
-  ld (Msg),hl
-  ret
-
-.save:
   ld a,OSKEEP
-  jr edDone
+  jr nz,edDone
+  ld hl,SameMsg
+
+.say:
+  jp setMsg
 
 ; Escape clears an active selection
 ; first. A second Escape can leave.
@@ -294,26 +286,19 @@ askSave:
 
 .key:
   call key
+  ld hl,0        ; no message
   cp ESC
-  jr z,.stay
+  jp z,msgBack   ; undo Ctrl-S's drop
   and $DF        ; upper case
+  ld b,OSEDIT
   cp 'Y'
-  jr z,.save
+  jr z,.out
+  dec b          ; OSCANC
   cp 'N'
   jr nz,.key     ; require an answer
-  ld a,OSCANC
-  jr edDone
 
-.save:
-  ld a,OSEDIT
-  jr edDone
-
-.stay:
-  ld hl,0
-  ld (Msg),hl
-  ld a,(SelWas)
-  ld (SelOn),a   ; undo Ctrl-S's drop
-  ret
+.out:
+  ld a,b
 
 ; Close the gap and return status A:
 ; the length for a save request, else
@@ -322,9 +307,7 @@ askSave:
 edDone:
   push af
   call edPack
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   ld b,h
   ld c,l         ; BC: the length
   pop af
@@ -338,9 +321,7 @@ edDone:
 
 edPack:
   ld hl,(Gap)
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   ld (Cur),hl    ; for again
   ld hl,(Lim)
   call goto      ; the gap after all
@@ -363,11 +344,8 @@ back:
 up:
   ld a,1
   ld (Vert),a    ; keep Want
-  ld hl,(Gap)
-  call lineSt    ; HL: this line
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call gapSt     ; HL: this line
+  call subBuf
   ret z          ; the first line
   add hl,de
   dec hl         ; its LF
@@ -384,32 +362,25 @@ down:
   jr goto
 
 pgUp:
-  ld b,4         ; four lines
+  call .two      ; four lines
 
-.up:
-  push bc
+.two:
   call up
-  pop bc
-  djnz .up
-  ret
+  jr up
 
 pgDown:
-  ld b,4
+  call .two
 
-.down:
-  push bc
+.two:
   call down
-  pop bc
-  djnz .down
-  ret
+  jr down
 
 ; Ctrl-Left and Ctrl-Right go to the
 ; line's ends, and from there to the
 ; text's.
 
 toHome:
-  ld hl,(Gap)
-  call lineSt
+  call gapSt
   ld de,(Gap)
   or a
   sbc hl,de
@@ -442,8 +413,7 @@ goRight:
 ; characters, staying on the line.
 
 fastL:
-  ld hl,(Gap)
-  call lineSt
+  call gapSt
   ex de,hl       ; DE: the line start
   ld hl,(Gap)
   ld bc,-20
@@ -466,6 +436,14 @@ fastR:
   add hl,de      ; CY: before the end
   jr c,goto
   ex de,hl
+  jr goto
+
+; The gap back to the cursor in Cur.
+
+toCur:
+  ld hl,(Cur)
+  ld de,(Buf)
+  add hl,de
 
 ; Move the gap to start at HL, which is
 ; before it or from its end to Lim. A
@@ -515,12 +493,14 @@ goto:
   ret
 
 ; HL = the start of the line holding
-; HL, which is at or before the gap.
+; the cursor or, from lineSt, HL, which
+; is at or before the gap.
+
+gapSt:
+  ld hl,(Gap)
 
 lineSt:
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   ld b,h
   ld c,l         ; BC: bytes before
   add hl,de
@@ -577,11 +557,10 @@ toCol:
   ld de,0        ; DE: the column
 
 .col:
-  push hl
   ld bc,(Lim)
   or a
   sbc hl,bc
-  pop hl
+  add hl,bc
   ret z          ; the text's end
   ld a,(hl)
   cp CR
@@ -626,9 +605,7 @@ adv:
 
 before:
   ld hl,(Gap)
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   ret z          ; at the start
   add hl,de
   dec hl
@@ -637,13 +614,12 @@ before:
   ret nz         ; one byte
   ld a,(Eol)
   dec a
-  jr nz,.cr
-  inc a          ; NZ: a bare LF
-  ret
-
-.cr:
+  jr z,.lf
   dec hl         ; its CR too
-  ret            ; NZ
+
+.lf:
+  inc a          ; NZ
+  ret
 
 ; HL = just past the character at the
 ; cursor, a line end as one. Z: none.
@@ -682,9 +658,7 @@ eolOf:
   ret nz         ; no line end
   dec hl
   dec hl         ; before the LF
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   jr c,.lf       ; the first byte
   add hl,de
   ld a,(hl)
@@ -702,17 +676,15 @@ eolOf:
 ; within the four rows.
 
 fix:
-  ld hl,(Gap)
-  call lineSt
+  call gapSt
   ld (EdStart),hl
   ld de,0        ; DE: the column
 
 .col:
-  push hl
   ld bc,(Gap)
   or a
   sbc hl,bc
-  pop hl
+  add hl,bc
   jr z,.at       ; at the cursor
   ld a,(hl)
   call adv
@@ -1011,7 +983,7 @@ EdKeys:   DB    KUP
   DB KSDN
   DW selDown
   DB 3           ; Ctrl-C, X, V and Y
-  DW clipCopy
+  DW clipOut
   DB 24
   DW clipCut
   DB 22

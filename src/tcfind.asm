@@ -11,6 +11,10 @@ replKey:
   or a
   jr nz,search   ; 1: replace
   ld hl,ViewMsg
+
+; Message HL, the selection kept.
+
+msgBack:
   ld (Msg),hl
 
 findBack:
@@ -40,8 +44,7 @@ search:
   call findAt
   jr nc,.hit
   ld hl,NoMatch
-  ld (Msg),hl
-  jr findBack
+  jr msgBack
 
 .hit:
   ld a,(FndHow)
@@ -88,8 +91,7 @@ search:
   call findAt
   jr nc,.hit
   ld hl,RepDone
-  ld (Msg),hl
-  ret
+  jr setMsg
 
 .step:
   call findAt
@@ -99,6 +101,10 @@ search:
 
 .leave:
   ld hl,0
+
+; Message HL, 0 for none.
+
+setMsg:
   ld (Msg),hl
   ret
 
@@ -117,9 +123,7 @@ findAt:
   or a
   sbc hl,bc
   ld (FndEnd),hl ; last possible match
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   jr c,.miss     ; text shorter
   ld hl,(Cur)
   add hl,de      ; the packed cursor
@@ -131,11 +135,10 @@ findAt:
   inc hl
 
 .bound:
-  push hl
   ld de,(FndEnd)
   or a
   sbc hl,de
-  pop hl
+  add hl,de      ; the flags kept
   jr c,.cmp
   jr z,.cmp
   ld a,(FndDir)
@@ -158,9 +161,7 @@ findAt:
   jr .bound
 
 .prev:
-  ld de,(Buf)
-  or a
-  sbc hl,de
+  call subBuf
   add hl,de
   jr z,.miss
   dec hl
@@ -172,10 +173,7 @@ findAt:
   ret
 
 .miss:
-  ld hl,(Cur)
-  ld de,(Buf)
-  add hl,de
-  call goto
+  call toCur
   scf
   ret
 

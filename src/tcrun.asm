@@ -50,14 +50,10 @@ runKey:
   inc hl
   inc de
   djnz .type
-  ld de,ComTx
-  call .is
-  jr z,.prog
-  ld de,CmdTx
-  call .is
-  jr z,.prog
-  ld de,SvcTx
-  call .is
+  ld hl,Nm
+  ld de,ComTx    ; to SvcTx
+  ld c,3
+  call typeIn
   jr nz,.data
 
 .prog:
@@ -91,11 +87,6 @@ runKey:
   pop de
   call act
   jr .ask
-
-.is:
-  ld hl,Nm
-  ld b,3
-  jp same
 
 ; Another file: the command TC.EXT
 ; gives its type, each $ the file with
