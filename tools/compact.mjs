@@ -223,8 +223,7 @@ rtMsg:
   ld (Clip),hl
   ex de,hl
   ld hl,LoadTop
-  ld bc,57
-  ldir
+  call pState
   jp edReset
 
 `)
@@ -234,8 +233,7 @@ rtMsg:
 pReturn:
   ld hl,(Clip)
   ld de,LoadTop
-  ld bc,57
-  ldir
+  call pState
   ld hl,CtA
   ld b,EDSIZE
   call edZero
@@ -262,6 +260,67 @@ edReady:
 
 edZero:
 ${zero}`)
+
+  // One copy of what several statements do. The program editor and the
+  // arithmetic keep their own.
+  patch('bzmisc','  rst $08        ; DE = the value\n  call numWord   ; a number\n  call chkByte   ; 0 to 255\n  ld a,(de)\n  push af\n  rst $20        ; freed\n  pop af\n  ret\n',`
+; The byte in A of the expression at HL.
+byteVal:
+  call argByte
+  ld a,(de)
+  rst $20        ; freed, A kept
+  ret
+
+; DE at the expression's value, a word
+; from 0 to 255.
+argByte:
+  rst $08
+  call numWord
+  jp chkByte
+`)
+  patch('bzexec',/  rst \$08 +; DE = the selector\n[^]*?  pop af\n/,'  call byteVal\n')
+  patch('files','  rst $08\n  call numWord\n  call chkByte\n  ld a,(de)\n  rst $20\n','  call byteVal\n')
+  for(const name of ['bzexec','bzexpr'])
+    patch(name,/  rst \$08( +; DE = (?:n|the count|the length))\n  call numWord .*\n  call chkByte.*\n/g,'  call argByte   ; DE = its value\n')
+
+  const values=/  ld hl,VStk.*\n  ld \(RT_CTX\+8\),hl\n/
+  patch('errors',values,'  call noVals\n')
+  patch('errors','trapped:',`; Free every value.
+noVals:
+  ld hl,VStk
+  ld (RT_CTX+8),hl
+  ret
+
+trapped:`)
+  patch('bzdata',new RegExp(values,'g'),'  call noVals\n')
+  patch('bzcall',values,'  call noVals\n')
+  patch('bzexec',/(xDim:[^]*?)  ld hl,VStk.*\n  ld \(RT_CTX\+8\),hl\n/,(_,head)=>head+'  call noVals\n')
+  patch('bzexec',/(ctxInit:\n)  ld hl,VStk.*\n  ld \(RT_CTX\+8\),hl\n/,(_,head)=>head+'  call noVals\n')
+
+  patch('bzfn',/xdSkip:\n[^]*?  jr xdSkip\n/,'  jp inSLoop\n')
+  patch('bzdata',/  push hl +; the text\n  ld h,d[^]*?  pop hl +; the text again\n/,'  call mulDigit\n')
+  patch('bzdata','  ld bc,4\n  ldir           ; stored\n','  call copy4     ; stored\n')
+  patch('frames','  ld bc,4\n  ldir\n  ret\n','  jp copy4\n')
+  patch('bazrt',/(  ld de,MVBASE\n)  ld bc,4\n  ldir\n(  call FRND\n  ld hl,MVBASE\+4\*VR\n  ld de,\(MFDST\)\n)  ld bc,4\n  ldir\n  ret\n/,(_,a,b)=>a+'  call copy4\n'+b+'  jp copy4\n')
+
+  // Strings that end or repeat others.
+  patch('editor',/Newline: .*\n/,'Newline   EQU   MsgMem+13\n')
+  patch('editor',/Erase: .*\n/,'')
+  patch('screen',/PkHead:   DB    27,"\[0m",27,"\[H",27,"\[K\$"\n/,'PkHead:   DB    27,"[0m",27,"[H"\nErase:    DB    27,"[K$"\n')
+  patch('bzrst',/Clsseq: .*\nCLSLEN .*\n/,'')
+  patch('bzrst',/  ld hl,Clsseq.*\n  ld b,CLSLEN\n/,'  ld hl,Clear    ; without its $\n  ld b,7\n')
+
+  // Short jumps on errors, on waits for a key or a file, and in tests
+  // that seldom jump, where they are also faster.
+  patch('readline',/  jp (n?[zc]),ioError/g,(_,on)=>'  jr '+on+',ioError')
+  patch('bzdata','  jp nz,INREDO','  jr nz,INREDO')
+  patch('bzexec',/(  cp 17\n)  jp nz,synErr\nonPRef:/,(_,a)=>a+'  jr nz,synErr\nonPRef:')
+  patch('bzexec',/(xReturn:\n.*\n)  jp nz,synErr/,(_,a)=>a+'  jr nz,synErr')
+  patch('compile','  jp nz,bcBad','  jr nz,bcBad')
+  patch('files','  jp ioChars','  jr ioChars')
+  patch('records','  jp ioCall','  jr ioCall')
+  patch('resolve',/(findRow:[^]*?)  jp fault/,(_,head)=>head+'  jr fault')
+  patch('bztoken',/  jp z,tk(Data|Rem|Eol)\b/g,(_,to)=>'  jr z,tk'+to)
 
   // A new name keeps the case of its first letter as bit 5 of its kind.
   patch('bztoken',/  ld a,\(FKind\)\n  ld \(hl\),a +; the kind\n  inc hl\n/,`  ex de,hl

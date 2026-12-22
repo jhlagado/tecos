@@ -312,8 +312,7 @@ pLater:
   ld de,NoMatch
   jp z,edError
 pFurther:
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jr nz,pCont
   ld a,1
   ld (Wrapped),a

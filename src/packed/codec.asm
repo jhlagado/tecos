@@ -49,8 +49,7 @@ pkStage:
   ld (PkSP),sp
   ld hl,LoadTop
   ld de,PkSave
-  ld bc,57
-  ldir
+  call pState
   ld hl,PkLine
   ld de,PkSrc
   ld bc,256
@@ -90,9 +89,7 @@ pkInput:
 pkUndo:
   ld hl,PkSave
   ld de,LoadTop
-  ld bc,57
-  ldir
-  ret
+  jp pState
 pkFull:
   ld sp,(PkSP)
   call pkUndo

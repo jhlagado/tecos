@@ -117,8 +117,7 @@ pStep:
   dec b
   jr pWalkIn
 pWalk:
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jr z,pPast
 pWalkIn:
   djnz pWalk
@@ -596,8 +595,7 @@ pAcrossL:
   jr pAcross
 pAcrossR:
   ld hl,(Cursor)
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jr z,pLast
   xor a
   ld b,'B'
@@ -700,8 +698,7 @@ pFrom:
   ld a,(NavKey)
   cp 'A'
   jr z,pVUp
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jr z,pVStay
   ld (Cursor),hl
   ld a,(Height)
@@ -921,8 +918,7 @@ pSteps:
   cp 'A'
   jr z,pUp
   push hl
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   pop de
   jr nz,pNext
   ex de,hl

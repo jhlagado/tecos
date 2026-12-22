@@ -225,12 +225,17 @@ pCrc:
 
 ; Validate all offsets before moving
 ; any byte of the live document.
+; ADD does not change the zero flag.
+
+; From the row at HL to the next, with
+; Z past the last.
+pNextRow:
+  call rowAfter
 pAtEnd:
   ld de,(TextEnd)
   or a
   sbc hl,de
   add hl,de
-  ; ADD does not change the zero flag.
   ret
 pStage:
   ld a,(Loading)
@@ -242,8 +247,7 @@ pStage:
   push hl
   ld hl,LoadTop
   ld de,PkState
-  ld bc,57
-  ldir
+  call pState
   ld a,1
   ld (Staging),a
 ; The staged rows overlay the row index.

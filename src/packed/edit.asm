@@ -341,8 +341,7 @@ pSeekN:
   or e
   ret z
   push de
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jp z,bcStale
   pop de
   jr pSeekN
@@ -430,8 +429,7 @@ pBlock:
   ld a,16
 pCount16:
   push af
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jr z,pIndexOk
   pop af
   dec a
@@ -460,8 +458,7 @@ pCheckAt:
   add hl,de
   ret z
   push de
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jp z,bcStale
   pop de
   jr pCheckAt
@@ -504,8 +501,7 @@ pBindRow:
   ld hl,Anchor
   call pBindAt
   ld hl,(Low)
-  call rowAfter
-  call pAtEnd
+  call pNextRow
   jr nz,pBindRow
   ld a,(PkTypes)
   and 1
