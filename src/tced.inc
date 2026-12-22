@@ -832,11 +832,7 @@ fix:
 show:
   ld hl,Rows
   ld b,80
-
-.blank:
-  ld (hl),SPACE
-  inc hl
-  djnz .blank
+  call fill
   ld hl,(Top)
   ld de,Rows
   ld b,4
@@ -872,8 +868,7 @@ show:
   or l
   jr z,.send     ; none
   ld de,Rows+60
-  ld bc,20
-  ldir           ; over the last row
+  call rowTx     ; over the last row
 
 .send:
   ld hl,Rows
@@ -1091,16 +1086,17 @@ more:
   pop bc
   ret
 
-; Messages, twenty cells each.
+; Messages of up to twenty cells, each
+; ending as a Help row does.
 
-HelpV:    DB    "Esc Back     F1 Help"
-HelpE:    DB    "Esc Exit     F1 Help"
-ViewMsg:  DB    "View only           "
-FullMsg:  DB    "Text full           "
-EdAsk:    DB    "Save changes? Y/N   "
-NotMsg:   DB    "Not saved: text kept"
-SaveMsg:  DB    "Saved               "
-SameMsg:  DB    "Unchanged           "
+HelpV:    DB    "Esc Back     F1 Hel",'p'+80h
+HelpE:    DB    "Esc Exit     F1 Hel",'p'+80h
+ViewMsg:  DB    "View onl",'y'+80h
+FullMsg:  DB    "Text ful",'l'+80h
+EdAsk:    DB    "Save changes? Y/",'N'+80h
+NotMsg:   DB    "Not saved: text kep",'t'+80h
+SaveMsg:  DB    "Save",'d'+80h
+SameMsg:  DB    "Unchange",'d'+80h
 
 EdKeys:   DB    KUP
   DW up

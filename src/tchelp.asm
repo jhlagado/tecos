@@ -39,27 +39,7 @@ help:
   ld c,4         ; rows in view
 
 .row:
-  ld b,20
-
-.ch:
-  ld a,(hl)
-  and 7Fh
-  ld (de),a
-  inc de
-  dec b
-  cp (hl)
-  inc hl
-  jr z,.ch       ; bit 7 clear
-  ld a,SPACE
-  inc b
-  jr .pad
-
-.sp:
-  ld (de),a
-  inc de
-
-.pad:
-  djnz .sp       ; spaces to 20
+  call rowTx
   dec c
   jr nz,.row
   call lcdOut
@@ -102,6 +82,35 @@ help:
   ld d,$40       ; first CGRAM byte
   ld bc,16*256+LCDDAT
   jp cgSlots
+
+; The row of text at HL to the 20 cells
+; at DE: its bytes to the one with bit
+; 7 set, then spaces. HL and DE move
+; past both and B ends 0. Keeps C.
+
+rowTx:
+  ld b,20
+
+.ch:
+  ld a,(hl)
+  and 7Fh
+  ld (de),a
+  inc de
+  dec b
+  cp (hl)
+  inc hl
+  jr z,.ch       ; bit 7 clear
+  ld a,SPACE
+  inc b
+  jr .pad
+
+.sp:
+  ld (de),a
+  inc de
+
+.pad:
+  djnz .sp       ; spaces to 20
+  ret
 
 ; Rows end at the byte with bit 7 set.
 
@@ -149,7 +158,11 @@ HelpView:
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
   DB "^C Copy line(s",')'+80h
-  DB "^F Fin",'d'+80h
+  DB "^F "
+
+; The search's title too.
+
+FindTx:   DB    "Fin",'d'+80h
 
 EdHRows   EQU   15  ; edit, then view
 VwHRows   EQU   7

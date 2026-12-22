@@ -85,23 +85,22 @@ NNODRV    EQU   9
 NMAP      EQU   10
 
 ; A panel's record, from IX: its drive,
-; container index (FFh none), flags,
-; state (0 unread, 1 read, 2 failed),
+; container index (FFh none), state
+; (0 unread, 1 read, 2 failed),
 ; count, cursor, top row, table, marks,
 ; volume id and label.
 
 PDRV      EQU   0
 PIDX      EQU   1
-PFLG      EQU   2
-PSCN      EQU   3
-PCNT      EQU   4
-PCUR      EQU   6
-PTOP      EQU   8
-PTAB      EQU   10
-PMRK      EQU   12
-PID       EQU   14
-PLBL      EQU   18
-PSIZE     EQU   29
+PSCN      EQU   2
+PCNT      EQU   3
+PCUR      EQU   5
+PTOP      EQU   7
+PTAB      EQU   9
+PMRK      EQU   11
+PID       EQU   13
+PLBL      EQU   17
+PSIZE     EQU   28
 
   ORG $0100
 
@@ -383,9 +382,8 @@ dosCall:
 ; or the current one, panel 1 on
 ; ARG2's or the lowest other mounted
 ; drive, or a second view of panel
-; 0's volume when none is. Note
-; the identity of TC's own volume. A
-; failed read ends the list early.
+; 0's volume when none is. A failed
+; read ends the list early.
 
 vols:
   ld hl,Pan0     ; both records
@@ -412,26 +410,13 @@ vols:
   ld (Pan0+PIDX),a
   ld (Pan1+PIDX),a
   ld (Pan1+PDRV),a
-  ld (ExeIx),a
   xor a
   ld (DescIx),a  ; container index 0
 
 .desc:
   call getDesc
   jr c,.last     ; past the last
-  ld hl,ExeDrv
   ld a,(Desc+14)    ; drive or FFh
-  cp (hl)
-  jr nz,.pan
-  ld a,(DescIx)
-  ld (ExeIx),a   ; TC's volume
-  ld hl,Desc
-  ld de,ExeId
-  ld bc,4
-  ldir
-  ld a,(Desc+14)
-
-.pan:
   ld ix,Pan0
   cp (ix+PDRV)
   jr nz,.right
@@ -496,8 +481,6 @@ setPan:
   ld (ix+PDRV),a    ; its drive
   ld a,(DescIx)
   ld (ix+PIDX),a    ; its identity
-  ld a,(Desc+13)
-  ld (ix+PFLG),a    ; read-only flag
   push ix
   pop hl
   ld bc,PID

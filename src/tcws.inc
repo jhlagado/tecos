@@ -23,9 +23,7 @@ DescIx    EQU   LenL+1
 Usr       EQU   DescIx+1
 InitRO    EQU   Usr+1
 ExeDrv    EQU   InitRO+1
-ExeIx     EQU   ExeDrv+1
-ExeId     EQU   ExeIx+1
-Mode      EQU   ExeId+4
+Mode      EQU   ExeDrv+1
 Recs      EQU   Mode+1
 Len       EQU   Recs+2
 TxtCap    EQU   Len+2

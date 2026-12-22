@@ -232,8 +232,7 @@ findIn:
   call clrScr
   ld hl,(FndHdr)
   ld de,Scr
-  ld bc,20
-  ldir
+  call rowTx     ; B: 0
   ld hl,FndInp+1
   ld a,(FndInp)
   ld c,a
@@ -291,10 +290,11 @@ findIn:
   scf
   ret
 
-FindTx:   DB    "Find                "
-RepTx:    DB    "Replace with        "
-FindNav:  DB    "Match       Esc Back"
-RepNav:   DB    "Enter Replace       "
-NoMatch:  DB    "No match            "
-NoMore:   DB    "No more matches     "
-RepDone:  DB    "Replaced            "
+; Each ends as a Help row does.
+
+RepTx:    DB    "Replace wit",'h'+80h
+FindNav:  DB    "Match       Esc Bac",'k'+80h
+RepNav:   DB    "Enter Replac",'e'+80h
+NoMatch:  DB    "No matc",'h'+80h
+NoMore:   DB    "No more matche",'s'+80h
+RepDone:  DB    "Replace",'d'+80h
