@@ -2,12 +2,14 @@
 // with the build at a21667b.
 // node tools/res-equal.mjs TECOS                compare with the fixture
 // node tools/res-equal.mjs TECOS OLD.com OLD.json [--write]
-// The second form compares with another build directly, and --write
-// records that build's results as test/tokens/codec.json. Every row of
-// the four listings, rows built to be awkward, seeded random rows and
-// rows staged into too little memory are scanned and expanded. For each
-// the record, the text, the end of the text, the names and the type table
-// must match, and nothing past the expander's buffers may change.
+// The second form compares with another build directly. --write records
+// that build's results as test/tokens/codec.json, and is refused unless
+// OLD.com is the build of commit a21667b, by its SHA-256. Every row of
+// the four listings, rows built to be awkward, seeded random rows, rows
+// staged into too little memory and a dictionary of 250 names and more
+// are scanned and expanded. For each the record, the text, the end of the
+// text, the names and the type table must match, and nothing past the
+// expander's buffers may change.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
@@ -17,6 +19,11 @@ import {listing} from './res-boot.mjs'
 const args=process.argv.slice(2),write=args.includes('--write')
 const [root,oldCom,oldMap]=args.filter(a=>!a.startsWith('--'))
 const FIXTURE='test/tokens/codec.json'
+const OLD='f5a59aac1c2acb0ea1c1b7248bd5add085b16b1242294835cef5c7df0346ccd7'
+if(write){
+  assert(oldCom,'--write needs the build of a21667b and its map')
+  assert.equal(createHash('sha256').update(readFileSync(oldCom)).digest('hex'),OLD,oldCom+' is not the build of a21667b')
+}
 // The spellings come from the scanner's own list.
 const KEYS=[...readFileSync('src/base/keywords.inc','latin1').split('KEYWORDS:')[0].matchAll(/^KWL_(\w):|^ +DB +\$\w\w,(.*)$/gm)]
   .reduce((all,[,letter,tail])=>{
@@ -79,6 +86,7 @@ const tight=['10 DEF FNA(X)=X+1','20 '+'.:'.repeat(100),'30 '+'pRiNt 1:'.repeat(
 
 async function results(com,map){
   const e=await codec(root,com,map),{s,m,word,c}=e,out={},cycles={}
+  let kept=0
   const guard=()=>m.fill(0x5a,s.PKTOP,s.PKTOP+26)
   const check=what=>assert(m.subarray(s.PKTOP,s.PKTOP+26).every(b=>b===0x5a),'past the buffers: '+what)
   const names=()=>[m.toString('hex',word(s.MEMTOP),word(s.CLIP)),m[s.NNUM],m[s.NSTR],m.toString('hex',s.DEFTAB,s.DEFTAB+26),m[s.PKTYPES]].join()
@@ -90,6 +98,8 @@ async function results(com,map){
     const at=word(s.PKSTART),end=word(s.PKTAIL)
     const text=e.expand(at)
     cycles.expand+=e.cycles
+    // A row whose scan dropped no letter gives back its own text.
+    if(s.RESPELT&&!m[s.RESPELT+1]){assert.equal(text,t,'respelling not flagged');kept++}
     check(t)
     assert.equal(c.h*256+c.l,end,'expander returns the next row')
     assert.equal(c.d*256+c.e-s.PKLINE,text.length,'expander returns the end of the text')
@@ -117,11 +127,46 @@ async function results(com,map){
     out.tight.push(row(t)+' '+m[s.NSLOTS])
     assert(m.subarray(s.TEXTBASE+2+gap,s.TEXTBASE+34+gap).every(b=>b===0xa5),t+' gap '+gap)
   }
+  // A dictionary near its limit of 255 names, of every kind, under
+  // ceilings on and off a page. Every third row is scanned and dropped,
+  // so its names are dead. Rows then use names from all of it, a sweep
+  // reclaims the dead and the rest are looked up again.
+  for(const ceiling of [0xb600,0xb5ff,0xa381,0xe406]){
+    m.writeUInt16LE(ceiling,s.CLIP)
+    m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
+    m.fill(0,s.TEXTBASE,s.TEXTBASE+2)
+    e.call(s.PKINIT)
+    const full=[],held=[],uses=[]
+    const name=i=>{
+      const two=String.fromCharCode(65+i%26)+'BCDGHJKLMQVWXYZ0123456789'[i*7%25]
+      return [two,two+'%',two+'$',two+'(1)',two+'%(2)',two+'$(3)'][i%6]
+    }
+    for(let i=0;i<256;i+=4){
+      const four=[0,1,2,3].map(j=>name(i+j)),n=10+i
+      const t=n+' PRINT '+four.join(';')
+      uses.push(four[i/4%4])
+      // The last row has no room for its names, so it isn't kept.
+      const got=row(t)
+      full.push(got+' '+m[s.NSLOTS])
+      if(i/4%3!==2&&got!=='full')held.push(e.keep())
+    }
+    assert(m[s.NSLOTS]>=250,'names '+m[s.NSLOTS])
+    const again=()=>{for(let i=0;i<uses.length;i+=6)full.push(row('9 PRINT '+uses.slice(i,i+6).join(';')+':DEF FNQ(X)=X')+' '+m[s.NSLOTS])}
+    again()
+    for(const at of held)full.push(e.expand(at))
+    e.call(s.PKSWEEP)
+    full.push('swept '+m[s.NSLOTS])
+    assert(m[s.NSLOTS]<200,'dead names kept')
+    for(const at of held)full.push(e.expand(at))
+    again()
+    full.push(m.toString('hex',s.TEXTBASE,word(s.TEXTEND)),names())
+    out['names '+ceiling.toString(16)]=full
+  }
   // Names used by no row are reclaimed, and the rest renumbered.
   e.reset()
-  const kept=[]
-  for(const t of docs.LIFE.slice(0,60))kept.push(t)
-  for(const t of ['1 '+Array.from({length:40},(_,i)=>'Z'+String.fromCharCode(65+i%26)+(i>25?'$':'')+'=1').join(':'),...kept]){
+  const lines=[]
+  for(const t of docs.LIFE.slice(0,60))lines.push(t)
+  for(const t of ['1 '+Array.from({length:40},(_,i)=>'Z'+String.fromCharCode(65+i%26)+(i>25?'$':'')+'=1').join(':'),...lines]){
     e.scan(t)
     if(t[0]!=='1'||t[1]!==' '||!t.includes('ZA='))e.keep()
   }
@@ -129,6 +174,7 @@ async function results(com,map){
   const text=[]
   for(let at=s.TEXTBASE;at<word(s.TEXTEND);at=c.h*256+c.l)text.push(e.expand(at))
   out.sweep=[m.toString('hex',s.TEXTBASE,word(s.TEXTEND)),...text,names()]
+  if(s.RESPELT)console.log(kept+' rows kept their spelling unflagged')
   return out
 }
 const short=v=>createHash('sha256').update(v).digest('hex').slice(0,12)
