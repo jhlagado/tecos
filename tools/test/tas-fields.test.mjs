@@ -87,3 +87,27 @@ test('alternating arithmetic destinations preserve carries, signs and forward ad
     assert.ok((await build('  dw ' + expr + '\nNext: ret\n')).error, expr);
   }
 });
+
+test('TBG4 expression counts expand at 255 bytes and preserve later fields', async () => {
+  for (const [terms, op, suffix, length] of [
+    [25, '+', '+1234', 254], [25, '+', '+12345', 255], [25, '+', '+1234+1', 256],
+    [31, '+', '', 309], [41, '%', '', 489]
+  ]) {
+    const expr = Array(terms).fill('%1').join(op) + suffix;
+    const expected = Array(terms).fill('%00000001').join(op === '%' ? ' % ' : op) + suffix;
+    const tail = length === 309 ? ',9' : '';
+    const r = await build('  db ' + expr + tail + '\n');
+    assert.ifError(r.error);
+    const p = Buffer.from(sections(r.dbg).get(4));
+    const start = p[0]; // Skip the file record.
+    assert.equal(p[start], 0); // Extended statement length.
+    const count = start + 7;
+    assert.equal(p[count], Math.min(255, length));
+    if (length >= 255) assert.equal(p.readUInt16LE(count + 1), length);
+    const text = count + (length >= 255 ? 3 : 1);
+    assert.equal(p.toString('ascii', text, text + length), expected);
+    const end = start + p.readUInt16LE(start + 1);
+    assert.equal(p.toString('hex', text + length, end), tail ? '013000' : '');
+    if (tail) assert.equal(r.bytes.toString('hex'), '1f09');
+  }
+});

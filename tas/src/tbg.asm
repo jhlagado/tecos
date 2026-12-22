@@ -244,6 +244,19 @@ fdWord:
 fdByte:
   push hl
   ld hl,(FLDP)
+
+; Reject an overlong statement before
+; it can reach the spool FCB. Inserting
+; a long count can advance HL by two
+; more bytes between calls.
+
+  ex af,af'
+  ld a,l
+  sub LOW(FLDLIM)
+  ld a,h
+  sbc a,HIGH(FLDLIM)
+  jp nc,erLine
+  ex af,af'
   ld (hl),a
   inc hl
   ld (FLDP),hl

@@ -545,17 +545,23 @@ SPTAG     EQU   DBRECS+2
 
 FLDBUF    EQU   SPTAG+1
 
-; The spool, NAME.$$S.
+; At most four bytes per source byte:
+; %1 separated by % becomes eight bits
+; plus its prefix and a spaced operator.
+; Allow two more for a long count.
 
-SPLFCB    EQU   FLDBUF+300
+FLDLIM    EQU   FLDBUF+512
+SPLFCB    EQU   FLDLIM+2
 
-; Its buffer.
+; Spooling starts after initialisation.
+; Its record reuses the first 128 bytes
+; of the one-time entry code.
 
-SPLBUF    EQU   SPLFCB+36
+SPLBUF    EQU   $0100
 
 ; The image starts here.
 
-IMAGE     EQU   SPLBUF+128
+IMAGE     EQU   SPLFCB+36
 
 ; Memory less address, at 0100h.
 

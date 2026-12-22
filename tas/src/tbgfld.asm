@@ -461,10 +461,40 @@ fdExpr:
   jp .next
 
 .done:
-  pop de
+  pop de         ; Reserved count.
   ld hl,(FLDP)
   scf
-  sbc hl,de
+  sbc hl,de      ; Text length.
+  inc hl
+  ld a,h         ; Length >= 255?
+  dec hl
+  or a
+  ld a,l
+  ld (de),a
+  ret z
+
+; Open two bytes after the marker.
+; Copy backwards as the text overlaps.
+
+  ld a,255
+  ld (de),a
+  push hl
+  ld b,h
+  ld c,l
+  ld hl,(FLDP)
+  inc hl
+  inc hl
+  ld (FLDP),hl
+  dec hl
+  ld d,h
+  ld e,l
+  dec hl
+  dec hl
+  lddr           ; DE at the high byte
+  pop hl         ; of the new count.
+  ld a,h
+  ld (de),a
+  dec de
   ld a,l
   ld (de),a
   ret

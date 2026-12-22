@@ -51,3 +51,8 @@
 
   DS (BSS0-$)>>15
   DS (NAMBUF-(HDP+2))>>15
+
+; The spool must end before the first
+; routine following startup.
+
+  DS (defType-SPLBUF-RECLEN)>>15
