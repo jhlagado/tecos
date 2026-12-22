@@ -119,6 +119,15 @@ for (const w of [40, 80]) {
   test(`${w} columns: names typed, the editor and a return from a program`, () => {
     const m = start(card(text(4)));
     const x = columns(m)[0];
+
+    // The viewer opened from the left panel leaves both to be drawn, and a
+    // file refused unopened puts its note on a panel drawn already.
+    press(m, KEY.VIEW[0], KEY.VIEW[1], waiting);
+    assert.ok(inEditor(m), "the viewer");
+    key(m, "the viewer left", KEY.ESC);
+    while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "CMDR.COM") key(m, "to CMDR.COM", KEY.DOWN);
+    key(m, "CMDR.COM refused", KEY.VIEW[0], KEY.VIEW[1], noteRow("Not text"));
+    key(m, "the note goes", KEY.UP);
     key(m, "Tab", KEY.TAB);
     key(m, "Down", KEY.DOWN);
 
