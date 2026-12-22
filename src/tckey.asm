@@ -8,16 +8,24 @@
 
 getKey:
   call conIn
+
+; The key that byte A begins.
+
+keySeq:
   cp ESC
   ret nz
   call escIn
-  jp c,.esc      ; Escape alone
+  jr nc,.seq
+  ld a,ESC       ; Escape alone
+  ret
+
+.seq:
   ld hl,0
   ld (KeyNum),hl    ; and KeyMod
   cp '['
   jr z,.param
   cp 'O'
-  jr nz,.none
+  jr nz,.no
   call escIn
   jr c,.none
   sub 'P'        ; SS3 P through S
@@ -26,9 +34,19 @@ getKey:
   add a,KHELP    ; F1 through F4
   ret
 
+; The arrows too, but not in the text,
+; where the editor's cursor shows.
+
 .ss3:
-  add a,'P'      ; also accept arrows
-  jr .final
+  add a,'P'
+  ld b,a
+  ld a,(CurOn)
+  cp $0E
+  ld a,b
+  jr nz,.final
+
+.no:
+  jr .none
 
 .param:
   call escIn
@@ -78,48 +96,36 @@ getKey:
   add a,KCOPY
   ret
 
-; CSI arrow modifiers: 2 adds SHIFT
-; for range marking, 5 adds 4 for
-; paging and ends. Plain arrows use
-; the code in FinTab.
+; An arrow's final letter, A to D, is
+; its code from KUP. CSI arrow
+; modifiers: 2 adds SHIFT for range
+; marking, 5 adds 4 for paging and
+; ends.
 
 .final:
-  ld c,0
+  sub 'A'
+  cp 4
+  jr nc,.none
   ld b,a
+  ld c,KUP
   ld a,(KeyMod)
   or a
   jr z,.arrow
   ld a,(KeyNum)
-  ld c,SHIFT
+  ld c,KSUP
   cp 2
   jr z,.arrow
-  ld c,4
+  ld c,KPGUP
   cp 5
-  jr nz,.none
-
-.arrow:
-  ld a,b
-  ld hl,FinTab
-  ld b,4
-
-.look:
-  cp (hl)
-  inc hl
-  jr z,.hit
-  inc hl
-  djnz .look
+  jr z,.arrow
 
 .none:
   ld a,KNONE
   ret
 
-.hit:
-  ld a,(hl)
-  add a,c        ; modifier offset
-  ret
-
-.esc:
-  ld a,ESC
+.arrow:
+  ld a,b
+  add a,c
   ret
 
 ; For the key in A: its bit 0 in Mode,
@@ -153,11 +159,17 @@ upper:
 ; Wait for a console byte.
 
 conIn:
+  call poll
+  jr z,conIn
+  ret
+
+; A console byte, or Z for none yet.
+
+poll:
   ld e,$FF
   ld c,6
   call dosCall
   or a
-  jr z,conIn
   ret
 
 ; A sequence's next byte. Carry when
@@ -168,11 +180,8 @@ escIn:
 
 .poll:
   push bc
-  ld e,$FF
-  ld c,6
-  call dosCall
+  call poll
   pop bc
-  or a
   ret nz
   djnz .poll
   scf

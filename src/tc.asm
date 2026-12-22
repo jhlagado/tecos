@@ -1461,8 +1461,6 @@ MoveTab:  DB    KUP
   DW endKey
   DB 0
 
-FinTab:   DB    "A",KUP,"B",KDOWN
-  DB "C",KRIGHT,"D",KLEFT
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "

@@ -37,19 +37,6 @@ OSKEEP    EQU   3
 
 DELCH     EQU   $7F
 
-; Keys as key decodes them: an arrow
-; is 80h + its final letter's offset
-; from A, Ctrl adds 4 and Shift 8.
-
-EKPGUP    EQU   $84
-EKPGDN    EQU   $85
-EKEND     EQU   $86
-EKHOME    EQU   $87
-EKSUP     EQU   $88
-KSDOWN    EQU   $89
-KSRIGHT   EQU   $8A
-KSLEFT    EQU   $8B
-
 ; A mode, HL text, BC length, DE
 ; capacity. A private stack, the LCD's
 ; cursor on, then the gap after the
@@ -976,114 +963,19 @@ skip:
   pop de
   ret
 
-; One key: a character, or an escape
-; sequence as a K code, KNONE when
-; unknown, ESC when alone.
+; One key as getKey has it, with the
+; editor's own wait. The function keys
+; but F1 do nothing here.
 
 key:
   call edConIn
-  cp ESC
-  ret nz         ; a character
-  call more
-  jr c,.esc      ; Escape alone
-  ld bc,0        ; number, modifiers
-  cp '['
-  jr z,.par
-  cp 'O'
-  jr nz,.none
-  call more
-  jr c,.none
-  cp 'P'         ; SS3 P is F1
-  jr nz,.none
-  ld a,KHELP
-  ret
-
-.none:
-  ld a,KNONE
-  ret
-
-.esc:
-  ld a,ESC
-  ret
-
-.par:
-  call more
-  jr c,.none
-  cp ';'
-  jr z,.mod
-  cp '0'
-  jr c,.fin
-  cp '9'+1
-  jr nc,.fin     ; a final byte
-  sub '0'
-  ld e,a
-  ld a,b
-  add a,a
-  add a,a
-  add a,b
-  add a,a        ; times 10
-  add a,e
-  ld b,a         ; B: the number
-  jr .par
-
-.mod:
-  inc c          ; C: a modifier
-  ld b,0
-  jr .par
-
-.fin:
-  sub 'A'
-  cp 4
-  jr nc,.none    ; not an arrow
-  add a,$80
-  dec c
-  ret m          ; plain arrow
-  jr nz,.none
-  ld e,a
-  ld a,b
-  ld c,8         ; Shift
-  cp 2
-  jr z,.offset
-  ld c,4         ; Ctrl
-  cp 5
-  jr nz,.none
-
-.offset:
-  ld a,e
-  add a,c
-  ret
+  jp keySeq
 
 ; Wait for a console byte.
 
 edConIn:
-  ld e,$FF
-  ld c,6
-  call BDOS
-  or a
+  call poll
   jr z,edConIn
-  ret
-
-; The next byte of a sequence. CY when
-; none comes within 256 polls. Keeps
-; BC.
-
-more:
-  push bc
-  ld b,0
-
-.poll:
-  push bc
-  ld e,$FF
-  ld c,6
-  call BDOS
-  pop bc
-  or a
-  jr nz,.got
-  djnz .poll
-  scf
-
-.got:
-  pop bc
   ret
 
 ; Messages of up to twenty cells, each
@@ -1106,17 +998,17 @@ EdKeys:   DB    KUP
   DW goLeft
   DB KRIGHT
   DW goRight
-  DB EKPGUP
+  DB KPGUP
   DW pgUp
-  DB EKPGDN
+  DB KPGDN
   DW pgDown
-  DB EKHOME
+  DB KHOME
   DW toHome
-  DB EKEND
+  DB KEND
   DW toEnd
-  DB KSLEFT
+  DB KLEFT+SHIFT
   DW fastL
-  DB KSRIGHT
+  DB KRIGHT+SHIFT
   DW fastR
   DB CR
   DW split
@@ -1126,9 +1018,9 @@ EdKeys:   DB    KUP
   DW rubout
   DB DELCH
   DW rubout
-  DB EKSUP
+  DB KSUP
   DW selUp
-  DB KSDOWN
+  DB KSDN
   DW selDown
   DB 3           ; Ctrl-C, X, V and Y
   DW clipCopy

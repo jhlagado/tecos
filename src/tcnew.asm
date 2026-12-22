@@ -225,32 +225,13 @@ field:
   jr z,.end
   cp ESC
   jr z,.end
-  ld hl,InpLen
-  cp 8
-  jr z,.rub
-  cp $7F
-  jr z,.rub
-  jr nc,.key     ; not a character
-  cp SPACE+1
-  jr c,.key
-  call upper
-  ld c,a
-  ld a,(hl)
-  cp 12
-  jr nc,.key     ; full
-  inc (hl)
-  ld e,a
-  ld d,0
-  ld hl,Inp
-  add hl,de
-  ld (hl),c
-  jr .key
-
-.rub:
-  ld a,(hl)
-  or a
+  cp SPACE
   jr z,.key
-  dec (hl)
+  call upper
+  ld hl,InpLen
+  ld de,Inp
+  ld c,12
+  call fldKey
   jr .key
 
 .end:
@@ -260,6 +241,38 @@ field:
 
 .draw:
   jp (hl)
+
+; Key A in the text at DE, (HL) bytes
+; of at most C: Backspace and Delete
+; rub out the last byte and a character
+; from space to 7Eh is added. Others
+; and a full text change nothing.
+
+fldKey:
+  cp 8
+  jr z,.rub
+  cp $7F
+  jr z,.rub
+  ret nc
+  cp SPACE
+  ret c
+  ld b,a
+  ld a,(hl)
+  cp c
+  ret nc         ; full
+  inc (hl)
+  ld l,a
+  ld h,0
+  add hl,de
+  ld (hl),b
+  ret
+
+.rub:
+  ld a,(hl)
+  or a
+  ret z
+  dec (hl)
+  ret
 
 ; A copy on one volume that stopped
 ; before its rename deletes its

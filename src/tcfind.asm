@@ -243,30 +243,9 @@ findIn:
   cp CR
   jr z,.done
   ld hl,FndInp
-  cp 8
-  jr z,.rub
-  cp DELCH
-  jr z,.rub
-  jr nc,.draw
-  cp SPACE
-  jr c,.draw
-  ld e,(hl)
-  ld d,0
-  ld c,a
-  ld a,e
-  cp 19
-  jr nc,.draw
-  inc (hl)
-  add hl,de
-  inc hl
-  ld (hl),c
-  jr .draw
-
-.rub:
-  ld a,(hl)
-  or a
-  jr z,.draw
-  dec (hl)
+  ld de,FndInp+1
+  ld c,19
+  call fldKey
   jr .draw
 
 .done:

@@ -175,33 +175,16 @@ runKey:
   ld hl,InpLen
   cp CR
   jr z,.typed
-  cp 8
-  jr z,.rub
-  cp $7F
-  jr z,.rub
-  jr nc,.key     ; not a character
-  cp SPACE
-  jr c,.key
-  ld c,a
-  ld a,(hl)
-  cp RUNMAX
-  jr nc,.key     ; full
-  inc (hl)
-  call runAt
-  ld (hl),c
-  jr .key
-
-.rub:
-  ld a,(hl)
-  or a
-  jr z,.key
-  dec (hl)
+  ld de,RUNTXT
+  ld c,RUNMAX
+  call fldKey
   jr .key
 
 .typed:
   ld a,(hl)
-  call runAt
-  ex de,hl       ; DE: the text's end
+  add a,LOW(RUNTXT)
+  ld e,a
+  ld d,0         ; DE: the text's end
 
 .submit:
   xor a
@@ -255,15 +238,6 @@ runGo:
   ld c,47
   call BDOS
   jp done
-
-; HL: the byte A into the text.
-
-runAt:
-  ld e,a
-  ld d,0
-  ld hl,RUNTXT
-  add hl,de
-  ret
 
 ; At DE panel A's drive and a colon,
 ; then its file's name when it is the

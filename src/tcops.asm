@@ -128,10 +128,7 @@ opKey:
 .more:
   call nextMk
   jr c,.ok       ; every marked file
-  ld e,$FF
-  ld c,6
-  call dosCall   ; a key waiting?
-  or a
+  call poll      ; a key waiting?
   ld a,NCANC
   jr nz,opEnd    ; taken: stop
   jr .file
