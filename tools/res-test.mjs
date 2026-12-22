@@ -11,9 +11,8 @@ const {createZ80Runtime}=await import(resolve(process.argv[2],'node_modules/@jhl
 const z=createZ80Runtime({memory:new Uint8Array(65536),startAddress:0},0)
 const m=Buffer.from(z.hardware.memory.buffer), c=z.cpu
 const word=p=>m.readUInt16LE(p)
-m.set(bytes,256)
 function call(pc,hl=0) {
-  const sp=s.BZSTKTOP-2
+  const sp=s.EDSTKTOP-2
   m.writeUInt16LE(0xf000,sp)
   Object.assign(c,{pc,sp,h:hl>>8,l:hl&255})
   let cycles=0
@@ -24,6 +23,7 @@ function call(pc,hl=0) {
   assert.equal(c.sp,sp+2)
 }
 const d=doc(s,m)
+d.load(bytes)
 d.empty()
 call(s.PKINIT)
 for (const [line,want=line] of [
@@ -113,7 +113,7 @@ function swap(top,rows,r,at,old=3){
   // The replacement looks for a key. Here the BDOS has none.
   m[5]=0xc9
   const page=Buffer.from(m.subarray(0,256))
-  const sp=s.BZSTKTOP-2
+  const sp=s.EDSTKTOP-2
   m.writeUInt16LE(0xf000,sp)
   Object.assign(c,{pc:s.PSWAPTO,sp})
   for(let n=0;c.pc!==0xf000&&c.pc!==s.EDERROR;n++){

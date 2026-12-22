@@ -1,6 +1,6 @@
 ioAbortE:
   call ioAbort
-  jr ioError
+  jp ioError
 
 ; Only delete the temporary file after
 ; this session successfully created it.

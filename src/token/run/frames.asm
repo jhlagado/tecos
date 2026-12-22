@@ -98,8 +98,7 @@ gotSub:
   jr resumeAt
 missing:
   call rtMsg
-          DB    21,3
-          DB    "?RETURN WITHOUT GOSUB"
+          DB    3
 
 resumeAt:
   ld l,(ix+3)
@@ -220,8 +219,7 @@ xnCall:
   jr z,gotLoop
 xnFail:
   call rtMsg
-          DB    17,1
-          DB    "?NEXT WITHOUT FOR"
+          DB    1
 gotLoop:
   ld (head),ix
 xnTop:

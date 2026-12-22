@@ -1,0 +1,169 @@
+; The two phases. The editor part and the
+; interpreter part load at one address,
+; and the maths functions above the stack
+; of the interpreter for a program that
+; uses them. All come from BASE.COM.
+
+; Each part starts with this stamp of the
+; whole build, then its table of jumps.
+Stamp:    DS    4
+
+; A part's extent of the file, its first
+; record there, its length in records and
+; its address.
+RunPart:  DB    0,RunRec,RunCnt
+          DW    RunOrg
+MathPart: DB    0,MathRec,MathCnt
+          DW    MathsOrg
+EditPart: DB    1,0,EditCnt
+          DW    EditOrg
+LdName:   DB    "BASE    COM"
+LdMsg:    DB    13,10
+          DB    "BASE.COM missing "
+          DB    "or changed",13,10
+          DB    "Program kept. Key "
+          DB    "to retry$"
+
+; Load the interpreter and run. If the
+; file cannot be used, the editor is
+; still there to say so. The stack is
+; above both parts.
+goRun:
+  ld sp,RunFoot
+  ld hl,RunPart
+  push hl
+  call ldTry
+  pop hl
+  jr nc,ldMaths
+  jp z,noRun
+  call ldAgain
+ldMaths:
+  ld hl,MathPart
+  ld a,(UseMath)
+  or a
+  call nz,ldPart
+  jp partGo
+
+; Load the editor after a run.
+goEdit:
+  ld sp,RunFoot
+  ld hl,EditPart
+  call ldPart
+  jp partGo
+
+; Load the part whose entry is at HL, or
+; ask for the card until it loads. The
+; program, its names and the clipboard
+; stay in memory all the while.
+ldPart:
+  push hl
+  call ldTry
+  pop hl
+  ret nc
+ldAgain:
+  push hl
+  ld de,LdMsg
+  ld c,9
+  call 5
+  call edKey
+  pop hl
+  jr ldPart
+
+; Return carry if the part could not be
+; loaded, with Z if memory is unchanged.
+; The first record goes to the buffer at
+; 0080h, for its stamp to be compared. No
+; BASIC file is open, so the default file
+; control block is free.
+ldTry:
+  push hl
+  ld de,FileFCB
+  ld a,($50)     ; the tool's drive
+  ld (de),a
+  inc de
+  ld hl,LdName
+  ld bc,11
+  ldir
+  ex de,hl
+  ld b,24
+  call edZero
+  pop hl
+  ld a,(hl)
+  ld (FileFCB+12),a
+  inc hl
+  ld a,(hl)
+  push af
+  inc hl
+  ld b,(hl)
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  push de
+  push bc
+  ld c,15
+  call ldCall
+  pop bc
+  pop de
+  inc a
+  jr z,ldNoFile
+  pop af
+  ld (FileFCB+32),a
+  push de
+  push bc
+  ld de,Record
+  call ldRead
+  jr nz,ldOther
+  ld de,Record
+  ld hl,Stamp
+  ld b,4
+ldMatch:
+  ld a,(de)
+  cp (hl)
+  jr nz,ldOther
+  inc hl
+  inc de
+  djnz ldMatch
+  pop bc
+  pop de
+  push bc
+  ld hl,Record
+  ld bc,128
+  ldir
+  pop bc
+  jr ldNext
+ldLoop:
+  push bc
+  push de
+  call ldRead
+  pop de
+  pop bc
+  scf
+  ret nz
+  ld hl,128
+  add hl,de
+  ex de,hl
+ldNext:
+  djnz ldLoop
+  or a
+  ret
+ldOther:
+  pop bc
+  pop de
+  push af
+ldNoFile:
+  pop af
+  xor a
+  scf
+  ret
+
+; Read a record to DE. NZ if it fails.
+ldRead:
+  ld c,26
+  call 5
+  ld c,20
+ldCall:
+  ld de,FileFCB
+  call 5
+  or a
+  ret

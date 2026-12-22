@@ -422,8 +422,7 @@ dfOut:
   ld hl,DtZero
   ld (DtScan),hl
   call rtMsg
-          DB    12,4
-          DB    "?OUT OF DATA"
+          DB    4
 
 ; SYNTAX at the DATA's line, as BAZC's
 ; READ reports text that is no number.
@@ -981,6 +980,13 @@ INREDON   EQU   $-INREDOM
 INXTRA:   DB    "?EXTRA IGNORED"
           DB    13,10
 INXTRAN   EQU   $-INXTRA
+
+; Wait for the next key of the program.
+getMore:
+  call getPoll
+  or a
+  jr z,getMore
+  ret
 
 ; Shared console poll for GET and INKEY$.
 getPoll:

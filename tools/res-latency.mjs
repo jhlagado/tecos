@@ -64,6 +64,14 @@ function session(name,files,doc,cols=40){
   // The key that dismisses an error.
   const opt={dismiss:' ',refuse:FALLBACK,via:'matrix',message:null}
   const cpu=m.cpu.cpu
+  // Whether the PC is at a label whose own part is in memory. The editor
+  // and the interpreter load at the same address.
+  const code={}
+  const here=n=>{
+    if(m.pc!==s[n])return false
+    const from=(s.$FILE?.[n]??s[n])-256
+    return (code[n]??=com.subarray(from,from+6)).every((b,i)=>m.read(s[n]+i)===b)
+  }
   let c=null,frames=[],last=null
   // TN_ROW calls: all, those writing cells, and those refused.
   const rows={calls:0,writes:0,refused:0,refusedWrites:0,shows:0,pages:0,
@@ -107,9 +115,10 @@ function session(name,files,doc,cols=40){
       if(f===9){n=0;const de=cpu.d*256+e;while(m.read(de+n)!==36)n++}
       c.calls[f]=(c.calls[f]??0)+1
       c.bytes[f]=(c.bytes[f]??0)+n
-    }else if(pc===s.EDERROR)c.error=true
+    }else if(here('EDERROR'))c.error=true
     else if(pc!==s.EDKEY+6){
-      const name=ROUTINES.find(r=>s[r]===pc),r=c.routines[name]
+      const name=ROUTINES.find(here),r=c.routines[name]
+      if(!name)return
       r.calls++
       const stale=!m.read(s.PKINDEXV)
       if(name==='PINDEX'&&stale)r.rebuilds++
@@ -125,14 +134,14 @@ function session(name,files,doc,cols=40){
       m.pumpInput()
       if(m.pc===TEC_SVC&&cpu.c===TN_ROW)rowCall()
       if(m.pc===5&&(cpu.c===11||cpu.c===6&&cpu.e===255))rows.watch&&rows.looks.push(m.cycles)
-      if(m.pc===s.PSHOW)rows.shows++
-      if(m.pc===s.PPAGE)rows.pages++
-      if(m.pc===s.POTHER)rows.from=m.cycles
-      if(m.pc===s.RAWPOLL&&rows.from!==null){rows.longest=Math.max(rows.longest,m.cycles-rows.from);rows.from=null}
+      if(here('PSHOW'))rows.shows++
+      if(here('PPAGE'))rows.pages++
+      if(here('POTHER'))rows.from=m.cycles
+      if(here('RAWPOLL')&&rows.from!==null){rows.longest=Math.max(rows.longest,m.cycles-rows.from);rows.from=null}
       m.step()
     }
   }
-  const idle=()=>m.pc===s.EDKEY&&cpu.sp>=s.BZSTKTOP-12
+  const idle=()=>here('EDKEY')&&cpu.sp>=(s.EDSTKTOP??s.BZSTKTOP)-12
   function send(k){
     // ~ is Fn with the backslash key on this matrix.
     if(typeof k==='string'&&opt.via==='matrix')for(const ch of k)ch==='~'?m.enqueueKey(0x3f,2):m.enqueueInput(ch,'matrix')
@@ -146,7 +155,7 @@ function session(name,files,doc,cols=40){
     if(!measure){
       // An unmeasured key may leave an error waiting for a key.
       let err=false
-      run(()=>{if(m.pc===s.EDERROR)err=true;return !m.pending.length&&idle()},1.5e9,String(k))
+      run(()=>{if(here('EDERROR'))err=true;return !m.pending.length&&idle()},1.5e9,String(k))
       if(err&&opt.message)opt.message()
       if(err)key(opt.dismiss)
       return {error:err}
@@ -193,7 +202,7 @@ function session(name,files,doc,cols=40){
     send('BASE '+doc+'\r')
     run(()=>!m.pending.length&&idle(),3e8,'open')
   }
-  return {m,s,disk,key,where,run,idle,send,word,opt,rows,
+  return {m,s,here,disk,key,where,run,idle,send,word,opt,rows,
     geometry:{cols:m.tmsLayout().cols,rows:24,width:m.read(s.WIDTH),height:m.read(s.HEIGHT),display:m.consoleDisplay()}}
 }
 
@@ -324,7 +333,7 @@ function actsPart(doc,cols){
   take(e,'shiftUpFirst',WALK.shiftUp);take(e,'shiftUpMore',WALK.shiftUp);take(e,'shiftBack',WALK.shiftDown)
   e.key(K.esc);e.key(K.down)
   reply(e,K.find,'QZQZ');e.send('\r')
-  e.run(()=>e.m.pc===e.s.PDISMISS,1e9,'miss')
+  e.run(()=>e.here('PDISMISS'),1e9,'miss')
   e.run(()=>!e.m.pending.length&&e.idle(),1e8,'message');take(e,'dismiss',' ')
   reply(e,'\x13','OUT.BAS');take(e,'save','\r')
   // The changed row again for each key, one character longer each time.
@@ -351,7 +360,7 @@ function actsPart(doc,cols){
   for(const edit of [false,true]){
     e=start(at,'TYPED',typed)
     if(edit){e.key('z');e.key(K.bs);e.key(K.down)}
-    take(e,edit?'runTypedEdited':'runTyped','\x12',()=>e.m.pc===e.s.RUNSTART)
+    take(e,edit?'runTypedEdited':'runTyped','\x12',()=>e.here('RUNSTART'))
   }
   return r
 }
@@ -364,7 +373,7 @@ function runPart(doc){
       for(let i=rowsOf(doc).length>>1;i>0;i--)e.key(K.down)
       e.key('z');e.key(K.bs);e.key(K.down)
     }
-    out[label]=e.key('\x12',true,()=>e.m.pc===e.s.RUNSTART)
+    out[label]=e.key('\x12',true,()=>e.here('RUNSTART'))
   }
   return out
 }
@@ -374,14 +383,14 @@ function runPart(doc){
 function openPart(){
   const out={}
   for(const doc of ['LIFE','BOUNCE'])for(const name of ['release','packed']){
-    const e=session(name,{[doc+'.BAS']:fileOf(doc)}),{m,s}=e
+    const e=session(name,{[doc+'.BAS']:fileOf(doc)}),{m,s,here}=e
     e.send('BASE '+doc+'\r')
-    e.run(()=>m.pc===s.EDLOAD,3e8,'edLoad')
+    e.run(()=>here('EDLOAD'),3e8,'edLoad')
     const at=m.cycles
     let expand=0,scan=0,f=null
     e.run(()=>{
       if(f&&m.cpu.cpu.sp>f.sp){if(f.pc===s.PKSTAGE)scan+=m.cycles-f.at;else expand+=m.cycles-f.at;f=null}
-      if(!f&&s.PKSTAGE&&(m.pc===s.PKSTAGE||m.pc===s.PKEXPAND))f={pc:m.pc,sp:m.cpu.cpu.sp,at:m.cycles}
+      if(!f&&s.PKSTAGE&&(here('PKSTAGE')||here('PKEXPAND')))f={pc:m.pc,sp:m.cpu.cpu.sp,at:m.cycles}
       return e.idle()
     },3e8,'open')
     ;(out[doc]??={})[name]={cycles:m.cycles-at,ms:(m.cycles-at)/4000,...name==='packed'?{pkStage:scan,pkExpand:expand}:{}}
@@ -414,7 +423,7 @@ function expandDoc(){
 function expandPart(){
   const t=expandDoc()
   const e=session('packed',{'EXP.BAS':crlf(t.map(r=>r.src).join('\r'))})
-  const {m,s,run,send}=e
+  const {m,s,here,run,send}=e
   const calls=[]
   let f=null
   send('BASE EXP\r')
@@ -444,7 +453,7 @@ function priorPart(){
 }
 function prior(doc,file){
   const e=session('packed',{[doc+'.BAS']:file},doc)
-  const {m,s,key}=e
+  const {m,s,here,key}=e
   const r={rows:file.toString().split('\r').length,free:freeIn(e),memTop:e.word(s.MEMTOP),textEnd:e.word(s.TEXTEND)}
   r.indexAfterOpen=m.read(s.PKINDEXV)
   key(K.ctrlEnd)
@@ -464,16 +473,16 @@ function findPart(){
   const r={}
   for(const doc of ['LIFE','NEAR']){
     const e=session('packed',{[doc+'.BAS']:fileOf(doc)},doc)
-    const {m,s,run,send}=e
+    const {m,s,here,run,send}=e
     send(K.find)
     for(const ch of 'QZQZ\r')send(ch)
-    run(()=>m.pc===s.PSEARCH,3e8,'find prompt')
+    run(()=>here('PSEARCH'),3e8,'find prompt')
     const at=m.cycles
     let ex=0,cyc=0,f=null
     run(()=>{
       if(f&&m.cpu.cpu.sp>f.sp){cyc+=m.cycles-f.at;f=null}
-      if(m.pc===s.PKEXPAND&&!f){ex++;f={sp:m.cpu.cpu.sp,at:m.cycles}}
-      return m.pc===s.EDERROR
+      if(here('PKEXPAND')&&!f){ex++;f={sp:m.cpu.cpu.sp,at:m.cycles}}
+      return here('EDERROR')
     },3e9,'find miss')
     const search=m.cycles-at
     const from=m.output.length
@@ -494,7 +503,7 @@ function defectsPart(){
   const r={}
   for(const name of ['packed','release'])for(const [label,k] of [['escape',K.esc],['f1',K.f1],['backTab',K.backTab]]){
     const e=session(name,{'LIFE.BAS':fileOf('LIFE')},'LIFE')
-    const {m,s,key}=e
+    const {m,s,here,key}=e
     key(K.shiftDown)
     const before={anchor:e.word(s.ANCHOR),reverse:reverseRows(m)}
     const res=key(k,true)
@@ -628,7 +637,7 @@ function expandAt(m,s,at){
 function walk(doc,width=40){
   const file=fileOf(doc)
   const e=session('packed',{[doc+'.BAS']:file},doc,width)
-  const {m,s,word}=e
+  const {m,s,here,word}=e
   // TN_ROW draws the rows on a ROM at ABI 6.12 or later unless it is
   // refused. Otherwise function 6 draws them and no row is written.
   const rowWrite=m.read(ABIMIN)>=12&&!FALLBACK
@@ -906,7 +915,7 @@ function walk(doc,width=40){
   // The cursor appears at the next poll for a key.
   function settle(i){
     e.run(()=>e.idle(),1e8,'idle')
-    e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
+    e.run(()=>here('RAWPOLL'),1e8,'poll')
     e.run(()=>e.idle(),1e8,'idle')
     if(serial){serial.feed(m.serial.slice(serial.at));serial.at=m.serial.length}
     const c=compare()
@@ -952,7 +961,7 @@ function walk(doc,width=40){
     act(k1)
     e.send(WALK[k1])
     let idle=false
-    e.run(()=>(m.pc===s.POTHER&&!m.pending.length&&m.read(s.PROW)>=row)||(idle=!m.pending.length&&e.idle()),1e8,'paint')
+    e.run(()=>(here('POTHER')&&!m.pending.length&&m.read(s.PROW)>=row)||(idle=!m.pending.length&&e.idle()),1e8,'paint')
     if(idle)return settle(i)
     let hit=null
     const at=m.read(s.PROW)
@@ -1101,15 +1110,15 @@ function walk(doc,width=40){
       pass(20000+n*48000)
       const down=m.cycles,up=press(WALK[tap])
       let took=false
-      pass(80000,()=>{if(m.pc===s.EDARROW)took=true})
+      pass(80000,()=>{if(here('EDARROW'))took=true})
       up()
       const over=m.cycles,looks=e.rows.looks,a=looks.findIndex(c=>c>=down),before=looks.at(a<0?-1:a-1)
       // A look takes under 6,000 cycles, or more where it reads the key.
       const held=a>=0&&looks[a]<over-6000,part=a>=0&&!held&&looks[a]<over||a&&before>down-6000
       // The work ends at the first wait for a key, where a kept one is
       // still to be read.
-      e.run(()=>{if(m.pc===s.EDARROW)took=true;return !m.pending.length&&e.idle()},1e9,'work after a tap')
-      pass(400000,()=>{if(m.pc===s.EDARROW)took=true})
+      e.run(()=>{if(here('EDARROW'))took=true;return !m.pending.length&&e.idle()},1e9,'work after a tap')
+      pass(400000,()=>{if(here('EDARROW'))took=true})
       e.run(()=>e.idle(),1e9,'tap')
       if(held&&!took||!held&&!part&&took)r.failures.push({key:i,label:'tap in '+name,n,held,took})
       e.rows.watch=false
@@ -1146,12 +1155,12 @@ function walk(doc,width=40){
     const entry=label=>{
       for(const k of [K.f1,'\x1b[3~',K.up,K.backTab]){
         e.send(k)
-        e.run(()=>!m.pending.length&&m.pc===s.EDKEY,1e8,'prompt')
+        e.run(()=>!m.pending.length&&here('EDKEY'),1e8,'prompt')
         pass(400000)
         if(m.read(s.INBUF+1))r.failures.push({label:'typed at '+label,key:String(k),n:m.read(s.INBUF+1)})
       }
     }
-    const at=k=>{e.send(k);e.run(()=>!m.pending.length&&m.pc===s.EDKEY,1e8,'prompt')}
+    const at=k=>{e.send(k);e.run(()=>!m.pending.length&&here('EDKEY'),1e8,'prompt')}
     at(K.find);entry('Find')
     st.want=null;unsel()
     e.key('\r');settle('find prompt')
@@ -1255,7 +1264,7 @@ function walk(doc,width=40){
     assert(!st.changed)
     e.send(K.find)
     e.send('q'.repeat(W+8))
-    e.run(()=>!m.pending.length&&m.pc===s.EDKEY,1.5e9,'find prompt')
+    e.run(()=>!m.pending.length&&here('EDKEY'),1.5e9,'find prompt')
     const head=String.fromCharCode(...Array.from({length:cols},(_,x)=>m.cell(0,x)&127))
     const want=('Find: '+'q'.repeat(W-6)).padEnd(cols)
     const below=compare().cells.filter(([y,,got,ch])=>y>1&&got!==ch)
@@ -1264,7 +1273,7 @@ function walk(doc,width=40){
   }
 
   // The cursor appears at the first poll for a key.
-  e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
+  e.run(()=>here('RAWPOLL'),1e8,'poll')
   e.run(()=>e.idle(),1e8,'idle')
   const first=compare()
   if(first.cells.length||first.lens||first.model)r.failures.push({after:'open',...first,cells:first.cells.slice(0,6)})
@@ -1295,10 +1304,10 @@ function walk(doc,width=40){
     history.push('typed ahead')
     host.down();st.want=null
     let up=press(K.down)
-    e.run(()=>m.pc===s.PFLUSH,1e8,'commit')
+    e.run(()=>here('PFLUSH'),1e8,'commit')
     up()
     up=press(' ')
-    e.run(()=>m.pc===s.PDISMISS,1e8,'message')
+    e.run(()=>here('PDISMISS'),1e8,'message')
     pass(4e6)
     const head=()=>String.fromCharCode(...Array.from({length:13},(_,x)=>m.cell(0,x)&127))
     if(head()!=='Out of memory')r.failures.push({label:'message dismissed by a waiting key',head:head()})
@@ -1532,9 +1541,9 @@ function walk(doc,width=40){
       history.push('runs')
       commit();unsel();st.want=null;centre()
       e.send('\x12')
-      e.run(()=>m.pc===s.RUNSTART,1e8,'run')
+      e.run(()=>here('RUNSTART'),1e8,'run')
     }
-    const back=()=>{e.send(' ');e.run(()=>m.pc===s.PSHOW,1e8,'return')}
+    const back=()=>{e.send(' ');e.run(()=>here('PSHOW'),1e8,'return')}
     const paused=()=>e.run(()=>!m.pending.length&&e.idle(),1e8,'pause')
     rep('down',30)
     start();paused();back();settle('reverse left on')

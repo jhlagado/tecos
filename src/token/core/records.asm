@@ -8,7 +8,7 @@ ioRecord:
   pop bc
 ioFile:
   ld de,FileFCB
-  jr ioCall
+  jp ioCall
 ioFind:
   ld hl,FileFCB+12
   ld b,24

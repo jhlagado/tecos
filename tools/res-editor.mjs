@@ -16,15 +16,19 @@ while(free>245){
 }
 rows.push('x'.repeat(free-3))
 const near=rows.join('\r')
-// Half the memory, so that copying 41 of its rows runs out of room.
-const fullRows=Array.from({length:50},(_,i)=>i+10+' REM '+String.fromCharCode(65+i%26).repeat(230))
+// Over half the memory, so that copying COPIED of its rows runs out of
+// room. HALF of that many can be copied, but not staged above another copy.
+const fullCount=Math.floor(remaining*.56/236),copied=Math.floor(fullCount*.86),half=Math.floor(fullCount/2)
+// Rows that fit three times over but not four.
+const thrice=Math.floor(remaining/3.5/203)
+const fullRows=Array.from({length:fullCount},(_,i)=>i+10+' REM '+String.fromCharCode(65+i%26).repeat(230))
 const {m,disk}=boot({'BASE.COM':base,
   'FULL.BAS':Buffer.from(fullRows.join('\r')+'\x1a'),
   'CLOSE.BAS':Buffer.from('10 AB=7:OPEN 1,"TRY.DAT","W":PRINT#1,AB\x1a'),
   'LOOP.BAS':Buffer.from('10 GOTO 10\x1a'),
   'NEAR.BAS':Buffer.from(near+'\x1a'),
   'BIG5.BAS':Buffer.from(bigRows(5).join('\r')+'\x1a'),
-  'BIG30.BAS':Buffer.from(bigRows(30).join('\r')+'\x1a'),
+  ['BIG'+thrice+'.BAS']:Buffer.from(bigRows(thrice).join('\r')+'\x1a'),
   'JOIN.BAS':Buffer.from('10 AB1234="\r"\x1a'),
   'MANY.BAS':Buffer.from(Array.from({length:60},(_,i)=>(i+1)+' PRINT '+i).join('\r')+'\x1a'),
   'FAIL.BAS':Buffer.from('5 DEFINT A-C\r10 AB=78\r20 Y=2\r'+ 'x'.repeat(256)+'\x1a'),
@@ -50,7 +54,7 @@ function keys(text,stop='EDKEY'){
     // already be waiting in edKey when the typed key is released.
     // The pause reads its key through pDismiss, once it has discarded
     // the keys already waiting.
-    m.runUntil(()=>stop!=='EDKEY'?paused(stop):on(m,stop)&&m.cpu.cpu.sp>=s.BZSTKTOP-12,100e6,'keys '+text)
+    m.runUntil(()=>stop!=='EDKEY'?paused(stop):on(m,stop)&&m.cpu.cpu.sp>=s.EDSTKTOP-12,100e6,'keys '+text)
   }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
   const out=m.text(start)
   if(process.env.TRACE)console.log(JSON.stringify([text,word(s.CURSOR),word(s.TEXTEND),m.read(s.LEN),out.slice(-120)]))
@@ -62,12 +66,12 @@ keys(' ')
 const esc='\x1b[',home=esc+'H',end=esc+'F',down=esc+'B',up=esc+'A'
 // The cursor row. Arriving on a row leaves the draft unloaded.
 const draft=()=>cursorRow(m,s)
-// Deliver a key and run to PC without waiting for the key's release.
+// Deliver a key and run to a label without waiting for the key's release.
 // Editor output no longer polls the keyboard, so a program can reach
-// PC before anything notices the release.
-function press(ch,pc,budget,what){
+// it before anything notices the release.
+function press(ch,label,budget,what){
   m.enqueueInput(ch,'matrix')
-  for(const end=m.cycles+budget;m.pc!==pc;m.step()){
+  for(const end=m.cycles+budget;!on(m,label);m.step()){
     if(m.cycles>end)throw Error('no '+what)
     m.pumpInput()
   }
@@ -137,7 +141,7 @@ keys(' ')
 function build(){
   const at=m.output.length
   m.type('\x02')
-  m.runUntil(()=>on(m,'EDKEY') && m.cpu.cpu.sp>=s.BZSTKTOP-32,600e6,'compiler return')
+  m.runUntil(()=>on(m,'EDKEY') && m.cpu.cpu.sp>=s.EDSTKTOP-32,600e6,'compiler return')
   const reply=m.text(at)
   if(process.env.TRACE)console.log('build',reply.slice(-160))
   return reply
@@ -186,12 +190,12 @@ keys(' ')
 // Inject a failed BDOS rename during implicit close at END.
 keys('\x0fCLOSE.BAS\r')
 const before=[draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)]
-press('\x12',s.IORENAME,10e6,'implicit close')
-m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,5000,'rename call')
+press('\x12','IORENAME',30e6,'implicit close')
+m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,20000,'rename call')
 assert.equal(word(m.pc+1),s.IOFILE)
 m.cpu.cpu.a=255
 m.cpu.cpu.pc+=3
-m.runUntil(()=>on(m,'EDERROR'),1e6,'rename error')
+m.runUntil(()=>on(m,'EDERROR'),30e6,'rename error')
 // A key pressed before the message shows is discarded. The next one
 // dismisses it.
 const unseen=keys(' ')
@@ -202,7 +206,7 @@ assert.deepEqual([draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)],before)
 assert.match(keys('\x12','EDPAUSE'),/Edit/)
 keys(' ')
 keys('\x0fLOOP.BAS\r')
-press('\x12',s.RUNLINE,5e6,'loop')
+press('\x12','RUNLINE',30e6,'loop')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,true)
 m.runUntil(()=>on(m,'BRSTOP'),5e6,'break')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,false)
@@ -221,14 +225,14 @@ assert.equal(draft(),'10 Q=5:REM '+rows[0])
 assert.equal(m.read(s.NSLOTS),0)
 save('10 Q=5:REM '+near)
 // Copy every row and paste the copy before the last row. Five rows
-// fit. Thirty fit staged but not the growth, which must report Out of
+// fit. THRICE fit staged but not the growth, which must report Out of
 // memory with the document, keys, clipboard and BDOS entry intact.
 // Open needs free space for the new file, so each starts afresh.
 function copy(){
   const start=m.output.length
   m.enqueueKey(38,1)
   let left=false
-  for(const end=m.cycles+600e6;!left||m.pending.length||!on(m,'EDKEY')||m.cpu.cpu.sp<s.BZSTKTOP-12;m.step()){
+  for(const end=m.cycles+600e6;!left||m.pending.length||!on(m,'EDKEY')||m.cpu.cpu.sp<s.EDSTKTOP-12;m.step()){
     if(m.cycles>end)throw Error('no copy')
     m.pumpInput()
     if(on(m,'PCOPYALL'))left=true
@@ -236,7 +240,7 @@ function copy(){
   return m.text(start)
 }
 const bytes=(a,b)=>Buffer.from(Array.from({length:b-a},(_,i)=>m.read(a+i)))
-for(const n of [5,30]){
+for(const n of [5,thrice]){
   const big=bigRows(n)
   m.type('\x11')
   m.runUntil(()=>m.ready(),60e6,'quit')
@@ -251,7 +255,7 @@ for(const n of [5,30]){
     bytes(s.FOOT,clip).toString('hex'),bytes(word(s.MEMTOP),word(6)).toString('hex')]
   const before=state()
   const out=keys('\x16')
-  if(n===30){
+  if(n===thrice){
     assert.match(out,/Out of memory/)
     keys(' ')
     assert.deepEqual(state(),before)
@@ -269,7 +273,7 @@ for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInp
   keys('BASE FULL\r')
   keys(down+up)
   assert.notEqual(m.read(s.PKINDEXV),0)
-  keys((esc+'1;2B').repeat(40))
+  keys((esc+'1;2B').repeat(copied-1))
   const start=m.output.length
   key()
   for(const end=m.cycles+600e6;m.pending.length||!paused('EDERROR');m.step()){
@@ -278,9 +282,9 @@ for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInp
   }
   assert.match(m.text(start),/Out of memory/)
   keys(' ')
-  assert.equal(draft(),fullRows[40],name)
+  assert.equal(draft(),fullRows[copied-1],name)
   keys(up)
-  assert.equal(draft(),fullRows[39],name+' then Up')
+  assert.equal(draft(),fullRows[copied-2],name+' then Up')
   save(fullRows.join('\r'))
 }
 // A second copy too large to stage above the first is expanded straight
@@ -291,14 +295,14 @@ for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInp
   m.runUntil(()=>m.ready(),60e6,'quit')
   keys('BASE FULL\r')
   const clip=()=>bytes(s.FOOT,word(s.CLIP)).toString()
-  keys((esc+'1;2B').repeat(19))
+  keys((esc+'1;2B').repeat(half-1))
   copy()
-  assert.equal(clip(),fullRows.slice(0,20).join('\r')+'\r')
+  assert.equal(clip(),fullRows.slice(0,half).join('\r')+'\r')
   keys(down)
-  keys((esc+'1;2B').repeat(19))
-  assert(word(s.MEMTOP)-word(s.CLIP)<20*236,'room to stage the second copy')
+  keys((esc+'1;2B').repeat(half-1))
+  assert(word(s.MEMTOP)-word(s.CLIP)<half*236,'room to stage the second copy')
   copy()
-  const second=fullRows.slice(20,40)
+  const second=fullRows.slice(half,2*half)
   assert.equal(clip(),second.join('\r')+'\r')
   keys(down)
   keys(home+'\r'+up+'5 A$="x":B$=A$+"y":PRINT B$')

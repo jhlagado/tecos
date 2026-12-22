@@ -4,9 +4,9 @@
 %include "LAYOUT.INC"
 %include "VARS.INC"
 
-  ORG Work
+  ORG EditWork
 edMain:
-  ld sp,BzStkTop
+  ld sp,EdStkTop
   ld hl,Foot
   ld (Clip),hl
 
@@ -29,7 +29,7 @@ edMain:
   ld (Win),hl
   ld (Cursor),hl
   call pkInit
-  call pFresh
+  call edReset
   ld a,($5D)
   cp 32
   jp z,edShow
@@ -41,7 +41,7 @@ edMain:
   ld bc,3
   ldir
 bootLoad:
-  ld hl,$80
+  ld hl,Record
   ld de,BcArgs
   ld bc,128
   ldir
@@ -88,7 +88,6 @@ bootLoad:
   sub '0'
   cp 8
   jp nc,edShow
-  ld (BuildErr),a
   inc hl
   ex (sp),hl     ; diagnostic text
   ld a,d
@@ -106,8 +105,6 @@ bcAt:
   pop de
   jp edError
 bcStale:
-  ld a,7
-  ld (BuildErr),a
   ld de,StaleMsg
   jp edError
 StaleMsg: DB    "Source changed$"
@@ -129,4 +126,37 @@ bcDigit:
   ld l,a
   djnz bcDigit
   ret
+
+; Go to a physical row or reject an
+; invalid compiler reply.
+pSeek:
+  ld hl,(Win)
+pSeekN:
+  dec de
+  ld a,d
+  or e
+  ret z
+  push de
+  call pNextRow
+  jr z,bcStale
+  pop de
+  jr pSeekN
+
+; A returned packed offset must point
+; to an actual header, even if the file
+; hash matches and the tail is damaged.
+pValid:
+  ex de,hl
+  ld hl,(Win)
+pCheckAt:
+  or a
+  sbc hl,de
+  add hl,de
+  ret z
+  push de
+  call pNextRow
+  jr z,bcStale
+  pop de
+  jr pCheckAt
+
 FileEnd:

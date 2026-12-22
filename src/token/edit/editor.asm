@@ -47,25 +47,9 @@ edAsk:
   ret z
   jp edShow
 
-; Match the reported BASIC line back
-; to source, including DATA diagnostics.
-
-edFault:
-  call pFault
-edDone:
-  call pReturn
-  call ioFinish
-  ld de,Ready
-  call edMsg
-edPause:
-  call pDismiss
-  cp 3
-  jr z,edPause
-  jp edShow
-
 edError:
   call pCancel
-  ld sp,BzStkTop
+  ld sp,EdStkTop
   call pNote
   call pDismiss
   jp edShow
@@ -73,7 +57,6 @@ edError:
 Header:   DB    " ^R Run ^B ^S ^O ^Q$"
 EscSeq:   DB    27,"[$"
 Discard:  DB    "Discard? Y/N$"
-Ready:    DB    13,10,"[Edit]$"
 MsgLong:  DB    "Line too long$"
 WantCol:  DB    0
 

@@ -1,68 +1,31 @@
 errTrap:  DW    0
-DecBuf    EQU   FWORK
 errLine   EQU   FaultNo
 
-; Raise the error whose length, code and
-; text follow the call.
+; Raise the error whose code follows the
+; call. Without a trap it ends the run and
+; the editor prints its text.
 rtMsg:
   call ioReset
   ld hl,(RT_CTX)
   ld (FaultNo),hl
   pop hl
-  ld b,(hl)
-  inc hl
   ld a,(hl)
   ld (errCode),a
-  inc hl
-  ex de,hl       ; DE = the text
   ld hl,(errTrap)
   ld a,h
   or l
   jr nz,trapped
-  ld a,(RT_COL+1)
-  or a
-  call nz,RGFREE
-  ld a,(RT_COL)
-  or a
-  jr z,erMsg
-  push bc
-  push de
-  call RT_EOL
-  pop de
-  pop bc
-erMsg:
-  ex de,hl
-  call RT_PRINT
-  ld hl,ErrIn
-  ld b,10
-erFull:
-  call RT_PRINT
-  ld hl,(FaultNo)
-  ld de,DecBuf
-  call wDec
-  ld b,c
-  ld hl,DecBuf
-  call RT_PRINT
-  call RT_EOL
-  jp RT_FAIL
+  ld a,(errCode)
+  jp runLeave
 
-RGFREE:
-  push bc        ; the message length
-  push de        ; and its address
-  ld c,0         ; INFO
-  call $BF40
-  bit 4,b        ; the display claimed?
-  jr z,RGFDONE
-  ld b,0         ; give it back
-  ld c,3         ; VIDEO
-  call $BF40
-  xor a          ; the screen is clear
-  ld (RT_COL),a
-
-RGFDONE:
-  pop de
-  pop bc
-  ret
+; A file error, unless it came from the
+; close at the end of the run.
+runFile:
+  ld a,(Running)
+  dec a
+  jp nz,runGone
+  call rtMsg
+          DB    52
 
 ; Restore any active function arguments
 ; before resetting SP. FOR and GOSUB

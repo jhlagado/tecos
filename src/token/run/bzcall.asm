@@ -426,8 +426,7 @@ claPut:
 
 clunDef:
   call rtMsg
-          DB    17,18
-          DB    "?UNDEF'D FUNCTION"
+          DB    18
 
 ; REG("r"): what the last CALL left in
 ; register r: A, F, B, C, D, E, H or L

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at} from './res-boot.mjs'
+import {codec} from './res-codec.mjs'
 const part=process.argv[3]
 assert(['texts','full'].includes(part),'texts or full')
 const cases={
@@ -55,37 +56,48 @@ if(part==='texts') {
   })
   console.log('Errors passed',sources.length,'with',seen.size,'texts')
 } else {
-  // Run needs no room beyond the program's own. The fullest document that
-  // loads runs, comes back and saves.
-  const s=JSON.parse(read('build/packed.json')),room=0xb600-s.FOOT,on=at('build/packed.com','build/packed.json')
-  const long=Array.from({length:Math.floor((room-400)/240)},(_,i)=>i+2+' REM '+'x'.repeat(234))
-  function fill(fewer) {
-    // Short rows last, as each row needs room to be scanned.
-    const rows=['1 PRINT "HI"',...long]
-    for(let n=900;n<900+Math.floor((room-15-240*long.length)/26)-fewer;n++)rows.push(n+' REM '+'y'.repeat(20))
-    const {m,disk}=boot({'BASE.COM':read('build/packed.com'),'FILL.BAS':Buffer.from(rows.join('\r')+'\x1a')})
+  // A document may be too large to run. Run says so and changes nothing.
+  // The fullest one that runs comes back and saves. FREE bytes are left
+  // below the names.
+  const s=JSON.parse(read('build/packed.json')),on=at('build/packed.com','build/packed.json')
+  const edge=s.RUNFOOT-s.FOOT
+  const e=await codec(process.argv[2],'build/packed.com','build/packed.json')
+  const size=row=>{e.reset();return e.scan(row).length}
+  // Rows that fill the document to FREE bytes, by the sizes the scanner
+  // gives them. The longest come first, as each needs room to be scanned.
+  function fill(head,free){
+    const rows=[head],rem=(no,n)=>no+' REM '+'x'.repeat(n)
+    let left=0xb600-s.FOOT-2-free-size(head)
+    for(let no=2;left;no++){
+      let n=234
+      while(size(rem(no,n))>left||left-size(rem(no,n))>0&&left-size(rem(no,n))<10)if(--n<0)throw Error('cannot fill '+left)
+      rows.push(rem(no,n));left-=size(rows.at(-1))
+    }
+    return rows
+  }
+  const texts={},files={}
+  const runs=[['full',40,0],['one short',edge-1,0],['just runs',edge,0],
+    ['maths one short',s.MATHTOP-s.FOOT-1,1],['maths just runs',s.MATHTOP-s.FOOT,1]]
+  runs.forEach(([name,free,maths],i)=>{
+    texts[name]=fill('1 PRINT "HI"'+(maths?';SQR(4)':''),free)
+    files['ROWS'+i+'.BAS']=Buffer.from(texts[name].join('\r')+'\x1a')
+  })
+  runs.forEach(([name,free,maths],i)=>{
+    const {m,disk}=boot({'BASE.COM':read('build/packed.com'),['ROWS'+i+'.BAS']:files['ROWS'+i+'.BAS']})
     const word=p=>m.read(p)+256*m.read(p+1)
-    m.type('BASE FILL\r')
-    m.runUntil(()=>on(m,'EDKEY'),250e6,'fill open')
-    return {m,disk,word,rows,spare:word(s.MEMTOP)-word(s.CLIP)}
-  }
-  {
-    let fewer=0,doc
-    while((doc=fill(fewer)).spare>room-20)assert(++fewer<4,'nothing opens')
-    const {m,disk,word,rows,spare}=doc
-    assert(spare<57,'room left: '+spare)
+    const wait=what=>{m.runUntil(()=>{if(m.pending?.length)m.pumpInput();return !m.pending?.length&&on(m,'EDKEY')},400e6,name+' '+what)}
+    m.type('BASE ROWS'+i+'\r');wait('open')
+    assert.equal(word(s.MEMTOP)-word(s.CLIP),free,name+' free')
     const from=m.output.length
-    m.type('\x12')
-    m.expect(/HI/,{from,maxCycles:200e6})
-    m.runUntil(()=>on(m,'EDKEY'),50e6,'fill pause')
-    m.type(' ')
-    m.runUntil(()=>!on(m,'EDKEY'),5e6,'fill key')
-    m.runUntil(()=>on(m,'EDKEY'),50e6,'fill edit')
-    assert.equal(word(s.CLIP),s.FOOT)
-    m.type('\x13COPY.BAS\r')
-    m.runUntil(()=>!on(m,'EDKEY'),5e6,'fill save')
-    m.runUntil(()=>disk.list().some(f=>f.name==='COPY.BAS')&&on(m,'EDKEY'),250e6,'fill saved')
-    assert.equal(Buffer.from(disk.read('COPY.BAS')).toString().split('\x1a')[0],rows.join('\r\n'))
-  }
+    m.enqueueInput('\x12','matrix');wait('run')
+    if(/short|full/.test(name)){
+      assert.match(m.text(from),/Out of memory/,name)
+      assert.doesNotMatch(m.text(from),/HI/,name)
+    }else assert.match(m.text(from),maths?/HI 2/:/HI/,name)
+    m.enqueueInput(' ','matrix');wait('edit')
+    assert.equal(word(s.MEMTOP)-word(s.CLIP),free,name+' free after')
+    m.enqueueInput('\x13COPY.BAS\r','matrix');wait('save')
+    assert.equal(Buffer.from(disk.read('COPY.BAS')).toString().split('\x1a')[0],texts[name].join('\r\n'),name)
+  })
   console.log('Run with little room passed')
 }

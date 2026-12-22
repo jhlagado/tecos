@@ -29,7 +29,7 @@ pShow:
 ; Every row is out of date. The top row
 ; stays while the cursor is on its page.
 pPage:
-  ld sp,BzStkTop
+  ld sp,EdStkTop
   call pTop
   call pRange
   ld hl,2        ; and Some is 0
@@ -797,20 +797,53 @@ pRun:
   or a
   jr nz,pLinkErr
 
-; The clipboard waits below the names,
-; and the strings start below it.
+; The clipboard waits below the names and
+; the strings start below it. What the
+; interpreter part covers must be free.
+  call pClipLen
+  ld hl,(MemTop)
+  sbc hl,bc
+  ld de,RunFoot
+  ld a,(UseMath)
+  or a
+  jr z,pNoMaths
+  ld de,MathTop
+pNoMaths:
+  sbc hl,de
+  add hl,de
+  jp c,pNoRoom
+  ld (Clip),hl
+  ex de,hl
+  ld hl,Foot
+  call pMove
+  jp goRun
+
+; BC, the length of the clipboard while
+; editing, with carry clear.
+pClipLen:
   ld hl,(Clip)
-  ld de,Foot
+  ld bc,Foot
+  or a
+  sbc hl,bc
+  ld b,h
+  ld c,l
+  ret
+
+; Bring the clipboard back to Foot.
+pClipDn:
+  ld hl,(MemTop)
+  ld de,(Clip)
   or a
   sbc hl,de
   ld b,h
   ld c,l
-  ld hl,(MemTop)
-  sbc hl,bc
+  ld hl,Foot
+  push hl
+  add hl,bc
   ld (Clip),hl
+  pop hl
   ex de,hl
-  call pMove
-  jp runStart
+  jp pMove
 
 ; A link error moves to column 0 of
 ; the row. Run committed any draft.
@@ -847,29 +880,6 @@ pLocate:
   xor a
   ld (Pos),a
   ret
-
-; The run has used the editor's own
-; variables. Zero suits them all.
-pReturn:
-  ld hl,CtA
-  ld b,EDSIZE
-  call edZero
-
-; Bring the clipboard back to Foot.
-  ld hl,(MemTop)
-  ld de,(Clip)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  ld hl,Foot
-  push hl
-  add hl,bc
-  ld (Clip),hl
-  pop hl
-  ex de,hl
-  call pMove
-  jp pFresh
 
 ; Draw a shifted cursor row at offset 0
 ; before the cursor leaves it.
@@ -980,7 +990,7 @@ pClear:
 ; it is. A fresh document, or a cursor
 ; off the page, needs the page.
 pBack:
-  ld sp,BzStkTop
+  ld sp,EdStkTop
   call pHeadOn
   ld hl,Row
   jp pVRow

@@ -1,10 +1,20 @@
 // The document in memory as BASE.COM keeps it. The program ends at the top
 // of memory, the names lie under it and all that is free lies below them,
 // down to the clipboard at FOOT.
+// Put the image of BASE.COM in memory M with the editor at its address, as
+// the cold start leaves it. A build without parts stays as it is.
+export function place(s,m,com){
+  m.set(com,256)
+  if(!s.EDITMEM)return
+  m.set(com.subarray(s.EDITMEM-256,s.EDITMEM-256+s.EDITWORK-s.EDITORG),s.EDITORG)
+  m.fill(0,s.EDITWORK,256+com.length)
+}
 export function doc(s,m){
+  const load=com=>place(s,m,com)
   const word=p=>m.readUInt16LE(p),put=(p,v)=>m.writeUInt16LE(v,p)
   const size=at=>m[at]||2+m[at+1]*256+m[at+2]
   return {
+    load,
     // No rows and no clipboard under CEILING. pkInit clears the names.
     empty(ceiling=0xb600){
       put(ceiling-2,0)

@@ -4,9 +4,10 @@
 %include "BIND.INC"
 
   ORG $0100
-  jp edMain
+  jp launch
 
 %include "STATE.ASM"
+%include "SWITCH.ASM"
 %include "SHARED.ASM"
 %include "GETLINE.ASM"
 %include "FILEIO.ASM"

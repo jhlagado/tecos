@@ -567,13 +567,14 @@ xIfElse:
   jr xIfSkip
 
 varInit:
-  ld hl,CtA      ; clear after loading
-  ld b,15
-clrRegs:
-  ld (hl),0
-  inc hl
-  djnz clrRegs
-  ld hl,Foot
+; The cells start above the stack, or
+; above the maths functions.
+  ld hl,RunFoot
+  ld a,(UseMath)
+  or a
+  jr z,vrStart
+  ld hl,MathsEnd
+vrStart:
   ld (VarBase),hl
   ld a,(nNum)
   ld e,a
@@ -845,23 +846,18 @@ xReturn:
 
 synErr:
   call rtMsg
-          DB    7,2
-          DB    "?SYNTAX"
-ErrIn:    DB    " ERROR IN "
+          DB    2
 
 typeErr:
   call rtMsg
-          DB    14,13
-          DB    "?TYPE MISMATCH"
+          DB    13
 
 outMem:
   call rtMsg
-          DB    14,7
-          DB    "?OUT OF MEMORY"
+          DB    7
 
 notImpl:
   call rtMsg
-          DB    16,0
-          DB    "?NOT IMPLEMENTED"
+          DB    0
 
 Space:    DB    " "

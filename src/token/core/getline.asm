@@ -9,17 +9,9 @@ edKey:
 ; warm boot on ^C, losing the program.
 ; Consume Return even at full length.
 
-; Read every INPUT byte in order,
-; including escape tails and overflow.
-getRead:
-  ld a,(Running)
-  or a
-  jp z,edKey
-getMore:
-  call getPoll
-  or a
-  jr z,getMore
-  ret
+; The part that is loaded gives getRead,
+; the next key, and what to do for ^C and
+; for a line that is too long.
 
 getLine:
   ld (INBUF),a
@@ -69,14 +61,10 @@ getSeq:
 getFull:
   call getRead
   cp 3
-  jr z,getBreak
+  jp z,getBreak
   cp 13
   jr nz,getFull
-  ld a,(Running)
-  or a
-  ld de,MsgLong
-  jp z,edError
-  jp INREDO
+  jp getLong
 getRub:
   ld hl,INBUF+1
   ld a,(hl)
@@ -99,8 +87,3 @@ getDone:
 getEcho:
   ld c,6
   jp ioCall
-getBreak:
-  ld a,(Running)
-  or a
-  jp z,edShow
-  jp brStop

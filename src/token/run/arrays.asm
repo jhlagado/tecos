@@ -321,9 +321,7 @@ ARMSKIP:
 ARIQ      EQU   QHOOK
 ARBAD:
   call rtMsg
-          DB    14,9
-          DB    "?BAD SUBSCRIPT"
+          DB    9
 ARREDIM:
   call rtMsg
-          DB    14,10
-          DB    "?REDIM'D ARRAY"
+          DB    10

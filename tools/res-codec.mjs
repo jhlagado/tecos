@@ -13,11 +13,11 @@ export async function codec(root,com,map,top=0xb600){
   const z=createZ80Runtime({memory:new Uint8Array(65536),startAddress:0},0)
   const m=Buffer.from(z.hardware.memory.buffer),c=z.cpu
   const word=p=>m.readUInt16LE(p)
-  m.set(readFileSync(com),256)
   const d=doc(s,m)
+  d.load(readFileSync(com))
   // HOOK, when set, sees the PC, stack and cycles before each step.
   const e={s,m,c,word,doc:d,hook:null,cycles:0,call(pc,hl=0){
-    const sp=s.BZSTKTOP-2
+    const sp=(s.EDSTKTOP??s.BZSTKTOP)-2
     m.writeUInt16LE(0xf000,sp)
     Object.assign(c,{pc,sp,h:hl>>8,l:hl&255})
     let n=0

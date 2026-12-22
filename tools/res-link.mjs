@@ -17,7 +17,7 @@ for(const p of parts){
   p.at='part-'+p.name
   mkdirSync(p.at)
   cpSync(p.folder,p.at,{recursive:true})
-  cpSync('layout.inc',join(p.at,'layout.inc'))
+  for(const f of ['layout.inc','runwork.inc'])cpSync(f,join(p.at,f))
   const read=name=>readFileSync(join(p.at,name.toLowerCase()),'latin1')
   const expand=t=>t.replace(/^%include "([^"]+)"/gim,(_,n)=>n==='BIND.INC'?'':expand(read(n)))
   const text=code(expand(read(p.root)))
@@ -46,7 +46,7 @@ assert(!faults.length,'\n'+faults.join('\n'))
 
 // Addresses settle once every size is known.
 const equ=(name,value)=>name+' EQU '+value+'\n'
-for(let pass=0;pass<5;pass++){
+for(let pass=0;pass<8;pass++){
   let settled=true
   const origins=place(Object.fromEntries(parts.map(p=>[p.name,p.bytes?.length??0])))
   for(const p of parts){

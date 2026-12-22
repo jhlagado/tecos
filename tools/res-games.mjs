@@ -9,7 +9,7 @@ const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','
 const base=readFileSync('build/packed.com')
 const report={
   bytes:base.length,sha256:createHash('sha256').update(base).digest('hex'),
-  resident:s.IMAGEEND-256,work:s.BZSTACK-s.WORK,stack:s.BZSTKTOP-s.BZSTACK,
+  editor:s.FOOT-256,interpreter:s.RUNFOOT-256,maths:s.MATHSEND-s.MATHSORG,stack:s.BZSTKTOP-s.BZSTACK,
   foot:s.FOOT,workloads:{}
 }
 // Measure every row independently in the same native scanner.
@@ -20,7 +20,7 @@ function footprint(src,ceiling){
   const mem=Buffer.from(z.hardware.memory.buffer)
   const word=p=>mem.readUInt16LE(p)
   function call(pc){
-    const sp=s.BZSTKTOP-2
+    const sp=s.EDSTKTOP-2
     mem.writeUInt16LE(0xf000,sp)
     Object.assign(z.cpu,{pc,sp})
     let cycles=0
@@ -30,8 +30,9 @@ function footprint(src,ceiling){
     }
     assert.equal(z.cpu.sp,sp+2)
   }
-  mem.set(base,256)
-  doc(s,mem).empty(ceiling)
+  const d=doc(s,mem)
+  d.load(base)
+  d.empty(ceiling)
   call(s.PKINIT)
   let packed=0
   for(const line of src.toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/)){
@@ -76,6 +77,8 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
     throw Error('difference '+i+' '+JSON.stringify([saved.slice(i-10,i+32),ascii(src).slice(i-10,i+32)]))
   }
   run.saved=true
+  // res-play runs CAVERNS.
+  if(name==='CAVERNS')continue
   const hits=[]
   const t=m.output.length
   // Queue Ctrl-R rather than wait for its release: editor output no

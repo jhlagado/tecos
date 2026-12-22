@@ -10,7 +10,10 @@ const X=0xe000,Y=0xe010
 function image(com,map) {
   const s=JSON.parse(read(map)),z=createZ80Runtime({memory:new Uint8Array(65536),startAddress:0},0)
   const m=Buffer.from(z.hardware.memory.buffer),c=z.cpu
-  m.set(read(com),256)
+  const file=read(com)
+  m.set(file,256)
+  // The interpreter and the maths functions lie where the loader puts them.
+  if(s.EDITMEM)for(const [at,rec,n] of [[s.RUNORG,s.RUNREC,s.RUNCNT],[s.MATHSORG,s.MATHREC,s.MATHCNT]])m.set(file.subarray(128*rec,128*(rec+n)),at)
   const hooks={[s.QHOOK]:'quantity',[s.DHOOK]:'division',[s.OHOOK]:'overflow'}
   return {cycles:0,low:0xffff,call(pc,a,x,y=0) {
     m.writeUInt32LE(x,X);m.writeUInt32LE(y,Y)

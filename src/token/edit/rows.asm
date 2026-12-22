@@ -372,21 +372,6 @@ pSplit:
   ld a,(hl)
   jp pOpen
 
-; Go to a physical row or reject an
-; invalid compiler reply.
-pSeek:
-  ld hl,(Win)
-pSeekN:
-  dec de
-  ld a,d
-  or e
-  ret z
-  push de
-  call pNextRow
-  jp z,bcStale
-  pop de
-  jr pSeekN
-
 ; HL at current row. Return Z only
 ; when already at the first one.
 pPrior:
@@ -430,7 +415,6 @@ pGot:
   pop hl
   or 1
   ret
-Pos:      DB    0
 
 ; One pointer per 16 rows, rebuilt on
 ; demand in the idle scanner output.
@@ -473,23 +457,6 @@ pIndexOk:
   ld (PkIndexV),a
   or a
   ret
-
-; A returned packed offset must point
-; to an actual header, even if the file
-; hash matches and the tail is damaged.
-pValid:
-  ex de,hl
-  ld hl,(Win)
-pCheckAt:
-  or a
-  sbc hl,de
-  add hl,de
-  ret z
-  push de
-  call pNextRow
-  jp z,bcStale
-  pop de
-  jr pCheckAt
 
 ; Editing a type declaration can
 ; affect all subsequent implicit names.

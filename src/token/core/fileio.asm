@@ -3,23 +3,8 @@
 
 %include "FILENAME.ASM"
 
-; Swap interpreter vectors around BDOS.
-; Preserve the result across the swap.
-
-ioCall:
-  ld a,(Running)
-  or a
-  jp z,5
-  push de
-  push bc
-  call RT_RSW
-  pop bc
-  pop de
-  call 5
-  push af
-  call RT_RSW
-  pop af
-  ret
+; The part that is loaded gives ioCall, to
+; call the BDOS, and ioError.
 
 %include "RECORDS.ASM"
 %include "ABORT.ASM"
@@ -34,14 +19,6 @@ ioFinish:
   ret z
   jp ioCommit
 
-ioError:
-  ld a,(Running)
-  or a
-  ld de,IoMsg
-  jp z,edError
-  call rtMsg
-          DB    9,52
-IoMsg:    DB    "?FILE I/O$"
 Backup:   DB    "~B2"
 Temp:     DB    "~B1"
 DestExt:  DS    3

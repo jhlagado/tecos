@@ -3,8 +3,19 @@
 
 %include "BIND.INC"
 %include "LAYOUT.INC"
+%include "RUNWORK.INC"
 
   ORG RunOrg
+; The stamp, then the table of jumps, in
+; the order of the names in token-parts.
+          DS    4
+  jp runFile
+  jp runCall
+  jp getMore
+  jp INREDO
+  jp brStop
+  jp runStart
+
 %include "CONSOLE.ASM"
 %include "RUNVARS.ASM"
 %include "FLOATS.ASM"

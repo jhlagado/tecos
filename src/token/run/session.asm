@@ -8,9 +8,6 @@
 BrCount:  DB    16
 KeyCount: DB    0
 KeyBuf:   DS    8
-BreakMsg: DB    13,10,"Break in "
-BreakLen  EQU   $-BreakMsg
-
 brCheck:
   ld a,16
   ld (BrCount),a
@@ -52,68 +49,71 @@ brBack:
   pop hl
   ret
 
-; Break bypasses ON ERROR. Release
-; the display before printing and
-; use the fault exit to roll back I/O.
+; Break bypasses ON ERROR.
 
 brStop:
-  ld sp,BzStkTop
-  ld a,(RT_COL+1)
-  or a
-  call nz,RGFREE
   ld hl,(RT_CTX)
   ld (FaultNo),hl
-  ld hl,BreakMsg
-  ld b,BreakLen
-  jp erFull
+  ld a,Broken
+  jr runLeave
 
-; Start the linked program with a clear
-; context and no error trap. The last
-; four bytes of the context keep RND's
-; state.
+; Start the linked program. The part has
+; just been loaded, so its variables are
+; as assembled.
 
 runStart:
   ld sp,BzStkTop
   ld hl,Clear    ; without its $
   ld b,7
   call RT_PRINT
-  ld hl,RT_CTX
-  ld b,24
-  call edZero
-  ld (RT_COL),a
-  ld (RT_COL+1),a
-  ld hl,errTrap
-  ld (hl),a
-  inc hl
-  ld (hl),a
-  ld hl,FaultNo
-  ld b,3
-  call edZero
+  ld hl,0
+  ld (RT_COL),hl
+  ld (FaultNo),hl
+  ld a,l
+  ld (errCode),a
   inc a
   ld (Running),a
-  ld hl,16       ; and KeyCount
-  ld (BrCount),hl
   jp runProg
 
-; Leave the program. RT_FAIL has a fault
-; to show and drops a file being
-; written. RT_EXIT keeps it.
+; Leave the program with the code of its
+; end in A. Give back a claimed display.
+; Drop a file being written, or keep it
+; if the program ran off its end or met
+; END. An error from its close takes the
+; place of the code.
 
-RT_FAIL:
-  ld sp,BzStkTop
-  call ioAbort
-  ld hl,edFault
-  jr runLeave
 RT_EXIT:
-  ld hl,edDone
+  ld a,RanOff
 runLeave:
   ld sp,BzStkTop
-  push hl
+  push af
   ld a,(RT_COL+1)
   or a
-  call nz,RGFREE
+  jr z,runKept
+  ld c,0         ; INFO
+  call $BF40
+  bit 4,b        ; the display claimed?
+  jr z,runKept
+  ld b,0         ; give it back
+  ld c,3         ; VIDEO
+  call $BF40
+  xor a          ; the screen is clear
+  ld (RT_COL),a
+runKept:
+  ld hl,Running
+  inc (hl)       ; see runFile
+  pop af
+  push af
+  cp RanOff
+  call nz,ioAbort
+  ld a,BadClose
+  ld (errCode),a
+  call ioFinish
+  pop af
+  ld (errCode),a
+runGone:
   call RT_RSW
   xor a
   ld (Running),a
   ld (Serial),a
-  ret
+  jp goEdit

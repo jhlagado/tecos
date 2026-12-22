@@ -1,7 +1,7 @@
 // Same DATA extensions and graphics checkpoints as test/base.mjs.
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
-import {boot} from './res-boot.mjs'
+import {boot,at} from './res-boot.mjs'
 
 const report={}
 function probe(name,packed,count){
@@ -11,11 +11,12 @@ function probe(name,packed,count){
   const text=[source,...data].join('\n')+'\n'
   const {m}=boot({'BASE.COM':read(packed?'build/packed.com':'build/BASE.COM'),
     'TRY.BAS':Buffer.from(text.replaceAll('\n','\r\n')+'\x1a')})
+  const on=packed?at('build/packed.com','build/packed.json'):(m,n)=>m.pc===s[n]
   const word=p=>m.read(p)+256*m.read(p+1)
   const result={count,bytes:text.length}
   const from=m.output.length
   m.type('BASE TRY\r')
-  m.runUntil(()=>m.pc===s.EDKEY,250e6,'open')
+  m.runUntil(()=>on(m,'EDKEY'),250e6,'open')
   if(/Out of memory|FILE I\/O/i.test(m.text(from)))return {...result,failed:'open'}
   const target=name==='LIFE'?360:640
   m.enqueueInput('\x12','matrix')
@@ -24,11 +25,11 @@ function probe(name,packed,count){
   while(m.cycles-start<300e6){
     if(m.pending?.length)m.pumpInput()
     m.step()
-    if(m.pc===s.RUNSTMT&&word(s.RT_CTX)===target){
+    if(on(m,'RUNSTMT')&&word(s.RT_CTX)===target){
       assert(m.read(m.sym('VCLAIM'))&16)
       if(++hits===3)return {...result,free:word(s.RT_CTX+12)-word(s.RT_CTX+10)}
     }
-    if(m.pc===s.EDPAUSE||m.pc===s.EDKEY&&!m.pending?.length&&/OUT OF MEMORY/i.test(m.text(from))){
+    if(on(m,'EDPAUSE')||on(m,'EDKEY')&&!m.pending?.length&&/OUT OF MEMORY/i.test(m.text(from))){
       assert.match(m.text(from),/OUT OF MEMORY/i)
       return {...result,failed:'run'}
     }
@@ -37,7 +38,7 @@ function probe(name,packed,count){
 }
 for(const [name,limit] of [['BOUNCE',146],['LIFE',129]]){
   report[name]=[false,true].map(packed=>{
-    let lo=0,hi=200
+    let lo=0,hi=400
     const tests=new Map()
     const check=n=>{
       if(!tests.has(n)){

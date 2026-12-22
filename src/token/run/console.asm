@@ -130,21 +130,30 @@ RstTab:
   jp rstEnd
 SavChar:  DB    0
 
-; The run-time context. The last four
-; bytes are RND's state.
+; Call the BDOS with the vectors of Tecos
+; in place, and keep its result.
+runCall:
+  push de
+  push bc
+  call RT_RSW
+  pop bc
+  pop de
+  call 5
+  push af
+  call RT_RSW
+  pop af
+  ret
+
+; The run-time context.
 RT_CTX:   DS    24
-          DW    $1234,$5A4A
 
 ; Errors the arithmetic raises.
 QHOOK:
   call rtMsg
-          DB    17,5
-          DB    "?ILLEGAL QUANTITY"
+          DB    5
 DHOOK:
   call rtMsg
-          DB    17,11
-          DB    "?DIVISION BY ZERO"
+          DB    11
 OHOOK:
   call rtMsg
-          DB    9,6
-          DB    "?OVERFLOW"
+          DB    6

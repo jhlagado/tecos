@@ -13,7 +13,20 @@ has a folder for each part. [core](token/core/) serves the editor and a
 running program, [edit](token/edit/) is the editor, [run](token/run/) is
 the interpreter and [maths](token/maths/) holds SQR, SIN and the like.
 [layout.inc](token/layout.inc) has the names and work areas they share.
-Each part is assembled alone. [token-parts.mjs](../tools/token-parts.mjs)
+Each part is assembled alone.
+
+Only one of the editor and the interpreter is in memory. Both start where
+the core ends. [switch.asm](token/core/switch.asm) loads the interpreter
+at Run, with maths above its stack for a program that uses it, and loads
+the editor again after the run. [session.asm](token/run/session.asm)
+starts and leaves a program and [return.asm](token/edit/return.asm) shows
+how it ended. What must outlive a load is in
+[state.asm](token/core/state.asm). Every part begins with a stamp of the
+whole build, and the loader refuses a part whose stamp differs from the
+core's. A table of jumps follows the stamp, and the core reaches a part
+only through it.
+
+[token-parts.mjs](../tools/token-parts.mjs)
 lists every name that one part takes from another outside the core, and
 the build fails on any other. The float routines are those of
 [runtime](runtime/).
@@ -24,9 +37,10 @@ compiler's channel support.
 The program ends at the top of memory, with its names below it. What is
 free lies below the names, down to the clipboard and the work areas. A
 row that grows moves the rows before it down. During a run the clipboard
-waits under the names and variables grow from the work areas up.
+waits under the names, and variables grow up from the stack of the
+interpreter or from the end of maths.
 
-The editor and interpreter share this program. Start with
+Start with
 [editor.asm](token/edit/editor.asm) for input and Run, [bztoken.asm](token/edit/bztoken.asm)
 for tokenisation and [bzexec.asm](token/run/bzexec.asm) for execution.
 [docs.asm](token/edit/docs.asm) handles documents and

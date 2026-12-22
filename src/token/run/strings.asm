@@ -255,8 +255,7 @@ STTFIT:
   ret
 STLONG:
   call rtMsg
-          DB    16,15
-          DB    "?STRING TOO LONG"
+          DB    15
 ST_GC:
   ld hl,(Clip)
   ld (SRTOP),hl

@@ -41,7 +41,7 @@ FRND:
   push af
   res 7,(hl)
   ld hl,RndIn
-  ld de,RT_CTX+24
+  ld de,Seed
   ld b,4
 MRNDS:
   ld a,(hl)
@@ -60,42 +60,42 @@ MRNDR:
   xor b
   and $7F
   xor b
-  ld hl,RT_CTX+27
+  ld hl,Seed+3
   xor (hl)
   ld (hl),a
 MRNDNZ:
-  ld hl,(RT_CTX+24)
+  ld hl,(Seed)
   ld a,h
   or l
-  ld hl,(RT_CTX+26)
+  ld hl,(Seed+2)
   or h
   or l
   jr nz,MRNDGO
   ld a,1
-  ld (RT_CTX+24),a
+  ld (Seed),a
 MRNDGO:
-  ld hl,(RT_CTX+24)
-  ld a,(RT_CTX+26)
+  ld hl,(Seed)
+  ld a,(Seed+2)
   ld d,a
   ld e,h
   ld h,l
   ld l,0
   call rShift
-  ld hl,(RT_CTX+26)
+  ld hl,(Seed+2)
   srl h
   rr l
-  ld de,(RT_CTX+24)
+  ld de,(Seed)
   ld a,l
   xor e
   ld l,a
   ld a,h
   xor d
   ld h,a
-  ld (RT_CTX+24),hl
-  ld de,(RT_CTX+26)
+  ld (Seed),hl
+  ld de,(Seed+2)
   call rShift
-  ld hl,(RT_CTX+25)
-  ld a,(RT_CTX+27)
+  ld hl,(Seed+1)
+  ld a,(Seed+3)
   ld c,a
   ld b,126
   ld a,c
@@ -155,22 +155,22 @@ rSl:
   rl e
   rl d
   djnz rSl
-  ld bc,(RT_CTX+24)
+  ld bc,(Seed)
   ld a,c
   xor l
   ld l,a
   ld a,b
   xor h
   ld h,a
-  ld (RT_CTX+24),hl
-  ld hl,(RT_CTX+26)
+  ld (Seed),hl
+  ld hl,(Seed+2)
   ld a,l
   xor e
   ld l,a
   ld a,h
   xor d
   ld h,a
-  ld (RT_CTX+26),hl
+  ld (Seed+2),hl
   ret
 WD_OP:
   push bc

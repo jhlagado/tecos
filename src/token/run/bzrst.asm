@@ -61,7 +61,7 @@ xRandZ:
 xrAnd:
   ld a,r         ; a varying byte
   push hl
-  ld hl,RT_CTX+27
+  ld hl,Seed+3
   xor (hl)       ; mixed in
   ld (hl),a
   pop hl

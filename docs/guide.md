@@ -67,16 +67,45 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 21,016 bytes for the
+With the top of memory at B600h, a fresh editor has 34,114 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. CAVERNS does not yet fit in the
-editor. It is about 2.3 KB short and will return after the size work.
-Use the shell compiler for it and for other larger listings.
+there is no single runnable limit. A run has 30,611 bytes for the
+program, its names, the clipboard and all of those, and 1,408 fewer if
+the program uses SQR, powers, logarithms or trigonometry. If the
+interpreter does not fit beside the program, Run reports Out of memory
+and stays in the editor. CAVERNS opens and runs. Use the shell compiler
+for larger listings.
+
+## Loading from the card
+
+BASE keeps either the editor or the interpreter in memory and reads the
+other from BASE.COM. Run spends about 1.6 seconds loading the
+interpreter and 0.3 seconds more for a program that uses the maths
+functions. The return to the editor takes about 1.2 seconds. Your program
+and the clipboard stay in memory throughout.
+
+Leave the card in and BASE.COM in place while BASE is open. If the
+file cannot be read, or is not the one that BASE was started from, the
+message is
+
+```
+BASE.COM missing or changed
+```
+
+If nothing has been loaded over the editor, the message is at the top of
+the page. Press a key to go on editing or save your work. If part of the
+load was done, or the run is over, the message adds
+`Program kept. Key to retry`. Put back the same card and press a key.
+Nothing is lost while you wait, but the program can only be saved once
+the editor has loaded.
+
+A card error while opening or saving gives FILE I/O and keeps the
+program.
 
 ## Sequential I/O
 
@@ -210,8 +239,7 @@ save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
 After a cold boot, select BASIC again with `CD A:BASIC`.
 
 Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
-the game. CAVERNS.BAS does not yet fit in the editor. Use
-`BASEC CAVERNS` and then `CAVERNS` for that program. If Open reports
+the game. `BASE CAVERNS` opens the adventure. If Open reports
 FILE I/O, press a key to return to your existing document.
 
 To create a fresh image, first follow the build instructions below.
@@ -255,7 +283,10 @@ dist/ and test/baseline/. Keep the checkout’s symbolic links intact.
 The build writes the token program as build/packed.com, and
 build/BASE.COM is the baseline editor that the next two commands test.
 `node tools/res-test.mjs ../tecos ../tas build/TAS.COM` checks the token
-program, and tools/res-editor.mjs takes the same arguments. The tests
+program, and tools/res-editor.mjs takes the same arguments.
+`node tools/res-switch.mjs ../tecos` checks the loads with BASE.COM
+missing, changed or unreadable, and tools/res-play.mjs plays CAVERNS
+through. The tests
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.
 Run the test command with `--editor` for editing checks or `--games`

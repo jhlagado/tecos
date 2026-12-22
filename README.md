@@ -2,7 +2,7 @@
 
 **BASIC Editor Compiler** is a BASIC development environment for the
 Z80 TEC-1G running TEC-OS. The main program is `BASE.COM`, a full-screen
-editor with a resident interpreter. `BASEC.COM` compiles the same
+editor that loads its interpreter when a program runs. `BASEC.COM` compiles the same
 source to a standalone Z80 program.
 
 ## Edit and run
@@ -32,8 +32,7 @@ compiler reports a source error, press a key to edit the offending line.
 
 Use `BASEC B:TRIAL` to build a saved listing from the shell. This
 also works for programs too large to open in the editor. The CAVERNS
-sample does not yet fit in the editor. It is about 2.3 KB short and
-will return after the size work.
+sample opens, runs and plays in the editor.
 
 ## Repository
 

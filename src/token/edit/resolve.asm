@@ -12,6 +12,7 @@ lklink:
   ld (pending),hl
   xor a
   ld (pageNo),a
+  ld (UseMath),a
 
 ; Collect unresolved operands once.
 ; Each disposable address contains the
@@ -53,9 +54,24 @@ token:
   cp $8F         ; REM owns the rest
   jr z,skipRow
   cp $96         ; DEF workspace
-  jr nz,token
+  jr nz,maths
   ld de,18
   jr advance
+
+; Note a power or a maths function. BBh is
+; RND, which the interpreter has.
+maths:
+  cp $AE
+  jr z,needed
+  cp $BA
+  jr c,token
+  cp $C2
+  jr nc,token
+  cp $BB
+  jr z,token
+needed:
+  ld (UseMath),a
+  jr token
 
 skipRow:
   ld hl,(after)
