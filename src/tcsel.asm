@@ -73,9 +73,11 @@ anchor:
   ld (AncOn),a
   ret
 
-; Escape: no marks.
+; Escape: no marks. Every reading of a
+; directory comes here too.
 
 escKey:
+  call stale     ; every row changes
   ld l,(ix+PMRK)
   ld h,(ix+PMRK+1)
   ld b,64

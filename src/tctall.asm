@@ -8,31 +8,28 @@
 ; display. The last band takes the
 ; note, remains or the volumes. A
 ; panel of one band is the LCD's.
-; With Quick set by a move and the top
-; as drawn last, only the bands of the
-; cursor as it was and as it is go.
+; Only the bands of the cursor as it
+; was and as it is go, unless the top
+; moved, a note shows or the panel is
+; stale.
 
 draw:
+  ld a,(Shown)
+  ld (NoteNo),a
   call panLd     ; HL cursor, BC top
-  ld a,(Quick)
-  or a
-  jr z,.all      ; every band
-  sbc hl,bc
+  sbc hl,bc      ; NC from panLd
   ld a,l
   and $FC        ; NC
-  ld (NewB),a    ; the new cursor's
-  ld hl,(LastCur)
+  ld (NewB),a    ; the cursor's band
+  ld l,(ix+PLTOP)
+  ld h,(ix+PLTOP+1)
   sbc hl,bc
-  ld a,l
-  and $FC        ; NC
-  ld (OldB),a    ; the old cursor's
-  ld hl,(LastTop)
-  sbc hl,bc
-  jr z,.all
-  xor a          ; the top moved
-  ld (Quick),a
-
-.all:
+  call nz,stale  ; the top moved
+  ld (ix+PLTOP),c
+  ld (ix+PLTOP+1),b
+  ld a,(NoteNo)
+  cp NREAD
+  call nc,stale  ; a note: every band
   ld h,b
   ld l,c         ; HL: the top file
   xor a          ; band 0
@@ -40,15 +37,15 @@ draw:
 .band:
   ld (Band),a
   ld c,a
-  ld a,(Quick)
-  or a
+  ld a,(ix+PBND)
+  inc a
   jr z,.draw     ; every band
-  ld a,(OldB)
+  and $FC
   cp c
-  jr z,.draw
+  jr z,.draw     ; as it was
   ld a,(NewB)
   cp c
-  jr z,.draw
+  jr z,.draw     ; as it is
   inc hl
   inc hl
   inc hl
@@ -101,7 +98,7 @@ draw:
   call fill      ; rows for volumes
 
 .end:
-  ld a,(Shown)
+  ld a,(NoteNo)
   cp NREAD
   jr c,.ori
   ld hl,Scr+60
@@ -131,32 +128,21 @@ draw:
   add a,4
   jp .band
 
-; The top and cursor drawn, after the
-; sends, when no note shows, with A
-; the last band's row. Quick lasts one
-; draw, and one band keeps nothing.
+; The cursor's band kept, when no note
+; shows: the next key takes one off,
+; with every row.
 
 .rec:
-  or a
-  ret z          ; one band
-  xor a
-  ld (Quick),a
-  ld a,(Shown)
+  ld a,(NoteNo)
   cp NREAD
-  ret nc         ; a note: all next
-  call panLd
-  ld (LastCur),hl
-  ld (LastTop),bc
+  ret nc
+  ld a,(NewB)
+  ld (ix+PBND),a
   ret
 
-; Scr's four rows to the display's
-; first four, or from row A.
+; IX's rows on the screen are not its
+; own: the next draw sends them all.
 
-lcdOut:
-  xor a
-
-bandOut:
-  ld b,a
-  ld c,4
-  ld hl,Scr
-  jp rowsOut
+stale:
+  ld (ix+PBND),$FF
+  ret

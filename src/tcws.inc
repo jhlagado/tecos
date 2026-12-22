@@ -35,25 +35,19 @@ VList     EQU   Tgt+1
 Base      EQU   VList+PTAB
 Pan0      EQU   Base+64
 Pan1      EQU   Pan0+PSIZE
-Fcb       EQU   Pan1+PSIZE
-Desc      EQU   Fcb+36
-Src       EQU   Desc+32
+
+; Pan0's PBND and PLTOP are here, and
+; Pan1's PSIZE further on, with 26 bytes
+; between them.
+
+Src       EQU   Pan0+PLTOP+2
 Room      EQU   Src+2
 Todo      EQU   Room+2
 Off       EQU   Todo+2
 NmEnd     EQU   Off+2
 Sd        EQU   NmEnd+2
 Dd        EQU   Sd+1
-
-; A copy's destination name: Nm, or
-; the name typed for F5 or F6.
-
-DNm       EQU   Dd+1
-Nm        EQU   DNm+11
-Tmp       EQU   Nm+11
-Dst       EQU   Tmp+11
-Bak       EQU   Dst+36
-Ent       EQU   Bak+11
+Ent       EQU   Dd+1
 Full      EQU   Ent+2
 Stage     EQU   Full+2
 Own       EQU   Stage+1
@@ -64,7 +58,18 @@ Op        EQU   Hits+1
 Mkd       EQU   Op+1
 Touch     EQU   Mkd+1
 Total     EQU   Touch+1
-Did       EQU   Total+2
+Fcb       EQU   Pan1+PLTOP+2
+Desc      EQU   Fcb+36
+
+; A copy's destination name: Nm, or
+; the name typed for F5 or F6.
+
+DNm       EQU   Desc+32
+Nm        EQU   DNm+11
+Tmp       EQU   Nm+11
+Dst       EQU   Tmp+11
+Bak       EQU   Dst+36
+Did       EQU   Bak+11
 OldC      EQU   Did+2
 InpLen    EQU   OldC+2
 Inp       EQU   InpLen+1
@@ -110,24 +115,19 @@ Band      EQU   Height+1
 LastB     EQU   Band+1
 Page      EQU   LastB+1
 
-; The partial redraw: Quick set by a
-; move on a tall panel, the bands to
-; send, and the cursor and top last
-; drawn in the panel's order, LastTop
-; FFxxh once anything else is sent.
+; The panel being drawn: its cursor's
+; band and Shown, or 0 for the panel
+; not active.
 
-Quick     EQU   Page+1
-OldB      EQU   Quick+1
-NewB      EQU   OldB+1
-LastCur   EQU   NewB+1
-LastTop   EQU   LastCur+2
+NewB      EQU   Page+1
+NoteNo    EQU   NewB+1
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with
 ; TN_ROW on the GLCD or the VDP, in
 ; test/tc-term.test.mjs's tour.
 
-EdMode    EQU   LastTop+2
+EdMode    EQU   NoteNo+1
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1

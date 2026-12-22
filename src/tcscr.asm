@@ -19,7 +19,6 @@ scrSet:
   ld (Size),hl   ; columns, then rows
   xor a
   ld (CurOn),a   ; no editor's cursor
-  ld (Quick),a   ; every band
   ld a,b
   and HWBGLCD+HWBVDC
   ld (Term),a
@@ -47,30 +46,51 @@ pgSet:
   ld (Page),a
   ret
 
+; Band A, Scr's four rows, to row A.
+
+bandOut:
+  ld b,a
+  ld c,4
+  ld hl,Scr
+  ld a,$7E       ; 7Eh, 7Fh: arrows
+  ld (XLim),a
+  jr rowsD
+
+; Scr's four rows over the panels', or
+; the editor's C rows of 20 bytes from
+; HL to row B. No panel's rows are its
+; own after them. The editor's text
+; comes through txtOut and keeps 7Eh, a
+; "~". So does a screen with a typed
+; field, through fldOut.
+
+lcdOut:
+  ld a,$7E       ; 7Eh, 7Fh: arrows
+  jr scrOut
+
+fldOut:
+  ld a,$7F       ; 7Eh, a "~", as is
+
+scrOut:
+  ld bc,4        ; rows 0 to 3
+  ld hl,Scr
+  jr overs
+
+txtOut:
+  ld a,$7F
+
+overs:
+  ld (XLim),a
+  ld a,$FF
+  ld (Pan0+PBND),a
+  ld (Pan1+PBND),a
+
 ; C rows of 20 bytes from HL to the
 ; display from row B. On the LCD HL
 ; ends past them. On the terminal no
 ; register is kept.
-; The editor's text rows come through
-; txtOut and keep 7Eh, a "~". So does
-; a screen with a typed field, all of
-; Scr through fldOut.
-
-fldOut:
-  ld bc,4        ; rows 0 to 3
-  ld hl,Scr
-
-txtOut:
-  ld a,$7F       ; 7Eh, a "~", as is
-  jr rowsD
-
-rowsOut:
-  ld a,$7E       ; 7Eh, 7Fh: arrows
 
 rowsD:
-  ld (XLim),a
-  ld a,$FF
-  ld (LastTop+1),a  ; not the panel
   ld a,(Term)
   or a
   jr nz,tRows

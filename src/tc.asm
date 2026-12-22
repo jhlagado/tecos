@@ -85,14 +85,19 @@ NNODRV    EQU   9
 NMAP      EQU   10
 
 ; A panel's record, from IX: its drive,
-; container index (FFh none), a spare
-; byte, state (0 unread, 1 read, 2
-; failed),
-; count, cursor, top row, table, marks,
-; volume id and label.
+; container index (FFh none), first
+; column, state (0 unread, 1 read, 2
+; failed), count, cursor, top row,
+; table, marks, volume id and label.
+; Past both records, and as far from
+; each, are its rows on the screen: the
+; band its cursor was drawn in, bit 0
+; set for its last band too and FFh
+; for all of them, and the top row.
 
 PDRV      EQU   0
 PIDX      EQU   1
+PCOL      EQU   2
 PSCN      EQU   3
 PCNT      EQU   4
 PCUR      EQU   6
@@ -102,6 +107,8 @@ PMRK      EQU   12
 PID       EQU   14
 PLBL      EQU   18
 PSIZE     EQU   29
+PBND      EQU   PSIZE*2
+PLTOP     EQU   PBND+1
 
   ORG $0100
 
@@ -541,7 +548,9 @@ noKey:
 ; Make panel A (0 or 1) active with its
 ; orientation row shown. Read its
 ; directory until a read succeeds,
-; showing the target first.
+; showing the target first. A panel
+; that takes another's place on the
+; screen is drawn whole.
 
 tabKey:
   ld a,(Active)
@@ -560,6 +569,7 @@ pick:
   call act
   ld a,1
   ld (Shown),a   ; orientation shown
+  call stale
   ld a,(ix+PSCN)
   dec a
   ret z          ; cached
@@ -878,12 +888,7 @@ markAt:
 
 ; HL = cursor, DE = count and BC = top
 ; of IX's panel. Z, and A zero: no
-; files. NC. panK also asks a tall
-; panel for a quick draw.
-
-panK:
-  ld a,(LastB)
-  ld (Quick),a   ; tall: a quick draw
+; files. NC.
 
 panLd:
   ld l,(ix+PCUR)
@@ -900,7 +905,7 @@ panLd:
 ; and a top row in BC for panFix.
 
 upKey:
-  call panK
+  call panLd
   ld a,h
   or l
   ret z          ; at the first
@@ -915,9 +920,9 @@ markKey:
   ld (hl),a
 
 downKey:
-  call panK
+  call panLd
   inc hl
-  sbc hl,de      ; NC from panK
+  sbc hl,de      ; NC from panLd
   ret nc         ; at the last
   add hl,de
   jr panFix
