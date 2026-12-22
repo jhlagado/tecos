@@ -551,13 +551,15 @@ make:
 ; cursor found by name through WsEnd.
 ; A cursor whose name went goes to the
 ; first file, or with (Place) set keeps
-; its place or the last file. Unread or
-; failed, a panel reads when shown.
+; its place or the last file. A panel
+; whose last read failed has no files
+; to keep and tries again. An unread one
+; reads when shown.
 
 renew:
   ld a,(ix+PSCN)
-  dec a
-  ret nz         ; not read
+  or a
+  ret z          ; unread
   call panLd
   ld (OldC),hl
   sbc hl,bc      ; NC from panLd

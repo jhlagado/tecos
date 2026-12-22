@@ -201,6 +201,44 @@ for (const w of [40, 80]) {
     key(m, "Tab back", KEY.TAB);
   });
 
+  // CMD-8: a panel whose first read failed, then a copy to its volume. A copy
+  // leaves the directory in the ROM's cache, where no card fault reaches the
+  // read after it, so there the second entry's search is made to fail.
+  for (const still of [false, true]) test(`${w} columns: a copy to a panel that could not be read reads it again${still ? " and keeps Read error when that fails" : ""}`, () => {
+    let fault, renewed = false, failed = 0;
+    const m = start(card(text(4)), undefined, (m) => {
+      const step = m.step.bind(m);
+      m.step = () => {
+        const c = m.cpu.cpu;
+        if (m.pc === tcSym("READTWO") && !fault) fault = failReads(m, () => true);
+        if (m.pc === tcSym("RENEW")) renewed = true;
+        if (still && renewed && !failed && m.pc === tcSym("FCBDO") && c.c === 18) {
+          failed = 1;
+          c.a = 0xff; // a disk error: H is not 0
+          c.h = 1;
+          c.pc = m.read(c.sp) | (m.read(c.sp + 1) << 8);
+          c.sp += 2;
+        }
+        return step();
+      };
+    });
+    check(m, "start");
+    assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "the right panel's note");
+    while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
+    fault.heal();
+    key(m, "copied", KEY.COPY[0], KEY.COPY[1]);
+    assert.match(pane(m, shot(m), 0)[23], /^ Copied/, "the note");
+    assert.deepEqual(filesOf(m.sdImage, "B")["A.TXT"], filesOf(m.sdImage, "A")["A.TXT"], "the copy on the card");
+    if (still) {
+      assert.equal(failed, 1, "the panel tried again");
+      assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "and says so still");
+      assert.deepEqual(names(m, 1), [], "with no part of the list");
+      key(m, "Tab", KEY.TAB);
+    }
+    lists(m, "read again");
+    key(m, "Down", KEY.DOWN);
+  });
+
   test(`${w} columns: a scroll, marks and Escape on either panel leave the other as it was`, () => {
     const m = start(card(text(30), text(26)));
     for (const side of ["left", "right"]) {

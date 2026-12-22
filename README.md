@@ -172,7 +172,8 @@ after Commander has come back and been left again.
 ## Copying and moving
 
 1. Press Tab, choose the destination with F7 and check its contents.
-   With both panels on screen the destination is the one marked `-`.
+   With both panels on screen the destination is the panel without `>` on
+   its volume's row.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
 3. Press F5 to copy or F6 to move. It starts at once and shows the
