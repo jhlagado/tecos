@@ -73,12 +73,7 @@ tbgOpen:
 
   ld hl,FLDBUF+2
   ld de,FRAMES+1
-  ld b,8
-  call .part
-  ld (hl),'.'
-  inc hl
-  ld b,3         ; DE is now FRAMES+9.
-  call .part
+  call fcbName
   ld (FLDP),hl
   ld de,FLDBUF+2
   or a
@@ -92,8 +87,19 @@ tbgOpen:
   pop hl
   ret
 
-; Up to B bytes of FCB name at DE to HL,
-; blanks dropped.
+; Format the FCB at DE into HL for the
+; file record and console. The root
+; always has a type. Includes may not.
+
+fcbName:
+  ld b,8
+  call .part
+  ld a,(de)
+  cp ' '
+  ret z
+  ld (hl),'.'
+  inc hl
+  ld b,3
 
 .part:
   ld a,(de)
@@ -1003,33 +1009,9 @@ tsPath:
   call tsClr
   dec hl
   ex de,hl       ; DE: the path's end.
-  ld hl,(PATHS)
-  ld b,h
-  ld c,l
 
-.scan:
-  ld a,l
-  cp e
-  jr nz,.char
-  ld a,h
-  cp d
-  jr z,.got
+; incName validated the basename at BC.
 
-.char:
-  ld a,(hl)
-  inc hl
-  cp '\\'
-  jr z,.dir
-  cp '/'
-  jr nz,.scan
-
-.dir:
-  ld b,h         ; The name starts after
-                 ; it.
-  ld c,l
-  jr .scan
-
-.got:
   xor a          ; The file's number,
                  ; later.
   call fdByte

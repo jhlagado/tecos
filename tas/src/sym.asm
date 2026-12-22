@@ -270,31 +270,52 @@ nameEq:
   ld de,RNAME
   add hl,de      ; HL at the name in the
                  ; record.
-  ld de,NAMBUF
+  ex de,hl
+  ld hl,NAMBUF
   ld a,(NAMLEN)
   ld b,a
+  call nameCmp
+  pop hl
+  ret
 
-.loop:
-  ld a,(de)      ; NAMBUF's character.
-  xor (hl)       ; 0 for the same, 80h
-                 ; for the same and
-                 ; last.
+; In a table, advance DE past the word
+; even on a mismatch. Keep C and Z.
+
+tabMatch:
+  call nameCmp
+  jr z,.hit
+
+.skip:
+  ld a,(de)
+  inc de
+  rlca
+  jr nc,.skip
+  or 1
+  ret
+
+.hit:
+  inc de
+  ret
+
+; Compare B bytes at HL in NAMBUF
+; with a high-bit terminated name at
+; DE. Z for an exact match. Leave DE
+; on the last byte or first mismatch.
+
+nameCmp:
+  ld a,(de)
+  xor (hl)
   jr nz,.diff
-  inc hl
-  inc e          ; NAMBUF stays within
-                 ; one page.
-  djnz .loop
-  inc a          ; NZ: the record's name
-  jr .out        ; is longer.
+  inc de
+  inc l
+  djnz nameCmp
+  inc a          ; Table word longer.
+  ret
 
 .diff:
-  cp $80         ; The same, at the
-                 ; record's last?
-  jr nz,.out     ; A real difference.
-  dec b          ; Z: NAMBUF ends too.
-
-.out:
-  pop hl         ; Z or NZ survives the
+  cp $80
+  ret nz
+  dec b          ; Both names end here?
   ret
 
 ; define gives the record at HL the

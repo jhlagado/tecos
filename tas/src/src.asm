@@ -146,7 +146,8 @@ refill:
 
 ; incName reads a quoted file name into
 ; INCFCB, HL after the opening quote,
-; and leaves HL after the closing one. A
+; and leaves HL after the closing one.
+; BC returns the basename in source. A
 ; directory is dropped: the name after
 ; the last slash is the one used, on the
 ; current drive. Letters, digits and
@@ -176,6 +177,7 @@ incName:
   jr .slash
 
 .base:
+  push de        ; Keep the spelling.
   ex de,hl       ; HL at the name, past
                  ; any directory.
 
@@ -218,6 +220,7 @@ incName:
   cp ' '         ; Blank first
                  ; character: no name.
   jp z,erIncl
+  pop bc
   ret
 
 .part:

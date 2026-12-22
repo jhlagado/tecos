@@ -512,45 +512,12 @@ mnLook:
   ld b,a         ; B counts the name's
                  ; characters.
 
-.cmp:
-  ld a,(de)      ; The entry's next
-                 ; character.
-  xor (hl)       ; 0 for the same, 80h
-                 ; for the same and
-                 ; last.
-  jr z,.same
-  cp $80         ; The same, at the
-                 ; entry's last
-                 ; character?
-  jr nz,.skip    ; A real difference: on
-                 ; to the next entry.
-  dec b          ; The name must end
-                 ; here too.
-  jr nz,.skip    ; The name is longer
-                 ; than this entry.
-  inc de         ; Found: DE at the
-                 ; count byte.
-  pop hl         ; The source again.
-  xor a          ; Z: found.
+  call tabMatch
+  jr nz,.skip
+  pop hl
   ret
 
-.same:
-  inc de         ; The entry's next
-                 ; character.
-  inc l          ; NAMBUF stays within
-                 ; one page.
-  djnz .cmp      ; The name may be
-                 ; shorter than the
-                 ; entry.
-
 .skip:
-  ld a,(de)      ; Pass the rest of this
-                 ; entry's name.
-  inc de
-  rlca           ; Bit 7 of the last
-                 ; character goes to
-                 ; carry.
-  jr nc,.skip
   ld a,(de)
   inc de
   cp $13         ; Only counts have
@@ -658,9 +625,8 @@ percent:
                  ; required.
   inc hl
   ld (PATHS),hl  ; Past the quote.
-  call incName
-  call tsPath    ; Into INCFCB, with any
-                 ; directory dropped.
+  call incName   ; FCB and start of
+  call tsPath    ; the basename in BC.
   call eolSk     ; Only a comment may
                  ; follow the name.
   jp nz,erIncl   ; Text after the name.

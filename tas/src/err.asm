@@ -430,8 +430,10 @@ prColon:
   ex (sp),hl     ; The number, and the
   call fdDec     ; digits' start kept.
   ld hl,(FLDP)
+
+prBuf:
   dec hl         ; Bit 7 marks the last
-  set 7,(hl)     ; digit for prText.
+  set 7,(hl)     ; byte for prText.
   pop hl
   jr prText
 
@@ -481,34 +483,8 @@ prText:
 ; HL as NAME.TYP, without its blanks.
 
 prName:
-  ld b,8         ; Eight of name first.
-  call .part
-  ld a,(hl)      ; A blank type prints
-                 ; nothing, no period.
-  cp ' '
-  ret z
-  push hl        ; Kept while the period
-                 ; prints.
-  ld a,'.'
-  call prCh
-  pop hl
-  ld b,3         ; Then three of type.
-
-.part:
-  ld a,(hl)      ; Up to B characters,
-                 ; the blanks left out.
-  inc hl
-  and $7F        ; Attribute bits are
-                 ; not part of a name.
-  push hl        ; Pointer and count
-                 ; stay safe.
-  push bc
-  cp ' '         ; A blank pads the
-                 ; field; it is not
-                 ; shown.
-  call nz,prCh
-  pop bc
-  pop hl
-  djnz .part     ; All B bytes of the
-                 ; field.
-  ret
+  ex de,hl
+  ld hl,FLDBUF   ; No statement left.
+  push hl
+  call fcbName
+  jr prBuf

@@ -45,34 +45,11 @@ wordNo:
   or a           ; A zero ends the list.
   jr z,.none
   inc c          ; C numbers the words.
-  ld hl,NAMBUF   ; Compare a word
-                 ; against the whole
-                 ; name.
+  ld hl,NAMBUF
   ld a,(NAMLEN)
   ld b,a
-
-.cmp:
-  ld a,(de)
-  xor (hl)       ; 0 same, 80h same and
-  jr z,.same     ; last.
-  cp $80
-  jr nz,.skip
-  dec b
-  jr z,.hit
-
-.skip:
-  ld a,(de)      ; Pass the rest of this
-                 ; word.
-  inc de
-  rlca
-  jr nc,.skip
-  jr .next
-
-.same:
-  inc de
-  inc l
-  djnz .cmp
-  jr .skip
+  call tabMatch
+  jr nz,.next
 
 .hit:
   ld a,c         ; The word's number.
