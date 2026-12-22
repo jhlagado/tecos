@@ -32,21 +32,33 @@ An empty document needs no backing piece.
 
 A document is at most 65,535 bytes, since offsets are 16-bit; a longer file
 is refused at open with `EDIT error 04`. The added text has the rest of the
-arena, about 21.5 KB with the shell resident; when it or the piece table is
-full, TED says `Full`, and a Save empties both.
+arena. The space available depends on the display and the memory left by
+Tecos. When the arena or piece table fills, TED says `Full`. Save to make
+room for more edits.
 
 ## Memory
 
 `TED.COM` holds only code and initialised data, end to end from 0100h: the
 resident code and data, then the document code with the moved rows
 (`rowmove.asm`), the selection and clipboard (`sel.asm`) and the editing keys
-(`edits.asm`), then the start-up overlay. The shadow screens begin where the
-document code ends, so the overlay runs once from them. The shadow state and
-the workspace follow the screens, and the arena starts at `TEXTBASE`: the
-pieces, the four page slots, then the added text. `ram.asm` gives these addresses and `dist/ted.sym` holds
-their values. TED clears everything from the image's end to `TEXTBASE` first,
-so each variable outside the image starts at 0. A byte of resident or
-document code saved is a byte more room for text.
+(`edits.asm`), then the start-up overlay. The overlay runs once in the
+space that holds the wanted screen after startup. The row flags, screen
+state and workspace follow. The piece table starts at `TEXTBASE`, followed
+by four file pages and the added text. The upper limit of the added text
+is `TexLim`. The private stack occupies the 256 bytes below BDOS.
+
+On Tecos ABI 6.11 and later, TED writes each changed row to the display
+with `TN_ROW`. Bit 7 marks selected cells. ABI 6.12 also places the cursor
+with a zero-length write. TED probes the service after the F5 wait so the
+probe cannot move the prompt over the program's output.
+
+When the service is unavailable or probing is disabled, TED keeps a second
+screen immediately below the stack. It compares the wanted and shown rows
+and sends the differences through BDOS function 6. The second screen takes
+1,920 bytes. With row writes those bytes are available for edits.
+
+`ram.asm` defines the layout and `dist/ted.sym` holds the addresses.
+TED clears memory from the end of the image to `TEXTBASE` before use.
 
 ## Speed
 

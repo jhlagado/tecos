@@ -64,9 +64,8 @@ and `layBou1` is an ordinary call. `RST 4` enters
 `rstIn` still writes all five slots, 40 bytes, so no byte of `0008h` to
 `002Fh` keeps what RAM held. The image now holds only code and initialised
 data, end to end from `0100h`: the resident and document code, then the
-start-up overlay, which runs once from the area the shadow screens use
-afterwards. The workspace
-and every zero-initialised variable lie past the screens, before the text,
+start-up overlay, which runs once from the space used for the wanted screen
+afterwards. The workspace and zero-initialised variables follow that screen,
 and `entry` clears them before anything reads them. `LENGTH`, `CURSOR` and
 `TEXCAP` keep their offsets from the workspace base, `WORBAS`, and the tests
 read their addresses from the `ted.sym` beside the image. Every byte of
@@ -123,3 +122,12 @@ inactive. TDB is outside release 1. `build.json` records its image after the rep
 In source83.tsv, current hashes and byte counts include the wording revision
 and the DBE-53 listing repair. The origin columns retain their historical input
 identities. They do not assert that current source equals the original bytes.
+
+## Display rows
+
+Run `TECOS=/path/to/tecos node ted/test/rowos.mjs dist/TED.COM` with a
+built Tecos checkout. The test counts calls to `TN_ROW` and checks cursor
+position, editing room, saving and reopening after a power cycle. It runs
+on the 80, 40 and 32-column VDP, the GLCD and the LCD. A sixth case
+disables probing in a private copy of the image to exercise byte output.
+The expected calls depend on the ABI version in the loaded ROM.

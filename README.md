@@ -99,6 +99,10 @@ TED keeps its document on the card: it reads the file in place and keeps
 only the edits in RAM, so a file can be up to 65,535 bytes, past the RAM
 the shell leaves. See [docs/document.md](docs/document.md).
 
+On Tecos ABI 6.11 and later TED can write whole display rows, leaving
+1,920 more bytes for edits than the same build using byte output.
+ABI 6.12 adds direct cursor positioning. Earlier versions keep byte output.
+
 ## TAS and TBG
 
 TAS builds TED and is the `.ASM` tool on the card. It lives in
