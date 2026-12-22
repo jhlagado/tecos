@@ -329,10 +329,11 @@ async function main() {
   // 56 takes Commander's Ctrl+F4, Ctrl+F3 and Shift+F3 file prompts and
   // BASET's faster listing of tokenised rows.
   // 57 completes Commander’s Ctrl and Shift file prompts for F3 to F6.
+  // 58 lets Commander finish an interrupted F6 rename.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "57",
+    revision: "58",
     name: "Tecos starter",
     instruction: "Type LIVE HELLO to edit and debug the example or LIVE GREET to create a project. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
