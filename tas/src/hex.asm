@@ -82,8 +82,8 @@ hxWrite:
   call newWork
   ld hl,HXOUT
   ld (DBGP),hl
-  ld hl,$FFFF
-  ld (HXREC),hl
+  ld a,128
+  ld (HXOFF),a   ; No cached record.
   call orgOf     ; The image's origin.
   ld (HXADDR),hl
   ex de,hl
@@ -96,7 +96,7 @@ hxWrite:
   ld hl,(HXLEFT)
   ld a,h
   or l
-  jr z,.eof
+  jp z,.eof
   ld bc,16       ; At most 16 bytes a
   call .min      ; record.
   ld hl,(HXHEAD)
@@ -112,8 +112,6 @@ hxWrite:
   ex de,hl
   or a
   sbc hl,de
-  ld a,h
-  or l
   jr nz,.clamp
   ld hl,(HXHEAD)    ; At a gap: step
                     ; past it.
@@ -130,6 +128,8 @@ hxWrite:
   ld hl,(HXPOS)
   add hl,bc
   ld (HXPOS),hl
+  ld a,128       ; A gap can skip
+  ld (HXOFF),a   ; any part of a page.
   call .adv
   jr .next
 
@@ -240,18 +240,14 @@ hxGet:
   ld hl,(HXPOS)
   inc hl
   ld (HXPOS),hl
-  dec hl
-  ld a,l
+  ld a,(HXOFF)
+  or a
+  jp p,.cached   ; Bytes 0 to 127.
+  dec hl         ; First byte, a gap
+  ld a,l         ; or a new record.
   and 127
   push af
   call recOf
-  push hl
-  ld de,(HXREC)
-  or a
-  sbc hl,de
-  pop hl
-  jr z,.cached
-  ld (HXREC),hl
   ld (HXFCB+33),hl
   ld de,HXIN
   call dma
@@ -261,10 +257,13 @@ hxGet:
   or a
   jp nz,erDisk
 
-.cached:
   pop af
+
+.cached:
   ld l,a         ; HXIN starts a page.
   ld h,HIGH(HXIN)
+  inc a          ; 128 forces a read.
+  ld (HXOFF),a
   ld a,(hl)
   ret
 
