@@ -26,7 +26,7 @@ const start = (display) => {
 /** The first COUNT rows of panel N, 20 cells each. */
 const cells = (m, n, count) => {
   const at = columns(m), x = at[n] ?? at[0];
-  return screen(m).slice(0, count).map((l) => l.padEnd(x + 20).slice(x, x + 20));
+  return screen(m).slice(m.read(tcSym("TERM")) ? 1 : 0).slice(0, count).map((l) => l.padEnd(x + 20).slice(x, x + 20));
 };
 
 for (const display of Object.keys(DISPLAYS)) {

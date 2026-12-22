@@ -28,10 +28,7 @@ help:
 
 .row:
   push bc
-  push hl
   call clrScr
-  pop hl
-  ld de,Scr
   ld a,(hl)
   cp ENDROW
   call nz,helpTx ; else a blank row
@@ -73,6 +70,8 @@ help:
 
 .done:
   call stale
+  xor a
+  ld (BarOn),a   ; its row was taken
   ld hl,CgBuf    ; restore slots 0, 1
 
 .glyphs:
@@ -166,10 +165,7 @@ skipTx:
 ; rest of it cleared.
 
 title:
-  push hl
   call clrScr
-  pop hl
-  ld de,Scr
   jr text
 
 ; Text A of the table at HL to DE. HL

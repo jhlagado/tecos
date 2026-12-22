@@ -418,29 +418,47 @@ function volLabel(m, n, active, term) {
   return `${active ? (term ? ">" : "→") : " "}${String.fromCharCode(65 + m.read(base + tcSym("PDRV")))}:${label}${count ? ` (${count})` : ""}`;
 }
 
+/** The key bar at each width of the VDP. The GLCD has none. */
+const BAR = {
+  32: "1H 2R 3V 4E 5C 6M 7V 8D 9I 0Q",
+  40: "1He 2Re 3Vu 4Ed 5Cp 6Mv 7Vo 8De 9In 0Qt",
+  80: `${" ".repeat(10)}1Help 2Rename 3View 4Edit 5Copy 6Move 7Vol 8Del 9Info 0Quit`,
+};
+
 /**
  * The browser's panel as M's display should show it, row by row with
- * trailing spaces trimmed: Height rows on a terminal, the LCD's four with
- * its glyphs as rows() names them. File rows from the active panel's top,
- * the cursor ">" and a mark "*" ("+" on the LCD), on a terminal in a
- * column each with the name from column 2, the size ending in column 19. On a
- * tall panel the row above the bottom one is blank and the bottom row holds
- * the volumes, or a note when one shows: NOTE, or the one Shown names.
- * On the LCD the bottom row holds the volumes only when the orientation
- * shows, or the note. A display of 40 columns or more shows both panels at
- * columns(m), "-" for the cursor of the one not active, each with its own
- * volume on the bottom row and a note on the active one's.
+ * trailing spaces trimmed. The LCD's four rows have its glyphs as rows()
+ * names them, the cursor ">" and a mark "+", the volumes on the bottom row
+ * when the orientation shows, or a note. A terminal has its volumes on row
+ * 0 with the active one's arrow, then the files from the top, the cursor
+ * ">" and a mark "*" in a column each and the name from column 2, and on the
+ * bottom row the key bar, or alone there a note when one shows: NOTE, or the
+ * one Shown names. A display of 40 columns or more shows both panels at
+ * columns(m), "-" for the cursor of the one not active, each under its own
+ * volume and a note under the active one.
  */
 export function panelRows(m, note) {
   const active = m.read(tcSym("ACTIVE"));
-  const at = columns(m);
-  if (at.length === 1) return onePanel(m, active, note);
-  const [left, right] = [0, 1].map((n) => {
-    const out = onePanel(m, n, n === active ? note : "", n === active ? ">" : "-");
-    if (n !== active || (note === undefined && m.read(tcSym("SHOWN")) < tcSym("NREAD"))) out[out.length - 1] = volLabel(m, n, n === active, true);
-    return out;
-  });
-  return left.map((l, r) => (" ".repeat(at[0]) + l.padEnd(at[1] - at[0]) + right[r]).trimEnd());
+  const shown = m.read(tcSym("SHOWN"));
+  if (note === undefined && shown >= tcSym("NREAD")) note = noteRow(notes(m, shown));
+  if (m.read(tcSym("TERM")) === 0) {
+    const out = fileRows(m, active, 4), [left, right] = [0, 1].map((n) => volLabel(m, n, n === active, false));
+    if (note !== undefined || shown === 1) out[3] = note ?? left + right.padStart(20 - left.length);
+    return out.map((l) => l?.trimEnd());
+  }
+  const at = columns(m), page = m.read(tcSym("HEIGHT")) - 2;
+  const label = (n) => volLabel(m, n, n === active, true);
+  let rows;
+  if (at.length === 1) {
+    // Both volumes in 20 cells, the one not active cut when they do not fit.
+    const right = label(1), x = active ? 20 - right.length : Math.max(label(0).length, 20 - right.length);
+    rows = [label(0).slice(0, x).padEnd(x) + right.slice(0, 20 - x), ...fileRows(m, active, page)];
+  } else {
+    const [l, r] = [0, 1].map((n) => [label(n), ...fileRows(m, n, page, n === active ? ">" : "-")]);
+    rows = l.map((t, i) => " ".repeat(at[0]) + t.padEnd(at[1] - at[0]) + r[i]);
+  }
+  rows.push(note === undefined ? BAR[m.read(tcSym("SIZE"))] ?? "" : " ".repeat(at[active] ?? at[0]) + note);
+  return rows.map((l) => l.trimEnd());
 }
 
 /** The first column of each panel M's display shows, from its own width. */
@@ -455,10 +473,9 @@ export function pane(m, rows, n) {
   return rows.map((l) => l.slice(c, c + 20).trimEnd());
 }
 
-function onePanel(m, n, note, pointer = ">") {
+/** COUNT rows of panel N's files, or its note in the first when it has none. */
+function fileRows(m, n, count, pointer = ">") {
   const term = m.read(tcSym("TERM")) !== 0;
-  const height = m.read(tcSym("HEIGHT"));
-  const page = height === 4 ? 4 : height - 2;
   const list = names(m, n), recs = records(m, n), marked = new Set(marks(m, n));
   const { cursor, top } = panel(m, n);
   const row = (i) => {
@@ -469,20 +486,9 @@ function onePanel(m, n, note, pointer = ">") {
     const size = r < 7813 ? String(r * 128) : `${Math.ceil(r / 8)}K`;
     return `${lead}${list[i]}`.padEnd(20 - size.length) + size;
   };
-  const out = Array.from({ length: page }, (_, r) => row(top + r));
+  const out = Array.from({ length: count }, (_, r) => row(top + r));
   if (!list.length) out[0] = noteRow(notes(m, m.read(tcSym(n ? "PAN1" : "PAN0") + tcSym("PSCN"))));
-  const left = volLabel(m, 0, n === 0, term), right = volLabel(m, 1, n === 1, term);
-  const two = columns(m).length === 1 && left.length + right.length > 20; // too long for one row
-  const vols = two ? right.padStart(20) : left + right.padStart(20 - left.length);
-  const shown = m.read(tcSym("SHOWN"));
-  if (note === undefined && shown >= tcSym("NREAD")) note = noteRow(notes(m, shown));
-  const bottom = note ?? vols, above = two && note === undefined ? left : undefined;
-  if (height === 4) {
-    if (note !== undefined || shown === 1) [out[2], out[3]] = [above ?? out[2], bottom];
-  } else {
-    out.push(above ?? "", bottom);
-  }
-  return out.map((l) => l?.trimEnd());
+  return out;
 }
 
 /** M's screen: the LCD's rows, or the terminal's with no spaces at their ends. */
@@ -492,11 +498,11 @@ export function screen(m) {
   return (h === 8 ? m.glcdScreen(w, h) : m.screen(w, h)).map((l) => l.trimEnd());
 }
 
-/** Where the march of three cells goes: under the active panel's files, or at the LCD's last row's end. */
+/** Where the march of three cells goes: the active volume's row, beside one panel, or the bottom row. */
 export function marchAt(m) {
-  if (m.read(tcSym("TERM")) === 0) return [3, 17];
-  const at = columns(m), a = m.read(tcSym("ACTIVE"));
-  return [m.read(tcSym("HEIGHT")) - (at.length === 1 ? 2 : 1), (at[a] ?? at[0]) + 17];
+  const w = m.read(tcSym("TERM")) === 0 ? 20 : m.read(tcSym("SIZE"));
+  if (w < 32) return [w === 20 ? 3 : 7, 17];
+  return [0, w === 32 ? 21 : columns(m)[m.read(tcSym("ACTIVE"))] + 17];
 }
 
 /**

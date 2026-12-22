@@ -5,8 +5,7 @@
 ; on the other. Any key closes it.
 
 infoKey:
-  call clrScr
-  ld de,Scr
+  call clrScr    ; DE: Scr
   cp a           ; the list on show
   call freeAt
   call other

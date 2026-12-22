@@ -127,7 +127,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     const shot = () => screen(m).map((l) => l.trimEnd());
     const at0 = columns(m)[0], two = columns(m).length === 2;
     assert.equal(two, /VDP [48]0/.test(what), "two panels at 40 and 80 columns");
-    const mine = () => pane(m, shot(), 1), left = () => pane(m, shot(), 0);
+    const mine = () => pane(m, shot(), 1).slice(height === 4 ? 0 : 1), left = () => pane(m, shot(), 0);
     const check = (label, over = false) => {
       const want = panelRows(m);
       const got = shot();
@@ -153,7 +153,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     // On the LCD the volumes cover the fourth row after Tab.
     const last = height === 4 ? 2 : page - 1;
     assert.match(s[last], new RegExp(`^[ >] {${gut - 1}}${name(1 + page + last)}`), "the last file row after Tab back");
-    if (height > 4) assert.match(shot()[height - 1], /^ +A:SYSTEM *>B:WORK \(2\)$/, "the volumes on the bottom row");
+    if (height > 4) assert.match(shot()[0], /^ +A:SYSTEM *>B:WORK \(2\)$/, "the volumes on the top row");
 
     // Page Up and the edges of the list.
     key("PgUp", KEY.UP, KEY.CTRL);
@@ -251,7 +251,7 @@ for (const [what, opts] of CONSOLES.slice(1, 3)) {
 
 test("CMDR.COM within the gate's size, and the figures", () => {
   const bytes = TC.bytes.length;
-  assert.ok(bytes <= 12_246, `CMDR.COM ${bytes} bytes`);
+  assert.ok(bytes <= 12_466, `CMDR.COM ${bytes} bytes`);
   const cell = (c) => (c === undefined ? "-" : `${c} ${(c / CLOCK * 1000).toFixed(1)}ms`);
   const out = [`CMDR.COM ${bytes} bytes, workspace to ${TC.symbols.WSEND.toString(16)}h`, ["console", "rows", ...KEYS, "text", "stacks"].join(" | ")];
   for (const [what, h, fig, text, sp, ed] of table) out.push([what, h, ...KEYS.map((k) => cell(fig[k])), text, `${sp} ${ed}`].join(" | "));

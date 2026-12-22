@@ -47,6 +47,7 @@ edJoin:
   call z,file    ; CY: A its note
   call nc,run    ; A: the result's note
   ld (Shown),a
+  call idle      ; a refused file's dots
   call user      ; and the DMA
   ld a,(Wrote)
   or a

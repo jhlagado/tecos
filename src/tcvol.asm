@@ -335,7 +335,7 @@ confirm:
   push hl
   call clrScr
   ld hl,ReplTx
-  ld de,Scr+1
+  inc de
   call text      ; Replace
   ld a,(Tgt)
   call drvAt
@@ -368,7 +368,6 @@ confirm:
 drawPick:
   call clrScr
   ld a,(VList+PTOP)
-  ld de,Scr
   ld b,4
 
 .row:

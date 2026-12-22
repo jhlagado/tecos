@@ -123,7 +123,6 @@ verb:
   call clrScr
   ld a,(Op)
   ld hl,Verbs
-  ld de,Scr
   call textA
   inc de
   ret
@@ -139,8 +138,7 @@ askRep:
   ld a,(All)
   or a
   ret nz         ; NC
-  ld hl,NoStep   ; not at work now
-  call cells
+  call idle      ; not at work now
   ld hl,ReplTx
   call title     ; Replace
   ld hl,DNm
@@ -1028,8 +1026,7 @@ remains:
   ld c,a
   ld h,d
   ld l,e
-  ld b,20
-  call fill
+  call fill20
   ld hl,Tmp
   bit 5,c
   jr z,.nm

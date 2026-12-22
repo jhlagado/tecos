@@ -12,17 +12,18 @@ Press Tab to see the destination.
 
 On the GLCD and the VDP at 32 columns, Commander shows one tall panel
 of 20-column rows down the left of the display: 8 rows on the GLCD and
-24 on the VDP. The files fill every row but the last two. The bottom row
-always shows both volumes, with `>` on the active one, or a note after
-an operation. The first column holds `>` at the cursor, the second `*`
+24 on the VDP. The top row shows both volumes, with `>` on the active
+one, and the files fill every row but the last. On the VDP the bottom
+row names the function keys, F1 to F9 and then F10 as 0. A note after an
+operation takes that row until the next key. The first column holds `>` at the cursor, the second `*`
 for a marked file, and every name starts in the third. The number of
 marked files follows the volume's label, as in `>A:SYSTEM (3)`. Two
-volumes too long for one row take two. Questions, prompts, the volume
+volumes too long for one row cut the one that is not active. Questions, prompts, the volume
 picker, the viewer and the editor use the top four rows, as on the LCD,
 and the whole panel returns when they close.
 
 The VDP at 40 and 80 columns shows both panels side by side, each 20
-columns wide and 24 rows tall with its own volume on the bottom row. At
+columns wide with its own volume on the top row and 22 rows of files. At
 40 columns they fill the width. At 80 columns they sit at columns 10 to
 29 and 50 to 69, counting from 0. The active panel has `>` at its cursor
 and on its volume, and the other shows `-` at its cursor. Tab moves
@@ -100,7 +101,7 @@ one panel shown, at its full height. Up and Down scroll one line at a
 time when there are more. Escape or F1 returns to your place.
 
 On the LCD the volume line clears on the next key. That key still works.
-On the other displays it stays on the bottom row. The picker shows drive
+On the other displays it stays on the top row. The picker shows drive
 letters and volume labels. A volume without a drive
 needs a free mapping. If a replacement is offered, check both labels
 before pressing Enter. Escape or F7 leaves the mapping alone. Selecting a
@@ -186,7 +187,8 @@ after Commander has come back and been left again.
    the operation applies to the current file.
 3. Press F5 to copy or F6 to move. It starts at once. The cursor
    walks through the files, each one done loses its mark, and
-   chevrons march beside the volume's row towards the other panel.
+   chevrons march on the volume's row towards the other panel, on the
+   bottom row on the LCD and the GLCD.
    Dots march there for a delete, and in the editor and the viewer
    while a file loads or saves.
 4. When the destination already has a file of that name, Commander

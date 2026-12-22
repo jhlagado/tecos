@@ -134,13 +134,14 @@ NoteNo    EQU   NewR+1
 Calls     EQU   NoteNo+1
 All       EQU   Calls+1
 Step3     EQU   All+1
+BarOn     EQU   Step3+1    ; FFh: the bar shows
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with
 ; TN_ROW on the GLCD or the VDP, in
 ; test/tc-term.test.mjs's tour.
 
-OutCol    EQU   Step3+1
+OutCol    EQU   BarOn+1
 EdMode    EQU   OutCol+1
 Eol       EQU   EdMode+1
 Row       EQU   Eol+1

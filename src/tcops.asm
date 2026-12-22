@@ -166,6 +166,7 @@ opEnd:
   xor a
   ld (Place),a   ; saves go to the first
   call act
+  call idle      ; beside one panel too
   pop af
   ld (Shown),a
   ret

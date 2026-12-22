@@ -81,7 +81,6 @@ newScr:
   ld hl,ViewTx   ; View
 
 .title:
-  ld de,Scr
   ld bc,8
   ldir
   ld hl,NewTx+8  ; name

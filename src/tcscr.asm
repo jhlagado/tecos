@@ -262,6 +262,8 @@ lcdAt:
 clear:
   call isTerm
   ret z
+  xor a
+  ld (BarOn),a
   push ix
   ld c,FF
   ld de,9        ; CONOUT

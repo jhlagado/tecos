@@ -1,8 +1,8 @@
 // The marked count. On the GLCD and the VDP a panel with marked files shows
 // their number in brackets after its volume's label, and nothing when none is
 // marked. It follows Space, a Shift range, Escape, each file of a batch, a file
-// the batch keeps, Tab and a volume change. Two volumes too long for one row
-// take two. The LCD shows none. The volume rows are written out in full.
+// the batch keeps, Tab and a volume change. Of two volumes too long for one
+// row the one not active is cut. The LCD shows none. The volume rows are written out in full.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -26,11 +26,11 @@ const start = (display, { label = "SYSTEM", other = {} } = {}) => {
 
 for (const display of Object.keys(DISPLAYS).slice(1)) {
   const pair = /40|80/.test(display);
-  // The bottom row with LEFT and RIGHT, or on one panel both in its 20 columns.
-  const bottom = (m) => (pair ? columns(m) : [0]).map((x) => screen(m).at(-1).padEnd(x + 20).slice(x, x + 20).trimEnd());
+  // The top row with LEFT and RIGHT, or on one panel both in its 20 columns.
+  const volumes = (m) => (pair ? columns(m) : [0]).map((x) => screen(m)[0].padEnd(x + 20).slice(x, x + 20).trimEnd());
   const vols = (left, right) => (pair ? [left, right] : [left + right.padStart(20 - left.length)]);
   const shows = (m, left, right, label) => {
-    assert.deepEqual(bottom(m), vols(left, right), label);
+    assert.deepEqual(volumes(m), vols(left, right), label);
     assert.deepEqual(screen(m), panelRows(m).map((l) => l.trimEnd()), `${label}: the whole screen`);
   };
 
@@ -48,7 +48,7 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
     key(KEY.TAB);
     shows(m, " A:SYSTEM (3)", ">B:WORK", "the other panel active");
     key(KEY.SPACE);
-    assert.deepEqual(pair ? bottom(m) : screen(m).slice(-2), pair ? [" A:SYSTEM (3)", ">B:WORK (1)"] : [" A:SYSTEM (3)", "         >B:WORK (1)"], "a count on both");
+    assert.deepEqual(volumes(m), pair ? [" A:SYSTEM (3)", ">B:WORK (1)"] : [" A:SYSTEM>B:WORK (1)"], "a count on both, or the one not active cut");
     key(KEY.ESC);
     shows(m, " A:SYSTEM (3)", ">B:WORK", "Escape for this panel alone");
     key(KEY.TAB);
@@ -89,8 +89,8 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
     const m = start(display, { label: "ABCDEFGHIJK" });
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK0") + i, 0xff);
     press(m, KEY.DOWN, undefined, waiting);
-    if (pair) assert.deepEqual(bottom(m), [">A:ABCDEFGHIJK (512)", " B:WORK"], "beside the other panel's");
-    else assert.deepEqual(screen(m).slice(-2), [">A:ABCDEFGHIJK (512)", "              B:WORK"], "a row each");
+    if (pair) assert.deepEqual(volumes(m), [">A:ABCDEFGHIJK (512)", " B:WORK"], "beside the other panel's");
+    else assert.deepEqual(volumes(m), [">A:ABCDEFGHIJK (512)"], "no room for the other");
   });
 }
 

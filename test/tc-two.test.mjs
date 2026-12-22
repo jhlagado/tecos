@@ -62,7 +62,7 @@ for (const w of [40, 80]) {
     };
     check(m, "start");
     lists(m, "start");
-    assert.match(shot(m)[23], /^ *>A:SYSTEM +B:WORK$/, "the active volume");
+    assert.match(shot(m)[0], /^ *>A:SYSTEM +B:WORK$/, "the active volume");
 
     // A copy of two marked files from the left to the right.
     while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
@@ -104,12 +104,12 @@ for (const w of [40, 80]) {
     key(m, "SPARE refused", KEY.ESC);
     spare();
     key(m, "SPARE taken", KEY.ENTER);
-    assert.match(pane(m, shot(m), 1)[0], /^ No files/, "an empty panel says so in its columns");
-    assert.match(pane(m, shot(m), 1)[23], /^>B:SPARE$/, "and is the active one");
+    assert.match(pane(m, shot(m), 1)[1], /^ No files/, "an empty panel says so in its columns");
+    assert.match(pane(m, shot(m), 1)[0], /^>B:SPARE$/, "and is the active one");
     for (const k of [KEY.DOWN, KEY.UP, KEY.SPACE]) key(m, "a move on no files", k);
     key(m, "Page Down on no files", KEY.DOWN, KEY.CTRL);
     key(m, "Tab from no files", KEY.TAB);
-    assert.match(pane(m, shot(m), 1)[23], /^ B:SPARE$/, "no longer active");
+    assert.match(pane(m, shot(m), 1)[0], /^ B:SPARE$/, "no longer active");
 
     assert.ok(stack >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - stack} of 64 bytes`);
     assert.ok(ed >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - ed} of 96 bytes`);
@@ -206,7 +206,7 @@ for (const w of [40, 80]) {
         return step();
       };
     });
-    assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "the right panel's note");
+    assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "the right panel's note");
     while (names(m, 0)[panel(m, 0).cursor] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
     key(m, "copied", KEY.COPY[0], KEY.COPY[1]);
     assert.deepEqual(names(m, 1), ["A.TXT", "W01.TXT", "W02.TXT"], "the copy in the first slot");
@@ -231,9 +231,9 @@ for (const w of [40, 80]) {
         assert.ok(seen.length >= 3, `${label}: the second read seen`);
         for (const s of [seen[0], seen.at(-1)]) for (const n of [0, 1]) {
           const p = pane(m, s, n);
-          assert.equal(p[0], " Reading", `${label}: panel ${n}'s note`);
-          assert.equal(p.slice(1, 23).join(""), "", `${label}: panel ${n} lists nothing`);
-          assert.equal(p[23], (n === active ? ">" : " ") + ["A:SYSTEM", "B:WORK"][n], `${label}: panel ${n}'s volume`);
+          assert.equal(p[1], " Reading", `${label}: panel ${n}'s note`);
+          assert.equal(p.slice(2, 23).join(""), "", `${label}: panel ${n} lists nothing`);
+          assert.equal(p[0], (n === active ? ">" : " ") + ["A:SYSTEM", "B:WORK"][n], `${label}: panel ${n}'s volume`);
         }
         seen = [];
         check(m, `${label}: both lists`);
@@ -256,7 +256,7 @@ for (const w of [40, 80]) {
     });
     assert.ok(fault.failed > 0, "the card rejected a read");
     check(m, "start");
-    assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "the right panel's note");
+    assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "the right panel's note");
     key(m, "Down on the left", KEY.DOWN);
     fault.heal();
     key(m, "Tab", KEY.TAB);
@@ -286,7 +286,7 @@ for (const w of [40, 80]) {
       };
     });
     check(m, "start");
-    assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "the right panel's note");
+    assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "the right panel's note");
     while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
     fault.heal();
     key(m, "copied", KEY.COPY[0], KEY.COPY[1]);
@@ -294,7 +294,7 @@ for (const w of [40, 80]) {
     assert.deepEqual(filesOf(m.sdImage, "B")["A.TXT"], filesOf(m.sdImage, "A")["A.TXT"], "the copy on the card");
     if (still) {
       assert.equal(failed, 1, "the panel tried again");
-      assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "and says so still");
+      assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "and says so still");
       assert.deepEqual(names(m, 1), [], "with no part of the list");
       key(m, "Tab", KEY.TAB);
     }

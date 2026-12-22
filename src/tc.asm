@@ -523,18 +523,26 @@ setPan:
   ld hl,Desc+16  ; label, after the id
   jp name11
 
-; Scr all spaces. LDIR, as every draw
-; pays for it.
+; Scr all spaces, DE its start and HL
+; kept. LDIR, as every draw pays for it.
 
 clrScr:
+  push hl
   ld hl,Scr
+  push hl
   ld de,Scr+1
   ld bc,79
   ld (hl),SPACE
   ldir
+  pop de
+  pop hl
   ret
 
-; Eleven spaces at HL.
+; Twenty spaces at HL, or eleven.
+
+fill20:
+  ld b,20
+  jr fill
 
 spaces:
   ld b,11
