@@ -13,8 +13,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import { KEY, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteRow, pane, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
-const { boot } = await tecos("test/lib/fixtures.mjs");
+import { KEY, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteRow, pane, panel, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+const { boot, volume } = await tecos("test/lib/fixtures.mjs");
 
 const text = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`W${String(i).padStart(2, "0")}.TXT`, textFile(`work ${i}\n`)]));
 const card = (b = text(30), a = {}) => tcCard([
@@ -180,6 +180,34 @@ for (const w of [40, 80]) {
     check(m, "copied");
     lists(m, "copied", ["B", "B"]);
     assert.ok(names(m, 0).includes("Q.TXT") && names(m, 1).includes("Q.TXT"), "on both");
+  });
+
+  // A read that fails part way lists nothing and leaves names in the table. The
+  // copy takes the directory's first slot, so the first of them is listed second.
+  test(`${w} columns: a panel with no files listed has its cursor on the first file once it is read`, () => {
+    const image = card(text(3));
+    volume(image, "B").erase("W00.TXT");
+    let second = false, failed = 0;
+    const m = start(image, undefined, (m) => {
+      const step = m.step.bind(m);
+      m.step = () => {
+        const c = m.cpu.cpu;
+        if (m.pc === tcSym("READTWO")) second = true;
+        if (second && !failed && m.pc === tcSym("FCBDO") && c.c === 18) {
+          failed = 1;
+          c.a = 0xff; // a disk error: H is not 0
+          c.h = 1;
+          c.pc = m.read(c.sp) | (m.read(c.sp + 1) << 8);
+          c.sp += 2;
+        }
+        return step();
+      };
+    });
+    assert.match(pane(m, shot(m), 1)[0], /^ Read error/, "the right panel's note");
+    while (names(m, 0)[panel(m, 0).cursor] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
+    key(m, "copied", KEY.COPY[0], KEY.COPY[1]);
+    assert.deepEqual(names(m, 1), ["A.TXT", "W01.TXT", "W02.TXT"], "the copy in the first slot");
+    assert.equal(panel(m, 1).cursor, 0, "the cursor on the first file");
   });
 
   // CMD-9: no key is seen while a directory is read, so no list shows until both are read.

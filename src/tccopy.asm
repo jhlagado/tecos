@@ -541,20 +541,24 @@ make:
 ; its place or the last file. A panel
 ; whose last read failed has no files
 ; to keep and tries again. An unread one
-; reads when shown.
+; reads when shown. With no files the
+; name kept begins 0, which no name
+; does.
 
 renew:
   ld a,(ix+PSCN)
   or a
   ret z          ; unread
-  call panLd
+  call panLd     ; A: 0 for no files
   ld (OldC),hl
   sbc hl,bc      ; NC from panLd
   ld (Off),hl    ; the cursor's row
   add hl,bc
   ld de,WsEnd
   ld (NmEnd),de
-  call .put      ; the cursor's name
+  ld (de),a
+  or a
+  call nz,.put   ; the cursor's name
   ld hl,0
 
 .save:
