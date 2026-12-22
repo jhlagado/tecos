@@ -4,70 +4,19 @@ import { checkBuild } from './return.mjs'
 // Build a card with the baseline editor and exercise it through the Tecos shell.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { createHash } from 'node:crypto'
+import { starter, sha } from './starter.mjs'
 
 const [tecos, output] = process.argv.slice(2)
 assert(tecos, 'supply the Tecos checkout and optionally a new image path')
-const root = resolve(tecos)
-const { Machine, symbolsFromD8 } = await import(root+'/host/machine.mjs')
-const { buildRecipe, fileFetcher } = await import(root+'/tools/tecvol.mjs')
-const { parseContainer, findVolume, volumePayload } = await import(root+'/tools/lib/container.mjs')
-const { CpmVolume } = await import(root+'/tools/lib/cpmfs.mjs')
-const read = name => readFileSync(root+'/dist/'+name)
 const local = name => readFileSync(new URL(name,import.meta.url))
-const sha = bytes => createHash('sha256').update(bytes).digest('hex')
-const rom = read('tecos.rom')
-const starter = read('starter.img')
-const recipe = JSON.parse(read('starter.recipe.json'))
 const binary = local('baseline/BASE.COM')
-assert.equal(sha(rom),'f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435a190661')
-assert.equal(sha(starter),'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73ea510435c734')
-assert.equal(recipe.revision,'48')
 assert.equal(binary.length,20480)
 assert.equal(sha(binary),'899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65')
 assert.deepEqual(binary,local('../build/BASE.COM'))
-
-function volume(card,label) {
-  const v = findVolume(parseContainer(card),label)
-  return new CpmVolume(volumePayload(card,v),v.g)
-}
-
-// Replace the three tools in the pinned starter recipe.
-const legacy = ['BAZ.COM','BAZC.COM','BAZC.RTL']
-const library = local('../dist/BASEC.RTL')
-assert.deepEqual(library,local('../build/BASEC.RTL'))
-assert.equal(sha(library),'7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b')
-const compiler = local('../dist/BASEC.COM')
-assert.deepEqual(compiler,local('../build/BASEC.COM'))
-assert.equal(sha(compiler),'7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7')
-recipe.components = recipe.components.filter(c => !legacy.includes(c.name))
-const expected = new Uint8Array(starter)
-for (const name of legacy) volume(expected,'BASIC').erase(name)
-const additions = new Map()
-for(const [name,data,description] of [
-  ['BASE.COM',binary,'BASEC editor and interpreter. Ctrl-R runs and Ctrl-B builds.'],
-  ['BASEC.COM',compiler,'Native compiler called by BASE. Requires BASEC.RTL.'],
-  ['BASEC.RTL',library,'Runtime modules for native compilation.']
-]){
-  const file = {name,drive:'BASIC',url:'files/'+name,bytes:data.length,sha256:sha(data)}
-  recipe.components.push({id:'basic-'+name.toLowerCase().replace('.','-'),name,description,files:[file]})
-  additions.set(file.url,data)
-  volume(expected,'BASIC').write(name,data)
-}
-const fetch = fileFetcher(root+'/dist')
-const card = await buildRecipe(recipe,url=>additions.get(url) ?? fetch(url))
-const initial = sha(card)
-for (const {label} of recipe.volumes) {
-  const disk = volume(card,label)
-  assert.deepEqual(disk.verify(),[])
-  const before = volume(expected,label)
-  const names = v => v.list().map(f=>f.name).sort()
-  assert.deepEqual(names(disk),names(before))
-  for (const name of names(before)) assert.deepEqual(disk.read(name),before.read(name),name)
-  console.log(label,disk.list().length,disk.freeBytes())
-}
-console.log('Card',sha(card))
+const {root,read,rom,volume,card,initial} = await starter(tecos,binary,{
+  rom:'f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435a190661',
+  image:'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73ea510435c734',revision:'48'})
+const { Machine, symbolsFromD8 } = await import(root+'/host/machine.mjs')
 
 const symbols = symbolsFromD8(JSON.parse(read('tecos.d8.json')))
 const s = JSON.parse(local('../build/symbols.json'))
