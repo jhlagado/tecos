@@ -384,12 +384,12 @@
     "LIVE TAS.COM": {
       "env": "LIVE_TAS_COM",
       "default": "../tas/dist/TAS.COM",
-      "source": "jhlagado/tas af41b1d, dist/TAS.COM",
+      "source": "jhlagado/tas 56727d0, dist/TAS.COM",
       "repo": "jhlagado/tas",
-      "commit": "af41b1d253e4297b15a6f061a6b7f709be3170f5",
+      "commit": "56727d0fc96274e93176cf78d7decb3e38e361b1",
       "path": "dist/TAS.COM",
-      "bytes": 12661,
-      "sha256": "6a1975e0f28d01b6db5e634981a74487a850c60b807dd0c9cfdb5ef4f4a1a86b"
+      "bytes": 12600,
+      "sha256": "7e999052ec3d9e1d4ed1e120c305e055b724b5fc17a0f95d4a4de3908ee0c60b"
     },
     "CMDR.COM": {
       "env": "CMDR_COM",
