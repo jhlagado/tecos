@@ -263,6 +263,19 @@ edReady:
 edZero:
 ${zero}`)
 
+  // A new name keeps the case of its first letter as bit 5 of its kind.
+  patch('bztoken',/  ld a,\(FKind\)\n  ld \(hl\),a +; the kind\n  inc hl\n/,`  ex de,hl
+  ld hl,(PkName)
+  ld a,(hl)
+  and 32
+  ld hl,FKind
+  or (hl)
+  ld (de),a
+  and 7
+  ex de,hl
+  inc hl
+`)
+
   // The editor's variables overlap those of a running program. The two
   // halves are assembled apart, and the core uses only the Pk names.
   let used=0
@@ -278,7 +291,7 @@ ${zero}`)
   overlay('spell','PkLimit')
   overlay('resolve','current','after','pending','pageNo','nextPage')
   overlay('screen','NavKey','RowOn','Stale','Some','From','KeyArg','Low','High','Anchor','Target','Len','GoCol','Changed','LowBack',
-    'Near','BindAt','BindEnd','Rebind','Staging','RetSP','RetPC','Loading','WriteOut','WasCR','Sum','NewTail',
+    'Near','Rebind','Staging','RetSP','RetPC','Loading','WriteOut','WasCR','Sum','NewTail',
     'ClipAt','Replace','FindLen','HitRow','HitAt','FromCol','Wrapped')
   for(const [name,label,size] of [['editor','Width',1],['editor','Height',1],['editor','Row',1],['editor','Column',1],
     ['editor','PageX',1],['files','Stage',2],['boot','BuildErr',1]]) {

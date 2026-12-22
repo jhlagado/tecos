@@ -205,7 +205,8 @@ keyMaybe:
   inc hl
   jr nz,keyMiss
   ld a,(FKind)
-  cp (hl)
+  xor (hl)
+  and 7
   jr nz,keyMiss
   inc hl
   ld a,(hl)

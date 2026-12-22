@@ -18,6 +18,32 @@ pSwap:
   ld hl,(Low)
   ld (LowBack),hl
 pSwapTo:
+  call pSplice
+  ld hl,(PkTop)
+  ld de,(Low)
+  or a
+  sbc hl,de
+  jr c,pTopOk
+  ld (PkTop),de
+pTopOk:
+  ld hl,(LowBack)
+  ld (Cursor),hl
+  ld a,1
+  ld (Dirty),a
+  ld (Unswept),a
+  xor a
+  ld (Staging),a
+  ld (PkIndexV),a
+  ld (Changed),a
+  ld h,a
+  ld l,a
+  ld (Anchor),hl
+  ld a,(PkTypes)
+  ld (Rebind),a
+  jp pLook
+
+; Move the records in. Return D in BC.
+pSplice:
   ld hl,(NewTail)
   ld de,(Stage)
   or a
@@ -47,31 +73,14 @@ pSwapTo:
   ld (TextEnd),hl
   ld hl,(Stage)
   add hl,bc
-  pop bc
+  pop de
+  push bc
+  ld b,d
+  ld c,e
   ld de,(Low)
   call pMove
-  ld hl,(PkTop)
-  ld de,(Low)
-  or a
-  sbc hl,de
-  jr c,pTopOk
-  ld (PkTop),de
-pTopOk:
-  ld hl,(LowBack)
-  ld (Cursor),hl
-  ld a,1
-  ld (Dirty),a
-  ld (Unswept),a
-  xor a
-  ld (Staging),a
-  ld (PkIndexV),a
-  ld (Changed),a
-  ld h,a
-  ld l,a
-  ld (Anchor),hl
-  ld a,(PkTypes)
-  ld (Rebind),a
-  jp pLook
+  pop bc
+  ret
 
 ; Commit a changed row. The screen shows
 ; the draft, so draw the row again only
@@ -460,51 +469,68 @@ pCheckAt:
 ; Editing a type declaration can
 ; affect all subsequent implicit names.
 ; Rebind only in documents using DEF
-; types and only after an edit. The
-; spelling is independent of slot kind.
+; types and only after an edit. A new
+; kind can change the script, and with
+; it the length of the row. The text
+; stays the same. PkTypes stays set in
+; case memory runs out part way, and
+; bit 0 tells if a type is declared.
 pBind:
   ld a,(Rebind)
   or a
   ret z
-  xor a
+  ld a,2
   ld (PkTypes),a
+  ld (Unswept),a
   ld hl,DefTab
   ld b,26
   call edZero
   ld hl,TextBase
 pBindRow:
-  ld (BindAt),hl
+  ld (Low),hl
   call pkExpand
-  ld (BindEnd),hl
+  ld (High),hl
   call pkScan
-  jr c,pBindErr
-  ld hl,(BindEnd)
-  ld de,(BindAt)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  ld hl,(PkTail)
-  ld de,(PkStart)
-  or a
-  sbc hl,de
-  or a
-  sbc hl,bc
-  jr nz,pBindErr
+  jp c,pFull
   ld hl,(PkStart)
-  ld de,(BindAt)
-  ldir
-  ex de,hl
+  ld (Stage),hl
+  ld hl,(PkTail)
+  ld (NewTail),hl
+  call pSplice
+  ld hl,Cursor
+  call pBindAt
+  ld hl,PkTop
+  call pBindAt
+  ld hl,Anchor
+  call pBindAt
+  ld hl,(Low)
+  call rowAfter
   call pAtEnd
   jr nz,pBindRow
+  ld a,(PkTypes)
+  and 1
+  ld (PkTypes),a
   xor a
   ld (Rebind),a
   jp pkSweep
-pBindErr:
-  ld a,1
-  ld (PkTypes),a
-  call pkSweep
-  jp pFull
-BindAt:   DW    0
-BindEnd:  DW    0
+
+; Move the row address at HL by BC if
+; its row follows Low.
+pBindAt:
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  push hl
+  ld hl,(Low)
+  or a
+  sbc hl,de
+  pop hl
+  ret nc
+  ex de,hl
+  add hl,bc
+  ex de,hl
+  ld (hl),d
+  dec hl
+  ld (hl),e
+  ret
 Rebind:   DB    0

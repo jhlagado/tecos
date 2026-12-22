@@ -1,5 +1,7 @@
-// The scanner's records and the expander's text, compared byte for byte
-// with the build at a21667b.
+// The scanner's tokens and the expander's text, compared byte for byte
+// with the build at a21667b. The spelling script after the tokens is
+// left out, because its rules have changed since. It is checked by the
+// text it gives, which must be the old build's, byte for byte.
 // node tools/res-equal.mjs TECOS                compare with the fixture
 // node tools/res-equal.mjs TECOS OLD.com OLD.json [--write]
 // The second form compares with another build directly. --write records
@@ -7,16 +9,18 @@
 // OLD.com is the build of commit a21667b, by its SHA-256. Every row of
 // the four listings, rows built to be awkward, seeded random rows, rows
 // staged into too little memory and a dictionary of 250 names and more
-// are scanned and expanded. For each the record, the text, the end of the
+// are scanned and expanded. For each the tokens, the text, the end of the
 // text, the names and the type table must match, and nothing past the
-// expander's buffers may change.
+// expander's buffers may change. A row must fit wherever it fitted in the
+// old build. Three workers share the rows.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {codec} from './res-codec.mjs'
 import {listing} from './res-boot.mjs'
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 
-const args=process.argv.slice(2),write=args.includes('--write')
+const args=isMainThread?process.argv.slice(2):workerData.args,write=args.includes('--write')
 const [root,oldCom,oldMap]=args.filter(a=>!a.startsWith('--'))
 const FIXTURE='test/tokens/codec.json'
 const OLD='f5a59aac1c2acb0ea1c1b7248bd5add085b16b1242294835cef5c7df0346ccd7'
@@ -84,12 +88,26 @@ randoms.forEach((r,i)=>docs['random'+i]=r)
 const tight=['10 DEF FNA(X)=X+1','20 '+'.:'.repeat(100),'30 '+'pRiNt 1:'.repeat(25),'40 A  =  B1$  :  C%','50 AB12ANDCD34 = 5  ','60 '+'?'.repeat(120),
   '70 REM '+'q'.repeat(60),'80 PRINT "abc" , 1.5','90 '+'a1=1:'.repeat(50)]
 
-async function results(com,map){
+// The sections WANTED, for one build.
+async function results(com,map,wanted){
   const e=await codec(root,com,map),{s,m,word,c}=e,out={},cycles={}
   let kept=0
   const guard=()=>m.fill(0x5a,s.PKTOP,s.PKTOP+26)
   const check=what=>assert(m.subarray(s.PKTOP,s.PKTOP+26).every(b=>b===0x5a),'past the buffers: '+what)
-  const names=()=>[m.toString('hex',word(s.MEMTOP),word(s.CLIP)),m[s.NNUM],m[s.NSTR],m.toString('hex',s.DEFTAB,s.DEFTAB+26),m[s.PKTYPES]].join()
+  // Bit 5 of a kind is the case a name is written in.
+  const names=()=>[Buffer.from(m.subarray(word(s.MEMTOP),word(s.CLIP))).map((b,i)=>i%4===2?b&7:b).toString('hex'),m[s.NNUM],m[s.NSTR],m.toString('hex',s.DEFTAB,s.DEFTAB+26),m[s.PKTYPES]].join()
+  // A record without its header or script, or a raw row whole.
+  const tokens=at=>{
+    const label=at+(m[at]?1:3)
+    if(word(label)===65535)return 'raw '+m.toString('hex',label,at+(m[at]||2+m[at+1]*256+m[at+2]))
+    e.call(s.PKPRINT,label)
+    return m.toString('hex',label,c.h*256+c.l)
+  }
+  const document=()=>{
+    const all=[]
+    for(let at=s.TEXTBASE;m[at]||m[at+1];at+=m[at]||2+m[at+1]*256+m[at+2])all.push(tokens(at))
+    return all
+  }
   const row=t=>{
     guard()
     const record=e.scan(t)
@@ -104,9 +122,10 @@ async function results(com,map){
     assert.equal(c.h*256+c.l,end,'expander returns the next row')
     assert.equal(c.d*256+c.e-s.PKLINE,text.length,'expander returns the end of the text')
     assert(m.subarray(at,end).equals(record),'record unchanged by expansion')
-    return record.toString('hex')+' '+JSON.stringify(text)
+    return tokens(at)+' '+JSON.stringify(text)
   }
   for(const [name,rows] of Object.entries(docs)){
+    if(!wanted.includes(name))continue
     cycles.scan=cycles.expand=0
     e.reset()
     out[name]=rows.map(t=>{
@@ -118,20 +137,36 @@ async function results(com,map){
     out[name].push(names())
     console.log(com,name,rows.length,'rows, scan',cycles.scan,'expand',cycles.expand)
   }
-  out.tight=[]
-  for(const t of tight)for(let gap=0;gap<=1100;gap++){
-    m.writeUInt16LE(s.TEXTBASE+2+gap,s.CLIP)
-    m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
-    e.call(s.PKINIT)
-    m.fill(0xa5,s.TEXTBASE+2+gap,s.TEXTBASE+34+gap)
-    out.tight.push(row(t)+' '+m[s.NSLOTS])
-    assert(m.subarray(s.TEXTBASE+2+gap,s.TEXTBASE+34+gap).every(b=>b===0xa5),t+' gap '+gap)
+  // Each row is refused up to some gap, then kept whole. The gap comes
+  // last, as it may fall but not rise.
+  for(const [i,t] of tight.entries()){
+    if(!wanted.includes('tight'+i))continue
+    let kept='',from=0
+    for(let gap=0;gap<=1100;gap++){
+      m.writeUInt16LE(s.TEXTBASE+2+gap,s.CLIP)
+      m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
+      e.call(s.PKINIT)
+      m.fill(0xa5,s.TEXTBASE+2+gap,s.TEXTBASE+34+gap)
+      const got=row(t)
+      if(got==='full'){
+        assert(!kept,t+' refused again at gap '+gap)
+        assert.equal(m[s.NSLOTS],0,'names left by a refused row')
+      }else{
+        const all=got+' '+m[s.NSLOTS]+' '+names().slice(names().indexOf(','))
+        if(!kept){kept=all;from=gap}
+        assert.equal(all,kept,t+' gap '+gap)
+      }
+      assert(m.subarray(s.TEXTBASE+2+gap,s.TEXTBASE+34+gap).every(b=>b===0xa5),t+' gap '+gap)
+    }
+    assert(kept,t+' never kept')
+    out['tight'+i]=[kept,from]
   }
   // A dictionary near its limit of 255 names, of every kind, under
   // ceilings on and off a page. Every third row is scanned and dropped,
   // so its names are dead. Rows then use names from all of it, a sweep
   // reclaims the dead and the rest are looked up again.
   for(const ceiling of [0xb600,0xb5ff,0xa381,0xe406]){
+    if(!wanted.includes('names '+ceiling.toString(16)))continue
     m.writeUInt16LE(ceiling,s.CLIP)
     m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
     m.fill(0,s.TEXTBASE,s.TEXTBASE+2)
@@ -159,10 +194,11 @@ async function results(com,map){
     assert(m[s.NSLOTS]<200,'dead names kept')
     for(const at of held)full.push(e.expand(at))
     again()
-    full.push(m.toString('hex',s.TEXTBASE,word(s.TEXTEND)),names())
+    full.push(...document(),names())
     out['names '+ceiling.toString(16)]=full
   }
   // Names used by no row are reclaimed, and the rest renumbered.
+  if(!wanted.includes('sweep'))return out
   e.reset()
   const lines=[]
   for(const t of docs.LIFE.slice(0,60))lines.push(t)
@@ -173,27 +209,43 @@ async function results(com,map){
   e.call(s.PKSWEEP)
   const text=[]
   for(let at=s.TEXTBASE;at<word(s.TEXTEND);at=c.h*256+c.l)text.push(e.expand(at))
-  out.sweep=[m.toString('hex',s.TEXTBASE,word(s.TEXTEND)),...text,names()]
-  if(s.RESPELT)console.log(kept+' rows kept their spelling unflagged')
+  out.sweep=[...document(),...text,names()]
   return out
 }
-const short=v=>createHash('sha256').update(v).digest('hex').slice(0,12)
-const digest=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,k==='tight'?[short(v.join('\n'))]:v.map(short)]))
-const now=await results('build/packed.com','build/packed.json')
-let count=0
-if(oldCom){
-  const was=await results(oldCom,oldMap)
-  for(const k of Object.keys(was)){
-    was[k].forEach((v,i)=>assert.equal(now[k][i],v,`${k} ${i} ${docs[k]?.[i]??''}`))
-    assert.equal(now[k].length,was[k].length)
+const short=v=>typeof v==='number'?v:createHash('sha256').update(v).digest('hex').slice(0,12)
+const digest=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v.map(short)]))
+
+// Sections in three shares of about equal work.
+const sections=[...Object.keys(docs),...tight.map((_,i)=>'tight'+i),'names b600','names b5ff','names a381','names e406','sweep']
+const share=k=>sections.filter((_,i)=>i%3===k)
+if(!isMainThread){
+  parentPort.postMessage(await results(workerData.com,workerData.map,workerData.wanted))
+}else{
+  const all=async(com,map)=>{
+    const parts=await Promise.all([0,1,2].map(k=>new Promise((done,fail)=>
+      new Worker(new URL(import.meta.url),{argv:args,workerData:{args,com,map,wanted:share(k)}}).on('message',done).on('error',fail))))
+    const got=Object.assign({},...parts)
+    return Object.fromEntries(sections.map(k=>[k,got[k]]))
   }
-  if(write)writeFileSync(FIXTURE,JSON.stringify(digest(was)).replace(/\],/g,'],\n')+'\n')
+  let count=0
+  const compare=(now,was)=>{
+    assert.deepEqual(Object.keys(now),Object.keys(was))
+    for(const k of Object.keys(was)){
+      was[k].forEach((v,i)=>{
+        if(typeof v==='number')assert(now[k][i]<=v,`${k} needs ${now[k][i]} bytes, not ${v}`)
+        else assert.equal(now[k][i],v,`${k} ${i} ${docs[k]?.[i]??''}`)
+      })
+      assert.equal(now[k].length,was[k].length)
+    }
+  }
+  const now=await all('build/packed.com','build/packed.json')
+  if(oldCom){
+    const was=await all(oldCom,oldMap)
+    compare(now,was)
+    if(write)writeFileSync(FIXTURE,JSON.stringify(digest(was)).replace(/\],/g,'],\n')+'\n')
+  }
+  compare(digest(now),JSON.parse(readFileSync(FIXTURE)))
+  for(const k of Object.keys(now))count+=now[k].length
+  console.log('gaps '+tight.map((_,i)=>now['tight'+i][1]).join(' '))
+  console.log(count+' results match the build at a21667b')
 }
-const want=JSON.parse(readFileSync(FIXTURE)),got=digest(now)
-assert.deepEqual(Object.keys(got),Object.keys(want))
-for(const k of Object.keys(want)){
-  want[k].forEach((v,i)=>assert.equal(got[k][i],v,`${k} ${i} ${docs[k]?.[i]??''}`))
-  assert.equal(got[k].length,want[k].length)
-  count+=now[k].length
-}
-console.log(count+' results match the build at a21667b')

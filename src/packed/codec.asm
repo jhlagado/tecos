@@ -427,6 +427,7 @@ pkEntryK:
   dec hl
   ld c,(hl)
   dec hl
+  ld (PkName),hl ; bit 5 its case
   ld b,(hl)
   dec hl
   ld d,(hl)
@@ -435,6 +436,7 @@ pkEntryK:
   push hl
   push de
   ld a,b
+  and 7
   ld (FKind),a
   inc a
   call pkMap
