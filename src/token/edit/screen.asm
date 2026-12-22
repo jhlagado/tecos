@@ -865,7 +865,7 @@ pLinkErr:
   ld de,Dupl
   dec a
   jr z,pLinkAt
-  ld de,Missing
+  ld de,NoLabel
 pLinkAt:
   jp edError
 pFault:
@@ -1042,7 +1042,7 @@ KeyTotal EQU   13
 ; The two are set as one word.
 ; The first column to draw through
 ; function 6, 0 again once used.
-Missing:  DB    "Missing label$"
+NoLabel:  DB    "Missing label$"
 Normal:   DB    27,"[0m$"
 Reverse:  DB    27,"[7m$"
 Below:    DB    27,"[J$"

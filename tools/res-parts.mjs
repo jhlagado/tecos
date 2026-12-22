@@ -1,28 +1,40 @@
 // The build must refuse a call from one part of BASE.COM into another
-// that is not on the list, and a listed name that nothing uses.
+// that is not on the list, a listed name that nothing uses, a table of
+// jumps out of order and a part too long for its extent.
 // node tools/res-parts.mjs TAS TAS.COM
 import assert from 'node:assert/strict'
-import {appendFileSync,cpSync,mkdtempSync,rmSync} from 'node:fs'
+import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
-import {crossings} from './token-parts.mjs'
+import {crossings,file as places} from './token-parts.mjs'
 
 const [tas,com]=process.argv.slice(2).map(p=>resolve(p))
 const planted=[
   ['edit/keys.asm','  call runProg\n',/edit RUNPROG is in run/],
-  ['run/bzcall.asm','  ld hl,(Widow)\nWidow: DW pScan\n  jp pDraw\n',/run PDRAW is in edit/],
+  ['run/bzcall.asm','  jp pDraw\n',/run PDRAW is in edit/],
+  ['run/bzcall.asm','Widow: DW pRun\n',/run PRUN is in edit/],
   ['core/shared.asm','  call expr\n',/core EXPR is in run/],
-  ['run/bzfn.asm','  ld de,mfFrac\n  call mfRun\n',/run MFRUN is in maths/]
+  ['run/bzfn.asm','  ld de,mfFrac\n  call mfRun\n',/run MFRUN is in maths/],
+  ['run/part.asm',[/(  jp runFile.*\n)(  jp runCall.*\n)/,'$2$1'],/run table of jumps/],
+  ['run/part.asm',[/  jp brStop.*\n/,''],/run table of jumps/],
+  ['edit/part.asm',[/  jp edNoRun.*\n/,''],/edit table of jumps/]
 ]
 for(const [file,text,want] of planted){
   const dir=mkdtempSync(join(tmpdir(),'parts-'))
   try{
     cpSync('src/token',dir,{recursive:true,dereference:true})
-    appendFileSync(join(dir,file),'\n'+text)
+    const path=join(dir,file),old=readFileSync(path,'latin1')
+    const now=typeof text==='string'?old+'\n'+text:old.replace(...text)
+    assert.notEqual(now,old)
+    writeFileSync(path,now,'latin1')
     const r=spawnSync(process.execPath,[resolve('tools/res-link.mjs'),tas,com],{cwd:dir,encoding:'utf8'})
     assert.notEqual(r.status,0,file+' was accepted')
     assert.match(r.stderr,want)
   }finally{rmSync(dir,{recursive:true,force:true})}
 }
-console.log('Planted references refused '+planted.length+', '+crossings.length+' on the list')
+const size={core:1300,run:12000,maths:1300,edit:8600,boot:250}
+places(size)
+assert.throws(()=>places({...size,run:15000}),/first extent/)
+assert.throws(()=>places({...size,edit:16385}),/second extent/)
+console.log('Planted faults refused '+planted.length+', '+crossings.length+' on the list')

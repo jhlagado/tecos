@@ -7,14 +7,15 @@
 
   ORG RunOrg
 ; The stamp, then the table of jumps, in
-; the order of the names in token-parts.
+; the order of the names in token-parts,
+; which the build compares with these.
           DS    4
-  jp runFile
-  jp runCall
-  jp getMore
-  jp INREDO
-  jp brStop
-  jp runStart
+  jp runFile     ; ioError
+  jp runCall     ; ioCall
+  jp getMore     ; getRead
+  jp INREDO      ; getLong
+  jp brStop      ; getBreak
+  jp runStart    ; partGo
 
 %include "CONSOLE.ASM"
 %include "RUNVARS.ASM"

@@ -17,11 +17,15 @@ export function resident() {
     const sizes=Object.fromEntries(parts.map(p=>[p.name,p.bytes.length])),at=file(sizes)
     const bytes=Buffer.alloc(at.boot+sizes.boot)
     for(const p of parts)p.bytes.copy(bytes,at[p.name])
-    // The labels of every part. A label in two parts takes the first part's
-    // address. $FILE has the place in the file, plus 256, of each label that
+    // The labels of every part. A label in two parts would give the tests
+    // the wrong address. $FILE has the place in the file, plus 256, of each label that
     // does not run where CP/M loads it.
     const s={},$FILE={}
     const org={core:256,run:origins.RunOrg,maths:origins.MathsOrg,edit:origins.EditOrg,boot:origins.EditWork}
+    for(const p of parts)for(const k of p.labels){
+      const other=parts.find(q=>q!==p&&q.labels.includes(k))
+      assert(!other,'the label '+k+' is in '+p.name+' and '+other?.name)
+    }
     for(const p of parts)for(const [k,v] of Object.entries(p.s)){
       if(k in s)continue
       s[k]=v

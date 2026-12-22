@@ -9,7 +9,7 @@ export const parts=[
 // The jumps after the four-byte stamp of the interpreter and of the editor,
 // in order. The core reaches a part only through them. The last is the
 // editor's alone.
-const jumps=['ioError','ioCall','getRead','getLong','getBreak','partGo','noRun']
+export const jumps=['ioError','ioCall','getRead','getLong','getBreak','partGo','noRun']
 // The interpreter's work area and stack, as in runwork.inc.
 const RUNWORK=52+768
 const records=n=>Math.ceil(n/128)
@@ -20,6 +20,7 @@ export function file(size){
   const sector=n=>Math.ceil(n/512)*512
   const run=sector(size.core),maths=sector(run+size.run),edit=16384
   if(maths+size.maths>edit)throw Error('the interpreter and maths parts pass the first extent')
+  if(size.edit>16384)throw Error('the editor part passes the second extent')
   return {core:0,run,maths,edit,boot:edit+size.edit}
 }
 // Memory. The editor part and the interpreter part share one address. The

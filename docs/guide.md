@@ -296,10 +296,10 @@ dist/ and test/baseline/. Keep the checkout’s symbolic links intact.
 The build writes the token program as build/packed.com, and
 build/BASE.COM is the baseline editor that the next two commands test.
 `node tools/res-test.mjs ../tecos ../tas build/TAS.COM` checks the token
-program, and tools/res-editor.mjs takes the same arguments.
-`node tools/res-switch.mjs ../tecos` checks the loads with BASE.COM
-missing, changed or unreadable, and tools/res-play.mjs plays CAVERNS
-through. The tests
+program, and tools/res-all.mjs with the same arguments runs every check
+of it in turn. Among them, res-switch covers the loads with BASE.COM
+missing, changed or unreadable, res-stack and res-depth cover the stack of
+a running program and res-play plays CAVERNS through. The tests
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.
 Run the test command with `--editor` for editing checks or `--games`

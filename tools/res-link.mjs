@@ -8,10 +8,19 @@
 import {cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {resolve,join} from 'node:path'
-import {parts,place,crossings} from './token-parts.mjs'
+import {parts,place,crossings,jumps} from './token-parts.mjs'
 const {assemble}=await import(resolve(process.argv[2],'tools/tas.mjs'))
 const {symbols}=await import(resolve(process.argv[2],'tools/dbg-sym.mjs'))
 
+// The jumps after a part's stamp, one for each name in token-parts.mjs in
+// that order. The interpreter has no use for the last.
+function jumpTable(p,text){
+  const lines=text.split('\n'),first=lines.findIndex(l=>/^ +DS +4$/.test(l))+1
+  const want=p.name==='run'?jumps.slice(0,-1):jumps,table=[]
+  for(let i=first;/^  jp /.test(lines[i]);i++)table.push(lines[i].match(/^  jp (\w+) *; (\w+)$/)??[])
+  assert.deepEqual(table.map(m=>m[2]),want,p.name+' table of jumps')
+  return table.map(m=>m[1])
+}
 const code=text=>text.replace(/"[^"\n]*"/g,'""').replace(/'.'/g,"0").replace(/;.*/g,'')
 for(const p of parts){
   p.at='part-'+p.name
@@ -23,6 +32,7 @@ for(const p of parts){
   const text=code(expand(read(p.root)))
   p.labels=new Set(Array.from(text.matchAll(/^(\w+):/gm),m=>m[1].toUpperCase()))
   p.local=new Set([...p.labels,...Array.from(text.matchAll(/^(\w+) +EQU\b/gim),m=>m[1].toUpperCase())])
+  if(p.name==='run'||p.name==='edit')p.table=jumpTable(p,read(p.root))
   p.names=[...new Set(text.toUpperCase().match(/\b[A-Z_]\w*/g))].filter(n=>!p.local.has(n))
 }
 // Bind each name to its owner and check that the two may meet.
@@ -65,6 +75,11 @@ for(let pass=0;pass<8;pass++){
     p.s=Object.fromEntries(symbols(a.dbg))
   }
   if(settled){
+    // The assembled table is that many jumps, three bytes each.
+    for(const p of parts.filter(p=>p.table))p.table.forEach((to,i)=>{
+      const at=4+3*i,target=/^\d+$/.test(to)?Number(to):p.s[to.toUpperCase()]
+      assert(p.bytes[at]===0xC3&&p.bytes.readUInt16LE(at+1)===target,p.name+' jump '+jumps[i])
+    })
     writeFileSync('out',JSON.stringify(parts.map(p=>({name:p.name,labels:[...p.labels],s:p.s,bytes:p.bytes.toString('base64')}))))
     writeFileSync('origins',JSON.stringify(origins))
     process.exit(0)

@@ -7,15 +7,16 @@
 
   ORG EditOrg
 ; The stamp, then the table of jumps, in
-; the order of the names in token-parts.
+; the order of the names in token-parts,
+; which the build compares with these.
           DS    4
-  jp edFile
-  jp 5
-  jp edKey
-  jp pLong
-  jp edShow
-  jp edBack
-  jp edNoRun
+  jp edFile      ; ioError
+  jp 5           ; ioCall
+  jp edKey       ; getRead
+  jp pLong       ; getLong
+  jp edShow      ; getBreak
+  jp edBack      ; partGo
+  jp edNoRun     ; noRun
 
 %include "EDITOR.ASM"
 %include "RETURN.ASM"

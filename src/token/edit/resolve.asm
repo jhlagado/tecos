@@ -50,13 +50,13 @@ token:
   cp 32
   jr c,operand
   cp $83         ; DATA
-  jr z,counted
+  jr z,lkCount
   cp $8F         ; REM owns the rest
   jr z,skipRow
   cp $96         ; DEF workspace
   jr nz,maths
   ld de,18
-  jr advance
+  jr lkAdv
 
 ; Note a power or a maths function. BBh is
 ; RND, which the interpreter has.
@@ -84,7 +84,7 @@ operand:
   cp 9           ; CALL register
   jr z,oneByte
   cp 10          ; literal
-  jr z,counted
+  jr z,lkCount
   cp 11          ; small integer
   jr z,oneByte
   cp 12          ; decimal
@@ -92,7 +92,7 @@ operand:
   cp 14          ; cached decimal
   jr z,decimal
   cp 18          ; type declaration
-  jr z,counted
+  jr z,lkCount
 
 ; 0D, 10 and 11 hex are references.
 
@@ -112,12 +112,12 @@ decimal:
   ld b,0
   add hl,bc
   inc hl
-  jr advance
-counted:
+  jr lkAdv
+lkCount:
   ld e,(hl)
   ld d,0
   inc hl
-advance:
+lkAdv:
   add hl,de
   jp token
 twoBytes:
@@ -198,7 +198,7 @@ follow:
   dec hl
   ld a,d
   or e
-  jr z,more
+  jr z,lkMore
   ex de,hl       ; HL at address field
   dec hl
   ld a,(pageNo)
@@ -231,13 +231,13 @@ follow:
   ex de,hl
   jr follow
 
-more:
+lkMore:
   ld a,(nextPage)
   cp $FF
-  jr z,finished
+  jr z,lkFin
   ld (pageNo),a
   jp begin
-finished:
+lkFin:
   ld hl,(pending)
   ld a,h
   or l
