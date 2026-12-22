@@ -206,6 +206,8 @@ edDone:`)
     // Errors and prompts use the title row, cut to the width, and the
     // key that dismisses a message is read whole.
     patch('editor','  push de\n  ld de,Newline\n  call edMsg\n  pop de\n  call edMsg\n  call edKey','  call pNote\n  call pDismiss')
+    // Leave a clear screen for the shell's prompt.
+    patch('editor','edQuit:\n  call edAsk','edQuit:\n  call edAsk\n  ld de,Clear\n  call edMsg')
     patch('editor','  ld de,Discard\n  call edMsg\n  call edKey','  ld de,Discard\n  call pNote\n  call pDismiss')
     patch('editor','Discard:  DB    13,10,','Discard:  DB    ')
     patch('editor','Header:   DB    " ^R Run ^B ^S ^O ^Q"','Header:   DB    " ^R Run ^B ^S ^O ^Q$"')

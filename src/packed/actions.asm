@@ -22,8 +22,9 @@ pBounds:
   pop bc
   pop hl
   ret
-; NZ, after reverse video, when the row
-; at HL is selected.
+; A=80h and NZ, after any reverse video
+; escape, when the row at HL is
+; selected. Otherwise A=0 and Z.
 pMark:
   ld de,(Anchor)
   ld a,d
@@ -39,8 +40,9 @@ pMark:
   sbc hl,de
   jr nc,pUnmark
   ld de,Reverse
-  call edMsg
-  or 1
+  call pAnsi
+  ld a,$80
+  or a
   ret
 pUnmark:
   xor a

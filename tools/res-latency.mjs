@@ -1,7 +1,9 @@
 // Per-key editor latency on the emulated VDP and matrix keyboard.
-// node tools/res-latency.mjs TECOS OUT.json [part ...]
-// Parts: keys:DOC:EDITOR (DOC is TEST, LIFE, BOUNCE, NEAR or ROOM,
-// EDITOR release or packed), run:DOC, expand, prior, find, defects.
+// node tools/res-latency.mjs TECOS OUT.json [--fallback] [part ...]
+// Parts: keys:DOC:EDITOR[:COLUMNS] (DOC is TEST, LIFE, BOUNCE, NEAR or
+// ROOM, EDITOR release or packed, COLUMNS 40 unless given), run:DOC,
+// expand, prior, find, defects. --fallback makes every TN_ROW call
+// return TN_ENODV, as on the serial terminal or with the VDP claimed.
 // Each part runs twice in fresh sessions, must match, and is merged
 // into OUT.json. screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40
 // columns, LIFE and TEST at 80 and TEST under a longer name at 32, with
@@ -13,7 +15,11 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {boot,cursorRow} from './res-boot.mjs'
 
-const [,,,out,...parts]=process.argv
+const [,,,out,...args]=process.argv
+const parts=args.filter(a=>!a.startsWith('--'))
+const FALLBACK=args.includes('--fallback')
+// The service entry and the row write, from the Tecos ABI.
+const TEC_SVC=0xbf40,TN_ROW=31,TN_ENODV=2,ABIMIN=0xc007
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const pinned='899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65'
 const eds={
@@ -56,6 +62,21 @@ function session(name,files,doc,cols=40){
   const opt={dismiss:' '}
   const cpu=m.cpu.cpu
   let c=null,frames=[],last=null
+  // TN_ROW calls: all, those writing cells, and those refused.
+  const rows={calls:0,writes:0,refused:0}
+  function rowCall(){
+    rows.calls++
+    if(cpu.b)rows.writes++
+    if(c){c.calls.row=(c.calls.row??0)+1;c.bytes.row=(c.bytes.row??0)+cpu.b}
+    if(!FALLBACK)return
+    // Return TN_ENODV with carry, as the service does on serial.
+    rows.refused++
+    const sp=cpu.sp
+    cpu.pc=m.read(sp)+256*m.read((sp+1)&65535)
+    cpu.sp=(sp+2)&65535
+    cpu.a=TN_ENODV
+    Object.assign(cpu.flags,{C:1,Z:0,N:0})
+  }
   // Cycles with the PC between pSwapTo and pFlush, including pFlip
   // before this increment, and in pMove calls: the replacement's moves.
   const inMove=pc=>s.PSWAPTO&&pc>=s.PSWAPTO&&pc<s.PFLUSH
@@ -93,6 +114,7 @@ function session(name,files,doc,cols=40){
       if(stop())return
       if(m.cycles>end)throw Error(name+' '+doc+' '+what+' pc='+m.pc.toString(16)+' '+m.text().slice(-200))
       m.pumpInput()
+      if(m.pc===TEC_SVC&&cpu.c===TN_ROW)rowCall()
       m.step()
     }
   }
@@ -149,7 +171,7 @@ function session(name,files,doc,cols=40){
     send('BASE '+doc+'\r')
     run(()=>!m.pending.length&&idle(),3e8,'open')
   }
-  return {m,s,disk,key,where,run,idle,send,word,opt,
+  return {m,s,disk,key,where,run,idle,send,word,opt,rows,
     geometry:{cols:m.tmsLayout().cols,rows:24,width:m.read(s.WIDTH),height:m.read(s.HEIGHT),display:m.consoleDisplay()}}
 }
 
@@ -163,11 +185,11 @@ function cardDocs(){
 const fileOf=doc=>docs[doc]??cardDocs()[doc]
 const rowsOf=doc=>fileOf(doc).toString('latin1').split('\x1a')[0].split(/\r\n|\r/).filter((t,i,a)=>t||i<a.length-1)
 
-function keysPart(doc,name){
+function keysPart(doc,name,cols){
   const n=rowsOf(doc).length
   const out={rows:n}
   for(const [pos,target] of [['top',0],['middle',n>>1],['bottom',n-1]]){
-    const e=session(name,{[doc+'.BAS']:fileOf(doc)},doc)
+    const e=session(name,{[doc+'.BAS']:fileOf(doc)},doc,cols)
     out.geometry=e.geometry
     const {key,where,s}=e
     if(pos==='bottom'){
@@ -458,6 +480,9 @@ function walk(doc,width=40){
   const file=fileOf(doc)
   const e=session('packed',{[doc+'.BAS']:file},doc,width)
   const {m,s,word}=e
+  // TN_ROW draws the rows on a ROM at ABI 6.12 or later unless it is
+  // refused. Otherwise function 6 draws them and no row is written.
+  const rowWrite=m.read(ABIMIN)>=12&&!FALLBACK
   const cols=m.read(m.sym('VWID')),H=m.read(m.sym('VWID')+1)
   assert.equal(m.tmsLayout().cols,cols)
   assert.equal(cols,width)
@@ -647,8 +672,14 @@ function walk(doc,width=40){
   }
   function compare(){
     const cell=screen(),bad=[]
+    // The cursor cell, and the reversed cells of selected rows, each
+    // counted as checked.
+    const cy=st.cur-st.top+1,cx=st.pos-win(st.pos)
+    r.checked.compares++
     for(let y=0;y<24;y++)for(let x=0;x<cols;x++){
       const c=cell(y,x),[ch,rev]=expected(y,x)
+      if(y===cy&&x===cx)r.checked.cursor++
+      else if(rev)r.checked.reversed++
       if((c&127)!==ch||!!(c&128)!==rev)bad.push([y+1,x+1,String.fromCharCode(c&127),String.fromCharCode(ch),!!(c&128),rev])
     }
     // The length byte the editor keeps for each visible row.
@@ -666,8 +697,11 @@ function walk(doc,width=40){
   }
   let seed={LIFE:1,BOUNCE:2,NEAR:3,TEST:4,LONGNAME:5}[doc]
   const rnd=n=>((seed=(seed*1103515245+12345)%2147483648)>>16)%n
-  const r={keys:0,counts:{},scrolls:0,windows:0,paints:0,commits:0,errors:0,links:0,failures:[]}
+  const r={keys:0,counts:{},scrolls:0,windows:0,paints:0,commits:0,errors:0,links:0,failures:[],
+    checked:{compares:0,cursor:0,reversed:0}}
   const history=[]
+  // The text of rows 2 to the height, without reverse video.
+  const pageText=()=>{const cell=screen();let t='';for(let y=1;y<H;y++)for(let x=0;x<cols;x++)t+=String.fromCharCode(cell(y,x)&127);return t}
   const vertical=new Set(['up','down','shiftUp','shiftDown','pgUp','pgDn'])
   // Apply one key to the host and the editor, then compare.
   function go(k,measure=false){
@@ -676,7 +710,7 @@ function walk(doc,width=40){
     st.want=vertical.has(k)?st.want:null
     history.push(k)
     r.counts[k.length>1?k:'char']=(r.counts[k.length>1?k:'char']??0)+1
-    const from=m.output.length
+    const from=m.output.length,shown=pageText(),writes=e.rows.writes
     const got=e.key(k==='save'?'\x13'+st.name+'\r':WALK[k]??k,measure)
     if(want==='link'){
       const head=String.fromCharCode(...Array.from({length:cols},(_,x)=>m.cell(0,x)&127))
@@ -699,6 +733,10 @@ function walk(doc,width=40){
     const c=compare()
     if(c.cells.length||c.lens||c.model)
       r.failures.push({key:i,keys:history.slice(-12).join(' '),...c,cells:c.cells.slice(0,6),count:c.cells.length})
+    // With the row write in use, text on the page changes only with
+    // a TN_ROW call that writes cells.
+    if(rowWrite&&pageText()!==shown&&e.rows.writes===writes)
+      r.failures.push({key:i,label:'page text changed without TN_ROW',keys:history.slice(-12).join(' ')})
     if(r.failures.length>=4)throw Error('screen walk '+doc+': '+JSON.stringify(r.failures))
     return got
   }
@@ -962,6 +1000,24 @@ function walk(doc,width=40){
   const saved=Buffer.from(e.disk.read('OUT.BAS'))
   if(saved.subarray(0,saved.indexOf(26)).toString('latin1')!==st.rows.join('\r\n'))
     r.failures.push({label:'saved file'})
+  // The back end: TN_ROW calls made, those writing cells and those
+  // refused, and the editor's own flag. A refused first call leaves
+  // function 6 for the session with no further call.
+  r.rowWrite=rowWrite
+  r.rowCalls={...e.rows}
+  r.rowOn=m.read(s.ROWON)
+  if(rowWrite?!r.rowOn||!e.rows.writes||e.rows.refused:r.rowOn||e.rows.calls!==e.rows.refused||e.rows.refused>1)
+    r.failures.push({label:'back end',rowWrite,rowOn:r.rowOn,...e.rows})
+  // Every comparison checked the cursor cell, and walks with
+  // selections checked reversed cells.
+  if(r.checked.cursor!==r.checked.compares||!['NEAR','NAMES'].includes(doc)&&!r.checked.reversed)
+    r.failures.push({label:'cursor or reverse video unchecked',...r.checked,keys:r.keys})
+  // Ctrl-Q leaves only the shell's prompt on the screen.
+  e.send('\x11')
+  e.run(()=>!m.pending.length&&m.ready(),3e8,'quit')
+  const left=Array.from({length:H},(_,y)=>String.fromCharCode(...Array.from({length:cols},(_,x)=>m.cell(y,x)&127)).trim()).filter(Boolean)
+  if(left.length!==1||!left[0].endsWith('>'))r.failures.push({label:'screen after quit',left:left.slice(0,4)})
+  r.quit=left[0]
   return r
 }
 
@@ -969,20 +1025,24 @@ const report=existsSync(out)?JSON.parse(read(out)):{}
 const head=execFileSync('git',['rev-parse','--short','HEAD']).toString().trim()
 report.images={release:{bytes:eds.release.com.length,sha256:pinned,source:'BASE.COM pinned in Tecos test/inputs.json (basec 74da77f)'},
   packed:{bytes:eds.packed.com.length,sha256:hash(eds.packed.com),source:'build/packed.com at token-program '+head}}
+// The Tecos media the run booted, and whether TN_ROW was refused.
+const media=n=>read(process.argv[2]+'/dist/'+n)
+report.media={rom:hash(media('tecos.rom')),starter:hash(media('starter.img')),
+  abi:media('tecos.rom')[6]+'.'+media('tecos.rom')[7],fallback:FALLBACK}
 report.method=[
   'Cycles run from the edKey return that hands the editor its key to its next entry to edKey at the top of its stack. Later bytes of an escape sequence are read inside that span. 4,000 cycles are 1 ms.',
   'Keys are matrix presses as on the board: arrows are keys 3 to 6, Fn with an arrow gives PgUp, PgDn, Home and End, Shift-Down is Shift with key 4. The card ROM gives a plain arrow for Ctrl with an arrow, so the move to the bottom types ESC [ 1 ; 5 C.',
-  'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J.',
+  'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J. calls.row and bytes.row count TN_ROW calls through TEC_SVC and the cells they pass. With --fallback every TN_ROW call returns TN_ENODV with carry, as on the serial terminal.',
   'pkExpand, pkSweep, pIndex, pPrior and pMove give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call. move is the cycles spent between pSwapTo and pFlush, which held the three pFlip reversals before increment 4, plus pMove. grew is the change in TextEnd, the encoded length difference.',
   'commit leaves the row after typeFirst, typeEnd, typeMid and backMid, so it holds two more characters. commitLonger types one character at the middle column and leaves the row, commitShorter rubs it out and leaves it, and commitSame types and rubs out a character and leaves it. Each leaves by Down. ROOM is the NEAR listing with 300 bytes free, enough to stage its longest row.',
   'run measures Ctrl-R from the key to edReady, on the document as opened and after typing and rubbing out a character on the middle row and leaving it by Down.',
   'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
-  'screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40 columns, LIFE and TEST at 80 and TEST\'s rows as LONGNAME at 32, all selected with CON VDP, with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, first changes on the top and bottom rows from a clean document and after Ctrl-S (typing, Backspace, Return and join), commits that respell a name on the top and bottom rows, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, Page Up and Page Down, a link error on and off the page, error and link messages dismissed by an arrow key, Shift selection across both page edges cleared by Escape, F1 and Shift-Tab, cut, copy and paste, a Find prompt longer than the width, and failed commits near capacity. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection, clipboard, change mark and title from the keys alone. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, the stored length of each visible row with the host\'s row, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
+  'screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40 columns, LIFE and TEST at 80 and TEST\'s rows as LONGNAME at 32, all selected with CON VDP, with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, first changes on the top and bottom rows from a clean document and after Ctrl-S (typing, Backspace, Return and join), commits that respell a name on the top and bottom rows, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, Page Up and Page Down, a link error on and off the page, error and link messages dismissed by an arrow key, Shift selection across both page edges cleared by Escape, F1 and Shift-Tab, cut, copy and paste, a Find prompt longer than the width, and failed commits near capacity. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. On a ROM at ABI 6.12 or later without --fallback, any key that changes the text of rows 2 to the height must make a TN_ROW call that writes cells, and the editor must end the walk with the row write in use. With --fallback or an earlier ROM the editor must make at most the one refused call. Each walk counts the cursor cells and reversed selected cells it checked and fails if any comparison missed the cursor or a walk with selections checked no reversed cell. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection, clipboard, change mark and title from the keys alone. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, the stored length of each visible row with the host\'s row, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
   'The release is BASE.COM pinned in Tecos test/inputs.json, installed over the BAZ.COM still on dist/starter.img. Each part ran twice in fresh sessions and the results were identical.']
 let failed=0
 for(const part of parts){
-  const [kind,doc,name]=part.split(':')
-  const fn={keys:()=>keysPart(doc,name),run:()=>runPart(doc),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
+  const [kind,doc,name,cols=40]=part.split(':')
+  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
   const t=Date.now()
   try{
     const a=fn(),b=fn()

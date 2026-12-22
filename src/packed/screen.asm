@@ -5,10 +5,11 @@ HShift    EQU   PageX
 PRow      EQU   Column
 
 ; Paint rows 2 to Height and note each
-; row's length, each after CR LF. The
-; top row stays while the
-; cursor is on its page. The cursor row
-; is drawn last, in its window.
+; row's length. Function 6 sends CR LF
+; before each row. The top row stays
+; while the cursor is on its page. The
+; cursor row is drawn last, in its
+; window.
 pShow:
   ld sp,BzStkTop
   call pGeom
@@ -23,7 +24,7 @@ pPaint:
   ld (PRow),a
   push hl
   ld de,Newline
-  call edMsg
+  call pAnsi
   pop hl
   push hl
   ld de,(Cursor)
@@ -46,7 +47,7 @@ pPaint:
   call pDraw
   pop af
   ld de,Normal
-  call nz,edMsg
+  call nz,pAnsi
 pBlank:
   pop hl
   call rowAfter
@@ -69,9 +70,7 @@ pPlace:
   ld hl,HShift
   cp (hl)
   jr nz,pRedraw
-  ld a,e
-  inc a
-  call edPos
+  call pPos
 pWait:
   call edKey
   cp 27
@@ -122,27 +121,30 @@ pRowOut:
   call pText
 pRowAt:
   push hl
-  ld a,1
-  call edPos
+  ld e,0
+  call pPos
   ld de,Erase
-  call edMsg
+  call pAnsi
   ld hl,(Cursor)
   call pMark
   pop hl
   push af
   call pClampAt
   ld a,(Row)
+  ld (PRow),a
   call pSet
   call pWin
   ld (HShift),a
   ld e,a
   ld d,0
   add hl,de
+  pop af
+  push af
   call pDraw
   pop af
   ret z
   ld de,Normal
-  jp edMsg
+  jp pAnsi
 
 ; A window start and E screen column
 ; for Pos. The window moves by half.
@@ -294,17 +296,24 @@ pDrain:
   jr z,pDrain
   ret
 
+; Draw the text at HL on screen row PRow
+; to its CR, cut to Width, a tab as a
+; space. A is 80h for a selected row.
+; Function 6 writes the text from the
+; cursor, which the caller has placed,
+; reversed by pMark's escape. TN_ROW
+; writes the whole row with bit 7 set
+; on the text and spaces after it.
 pDraw:
+  ld c,a         ; the reverse bit
   ld a,(Width)
   ld b,a
+  ld a,(RowOn)
+  or a
+  jr nz,pCells
 pChar:
-  ld a,(hl)
-  cp 13
+  call pByte
   ret z
-  cp 9
-  jr nz,pPut
-  ld a,32
-pPut:
   push hl
   push bc
   ld e,a
@@ -312,9 +321,87 @@ pPut:
   call 5
   pop bc
   pop hl
-  inc hl
   djnz pChar
   ret
+
+; The cells go to PkLine, where the text
+; may already lie: each byte is read
+; before its cell is written. B+1
+; spaces then reach the last column.
+pCells:
+  ld de,PkLine
+  push de
+pCell:
+  call pByte
+  jr z,pPad
+  or c
+  ld (de),a
+  inc de
+  djnz pCell
+pPad:
+  inc b
+  ld a,' '
+pPadCh:
+  ld (de),a
+  inc de
+  djnz pPadCh
+  pop hl
+  ld a,(PRow)
+  ld d,a
+  ld e,b         ; column 0
+  dec b          ; cut at the edge
+
+; TN_ROW: B cells from HL at screen row
+; D from 1, column E from 0. Once pNew's
+; call succeeds, a refusal needs a
+; program to have claimed the VDP, which
+; hides function 6 output too, or to
+; have changed the console. It leaves
+; function 6 for the rest of the session.
+pRowSvc:
+  dec d
+  ld c,31
+  call $BF40
+  ret nc
+  xor a
+  ld (RowOn),a
+  ret
+
+; The byte at HL as a cell, a tab as a
+; space, and HL past it. Z at the CR.
+pByte:
+  ld a,(hl)
+  inc hl
+  cp 13
+  ret z
+  cp 9
+  ret nz
+  add a,' '-9    ; NZ
+  ret
+
+; Place the cursor at column E from 0
+; of screen row Row.
+pPos:
+  ld a,(RowOn)
+  or a
+  ld a,e
+  jr nz,pPosRow
+  inc a
+  jp edPos
+
+pPosRow:
+  ld a,(Row)
+  ld d,a
+  ld b,0
+  jr pRowSvc
+
+; The escape sequence at DE, sent only
+; while function 6 draws the rows.
+pAnsi:
+  ld a,(RowOn)
+  or a
+  ret nz
+  jp edMsg
 
 ; HL at the length of screen row A.
 pSlot:
@@ -838,6 +925,8 @@ pAgain:
   jp pShow
 
 NavKey:   DB    0
+; Nonzero while TN_ROW draws the rows.
+RowOn:    DB    0
 KeyArg:   DB    0
 Unfin:    DB    "Unfinished line$"
 Dupl:     DB    "Duplicate label$"
