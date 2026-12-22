@@ -391,12 +391,13 @@ define:
   call patchH    ; The window's hook
                  ; finds the field
                  ; first.
-  ld c,(ix+PNEXT)
-
-; The next entry, before this one
-; is reused.
-
-  ld b,(ix+PNEXT+1)
+  push ix
+  pop hl
+  ld e,l         ; DE keeps the entry
+  ld d,h         ; for the free list.
+  ld c,(hl)
+  inc hl
+  ld b,(hl)
   ld hl,PFREE    ; The block goes back
                  ; on its free list.
   bit 7,(ix+PKIND)
@@ -404,8 +405,6 @@ define:
   ld hl,PFREES   ; A short one's own.
 
 .free:
-  push ix
-  pop de
   call linkHead
   jr .chain
 
@@ -417,6 +416,7 @@ define:
 ; the definition.
 
 patch:
+  push hl        ; Field address.
 
 ; Sign-extend the addend into DE.
 ; D supplies the sign byte for the
@@ -431,15 +431,11 @@ patch:
                  ; both upper bytes.
   ld hl,(DEFV)   ; Add it to the
                  ; symbol's value: C:HL.
-  ld a,l
-  add a,e
-  ld l,a         ; Low byte of the sum.
-  ld a,h
-  adc a,d        ; Middle byte, with
-                 ; carry.
-  ld h,a
+  add hl,de      ; Carry into the top
+                 ; byte of the sum.
   ld a,(DEFX)
   adc a,d        ; Top byte, with carry.
+  pop de         ; Field in memory.
   ld c,a
   or a           ; The sum must stay in
                  ; the word's range.
@@ -453,11 +449,6 @@ patch:
   jr z,.range
 
 .ok:
-
-; The field's memory place.
-
-  ld e,(ix+PADDR)
-  ld d,(ix+PADDR+1)
 
 ; The field's kind, tested by DEC A.
 
@@ -804,21 +795,17 @@ erUndef:
   ld (UNDEFR),hl
   inc hl
   inc hl
-  ld e,(hl)      ; The chain's head from
-                 ; the value word.
-  inc hl
-  ld d,(hl)
+  call nextHL    ; First link.
 
 .tail:
-  push de        ; IX walks the chain.
+  push hl        ; Keep the entry that
+  call nextHL    ; owns the link.
+  jr z,.last
+  pop de
+  jr .tail
+
+.last:
   pop ix
-  ld e,(ix+PNEXT)
-  ld d,(ix+PNEXT+1)
-  ld a,d
-  or e           ; A zero link is the
-                 ; first reference.
-  jr nz,.tail    ; Until an entry with
-                 ; no next.
   call atPlace   ; Point errors at that
                  ; first reference.
   jp erUnd

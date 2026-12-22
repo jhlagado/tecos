@@ -315,16 +315,7 @@ patchH:
 ; wFar needs this if the field is far.
 
   ld (WFAROFF),a
-  add hl,hl      ; Bit 15 and up, into a
-                 ; record number.
-  ld a,0
-  rla
-  ld l,h         ; Bits 7 to 15 of the
-                 ; offset.
-  ld h,a
-
-; wFar needs this if the field is far.
-
+  call recOf
   ld (WFARREC),hl
   or a           ; A record already
                  ; written means the
@@ -340,10 +331,6 @@ patchH:
   add hl,de      ; Memory is address
                  ; plus DELTA.
 
-; patch reads the field's place here.
-
-  ld (ix+PADDR),l
-  ld (ix+PADDR+1),h
   jp patch
 
 ; wFar patches a field in the file. A
@@ -377,8 +364,6 @@ wFar:
   ld l,a
   ld h,0
   add hl,de      ; DE is that memory.
-  ld (ix+PADDR),l
-  ld (ix+PADDR+1),h
   push hl
   call patch     ; Now the field holds
                  ; its value.
@@ -471,6 +456,17 @@ wcFile:
   ld hl,(WFARREC)
   ld c,FBRANW
   jp wRw
+
+; Divide a byte offset by 128. The
+; ninth record bit comes from carry.
+
+recOf:
+  add hl,hl
+  ld l,h
+  ld a,0
+  rla
+  ld h,a
+  ret
 
 ; wRecRd reads record WFARREC to the
 ; cursor. Returns DE at it.
@@ -599,21 +595,21 @@ outHook:
 
 outTail:
 
-; Whole records from the window's start?
+; Pad in place up to a record boundary.
 
-  ld a,(PTR)
-  sub LOW(IMAGE)    ; Offset in record.
+  ld hl,(PTR)
+
+.pad:
+  ld a,l
+  sub LOW(IMAGE)
   and RECLEN-1
   jr z,.go
-  ld hl,(PTR)    ; A zero pads the last
-                 ; record.
   ld (hl),0
   inc hl
-  ld (PTR),hl    ; The cursor moves past
-                 ; it.
-  jr outTail     ; On until whole.
+  jr .pad
 
 .go:
+  ld (PTR),hl
 
 ; Records from the window's start.
 

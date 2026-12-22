@@ -40,22 +40,17 @@ doIns:
 
   ld (WAITC),a   ; An instruction leaves
                  ; waiting labels code.
-  ld (OP1+OKND),a
 
-; So does the second's.
+; Clear kind, code, prefix and bare
+; flag in pairs before either operand.
 
-  ld (OP2+OKND),a
-
-; Register codes start at 0.
-
-  ld (OP1+OCODE),a
-  ld (OP2+OCODE),a
-
-; Neither operand has an index
-; prefix yet.
-
-  ld (OP1+OIXP),a
-  ld (OP2+OIXP),a
+  push hl
+  ld hl,0
+  ld (OP1+OKND),hl
+  ld (OP2+OKND),hl
+  ld (OP1+OIXP),hl
+  ld (OP2+OIXP),hl
+  pop hl
   call eolSk     ; An instruction may
                  ; have no operands.
   jr z,.match    ; None: go straight to
@@ -442,6 +437,15 @@ place:
                  ; bits 4-5 for place 3.
   ret
 
+; Load the operand word and test for
+; an unresolved symbol. NZ if pending.
+
+opVal:
+  ld l,(ix+OVAL)
+  ld h,(ix+OVAL+1)
+  bit 7,(ix+OVK)
+  ret
+
 ; disp emits the displacement of an
 ; indexed operand at the cursor, known
 ; or pending. JP (IX) and instructions
@@ -481,13 +485,8 @@ disp:
 
 ; Bit 7 of the kind: a forward value.
 
-  bit 7,(ix+OVK)
+  call opVal
   jr nz,.fwd
-  ld l,(ix+OVAL)
-
-; HL is the displacement.
-
-  ld h,(ix+OVAL+1)
   ld a,l
   rlca           ; Bit 7 of the low byte
                  ; goes to carry.
@@ -572,18 +571,12 @@ immed:
 
 ; Bit 7 of the kind: a forward value.
 
-  bit 7,(ix+OVK)
-  jr nz,.wfwd    ; A forward value waits
-                 ; in a pending entry.
-
-; The low byte first, as the Z80
-; reads it.
-
-  ld a,(ix+OVAL)
+  call opVal
+  jr nz,.wfwd
+  ld a,l
   ld (de),a
-  inc de         ; The high byte
-                 ; follows.
-  ld a,(ix+OVAL+1)
+  inc de
+  ld a,h
   ld (de),a
   dec de         ; DE back at the field
                  ; for a driver's mark.
@@ -660,13 +653,8 @@ relFld:
 
 ; Bit 7 of the kind: a forward target.
 
-  bit 7,(ix+OVK)
+  call opVal
   jr nz,.fwd
-  ld l,(ix+OVAL)
-
-; HL is the target address.
-
-  ld h,(ix+OVAL+1)
   push de        ; The field waits.
   push hl        ; The target waits.
   call here      ; DE is the field's own

@@ -44,11 +44,10 @@ TxtDbgW:
 TxtDbg:
   DB "TBG"
 
-; dbgPut adds A to the file. A full
-; record goes to the work file; DBGBUF
-; ends page 0, so a low byte of zero
-; shows when it is full. Keeps all
-; registers but A and the flags.
+; TBG and HEX run in sequence. Both
+; buffers end a page. Page zero is
+; TBG, the source window is HEX.
+; Append A, keeping BC, DE and HL.
 
 dbgPut:
   push hl
@@ -66,22 +65,26 @@ dbgFlush:
                  ; the write.
   push de
   push bc
-  ld de,DBGBUF
-  ld (DBGP),de   ; The buffer starts
-                 ; again.
-  call dma       ; The record is sent
-                 ; from the buffer's
-                 ; start.
-  ld de,DBGFCB
-  ld c,FBWRITE   ; Sequential, after the
-                 ; last record.
-  call wBdos
-  or a           ; Non-zero: the disk is
-                 ; full.
-  jp nz,erDisk
-  ld hl,(DBRECS)    ; One more record.
+  ld de,(DBGP)
+  ld e,LOW(DBGBUF)
+  ld (DBGP),de
+  ld a,d
+  or a
+  ld hl,TMPFCB
+  jr nz,.write
+  ld hl,(DBRECS)    ; Count TBG only.
   inc hl
   ld (DBRECS),hl
+  ld hl,DBGFCB
+
+.write:
+  push hl
+  call dma
+  pop de
+  ld c,FBWRITE
+  call wBdos
+  or a
+  jp nz,erDisk
   pop bc         ; The caller's
                  ; registers are
                  ; unchanged.

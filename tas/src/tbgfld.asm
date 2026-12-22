@@ -642,11 +642,7 @@ fdHex:
   pop af
 
 .nib:
-  and $0F
-  add a,$90
-  daa
-  adc a,$40
-  daa
+  call hexDigit
   jp fdByte
 
 ; fdDec adds HL in decimal.

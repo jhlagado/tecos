@@ -12,9 +12,7 @@
 ; an operand.
 
 oper:
-  xor a          ; Each operand starts
-                 ; clear.
-  ld (ix+OBARE),a
+  xor a
   ld (ix+OVK),a
   call skipB     ; HL at its first byte.
   cp '('         ; Brackets have their

@@ -79,12 +79,22 @@ outMk:
   call workNm
   call clr24     ; Clear extent and
                  ; random record fields.
+
+newWork:
   call tDel      ; A stale work file
                  ; would block the make.
   call tMake     ; A fresh, empty work
                  ; file.
   inc a          ; FFh: no directory
                  ; entry free.
+  jp z,erDisk
+  ret
+
+; Close the current work file.
+
+closeTmp:
+  call tbd0
+  inc a
   jp z,erDisk
   ret
 
@@ -99,10 +109,7 @@ outMk:
 ; success is printed.
 
 outClose:
-  call tbd0      ; Closes the work file.
-  inc a          ; FFh: the close
-                 ; failed.
-  jp z,erDisk
+  call closeTmp
   ld a,(HEXMODE)
   or a
   call nz,hxWrite

@@ -235,17 +235,12 @@ opSub:
 
 addSub:
   call byteOp
-  ld a,(VL+2)    ; Left sign against the
-                 ; other sign.
-  xor c          ; Different signs
-                 ; cannot overflow.
-  ret m
-  ld a,(VL+2)    ; Same input signs:
-                 ; compare with the
-                 ; result.
-  ld hl,VR+2
-  xor (hl)       ; Same sign kept: no
-                 ; overflow.
+  ld a,(VL+2)
+  ld b,a
+  xor c          ; Unlike signs cannot
+  ret m          ; overflow.
+  ld a,(VR+2)
+  xor b          ; Same result sign?
   ret p
   jp erRng
 
@@ -516,11 +511,11 @@ opRem:
 ; by zero is refused.
 
 divide:
-  ld hl,(VR)
-  ld a,h         ; Is the divisor zero,
-                 ; in all three bytes?
-  or l
-  ld hl,VR+2
+  ld hl,VR
+  ld a,(hl)
+  inc hl
+  or (hl)
+  inc hl
   or (hl)
   jp z,erDiv0
   call absV      ; Divide magnitudes;
