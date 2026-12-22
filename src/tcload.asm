@@ -371,6 +371,7 @@ file:
 ; failed save or an in-place save.
 
 run:
+  call clear     ; the panel off
   call mine      ; CY: view only
   ld a,(Mode)
   jr nc,.any

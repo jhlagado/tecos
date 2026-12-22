@@ -850,6 +850,10 @@ markAt:
 ; HL = cursor, DE = count and BC = top
 ; of IX's panel.
 
+panK:
+  ld a,(LastB)
+  ld (Quick),a   ; tall: a quick draw
+
 panLd:
   ld l,(ix+PCUR)
   ld h,(ix+PCUR+1)
@@ -863,7 +867,7 @@ panLd:
 ; and a top row in BC for panFix.
 
 upKey:
-  call panLd
+  call panK
   ld a,h
   or l
   ret z          ; at the first
@@ -880,7 +884,7 @@ markKey:
   ld (hl),a
 
 downKey:
-  call panLd
+  call panK
   inc hl
   or a
   sbc hl,de
@@ -905,22 +909,19 @@ pgDnKey:
   ld a,d
   or e
   ret z          ; no files
+  ld a,(Page)
+
+.pg:
   inc hl
-  inc hl
-  inc hl
-  inc hl
+  inc bc
+  dec a
+  jr nz,.pg      ; a page on
   or a
   sbc hl,de
   add hl,de
-  jr c,.room
+  jr c,panFix
   ex de,hl
   dec hl         ; the last file
-
-.room:
-  inc bc
-  inc bc
-  inc bc
-  inc bc
   jr panFix
 
 homeKey:
@@ -942,7 +943,7 @@ endKey:
 ; Store cursor HL with a top row that
 ; keeps it in view, the screen full
 ; where the files allow: at most the
-; count less four, then moved to the
+; count less a page, then moved to the
 ; cursor.
 
 panFix:
@@ -967,15 +968,20 @@ panFix:
   ld a,h
   or a
   jr nz,.down
-  ld a,l
-  cp 4
-  jr c,.store    ; on the screen
+  ld a,(Page)
+  dec a
+  cp l
+  jr nc,.store   ; on the screen
 
 .down:
-  ld hl,-3
+  ld a,(Page)
+  neg
+  ld l,a
+  ld h,$FF
+  inc hl
   add hl,de
   ld b,h
-  ld c,l         ; cursor on row 3
+  ld c,l         ; on the last row
   jr .store
 
 .up:
@@ -989,71 +995,18 @@ panFix:
   ld (ix+PTOP+1),b
   ret
 
-; HL less four, or zero. Changes DE.
+; HL less a page, or zero. Changes A
+; and DE.
 
 less4:
-  ld de,-4
+  ld a,(Page)
+  neg
+  ld e,a
+  ld d,$FF       ; minus a page
   add hl,de
   ret c
   ld hl,0
   ret
-
-; Build the four rows in Scr, add the
-; orientation or a note as Shown says
-; and send them through TN_LCD.
-
-draw:
-  call clrScr
-  ld a,(ix+PCNT)
-  or (ix+PCNT+1)
-  jr nz,.files
-  ld a,(ix+PSCN)    ; no rows: its note
-  ld de,Scr+1
-  call note
-  jr .over
-
-.files:
-  ld l,(ix+PTOP)
-  ld h,(ix+PTOP+1)
-  ld de,Scr
-  ld b,4
-
-.row:
-  push bc
-  push hl
-  push de
-  call drawRow
-  pop hl
-  ld de,20
-  add hl,de
-  ex de,hl       ; the next row
-  pop hl
-  inc hl         ; the next file
-  pop bc
-  djnz .row
-
-.over:
-  ld a,(Shown)
-  cp NREAD
-  jr c,.ori
-  ld hl,Scr+60
-  ld b,20
-  call fill
-  ld de,Scr+61
-  call note      ; on the bottom row
-  call remains   ; any copy left
-  jr lcdOut
-
-.ori:
-  or a
-  call nz,orient
-
-; Scr's four rows to the LCD.
-
-lcdOut:
-  ld hl,Scr
-  ld bc,4        ; rows 0 to 3
-  jp rowsOut
 
 ; Row DE for file HL of IX's panel: one
 ; marker, NAME.EXT in twelve cells, a
@@ -1094,6 +1047,17 @@ drawRow:
 
 .put:
   ld hl,(RowPtr)
+  cp 6
+  jr nz,.one     ; not both
+  ld a,(Term)
+  or a
+  ld a,6
+  jr z,.one      ; the LCD's glyph
+  ld (hl),4
+  inc hl
+  ld a,2         ; > then *
+
+.one:
   ld (hl),a
   inc hl
   ex (sp),hl     ; keep the name cells
@@ -1538,6 +1502,7 @@ VolMsg:   DB    "CMDR: no volume"
 %INCLUDE "tcfind.asm"
 %INCLUDE "tcscr.asm"
 %INCLUDE "tcnew.asm"
+%INCLUDE "tctall.asm"
 %INCLUDE "tced.inc"
   DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

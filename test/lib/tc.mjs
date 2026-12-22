@@ -395,3 +395,61 @@ export function plant(image, d, name, raw) {
   const key = Buffer.from(raw, "latin1");
   for (const e of v.find(name).entries) v.entry(e.index).set(key, 1);
 }
+
+/** Panel N's record counts in listed order, from its table. */
+function records(m, n) {
+  const base = tcSym(n ? "PAN1" : "PAN0");
+  const tab = m.read(base + tcSym("PTAB")) | (m.read(base + tcSym("PTAB") + 1) << 8);
+  return names(m, n).map((_, i) => {
+    const at = tab + 14 * i + 11;
+    return m.read(at) | (m.read(at + 1) << 8) | (m.read(at + 2) << 16);
+  });
+}
+
+/** Panel N's volume as the bottom row names it: marker, drive and label. */
+function volLabel(m, n, active, term) {
+  const base = tcSym(n ? "PAN1" : "PAN0");
+  const label = String.fromCharCode(...Array.from({ length: 11 }, (_, k) => m.read(base + tcSym("PLBL") + k))).trim();
+  return `${active ? (term ? ">" : "→") : " "}${String.fromCharCode(65 + m.read(base + tcSym("PDRV")))}:${label}`;
+}
+
+/**
+ * The browser's panel as M's display should show it, row by row with
+ * trailing spaces trimmed: Height rows on a terminal, the LCD's four with
+ * its glyphs as rows() names them. File rows from the active panel's top,
+ * the cursor ">" and a mark "*" ("+" on the LCD), both as ">*" on a
+ * terminal with the name one cell on, the size ending in column 19. On a
+ * tall panel the row above the bottom one is blank and the bottom row holds
+ * the volumes, or a note when one shows: NOTE, or the one Shown names.
+ * On the LCD the bottom row holds the volumes only when the orientation
+ * shows, or the note.
+ */
+export function panelRows(m, note) {
+  const n = m.read(tcSym("ACTIVE"));
+  const term = m.read(tcSym("TERM")) !== 0;
+  const height = m.read(tcSym("HEIGHT"));
+  const page = height === 4 ? 4 : height - 2;
+  const list = names(m, n), recs = records(m, n), marked = new Set(marks(m, n));
+  const { cursor, top } = panel(m, n);
+  const row = (i) => {
+    if (i >= list.length) return "";
+    const cur = i === cursor, mark = marked.has(i);
+    const lead = term ? (cur && mark ? ">*" : cur ? ">" : mark ? "*" : " ") : cur && mark ? "*" : cur ? ">" : mark ? "+" : " ";
+    const r = recs[i];
+    const size = r < 7813 ? String(r * 128) : `${Math.ceil(r / 8)}K`;
+    return `${lead}${list[i]}`.padEnd(20 - size.length) + size;
+  };
+  const out = Array.from({ length: page }, (_, r) => row(top + r));
+  const left = volLabel(m, 0, n === 0, term), right = volLabel(m, 1, n === 1, term);
+  const vols = left + right.padStart(20 - left.length);
+  const shown = m.read(tcSym("SHOWN"));
+  const at = tcSym("NOTES") + 10 * shown;
+  if (note === undefined && shown >= tcSym("NREAD")) note = noteRow(String.fromCharCode(...Array.from({ length: 10 }, (_, k) => m.read(at + k))).trim());
+  const bottom = note ?? vols;
+  if (height === 4) {
+    if (note !== undefined || shown === 1) out[3] = bottom;
+  } else {
+    out.push("", bottom);
+  }
+  return out.map((l) => l?.trimEnd());
+}

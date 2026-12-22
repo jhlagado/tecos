@@ -9,8 +9,9 @@
 
 FF        EQU   12
 
-; The display chosen from INFO: Term
-; and the terminal's size in Size.
+; The display chosen from INFO: Term,
+; the terminal's size in Size and the
+; panel's rows in Height.
 
 scrSet:
   ld c,TN_INFO
@@ -18,9 +19,32 @@ scrSet:
   ld (Size),hl   ; columns, then rows
   xor a
   ld (CurOn),a   ; no editor's cursor
+  ld (Quick),a   ; every band
   ld a,b
   and HWBGLCD+HWBVDC
   ld (Term),a
+  ld a,h         ; a terminal's rows
+  jr nz,.t
+  ld a,4         ; the LCD's
+
+.t:
+  and $FC        ; whole bands of rows
+  ld (Height),a
+
+; Page and LastB from Height: one band
+; pages by 4, more by the rows less 2.
+; Changes A.
+
+pgSet:
+  ld a,(Height)
+  sub 4
+  ld (LastB),a   ; the last band's row
+  jr nz,.pg
+  ld a,2         ; one band: page 4
+
+.pg:
+  add a,2
+  ld (Page),a
   ret
 
 ; C rows of 20 bytes from HL to the
@@ -39,6 +63,8 @@ rowsOut:
 
 rowsD:
   ld (XLim),a
+  ld a,$FF
+  ld (LastTop+1),a  ; not the panel
   ld a,(Term)
   or a
   jr nz,tRows
@@ -142,7 +168,7 @@ tRows:
   dec e          ; and column
   jr tAt
 
-GlyTx:    DB    "^v+.>.*."
+GlyTx:    DB    "^v*.>.*."
 
 ; The cursor to row A, column E. On
 ; the terminal it is the editor's and

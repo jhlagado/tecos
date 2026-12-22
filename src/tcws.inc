@@ -102,12 +102,33 @@ Size      EQU   Term+1
 CurOn     EQU   Size+2
 XLim      EQU   CurOn+1
 
+; The panel's rows, a multiple of 4,
+; the band being drawn, the row of the
+; last band and the rows a page moves.
+
+Height    EQU   XLim+1
+Band      EQU   Height+1
+LastB     EQU   Band+1
+Page      EQU   LastB+1
+
+; The partial redraw: Quick set by a
+; move on a tall panel, the bands to
+; send, and the cursor and top last
+; drawn in the panel's order, LastTop
+; FFxxh once anything else is sent.
+
+Quick     EQU   Page+1
+OldB      EQU   Quick+1
+NewB      EQU   OldB+1
+LastCur   EQU   NewB+1
+LastTop   EQU   LastCur+2
+
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with
 ; TN_ROW on the GLCD or the VDP, in
 ; test/tc-term.test.mjs's tour.
 
-EdMode    EQU   XLim+1
+EdMode    EQU   LastTop+2
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1

@@ -14,6 +14,8 @@
 ; loads and lasts until F7 returns.
 
 volKey:
+  ld a,4
+  ld (Page),a    ; the picker's page
   xor a          ; from the first
 
 ; Each row 16 bytes: the descriptor's
@@ -128,9 +130,11 @@ volKey:
   ld (Shown),a
   ret
 
-; IX: the active panel's record.
+; IX: the active panel's record, and
+; the page the panels move by.
 
 act:
+  call pgSet     ; the picker's undone
   ld ix,Pan0
   ld a,(Active)
   or a
