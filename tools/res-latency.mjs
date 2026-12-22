@@ -2,6 +2,8 @@
 // node tools/res-latency.mjs TECOS OUT.json [--fallback] [part ...]
 // Parts: keys:DOC:EDITOR[:COLUMNS] (DOC is TEST, LIFE, BOUNCE, NEAR or
 // ROOM, EDITOR release or packed, COLUMNS 40 unless given), run:DOC,
+// acts:DOC[:COLUMNS] (keys that need little or no drawing, and work on
+// several rows),
 // open, expand, prior, find, defects. --fallback makes every TN_ROW call
 // return TN_ENODV, as on the serial terminal or with the VDP claimed.
 // Each part runs twice in fresh sessions, must match, and is merged
@@ -283,6 +285,68 @@ function keysPart(doc,name,cols){
 
 // Ctrl-R to edReady, on the document as opened and after a commit
 // that leaves the middle row as it was.
+// Keys that change little of the page, and work on several rows. clears
+// and pages count what was painted. Save, Find and Replace run from the
+// Return that ends the prompt, Save including the card. Samples share a
+// session where the last one leaves the document and page as they were.
+function actsPart(doc,cols){
+  const t=rowsOf(doc),r={rows:t.length}
+  const at=t.length>>1,head=i=>/^\d+ \w+/.exec(t[i])[0]
+  const start=(row=0,name=doc,file=fileOf(doc))=>{
+    const e=session('packed',{[name+'.BAS']:file},name,cols)
+    for(let i=0;i<row;i++)e.key(K.down)
+    r.geometry=e.geometry
+    return e
+  }
+  const take=(e,label,k,stop)=>{
+    const was=e.rows.pages,v=e.key(k,true,stop)
+    r[label]={...v,pages:e.rows.pages-was}
+  }
+  // Type a prompt's reply up to its Return.
+  const reply=(e,k,text)=>{e.key(k);if(text)e.key(text)}
+  let e=start(at)
+  take(e,'tabClean','\t')
+  take(e,'ctrlKClean','\x0b')
+  take(e,'pasteEmpty','\x16')
+  take(e,'shiftDownFirst',WALK.shiftDown)
+  take(e,'shiftDown',WALK.shiftDown)
+  take(e,'shiftUp',WALK.shiftUp)
+  e.key(K.esc);e.key(K.up)
+  take(e,'shiftUpFirst',WALK.shiftUp);take(e,'shiftUpMore',WALK.shiftUp);take(e,'shiftBack',WALK.shiftDown)
+  e.key(K.esc);e.key(K.down)
+  reply(e,K.find,'QZQZ');e.send('\r')
+  e.run(()=>e.m.pc===e.s.PDISMISS,1e9,'miss')
+  e.run(()=>!e.m.pending.length&&e.idle(),1e8,'message');take(e,'dismiss',' ')
+  reply(e,'\x13','OUT.BAS');take(e,'save','\r')
+  // The changed row again for each key, one character longer each time.
+  const change=()=>{e.key(K.end);e.key('x')}
+  change();take(e,'tabChanged','\t')
+  change();take(e,'ctrlKChanged','\x0b')
+  change();reply(e,'\x13','OUT.BAS');take(e,'saveChanged','\r')
+  change();take(e,'copyChanged',WALK.copy)
+  e.key(K.home);for(let i=0;i<6;i++)e.key(K.right)
+  e.key('z');take(e,'typeMid','z');take(e,'backMid',K.bs)
+  // Twenty rows, copied, cut and pasted back.
+  e=start();for(let i=0;i<2;i++)e.key(WALK.shiftDown)
+  take(e,'copy3',WALK.copy)
+  for(let i=2;i<19;i++)e.key(WALK.shiftDown)
+  take(e,'copy20',WALK.copy);take(e,'cut20','\x18');take(e,'paste20','\x16')
+  // Find and Replace from the top of the document.
+  e=start();reply(e,K.find,head(5));take(e,'findOnPage','\r');r.findOnPage.row=e.where().text.slice(0,24)
+  for(let i=0;i<5;i++)e.key(K.up)
+  e.key(K.home);reply(e,'\x14',head(5));e.key('\r');e.key(head(5)+' ');take(e,'replaceOnPage','\r')
+  for(let i=0;i<5;i++)e.key(K.up)
+  e.key(K.home);reply(e,K.find,head(t.length-3));take(e,'findOffPage','\r');r.findOffPage.row=e.where().text.slice(0,24)
+  // A type directive makes Run scan every row again after any edit.
+  const typed=Buffer.from('1 DEFINT Q\r\n'+fileOf(doc).toString('latin1'),'latin1')
+  for(const edit of [false,true]){
+    e=start(at,'TYPED',typed)
+    if(edit){e.key('z');e.key(K.bs);e.key(K.down)}
+    take(e,edit?'runTypedEdited':'runTyped','\x12',()=>e.m.pc===e.s.EDREADY)
+  }
+  return r
+}
+
 function runPart(doc){
   const out={}
   for(const label of ['clean','afterCommit']){
@@ -1294,13 +1358,14 @@ report.method=[
   'commit leaves the row after typeFirst, typeEnd, typeMid and backMid, so it holds two more characters. commitLonger types one character at the middle column and leaves the row, commitShorter rubs it out and leaves it, and commitSame types and rubs out a character and leaves it. Each leaves by Down. ROOM is the NEAR listing with 300 bytes free, enough to stage its longest row.',
   'open runs from the entry to edLoad to the first wait for a key with the page drawn, and includes reading the card. pkStage and pkExpand give the cycles in the scanner and the expander.',
   'run measures Ctrl-R from the key to edReady, on the document as opened and after typing and rubbing out a character on the middle row and leaving it by Down.',
+  'acts holds keys that need little drawing and work on several rows, on the middle row unless named. tab and ctrlK are unassigned control keys. Clean and Changed say whether the row held an edit. shiftDownFirst sets the anchor, shiftDown extends and shiftUp gives a row back. copy3 copies three rows and copy20, cut20 and paste20 take the first twenty. save, find and replace run from the Return that ends the prompt, and save includes the card. findOnPage and replaceOnPage find row 6 from the top row, and findOffPage a row near the end. dismiss runs from the key that dismisses No match. runTyped is Ctrl-R to edReady with DEFINT Q added as the first row, and runTypedEdited after typing and rubbing out one character. pages counts page paints.',
   'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
   'screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40 columns, LIFE and TEST at 80 and TEST\'s rows as LONGNAME at 32, all selected with CON VDP, with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, first changes on the top and bottom rows from a clean document and after Ctrl-S (typing, Backspace, Return and join), commits that respell a name on the top and bottom rows, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, Page Up and Page Down, a link error on and off the page, error and link messages dismissed by an arrow key, Shift selection across both page edges cleared by Escape, F1 and Shift-Tab, cut, copy and paste, a Find prompt longer than the width, and failed commits near capacity. Return and join are made within and at both ends of the row on the top, middle and bottom rows of the page and on every part of TEST, and may not repaint the page. Delete, Insert, F5 and Alt-Up clear a selection, and F1, Delete, Up and Shift-Tab type nothing at the Find, With and Save prompts. During page paints keys are pressed for 40 ms, or 60 ms with TN_ROW refused, whether or not they are polled, from the moment the paint reaches a chosen row, and must stop it, be handled in order and leave the page the host expects. stopped counts the paints a key stopped. rowCalls.longest is the most cycles from the start of drawing a page row to the next look for a key. With TN_ROW refused it is over 40 ms at 80 columns, so a shorter press can be missed. In NEAR a key pressed during a failing commit must leave its message up. RUNS runs a program that leaves reverse video on, has TN_ROW refused from the start of a second run until a third, then selects the serial console during a fourth, after which the bytes sent to the serial line are drawn by a separate VT102 model that starts full of reversed marks with a scroll region set. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. On a ROM at ABI 6.12 or later without --fallback, any key that changes the text of rows 2 to the height must make a TN_ROW call that writes cells, and the editor must end the walk with the row write in use. With --fallback or an earlier ROM no refused call may carry cells, and there may be at most one for each paint of the title and page. Each walk counts the cursor cells and reversed selected cells it checked and fails if any comparison missed the cursor or a walk with selections checked no reversed cell. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection, clipboard, change mark and title from the keys alone. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, the stored length of each visible row with the host\'s row, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
   'The release is BASE.COM pinned in Tecos test/inputs.json, written to the BASIC volume over any BASE.COM the starter carries. Each part ran twice in fresh sessions and the results were identical.']
 let failed=0
 for(const part of parts){
   const [kind,doc,name,cols=40]=part.split(':')
-  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),open:openPart,expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:()=>screenPart(doc&&[doc,+(name??40)])}[kind]
+  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),acts:()=>actsPart(doc,+(name??40)),open:openPart,expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:()=>screenPart(doc&&[doc,+(name??40)])}[kind]
   const t=Date.now()
   try{
     const a=fn(),b=fn()
@@ -1311,7 +1376,8 @@ for(const part of parts){
       delete a.geometry
       ;(report.keys??={})[doc]??={}
       report.keys[doc][name]=a
-    }else if(kind==='run')(report.run??={})[doc]=a
+    }else if(kind==='acts')((report.acts??={})[a.geometry.cols]??={})[doc]=a
+    else if(kind==='run')(report.run??={})[doc]=a
     else if(kind==='screen')report.screen={...report.screen,...a}
     else report[kind]=a
     writeFileSync(out,JSON.stringify(report,null,1)+'\n')
