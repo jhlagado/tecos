@@ -18,7 +18,7 @@ export function resident() {
     // A continuation that never comes reads as 255, a final byte, so an
     // Escape alone or with another key goes to pEscape.
     const keys=quick.slice(quick.indexOf('edMore:'),quick.indexOf('edArrow:'))
-      .replaceAll('edWait','pWait').replace('jr edArrow','jp edArrow')
+      .replaceAll('edWait','pEscape').replace('jr edArrow','jp edArrow')
       .replace('  djnz edPoll\n  jp edShow','  djnz edPoll\n  dec a\n  ret')
       .replace("  cp 'O'\n  jp nz,edShow","  cp 'O'\n  jp nz,pEscape")
     assert(keys.includes('dec a\n  ret')&&keys.includes('jp nz,pEscape'))
@@ -230,13 +230,13 @@ edPos:`)
   ld a,(de)
   cp '$'
   ret z
-  push de
-  ld e,a
-  ld c,6
-  call 5
-  pop de
+  call pOut
   inc de
   jr edMsg`)
+    // The row being drawn, which the cursor's row is copied to.
+    patch('editor','  ld de,DecBuf\n  ld a,(Row)','  ld de,DecBuf\n  ld a,(Column)')
+    // ESC O and a letter is a key, as ESC [ is.
+    patch('editor',"  call getRead\n  cp '['","  call getRead\n  cp 'O'\n  jr z,getSeq\n  cp '['")
     patch('editor',/^MsgBad:.*\n/m,'')
     patch('editor',/^ScanPtr:.*\n/m,'')
     patch('editor',/edCheck:[^]*?edReset:/,'edReset:')
@@ -246,7 +246,6 @@ edPos:`)
   call pFault
 edDone:`)
     patch('editor','  call ioFinish\n  ld de,Ready','  call pReturn\n  call ioFinish\n  ld de,Ready')
-    patch('editor','  jr z,edPause\n  jp edShow','  jr z,edPause\n  jp pAgain')
     // Errors and prompts use the title row, cut to the width, and the
     // key that dismisses a message is read whole.
     patch('editor','  push de\n  ld de,Newline\n  call edMsg\n  pop de\n  call edMsg\n  call edKey','  call pNote\n  call pDismiss')
@@ -291,7 +290,7 @@ bcAt:`)
     const bytes=readFileSync(join(dir,'out')),s=JSON.parse(readFileSync(join(dir,'map')))
     assert(s.FILEEND<=s.DRAFT)
     assert(s.PKCANON+768<=s.PKTOP&&s.PKLENS===s.PKTOP+2)
-    assert(s.PKLENS+24<=s.BZSTKTOP-512)
+    assert(s.PKLENS+47<=s.BZSTKTOP-512)
     assert.equal(bytes.length,s.FILEEND-256)
     return {s,bytes}
   })

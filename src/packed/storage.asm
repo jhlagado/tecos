@@ -1,25 +1,7 @@
 ; Empty document always has one row.
 ; Draft, transaction backup and search
 ; fields share the idle runtime stack.
-; A build returns here, so reset any
-; scroll region first.
 pNew:
-  ld de,Region
-  call edMsg
-
-; TN_ROW draws the rows from ABI 6.12 if
-; a first call, placing the cursor at
-; the home cell, succeeds. Serial, a
-; claimed VDP or an earlier ROM leaves
-; function 6.
-  ld a,($C007)   ; ABIMIN
-  cp 12
-  ccf
-  sbc a,a
-  ld (RowOn),a   ; FFh from 6.12
-  ld de,$0100    ; row 1, column 0
-  ld b,e         ; no cells
-  call nz,pRowSvc
   call pkInit
   ld hl,TextBase
   ld (Cursor),hl

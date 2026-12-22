@@ -144,9 +144,8 @@ pClamp:
   ld hl,Draft
 pClampAt:
   call pLength
+pFitLen:
   ld (Len),a
-pFit:
-  ld a,(Len)
   ld b,a
   ld a,(Pos)
   cp b
@@ -177,8 +176,7 @@ pInsert:
   call pAppend
   ld a,1
   ld (Pos),a
-  call pSwap
-  jp pShow
+  jp pDrop
 pOrd:
   call pEdit
   ld a,(Len)
@@ -277,9 +275,18 @@ pJoinCh:
   call pStage
   call pAppend
   call pSwap
+  call pStar
   ld a,(GoCol)
   ld (Pos),a
-  jp pShow
+
+; On the top row the joined row takes
+; its place. Elsewhere remove the row.
+  ld hl,Row
+  ld a,(hl)
+  cp 2
+  jp z,pRedraw
+  dec (hl)
+  jp pClose
 
 pSplit:
   ld hl,(Anchor)
@@ -302,23 +309,23 @@ pSplit:
   call pAppend
   call pSwap
 
-; On the bottom row redraw the first
-; half, mark the title and scroll up to
-; the second.
+; Redraw the first half in its place and
+; open a row for the second, or scroll
+; up to it from the bottom row.
   xor a
   ld (Pos),a
+  call pRowOut
+  call pStar
+  ld hl,(Cursor)
+  call rowAfter
+  ld (Cursor),hl
   ld a,(Height)
   ld hl,Row
   cp (hl)
-  push af
-  call z,pRowOut
-  ld hl,(Cursor)
-  call rowAfter
-  pop af
-  jp nz,pGo
-  ld (Cursor),hl
-  call pStar
-  jp pScrUp
+  jp z,pScrUp
+  inc (hl)
+  ld a,(hl)
+  jp pOpen
 
 ; Go to a physical row or reject an
 ; invalid compiler reply.

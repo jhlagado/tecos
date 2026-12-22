@@ -22,37 +22,37 @@ pBounds:
   pop bc
   pop hl
   ret
-; A=80h and NZ, after any reverse video
-; escape, when the row at HL is
-; selected. Otherwise A=0 and Z.
+; A=80h if the row at HL is selected,
+; otherwise 0.
 pMark:
   ld de,(Anchor)
   ld a,d
   or e
   ret z
+  call pInSel
+  sbc a,a
+  and $80
+  ret
+
+; Carry if HL is in [Low,High). HL kept.
+pInSel:
   ld de,(Low)
   or a
   sbc hl,de
-  jr c,pUnmark
   add hl,de
+  ccf
+  ret nc
   ld de,(High)
   or a
   sbc hl,de
-  jr nc,pUnmark
-  ld de,Reverse
-  call pAnsi
-  ld a,$80
-  or a
-  ret
-pUnmark:
-  xor a
+  add hl,de
   ret
 
 ; Count ASCII bytes before replacing
 ; the clipboard at the TPA ceiling.
 pYank:
   call pCopyAll
-  jp pShow
+  jp pPage
 pCut:
   call pCopyAll
   jr pDelete
@@ -89,10 +89,12 @@ pRemove:
   ld hl,(GoBack)
   ld (LowBack),hl
   call pSwapTo
-  jp pShow
+  jr pRemade
 pDrop:
   call pSwap
-  jp pShow
+pRemade:
+  call pStar
+  jp pPage
 
 ; Staging arms the retry for pkReloc.
 ; No sweep helps the clipboard fit.
@@ -159,7 +161,7 @@ pPaste:
   ld de,(6)
   or a
   sbc hl,de
-  jp z,pShow
+  jp z,pPage
   call pRange
   ld hl,(Anchor)
   ld a,h
@@ -284,7 +286,8 @@ pHit:
   add a,l
   ld (Pos),a
   ld hl,(HitRow)
-  jp pGo
+  ld (Cursor),hl
+  jp pShow
 pSubst:
   ld b,l
   ld a,(FindLen)

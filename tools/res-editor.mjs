@@ -32,6 +32,11 @@ const {m,disk}=boot({'BASE.COM':base,
   'T.BAS':Buffer.from('10 PRINT "HI"\r\n20 END\x1a')})
 const word=p=>m.read(p)+256*m.read(p+1)
 const name=pc=>Object.entries(s).find(([,v])=>v===pc)?.[0]
+// The pause has discarded waiting keys and reads the one to dismiss it.
+function paused(){
+  const sp=m.cpu.cpu.sp
+  return m.pc===s.EDKEY&&word(sp)>s.PDISMISS&&word(sp)<=s.PDRAIN&&word(sp+2)===s.EDPAUSE+3
+}
 function keys(text,stop=s.EDKEY){
   const start=m.output.length
   m.type(text)
@@ -40,8 +45,7 @@ function keys(text,stop=s.EDKEY){
     // Output through function 6 polls no keys, so the pause can
     // already be waiting in edKey when the typed key is released.
     // The pause reads its key through pDismiss.
-    const paused=()=>stop===s.EDPAUSE&&m.pc===s.EDKEY&&word(m.cpu.cpu.sp)===s.PDISMISS+3&&word(m.cpu.cpu.sp+2)===s.EDPAUSE+3
-    m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12||paused(),100e6,'keys '+text)
+    m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12||stop===s.EDPAUSE&&paused(),100e6,'keys '+text)
   }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
   const out=m.text(start)
   if(process.env.TRACE)console.log(JSON.stringify([text,word(s.CURSOR),word(s.TEXTEND),m.read(s.LEN),out.slice(-120)]))
@@ -180,7 +184,12 @@ assert.equal(word(m.pc+1),s.IOFILE)
 m.cpu.cpu.a=255
 m.cpu.cpu.pc+=3
 m.runUntil(()=>m.pc===s.EDERROR,1e6,'rename error')
-assert.match(keys(' '),/FILE I\/O/)
+// A key pressed before the message shows is discarded. The next one
+// dismisses it.
+const unseen=keys(' ')
+assert.match(unseen,/FILE I\/O/)
+assert.doesNotMatch(unseen,/CLOSE\.BAS/)
+assert.match(keys(' '),/CLOSE\.BAS/)
 assert.deepEqual([draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)],before)
 assert.match(keys('\x12',s.EDPAUSE),/Edit/)
 keys(' ')
@@ -189,7 +198,7 @@ press('\x12',s.RUNLINE,5e6,'loop')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,true)
 m.runUntil(()=>m.pc===s.BRSTOP,5e6,'break')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,false)
-m.runUntil(()=>m.pc===s.EDPAUSE,5e6,'back')
+m.runUntil(paused,5e6,'back')
 keys(' ')
 assert.equal(draft(),'10 GOTO 10')
 m.type('\x11')

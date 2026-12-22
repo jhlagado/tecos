@@ -4,62 +4,43 @@ KeyCopy   EQU   PkSrc
 HShift    EQU   PageX
 PRow      EQU   Column
 
-; Paint rows 2 to Height and note each
-; row's length. Function 6 sends CR LF
-; before each row. The top row stays
-; while the cursor is on its page. The
-; cursor row is drawn last, in its
-; window.
+; The page is rows 2 to Height. Rows
+; from Stale down are out of date, and
+; Stale is past Height once all are
+; drawn. The cursor row is always
+; current, so a key can be handled with
+; the rest of the page still to draw.
+
+; Draw the title, then the page. Reset
+; what a program may have left: a scroll
+; region, reverse video and the console.
+; TN_ROW draws rows from ABI 6.12 if
+; this call, placing the cursor at the
+; home cell, succeeds. Serial, a claimed
+; VDP or an earlier ROM uses function 6.
 pShow:
-  ld sp,BzStkTop
-  call pGeom
-  ld de,Clear
+  ld de,Region
   call edMsg
+  ld a,($C007)   ; ABIMIN
+  ld bc,31       ; no cells
+  ld d,b
+  ld e,b
+  cp 12
+  call nc,$BF40
+  ccf
+  sbc a,a        ; FFh if it draws
+  ld (RowOn),a
   call pHead
+
+; Every row is out of date. The top row
+; stays while the cursor is on its page.
+pPage:
+  ld sp,BzStkTop
   call pTop
   call pRange
-  ld hl,(PkTop)
   ld a,2
-pPaint:
-  ld (PRow),a
-  push hl
-  ld de,Newline
-  call pAnsi
-  pop hl
-  push hl
-  ld de,(Cursor)
-  or a
-  sbc hl,de
-  jr z,pBlank
-  pop hl
-  push hl
-  call pkExpand
-  ld hl,PkLine
-  call pLength
-  ld b,a
-  ld a,(PRow)
-  call pSet
-  pop hl
-  push hl
-  call pMark
-  push af
-  ld hl,PkLine
-  call pDraw
-  pop af
-  ld de,Normal
-  call nz,pAnsi
-pBlank:
-  pop hl
-  call rowAfter
-  call pAtEnd
-  jr z,pRedraw
-  ld a,(Height)
-  ld b,a
-  ld a,(PRow)
-  cp b
-  jr z,pRedraw
-  inc a
-  jr pPaint
+pStale:
+  ld (Stale),a
 
 ; Redraw the cursor row if its window
 ; moved, then place the cursor.
@@ -71,8 +52,22 @@ pPlace:
   cp (hl)
   jr nz,pRedraw
   call pPos
+
+; Draw the next stale row, if any, then
+; look for a key. A key waits for the
+; row in hand and no longer. A row that
+; scrolled in is drawn before the poll
+; that shows it. The cursor is placed
+; again after the last row.
 pWait:
+  ld a,(Height)
+  ld hl,Stale
+  cp (hl)
+  jr nc,pStep
+  inc hl
+  ld (hl),0      ; Some
   call edKey
+pKey:
   cp 27
   jp z,edEsc
   ld hl,WantCol
@@ -86,7 +81,7 @@ pWait:
   cp 32
   jr c,pCmd
   cp 127
-  jr nc,pWait
+  jp nc,pWait
   jp pInsert
 pCmd:
   cp 15
@@ -112,7 +107,64 @@ pCmd:
   jp z,pFind
   cp 20
   jp z,pReplace
-  jp pShow
+  jp pPage
+
+pStep:
+  ld b,(hl)
+  inc (hl)
+  ld a,(Row)
+  cp b
+  jp z,pPlace    ; already drawn
+  ld a,b
+  ld (PRow),a
+  ld hl,(PkTop)
+  dec b
+  jr pWalkIn
+pWalk:
+  call rowAfter
+  call pAtEnd
+  jr z,pPast
+pWalkIn:
+  djnz pWalk
+  ld a,(Some)
+  or a
+  jr z,pOther
+  call pInSel
+  jp nc,pPlace
+pOther:
+  push hl
+  call pkExpand
+  pop bc
+  ld a,e
+  sub LOW(PkLine)
+  ld hl,PkLine
+  ld de,0
+  call pRowTo
+  ld a,(Height)
+  ld hl,Stale
+  cp (hl)
+  jp c,pPlace    ; the last
+  call rawPoll
+  or a
+  jp z,pWait
+
+; The key stops a paint of selected rows
+; alone, as it may move the records.
+  ld hl,Some
+  ld (hl),0
+  jp pKey
+
+; Clear the rows after the last.
+pPast:
+  ld a,(PRow)
+  ld e,0
+  call pAtRow
+  ld de,Below
+  call edMsg
+  ld a,(Height)
+  inc a
+  ld (Stale),a
+  jp pPlace
 
 ; Draw the cursor row from the draft or
 ; its record, or from the text at HL,
@@ -120,44 +172,145 @@ pCmd:
 pRowOut:
   call pText
 pRowAt:
-  push hl
-  ld e,0
-  call pPos
-  ld de,Erase
-  call pAnsi
-  ld hl,(Cursor)
-  call pMark
-  pop hl
-  push af
   call pClampAt
-  ld a,(Row)
-  ld (PRow),a
-  call pSet
   call pWin
   ld (HShift),a
   ld e,a
   ld d,0
+  ld a,(Row)
+  ld (PRow),a
+  ld bc,(Cursor)
+  ld a,(Len)
+
+; Draw row PRow from column DE of the
+; text at HL, of length A, whose record
+; is at BC. Note the length.
+pRowTo:
+  push bc
+  ld b,a
+  ld a,(PRow)
+  push hl
+  call pSlot
+  ld (hl),b
+  pop hl
   add hl,de
-  pop af
-  push af
-  call pDraw
-  pop af
+  ex (sp),hl
+  call pMark
+  pop hl
+
+; Draw the text at HL on screen row PRow
+; to its CR, cut to Width, a tab as a
+; space. A is 80h for a selected row.
+; TN_ROW writes the whole row with bit 7
+; set on the text and spaces after it.
+pDraw:
+  ld c,a         ; the reverse bit
+  ld a,(Width)
+  ld b,a
+  ld a,(RowOn)
+  or a
+  jr nz,pCells
+  push hl
+  push bc
+  ld e,a
+  ld a,(PRow)
+  call pAtRow
+  pop bc
+  pop hl
+  ld de,Erase
+  call edMsg
+  ld a,c
+  or a
+  ld de,Reverse
+  call nz,edMsg
+pChar:
+  call pByte
+  jr z,pUnmark
+  call pOut
+  djnz pChar
+pUnmark:
+  ld a,c
+  or a
   ret z
   ld de,Normal
-  jp pAnsi
+  jp edMsg
+
+; The cells go to PkLine, where the text
+; may already lie: each byte is read
+; before its cell is written. B+1
+; spaces then reach the last column.
+pCells:
+  ld de,PkLine
+  push de
+pCell:
+  call pByte
+  jr z,pPad
+  or c
+  ld (de),a
+  inc de
+  djnz pCell
+pPad:
+  inc b
+  ld a,' '
+pPadCh:
+  ld (de),a
+  inc de
+  djnz pPadCh
+  pop hl
+  ld e,b         ; column 0
+  dec b          ; cut at the edge
+
+  ld a,(PRow)
+  ld d,a
+
+; TN_ROW: B cells from HL on row D from
+; column E. Only a program can change
+; what pShow found.
+pRowSvc:
+  dec d
+  ld c,31
+  jp $BF40
+
+; The byte at HL as a cell, a tab as a
+; space, and HL past it. Z at the CR.
+pByte:
+  ld a,(hl)
+  inc hl
+  cp 13
+  ret z
+  cp 9
+  ret nz
+  add a,' '-9    ; NZ
+  ret
+
+; Place the cursor at column E from 0
+; of screen row Row, or row A at pAtRow.
+pPos:
+  ld a,(Row)
+pAtRow:
+  ld d,a
+  ld b,0
+  ld a,(RowOn)
+  or a
+  jr nz,pRowSvc
+  ld a,d
+  ld (PRow),a
+  ld a,e
+  inc a
+  jp edPos
 
 ; A window start and E screen column
 ; for Pos. The window moves by half.
 pWin:
   ld a,(Width)
   ld b,a
-  srl a
-  ld c,a
   ld a,(Pos)
   ld d,a
 pWinCol:
   cp b
-  jr c,pWinEnd
+  jp c,pWinEnd
+  ld c,b
+  srl c
   sub c
   jr pWinCol
 pWinEnd:
@@ -212,9 +365,12 @@ pRowIs:
   ld (Row),a
   ret
 
-; Width and Height from the console,
-; one column short of the last.
-pGeom:
+; Clear the title row in normal video,
+; then take Width and Height from the
+; console, one column short of the last.
+pTitle:
+  ld de,PkHead
+  call edMsg
   ld c,0
   call $BF40
   ld a,h
@@ -231,14 +387,14 @@ pSize:
 ; mark, the name, and the keys only if
 ; the whole title fits the width.
 pHead:
+  call pTitle
   ld a,(Dirty)
   or a
-  ld e,' '
+  ld a,' '
   jr z,pFlag
-  ld e,'*'
+  ld a,'*'
 pFlag:
-  ld c,6
-  call 5
+  call pOut
   ld de,DocName
   call edMsg     ; DE at its '$'
   ld a,e
@@ -259,15 +415,21 @@ pStar:
 ; the columns still free.
 pNote:
   push de
-  ld de,PkHead
-  call edMsg
-  call pGeom     ; L the width
+  call pTitle    ; L the width
   ld b,l
   pop de
 pNoteCh:
   ld a,(de)
   cp '$'
   ret z
+  call pOut
+  inc de
+  djnz pNoteCh
+  ret
+
+; Write A. Only AF changes.
+pOut:
+  push hl
   push de
   push bc
   ld e,a
@@ -275,14 +437,17 @@ pNoteCh:
   call 5
   pop bc
   pop de
-  inc de
-  djnz pNoteCh
+  pop hl
   ret
 
-; Read the key that dismisses a message
-; and drain an escape sequence whole,
-; through its final byte.
+; Discard the keys already waiting, so
+; none dismisses a message unseen. Then
+; read the key that does and drain an
+; escape sequence to its final byte.
 pDismiss:
+  call rawPoll
+  or a
+  jr nz,pDismiss
   call edKey
   cp 27
   ret nz
@@ -296,113 +461,6 @@ pDrain:
   jr z,pDrain
   ret
 
-; Draw the text at HL on screen row PRow
-; to its CR, cut to Width, a tab as a
-; space. A is 80h for a selected row.
-; Function 6 writes the text from the
-; cursor, which the caller has placed,
-; reversed by pMark's escape. TN_ROW
-; writes the whole row with bit 7 set
-; on the text and spaces after it.
-pDraw:
-  ld c,a         ; the reverse bit
-  ld a,(Width)
-  ld b,a
-  ld a,(RowOn)
-  or a
-  jr nz,pCells
-pChar:
-  call pByte
-  ret z
-  push hl
-  push bc
-  ld e,a
-  ld c,6
-  call 5
-  pop bc
-  pop hl
-  djnz pChar
-  ret
-
-; The cells go to PkLine, where the text
-; may already lie: each byte is read
-; before its cell is written. B+1
-; spaces then reach the last column.
-pCells:
-  ld de,PkLine
-  push de
-pCell:
-  call pByte
-  jr z,pPad
-  or c
-  ld (de),a
-  inc de
-  djnz pCell
-pPad:
-  inc b
-  ld a,' '
-pPadCh:
-  ld (de),a
-  inc de
-  djnz pPadCh
-  pop hl
-  ld a,(PRow)
-  ld d,a
-  ld e,b         ; column 0
-  dec b          ; cut at the edge
-
-; TN_ROW: B cells from HL at screen row
-; D from 1, column E from 0. Once pNew's
-; call succeeds, a refusal needs a
-; program to have claimed the VDP, which
-; hides function 6 output too, or to
-; have changed the console. It leaves
-; function 6 for the rest of the session.
-pRowSvc:
-  dec d
-  ld c,31
-  call $BF40
-  ret nc
-  xor a
-  ld (RowOn),a
-  ret
-
-; The byte at HL as a cell, a tab as a
-; space, and HL past it. Z at the CR.
-pByte:
-  ld a,(hl)
-  inc hl
-  cp 13
-  ret z
-  cp 9
-  ret nz
-  add a,' '-9    ; NZ
-  ret
-
-; Place the cursor at column E from 0
-; of screen row Row.
-pPos:
-  ld a,(RowOn)
-  or a
-  ld a,e
-  jr nz,pPosRow
-  inc a
-  jp edPos
-
-pPosRow:
-  ld a,(Row)
-  ld d,a
-  ld b,0
-  jr pRowSvc
-
-; The escape sequence at DE, sent only
-; while function 6 draws the rows.
-pAnsi:
-  ld a,(RowOn)
-  or a
-  ret nz
-  jp edMsg
-
 ; HL at the length of screen row A.
 pSlot:
   ld hl,PkLens-2
@@ -411,25 +469,19 @@ pSlot:
   ret nc
   inc h
   ret
-pSet:
-  push hl
-  call pSlot
-  ld (hl),b
-  pop hl
-  ret
 
 ; Up and Down keep the preferred column.
 ; Every other arrow key resets it.
 edArrow:
-  ld a,(NavKey)
+  ld b,a         ; NavKey
   cp 'C'
   jp c,pTravel
   ld hl,WantCol
   ld (hl),255
   ld a,(KeyArg)
   cp 5
+  ld a,b
   jr nz,pNormal
-  ld a,(NavKey)
   cp 'D'
   jr z,pToStart
   cp 'C'
@@ -453,7 +505,6 @@ pToStart:
   ld hl,TextBase
   jr pGo
 pNormal:
-  ld a,(NavKey)
   cp 'H'
   jr z,pHome
   cp 'F'
@@ -490,15 +541,15 @@ pAt:
   ld hl,(Anchor)
   ld a,h
   or l
-  ld hl,(Cursor)
   jp z,pPlace
+  ld hl,(Cursor)
 pGo:
   ld de,0
   ld (Anchor),de
 pGoV:
   ld (Cursor),hl
   call pArrive
-  jp pShow
+  jp pPage
 
 ; Crossing a row end moves as Up or
 ; Down would, to the end or the start
@@ -532,10 +583,10 @@ pSlowT:
 
 edPgUp:
   ld a,'A'
-  jr pPage
+  jr pPaging
 edPgDn:
   ld a,'B'
-pPage:
+pPaging:
   ld (NavKey),a
   ld a,5
   ld (KeyArg),a
@@ -559,10 +610,10 @@ pWant:
   or l
   jr nz,pSlowT
   ld a,(Changed)
-  or a
-  jr z,pVert
+  ld hl,HShift
+  or (hl)
+  jr z,pFrom
   call pFlush
-  jr pLeave
 
 ; Leave a shifted or committed row at
 ; offset 0, then step. A commit redraws
@@ -571,11 +622,6 @@ pWant:
 ; is shifted. At a page edge scroll one
 ; row below the title and draw the new
 ; row.
-pVert:
-  ld a,(HShift)
-  or a
-  jr z,pFrom
-pLeave:
   call pText
   push hl
   ld de,Draft
@@ -586,7 +632,7 @@ pSame:
   inc de
   inc hl
   cp 13
-  jr nz,pSame
+  jp nz,pSame
   ld a,(HShift)
   or a
 pDiffer:
@@ -604,7 +650,7 @@ pFrom:
   jr z,pVUp
   call rowAfter
   call pAtEnd
-  jr z,pVStay
+  jp z,pVStay
   ld (Cursor),hl
   ld a,(Height)
   ld hl,Row
@@ -623,41 +669,75 @@ pVUp:
   dec (hl)
 pVRow:
   ld a,(hl)
+  ld hl,Stale
+  cp (hl)        ; no length yet
+  jp nc,pRedraw
   call pSlot
   ld a,(hl)
-  ld (Len),a
+  call pFitLen
+  jp pPlace
 pVStay:
-  call pFit
+  ld a,(Len)
+  call pFitLen
   jp pPlace
 
-; Rows move by one in the 24 lengths.
+; Bring a row in at the bottom or top.
 pScrUp:
   ld hl,(PkTop)
   call rowAfter
   ld (PkTop),hl
-  ld hl,PkLens+1
-  ld de,PkLens
-  ld bc,23
+  ld a,2
+
+; Remove screen row A. What came up from
+; below leaves the last row stale.
+pClose:
+  ld b,'M'
+  call pShift
   ldir
-  ld a,'M'
-  jr pScroll
+  ld hl,Stale
+  ld a,(hl)
+  cp 3
+  jr c,pMoved
+  dec (hl)
+pMoved:
+  jp pRedraw
 pScrDn:
   ld hl,(Cursor)
   ld (PkTop),hl
-  ld hl,PkLens+22
-  ld de,PkLens+23
-  ld bc,23
+  ld a,2
+
+; Open an empty row at screen row A.
+pOpen:
+  ld b,'L'
+  call pShift
+  add hl,bc
+  dec hl
+  ld d,h
+  ld e,l
+  dec hl
   lddr
-  ld a,'L'
-pScroll:
-  push af
-  ld de,Line2
+  jr pMoved
+
+; Send ESC [ and B at screen row A. DE
+; is left at the row's length, HL at the
+; next and BC as 23, enough for a move
+; from any row. PkLens has room for it.
+pShift:
+  ld (PRow),a
+  push bc
+  ld e,0
+  call pAtRow
+  ld de,EscSeq
   call edMsg
-  pop af
-  ld e,a
-  ld c,6
-  call 5
-  jp pRedraw
+  pop af         ; B, the letter
+  call pOut
+  ld a,(PRow)
+  call pSlot
+  ld d,h
+  ld e,l
+  inc hl
+  ld bc,23
+  ret
 
 ; Fresh address binding, no unlink.
 ; Commits leave unused names for Run,
@@ -727,8 +807,6 @@ pLinkAt:
   pop de
   call pNote
   call pDismiss
-  ld de,PkHead
-  call edMsg
   call pHead
   ld hl,Row
   jp pVRow
@@ -862,11 +940,9 @@ pStop:
 
 ; Escape, an unknown key sequence or an
 ; Escape alone drops the preferred
-; column and any selection. Only the
-; selected rows on the page are drawn
-; again, each as the cursor row from
-; column 0, then the cursor row in its
-; window if that differs.
+; column and any selection. If the page
+; is current, only the selected rows on
+; it are drawn again.
 pEscape:
   ld hl,WantCol
   ld (hl),255
@@ -874,67 +950,31 @@ pEscape:
   ld a,h
   or l
   jp z,pWait
-  call pRange
   ld hl,0
   ld (Anchor),hl
-  ld hl,(Cursor)
-  push hl
-  ld hl,(Pos)    ; and Len
-  push hl
-  ld hl,(Row)
-  push hl
-  xor a
-  ld (Pos),a
-  ld a,2
-  ld (Row),a
-  ld hl,(PkTop)
-pUnRow:
-  ld (Cursor),hl
-  ld de,(High)
-  or a
-  sbc hl,de
-  add hl,de
-  jr nc,pUnEnd   ; past the selection
-  ld de,(Low)
-  or a
-  sbc hl,de
-  call nc,pRowOut
   ld a,(Height)
-  ld hl,Row
-  cp (hl)
-  jr z,pUnEnd
-  inc (hl)
-  ld hl,(Cursor)
-  call rowAfter
-  call pAtEnd
-  jr nz,pUnRow
-pUnEnd:
-  pop hl
-  ld (Row),hl
-  pop hl
-  ld (Pos),hl
-  pop hl
-  ld (Cursor),hl
-  jp pPlace
-
-; After the key that ends a run, reset
-; any scroll region the program left.
-pAgain:
-  ld de,Region
-  call edMsg
-  jp pShow
+  ld hl,Stale
+  sub (hl)
+  sbc a,a        ; FFh if current
+  ld (Some),a
+  ld a,2
+  jp pStale
 
 NavKey:   DB    0
 ; Nonzero while TN_ROW draws the rows.
 RowOn:    DB    0
+; The first page row out of date, and
+; nonzero to draw only selected rows.
+Stale:    DB    0
+Some:     DB    0
 KeyArg:   DB    0
 Unfin:    DB    "Unfinished line$"
 Dupl:     DB    "Duplicate label$"
 Missing:  DB    "Missing label$"
 Normal:   DB    27,"[0m$"
 Reverse:  DB    27,"[7m$"
-Line2:    DB    27,"[2;1H",27,"[$"
+Below:    DB    27,"[J$"
 Region:   DB    27,"[r$"
 Star:     DB    27,"[H*$"
 ; Messages go to the title row.
-PkHead:   DB    27,"[H",27,"[K$"
+PkHead:   DB    27,"[0m",27,"[H",27,"[K$"

@@ -8,7 +8,8 @@
 // into OUT.json. screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40
 // columns, LIFE and TEST at 80 and TEST under a longer name at 32, with
 // edits, asserting every cell and row length after each key against a
-// host model of the editor contract.
+// host model of the editor contract. screen:DOC[:COLUMNS] walks one of
+// them, or RUNS, which runs a program that changes the console.
 import assert from 'node:assert/strict'
 import {readFileSync as read,writeFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -51,7 +52,7 @@ const docs={TEST:Buffer.from('10 PRINT 1\r\n20 END\x1a'),NEAR:Buffer.from(rows.j
 const K={up:[3],down:[4],left:[5],right:[6],pgUp:[3,2],pgDn:[4,2],
   home:[5,2],end:[6,2],ctrlEnd:'\x1b[1;5C',shiftDown:[4,0],f1:[20,2],
   backTab:[9,0],find:[41,1],esc:'\x1b',bs:'\x08',cr:'\r'}
-const ROUTINES=['PKEXPAND','PKSWEEP','PINDEX','PPRIOR','PMOVE']
+const ROUTINES=['RAWPOLL','PKEXPAND','PKSWEEP','PINDEX','PPRIOR','PMOVE']
 
 function session(name,files,doc,cols=40){
   const {s,com}=eds[name]
@@ -59,18 +60,21 @@ function session(name,files,doc,cols=40){
   // The card starts at 40 columns. CON VDP selects another width.
   if(cols!==40)m.command('CON VDP '+cols)
   // The key that dismisses an error.
-  const opt={dismiss:' '}
+  const opt={dismiss:' ',refuse:FALLBACK,via:'matrix'}
   const cpu=m.cpu.cpu
   let c=null,frames=[],last=null
   // TN_ROW calls: all, those writing cells, and those refused.
-  const rows={calls:0,writes:0,refused:0}
+  const rows={calls:0,writes:0,refused:0,refusedWrites:0,shows:0,pages:0,
+    // The longest a page row takes to draw before the next poll.
+    from:null,longest:0}
   function rowCall(){
     rows.calls++
     if(cpu.b)rows.writes++
     if(c){c.calls.row=(c.calls.row??0)+1;c.bytes.row=(c.bytes.row??0)+cpu.b}
-    if(!FALLBACK)return
+    if(!opt.refuse)return
     // Return TN_ENODV with carry, as the service does on serial.
     rows.refused++
+    if(cpu.b)rows.refusedWrites++
     const sp=cpu.sp
     cpu.pc=m.read(sp)+256*m.read((sp+1)&65535)
     cpu.sp=(sp+2)&65535
@@ -85,7 +89,8 @@ function session(name,files,doc,cols=40){
     const pc=m.pc
     if(last!==null&&inMove(last.pc))c.move+=m.cycles-last.at
     last={pc,at:m.cycles}
-    while(frames.length&&cpu.sp>frames.at(-1).sp){
+    // BDOS runs rawPoll on its own stack, so that one ends at its return.
+    while(frames.length&&cpu.sp>frames.at(-1).sp&&(frames.at(-1).ret===undefined||pc===frames.at(-1).ret)){
       const f=frames.pop(),r=c.routines[f.name],n=m.cycles-f.at
       r.cycles+=n
       if(f.name==='PPRIOR')c.prior.push({cycles:n,stale:f.stale})
@@ -104,7 +109,7 @@ function session(name,files,doc,cols=40){
       r.calls++
       const stale=!m.read(s.PKINDEXV)
       if(name==='PINDEX'&&stale)r.rebuilds++
-      if(!frames.some(f=>f.name===name))frames.push({name,sp:cpu.sp,at:m.cycles,stale})
+      if(!frames.some(f=>f.name===name))frames.push({name,sp:cpu.sp,at:m.cycles,stale,ret:name==='RAWPOLL'?m.read(cpu.sp)+256*m.read(cpu.sp+1):undefined})
     }
   }
   function run(stop,budget=1.5e9,what=''){
@@ -115,12 +120,18 @@ function session(name,files,doc,cols=40){
       if(m.cycles>end)throw Error(name+' '+doc+' '+what+' pc='+m.pc.toString(16)+' '+m.text().slice(-200))
       m.pumpInput()
       if(m.pc===TEC_SVC&&cpu.c===TN_ROW)rowCall()
+      if(m.pc===s.PSHOW)rows.shows++
+      if(m.pc===s.PPAGE)rows.pages++
+      if(m.pc===s.POTHER)rows.from=m.cycles
+      if(m.pc===s.RAWPOLL&&rows.from!==null){rows.longest=Math.max(rows.longest,m.cycles-rows.from);rows.from=null}
       m.step()
     }
   }
   const idle=()=>m.pc===s.EDKEY&&cpu.sp>=s.BZSTKTOP-12
   function send(k){
-    if(typeof k==='string')m.enqueueInput(k,'matrix')
+    // ~ is Fn with the backslash key on this matrix.
+    if(typeof k==='string'&&opt.via==='matrix')for(const ch of k)ch==='~'?m.enqueueKey(0x3f,2):m.enqueueInput(ch,'matrix')
+    else if(typeof k==='string')m.enqueueInput(k,opt.via)
     else m.enqueueKey(...k)
   }
   // Deliver one key and run until the editor is back in edKey with
@@ -147,7 +158,7 @@ function session(name,files,doc,cols=40){
       clears:text.split('\x1b[2J').length-1,polls:c.polls}
     if(s.PKEXPAND){
       const {PKEXPAND:pkExpand,PKSWEEP:pkSweep,PINDEX:pIndex,PPRIOR:pPrior}=c.routines
-      Object.assign(r,{pkExpand,pkSweep,pIndex,pPrior,priors:c.prior,move:c.move+(c.routines.PMOVE?.cycles??0),
+      Object.assign(r,{rawPoll:c.routines.RAWPOLL,pkExpand,pkSweep,pIndex,pPrior,priors:c.prior,move:c.move+(c.routines.PMOVE?.cycles??0),
         grew:word(s.TEXTEND)-end})
     }
     if(c.error)r.error=text.replace(/\x1b\[[0-9;]*[A-Za-z]/g,' ').trim().split(/\r\n/).at(-1)
@@ -460,20 +471,60 @@ function namesDoc(){
 const WALK={down:K.down,up:K.up,left:K.left,right:K.right,home:K.home,end:K.end,
   pgUp:K.pgUp,pgDn:K.pgDn,shiftDown:[4,0],shiftUp:[3,0],esc:K.esc,f1:K.f1,
   backTab:K.backTab,bs:K.bs,cr:K.cr,run:'\x12',cut:'\x18',copy:[38,1],paste:'\x16',
-  findEnd:'\r'}
+  findEnd:'\r',
+  // Sequences the editor does not use: Delete, Insert, F5 and Alt-Up.
+  del:'\x1b[3~',ins:'\x1b[2~',f5:'\x1b[15~',altUp:'\x1b[1;3A'}
+// The keys as a serial terminal sends them.
+const SERIAL={...WALK,down:'\x1b[B',up:'\x1b[A',left:'\x1b[D',right:'\x1b[C',home:'\x1b[H',end:'\x1b[F',
+  pgUp:'\x1b[5~',pgDn:'\x1b[6~',shiftDown:'\x1b[1;2B',shiftUp:'\x1b[1;2A'}
 const LINK={1:'Unfinished line',2:'Duplicate label',3:'Missing label'}
 // The title's key header, shown only when the whole title fits.
 const HEADER=' ^R Run ^B ^S ^O ^Q'
 // LONGNAME is TEST under a name too long for the header at 32 columns.
 docs.LONGNAME=docs.TEST
+// RUNS leaves reverse video on, and is longer than the page.
+docs.RUNS=Buffer.from(['10 PRINT CHR$(27);"[7mReversed"','20 END',
+  ...Array.from({length:40},(_,i)=>30+10*i+' REM '+'row '.repeat(1+i%9)+i)].join('\r\n')+'\x1a')
 
-function screenPart(){
+// A VT102 screen fed from the bytes sent to a serial terminal. It starts
+// full of reversed marks with reverse video on and a scroll region set,
+// as a program might leave it, so only what the editor sends is trusted.
+function terminal(cols,H){
+  let g=Array.from({length:H},()=>Array(cols).fill('#'.charCodeAt(0)|128)),y=5,x=9,rev=128,top=3,end=9,esc=null
+  const blank=()=>Array(cols).fill(32)
+  const finals={
+    H:([r=1,c=1])=>{y=Math.min(H,r||1)-1;x=Math.min(cols,c||1)-1},
+    K:()=>{for(let i=x;i<cols;i++)g[y][i]=32},
+    J:([n=0])=>{for(let r=n===2?0:y;r<H;r++)for(let i=r===y&&n!==2?x:0;i<cols;i++)g[r][i]=32},
+    L:()=>{if(y>=top&&y<=end){g.splice(end,1);g.splice(y,0,blank())}},
+    M:()=>{if(y>=top&&y<=end){g.splice(y,1);g.splice(end,0,blank())}},
+    m:([n=0])=>{rev=n===7?128:n===0?0:rev},
+    r:([a=1,b=H])=>{top=a-1;end=b-1;y=x=0}}
+  return {feed(bytes){
+    for(const b of bytes){
+      if(esc!==null){
+        esc+=String.fromCharCode(b)
+        if(esc==='['||b<64)continue
+        const f=finals[esc.at(-1)],p=esc.slice(1,-1)
+        assert(esc[0]==='['&&f,'serial sequence '+esc)
+        f(p?p.split(';').map(Number):[])
+        esc=null
+      }else if(b===27)esc=''
+      else if(b===13)x=0
+      else if(b===10){if(y<H-1)y++}
+      else{assert(b>=32&&x<cols,'serial byte '+b+' at '+x);g[y][x]=b|rev;if(x<cols-1)x++}
+    }
+    assert.equal(esc,null)
+  },cell:(r,c)=>g[r][c]^(r===y&&c===x?128:0)}
+}
+
+function screenPart(only){
   const out={}
-  namesDoc()
-  for(const doc of ['LIFE','BOUNCE','NEAR','NAMES','TEST'])out[doc]=walk(doc)
-  out['LIFE-80']=walk('LIFE',80)
-  out['TEST-80']=walk('TEST',80)
-  out['LONGNAME-32']=walk('LONGNAME',32)
+  const all=[...['LIFE','BOUNCE','NEAR','NAMES','TEST'].map(d=>[d,40]),['LIFE',80],['TEST',80],['LONGNAME',32],['RUNS',80]]
+  for(const [doc,cols] of only?[only]:all){
+    if(doc==='NAMES')namesDoc()
+    out[doc+(cols===40?'':'-'+cols)]=walk(doc,cols)
+  }
   const bad=Object.entries(out).filter(([,r])=>r.failures.length)
   if(bad.length)throw Error('screen walk: '+JSON.stringify(Object.fromEntries(bad.map(([d,r])=>[d,r.failures]))))
   return out
@@ -618,7 +669,7 @@ function walk(doc,width=40){
     },
     // Escape and key sequences the editor does not use clear a
     // selection.
-    esc:unsel,f1:unsel,backTab:unsel,
+    esc:unsel,f1:unsel,backTab:unsel,del:unsel,ins:unsel,f5:unsel,altUp:unsel,
     // Save writes the draft too and leaves it a draft.
     save(){st.dirty=false},
     copy(){
@@ -663,7 +714,9 @@ function walk(doc,width=40){
       return 'error'
     }
   }
+  let serial=null
   function screen(){
+    if(serial)return serial.cell
     const {vram}=m.tec1g.state.display.tms9918.stateSnapshot(),{base}=m.tmsLayout()
     return (y,x)=>vram[base+y*cols+x]
   }
@@ -715,9 +768,9 @@ function walk(doc,width=40){
       pos:st.pos,shift:win(st.pos),anchor:st.anchor,dirty:st.dirty}
     return {cells:bad,lens:lens.length?lens:null,model:JSON.stringify(model)===JSON.stringify(expect)?null:{model,expect}}
   }
-  let seed={LIFE:1,BOUNCE:2,NEAR:3,TEST:4,LONGNAME:5}[doc]
+  let seed={LIFE:1,BOUNCE:2,NEAR:3,TEST:4,LONGNAME:5,RUNS:6}[doc]
   const rnd=n=>((seed=(seed*1103515245+12345)%2147483648)>>16)%n
-  const r={keys:0,counts:{},scrolls:0,windows:0,paints:0,commits:0,errors:0,links:0,failures:[],
+  const r={keys:0,counts:{},scrolls:0,windows:0,paints:0,commits:0,errors:0,links:0,stopped:0,failures:[],
     checked:{compares:0,cursor:0,reversed:0}}
   const history=[]
   // The text of rows 2 to the height, without reverse video.
@@ -725,18 +778,18 @@ function walk(doc,width=40){
   const vertical=new Set(['up','down','shiftUp','shiftDown','pgUp','pgDn'])
   // Apply one key to the host and the editor, then compare.
   function go(k,measure=false){
-    const i=r.keys++,was={top:st.top,shift:win(st.pos),changed:st.changed,cur:st.cur}
+    const i=r.keys++,was={anchor:st.anchor!==null,top:st.top,shift:win(st.pos),changed:st.changed,cur:st.cur}
     const want=k in host?host[k]():type(k)
     st.want=vertical.has(k)?st.want:null
     history.push(k)
     r.counts[k.length>1?k:'char']=(r.counts[k.length>1?k:'char']??0)+1
-    const from=m.output.length,shown=pageText(),writes=e.rows.writes
-    const got=e.key(k==='save'?'\x13'+st.name+'\r':WALK[k]??k,measure)
+    const from=m.output.length,shown=pageText(),writes=e.rows.writes,pages=e.rows.pages
+    const got=e.key(k==='save'?'\x13'+st.name+'\r':(serial?SERIAL:WALK)[k]??k,measure)
     if(want==='link'){
       const head=String.fromCharCode(...Array.from({length:cols},(_,x)=>m.cell(0,x)&127))
       const msg=LINK[1]
-      if(!head.startsWith(msg)||m.text(from).includes('\x1b[2J'))
-        r.failures.push({key:i,label:'link on the page',title:head.trim(),painted:m.text(from).includes('\x1b[2J')})
+      if(!head.startsWith(msg)||e.rows.pages!==pages)
+        r.failures.push({key:i,label:'link on the page',title:head.trim(),painted:e.rows.pages!==pages})
       r.links++
       e.key(e.opt.dismiss)
     }else if(!!got.error!==(want==='error'))
@@ -746,19 +799,100 @@ function walk(doc,width=40){
     if(was.changed&&!st.changed&&want!=='error')r.commits++
     if(Math.abs(st.top-was.top)===1)r.scrolls++
     if(win(st.pos)!==was.shift)r.windows++
-    if(m.text(from).includes('\x1b[2J'))r.paints++
-    // The cursor appears at the next poll for a key.
-    e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
-    e.run(()=>e.idle(),1e8,'idle')
-    const c=compare()
-    if(c.cells.length||c.lens||c.model)
-      r.failures.push({key:i,keys:history.slice(-12).join(' '),...c,cells:c.cells.slice(0,6),count:c.cells.length})
+    if(e.rows.pages!==pages)r.paints++
+    // Return and a join never repaint the page.
+    if((k==='cr'||k==='bs')&&!was.anchor&&want!=='error'&&e.rows.pages!==pages)
+      r.failures.push({key:i,label:'page painted by '+k})
+    settle(i)
     // With the row write in use, text on the page changes only with
     // a TN_ROW call that writes cells.
-    if(rowWrite&&pageText()!==shown&&e.rows.writes===writes)
+    if(rowWrite&&!e.opt.refuse&&!serial&&pageText()!==shown&&e.rows.writes===writes)
       r.failures.push({key:i,label:'page text changed without TN_ROW',keys:history.slice(-12).join(' ')})
     if(r.failures.length>=4)throw Error('screen walk '+doc+': '+JSON.stringify(r.failures))
     return got
+  }
+  // The cursor appears at the next poll for a key.
+  function settle(i){
+    e.run(()=>e.idle(),1e8,'idle')
+    e.run(()=>m.pc===s.RAWPOLL,1e8,'poll')
+    e.run(()=>e.idle(),1e8,'idle')
+    if(serial){serial.feed(m.serial.slice(serial.at));serial.at=m.serial.length}
+    const c=compare()
+    if(c.cells.length||c.lens||c.model)
+      r.failures.push({key:i,keys:history.slice(-12).join(' '),...c,cells:c.cells.slice(0,6),count:c.cells.length})
+  }
+  // Hold a matrix key down for 40 ms whether or not it is polled.
+  function press(k){
+    if(typeof k==='string')m.enqueueInput(k,'matrix')
+    else m.enqueueKey(...k)
+    m.pumpInput()
+    const {combo,mod}=m.pending.pop()
+    return ()=>{
+      m.tec1g.applyMatrixKey(combo.row,combo.col,false)
+      if(mod!==undefined)m.tec1g.applyMatrixKey(0,mod,false)
+    }
+  }
+  const pass=(n,stop=()=>false)=>{const at=m.cycles+n;e.run(()=>m.cycles>=at||stop(),n+1e6,'hold')}
+  // Tap keys 80 ms apart while the page painted by k1 has reached a
+  // row. The first must stop the paint, all must be handled in order
+  // and the page must finish from the model.
+  function during(k1,ks,row){
+    const i=r.keys++
+    const act=k=>{
+      const want=k in host?host[k]():type(k)
+      assert.notEqual(want,'error')
+      st.want=vertical.has(k)?st.want:null
+      history.push(k)
+    }
+    history.push('during row '+row+':')
+    act(k1)
+    e.send(WALK[k1])
+    let idle=false
+    e.run(()=>(m.pc===s.POTHER&&!m.pending.length&&m.read(s.PROW)>=row)||(idle=!m.pending.length&&e.idle()),1e8,'paint')
+    if(idle)return settle(i)
+    let hit=null
+    const at=m.read(s.PROW)
+    for(const k of ks){
+      act(k)
+      const up=press(WALK[k]??k)
+      pass(160000,()=>{if(hit===null&&m.pc===s.PKEY)hit=m.read(s.STALE);return false})
+      up()
+      pass(160000)
+    }
+    if(hit===null||hit>H&&at<H-1)r.failures.push({key:i,label:'key did not stop the paint',at,hit,longest:e.rows.longest,keys:history.slice(-6).join(' ')})
+    if(hit<=H)r.stopped++
+    settle(i)
+    if(r.failures.length>=4)throw Error('screen walk '+doc+': '+JSON.stringify(r.failures))
+  }
+  // Keys the editor does not use at a prompt type nothing there.
+  function prompts(){
+    const entry=label=>{
+      for(const k of [K.f1,'\x1b[3~',K.up,K.backTab]){
+        e.send(k)
+        e.run(()=>!m.pending.length&&m.pc===s.EDKEY,1e8,'prompt')
+        pass(400000)
+        if(m.read(s.INBUF+1))r.failures.push({label:'typed at '+label,key:String(k),n:m.read(s.INBUF+1)})
+      }
+    }
+    const at=k=>{e.send(k);e.run(()=>!m.pending.length&&m.pc===s.EDKEY,1e8,'prompt')}
+    at(K.find);entry('Find')
+    st.want=null;unsel()
+    e.key('\r');settle('find prompt')
+    at('\x14');entry('Replace')
+    at('qzq\r');entry('With')
+    const res=e.key('\r')
+    if(!res.error)r.failures.push({label:'replace found qzq'})
+    settle('with prompt')
+    at('\x13');entry('Save')
+    e.key('\r');settle('save prompt')
+  }
+  // Return and join in the middle and at both ends of the cursor row.
+  function splits(){
+    const z=zone(st.cur)
+    for(const c of [...z?[z[0]+(z[1]-z[0]>>1)]:[],0,len(st.cur)]){
+      toCol(c);go('cr')
+      go('bs')
+    }
   }
   const rep=(k,n)=>{for(let i=0;i<n;i++)go(k)}
   // Columns where typing keeps the row's spelling: REM text or the
@@ -856,6 +990,22 @@ function walk(doc,width=40){
     atBottom(()=>true)
     go('end')
     rep('x',13)
+    // A key pressed while the commit fails must not dismiss the message.
+    history.push('typed ahead')
+    host.down();st.want=null
+    let up=press(K.down)
+    e.run(()=>m.pc===s.PFLUSH,1e8,'commit')
+    up()
+    up=press(' ')
+    e.run(()=>m.pc===s.PDISMISS,1e8,'message')
+    pass(4e6)
+    const head=()=>String.fromCharCode(...Array.from({length:13},(_,x)=>m.cell(0,x)&127))
+    if(head()!=='Out of memory')r.failures.push({label:'message dismissed by a waiting key',head:head()})
+    up()
+    pass(400000)
+    if(head()!=='Out of memory')r.failures.push({label:'message dismissed by a release',head:head()})
+    e.key(' ')
+    settle('typed ahead')
     go('down')
     go('right')
     go('home')
@@ -925,9 +1075,15 @@ function walk(doc,width=40){
     go('pgUp');rep('shiftDown',12);go('cut');go('paste')
     go('end');go('down');go('esc')
     promptCut()
+    prompts()
     go('pgDn');go('pgUp')
+    // Return and join on the first, a middle and the last row.
+    toRow(0);splits();toRow(last()>>1);splits();toRow(last());splits()
     moves(40)
-  }else{
+    // Keys during a paint of a page the document does not fill.
+    toRow(0)
+    for(const k of ['down','cr','x','pgDn'])for(const row of [3,4]){rep('shiftDown',2);during('home',[k],row);go('home');toRow(0)}
+  }else if(doc!=='RUNS'){
     // First changes from a clean document and after each save: typing
     // on the top row, typing and Backspace on the bottom row, Return on
     // the bottom row, Return and a join on the top row.
@@ -991,6 +1147,10 @@ function walk(doc,width=40){
     if(mid(i=>i>0&&isRem(i-1))){go('home');go('bs')}
     rep('down',H)
     atTop(i=>i>0&&isRem(i-1));go('home');go('bs')
+    // Return and join at the top, middle and bottom of the page.
+    rep('down',2*H);atTop(i=>i>0&&zone2(i));splits()
+    assert(mid(zone2),doc+' middle row');splits()
+    rep('up',2*H);atBottom(zone2);splits()
     // Selections cleared by Escape, F1 and Shift-Tab, which also drop
     // the preferred column. Shift selections across both page edges,
     // one with its anchor scrolled off the page.
@@ -1008,6 +1168,77 @@ function walk(doc,width=40){
     atBottom(()=>true);rep('shiftDown',2);go('cut');go('paste')
     rep('pgDn',12);go('shiftUp');go('cut');go('paste')
     moves(60)
+    // Unknown sequences with parameters clear a selection and drop the
+    // preferred column.
+    rep('pgUp',12);rep('down',6)
+    for(const k of ['del','ins','f5','altUp']){go('end');rep('shiftDown',2);go(k);go('down');go('up')}
+    prompts()
+    // Keys tapped during a page paint, from each part of the page.
+    for(const row of [3,8,15,22])for(const k of ['down','up','cr','x','shiftDown','pgDn','pgUp','right']){
+      toRow(Math.min(last()-1,st.top+2+rnd(H-6)))
+      during(rnd(2)?'pgDn':'pgUp',k==='x'?['x','y','z']:[k],row)
+      if(k==='x')rep('bs',3)
+      if(k==='cr')go('bs')
+      if(k==='shiftDown')go('esc')
+    }
+    // A scroll and a join during a paint, at the page edges.
+    rep('pgUp',12);atBottom(()=>true);during('pgDn',['down'],6);during('pgDn',['cr'],9)
+    rep('pgDn',2);while(st.cur>st.top)go('up')
+    during('pgUp',['up'],6);during('pgUp',['cr'],12)
+    // Clearing a selection with Home paints the page and leaves the
+    // cursor at column 0, ready to join.
+    // A name running into the next line number would be respelled, so
+    // join only after a closing quote or bracket.
+    const joins=i=>i>0&&len(i-1)+len(i)<=255&&/[")]$/.test(st.rows[i-1])
+    const join=row=>{go('home');go('shiftDown');go('shiftUp');during('home',['bs'],row);go('cr')}
+    rep('down',2*H);atTop(joins);join(7)
+    assert(mid(joins),doc+' join row');join(5);join(18)
+    // Escape redraws the selected rows alone, and a key stops that too.
+    // Escape while the page is stale draws the whole page.
+    rep('pgUp',12);rep('down',3);rep('shiftDown',9);during('f1',['x'],7);go('bs')
+    rep('shiftDown',9);during('f1',['cr'],8);go('bs')
+    rep('shiftUp',2);during('shiftUp',['f1'],5)
+  }
+  if(doc==='RUNS'){
+    // Run the program, then return to the page. The program leaves
+    // reverse video on, and may also redirect the console.
+    const start=()=>{
+      history.push('runs')
+      commit();unsel();st.want=null;centre()
+      e.send('\x12')
+      e.run(()=>m.pc===s.EDREADY,1e8,'run')
+    }
+    const back=()=>{e.send(' ');e.run(()=>m.pc===s.PSHOW,1e8,'return')}
+    const paused=()=>e.run(()=>!m.pending.length&&e.idle(),1e8,'pause')
+    rep('down',30)
+    start();paused();back();settle('reverse left on')
+    rep('down',3);go('pgUp');go('x');go('bs')
+    if(rowWrite){
+      // TN_ROW refused from here on, as if the VDP were claimed.
+      start();e.opt.refuse=true;paused();back();settle('refused after Run')
+      if(m.read(s.ROWON))r.failures.push({label:'row write on after a refusal'})
+      go('pgDn');rep('down',12);go('end');go('cr');go('bs');go('pgUp')
+      start();e.opt.refuse=false;paused();back();settle('row write back')
+      if(!m.read(s.ROWON))r.failures.push({label:'row write not found again'})
+      e.rows.refused=0
+    }
+    toRow(20)
+    // The program selects the serial console in the IOBYTE.
+    start()
+    for(const p of m.pending.splice(0))m.tec1g.applyMatrixKey(p.combo.row,p.combo.col,false)
+    m.tec1g.applyMatrixKey(0,1,false)
+    m.write(3,m.read(3)&0xfc)
+    e.opt.via='serial'
+    paused()
+    assert.equal(m.consoleDisplay(),'serial')
+    serial=Object.assign(terminal(cols,H),{at:m.serial.length})
+    back();settle('serial after Run')
+    if(m.read(s.ROWON))r.failures.push({label:'row write on for serial'})
+    rep('down',3);go('pgDn');go('end');go('cr');go('bs');rep('down',9);go('pgUp')
+    go('home');rep('shiftDown',3);go('del');rep('up',14);go('x');go('bs')
+    r.serial=m.serial.length
+    r.keysAll=r.keys
+    return r
   }
   // The document holds what the host holds.
   const at=records()
@@ -1021,12 +1252,13 @@ function walk(doc,width=40){
   if(saved.subarray(0,saved.indexOf(26)).toString('latin1')!==st.rows.join('\r\n'))
     r.failures.push({label:'saved file'})
   // The back end: TN_ROW calls made, those writing cells and those
-  // refused, and the editor's own flag. A refused first call leaves
-  // function 6 for the session with no further call.
+  // refused, and the editor's own flag. Each full paint asks again with
+  // a call that writes no cells, and a refusal leaves function 6 until
+  // the next.
   r.rowWrite=rowWrite
   r.rowCalls={...e.rows}
   r.rowOn=m.read(s.ROWON)
-  if(rowWrite?!r.rowOn||!e.rows.writes||e.rows.refused:r.rowOn||e.rows.calls!==e.rows.refused||e.rows.refused>1)
+  if(rowWrite?!r.rowOn||!e.rows.writes||e.rows.refused:r.rowOn||e.rows.calls!==e.rows.refused||e.rows.refusedWrites||e.rows.refused>e.rows.shows)
     r.failures.push({label:'back end',rowWrite,rowOn:r.rowOn,...e.rows})
   // Every comparison checked the cursor cell, and walks with
   // selections checked reversed cells.
@@ -1054,16 +1286,17 @@ report.method=[
   'Keys are matrix presses as on the board: arrows are keys 3 to 6, Fn with an arrow gives PgUp, PgDn, Home and End, Shift-Down is Shift with key 4. The card ROM gives a plain arrow for Ctrl with an arrow, so the move to the bottom types ESC [ 1 ; 5 C.',
   'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J. calls.row and bytes.row count TN_ROW calls through TEC_SVC and the cells they pass. With --fallback every TN_ROW call returns TN_ENODV with carry, as on the serial terminal.',
   'pkExpand, pkSweep, pIndex, pPrior and pMove give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call. move is the cycles spent between pSwapTo and pFlush, which held the three pFlip reversals before increment 4, plus pMove. grew is the change in TextEnd, the encoded length difference.',
+  'rawPoll gives the calls and cycles spent looking for a key inside the span: once a row in a page paint, and while an escape sequence is read.',
   'commit leaves the row after typeFirst, typeEnd, typeMid and backMid, so it holds two more characters. commitLonger types one character at the middle column and leaves the row, commitShorter rubs it out and leaves it, and commitSame types and rubs out a character and leaves it. Each leaves by Down. ROOM is the NEAR listing with 300 bytes free, enough to stage its longest row.',
   'open runs from the entry to edLoad to the first wait for a key with the page drawn, and includes reading the card. pkStage and pkExpand give the cycles in the scanner and the expander.',
   'run measures Ctrl-R from the key to edReady, on the document as opened and after typing and rubbing out a character on the middle row and leaving it by Down.',
   'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
-  'screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40 columns, LIFE and TEST at 80 and TEST\'s rows as LONGNAME at 32, all selected with CON VDP, with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, first changes on the top and bottom rows from a clean document and after Ctrl-S (typing, Backspace, Return and join), commits that respell a name on the top and bottom rows, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, Page Up and Page Down, a link error on and off the page, error and link messages dismissed by an arrow key, Shift selection across both page edges cleared by Escape, F1 and Shift-Tab, cut, copy and paste, a Find prompt longer than the width, and failed commits near capacity. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. On a ROM at ABI 6.12 or later without --fallback, any key that changes the text of rows 2 to the height must make a TN_ROW call that writes cells, and the editor must end the walk with the row write in use. With --fallback or an earlier ROM the editor must make at most the one refused call. Each walk counts the cursor cells and reversed selected cells it checked and fails if any comparison missed the cursor or a walk with selections checked no reversed cell. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection, clipboard, change mark and title from the keys alone. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, the stored length of each visible row with the host\'s row, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
+  'screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40 columns, LIFE and TEST at 80 and TEST\'s rows as LONGNAME at 32, all selected with CON VDP, with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, first changes on the top and bottom rows from a clean document and after Ctrl-S (typing, Backspace, Return and join), commits that respell a name on the top and bottom rows, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, Page Up and Page Down, a link error on and off the page, error and link messages dismissed by an arrow key, Shift selection across both page edges cleared by Escape, F1 and Shift-Tab, cut, copy and paste, a Find prompt longer than the width, and failed commits near capacity. Return and join are made within and at both ends of the row on the top, middle and bottom rows of the page and on every part of TEST, and may not repaint the page. Delete, Insert, F5 and Alt-Up clear a selection, and F1, Delete, Up and Shift-Tab type nothing at the Find, With and Save prompts. During page paints keys are pressed for 40 ms, whether or not they are polled, from the moment the paint reaches a chosen row, and must stop it, be handled in order and leave the page the host expects. stopped counts the paints a key stopped. In NEAR a key pressed during a failing commit must leave its message up. RUNS runs a program that leaves reverse video on, has TN_ROW refused from the start of a second run until a third, then selects the serial console during a fourth, after which the bytes sent to the serial line are drawn by a separate VT102 model that starts full of reversed marks with a scroll region set. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. On a ROM at ABI 6.12 or later without --fallback, any key that changes the text of rows 2 to the height must make a TN_ROW call that writes cells, and the editor must end the walk with the row write in use. With --fallback or an earlier ROM no refused call may carry cells, and there may be at most one for each paint of the title and page. Each walk counts the cursor cells and reversed selected cells it checked and fails if any comparison missed the cursor or a walk with selections checked no reversed cell. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection, clipboard, change mark and title from the keys alone. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, the stored length of each visible row with the host\'s row, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
   'The release is BASE.COM pinned in Tecos test/inputs.json, written to the BASIC volume over any BASE.COM the starter carries. Each part ran twice in fresh sessions and the results were identical.']
 let failed=0
 for(const part of parts){
   const [kind,doc,name,cols=40]=part.split(':')
-  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),open:openPart,expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
+  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),open:openPart,expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:()=>screenPart(doc&&[doc,+(name??40)])}[kind]
   const t=Date.now()
   try{
     const a=fn(),b=fn()
@@ -1075,6 +1308,7 @@ for(const part of parts){
       ;(report.keys??={})[doc]??={}
       report.keys[doc][name]=a
     }else if(kind==='run')(report.run??={})[doc]=a
+    else if(kind==='screen')report.screen={...report.screen,...a}
     else report[kind]=a
     writeFileSync(out,JSON.stringify(report,null,1)+'\n')
     console.error(part,'ok',Date.now()-t,'ms')
