@@ -115,9 +115,16 @@ freeAt:
   ld e,(ix+PDRV)
   ld c,46
   call dosCall
-  ret c
   ld hl,DEFDMA
-  jp sizeOf      ; NC
+  jp nc,sizeOf   ; NC
+
+; A login that fails part way leaves the
+; drive logged in, its used blocks free.
+
+  ld a,(ix+PDRV)
+  call reset     ; log in again next
+  scf
+  ret
 
 FreeTx:   DB    "Free",SPACE+80h
 FitTx:    DB    "Fit",'s'+80h

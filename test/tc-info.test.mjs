@@ -2,7 +2,8 @@
 // or the current file's, and whether they fit on the other volume in its own
 // blocks. The figures are computed here from the host's directory and compared
 // with the shell's DIR. Any key closes it, the card is only read and 512 marked
-// files take less than 0.3 seconds.
+// files take less than 0.3 seconds. A card read that fails while F9 logs a
+// drive in leaves nothing behind that a later copy could overwrite files by.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -83,6 +84,61 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     assert.deepEqual(seen.slice(1), [line("Free B:", "?"), line("9 files", "1152"), ""], "B: unreadable");
     key(m, KEY.ESC);
     assert.equal(state(m, 0).marks.length, 9, "Escape only closes it");
+  });
+
+  const data = (seed, n) => Uint8Array.from({ length: n }, (_, i) => (seed * 37 + i * 7 + (i >> 7)) & 0xff);
+  const six = (l, seed) => Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`${l}${i}.DAT`, data(seed + i, 4096)]));
+  const NEW = data(99, 12288);
+  /** F9 with its Nth card read failing once, then closed. */
+  const fault = (m, n, want) => {
+    const bad = failReads(m, (i) => i === n);
+    key(m, ...KEY.INFO);
+    bad.heal();
+    assert.equal(bad.failed, 1, "one read failed");
+    assert.ok(box(m).includes(want), `${want} in ${box(m)}`);
+    key(m, KEY.ESC);
+  };
+  /** Copy NEW.DAT from the active panel, with every file of drive D that was there before the same after it. */
+  const copyNew = (m, d) => {
+    const old = filesOf(m.sdImage, d);
+    while (state(m, m.read(tcSym("ACTIVE"))).cursor !== "NEW.DAT") key(m, KEY.DOWN);
+    hit(m, KEY.COPY);
+    assert.ok(screen(m).some((l) => l.includes("Copied")), "copied");
+    const now = filesOf(m.sdImage, d);
+    for (const [name, b] of Object.entries(old)) assert.ok(b.equals(now[name]), `${d}:${name} as it was`);
+    assert.ok(now["NEW.DAT"].equals(NEW), "the copy");
+  };
+
+  // One panel leaves the other drive unread until F9 asks for its space.
+  if (display !== "VDP at 40") {
+    test(`${display}: a read that fails as F9 logs the other drive in, then a copy to it`, () => {
+      const m = start([
+        { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "NEW.DAT": NEW } },
+        { geometry: "G8M", label: "WORK", mount: "B", files: six("OLD", 1) },
+      ], undefined, false);
+      fault(m, 2, line("Free B:", "?"));
+      copyNew(m, "B");
+    });
+  }
+
+  test(`${display}: a read that fails as F9 logs the active drive in, then a copy to it`, () => {
+    const m = start([
+      { geometry: "G1M", label: "SYSTEM", mount: "A", files: six("OLD", 1) },
+      { geometry: "G8M", label: "WORK", mount: "B", files: { "NEW.DAT": NEW } },
+    ], undefined, false);
+    // A copy that cannot read its source leaves A: to be logged in again.
+    while (state(m, 0).cursor !== "OLD1.DAT") key(m, KEY.DOWN);
+    const logged = () => m.read(m.sym("LOGINV")) & 1;
+    assert.ok(logged());
+    for (let n = 1; n < 20 && logged(); n += 1) {
+      const bad = failReads(m, (i) => i === n);
+      hit(m, KEY.COPY);
+      bad.heal();
+    }
+    assert.ok(!logged(), "A: not logged in");
+    fault(m, 1, line("Free A:", "?"));
+    key(m, KEY.TAB);
+    copyNew(m, "A");
   });
 
   test(`${display}: both panels on one volume, and 512 files marked in time`, () => {
