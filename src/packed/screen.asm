@@ -5,22 +5,13 @@ HShift    EQU   PageX
 PRow      EQU   Column
 
 ; Paint rows 2 to Height and note each
-; row's length. The title ends in CR
-; LF. The top row stays while the
+; row's length, each after CR LF. The
+; top row stays while the
 ; cursor is on its page. The cursor row
 ; is drawn last, in its window.
 pShow:
   ld sp,BzStkTop
-  ld c,0
-  call $BF40
-  ld a,h
-  ld (Console),a
-  or a
-  jr nz,pSize
-  ld hl,$1850
-pSize:
-  dec l
-  ld (Width),hl
+  call pGeom
   ld de,Clear
   call edMsg
   call pHead
@@ -28,15 +19,11 @@ pSize:
   call pRange
   ld hl,(PkTop)
   ld a,2
-  ld (PRow),a
-  push hl
-  jr pPaint1
 pPaint:
   ld (PRow),a
   push hl
   ld de,Newline
   call edMsg
-pPaint1:
   pop hl
   push hl
   ld de,(Cursor)
@@ -223,20 +210,89 @@ pRowIs:
   ld (Row),a
   ret
 
-; The title: the change mark, document
-; name and keys.
+; Width and Height from the console,
+; one column short of the last.
+pGeom:
+  ld c,0
+  call $BF40
+  ld a,h
+  ld (Console),a
+  or a
+  jr nz,pSize
+  ld hl,$1850
+pSize:
+  dec l
+  ld (Width),hl
+  ret
+
+; The title: column 1 for the change
+; mark, the name, and the keys only if
+; the whole title fits the width.
 pHead:
   ld a,(Dirty)
   or a
-  jr z,pTitle
+  ld e,' '
+  jr z,pFlag
   ld e,'*'
+pFlag:
   ld c,6
   call 5
-pTitle:
   ld de,DocName
-  call edMsg
+  call edMsg     ; DE at its '$'
+  ld a,e
+  sub LOW(DocName-19)
+  ld hl,Width
+  cp (hl)        ; length-1 < Width
+  ret nc
   ld de,Header
   jp edMsg
+
+; The first change marks the title.
+pStar:
+  ld de,Star
+  jp edMsg
+
+; Write the message at DE on the title
+; row, cut to the width. B is left as
+; the columns still free.
+pNote:
+  push de
+  ld de,PkHead
+  call edMsg
+  call pGeom     ; L the width
+  ld b,l
+  pop de
+pNoteCh:
+  ld a,(de)
+  cp '$'
+  ret z
+  push de
+  push bc
+  ld e,a
+  ld c,6
+  call 5
+  pop bc
+  pop de
+  inc de
+  djnz pNoteCh
+  ret
+
+; Read the key that dismisses a message
+; and drain an escape sequence whole,
+; through its final byte.
+pDismiss:
+  call edKey
+  cp 27
+  ret nz
+pDrain:
+  call edMore
+  cp '@'
+  jr c,pDrain
+  cp '['
+  jr z,pDrain
+  cp 'O'
+  jr z,pDrain
+  ret
 
 pDraw:
   ld a,(Width)
@@ -319,9 +375,7 @@ pNormal:
   jr z,pRight
   cp 'D'
   jr z,pLeft
-  ld hl,0
-  ld (Anchor),hl
-  jp pWait
+  jp pEscape
 pHome:
   xor a
   jr pAt
@@ -384,6 +438,11 @@ pAcross:
   ld (KeyArg),a
   jr pWant
 
+; Selections and pages take the long
+; way.
+pSlowT:
+  jp pSlow
+
 edPgUp:
   ld a,'A'
   jr pPage
@@ -411,59 +470,12 @@ pWant:
   ld hl,(Anchor)
   or h
   or l
-  jr nz,pSlow
+  jr nz,pSlowT
   ld a,(Changed)
   or a
   jr z,pVert
   call pFlush
   jr pLeave
-pSlow:
-  call pFlush
-  ld a,(WantCol)
-  ld (Pos),a
-  ld hl,(Cursor)
-  ld a,(KeyArg)
-  cp 2
-  jr nz,pPlain
-  ld de,(Anchor)
-  ld a,d
-  or e
-  jr nz,pSingle
-  ld (Anchor),hl
-  jr pSingle
-pPlain:
-  ld de,0
-  ld (Anchor),de
-  cp 5
-  jr nz,pSingle
-  ld a,(Height)
-  sub 2
-  ld b,a
-  jr pStep
-pSingle:
-  ld b,1
-pStep:
-  push bc
-  ld a,(NavKey)
-  cp 'A'
-  jr z,pUp
-  push hl
-  call rowAfter
-  call pAtEnd
-  pop de
-  jr nz,pNext
-  ex de,hl
-  jr pStop
-pUp:
-  call pPrior
-  jr z,pStop
-pNext:
-  pop bc
-  djnz pStep
-  push bc
-pStop:
-  pop bc
-  jp pGoV
 
 ; Leave a shifted or committed row at
 ; offset 0, then step. A commit redraws
@@ -625,11 +637,9 @@ pLinkAt:
   ld (Cursor),hl
   call pTop
   jr nz,pLinkPg
-  ld de,PkHead
-  call edMsg
   pop de
-  call edMsg
-  call edKey
+  call pNote
+  call pDismiss
   ld de,PkHead
   call edMsg
   call pHead
@@ -661,6 +671,165 @@ pReturn:
   ld (Clip),hl
   jp pFresh
 
+; A step with Shift sets the anchor if
+; none is set. Any other clears it.
+pSlow:
+  call pFlush
+  ld a,(WantCol)
+  ld (Pos),a
+  ld hl,(Cursor)
+  ld a,(KeyArg)
+  cp 2
+  jr nz,pPlain
+  ld de,(Anchor)
+  ld a,d
+  or e
+  jr nz,pSingle
+  ld (Anchor),hl
+  jr pSingle
+pPlain:
+  ld de,0
+  ld (Anchor),de
+  cp 5
+  jr z,pPaged
+
+; One row. Leaving the page scrolls it
+; by that row.
+pSingle:
+  ld b,1
+  call pSteps
+  ld (Cursor),hl
+  dec b
+  jr z,pShown    ; did not move
+  ld a,(NavKey)
+  cp 'A'
+  ld a,2
+  jr z,pEdge
+  ld a,(Height)
+pEdge:
+  ld hl,Row
+  cp (hl)
+  jr nz,pShown
+  ld b,1
+  jr pTopBy
+
+; A page of Height-2 rows keeps one row
+; in common. Up moves the top as far as
+; the first row, Down only while rows
+; remain below the page.
+pPaged:
+  ld a,(Height)
+  sub 2
+  ld b,a
+  ld c,a         ; kept by pSteps
+  call pSteps
+  ld (Cursor),hl
+  ld b,c
+  ld a,(NavKey)
+  cp 'A'
+  jr z,pTopBy
+  ld hl,(PkTop)
+  call pSteps    ; the bottom row
+  ld a,b
+  or a
+  jr nz,pShown   ; the end is on it
+  ld b,c
+  call pSteps
+  ld a,c
+  sub b
+  jr z,pShown
+  ld b,a
+pTopBy:
+  ld hl,(PkTop)
+  call pSteps
+  ld (PkTop),hl
+pShown:
+  ld hl,(Cursor)
+  jp pGoV
+
+; Step HL by up to B rows in NavKey's
+; direction. B is left as the steps not
+; taken. C is kept.
+pSteps:
+  push bc
+  ld a,(NavKey)
+  cp 'A'
+  jr z,pUp
+  push hl
+  call rowAfter
+  call pAtEnd
+  pop de
+  jr nz,pNext
+  ex de,hl
+  jr pStop
+pUp:
+  call pPrior
+  jr z,pStop
+pNext:
+  pop bc
+  djnz pSteps
+  ret
+pStop:
+  pop bc
+  ret
+
+; Escape, an unknown key sequence or an
+; Escape alone drops the preferred
+; column and any selection. Only the
+; selected rows on the page are drawn
+; again, each as the cursor row from
+; column 0, then the cursor row in its
+; window if that differs.
+pEscape:
+  ld hl,WantCol
+  ld (hl),255
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  jp z,pWait
+  call pRange
+  ld hl,0
+  ld (Anchor),hl
+  ld hl,(Cursor)
+  push hl
+  ld hl,(Pos)    ; and Len
+  push hl
+  ld hl,(Row)
+  push hl
+  xor a
+  ld (Pos),a
+  ld a,2
+  ld (Row),a
+  ld hl,(PkTop)
+pUnRow:
+  ld (Cursor),hl
+  ld de,(High)
+  or a
+  sbc hl,de
+  add hl,de
+  jr nc,pUnEnd   ; past the selection
+  ld de,(Low)
+  or a
+  sbc hl,de
+  call nc,pRowOut
+  ld a,(Height)
+  ld hl,Row
+  cp (hl)
+  jr z,pUnEnd
+  inc (hl)
+  ld hl,(Cursor)
+  call rowAfter
+  call pAtEnd
+  jr nz,pUnRow
+pUnEnd:
+  pop hl
+  ld (Row),hl
+  pop hl
+  ld (Pos),hl
+  pop hl
+  ld (Cursor),hl
+  jp pPlace
+
 ; After the key that ends a run, reset
 ; any scroll region the program left.
 pAgain:
@@ -677,5 +846,6 @@ Normal:   DB    27,"[0m$"
 Reverse:  DB    27,"[7m$"
 Line2:    DB    27,"[2;1H",27,"[$"
 Region:   DB    27,"[r$"
+Star:     DB    27,"[H*$"
 ; Messages go to the title row.
 PkHead:   DB    27,"[H",27,"[K$"

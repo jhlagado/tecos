@@ -36,7 +36,8 @@ function keys(text,stop=s.EDKEY){
     if(m.pc===s.EDKEY) m.runUntil(()=>m.pc!==s.EDKEY,1e5,'leave')
     // Output through function 6 polls no keys, so the pause can
     // already be waiting in edKey when the typed key is released.
-    const paused=()=>stop===s.EDPAUSE&&m.pc===s.EDKEY&&word(m.cpu.cpu.sp)===s.EDPAUSE+3
+    // The pause reads its key through pDismiss.
+    const paused=()=>stop===s.EDPAUSE&&m.pc===s.EDKEY&&word(m.cpu.cpu.sp)===s.PDISMISS+3&&word(m.cpu.cpu.sp+2)===s.EDPAUSE+3
     m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12||paused(),100e6,'keys '+text)
   }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
   const out=m.text(start)

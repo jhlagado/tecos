@@ -15,8 +15,13 @@ export function resident() {
     assert(link.includes('jr z,skipRow'))
     put('resolve.asm',link.replace(/\b(header|link)\b/g,'lk$1'))
     const quick=source('quick')
+    // A continuation that never comes reads as 255, a final byte, so an
+    // Escape alone or with another key goes to pEscape.
     const keys=quick.slice(quick.indexOf('edMore:'),quick.indexOf('edArrow:'))
       .replaceAll('edWait','pWait').replace('jr edArrow','jp edArrow')
+      .replace('  djnz edPoll\n  jp edShow','  djnz edPoll\n  dec a\n  ret')
+      .replace("  cp 'O'\n  jp nz,edShow","  cp 'O'\n  jp nz,pEscape")
+    assert(keys.includes('dec a\n  ret')&&keys.includes('jp nz,pEscape'))
     const screen=['screen','edit','storage','actions']
       .map(n=>readFileSync('src/packed/'+n+'.asm','utf8'))
     put('screen.asm',[...screen,keys].join('\n'))
@@ -198,8 +203,23 @@ edPos:`)
 edDone:`)
     patch('editor','  call ioFinish\n  ld de,Ready','  call pReturn\n  call ioFinish\n  ld de,Ready')
     patch('editor','  jr z,edPause\n  jp edShow','  jr z,edPause\n  jp pAgain')
-    // Errors report on the title row, inside no page row.
-    patch('editor','  push de\n  ld de,Newline\n  call edMsg\n  pop de\n  call edMsg\n  call edKey','  push de\n  ld de,PkHead\n  call edMsg\n  pop de\n  call edMsg\n  call edKey')
+    // Errors and prompts use the title row, cut to the width, and the
+    // key that dismisses a message is read whole.
+    patch('editor','  push de\n  ld de,Newline\n  call edMsg\n  pop de\n  call edMsg\n  call edKey','  call pNote\n  call pDismiss')
+    patch('editor','  ld de,Discard\n  call edMsg\n  call edKey','  ld de,Discard\n  call pNote\n  call pDismiss')
+    patch('editor','Discard:  DB    13,10,','Discard:  DB    ')
+    patch('editor','Header:   DB    " ^R Run ^B ^S ^O ^Q"','Header:   DB    " ^R Run ^B ^S ^O ^Q$"')
+    patch('files','edName:\n  call edMsg\n  ld a,14\n  call getLine',`edName:
+  call pNote
+  ld a,b         ; the room left
+  cp 14
+  jr c,edRoom
+  ld a,14
+edRoom:
+  call getLine`)
+    patch('editor','edPause:\n  call edKey','edPause:\n  call pDismiss')
+    patch('files','OpenMsg:  DB    13,10,','OpenMsg:  DB    ')
+    patch('files','SaveMsg:  DB    13,10,','SaveMsg:  DB    ')
     patch('editor',/badByte:[^]*?edError:/,`badByte:
   jp pkRaw
 edError:

@@ -218,7 +218,7 @@ pChange:
   ld (hl),a
   ld a,b
   or a
-  jp z,pShow
+  call z,pStar
   jp pRedraw
 
 pRub:
@@ -303,7 +303,8 @@ pSplit:
   call pSwap
 
 ; On the bottom row redraw the first
-; half and scroll up to the second.
+; half, mark the title and scroll up to
+; the second.
   xor a
   ld (Pos),a
   ld a,(Height)
@@ -316,6 +317,7 @@ pSplit:
   pop af
   jp nz,pGo
   ld (Cursor),hl
+  call pStar
   jp pScrUp
 
 ; Go to a physical row or reject an

@@ -191,8 +191,8 @@ pAsk:
   ld (Anchor),hl
   ld (Replace),a
   ld de,FindMsg
-  call edMsg
-  ld a,80
+  call pNote
+  ld a,b         ; the room left
   call getLine
   ld a,(INBUF+1)
   or a
@@ -207,8 +207,8 @@ pAsk:
   or a
   jr z,pSearch
   ld de,WithMsg
-  call edMsg
-  ld a,80
+  call pNote
+  ld a,b
   call getLine
 pSearch:
   ld hl,(Cursor)
@@ -347,6 +347,6 @@ HitRow:   DW    0
 HitAt:    DB    0
 FromCol:  DB    0
 Wrapped:  DB    0
-FindMsg:  DB    13,10,"Find: $"
-WithMsg:  DB    13,10,"With: $"
+FindMsg:  DB    "Find: $"
+WithMsg:  DB    "With: $"
 NoMatch:  DB    "No match$"
