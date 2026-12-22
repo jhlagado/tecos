@@ -63,44 +63,18 @@ NEED      EQU   (CAP+1)*11/128+1
 ask:
   call verb
   call what
-  ld hl,CpMsg
   ld a,(Op)
   cp 2
+  ld hl,CpMsg
   jr c,.from
   ld hl,CpMsg+8  ; on
 
 .from:
+  push af
   ld de,Scr+20
   call volTag    ; from, or on
-  ld a,(Op)
-  cp 2
-  jr c,.dest
-
-; Delete has a free row. Show both
-; the count and the first target.
-
-  ld hl,(Total)
-  dec hl
-  ld a,h
-  or l
-  ld hl,DelOneTx
-  ld de,Scr+40
-  ld bc,6
-  jr nz,.first
-  ldir           ; one file
-  jr .yes
-
-.first:
-  ld hl,FirstTx
-  ldir
-  push de
-  ld hl,(Src)
-  call entAddr
-  pop de
-  call nameAt
-  jr .yes
-
-.dest:
+  pop af
+  jr nc,.del
   push hl
   call other
   pop hl
@@ -111,7 +85,21 @@ ask:
   or a
   ret
 
-.yes:
+; Delete has a free row. Show both
+; the count and the first target.
+
+.del:
+  call one
+  ld de,Scr+40
+  ld hl,DelOneTx
+  jr z,.count    ; one file
+  ld hl,FirstTx
+
+.count:
+  push af
+  call text
+  pop af
+  call nz,srcAt
   call ynRow
 
 ; Y is yes. N and Escape are no: CY
@@ -137,17 +125,9 @@ yesNo:
 verb:
   call clrScr
   ld a,(Op)
-  ld l,a
-  add a,a
-  add a,l
-  add a,a        ; six bytes each
-  ld l,a
-  ld h,0
-  ld bc,Verbs
-  add hl,bc
+  ld hl,Verbs
   ld de,Scr
-  ld b,6
-  call copyNs
+  call textA
   inc de
   ret
 
@@ -156,8 +136,7 @@ verb:
 ynRow:
   ld hl,DelAsk
   ld de,Scr+60
-  ld bc,17
-  ldir
+  call text
   jp lcdOut
 
 ; DNm is on the other panel's volume:
@@ -167,10 +146,9 @@ ynRow:
 
 askRep:
   call clrScr
-  ld hl,AskMsg
+  ld hl,ReplTx
   ld de,Scr
-  ld bc,8
-  ldir           ; Replace
+  call text      ; Replace
   ld hl,DNm
   call nameAt
   call other
@@ -194,8 +172,7 @@ askRep:
 ; drive and label. HL moves on four.
 
 volTag:
-  ld bc,4
-  ldir
+  call text
   push hl
   ld a,SPACE
   push ix
@@ -208,46 +185,37 @@ volTag:
 ; than one, the count and files.
 
 what:
+  call one
+  jp z,srcAt
+  ld hl,(Total)
+  call setNum
+  push de
+  ld hl,3        ; up to 512
+  add hl,de
+  call putNum    ; right-aligned
+  pop hl
+  ld d,h
+  ld e,l
+  ld b,3
+  call copyNs    ; then at the left
+  ld hl,Files    ; over what is left
+  jp text
+
+; Z when (Total) is one file.
+
+one:
   ld hl,(Total)
   dec hl
   ld a,h
   or l
-  jr nz,.many
-  push de
-  ld hl,(Src)
-  call entAddr
-  pop de
-  jp nameAt
+  ret
 
-.many:
-  ex de,hl       ; HL: the first cell
-  ld de,(Total)
-  ld (NumV),de
+; NumV: HL.
+
+setNum:
+  ld (NumV),hl
   xor a
   ld (NumV+2),a
-  inc hl         ; one digit
-  ld a,d
-  or a
-  jr nz,.three   ; 256 or more
-  ld a,e
-  cp 10
-  jr c,.put
-  inc hl
-  cp 100
-  jr c,.put
-  dec hl
-
-.three:
-  inc hl
-  inc hl
-
-.put:
-  push hl
-  call putNum
-  pop de
-  ld hl,Files
-  ld bc,6
-  ldir
   ret
 
 ; Copy (Src) of the active panel to
@@ -1096,9 +1064,10 @@ other:
 ; Left1 say is left, and a batch's
 ; count ends row 3. Each holds the
 ; drive + 1 in bits 0 to 4 and its
-; label in bits 5 and 6: Left and New
-; name Tmp, Kept and Old Nm. Bit 7:
-; Check, its search failed.
+; label in bits 5 and 6, in RoleTx's
+; order from Left: Left and New name
+; Tmp, Old and Kept Nm. Bit 7: Check,
+; its search failed.
 
 remains:
   ld a,(Bat)
@@ -1117,66 +1086,43 @@ remains:
   ld h,d
   ld l,e
   ld b,20
-  push de
   call fill
-  pop de
-  ld hl,LeftMsg+20
-  ld a,c
-  rla
-  jr c,.msg      ; Check
-  ld a,c
-  and $60
-  rrca
-  rrca
-  rrca
-  ld l,a
-  rrca
-  rrca
-  add a,l        ; five bytes each
-  ld l,a
-  ld h,0
-  push bc
-  ld bc,LeftMsg
-  add hl,bc
-  pop bc
-
-.msg:
-  push bc
-  ld bc,5
-  ldir
-  pop bc
-  inc de
-  ld a,c
-  and $1F
-  add a,'A'-1
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
   ld hl,Tmp
   bit 5,c
   jr z,.nm
   ld hl,Nm
 
 .nm:
-  jp nameAt
+  ld a,c
+  and $1F
+  dec a
+  ld b,a         ; B: the drive
+  ld a,c
+  rlca
+  rlca
+  rlca
+  and 7
+  cp 4
+  jr c,.role
+  ld a,4         ; Check
+
+.role:
+  inc a          ; from Left
+  jp roleAt
 
 ; (Did)/(Total) at row 3's end.
 
 tally1:
   ld hl,(Total)
-  ld (NumV),hl
-  xor a
-  ld (NumV+2),a
+  call setNum
   ld hl,Scr+80
   call putNum
   dec hl
   ld (hl),'/'
-  push hl
+  ex de,hl
   ld hl,(Did)
-  ld (NumV),hl
-  pop hl
+  call setNum
+  ex de,hl
   jp putNum
 
 ; Slot DE names what a search on Dd
@@ -1214,12 +1160,18 @@ leftOf:
   or a
   ret
 
-CpMsg:    DB    "fromto  on  "
-DelAsk:   DB    "Y yes  N no      "
-DelOneTx: DB    "1 file"
-FirstTx:  DB    "First "
-LeftMsg:  DB    "Left Kept New  Old  "
-  DB "Check"
-Verbs:    DB    "Copy  Move  Delete"
-Files:    DB    " files"
+; Each text ends at a byte with bit 7
+; set, for text and textA.
+
+CpMsg:    DB    "fro",'m'+80h
+  DB "to ",SPACE+80h
+  DB "on ",SPACE+80h
+DelAsk:   DB    "Y yes  N n",'o'+80h
+DelOneTx: DB    "1 fil",'e'+80h
+FirstTx:  DB    "First",SPACE+80h
+Verbs:    DB    "Cop",'y'+80h
+  DB "Mov",'e'+80h
+  DB "Delet",'e'+80h
+  DB "Renam",'e'+80h
+Files:    DB    " file",'s'+80h
 

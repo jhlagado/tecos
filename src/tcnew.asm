@@ -93,8 +93,8 @@ newScr:
   ld de,Scr
   ld bc,8
   ldir
-  ld hl,NewTx+8
-  jp fldScr      ; name
+  ld hl,NewTx+8  ; name
+  jp fldScr
 
 ; A chord, or F5 with both panels on
 ; one volume: the new name to DNm. CY:
@@ -110,10 +110,7 @@ twin:
   ret nz         ; a move
   call oneVol
   ret nz         ; two volumes
-  ld hl,(Total)
-  dec hl
-  ld a,h
-  or l
+  call one
   ld a,NMANY
   scf
   ret nz         ; one file only
@@ -174,12 +171,8 @@ oneVol:
 ; other panel's volume.
 
 cpyScr:
-  call verb      ; Copy or Move
-  ld hl,Nm
-  call nameAt
   call other
-  ld hl,RenMsg+7
-  call fldScr    ; to
+  call renScr    ; Copy or Move
   jp act
 
 ; (Src)'s name in Nm and the field,
@@ -337,4 +330,4 @@ listed:
   inc hl
   jr .file
 
-NewTx:    DB    "New filename "
+NewTx:    DB    "New filename",SPACE+80h

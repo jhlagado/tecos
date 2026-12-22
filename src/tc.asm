@@ -1174,6 +1174,14 @@ note:
   ldir
   ret
 
+; (Src)'s NAME.EXT to DE.
+
+srcAt:
+  push de
+  ld hl,(Src)
+  call entAddr
+  pop de
+
 ; NAME.EXT of the entry at HL to DE,
 ; DE left past it.
 
@@ -1267,12 +1275,7 @@ volName:
   ld (de),a
   inc de
   ld a,(hl)      ; PDRV
-  add a,'A'
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
+  call drvAt
   ld bc,PLBL
   add hl,bc
   ld bc,11

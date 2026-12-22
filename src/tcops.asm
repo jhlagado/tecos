@@ -91,10 +91,7 @@ opKey:
   call nz,ask    ; no name typed
   ld a,NCANC
   jr c,opEnd
-  ld hl,(Total)
-  dec hl
-  ld a,h
-  or l
+  call one
   ld (Bat),a     ; NZ: the count shown
   ld hl,0
   ld (Did),hl
@@ -329,7 +326,7 @@ opOne:
 
 kept:
   push af
-  ld a,$20       ; Kept, Nm
+  ld a,$60       ; Kept, Nm
   ld de,Left
   call leftOf
   pop af
@@ -408,10 +405,7 @@ renKey:
   ld (Touch),a
   ld (Bat),a
   call tally
-  ld hl,(Total)
-  dec hl
-  ld a,h
-  or l
+  call one
   ld a,NMANY
   jp nz,opEnd    ; one file only
   ld hl,renScr
@@ -428,40 +422,45 @@ renKey:
 ; the volume.
 
 renScr:
-  call clrScr
-  ld hl,RenMsg
-  ld de,Scr
-  ld bc,7
-  ldir           ; Rename
+  call verb      ; the operation
   ld hl,Nm
   call nameAt
-  ld hl,RenMsg+7
+  ld hl,ToTx
 
-; Row 1's five bytes at HL, the field
-; and a _, the volume and the keys.
+; Row 1's label at HL, five bytes, the
+; field and a _, the volume and the
+; keys.
 
 fldScr:
   ld de,Scr+20
-  ld bc,5
-  ldir           ; the label
+  call text
   ld hl,Inp
   ld a,(InpLen)
-  ld c,a
-  or a
-  jr z,.cur
-  ldir
-
-.cur:
-  ld a,'_'
-  ld (de),a
+  call fldTx
   ld hl,CpMsg+8
   ld de,Scr+40
   call volTag    ; on
-  ld hl,AskMsg+15
+
+; The keys on row 3, then the screen.
+
+entRow:
+  ld hl,EntTx
   ld de,Scr+60
-  ld bc,17
-  ldir           ; Enter yes  Esc no
+  call text      ; Enter yes  Esc no
   jp fldOut
+
+; A bytes from HL to DE, then a _ over
+; the byte after them.
+
+fldTx:
+  ld c,a
+  ld b,0
+  inc c
+  ldir
+  dec de
+  ld a,'_'
+  ld (de),a
+  ret
 
 ; The typed name into Tmp as eleven
 ; bytes: a name of one to eight and
@@ -639,7 +638,7 @@ rename:
   call nz,srcErr
 
 .fail:
-  ld a,$60       ; Old, Nm
+  ld a,$20       ; Old, Nm
   ld de,Left
   call leftOf
   ld a,$40       ; New, Tmp
@@ -674,5 +673,5 @@ rename:
   scf
   ret
 
-RenMsg:   DB    "Rename to   "
+ToTx:     DB    "to  ",SPACE+80h
 Delims:   DB    "=:;,<>[]|!?*"

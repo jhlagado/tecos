@@ -277,13 +277,7 @@ runPan:
 
 .drive:
   ld b,a
-  ld a,(ix+PDRV)
-  add a,'A'
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
+  call runDrv
   ld a,(Active)
   cp b
   ret nz
@@ -375,6 +369,10 @@ runPre:
 
 runDrv:
   ld a,(ix+PDRV)
+
+; At DE drive A's letter and a colon.
+
+drvAt:
   add a,'A'
   ld (de),a
   inc de
@@ -526,26 +524,13 @@ runScr:
   call clrScr
   ld hl,RunTx
   ld de,Scr
-  ld bc,3
-  ldir           ; Run
+  call text      ; Run
   ld hl,RUNTXT
   ld de,Scr+20
   ld a,(InpLen)
-  ld c,a
-  or a
-  jr z,.cur
-  ldir
+  call fldTx
+  jp entRow
 
-.cur:
-  ld a,'_'
-  ld (de),a
-  ld hl,AskMsg+15
-  ld de,Scr+60
-  ld bc,17
-  ldir           ; Enter yes  Esc no
-  jp fldOut
-
-RunTx:    DB    "Run"
 ComTx:    DB    "COM"
 CmdTx:    DB    "CMD"
 SvcTx:    DB    "SVC"

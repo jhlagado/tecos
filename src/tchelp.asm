@@ -24,17 +24,8 @@ help:
 .draw:
   push bc
   push hl        ; the first row
-  ld b,c
-  inc b
-  jr .from
-
-.past:
-  bit 7,(hl)
-  inc hl
-  jr z,.past     ; a row above
-
-.from:
-  djnz .past
+  ld a,c
+  call skipTx    ; the rows above
   ld de,Scr
   ld c,4         ; rows in view
 
@@ -112,6 +103,42 @@ rowTx:
   djnz .sp       ; spaces to 20
   ret
 
+; HL past A texts that end at a byte
+; with bit 7 set. B ends 0.
+
+skipTx:
+  ld b,a
+  inc b
+  jr .from
+
+.past:
+  bit 7,(hl)
+  inc hl
+  jr z,.past
+
+.from:
+  djnz .past
+  ret
+
+; Text A of the table at HL to DE. HL
+; and DE move past it. B ends 0, C is
+; kept.
+
+textA:
+  call skipTx
+
+; The text at HL to DE. Keeps BC.
+
+text:
+  ld a,(hl)
+  and 7Fh
+  ld (de),a
+  inc de
+  cp (hl)
+  inc hl
+  jr z,text      ; bit 7 clear
+  ret
+
 ; Rows end at the byte with bit 7 set.
 
 HelpTC:
@@ -129,7 +156,11 @@ ViewTx:   DB    "View    F4 Edi",'t'+80h
   DB "Space Mar",'k'+80h
   DB "Shift+",LCDUP,"/",LCDDOWN
   DB " Selec",'t'+80h
-  DB "Enter Open/Ru",'n'+80h
+  DB "Enter Open/"
+
+; The command line's title too.
+
+RunTx:    DB    "Ru",'n'+80h
   DB "^Enter Comman",'d'+80h
   DB "Esc Clear/Cance",'l'+80h
   DB "^",LCDUP,"/^",LCDDOWN

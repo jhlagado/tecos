@@ -329,30 +329,26 @@ held:
 confirm:
   push hl
   call clrScr
-  ld hl,AskMsg
+  ld hl,ReplTx
   ld de,Scr+1
-  ld bc,10
-  ldir           ; Replace ?:
+  call text      ; Replace
   ld a,(Tgt)
-  add a,'A'
-  ld (Scr+9),a
+  call drvAt
   pop hl
   inc hl
   inc hl         ; its label
   ld de,Scr+22
-  ld c,11
+  ld bc,11
   ldir
-  ld hl,AskMsg+10
+  ld hl,WithTx
   ld de,Scr+41
-  ld c,5
-  ldir           ; with
+  call text      ; with
   ld hl,Desc+16
   ld c,11
   ldir
-  ld hl,AskMsg+15
+  ld hl,EntTx
   ld de,Scr+61
-  ld c,17
-  ldir
+  call text
   call lcdOut
 
 .key:
@@ -414,16 +410,10 @@ pickRow:
   ld a,(hl)      ; its drive
   inc hl
   inc hl
+  push de
   cp 4
-  jr nc,.lbl     ; on no drive
-  add a,'A'
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  dec de
-
-.lbl:
+  call c,drvAt   ; else on no drive
+  pop de
   inc de
   inc de
   push bc
@@ -449,17 +439,18 @@ pickRow:
   cp (hl)
 
 .oth:
-  ld hl,Tags+5
+  ld hl,Tags+4
   jr z,.tag      ; the other's
   bit 0,b
   ret z          ; writable
-  ld hl,Tags+10
+  ld hl,Tags+9
 
 .tag:
-  ld bc,5
-  ldir
-  ret
+  jp text
 
-AskMsg:   DB    "Replace ?:with "
-  DB "Enter yes  Esc no"
-Tags:     DB    "this otherr/o  "
+ReplTx:   DB    "Replace",SPACE+80h
+WithTx:   DB    "with",SPACE+80h
+EntTx:    DB    "Enter yes  Esc n",'o'+80h
+Tags:     DB    "thi",'s'+80h
+  DB "othe",'r'+80h
+  DB "r/",'o'+80h

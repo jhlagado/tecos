@@ -232,17 +232,10 @@ findIn:
   call clrScr
   ld hl,(FndHdr)
   ld de,Scr
-  call rowTx     ; B: 0
+  call rowTx
   ld hl,FndInp+1
   ld a,(FndInp)
-  ld c,a
-  or a
-  jr z,.cur
-  ldir
-
-.cur:
-  ld a,'_'
-  ld (de),a
+  call fldTx
   call fldOut
   call key
   cp ESC

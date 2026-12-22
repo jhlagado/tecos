@@ -407,17 +407,9 @@ svFail:
   ld de,Scr
   call note
   ld a,(Stage)
-  ld c,a
-  add a,a
-  add a,c
-  add a,a        ; six bytes each
-  ld e,a
-  ld d,0
   ld hl,Stages
-  add hl,de
   ld de,Scr+11
-  ld bc,6
-  ldir
+  call textA
   call lcdOut
   call getKey
   scf
@@ -439,7 +431,7 @@ named:
   rrca
   ld (Role),a
   pop af
-  ld a,4         ; Check
+  ld a,5         ; Check
   jr c,.row
   ret z          ; not there
   ld a,(Hits)
@@ -449,32 +441,32 @@ named:
   and 3
 
 .row:
-  push hl
-  ld c,a
-  add a,a
-  add a,c
-  add a,a        ; six bytes each
-  ld e,a
-  ld d,0
-  ld hl,RoleTx
-  add hl,de
+  ld bc,(Dd-1)   ; B: the drive
   ld de,(RowPtr)
-  ld bc,6
-  ldir
-  ld a,(Dd)
-  add a,'A'
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
-  pop hl
-  call nameAt
+  call roleAt
   ld hl,(RowPtr)
   ld de,20
   add hl,de
   ld (RowPtr),hl
   ret
+
+; At row DE text A of RoleTx, then in
+; column 6 drive B and the name at HL.
+
+roleAt:
+  push hl
+  push bc
+  push de
+  ld hl,RoleTx
+  call textA
+  pop hl
+  ld de,6
+  add hl,de
+  ex de,hl
+  pop af         ; A: the drive
+  call drvAt
+  pop hl
+  jp nameAt
 
 ; Z when record BC is the last, (Recs).
 ; Keeps A.
@@ -643,14 +635,24 @@ BakTyp:   DB    "BAK"
 
 ; Each stage's roles for NAME.EXT,
 ; NAME.BAK and NAME.$$$, two bits each:
-; 0 Old, 1 New, 2 Left and 3 File. The
+; 0 File, 1 Left, 2 Old and 3 New. The
 ; check stage lists names only on the
-; volume the panel listed.
+; volume the panel listed. remains
+; uses the texts from Left.
 
-Roles:    DB    $3C,$2C,$2C,$2C,$2C
-  DB $10,$11,$19
-RoleTx:   DB    "Old   New   Left  "
-  DB "File  Check "
-Stages:   DB    "check make  write "
-  DB "close verify"
-  DB "backuprenamedelete"
+Roles:    DB    $02,$12,$12,$12,$12
+  DB $3A,$3B,$37
+RoleTx:   DB    "Fil",'e'+80h
+  DB "Lef",'t'+80h
+  DB "Ol",'d'+80h
+  DB "Ne",'w'+80h
+  DB "Kep",'t'+80h
+  DB "Chec",'k'+80h
+Stages:   DB    "chec",'k'+80h
+  DB "mak",'e'+80h
+  DB "writ",'e'+80h
+  DB "clos",'e'+80h
+  DB "verif",'y'+80h
+  DB "backu",'p'+80h
+  DB "renam",'e'+80h
+  DB "delet",'e'+80h
