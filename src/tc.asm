@@ -848,7 +848,8 @@ markAt:
   ret
 
 ; HL = cursor, DE = count and BC = top
-; of IX's panel.
+; of IX's panel. panK also asks a tall
+; panel for a quick draw.
 
 panK:
   ld a,(LastB)
