@@ -452,7 +452,8 @@ pickRow:
 
 ReplTx:   DB    "Replace",SPACE+80h
 WithTx:   DB    "with",SPACE+80h
-EntTx:    DB    "Enter yes  Esc n",'o'+80h
+EntTx:    DB    "Enter yes  Esc n"
+  DB 'o'+80h
 Tags:     DB    "thi",'s'+80h
   DB "othe",'r'+80h
   DB "r/",'o'+80h

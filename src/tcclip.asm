@@ -484,7 +484,10 @@ selMark:
 
 ClpName:  DB    "TC      CLP"
 ClpTmp:   DB    "TC      $$$"
-ClipTx:   DB    "Copied to TC.CL",'P'+80h
-ClipNo:   DB    "Clipboard not save",'d'+80h
+ClipTx:   DB    "Copied to TC.CL"
+  DB 'P'+80h
+ClipNo:   DB    "Clipboard not save"
+  DB 'd'+80h
 ClipNone: DB    "No clipboar",'d'+80h
-ClipBad:  DB    "Clipboard not tex",'t'+80h
+ClipBad:  DB    "Clipboard not tex"
+  DB 't'+80h

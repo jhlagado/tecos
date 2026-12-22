@@ -941,12 +941,16 @@ edConIn:
 ; Messages of up to twenty cells, each
 ; ending as a Help row does.
 
-HelpV:    DB    "Esc Back     F1 Hel",'p'+80h
-HelpE:    DB    "Esc Exit     F1 Hel",'p'+80h
+HelpV:    DB    "Esc Back     F1 Hel"
+  DB 'p'+80h
+HelpE:    DB    "Esc Exit     F1 Hel"
+  DB 'p'+80h
 ViewMsg:  DB    "View onl",'y'+80h
 FullMsg:  DB    "Text ful",'l'+80h
-EdAsk:    DB    "Save changes? Y/",'N'+80h
-NotMsg:   DB    "Not saved: text kep",'t'+80h
+EdAsk:    DB    "Save changes? Y/"
+  DB 'N'+80h
+NotMsg:   DB    "Not saved: text kep"
+  DB 't'+80h
 SaveMsg:  DB    "Save",'d'+80h
 SameMsg:  DB    "Unchange",'d'+80h
 
