@@ -31,7 +31,6 @@ const TAS = pinned("LIVE TAS.COM");
 const BASEC = pinned("BASEC.COM");
 const RTL = pinned("BASEC.RTL");
 const BASE = pinned("BASE.COM");
-const BASET = pinned("BASET.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
 const MON3 = pinned("MON3.SVC");
@@ -99,7 +98,6 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "BASEC.COM": sha(readFileSync(BASEC.path)),
     "BASEC.RTL": sha(readFileSync(RTL.path)),
     "BASE.COM": sha(readFileSync(BASE.path)),
-    "BASET.COM": sha(readFileSync(BASET.path)),
     "SAMPLE.ASM": sha(text("SAMPLE.ASM")),
     "DIGTONE.INC": sha(text("DIGTONE.INC")),
     "RTC.INC": sha(text("RTC.INC")),
@@ -120,7 +118,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
-    BASIC: ["BASE.COM", "BASET.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+    BASIC: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
   };
   // BAZ 3fd4237's BOUNCE.BAS as it is: the font through ROM 17, and no call
   // to the retired ROM 4 or ROM 15.
@@ -381,11 +379,12 @@ test("on the card, BASE returns to the faulty line and Ctrl-B builds the correct
   }
   const editor = () => m.screen()[0].includes("TRIAL.BAS");
   keys("base trial\r", editor);
-  keys("\x02", out => /SYNTAX ERROR IN 20/.test(out));
+  // BASE discards typeahead before accepting a key on its return from BASEC.
+  keys("\x02", () => m.screen()[0].includes("SYNTAX ERROR IN 20") && m.waitingForInput());
   keys(" ", editor);
-  // Replace the current line without navigating. Line 10 must survive.
-  keys("\x1920 PRINT 7", () => m.screen().some(line => line.includes("20 PRINT 7")));
-  keys("\x02", out => /COM WRITTEN/.test(out));
+  // At the end of the returned row replace A=, preserving both line numbers.
+  keys("\x1b[F\x08\x08PRINT 7", () => m.screen().some(line => line.includes("20 PRINT 7")));
+  keys("\x02", () => m.screen()[0].includes("COM WRITTEN") && m.waitingForInput());
   keys(" ", editor);
   keys("\x11", () => m.ready());
   assert.match(Buffer.from(volume(card, "A").read("TRIAL.BAS")).toString("latin1"), /^10 PRINT "FIRST"\r\n20 PRINT 7/);
@@ -393,11 +392,10 @@ test("on the card, BASE returns to the faulty line and Ctrl-B builds the correct
   assert.deepEqual(m.violations, []);
 });
 
-// BASET, the token editor under development, opens a listing on the card and quits to the shell.
-test("on the card, BASET TIMES opens the token editor on TIMES.BAS and Ctrl-Q returns to the shell", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
+test("on the card, BASE TIMES opens the token editor on TIMES.BAS and Ctrl-Q returns to the shell", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   const m = boot(starter().on("BASIC"), VIEWER);
-  m.enqueueInput("baset times\r", "matrix");
-  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.screen().some((l) => l.startsWith("10 REM TIMES.BAS"))), 100_000_000, "BASET editor with the listing");
+  m.enqueueInput("base times\r", "matrix");
+  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.screen().some((l) => l.startsWith("10 REM TIMES.BAS"))), 100_000_000, "BASE editor with the listing");
   m.enqueueInput("\x11", "matrix"); // Ctrl-Q
   m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.ready()), 100_000_000, "the shell");
   assert.deepEqual(m.violations, []);
@@ -778,6 +776,19 @@ test("LIVE refresh replaces only the unchanged TBG3 example and retires writable
       assert.deepEqual(Buffer.from(after.read(name)), blocked ? padded(OLD) : shipped("SYSTEM", name));
     }
   }
+});
+
+test("the web host: BASE replaces the trial editor and keeps saved listings", { skip: PAGE_SKIP }, () => {
+  const card = Uint8Array.from(starter().card);
+  const disk = volume(card, "BASIC");
+  disk.write("BASE.COM", OLD);
+  disk.write("BASET.COM", OLD);
+  disk.write("MINE.BAS", OLD);
+  prepareCard(card, "lcd", 80, starter().card);
+  const after = volume(card, "BASIC");
+  assert.ok(!after.find("BASET.COM"));
+  assert.deepEqual(Buffer.from(after.read("BASE.COM")), shipped("BASIC", "BASE.COM"));
+  assert.deepEqual(Buffer.from(after.read("MINE.BAS")), padded(OLD));
 });
 
 test("the web host: BASEC reuses the three BAZ files' space and retires only writable user-0 copies", { skip: PAGE_SKIP }, () => {

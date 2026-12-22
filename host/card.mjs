@@ -96,7 +96,7 @@ function stockHello(to, from) {
 
 const OLD_CMDR = ["TC.COM", "TECO.COM"];
 const BASEC = ["BASE.COM", "BASEC.COM", "BASEC.RTL"];
-const OLD_BASIC = ["BAZ.COM", "BAZC.COM", "BAZC.RTL"];
+const OLD_BASIC = ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "BASET.COM"];
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 

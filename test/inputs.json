@@ -54,23 +54,13 @@
     "BASE.COM": {
       "env": "BASE_COM",
       "default": "../basec/dist/BASE.COM",
-      "source": "jhlagado/basec 74da77f, dist/BASE.COM",
+      "source": "jhlagado/basec fe50924, dist/BASE.COM",
       "repo": "jhlagado/basec",
-      "commit": "74da77ffcad34c56d1855f8d398c0c9ede5b0e7d",
+      "commit": "fe50924af31d9dae735a1c5acb0428e5af436f65",
       "path": "dist/BASE.COM",
-      "bytes": 20480,
-      "sha256": "899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65"
+      "bytes": 24264,
+      "sha256": "6314bd5dcf3e3b2e5621ec758cd954455eb4d7b67b682824bbd34b44dd8d9a4f"
     },
-  "BASET.COM": {
-    "env": "BASET_COM",
-    "default": "../basec/dist/BASET.COM",
-    "source": "jhlagado/basec 24d5c32, dist/BASET.COM",
-    "repo": "jhlagado/basec",
-    "commit": "24d5c32993d2bf2d1c6449f24043fcef7d07be35",
-    "path": "dist/BASET.COM",
-    "bytes": 24269,
-    "sha256": "cd7612cdbe69174c844a18e16d9c573151d1df14e1de7e66a4dcc781f231f2ee"
-  },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
       "default": "../baz/examples/BOUNCE.BAS",
