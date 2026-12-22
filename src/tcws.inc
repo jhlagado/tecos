@@ -119,12 +119,12 @@ LastB     EQU   Band+1
 Page      EQU   LastB+1
 
 ; The panel being drawn: its cursor's
-; band and Shown, or 0 for the panel
-; not active. OutCol is the column its
-; rows go to.
+; row and Shown, or 0 for the panel not
+; active. OutCol is the column its rows
+; go to.
 
-NewB      EQU   Page+1
-NoteNo    EQU   NewB+1
+NewR      EQU   Page+1
+NoteNo    EQU   NewR+1
 
 ; The march: records counted and the
 ; cells' last step.

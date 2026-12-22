@@ -278,6 +278,7 @@ start:
 
 main:
   call draw
+  call c,volOut
   call getKey
   cp KHELP
   jr nz,.act

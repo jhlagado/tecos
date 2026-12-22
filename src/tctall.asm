@@ -54,24 +54,26 @@ leftKey:
 rightKey:
   ld a,1         ; the right panel
 
-; Pick panel A with the marks on both
-; panels changed: each sends its
-; cursor's band and its last. A panel
-; that takes the other's place on the
-; display sends them all.
+; Pick panel A with the arrows on both
+; panels changed: bit 7 has each send
+; its cursor's row and its volume. A
+; panel that takes the other's place on
+; the display sends every row.
 
 goPan:
   ld c,a
   ld a,(Pan1+PCOL)
-  or a
-  ld a,(LastB)
-  jr nz,.set
-  ld a,$FE
-
-.set:
-  inc a
-  ld (Pan0+PBND),a
-  ld (Pan1+PBND),a
+  sub 1          ; CY: one panel
+  sbc a,a
+  or $80         ; FFh for one, or 80h
+  ld b,a
+  ld hl,Pan0+PBND
+  or (hl)
+  ld (hl),a
+  ld hl,Pan1+PBND
+  ld a,b
+  or (hl)
+  ld (hl),a
   ld a,c
   jp pick
 
@@ -154,24 +156,27 @@ ToLeft:   DB    "  <<<"
 ; display. The last band takes the
 ; note, remains or the volumes. A
 ; panel of one band is the LCD's.
-; Only the bands of the cursor as it
-; was and as it is go, unless the top
-; moved, a note shows or the panel is
-; stale. The panel not active goes
-; first, and only when its PBND is odd.
-; Its cursor shows as "-".
+; A terminal is sent only the cursor's
+; row as it was, in PBND, and as it is,
+; unless the top moved, a note shows or
+; the panel is stale. CY then, with the
+; active volume's row left to main. The
+; panel not active goes first, and only
+; when its PBND has bit 7. Its cursor
+; shows as "-".
 
 draw:
   ld a,(Pan1+PCOL)
   or a
   jr z,.one      ; one panel
   call other
-  bit 0,(ix+PBND)
+  bit 7,(ix+PBND)
   jr z,.act      ; nothing changed
   ld a,'-'
   ld (PanCh),a   ; its cursor
   xor a          ; no note there
   call .pan
+  call c,volOut
   ld a,'>'
   ld (PanCh),a
 
@@ -185,11 +190,13 @@ draw:
   ld (NoteNo),a
   cp NREAD
   call nc,stale  ; a note: every band
+  call isTerm
+  call z,stale   ; the LCD: its band
   call panLd     ; HL cursor, BC top
+  call z,stale   ; no files: a note
   sbc hl,bc      ; NC from panLd
   ld a,l
-  and $FC        ; NC
-  ld (NewB),a    ; the cursor's band
+  ld (NewR),a    ; the cursor's row
   ld l,(ix+PLTOP)
   ld h,(ix+PLTOP+1)
   sbc hl,bc
@@ -198,27 +205,35 @@ draw:
   ld (ix+PLTOP+1),b
   ld h,b
   ld l,c         ; HL: the top file
-  xor a          ; band 0
+  ld a,(ix+PBND)
+  inc a
+  jr z,.band     ; A 0: every band
+  dec a
+  and $7F
+  call .cur      ; as it was
+  ld a,(NewR)
+  ld (ix+PBND),a
+  call .cur      ; as it is
+  scf
+  ret
+
+; Row A of IX's files.
+
+.cur:
+  ld (Band),a
+  call clrScr
+  call panLd
+  ld a,(Band)
+  ld l,a
+  ld h,0
+  add hl,bc
+  ld de,Scr
+  call drawRow
+  ld a,(Band)
+  jp rowOut
 
 .band:
   ld (Band),a
-  ld c,a
-  ld a,(ix+PBND)
-  inc a
-  jr z,.draw     ; every band
-  and $FC
-  cp c
-  jr z,.draw     ; as it was
-  ld a,(NewB)
-  cp c
-  jr z,.draw     ; as it is
-  inc hl
-  inc hl
-  inc hl
-  inc hl         ; past the band
-  jr .next
-
-.draw:
   push hl
   call clrScr
   pop hl         ; the band's file
@@ -284,8 +299,6 @@ draw:
   ld a,(Band)
   call bandOut
   pop hl
-
-.next:
   ld bc,(Band)   ; B: LastB
   ld a,c
   cp b
@@ -293,16 +306,17 @@ draw:
   add a,4
   jp .band
 
-; The cursor's band kept, when no note
+; The cursor's row kept, when no note
 ; shows: the next key takes one off,
-; with every row.
+; with every row. NC.
 
 .rec:
   ld a,(NoteNo)
   cp NREAD
   ret nc
-  ld a,(NewB)
+  ld a,(NewR)
   ld (ix+PBND),a
+  or a
   ret
 
 ; IX's rows on the screen are not its
@@ -311,6 +325,19 @@ draw:
 stale:
   ld (ix+PBND),$FF
   ret
+
+; The last two rows of a terminal, with
+; IX's volume or both, sent.
+
+volOut:
+  call clrScr
+  call volRow1
+  ld a,(LastB)
+  add a,2
+  ld b,a
+  ld c,2
+  ld hl,Scr+40
+  jp panOut
 
 ; The bottom row: both volumes, or with
 ; both panels shown IX's own, with an

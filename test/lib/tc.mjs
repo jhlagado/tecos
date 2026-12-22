@@ -499,7 +499,7 @@ export function marchAt(m) {
 
 /**
  * Run F, an operation on files, and look at the screen as each file starts
- * and at every 20th BDOS call until its result is ready. It must show the
+ * and is deleted and at every 20th BDOS call until its result is ready. It must show the
  * panels as Commander has them, the files done without their marks, but for
  * the march. A question stops the looking until the panels are drawn again.
  * Returns the march's values in turn, the cursor's file as each file starts
@@ -507,7 +507,7 @@ export function marchAt(m) {
  */
 export function atWork(m, f) {
   const step = m.step.bind(m);
-  const [start, call, end, asked, drawn] = ["OPONE", "DOSCALL", "OPEND", "YESNO", "DRAW"].map(tcSym);
+  const [start, call, end, asked, drawn, del] = ["OPONE", "DOSCALL", "OPEND", "YESNO", "DRAW", "DSTDEL"].map(tcSym);
   const frames = [], files = [], shots = [];
   let on = false, done = false, n = 0, want;
   const look = () => {
@@ -532,7 +532,7 @@ export function atWork(m, f) {
     else if (m.pc === drawn && !done) {
       on = files.length > 0;
       want = undefined;
-    } else if (on && m.pc === call && ++n % 20 === 0) look();
+    } else if (on && (m.pc === del || (m.pc === call && ++n % 20 === 0))) look();
     return step();
   };
   try {

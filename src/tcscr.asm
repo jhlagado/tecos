@@ -53,12 +53,24 @@ isTerm:
   or a
   ret
 
+; Scr's first row to row A.
+
+rowOut:
+  ld c,1
+  jr scrTo
+
 ; Band A, Scr's four rows, to row A.
 
 bandOut:
-  ld b,a
   ld c,4
+
+scrTo:
+  ld b,a
   ld hl,Scr
+
+; C rows from HL to IX's from row B.
+
+panOut:
   ld a,$7E       ; 7Eh, 7Fh: arrows
   ld (XLim),a
   ld a,(ix+PCOL)
