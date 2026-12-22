@@ -82,15 +82,16 @@ goPan:
 ; row. A display of one panel has them
 ; in the row above, the LCD at the
 ; bottom row's end. The next note
-; clears them. march steps once in 16
-; calls, one for each record, as the
-; GLCD takes 37,000 cycles to send a
-; row. step is for each file. Keeps IX.
+; clears them. march steps on the first
+; of 16 calls, one for each record, as
+; the GLCD takes 20,000 to 34,000
+; cycles. A delete, which reads none,
+; steps for each file. Keeps IX.
 
 march:
   ld hl,Calls
-  inc (hl)
   ld a,(hl)
+  inc (hl)
   and 15
   ret nz
 

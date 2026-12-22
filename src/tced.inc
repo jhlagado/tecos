@@ -42,7 +42,10 @@ DELCH     EQU   $7F
 ; cursor on, then the gap after the
 ; text and the cursor at its start.
 
-EDZERO    EQU   28         ; to RepStr's length
+; Bytes zeroed, as far as RepStr's
+; length.
+
+EDZERO    EQU   28
 
 edEntry:
   ld (Sp0),sp    ; TC's, for back

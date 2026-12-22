@@ -69,6 +69,7 @@ opKey:
   ret z          ; no current file
   xor a
   ld (Touch),a
+  ld (Calls),a   ; march steps at once
   call mods
   jr nz,.one
   ld (Pend),a    ; no rename to finish
@@ -102,7 +103,8 @@ opKey:
   ld hl,(Src)
   call panTo
   call draw
-  call step
+  call isTerm
+  call z,step    ; the LCD's is quick
   call opOne     ; CY: A its note
   push af
   call act
@@ -335,6 +337,7 @@ kept:
 ; a failure part way leaves the rest.
 
 delOne:
+  call step
   call srcNm
   call wild
   ret c          ; A: its note
