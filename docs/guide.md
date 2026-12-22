@@ -67,7 +67,7 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 21,030 bytes for the
+With the top of memory at B600h, a fresh editor has 21,032 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use

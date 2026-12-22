@@ -797,8 +797,8 @@ pRun:
   ld a,(Unswept)
   or a
   call nz,pkSweep
-  call pBind
   call pClear
+  call pBind
   call lklink
   or a
   jr nz,pLinkErr

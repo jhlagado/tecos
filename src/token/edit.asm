@@ -469,10 +469,12 @@ pBind:
   ret z
   ld a,2
   ld (PkTypes),a
+  dec a          ; pFull tests bit 0
   ld (Unswept),a
   ld hl,DefTab
   ld b,26
   call edZero
+  ld (Some),a    ; Low and High move
   ld hl,TextBase
 pBindRow:
   ld (Low),hl
@@ -488,8 +490,6 @@ pBindRow:
   ld hl,Cursor
   call pBindAt
   ld hl,PkTop
-  call pBindAt
-  ld hl,Anchor
   call pBindAt
   ld hl,(Low)
   call pNextRow
