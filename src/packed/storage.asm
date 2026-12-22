@@ -109,6 +109,7 @@ pEof:
   xor a
   ld (Loading),a
   ld (Rebind),a
+  ld (Unswept),a
   ld (Pos),a
   ld hl,0
   ld (Anchor),hl
@@ -124,25 +125,24 @@ pCancel:
   ld hl,WantCol
   ld (hl),255
   push de
+  call pRevert
+  pop de
+  ret
+
+; Restore the dictionary an Open or a
+; staged replacement started from.
+pRevert:
   ld a,(Loading)
-  or a
-  jr z,pBack
+  ld hl,Staging
+  or (hl)
+  ret z
   xor a
   ld (Loading),a
-  jr pUndo
-pBack:
-  ld a,(Staging)
-  or a
-  jr z,pResume
-  xor a
-  ld (Staging),a
-pUndo:
+  ld (hl),a
   ld hl,PkState
   ld de,LoadTop
   ld bc,57
   ldir
-pResume:
-  pop de
   ret
 
 ; Stream ASCII with CRLF between rows.
@@ -240,6 +240,10 @@ pStage:
   ld a,(Loading)
   or a
   jr nz,pSpace
+  pop hl
+  ld (RetPC),hl
+  ld (RetSP),sp
+  push hl
   ld hl,LoadTop
   ld de,PkState
   ld bc,57
@@ -277,13 +281,32 @@ pRoom:
   sbc hl,de
   pop de
   ret c
+
+; Out of room while staging, with names
+; perhaps unused: restore the snapshot,
+; sweep, and stage again from the same
+; caller. The sweep clears Unswept, so
+; a second failure reports.
 pFull:
+  ld a,(Unswept)
+  ld hl,Staging
+  and (hl)
+  jr z,pNoRoom
+  call pRevert
+  call pkSweep
+  ld sp,(RetSP)
+  ld hl,(RetPC)
+  push hl
+  jr pStage
+pNoRoom:
   ld de,MsgMem
   jp edError
 pLong:
   ld de,MsgLong
   jp edError
 Staging:  DB    0
+RetSP:    DW    0
+RetPC:    DW    0
 Loading:  DB    0
 WriteOut: DB    0
 WasCR:    DB    0
@@ -333,6 +356,10 @@ pkReloc:
   ld (MemTop),de
   xor a
   ld (PkIndexV),a
+
+; Move BC bytes from HL to DE in the
+; direction safe for overlap.
+pMove:
   ld a,b
   or c
   ret z

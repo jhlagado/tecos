@@ -92,7 +92,9 @@ pDrop:
   call pSwap
   jp pShow
 
+; Staging only arms the retry.
 pCopyAll:
+  call pStage
   call pRange
   ld hl,(6)
   ld (ClipAt),hl
@@ -145,6 +147,8 @@ pCopyRow:
   sbc hl,de
   add hl,de
   jr nz,pCopyRow
+  xor a
+  ld (Staging),a
   ret
 
 pPaste:

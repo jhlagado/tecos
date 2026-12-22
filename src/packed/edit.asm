@@ -1,6 +1,6 @@
 ; Replacement interval [Low,High).
-; Stage above EOF, rotate the tail and
-; replacement, then close the hole.
+; Stage above EOF, then move the tail
+; once by the length difference.
 pOne:
   ld hl,(Cursor)
   ld (Low),hl
@@ -8,10 +8,48 @@ pOne:
   ld (High),hl
   jp pStage
 
+; The records at [Stage,NewTail) follow
+; the tail. Move both by the length
+; difference D, then copy the records
+; down to Low. Names left unused stay
+; until a sweep.
 pSwap:
   ld hl,(Low)
   ld (LowBack),hl
 pSwapTo:
+  ld hl,(NewTail)
+  ld de,(Stage)
+  or a
+  sbc hl,de
+  push hl        ; R, the records
+  ld de,(Low)
+  add hl,de
+  ld de,(High)
+  sbc hl,de
+  push hl        ; D
+  ld de,(NewTail)
+  add hl,de
+  call pRoom     ; DE kept
+  ld hl,(High)
+  ex de,hl
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l         ; tail and records
+  pop hl
+  push hl
+  add hl,de
+  ex de,hl
+  call pMove
+  pop bc
+  ld hl,(TextEnd)
+  add hl,bc
+  ld (TextEnd),hl
+  ld hl,(Stage)
+  add hl,bc
+  pop bc
+  ld de,(Low)
+  call pMove
   ld hl,(PkTop)
   ld de,(Low)
   or a
@@ -19,57 +57,19 @@ pSwapTo:
   jr c,pTopOk
   ld (PkTop),de
 pTopOk:
-  xor a
-  ld (Staging),a
-  ld hl,(High)
-  ld de,(Stage)
-  call pFlip
-  ld hl,(Stage)
-  ld de,(NewTail)
-  call pFlip
-  ld hl,(High)
-  ld de,(NewTail)
-  call pFlip
-  ld hl,(NewTail)
-  ld de,(High)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  ex de,hl
-  ld de,(Low)
   ld hl,(LowBack)
   ld (Cursor),hl
-  ld hl,(High)
-  ldir
-  ex de,hl
-  dec hl
-  dec hl
-  ld (TextEnd),hl
   ld a,1
   ld (Dirty),a
+  ld (Unswept),a
   ld hl,0
   ld (Anchor),hl
   xor a
+  ld (Staging),a
   ld (PkIndexV),a
-  call pkSweep
   ld a,(PkTypes)
   ld (Rebind),a
   jp pArrive
-
-pFlip:
-  or a
-  sbc hl,de
-  ret nc
-  add hl,de
-  dec de
-  ld a,(de)
-  ld c,(hl)
-  ld (hl),a
-  ld a,c
-  ld (de),a
-  inc hl
-  jr pFlip
 
 pFlush:
   ld a,(Changed)
@@ -169,11 +169,11 @@ pInsert:
   or l
   jr z,pOrd
   call pRange
-  call pStage
   pop af
   ld (PkLine),a
   ld a,13
   ld (PkLine+1),a
+  call pStage
   call pAppend
   ld a,1
   ld (Pos),a

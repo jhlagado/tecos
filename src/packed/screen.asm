@@ -129,16 +129,20 @@ pCmd:
   jp pShow
 
 ; Draw the cursor row from the draft or
-; its record, setting Len and HShift.
+; its record, or from the text at HL,
+; setting Len and HShift.
 pRowOut:
+  call pText
+pRowAt:
+  push hl
   ld a,1
   call edPos
   ld de,Erase
   call edMsg
   ld hl,(Cursor)
   call pMark
+  pop hl
   push af
-  call pText
   call pClampAt
   ld a,(Row)
   call pSet
@@ -462,17 +466,36 @@ pStop:
   jp pGoV
 
 ; Leave a shifted or committed row at
-; offset 0, then step. At a page edge
-; scroll one row below the title and
-; draw the new row.
+; offset 0, then step. A commit redraws
+; the row from its expansion only if
+; that differs from the draft or the row
+; is shifted. At a page edge scroll one
+; row below the title and draw the new
+; row.
 pVert:
   ld a,(HShift)
   or a
   jr z,pFrom
 pLeave:
+  call pText
+  push hl
+  ld de,Draft
+pSame:
+  ld a,(de)
+  cp (hl)
+  jr nz,pDiffer
+  inc de
+  inc hl
+  cp 13
+  jr nz,pSame
+  ld a,(HShift)
+  or a
+pDiffer:
+  pop hl
+  jr z,pFrom
   xor a
   ld (Pos),a
-  call pRowOut
+  call pRowAt
 pFrom:
   ld a,(WantCol)
   ld (Pos),a
@@ -538,7 +561,12 @@ pScroll:
   jp pRedraw
 
 ; Fresh address binding, no unlink.
+; Commits leave unused names for Run,
+; swept before rebinding needs room.
 pRun:
+  ld a,(Unswept)
+  or a
+  call nz,pkSweep
   call pBind
   ld hl,(Anchor)
   push hl

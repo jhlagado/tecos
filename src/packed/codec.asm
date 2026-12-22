@@ -378,8 +378,7 @@ pkSweep:
   ld bc,511
   ld (hl),0
   ldir
-  xor a
-  ld (PkPass),a
+  ld (PkPass),bc    ; and Unswept
   call pkWalk
   ld a,(NSlots)
   ld b,a
@@ -469,6 +468,7 @@ pkIndex:
   add hl,bc
   ret
 PkPass:   DB    0
+Unswept:  DB    0
 PkIndexV: DB    0
 
 ; If removing the tail joins a name

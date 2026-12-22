@@ -1,10 +1,11 @@
 // Per-key editor latency on the emulated VDP and matrix keyboard.
 // node tools/res-latency.mjs TECOS OUT.json [part ...]
-// Parts: keys:DOC:EDITOR (DOC is TEST, LIFE, BOUNCE or NEAR, EDITOR
-// release or packed), expand, prior, find, defects. Each part runs
-// twice in fresh sessions, must match, and is merged into OUT.json.
-// screen walks LIFE, BOUNCE and NEAR with edits, asserting every cell
-// after each key against a host model of the editor contract.
+// Parts: keys:DOC:EDITOR (DOC is TEST, LIFE, BOUNCE, NEAR or ROOM,
+// EDITOR release or packed), run:DOC, expand, prior, find, defects.
+// Each part runs twice in fresh sessions, must match, and is merged
+// into OUT.json. screen walks LIFE, BOUNCE, NEAR and NAMES with edits,
+// asserting every cell after each key against a host model of the
+// editor contract.
 import assert from 'node:assert/strict'
 import {readFileSync as read,writeFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -22,12 +23,19 @@ assert.equal(hash(eds.release.com),pinned)
 const P=eds.packed.s
 
 // The near-capacity listing res-editor builds: 12 bytes free.
-const rows=[]
-let free=0xb600-P.TEXTBASE-2-12
-while(free>245){rows.push('x'.repeat(200));free-=203}
-rows.push('x'.repeat(free-3))
+function nearRows(spare){
+  const rows=[]
+  let free=0xb600-P.TEXTBASE-2-spare
+  while(free>245){rows.push('x'.repeat(200));free-=203}
+  rows.push('x'.repeat(free-3))
+  return rows
+}
+const rows=nearRows(12)
 const crlf=t=>Buffer.from(t.replaceAll('\r','\r\n')+'\x1a')
-const docs={TEST:Buffer.from('10 PRINT 1\r\n20 END\x1a'),NEAR:Buffer.from(rows.join('\r')+'\x1a')}
+// ROOM is NEAR with 300 bytes free, enough to stage its longest row.
+const room=nearRows(300)
+const docs={TEST:Buffer.from('10 PRINT 1\r\n20 END\x1a'),NEAR:Buffer.from(rows.join('\r')+'\x1a'),
+  ROOM:Buffer.from(room.join('\r')+'\x1a')}
 
 // Matrix keys: 3 up, 4 down, 5 left, 6 right. Modifiers 0 Shift,
 // 1 Ctrl, 2 Fn. Fn with an arrow gives PgUp, PgDn, Home and End.
@@ -36,16 +44,21 @@ const docs={TEST:Buffer.from('10 PRINT 1\r\n20 END\x1a'),NEAR:Buffer.from(rows.j
 const K={up:[3],down:[4],left:[5],right:[6],pgUp:[3,2],pgDn:[4,2],
   home:[5,2],end:[6,2],ctrlEnd:'\x1b[1;5C',shiftDown:[4,0],f1:[20,2],
   backTab:[9,0],find:[41,1],esc:'\x1b',bs:'\x08',cr:'\r'}
-const ROUTINES=['PKEXPAND','PKSWEEP','PINDEX','PPRIOR']
+const ROUTINES=['PKEXPAND','PKSWEEP','PINDEX','PPRIOR','PMOVE']
 
 function session(name,files,doc){
   const {s,com}=eds[name]
-  const {m}=boot({'BASE.COM':com,...files})
+  const {m,disk}=boot({'BASE.COM':com,...files})
   const cpu=m.cpu.cpu
-  let c=null,frames=[]
+  let c=null,frames=[],last=null
+  // Cycles with the PC between pSwapTo and pFlush, including pFlip
+  // before this increment, and in pMove calls: the replacement's moves.
+  const inMove=pc=>s.PSWAPTO&&pc>=s.PSWAPTO&&pc<s.PFLUSH
   const watch=new Set([5,s.EDKEY+6,s.EDERROR,...ROUTINES.map(r=>s[r]).filter(Boolean)])
   function hook(){
     const pc=m.pc
+    if(last!==null&&inMove(last.pc))c.move+=m.cycles-last.at
+    last={pc,at:m.cycles}
     while(frames.length&&cpu.sp>frames.at(-1).sp){
       const f=frames.pop(),r=c.routines[f.name],n=m.cycles-f.at
       r.cycles+=n
@@ -85,7 +98,7 @@ function session(name,files,doc){
   }
   // Deliver one key and run until the editor is back in edKey with
   // no key pending. Measure from edKey's return with the key.
-  function key(k,measure=false){
+  function key(k,measure=false,stop=null){
     send(k)
     if(!measure){
       // An unmeasured key may leave an error waiting for a key.
@@ -97,18 +110,22 @@ function session(name,files,doc){
     assert.equal(m.read(s.EDKEY+6),0xc9)
     run(()=>m.pc===s.EDKEY+6,1e8,'delivery')
     const at=m.cycles,from=m.output.length
-    c={calls:{},bytes:{},polls:0,prior:[],error:false,
+    c={calls:{},bytes:{},polls:0,prior:[],error:false,move:0,
       routines:Object.fromEntries(ROUTINES.filter(r=>s[r]).map(r=>[r,{calls:0,cycles:0,...r==='PINDEX'?{rebuilds:0}:{}}]))}
-    run(()=>m.cycles>at&&idle(),1.5e9,String(k))
+    last=null
+    const end=s.PKEXPAND?word(s.TEXTEND):0
+    run(()=>m.cycles>at&&(stop?stop():idle()),1.5e9,String(k))
     const cycles=m.cycles-at,text=m.text(from)
     const r={cycles,ms:cycles/4000,calls:c.calls,bytes:c.bytes,conout:m.output.length-from,
       clears:text.split('\x1b[2J').length-1,polls:c.polls}
     if(s.PKEXPAND){
       const {PKEXPAND:pkExpand,PKSWEEP:pkSweep,PINDEX:pIndex,PPRIOR:pPrior}=c.routines
-      Object.assign(r,{pkExpand,pkSweep,pIndex,pPrior,priors:c.prior})
+      Object.assign(r,{pkExpand,pkSweep,pIndex,pPrior,priors:c.prior,move:c.move+(c.routines.PMOVE?.cycles??0),
+        grew:word(s.TEXTEND)-end})
     }
     if(c.error)r.error=text.replace(/\x1b\[[0-9;]*[A-Za-z]/g,' ').trim().split(/\r\n/).at(-1)
     c=null;frames=[]
+    if(stop)return r
     run(()=>!m.pending.length&&idle(),1e8,'release')
     if(r.error)key(' ')
     return r
@@ -127,7 +144,7 @@ function session(name,files,doc){
     send('BASE '+doc+'\r')
     run(()=>!m.pending.length&&idle(),3e8,'open')
   }
-  return {m,s,key,where,run,idle,send,word,
+  return {m,s,disk,key,where,run,idle,send,word,
     geometry:{cols:m.tmsLayout().cols,rows:24,width:m.read(s.WIDTH),height:m.read(s.HEIGHT),display:m.consoleDisplay()}}
 }
 
@@ -185,6 +202,23 @@ function keysPart(doc,name){
     sample('backMid',K.bs)
     sample('commit',K.down)
     back()
+    // Leave the row one character longer, then shorter again.
+    key(K.home)
+    for(let i=0;i<mid;i++)key(K.right)
+    key('z')
+    sample('commitLonger',K.down)
+    back()
+    key(K.home)
+    for(let i=0;i<=mid;i++)key(K.right)
+    key(K.bs)
+    sample('commitShorter',K.down)
+    back()
+    key(K.home)
+    for(let i=0;i<mid;i++)key(K.right)
+    key('z')
+    key(K.bs)
+    sample('commitSame',K.down)
+    back()
     key(K.home)
     for(let i=0;i<mid;i++)key(K.right)
     sample('returnMid',K.cr)
@@ -205,6 +239,21 @@ function keysPart(doc,name){
     if(row()===2&&top()!==s.TEXTBASE)sample('upAtPageTop',K.up)
     r.final=where().text.slice(0,24)
     out[pos]=r
+  }
+  return out
+}
+
+// Ctrl-R to edReady, on the document as opened and after a commit
+// that leaves the middle row as it was.
+function runPart(doc){
+  const out={}
+  for(const label of ['clean','afterCommit']){
+    const e=session('packed',{[doc+'.BAS']:fileOf(doc)},doc)
+    if(label==='afterCommit'){
+      for(let i=rowsOf(doc).length>>1;i>0;i--)e.key(K.down)
+      e.key('z');e.key(K.bs);e.key(K.down)
+    }
+    out[label]=e.key('\x12',true,()=>e.m.pc===e.s.EDREADY)
   }
   return out
 }
@@ -344,13 +393,35 @@ const KNOWN={
 // NEAR leaves 12 bytes free, so a commit that grows a row by more
 // fails under any storage design.
 const FREE={NEAR:12}
+// NAMES: ten rows with a numeric and a string name each, then raw
+// rows filling memory to 60 bytes free. Renaming a numeric name leaves
+// four bytes of unused key until a sweep. The filler is fitted to the
+// free space the editor reports after Open.
+const NAMED=Array.from({length:10},(_,i)=>{const l='ABCDEFGHIJ'[i];return `${10*(i+1)} C${l}=${i}:D${l}$="qq"`})
+const SPARE=60
+function namesDoc(){
+  if(docs.NAMES)return docs.NAMES
+  const make=cut=>{
+    const fill=nearRows(cut)
+    return Buffer.from([...NAMED,...fill].join('\r')+'\x1a')
+  }
+  let cut=SPARE+NAMED.join('').length+3*NAMED.length+80
+  for(let i=0;i<3;i++){
+    const e=session('packed',{'NAMES.BAS':make(cut)},'NAMES')
+    const free=e.word(e.s.MEMTOP)-e.word(e.s.TEXTEND)-2
+    if(free===SPARE)return docs.NAMES=make(cut)
+    cut-=free-SPARE
+  }
+  throw Error('NAMES does not fit')
+}
 const WALK={down:K.down,up:K.up,left:K.left,right:K.right,home:K.home,end:K.end,
   shiftDown:[4,0],shiftUp:[3,0],esc:K.esc,f1:K.f1,bs:K.bs,cr:K.cr,run:'\x12'}
 const LINK={1:'Unfinished line',2:'Duplicate label',3:'Missing label'}
 
 function screenPart(){
   const out={}
-  for(const doc of ['LIFE','BOUNCE','NEAR'])out[doc]=walk(doc)
+  namesDoc()
+  for(const doc of ['LIFE','BOUNCE','NEAR','NAMES'])out[doc]=walk(doc)
   const bad=Object.entries(out).filter(([,r])=>r.failures.length||r.unexpected.length)
   if(bad.length)throw Error('screen walk: '+JSON.stringify(Object.fromEntries(bad.map(([d,r])=>[d,{failures:r.failures,unexpected:r.unexpected}]))))
   return out
@@ -392,9 +463,13 @@ function walk(doc){
   const centre=()=>{st.top=Math.max(0,st.cur-(H-1>>1))}
   const unsel=()=>{st.anchor=null}
   // A commit that cannot fit leaves everything as it was.
+  // A script sets fail for a commit that cannot fit even after a
+  // sweep, and respell for the text a commit is expected to give.
   const commit=()=>{
     if(!st.changed)return true
-    if(len(st.cur)-st.base.length>(FREE[doc]??1e9))return false
+    if(st.fail||len(st.cur)-st.base.length>(FREE[doc]??1e9))return false
+    if(st.respell!==undefined)st.rows[st.cur]=st.respell
+    delete st.respell
     st.changed=false
     return true
   }
@@ -517,14 +592,14 @@ function walk(doc){
     expected:[],failures:[],unexpected:[]}
   const history=[]
   // Apply one key to the host and the editor, then compare.
-  function go(k){
+  function go(k,measure=false){
     const i=r.keys++,was={top:st.top,shift:win(st.pos),changed:st.changed,cur:st.cur}
     const want=k in host?host[k]():type(k)
     st.want=k==='up'||k==='down'||k==='shiftUp'||k==='shiftDown'?st.want:null
     history.push(k)
     r.counts[k.length>1?k:'char']=(r.counts[k.length>1?k:'char']??0)+1
     const from=m.output.length
-    const got=e.key(WALK[k]??k)
+    const got=e.key(WALK[k]??k,measure)
     if(want==='link'){
       const head=String.fromCharCode(...Array.from({length:cols},(_,x)=>m.cell(0,x)&127))
       const msg=LINK[1]
@@ -551,6 +626,7 @@ function walk(doc){
       else r.unexpected.push({key:i,case:name,reason:KNOWN[name]})
     }else if(wrong)r.failures.push(note)
     if(r.failures.length>=4)throw Error('screen walk '+doc+': '+JSON.stringify(r.failures))
+    return got
   }
   const rep=(k,n)=>{for(let i=0;i<n;i++)go(k)}
   // Columns where typing keeps the row's spelling: REM text or the
@@ -630,6 +706,45 @@ function walk(doc){
     go('left')
     go('up')
     rep('right',45)
+  }else if(doc==='NAMES'){
+    const slots=()=>m.read(s.NSLOTS)
+    const live=()=>new Set(st.rows.flatMap(t=>t.match(/[A-Z]{2}\$?(?==)/g)??[])).size
+    // Rename row i's numeric name to C and the letter n.
+    const rename=(i,n)=>{toRow(i);toCol(st.rows[i].indexOf('='));go('bs');go(n)}
+    // Commits leave unused names until Run reclaims them.
+    rename(0,'K');go('down')
+    rename(1,'L');go('down')
+    r.names={beforeRun:slots(),live:live()}
+    go('run')
+    r.names.afterRun=slots()
+    if(!(r.names.beforeRun>r.names.live&&r.names.afterRun===r.names.live))
+      r.failures.push({label:'names reclaimed by Run',...r.names})
+    // Renames until a commit fits only after the sweep.
+    r.swept=[]
+    for(const n of 'MNOPQRST'){
+      const before=slots()
+      rename(2,n)
+      const res=go('down',true)
+      if(res.pkSweep.calls)r.swept.push({name:'C'+n,slots:[before,slots()],cycles:res.cycles,sweep:res.pkSweep.cycles})
+    }
+    if(!r.swept.length)r.failures.push({label:'no commit needed the sweep'})
+    // A long name commits as its first two letters.
+    toRow(3)
+    const was=st.rows[3]
+    toCol(was.indexOf('='))
+    for(const c of 'XYZ')go(c)
+    st.respell=was
+    go('down')
+    // Growth no sweep makes room for fails and keeps the draft.
+    toRow(4)
+    toCol(len(4)-1)
+    rep('q',60)
+    st.fail=true
+    go('down')
+    go('up')
+    st.fail=false
+    rep('bs',60)
+    go('down')
   }else{
     rep('down',40);rep('up',45);rep('down',20);go('end');rep('down',30);rep('up',30);go('home')
     moves(150)
@@ -642,6 +757,19 @@ function walk(doc){
     atBottom(hasZone);edit();go('end');go('right')
     atTop(i=>i>0&&hasZone(i));edit();go('up')
     atTop(i=>i>0&&hasZone(i));edit();go('home');go('left')
+    // Commits that grow, shrink and keep a row's length at the top,
+    // middle and bottom of the page.
+    const zone2=i=>{const z=zone(i);return !!z&&z[1]-z[0]>=2}
+    const sizes=(leave,back)=>{
+      for(const keys of [['a','b','c'],['bs','bs'],['k','bs']]){
+        toCol(zone(st.cur)[1])
+        for(const k of keys)go(k)
+        go(leave);go(back)
+      }
+    }
+    atTop(i=>i>0&&zone2(i));sizes('down','up')
+    assert(mid(zone2),doc+' middle row');sizes('down','up')
+    atBottom(zone2);sizes('up','down')
     moves(60)
     // Return on the bottom row scrolls; a join puts the rows back.
     atBottom(hasZone);edit();go('end');go('cr');go('bs')
@@ -667,6 +795,11 @@ function walk(doc){
   if(JSON.stringify(text)!==JSON.stringify(st.rows))
     r.failures.push({label:'document',rows:text.length,want:st.rows.length,
       first:text.findIndex((t,i)=>t!==st.rows[i])})
+  // Save writes the same rows, the draft included.
+  if(e.key('\x13OUT.BAS\r').error)r.failures.push({label:'save failed'})
+  const saved=Buffer.from(e.disk.read('OUT.BAS'))
+  if(saved.subarray(0,saved.indexOf(26)).toString('latin1')!==st.rows.join('\r\n'))
+    r.failures.push({label:'saved file'})
   return r
 }
 
@@ -678,14 +811,16 @@ report.method=[
   'Cycles run from the edKey return that hands the editor its key to its next entry to edKey at the top of its stack. Later bytes of an escape sequence are read inside that span. 4,000 cycles are 1 ms.',
   'Keys are matrix presses as on the board: arrows are keys 3 to 6, Fn with an arrow gives PgUp, PgDn, Home and End, Shift-Down is Shift with key 4. The card ROM gives a plain arrow for Ctrl with an arrow, so the move to the bottom types ESC [ 1 ; 5 C.',
   'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J.',
-  'pkExpand, pkSweep, pIndex and pPrior give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call.',
+  'pkExpand, pkSweep, pIndex, pPrior and pMove give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call. move is the cycles spent between pSwapTo and pFlush, which held the three pFlip reversals before increment 4, plus pMove. grew is the change in TextEnd, the encoded length difference.',
+  'commit leaves the row after typeFirst, typeEnd, typeMid and backMid, so it holds two more characters. commitLonger types one character at the middle column and leaves the row, commitShorter rubs it out and leaves it, and commitSame types and rubs out a character and leaves it. Each leaves by Down. ROOM is the NEAR listing with 300 bytes free, enough to stage its longest row.',
+  'run measures Ctrl-R from the key to edReady, on the document as opened and after typing and rubbing out a character on the middle row and leaving it by Down.',
   'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
-  'screen walks LIFE, BOUNCE and NEAR with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, Return and join, a link error on and off the page, Shift selection with Escape and F1, and failed commits near capacity. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection and change mark. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. A known defect is an expected failure with its reason and fails the run if it passes. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
+  'screen walks LIFE, BOUNCE, NEAR and NAMES with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, a link error on and off the page, Shift selection with Escape and F1, and failed commits near capacity. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection and change mark. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. A known defect is an expected failure with its reason and fails the run if it passes. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
   'The release is BASE.COM pinned in Tecos test/inputs.json, installed over the BAZ.COM still on dist/starter.img. Each part ran twice in fresh sessions and the results were identical.']
 let failed=0
 for(const part of parts){
   const [kind,doc,name]=part.split(':')
-  const fn={keys:()=>keysPart(doc,name),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
+  const fn={keys:()=>keysPart(doc,name),run:()=>runPart(doc),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
   const t=Date.now()
   try{
     const a=fn(),b=fn()
@@ -696,7 +831,8 @@ for(const part of parts){
       delete a.geometry
       ;(report.keys??={})[doc]??={}
       report.keys[doc][name]=a
-    }else report[kind]=a
+    }else if(kind==='run')(report.run??={})[doc]=a
+    else report[kind]=a
     writeFileSync(out,JSON.stringify(report,null,1)+'\n')
     console.error(part,'ok',Date.now()-t,'ms')
   }catch(e){failed++;console.error(part,'FAILED',e.stack)}
