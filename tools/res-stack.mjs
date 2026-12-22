@@ -19,7 +19,8 @@ function run(what,lines){
   m.enqueueInput('\x12','matrix');until('RUNSTART')
   for(let a=s.BZSTACK;a<s.BZSTKTOP-2;a++)m.write(a,0xA5)
   const from=m.output.length
-  until('GOEDIT')
+  // Stop at once if the stack passes the room kept for the deepest work.
+  m.runUntil(()=>{if(m.pending?.length)m.pumpInput();assert.equal(m.read(s.BZSTACK+spare-1),0xA5,what+' passes the stack');return on(m,'GOEDIT')},2e9,what+' GOEDIT')
   let low=s.BZSTACK
   while(m.read(low)===0xA5)low++
   const used=s.BZSTKTOP-low
@@ -56,6 +57,37 @@ for(const [name,x] of Object.entries(operands)){
   const edge=Math.floor((s.BZSTKTOP-s.EXFLOOR-20)/6)
   trapped(name,[...Array(12)].map((_,i)=>wrap('(',edge-7+i,x)))
   assert(report.cases[name].passed&&report.cases[name].refused,name+' does not cross the limit')
+}
+// Subscripts inside one another on the integer path, which every statement
+// here enters. First balanced, on both sides of the limit, then as many
+// open brackets as the statement has room for. An address of POKE goes the
+// general way, so its value is the one tested. A balanced one gives its
+// value, 0, or OUT OF MEMORY. F% is what makes WAIT end at once.
+const integer={
+  'LET scalar':x=>'A='+x,'LET subscript':x=>'A('+x+')=1','LET element':x=>'A(1)='+x,
+  'LET operand':x=>'A=1+'+x,'LET product':x=>'A=2*'+x,'IF':x=>'IF '+x+'=0 THEN 50','IF right':x=>'IF 0='+x+' THEN 50',
+  'POKE':x=>'POKE V,'+x,'OUT port':x=>'OUT '+x+',0','OUT value':x=>'OUT 0,'+x,'WAIT port':x=>'WAIT '+x+',255,F%',
+  'WAIT mask':x=>'WAIT 0,255-'+x+',F%','WAIT flip':x=>'WAIT 0,255,F%+'+x,'CALL':x=>'CALL R,A='+x
+}
+{
+  const first=['1 DEFINT A:DIM M%(9):V=VARPTR(M%(0)):POKE V,201:DEF CALL R=V:V=V+4:F%=255-INP(0)']
+  let passed=0,refused=0,most=0
+  for(const [name,row] of Object.entries(integer)){
+    const depth=x=>Math.min(83,Math.floor((250-3-row('').length)/3))
+    for(const n of [40,60,66,70,74,78,depth()].filter(n=>n<=depth())){
+      const {out,used}=run(name+' '+n,[...first,'2 ON ERROR GOTO 60','3 '+row(wrap('A(',n,'1')),'50 PRINT "OK":END','60 PRINT "E";ERR'])
+      assert.match(out.join(),/^(OK|E 7)$/,name+' '+n);out[0]==='OK'?passed++:refused++
+      most=Math.max(most,used)
+    }
+    const n=Math.min(125,Math.floor((250-3-row('').length)/2))
+    const {out,used}=run(name+' open',[...first,'2 ON ERROR GOTO 60','3 '+row(r('A(',n)),'50 PRINT "OK":END','60 PRINT "E";ERR'])
+    assert.equal(out.join(),'E 7',name+' open')
+    most=Math.max(most,used)
+  }
+  assert(passed&&refused)
+  report.cases['integer path']={used:most,passed,refused}
+  const {out}=run('as found',['1 DEFINT A','2 A='+r('A(',125)])
+  assert.match(out.join(),/OUT OF MEMORY ERROR IN 2/)
 }
 // Every value slot in use, below the limit of the stack.
 {

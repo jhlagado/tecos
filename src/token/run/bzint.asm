@@ -268,6 +268,14 @@ iOpnd:
   jr z,iopByte
   cp BZINT
   jr z,iopNum
+
+; A subscript is a sum again, so check
+; the stack as nested does.
+  ex de,hl
+  ld hl,-ExFloor
+  add hl,sp
+  ex de,hl
+  jp nc,outMem
   call iAddr     ; DE = an element
   ret c
   ex de,hl
