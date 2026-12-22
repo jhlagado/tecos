@@ -1,7 +1,7 @@
 ; TC's volume picker, included by
 ; tc.asm. F7 lists the card's volumes
 ; with their drives, the cursor on the
-; active panel's. Up, Down and Fn with
+; active panel's. Up, Down and Ctrl with
 ; them move, Enter takes one, Escape
 ; or F7 leaves both panels as they
 ; were. A volume on a drive is shown

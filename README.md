@@ -94,10 +94,11 @@ On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in
 the browser, viewer and editor. In Help, `^` means Ctrl. Up and Down
 scroll one line at a time. Escape or F1 returns to your place.
 
-The volume line clears on the next key. That key still works. The
-picker shows drive letters and volume labels. A volume without a drive
+On the LCD the volume line clears on the next key. That key still works.
+On the other displays it stays on the bottom row. The picker shows drive
+letters and volume labels. A volume without a drive
 needs a free mapping. If a replacement is offered, check both labels
-before pressing Enter. Escape leaves the mapping alone. Selecting a
+before pressing Enter. Escape or F7 leaves the mapping alone. Selecting a
 different volume clears that panel's marks.
 
 ## Running programs
@@ -160,8 +161,8 @@ piece ends the line as Ctrl+C or `EXIT` does. When a piece
 puts another volume on a panel's drive, that panel returns showing
 the new volume.
 
-Commander is a program for the LCD and the matrix keyboard. Ctrl is
-read from the board's keyboard.
+Commander is a program for the LCD, the GLCD or the VDP and the matrix
+keyboard. Ctrl and Shift are read from the board's keyboard.
 
 Commander does not come back when the program stops on a disk error
 or Ctrl+C, or hands the system a command line of its own. You are
@@ -219,7 +220,8 @@ and is left untouched. Use TED for large files. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
 It returns directly to Commander. Use the arrows to move and Ctrl
 with Up or Down for a page. Ctrl with Left or Right goes to the
-line's end, and from there to the start or end of the text. Enter
+line's end, and from there to the start or end of the text. Shift with
+Left or Right moves 20 characters and stays on the line. Enter
 splits a line and Backspace deletes to the left.
 
 Hold Shift and press Up or Down to select whole lines, from the
@@ -254,7 +256,7 @@ your own with one of these types to edit it.
 
 Ctrl+F finds literal text in the viewer or editor. Type a search term,
 up to 19 characters, and press Enter. Up and Down move to the previous
-or next match. Escape leaves the cursor at the match. Ctrl+R in the
+or next match. Escape or Enter leaves the cursor at the match. Ctrl+R in the
 editor asks for the search and replacement text. Use Up or Down to
 choose a match and Enter to replace it and move on. An empty replacement
 deletes the matched text.

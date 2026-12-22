@@ -1,7 +1,7 @@
 ; CMDR.COM, Commander. It renames,
 ; copies, moves and deletes files on
 ; two volumes on the 20 x 4 LCD. Up and
-; Down move. Fn with them pages, Fn
+; Down move. Ctrl with them pages, Ctrl
 ; with Left and Right goes to the first
 ; and last file. Space marks and
 ; advances, Shift with Up or Down marks
