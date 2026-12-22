@@ -67,14 +67,14 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 34,165 bytes for the
+With the top of memory at B600h, a fresh editor has 34,123 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A run has 32,054 bytes for the
+there is no single runnable limit. A run has 32,005 bytes for the
 program, its names, the clipboard and all of those, and 1,408 fewer if
 the program uses SQR, powers, logarithms or trigonometry. If the
 interpreter does not fit beside the program, Run reports Out of memory
@@ -90,19 +90,31 @@ functions. The return to the editor takes about 1.2 seconds. Your program
 and the clipboard stay in memory throughout.
 
 Leave the card in and BASE.COM in place while BASE is open. If the
-file cannot be read, or is not the one that BASE was started from, the
-message is
+file is missing, cannot be read or is not the one that BASE was started
+from, the message is
 
 ```
-BASE.COM missing or changed
+Cannot load BASE.COM
 ```
 
 If nothing has been loaded over the editor, the message is at the top of
-the page. Press a key to go on editing or save your work. If part of the
-load was done, or the run is over, the message adds
-`Program kept. Key to retry`. Put back the same card and press a key.
-Nothing is lost while you wait, but the program can only be saved once
-the editor has loaded.
+the page. Press a key to go on editing. If part of the load was done, or
+the run is over, the message goes on:
+
+```
+Program kept. Key to retry
+A removed card needs a reset,
+which loses the program
+```
+
+A key can succeed if the card has stayed in and the fault has passed.
+Tecos prepares a card only when it starts, so a card that has been out
+cannot be read again before a reset, even if it is the same one. The
+program can only be saved once the editor has loaded and the card can be
+written. Save before you take a card out.
+
+Each run starts and ends on the drive and in the user area where BASE was
+started, whatever the program selects while it runs.
 
 A card error while opening or saving gives FILE I/O and keeps the
 program.

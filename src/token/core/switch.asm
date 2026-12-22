@@ -22,11 +22,18 @@ EditPart: DB    1,0,EditCnt
 ; as a program can select another.
 LdDrive:  DB    0
           DB    "BASE    COM"
+; Only a reset lets Tecos read a card that
+; has been out, even the same one.
 LdMsg:    DB    13,10
-          DB    "BASE.COM missing "
-          DB    "or changed",13,10
+          DB    "Cannot load "
+          DB    "BASE.COM",13,10
           DB    "Program kept. Key "
-          DB    "to retry$"
+          DB    "to retry",13,10
+          DB    "A removed card "
+          DB    "needs a reset,"
+          DB    13,10
+          DB    "which loses the "
+          DB    "program$"
 
 ; Load the interpreter and run. If the
 ; file cannot be used, the editor is
@@ -60,9 +67,12 @@ goEdit:
   jp partGo
 
 ; Load the part whose entry is at HL, or
-; ask for the card until it loads. The
+; ask for a key until it loads. The
 ; program, its names and the clipboard
-; stay in memory all the while.
+; stay in memory all the while. A load may
+; stop part way, so all that this uses is
+; in the core and its stack is above the
+; part.
 ldPart:
   push hl
   call ldTry

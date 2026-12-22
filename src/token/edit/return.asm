@@ -83,8 +83,8 @@ edReset:
   ld (WantCol),a
   jp pFresh
 
-NoBase:   DB    "BASE.COM missing "
-          DB    "or changed$"
+NoBase:   DB    "Cannot load "
+          DB    "BASE.COM$"
 Ready:    DB    13,10,"[Edit]$"
 BreakMsg: DB    13,10,"Break in $"
 ErrIn:    DB    " ERROR IN $"

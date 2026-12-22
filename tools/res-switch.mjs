@@ -1,7 +1,7 @@
 // The loads at Run and at the return: a missing, changed or unreadable
 // BASE.COM, a retry, and what must outlive a run. After every failure the
 // document saves byte for byte and the clipboard is whole.
-// node tools/res-switch.mjs TECOS [run|return|ends|drive] [CASE]
+// node tools/res-switch.mjs TECOS [run|return|ends|drive|card] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,cursorRow,watchIndex} from './res-boot.mjs'
@@ -13,7 +13,7 @@ const spoil=address=>{const b=Buffer.from(base);b[address-256]^=255;return b}
 const partAt={run:256+128*base[s.RUNPART-256+1],maths:256+128*base[s.MATHPART-256+1],edit:256+16384}
 const rows=['10 REM first','20 INPUT A','30 PRINT "SUM";A+1','40 PRINT 1/0','50 REM last']
 const maths=['10 REM first','20 INPUT A','30 PRINT "ROOT";SQR(A)','40 PRINT 1/0','50 REM last']
-const note=/BASE\.COM missing or changed/
+const note=/Cannot load BASE\.COM/,retry=/Key to retry\s+A removed card needs a reset,\s+which loses the program$/
 
 function session(lines,start={}) {
   const doc=Buffer.from(lines.join('\r')+'\x1a')
@@ -29,6 +29,9 @@ function session(lines,start={}) {
       fault.count=0;fault.hits++
       m.cpu.cpu.a=5;m.cpu.cpu.pc=m.sym('SDFAIL')
     }
+    // Between a load that failed and the next one that works, nothing may
+    // run in the memory that the parts share.
+    if(t.failed)assert(m.pc<s.RUNORG||m.pc>=s.RUNFOOT,'runs in a part that is not whole')
     return step()
   }
   const t={m,disk,word,from:0,
@@ -143,9 +146,11 @@ if(part('run'))for(const [what,size,width] of [['clip below the stack',s.RUNFOOT
 if(part('run')){
   const t=session(rows),what='run part way'
   t.fail(8)
-  t.key('\x12');t.says(what,/to retry$/)
+  t.key('\x12');t.says(what,retry)
   assert.notEqual(t.m.read(s.EDITORG+5),s.EDFILE&255,'the editor is overwritten')
-  t.key(' ');t.says(what+' again',/to retry$/)
+  t.failed=true
+  t.key(' ');t.says(what+' again',retry)
+  t.failed=false
   t.mend()
   t.key(' ');finish(t,what,/SUM 10/);done()
 }
@@ -158,7 +163,7 @@ if(part('run'))for(const what of ['maths missing','maths changed','maths unreada
   t.m.runUntil(()=>{if(t.m.pending?.length)t.m.pumpInput();return on(t.m,'LDMATHS')},400e6,what)
   if(what==='maths missing')t.put(null)
   if(what==='maths unreadable')t.fail(3)
-  t.says(what,/to retry$/)
+  t.says(what,retry)
   if(what==='maths unreadable')t.mend();else t.put('good')
   t.key(' ');finish(t,what,/ROOT 3/);done()
 }
@@ -169,9 +174,11 @@ if(part('return'))for(const what of ['return missing','return changed','return u
   if(what==='return missing')t.put(null)
   else if(what==='return changed')t.put('edit')
   else t.fail(what==='return part way'?6:0)
-  t.key('9\r');t.says(what,/to retry$/)
+  t.key('9\r');t.says(what,retry)
   assert.match(t.text(),/SUM 10/,what)
-  t.key(' ');t.says(what+' again',/to retry$/)
+  t.failed=true
+  t.key(' ');t.says(what+' again',retry)
+  t.failed=false
   if(/missing|changed/.test(what))t.put('good');else t.mend()
   t.key(' ')
   assert.match(t.edit(what+' mended'),/DIVISION BY ZERO ERROR IN 40/,what)
@@ -204,6 +211,41 @@ if(part('ends')){
     if(row)assert.equal(cursorRow(t.m,s),row,what)
     t.same(what);done()
   }
+}
+// The card is pulled out. Put back, it is no use until a reset, so no key
+// can load BASE.COM again. At Run the editor is whole and the program is
+// there to see, and a save fails without losing it.
+if(part('card')){
+  const t=session(rows),what='card out at Run',image=t.m.sdImage
+  const memory=()=>Buffer.from(Array.from({length:t.word(6)-t.word(s.MEMTOP)},(_,i)=>t.m.read(t.word(s.MEMTOP)+i))).toString('hex')
+  const before=memory()
+  t.m.swapCard(null)
+  for(const card of [null,image]){
+    if(card)t.m.swapCard(card)
+    t.key('\x12');assert.match(t.edit(what),note,what)
+    assert.doesNotMatch(t.text(),/retry/,what)
+    t.key(' ');t.edit(what+' page')
+    t.key('\x13');t.edit(what+' save')
+    t.key('OUT.BAS\r');assert.match(t.edit(what+' saved'),/FILE I\/O/,what)
+    t.key(' ');t.edit(what+' page')
+    assert.equal(memory(),before,what);assert.equal(t.clip(),t.held,what)
+    assert.equal(cursorRow(t.m,s),rows[0],what)
+  }
+  done()
+}
+if(part('card')){
+  const t=session(rows),what='card out while running',image=t.m.sdImage
+  t.key('\x12');t.says(what+' question',/\? $/)
+  t.m.swapCard(null)
+  t.key('9\r');t.says(what,retry)
+  t.failed=true
+  t.key(' ');t.says(what+' again',retry)
+  t.m.swapCard(image)
+  t.key(' ');t.says(what+' and back',retry)
+  t.failed=false
+  t.m.reset()
+  t.m.runUntil(()=>t.m.ready(),200e6,'reset')
+  assert.deepEqual(t.disk.verify(),[],what);done()
 }
 // A program leaves another drive or user area selected. The editor loads,
 // saves where it did before and finds the compiler.
