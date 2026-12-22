@@ -134,7 +134,7 @@ start:
   jr nz,.abi
   inc hl
   ld a,(hl)
-  cp 11          ; minor 11: TN_ROW
+  cp 12          ; minor 12: TN_ROW B=0
   jr nc,.room
 
 .abi:
@@ -1517,7 +1517,7 @@ Notes:    DB    "Reading   "
 
 %INCLUDE "tccopy.asm"
 
-AbiMsg:   DB    "CMDR needs Tecos ABI 6.11"
+AbiMsg:   DB    "CMDR needs Tecos ABI 6.12"
   DB CR,LF,"$"
 MemMsg:   DB    "CMDR: not enough memory"
   DB CR,LF,"$"

@@ -4,10 +4,9 @@
 ; the controller's ports. On the GLCD
 ; or the VDP, Term is set and rows go
 ; through TN_ROW as plain characters,
-; the glyphs among them, and the cursor
-; follows one cell written again.
+; the glyphs among them, and TN_ROW
+; with no cells places the cursor.
 
-BS        EQU   8
 FF        EQU   12
 
 ; The display chosen from INFO: Term
@@ -69,12 +68,41 @@ tRows:
   ld a,(hl)
   inc hl
   cp SPACE
-  jr c,.t        ; a glyph or control
+  jr c,.low      ; a glyph or control
   cp c
   jr c,.k        ; as it is
 
-.t:
-  call xlat
+; From XLim, 7Eh and 7Fh are arrows
+; and 80h on are dots. The editor's
+; text holds only 20h to 7Eh.
+
+  cp $80
+  jr nc,.dot
+  cp LCDARR
+  ld a,'>'
+  jr z,.k
+  ld a,'<'       ; LCDLEFT
+  jr .k
+
+; Codes 0 to 7 are the glyphs.
+
+.low:
+  cp 8
+  jr nc,.dot
+  push hl
+  ld hl,GlyTx
+  add a,l
+  ld l,a
+  jr nc,.g
+  inc h
+
+.g:
+  ld a,(hl)
+  pop hl
+  jr .k
+
+.dot:
+  ld a,'.'
 
 .k:
   ld (de),a
@@ -104,65 +132,21 @@ tRows:
 ; for the editor's, placed next. The
 ; 20 by 4 cells never reach that cell,
 ; the smallest console being the
-; GLCD's 21 by 8, so it is a space.
+; GLCD's 21 by 8.
 
   ld a,(CurOn)
   cp $0E
   ret z
   ld de,(Size)
-  ld a,d
-  dec a
-  dec e
-  ld d,a         ; the last row
-  ld a,SPACE
+  dec d          ; the last row
+  dec e          ; and column
   jr tAt
-
-; Byte A as a terminal character, with
-; XLim the first one that is not.
-; Codes 0 to 7 are the glyphs. The
-; editor's text holds only 20h to 7Eh.
-
-xlat:
-  cp SPACE
-  jr c,.low
-  push hl
-  ld hl,XLim
-  cp (hl)
-  pop hl
-  ret c          ; as it is
-  cp $80
-  jr nc,.dot
-  cp LCDARR
-  ld a,'>'
-  ret z
-  ld a,'<'       ; LCDLEFT
-  ret
-
-.low:
-  cp 8
-  jr nc,.dot
-  push hl
-  ld hl,GlyTx
-  add a,l
-  ld l,a
-  jr nc,.g
-  inc h
-
-.g:
-  ld a,(hl)
-  pop hl
-  ret
-
-.dot:
-  ld a,'.'
-  ret
 
 GlyTx:    DB    "^v+.>.*."
 
 ; The cursor to row A, column E. On
-; the terminal it is the editor's,
-; over its text in Rows as txtOut sent
-; it, XLim still set.
+; the terminal it is the editor's and
+; moves only when shown.
 
 curAt:
   ld d,a
@@ -172,40 +156,14 @@ curAt:
   ld a,(CurOn)
   cp $0E
   ret nz         ; hidden: stays parked
-  ld a,d
-  add a,a
-  add a,a
-  add a,d
-  add a,a
-  add a,a        ; the row times 20
-  add a,e
-  ld hl,Rows
-  add a,l
-  ld l,a
-  jr nc,.c
-  inc h
-
-.c:
-  ld a,(hl)
-  call xlat      ; the cell as shown
 
 ; The terminal's cursor to row D,
-; column E, over the cell A there.
-; TN_ROW writes the cell again and
-; leaves the cursor past it, and BS
-; steps back. The console's BS, as
-; Tecos's console.md gives it, goes
-; from past the last column to that
-; column. Cheaper than sending
-; ESC [ r ; c H in decimal.
+; column E. TN_ROW with no cells writes
+; nothing and moves it there.
 
 tAt:
-  ld hl,RowBuf
-  ld (hl),a
-  ld bc,1*256+TN_ROW
-  call TEC_SVC
-  ld a,BS
-  jr chOut
+  ld bc,TN_ROW   ; B=0: no cells
+  jp TEC_SVC
 
 lcdAt:
   ld a,d

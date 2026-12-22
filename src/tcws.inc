@@ -95,7 +95,7 @@ NewRec    EQU   NewOn+1
 ; The display: Term set for the GLCD
 ; or the VDP, its columns and rows, the
 ; editor's cursor, 0Eh when shown, and
-; XLim, the first byte xlat changes.
+; XLim, the first byte tRows changes.
 
 Term      EQU   NewRec+ESIZE
 Size      EQU   Term+1

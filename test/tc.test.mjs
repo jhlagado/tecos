@@ -393,28 +393,29 @@ test("a different ABI signature is refused before TC writes anything", () => {
   e.via.stop();
   assert.deepEqual(e.snap(), before);
   m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /CMDR needs Tecos ABI 6\.11/);
+  assert.match(rows(m).join(""), /CMDR needs Tecos ABI 6\.12/);
   assert.deepEqual(m.violations, []);
 });
 
-// TN_ROW came at ABI 6.11. The ROM's minor at ABIMIN is set to 10 in the
-// emulator's memory, as a 6.10 ROM reports it: TC prints its message
+// TN_ROW with no cells came to place the cursor at ABI 6.12. The ROM's
+// minor at ABIMIN is set to 11 in the emulator's memory, as a 6.11 ROM
+// reports it: TC prints its message
 // through the BDOS and returns, the TPA, the card and the LCD's glyphs as
 // they were and the console's output the message alone.
-test("on a ROM of ABI 6.10 TC prints its ABI message and writes nothing", () => {
+test("on a ROM of ABI 6.11 TC prints its ABI message and writes nothing", () => {
   const m = tcMachine(twoVolumes());
   const e = lowered(m, tcSym("WSEND"));
-  m.cpu.hardware.memory[0xc007] = 10;
-  assert.equal(m.read(0xc007), 10, "the ROM reports 6.10");
+  m.cpu.hardware.memory[0xc007] = 11;
+  assert.equal(m.read(0xc007), 11, "the ROM reports 6.11");
   const card = Buffer.from(m.sdImage), glyphs = cgram(m), from = m.output.length;
   returned(m, e);
   e.via.stop();
   assert.deepEqual(e.snap(), e.before, "no byte from 0100h to past the workspace changed");
-  assert.equal(m.text(from), "CMDR needs Tecos ABI 6.11\r\n", "the message and nothing else");
+  assert.equal(m.text(from), "CMDR needs Tecos ABI 6.12\r\n", "the message and nothing else");
   assert.ok(Buffer.from(m.sdImage).equals(card), "the card untouched");
   assert.deepEqual(cgram(m), glyphs, "the LCD's glyphs untouched");
   m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /CMDR needs Tecos ABI 6\.11/);
+  assert.match(rows(m).join(""), /CMDR needs Tecos ABI 6\.12/);
   assert.deepEqual(m.violations, []);
 });
 

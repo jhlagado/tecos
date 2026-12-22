@@ -138,6 +138,29 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
   });
 }
 
+// TN_ROW with no cells places the cursor. After a Down in the browser it
+// waits in the terminal's last cell, and after each move in the editor it
+// is on the text's cell. Without that call it stays past the last row
+// drawn.
+test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
+  for (const [what, opts, , [cols, lines]] of TERMS) {
+    const m = boot(card(), { matrix: true, ...opts });
+    const at = () => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
+    launch(m);
+    press(m, KEY.DOWN, undefined, waiting);
+    assert.deepEqual(at(), [lines - 1, cols - 1], `${what}: the browser's Down`);
+    press(m, KEY.TAB, undefined, waiting); // B:, A.TXT first
+    press(m, KEY.EDIT[0], KEY.EDIT[1], waiting);
+    assert.ok(inEditor(m), `${what}: the editor`);
+    assert.deepEqual(at(), [0, 0], `${what}: the editor's start`);
+    press(m, KEY.DOWN, undefined, waiting);
+    assert.deepEqual(at(), [1, 0], `${what}: the editor's Down`);
+    press(m, KEY.RIGHT, undefined, waiting);
+    press(m, KEY.RIGHT, undefined, waiting);
+    assert.deepEqual(at(), [1, 2], `${what}: the editor's Right`);
+  }
+});
+
 // The gate's figures: Tab to B:, Down, then a second Down that moves only
 // the marker, timed from the key to the next wait. The LCD's is within 1 %
 // of 56,217 and the GLCD keeps at least 16,000 bytes of text.
