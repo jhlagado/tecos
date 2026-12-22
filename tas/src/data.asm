@@ -71,12 +71,13 @@ SRCP      EQU   MNPOS+2
 
 CURF      EQU   SRCP+2
 
-; The current file's record, line and
-; condition base, in include-frame
-; order so pushFile and fileEnd copy
-; all five bytes together.
+; Eight bytes in include-frame order.
+; Save the resume record and offset,
+; file name, line and condition base.
 
-CURNAME   EQU   CURF+2
+RECS      EQU   CURF+2
+RESOFF    EQU   RECS+2
+CURNAME   EQU   RESOFF+1
 LINENO    EQU   CURNAME+2
 IFBASE    EQU   LINENO+2
 
@@ -84,13 +85,9 @@ IFBASE    EQU   LINENO+2
 
 NAMEL     EQU   IFBASE+1
 
-; Records read of this file.
-
-RECS      EQU   NAMEL+2
-
 ; The window's data end.
 
-WEND      EQU   RECS+2
+WEND      EQU   NAMEL+2
 
 ; The private list.
 

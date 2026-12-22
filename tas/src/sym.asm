@@ -579,20 +579,15 @@ atPlace:
   bit 7,(ix+PKIND)
   ret nz         ; A short entry: the
                  ; definition's place.
-  ld l,(ix+PFILE)
-  ld h,(ix+PFILE+1)
-
-; Errors will name this file.
-
-  ld (CURNAME),hl
-  ld l,(ix+PLINE)
-  ld h,(ix+PLINE+1)
-
-; And this line.
-
-  ld (LINENO),hl
-  ld l,(ix+PCOL)
-  ld h,0
+  push ix
+  pop hl
+  ld de,PFILE
+  add hl,de
+  ld de,CURNAME
+  ld bc,PCOL-PFILE
+  ldir           ; Restore file and line.
+  ld l,(hl)      ; PCOL follows them.
+  ld h,b         ; BC is zero.
   dec hl         ; And this column:
                  ; error counts from
                  ; one.
@@ -658,17 +653,12 @@ pendV:
   rlca           ; The mark, in carry.
   jr c,.link     ; Short: no more.
   inc hl
-  ld de,(CURNAME)
-  ld (hl),e      ; PFILE.
-  inc hl
-  ld (hl),d
-  inc hl
-  ld de,(LINENO)
-  ld (hl),e      ; PLINE.
-  inc hl
-  ld (hl),d
-  inc hl
-  ld (hl),b      ; PCOL.
+  ld a,b         ; Keep the column over
+  ex de,hl       ; the file and line.
+  ld hl,CURNAME
+  ld bc,PCOL-PFILE
+  ldir
+  ld (de),a      ; PCOL.
 
 .link:
   pop hl         ; The symbol: its value

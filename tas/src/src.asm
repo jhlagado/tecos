@@ -358,8 +358,6 @@ pushFile:
   jp nc,erInc2
   inc a
   ld (DEPTH),a   ; One level deeper.
-  ld ix,(CURF)   ; Fill in the parent's
-                 ; frame.
   ld hl,(WEND)   ; The window's end.
   ld de,(SRCP)   ; The place to resume.
   or a
@@ -375,47 +373,23 @@ pushFile:
   ld l,h
   ld h,0         ; H had the count; the
                  ; rest is cleared.
-  push hl
-  ex de,hl       ; Those records must be
-                 ; read again.
+  ex de,hl
   ld hl,(RECS)
   or a
-  sbc hl,de      ; Records read less
-                 ; those to read again.
-
-; The first record that holds the
-; next line.
-
-  ld (ix+FRECS),l
-  ld (ix+FRECS+1),h
-  pop de         ; DE is the count of
-                 ; records again.
-  ld a,e         ; The offset is
-                 ; records*128 less
-                 ; those bytes.
-  rrca           ; Only seven bits are
-                 ; wanted.
-  and $80        ; So bit 0 of the
-                 ; records and the low
-                 ; bytes do.
-  ld e,a
-  ld a,(SRCP)    ; The low byte of the
-                 ; next line's address.
+  sbc hl,de      ; Re-read these records
+  ld (RECS),hl   ; after the include.
   ld hl,WEND
-  add a,e
-  sub (hl)       ; Line plus records
-                 ; less the end.
-  and RECLEN-1   ; Seven bits: the place
-                 ; in the record.
-  ld (ix+FOFF),a
-  ld de,FNAMEP   ; Save CURNAME, LINENO
-  push ix        ; and IFBASE together.
-  pop hl
+  ld a,(SRCP)
+  sub (hl)       ; Whole records vanish
+  and RECLEN-1   ; modulo 128.
+  ld (RESOFF),a
+  ld hl,(CURF)
+  ld de,FRECS
   add hl,de
   ex de,hl
-  ld hl,CURNAME
-  ld bc,5
-  ldir           ; DE is now the new
+  ld hl,RECS
+  ld bc,FRAMESZ-FRECS
+  ldir           ; DE is now the next
                  ; frame's FCB.
 
 ; The new file's base is what is
@@ -481,23 +455,21 @@ fileEnd:
   ld (CURF),hl   ; The frame stays
                  ; current for the next
                  ; file.
+  ld de,33       ; Random record field
+  add hl,de      ; of the parent's FCB.
   push hl
-  pop ix
-  ld de,FNAMEP   ; Restore CURNAME,
-  add hl,de      ; LINENO and IFBASE.
-  ld de,CURNAME
-  ld bc,5
-  ldir
-  ld l,(ix+FRECS)
-  ld h,(ix+FRECS+1)
-  ld (RECS),hl   ; RECS will count from
-                 ; the resume record.
-  ld (ix+33),l   ; Random read of that
-                 ; record, to place the
-                 ; file.
-  ld (ix+34),h
-  ld (ix+35),0   ; The third byte of the
-                 ; record number.
+  ld de,FRECS-33
+  add hl,de
+  ld de,RECS
+  ld bc,FRAMESZ-FRECS
+  ldir           ; Restore the complete
+                 ; resume position.
+  pop de
+  ld hl,RECS
+  ldi            ; First record to read
+  ldi            ; again, low word.
+  xor a
+  ld (de),a      ; High byte is zero.
   ld de,WBUF     ; The random read lands
                  ; in the window.
   call dma       ; It places the file.
@@ -506,15 +478,8 @@ fileEnd:
   call BDOS
   call fillNew   ; Fill the window from
                  ; the resume record.
-  ld ix,(CURF)
-
-; The offset within the record found
-; on entry.
-
-  ld e,(ix+FOFF)
-  ld d,0
-  add hl,de      ; HL was the window's
-                 ; start.
+  ld a,(RESOFF)  ; WBUF starts a page.
+  ld l,a
   jp newLine     ; HL is the parent's
                  ; next line.
 

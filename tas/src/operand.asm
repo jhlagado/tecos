@@ -29,7 +29,6 @@ oper:
 
 ; AF alone can take an apostrophe.
 
-  ld a,(ix+OKND)
   cp K_AF
   ret nz         ; Nothing else to do
                  ; for other kinds.
@@ -127,42 +126,34 @@ setVal:
 ; takes them.
 
 indir:
-  cp W_C         ; E is set before each
-                 ; branch below.
-  ld e,K_MC      ; LD leaves the
-                 ; compare's flags
-                 ; alone.
+  cp W_C
+  ld e,K_MC
   jr z,.kind
-  cp W_BC        ; (BC)?
-  ld e,K_MBC
-  jr z,.kind
-  cp W_DE        ; (DE)?
-  ld e,K_MDE
-  jr z,.kind
-  cp W_SP        ; (SP)?
-  ld e,K_MSP
-  jr z,.kind
-  cp W_HL        ; (HL)?
+  sub W_BC       ; BC, DE, HL and SP
+  cp 4           ; have codes 0 to 3.
+  jr nc,.index
+  cp 2
   jr z,.hl
-  cp W_IX        ; (IX?
+  jr c,.pair     ; BC and DE.
+  dec a          ; SP follows DE.
+
+.pair:
+  add a,K_MBC
+  ld e,a
+  jr .kind
+
+.index:
+  cp W_IX-W_BC
   ld e,$DD
   jr z,.idx
-  cp W_IY        ; (IY?
+  cp W_IY-W_BC
   ld e,$FD
-  jp nz,erForm   ; Neither IX nor IY: no
-                 ; such bracket.
+  jp nz,erForm
 
 .idx:
-
-; DDh or FDh, for the bytes.
-
   ld (ix+OIXP),e
-
-; It behaves as (HL), code 6, with
-; a prefix.
-
-  ld (ix+OKND),K_R8
-  ld (ix+OCODE),6
+  call .hl       ; Indexed memory has
+                 ; the same code as HL.
   call skipB     ; A sign or a bracket
                  ; comes next.
   cp ')'
@@ -185,14 +176,11 @@ indir:
 ; JP (IX) requires this bare form.
 
   ld (ix+OBARE),1
-  xor a          ; Displacement of zero.
-  ld (ix+OVAL),a
-  ld (ix+OVAL+1),a
-
-; Top byte too.
-
-  ld (ix+OEXT),a
-  ret
+  ld de,0        ; Bare index means
+  ld c,d         ; zero displacement.
+  ld b,d
+  ld a,K_R8
+  jr setVal
 
 .hl:
 
@@ -216,7 +204,7 @@ indir:
 ; value: the kind in the high half, the
 ; code in the low half. Bit 3 of the low
 ; half marks an index pair, and bit 2 of
-; it says IY. Changes A, B and E.
+; it says IY. Returns the kind in A.
 
 setWord:
   ld b,a

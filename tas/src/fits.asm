@@ -61,6 +61,8 @@ fits:
                  ; operand fits.
 
 .spec:
+  ld c,(ix+OKND)    ; Special tests share
+  ld b,(ix+OCODE)   ; kind C and code B.
   sub C_HL       ; Number the special
                  ; classes from zero.
   ld de,.tab     ; Jump to the test, HL
@@ -113,11 +115,11 @@ fitHl:
   ld a,(ix+OIXP)
   or a           ; Not zero: IX or IY.
   jr nz,noFit
-  ld a,(ix+OKND)
+  ld a,c
   cp K_RR
   jr nz,noFit    ; Only a register pair
                  ; qualifies.
-  ld a,(ix+OCODE)
+  ld a,b
   cp 2           ; HL has pair code 2.
   jr nz,noFit    ; Any other pair cannot
                  ; be used here.
@@ -127,22 +129,21 @@ fitHl:
 ; POP: BC, DE, HL, IX, IY and AF.
 
 fitRrp:
-  ld a,(ix+OKND)
+  ld a,c
   cp K_AF        ; AF is taken before
                  ; the pairs.
-  jr z,.af       ; AF sits where SP
+  jr z,fit3      ; AF sits where SP
                  ; would be, code 3.
   cp K_RR
   jr nz,noFit    ; Only a register pair
                  ; qualifies.
-  ld a,(ix+OCODE)
+  ld a,b
   cp 3           ; SP has code 3.
   jr z,noFit     ; SP has no PUSH.
-  or a           ; Carry clear says the
-                 ; operand fits.
+  or a
   ret
 
-.af:
+fit3:
   ld a,3
   or a           ; Carry clear says the
                  ; operand fits.
@@ -154,28 +155,25 @@ fitRrp:
 ; condition 3.
 
 fitCc:
-  ld a,(ix+OKND)
+  ld a,c
   cp K_CC        ; NZ, Z, NC and the
                  ; rest.
-  jr z,.cc
+  jr z,fitCode
   cp K_R8
   jr nz,noFit    ; Not a register
                  ; either.
-  ld a,(ix+OCODE)
+  ld a,b
   dec a          ; Register C's code is
                  ; 1.
   jr nz,noFit    ; Any other register is
                  ; no condition.
-  ld a,3         ; Condition C's code in
-                 ; the opcode.
-  or a
-  ret
+  jr fit3
 
-.cc:
+fitCode:
 
 ; Conditions keep their own codes.
 
-  ld a,(ix+OCODE)
+  ld a,b
   or a
   ret
 
@@ -197,11 +195,11 @@ fitCc4:
 ; rejected here.
 
 fitMhl:
-  ld a,(ix+OKND)
+  ld a,c
   cp K_R8        ; Only byte operands
                  ; qualify here.
   jr nz,noFit
-  ld a,(ix+OCODE)
+  ld a,b
   cp 6           ; (HL) or an indexed
                  ; form of it.
   jr nz,noFit    ; Any other register
@@ -227,11 +225,11 @@ fitMhl:
 ; than (HL) for IN r,(C) and OUT (C),r.
 
 fitR8c:
-  ld a,(ix+OKND)
+  ld a,c
   cp K_R8        ; Only byte operands
                  ; qualify here.
   jr nz,noFit
-  ld a,(ix+OCODE)
+  ld a,b
   cp 6
   jr z,noFit     ; (HL) is refused.
   or a
@@ -244,15 +242,15 @@ fitR8c:
 fitPn:
   ld a,K_MEM
 
-; LD BC,nn: passes over fitN's load.
+; LD DE,nn: passes over fitN's load.
 
-  DB 1
+  DB $11
 
 ; fitN accepts a byte immediate.
 
 fitN:
   ld a,K_NUM
-  cp (ix+OKND)   ; A number, or for fitPn
+  cp c           ; A number, or for fitPn
                  ; a bracketed value.
   jr nz,fitNo
 
@@ -282,16 +280,16 @@ fitNo:
 fitMnn:
   ld a,K_MEM
 
-; LD BC,nn: passes over fitNn's load.
+; LD DE,nn: passes over fitNn's load.
 
-  DB 1
+  DB $11
 
 ; fitNn accepts a word immediate,
 ; already in range from expr.
 
 fitNn:
   ld a,K_NUM
-  cp (ix+OKND)   ; A number, or for
+  cp c           ; A number, or for
                  ; fitMnn a bracketed
                  ; value.
   jr nz,fitNo
@@ -308,39 +306,24 @@ fitYes:
 ; these go in the opcode, so a forward
 ; value cannot wait. In a driver the
 ; value must be absolute too. Returns A
-; the value, or carry. Changes D.
+; the value, or carry.
 
 knownN:
-  ld a,(ix+OKND)
+  ld a,c
   cp K_NUM       ; This class takes a
                  ; number, not a
                  ; register.
-  jr nz,.no
-  ld a,(ix+OVK)
-  bit 7,a        ; Forward values have
-                 ; nowhere to wait here.
-  jr nz,.no      ; Not a value this
-                 ; field can take.
-  ld d,a
-
-; DRVMODE is FFh in a driver.
-
+  jr nz,fitNo
   ld a,(DRVMODE)
-  and d          ; Any kind bits then
-                 ; survive the AND.
-  jr nz,.no      ; Not a value this
-                 ; field can take.
+  or VK_FWD      ; Always reject a
+  and (ix+OVK)   ; forward value. In a
+  jr nz,fitNo    ; driver require ABS.
   ld a,(ix+OVAL+1)
   or a
-  jr nz,.no      ; A high byte means
-                 ; above 255.
+  jr nz,fitNo    ; Must fit one byte.
   ld a,(ix+OVAL)
   or a           ; No carry: A is the
                  ; value.
-  ret
-
-.no:
-  scf            ; Carry: no fit.
   ret
 
 ; fitBit accepts a bit number, 0 to 7,
