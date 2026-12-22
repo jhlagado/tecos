@@ -52,7 +52,13 @@ pgSet:
 ; ends past them. On the terminal no
 ; register is kept.
 ; The editor's text rows come through
-; txtOut and keep 7Eh, a "~".
+; txtOut and keep 7Eh, a "~". So does
+; a screen with a typed field, all of
+; Scr through fldOut.
+
+fldOut:
+  ld bc,4        ; rows 0 to 3
+  ld hl,Scr
 
 txtOut:
   ld a,$7F       ; 7Eh, a "~", as is
@@ -100,7 +106,8 @@ tRows:
 
 ; From XLim, 7Eh and 7Fh are arrows
 ; and 80h on are dots. The editor's
-; text holds only 20h to 7Eh.
+; text and a typed field hold only 20h
+; to 7Eh.
 
   cp $80
   jr nc,.dot

@@ -16,7 +16,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import { KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, panelRows, press, queueKey, rows, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, panelRows, press, queueKey, rows, shiftF4, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -173,6 +173,54 @@ test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
     press(m, KEY.RIGHT, undefined, waiting);
     press(m, KEY.RIGHT, undefined, waiting);
     assert.deepEqual(at(), [1, 2], `${what}: the editor's Right`);
+  }
+});
+
+// CMD-1: a "~" typed in a field shows as itself, stored as 7Eh, while the
+// active volume's and Help's arrows still show as ">" and "<". The LCD's ROM
+// has an arrow at 7Eh and shows that.
+const TILDE = 0x3f; // backslash, with Fn "~"
+test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrows stay", () => {
+  for (const [what, opts, screen] of [["the LCD", {}, rows], ...TERMS]) {
+    const m = boot(card(), { matrix: true, ...opts });
+    const tilde = what === "the LCD" ? "→" : "~";
+    const cells = () => screen(m).slice(0, 4).map((l) => l.slice(0, 20).trimEnd());
+    const key = (k, mod) => press(m, k, mod, waiting);
+    launch(m);
+    key(KEY.TAB); // B:, A.TXT first
+    if (tilde === "~") assert.match(screen(m).join("\n"), />B:WORK/, `${what}: the active volume's arrow`);
+    const typed = (label, row, before) => {
+      key(TILDE, KEY.FN);
+      assert.equal(cells()[row], `${before}${tilde}_`, `${what}: ${label}`);
+    };
+
+    key(...KEY.RENAME);
+    typed("Rename", 1, cells()[1].slice(0, -1));
+    assert.equal(m.read(tcSym("INP") + m.read(tcSym("INPLEN")) - 1), 0x7e, `${what}: 7Eh stored`);
+    key(KEY.ESC);
+    shiftF4(m);
+    typed("New file", 1, cells()[1].slice(0, -1));
+    key(KEY.ESC);
+    key(KEY.ENTER, KEY.CTRL);
+    typed("the command line", 1, cells()[1].slice(0, -1));
+    key(KEY.ESC);
+
+    key(...KEY.EDIT);
+    ctrl(m, "f");
+    typed("Find", 1, "");
+    key(KEY.ENTER); // finds the "~" in "one ~ two"
+    key(KEY.ESC);
+    assert.equal(m.read(tcSym("FNDSTR") + 1), 0x7e, `${what}: the pattern holds 7Eh`);
+    if (tilde === "~") {
+      key(KEY.ONE, KEY.FN);
+      let help = "";
+      for (let i = 0; i < 12; i += 1) {
+        help += cells().join("\n");
+        key(KEY.DOWN);
+      }
+      assert.match(help, /\^<\/\^>/, `${what}: Help's arrows`);
+      key(KEY.ESC);
+    }
   }
 });
 

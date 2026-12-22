@@ -439,7 +439,7 @@ fldScr:
   ld de,Scr+60
   ld bc,17
   ldir           ; Enter yes  Esc no
-  jp lcdOut
+  jp fldOut
 
 ; The typed name into Tmp as eleven
 ; bytes: a name of one to eight and

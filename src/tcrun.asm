@@ -543,7 +543,7 @@ runScr:
   ld de,Scr+60
   ld bc,17
   ldir           ; Enter yes  Esc no
-  jp lcdOut
+  jp fldOut
 
 RunTx:    DB    "Run"
 ComTx:    DB    "COM"

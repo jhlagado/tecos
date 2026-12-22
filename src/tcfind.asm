@@ -244,7 +244,7 @@ findIn:
 .cur:
   ld a,'_'
   ld (de),a
-  call lcdOut
+  call fldOut
   call key
   cp ESC
   jr z,.cancel
