@@ -197,9 +197,6 @@ fnBody:
   pop de         ; the argument's slot
   ret            ; to FN_CALL
 
-FnCellV:  DW    0
-FnParV:   DW    0
-
 ; Each call in progress keeps a frame on
 ; the CPU stack: the caller's frame, so
 ; the frames form a chain from context

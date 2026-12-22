@@ -577,8 +577,7 @@ isInt:
   call F32I16    ; floored, stored
 
 isDone:
-  call noVals
-  ret
+  jp noVals
 
 ; A blank line: on past the targets to
 ; the statement's end.

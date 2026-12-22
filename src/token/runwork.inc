@@ -1,9 +1,15 @@
 ; The work areas of a running program, from
-; the end of the interpreter part.
+; the end of the interpreter part. They
+; start with the record of its file and
+; the variables of RUNVARS.ASM. What is
+; written before use follows, and then the
+; stack.
 
 StkSize   EQU   768
 StkRoom   EQU   192
-Work      EQU   RunWork
+Record    EQU   RunWork
+FileFCB   EQU   RunIdle+233
+Work      EQU   FileFCB+36
 BzStack   EQU   Work+52
 BzStkTop  EQU   BzStack+StkSize
 ; A bracket or a sign is taken only above

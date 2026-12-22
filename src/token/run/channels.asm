@@ -174,7 +174,14 @@ ioEol:
 %include "RESETIO.ASM"
 
 %include "READLINE.ASM"
+
+; Close the disk file, keeping what was
+; written.
+ioFinish:
+  xor a
+  ld (DiskChan),a
+  ld a,(Writing)
+  or a
+  ret z
+  jp ioCommit
 TtyName:  DB    "TTY:"
-NewChan:  DB    0
-Route:    DB    0
-OldCol:   DB    0

@@ -1,11 +1,21 @@
 ; Set the DMA address for each record, as
-; a native call may have moved it.
+; a native call may have moved it. Leave
+; the default one, so that a call of the
+; program never writes in the record.
 ioRecord:
   push bc
-  ld c,26
   ld de,Record
-  call ioCall
+  call ioDma
   pop bc
+  call ioFile
+  push af
+  ld de,$80
+  call ioDma
+  pop af
+  ret
+ioDma:
+  ld c,26
+  jp ioCall
 ioFile:
   ld de,FileFCB
   jp ioCall

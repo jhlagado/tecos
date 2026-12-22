@@ -128,7 +128,6 @@ RstTab:
   jp varCell
   jp dropSlot
   jp rstEnd
-SavChar:  DB    0
 
 ; Call the BDOS with the vectors of Tecos
 ; in place, and keep its result.
@@ -143,9 +142,6 @@ runCall:
   call RT_RSW
   pop af
   ret
-
-; The run-time context.
-RT_CTX:   DS    24
 
 ; Errors the arithmetic raises.
 QHOOK:

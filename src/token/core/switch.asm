@@ -1,8 +1,12 @@
 ; The two phases. The editor part and the
-; interpreter part load at one address,
-; and the maths functions above the stack
-; of the interpreter for a program that
-; uses them. All come from BASE.COM.
+; interpreter part run at one address, and
+; the maths functions above the stack of
+; the interpreter. While the program is
+; small enough for the other part to wait
+; in memory, the two change places and no
+; card is needed. Otherwise a part loads
+; from BASE.COM over the other, and the
+; maths only for a program that uses them.
 
 ; Each part starts with this stamp of the
 ; whole build, then its table of jumps.
@@ -35,44 +39,101 @@ LdMsg:    DB    13,10
           DB    "which loses the "
           DB    "program$"
 
+; Run with the interpreter that waits in
+; memory.
+goKept:
+  ld sp,LdStack
+  call swap
+goRest:
+  ld bc,RestLen
+  ldir
+goPart:
+  jp partGo
+
 ; Load the interpreter and run. If the
-; file cannot be used, the editor is
-; still there to say so. The stack is
-; above both parts.
+; file cannot be used, the editor is still
+; there to say so, or comes back from
+; where it was copied. The maths load
+; first, as they do not go over it. Only
+; if there is no room for the copy can a
+; card that fails part way leave no part
+; whole. Then the core asks until it
+; loads.
 goRun:
-  ld sp,RunFoot
-  ld hl,RunPart
-  push hl
-  call ldTry
-  pop hl
-  jr nc,ldMaths
-  jp z,noRun
-  call ldAgain
-ldMaths:
+  ld sp,LdStack
   ld hl,MathPart
   ld a,(UseMath)
   or a
-  call nz,ldPart
-  jp partGo
+  call nz,ldTry
+  jp c,noRun
+  ld a,(SaveAt+1)
+  or a
+  jr z,goLoad
+  call edCopy
+  ex de,hl
+  ldir
+goLoad:
+  ld hl,RunPart
+  call ldTry
+  jr nc,goPart
+  jp z,noRun
+  ld a,(SaveAt+1)
+  or a
+  ld hl,RunPart
+  jr z,goAgain
+  call edCopy
+  ldir
+  jp noRun
+goAgain:
+  call ldAgain
+  jr goPart
+edCopy:
+  ld hl,(SaveAt)
+  ld de,EditOrg
+  ld bc,SwapLen
+  ret
 
-; Load the editor after a run, from user
+; Back to the editor after a run, in user
 ; area 0, where every program starts.
 goEdit:
-  ld sp,RunFoot
+  ld sp,LdStack
   ld e,0
   ld c,32
   call 5
+  ld a,(Base+1)
+  cp HIGH(KeepTop)
+  jr nz,goCard
+  call swap
+  ex de,hl
+  jr goRest
+goCard:
   ld hl,EditPart
   call ldPart
-  jp partGo
+  jr goPart
+
+; The editor and as much of the
+; interpreter change places. HL and DE
+; end at the rest of the interpreter,
+; which only has to be copied.
+swap:
+  ld hl,KeepAt
+  ld de,EditOrg
+  ld bc,SwapLen
+swByte:
+  ld a,(de)
+  ldi            ; P/V clear at the last
+  dec hl
+  ld (hl),a
+  inc hl
+  jp pe,swByte
+  ret
 
 ; Load the part whose entry is at HL, or
 ; ask for a key until it loads. The
 ; program, its names and the clipboard
 ; stay in memory all the while. A load may
 ; stop part way, so all that this uses is
-; in the core and its stack is above the
-; part.
+; in the core, with its stack.
 ldPart:
   push hl
   call ldTry
@@ -91,8 +152,8 @@ ldAgain:
 ; loaded, with Z if memory is unchanged.
 ; The first record goes to the buffer at
 ; 0080h, for its stamp to be compared. No
-; BASIC file is open, so the default file
-; control block is free.
+; program runs, so the default control
+; block is free.
 ldTry:
   push hl
   ld de,FileFCB

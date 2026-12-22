@@ -4,13 +4,13 @@
 %include "BIND.INC"
 %include "LAYOUT.INC"
 %include "RUNWORK.INC"
+%include "RUNVARS.ASM"
 
   ORG RunOrg
 ; The stamp, then the table of jumps, in
 ; the order of the names in token-parts,
 ; which the build compares with these.
           DS    4
-  jp runFile     ; ioError
   jp runCall     ; ioCall
   jp getMore     ; getRead
   jp INREDO      ; getLong
@@ -18,7 +18,6 @@
   jp runStart    ; partGo
 
 %include "CONSOLE.ASM"
-%include "RUNVARS.ASM"
 %include "FLOATS.ASM"
 %include "NUMBERS.ASM"
 %include "STRINGS.ASM"
@@ -36,4 +35,5 @@
 %include "BZMISC.ASM"
 %include "BZFN.ASM"
 %include "BZCALL.ASM"
+%include "FILEIO.ASM"
 RunEnd:

@@ -52,7 +52,7 @@ pInSel:
   ret
 
 ; Count ASCII bytes before replacing
-; the clipboard at the foot of the gap.
+; the clipboard, at Base.
 pYank:
   call pCopyAll
   jp pPlace
@@ -101,13 +101,13 @@ pRemade:
 ; Each row is counted and, while there is
 ; a page clear for it above the staged
 ; ones, kept there. The kept rows move
-; down to Foot. If any had no room all
-; are expanded again, straight to Foot.
+; down to Base. If any had no room all
+; are expanded again, straight to Base.
 ; No sweep helps the clipboard fit.
 pCopyAll:
   call pStage
   call pRange
-  ld hl,Foot
+  ld hl,(Base)
   ld (ClipAt),hl
   ld hl,(Low)
 pCount:
@@ -137,7 +137,7 @@ pKeep:
   pop hl
   call pPastHi
   jr nz,pCount
-  ld de,Foot
+  ld de,(Base)
   ld hl,(Stage)
   ld a,h
   or a
@@ -186,7 +186,7 @@ pRowCopy:
 
 pPaste:
   ld hl,(Clip)
-  ld de,Foot
+  ld de,(Base)
   or a
   sbc hl,de
   jp z,pPlace
@@ -199,7 +199,7 @@ pPaste:
   ld (High),hl
 pRepRows:
   call pStage
-  ld hl,Foot
+  ld hl,(Base)
 pPasteR:
   call pCopy
   push hl

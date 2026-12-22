@@ -20,6 +20,7 @@ export function doc(s,m){
       put(ceiling-2,0)
       put(s.TEXTEND,ceiling-2);put(s.WIN,ceiling-2);put(s.MEMTOP,ceiling-2)
       put(s.CLIP,s.FOOT)
+      if(s.BASE)put(s.BASE,s.FOOT)
     },
     // Add RECORD as the last row. Everything before it moves down.
     append(record){

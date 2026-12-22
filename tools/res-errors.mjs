@@ -65,9 +65,9 @@ if(part==='texts') {
   const size=row=>{e.reset();return e.scan(row).length}
   // Rows that fill the document to FREE bytes, by the sizes the scanner
   // gives them. The longest come first, as each needs room to be scanned.
-  function fill(head,free){
+  function fill(head,free,names=0){
     const rows=[head],rem=(no,n)=>no+' REM '+'x'.repeat(n)
-    let left=0xb600-s.FOOT-2-free-size(head)
+    let left=0xb600-s.FOOT-2-free-size(head)-names
     for(let no=2;left;no++){
       let n=234
       while(size(rem(no,n))>left||left-size(rem(no,n))>0&&left-size(rem(no,n))<10)if(--n<0)throw Error('cannot fill '+left)
@@ -76,13 +76,18 @@ if(part==='texts') {
     return rows
   }
   const texts={},files={}
-  const runs=[['full',40,0],['one short',edge-1,0],['just runs',edge,0],
-    ['maths one short',s.MATHTOP-s.FOOT-1,1],['maths just runs',s.MATHTOP-s.FOOT,1]]
-  runs.forEach(([name,free,maths],i)=>{
-    texts[name]=fill('1 PRINT "HI"'+(maths?';SQR(4)':''),free)
+  // Zeroing the cells passes their end by two bytes. A variable has a cell of
+  // four bytes and a name of four. Run refuses a program whose cells do not
+  // fit before it loads anything.
+  const top=s.MATHTOP-s.FOOT+2,low=edge+2
+  const runs=[['full',40,''],['one short',low-1,''],['just runs',low,''],
+    ['maths one short',top-1,';SQR(4)'],['maths just runs',top,';SQR(4)'],
+    ['cells one short',low+3,';A',4],['cells just runs',low+4,';A',4]]
+  runs.forEach(([name,free,more,names],i)=>{
+    texts[name]=fill('1 PRINT "HI"'+more,free,names)
     files['ROWS'+i+'.BAS']=Buffer.from(texts[name].join('\r')+'\x1a')
   })
-  runs.forEach(([name,free,maths],i)=>{
+  runs.forEach(([name,free,more],i)=>{
     const {m,disk}=boot({'BASE.COM':read('build/packed.com'),['ROWS'+i+'.BAS']:files['ROWS'+i+'.BAS']})
     const word=p=>m.read(p)+256*m.read(p+1)
     const wait=what=>{m.runUntil(()=>{if(m.pending?.length)m.pumpInput();return !m.pending?.length&&on(m,'EDKEY')},400e6,name+' '+what)}
@@ -93,7 +98,7 @@ if(part==='texts') {
     if(/short|full/.test(name)){
       assert.match(m.text(from),/Out of memory/,name)
       assert.doesNotMatch(m.text(from),/HI/,name)
-    }else assert.match(m.text(from),maths?/HI 2/:/HI/,name)
+    }else assert.match(m.text(from),{'':/HI/,';A':/HI 0/,';SQR(4)':/HI 2/}[more],name)
     m.enqueueInput(' ','matrix');wait('edit')
     assert.equal(word(s.MEMTOP)-word(s.CLIP),free,name+' free after')
     m.enqueueInput('\x13COPY.BAS\r','matrix');wait('save')

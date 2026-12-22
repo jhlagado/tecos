@@ -88,3 +88,35 @@ export function watchIndex(m,s,on){
   }
   return seen
 }
+
+// While both parts are in memory, fail on any write to the maths and to the
+// one that waits: the interpreter while editing and the editor during a run.
+// What moves the parts or loads them may write there. Return the counts of
+// runs that found the interpreter in memory and that went to the card. ON
+// tells the editor from a compiler with other code at the same address.
+export function watchKept(m,s,on){
+  const seen={mode:null,kept:0,loaded:0},step=m.step.bind(m),{hardware}=m.cpu,write=hardware.memWrite
+  const held=()=>m.read(s.BASE+1)===s.KEEPTOP>>8
+  const marks=new Map([[s.EDMAIN,'edit'],[s.GOKEPT,null],[s.GORUN,null],[s.RUNSTART,'run'],
+    [s.GOEDIT,null],[s.EDBACK,'edit'],[s.EDNORUN,'edit']])
+  const names=new Map(['EDMAIN','GOKEPT','GORUN','RUNSTART','GOEDIT','EDBACK','EDNORUN'].map(n=>[s[n],n]))
+  m.step=()=>{
+    const pc=m.pc
+    // The start of a program, and the call that loads the next one.
+    if(pc===0||pc===256||pc===5&&m.cpu.cpu.c===47)seen.mode=null
+    else if(names.has(pc)&&on(m,names.get(pc))){
+      seen.mode=marks.get(pc)
+      if(pc===s.GOKEPT)seen.kept++
+      if(pc===s.GORUN)seen.loaded++
+    }
+    return step()
+  }
+  hardware.memWrite=(a,v)=>{
+    // The maths part has eight cells of its own, written before use.
+    const cells=seen.mode==='run'&&a>=s.MVBASE&&a<s.MVBASE+32
+    if(seen.mode&&!cells&&a>=s.RUNFOOT&&a<(seen.mode==='edit'?s.KEEPTOP:s.KEEPAT+s.SWAPLEN)&&held())
+      throw Error('write of '+v+' at '+a.toString(16)+' over the part that waits, from '+m.pc.toString(16)+' in '+seen.mode)
+    return write(a,v)
+  }
+  return seen
+}

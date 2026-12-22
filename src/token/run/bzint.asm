@@ -271,6 +271,9 @@ iOpnd:
 
 ; A subscript is a sum again, so check
 ; the stack as nested does.
+  cp BZVAR+4     ; an integer array?
+  scf
+  ret nz
   ex de,hl
   ld hl,-ExFloor
   add hl,sp
@@ -320,7 +323,7 @@ iopVar:
   or a           ; carry clear
   ret
 
-; The element of an integer array at HL,
+; The element of the integer array at HL,
 ; one subscript a sum: DE its address,
 ; from the array module's AR_ONE, as
 ; BAZC's code finds it. Carry when it is
@@ -328,10 +331,6 @@ iopVar:
 ; registers change.
 
 iAddr:
-  ld a,(hl)
-  cp BZVAR+4     ; an integer array?
-  scf
-  ret nz
   inc hl
   ld c,(hl)      ; its slot
   inc hl

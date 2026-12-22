@@ -49,3 +49,20 @@ export async function codec(root,com,map,top=0xb600){
   e.reset()
   return e
 }
+
+// LINES and more rows after them, for the editor E, so that a run with the
+// first row in the clipboard, or CLIP bytes, finds the clipboard at WANT.
+export function padded(e,lines,want,clip=lines[0].length+1){
+  if(!want)return lines
+  e.reset()
+  for(const l of lines){if(!e.scan(l))throw Error('no room for '+l);e.keep()}
+  let left=e.word(e.s.MEMTOP)-clip-want,no=60000
+  const rows=[...lines],size=n=>e.scan(no+' REM '+'x'.repeat(n)).length
+  if(left<=20)throw Error('no room to pad')
+  for(;left;no++){
+    let n=234
+    while(size(n)>left||left-size(n)>0&&left-size(n)<12)if(--n<0)throw Error('cannot fill '+left)
+    left-=size(n);rows.push(no+' REM '+'x'.repeat(n))
+  }
+  return rows
+}

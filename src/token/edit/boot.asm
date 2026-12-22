@@ -2,12 +2,13 @@
 
 %include "BIND.INC"
 %include "LAYOUT.INC"
+%include "DEFAULT.INC"
 %include "VARS.INC"
 
   ORG EditWork
 edMain:
   ld sp,EdStkTop
-  ld hl,Foot
+  ld hl,(Base)
   ld (Clip),hl
 
 ; One empty row, then the zero word at

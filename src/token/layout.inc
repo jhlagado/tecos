@@ -31,9 +31,6 @@ LResv     EQU   LoadTop+53
 CallMd    EQU   LoadTop+55
 CallNm    EQU   LoadTop+56
 
-FileFCB   EQU   $5C
-Record    EQU   $80
-
 ; What errCode holds at the end of a run
 ; that no error ended. ERR codes lie
 ; below these.

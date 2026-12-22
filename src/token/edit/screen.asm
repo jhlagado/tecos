@@ -795,44 +795,179 @@ pRun:
   call pBind
   call lklink
   or a
-  jr nz,pLinkErr
+  jp nz,pLinkErr
 ; The clipboard and the loader's stack
 ; go over the row index.
   ld (PkIndexV),a
 
 ; The clipboard waits below the names and
-; the strings start below it. What the
-; interpreter part covers must be free.
+; the strings start below it. If it clears
+; what KeepTop bounds, the editor stays in
+; memory during the run, and the maths with
+; it, below the cells. If not, the cells
+; start above the stack, or above the
+; maths part, a whole number of records.
   call pClipLen
   ld hl,(MemTop)
   sbc hl,bc
-  ld de,RunFoot
+  push hl
+  ld de,KeepTop
+  sbc hl,de
+  ld a,255
+  ld hl,KeepAt+SwapLen
+  jr nc,pBoth
   ld a,(UseMath)
   or a
-  jr z,pNoMaths
+  ld hl,RunFoot
+  jr z,pStart
+  ld hl,MathTop
+pBoth:
+  ld (UseMath),a
+pStart:
+  ld (ClipAt),hl
+
+; The cells must fit below the clipboard.
+; The arrays, the frames and the strings
+; share what is left.
+  call pVars
+  inc hl         ; zeroing them passes
+  inc hl         ; the end by one or two
+  pop de
+  push de
+  ex de,hl
+  sbc hl,de
+  jp c,pNoRoom
+  call pClipLen
+  pop de
+  ld (Clip),de
+  ld hl,(Base)
+  call pMove
+
+; Set the variables here, as the editor
+; has the room for it.
+  ld hl,RunVars
+  ld de,RunVars+1
+  ld bc,VarsLen-1
+  ld (hl),0
+  ldir
+  ld h,b
+  ld l,b         ; BC is 0
+  ld (RT_COL),hl
+  ld (FaultNo),hl
+  ld a,l
+  ld (errCode),a
+  inc a
+  ld (Running),a
+  ld a,16
+  ld (BrCount),a
+  call pVars
+  ld (VarBase),de
+  ld (StrBase),bc
+  ld (Varend),hl
+  push hl
+  or a
+  sbc hl,de
+  inc hl
+  ld (CellLen),hl
+  pop hl
+  push hl
+  sbc hl,bc
+  ld (StrLen),hl
+  ld hl,VStk
+  ld (RT_CTX+8),hl
+  pop de         ; the end of the cells
+
+; The frames take 512 bytes, or 1,024 if
+; 8 KB are free, or all there is.
+  ld hl,(Clip)
+  ld (RT_CTX+12),hl
+  or a
+  sbc hl,de
+  ld bc,512
+  ld a,h
+  cp 32
+  jr c,pFrames
+  ld b,4
+pFrames:
+  or a
+  sbc hl,bc
+  ld hl,(Clip)
+  jr c,pFramed
+  ex de,hl
+  add hl,bc
+pFramed:
+  ld (RT_CTX+10),hl
+  ld (RT_CTX+20),hl
+  ld (RT_CTX+6),hl
+
+; The interpreter waits in memory, or the
+; card has it. Find where the editor can
+; go for the load: to where it waits
+; during the run, or up against the
+; clipboard, clear of what must be there
+; when the program starts.
+  call pHeld
+  jp z,goKept
+  ld hl,(Clip)
+  ld de,KeepTop
+  or a
+  sbc hl,de
+  ld hl,KeepAt
+  jr nc,pStay
+  ld hl,(Clip)
+  ld de,SwapLen
+  or a
+  sbc hl,de
+  ld de,RunIdle
+  ld a,(UseMath)
+  or a
+  jr z,pAside
   ld de,MathTop
-pNoMaths:
+pAside:
   sbc hl,de
   add hl,de
-  jp c,pNoRoom
-  ld (Clip),hl
-  ex de,hl
-  ld hl,Foot
-  call pMove
+  jr nc,pSaveAt
+  ld h,0
+  jr pSaveAt
+pStay:
+  ld (Base),de
+pSaveAt:
+  ld (SaveAt),hl
   jp goRun
+
+; DE where the cells start, BC where those
+; of strings start and HL where they end.
+pVars:
+  ld hl,(ClipAt)
+  push hl
+  ld bc,(nNum)   ; numbers and strings
+  ld a,b
+  ld b,0
+  add hl,bc
+  add hl,bc
+  add hl,bc
+  add hl,bc
+  push hl
+  ld c,a
+  add hl,bc
+  add hl,bc
+  add hl,bc
+  pop bc
+  pop de
+  ret
 
 ; BC, the length of the clipboard while
 ; editing, with carry clear.
 pClipLen:
   ld hl,(Clip)
-  ld bc,Foot
+  ld bc,(Base)
   or a
   sbc hl,bc
   ld b,h
   ld c,l
   ret
 
-; Bring the clipboard back to Foot.
+; Bring the clipboard back to Base.
 pClipDn:
   ld hl,(MemTop)
   ld de,(Clip)
@@ -840,7 +975,7 @@ pClipDn:
   sbc hl,de
   ld b,h
   ld c,l
-  ld hl,Foot
+  ld hl,(Base)
   push hl
   add hl,bc
   ld (Clip),hl

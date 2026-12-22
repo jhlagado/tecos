@@ -19,6 +19,8 @@ pLoad:
   xor a
   ld (WasCR),a
 pLine:
+  ld hl,(NewTail)
+  call pSpareN
   ld hl,PkLine
 pRead:
   push hl
@@ -163,6 +165,7 @@ pSaveRow:
   push hl
   ld hl,Draft
   call pCopy
+  call pSpare
   call pkScan
   jr c,pDraft
   ld hl,(PkStart)
@@ -306,16 +309,91 @@ pFull:
   jr z,pNoRoom
   call pRevert
   call pkSweep
+pAgain:
   ld sp,(RetSP)
   ld hl,(RetPC)
   push hl
   jp pStage
+; The room that the interpreter takes may
+; be enough. Give it up and stage again
+; from the same caller, which may hold
+; addresses in the clipboard.
 pNoRoom:
+  ld a,(Staging)
+  or a
+  jr z,pNoMem
+  call pHeld
+  jr nz,pNoMem
+  call pRevert
+  ld hl,(Clip)
+  call pLetGo
+  jr pAgain
+pNoMem:
   ld de,MsgMem
   jp edError
 pLong:
   ld de,MsgLong
   jp edError
+
+; Z if the interpreter waits in memory.
+pHeld:
+  ld a,(Base+1)
+  cp HIGH(KeepTop)
+  ret
+
+; What scans a row without staging it, and
+; Open, cannot start again when room runs
+; out. Before each row, give up the
+; interpreter unless 1,280 bytes are free,
+; more than a row, its growth and its new
+; names take. The gap is in use up to HL
+; from pSpareN.
+pSpare:
+  ld hl,(Clip)
+pSpareN:
+  call pHeld
+  ret nz
+  ex de,hl
+  ld hl,(MemTop)
+  or a
+  sbc hl,de
+  ld a,h
+  cp 5
+  ret nc
+  ex de,hl
+
+; Give up the interpreter. What the gap
+; holds up to HL, the clipboard and the
+; rows an Open has staged, moves down to
+; Foot. The next Run needs the card.
+pLetGo:
+  ld de,KeepTop
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ld hl,Foot
+  ld (Base),hl
+  ex de,hl
+  call pMove
+  ld hl,(Stage)
+  call pLower
+  ld (Stage),hl
+  ld hl,(NewTail)
+  call pLower
+  ld (NewTail),hl
+  ld hl,(Clip)
+  call pLower
+  ld (Clip),hl
+  ld (LResv),hl
+  ld (PkState+53),hl
+  xor a
+  ld (PkIndexV),a
+  ret
+pLower:
+  ld de,Foot-KeepTop
+  add hl,de
+  ret
 
 ; Change the display only once the
 ; file transaction has committed.

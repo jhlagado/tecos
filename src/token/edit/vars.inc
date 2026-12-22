@@ -19,7 +19,7 @@ EdVars    EQU   PkLens+47
 ; Between LastNo and NStart. Include
 ; type state in scanner transactions.
 PkTypes   EQU   LoadTop+41
-EDSIZE    EQU   141
+EDSIZE    EQU   146
 PkSP      EQU   EdVars+0
 PkBody    EQU   EdVars+2
 PkEndIn   EQU   EdVars+4
@@ -85,8 +85,14 @@ Height    EQU   EdVars+134
 Row       EQU   EdVars+135
 Column    EQU   EdVars+136
 PageX     EQU   EdVars+137
+; The file. An editor's file is not on a
+; channel.
+Offset    EQU   EdVars+141
+Writing   EQU   EdVars+142
+DiskChan  EQU   Writing
+DestExt   EQU   EdVars+143
 ; Digits and the end of a sequence.
-DecBuf    EQU   EdVars+141
+DecBuf    EQU   EdVars+146
 EdStack   EQU   DecBuf+9
 EdStkTop  EQU   EdStack+512
 

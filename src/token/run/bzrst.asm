@@ -24,13 +24,16 @@ StmtTab:  DW    xEnd,xFor,xNext,xData
 
 xcls:
   push hl
+  call clrScr
+  pop hl
+  rst $28
+clrScr:
   ld hl,Clear    ; without its $
   ld b,7
   call RT_PRINT
   xor a          ; column 0
   ld (RT_COL),a
-  pop hl
-  rst $28
+  ret
 
 ; RANDOMIZE n seeds RND from n made
 ; negative, as BAZC's code does it, and

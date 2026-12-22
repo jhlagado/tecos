@@ -1,49 +1,71 @@
-; The variables of a running program.
+; The variables of a running program, after
+; the record of its file. The editor zeroes
+; those up to RunIdle before the load and
+; sets the ones that start otherwise.
 
-FWORK:    DS    73
-CtA:      DB    0
-CtBc:     DW    0
-CtDe:     DW    0
-CtHl:     DW    0
-Craf:     DW    0
-Crbc:     DW    0
-Crde:     DW    0
-Crhl:     DW    0
-Varend:   DW    0
-LetSrc:   DW    0
-StrLen:   DW    0
-CurLine:  DW    0
-BodyAt:   DW    0
-ForCell:  DW    0
-NxPtr:    DW    0
-ForKind:  DB    0
-LastTag:  DB    0
-VarBase:  DW    0
-StrBase:  DW    0
-FnTpl:    DW    0
-limitF:   DS    4
-RdKind:   DB    0
-DtPtr:    DW    0
-DtScan:   DW    0
-DtNextL:  DW    0
-DtCurN:   DW    0
-DtLNum:   DW    0
-Rdadr:    DW    0
-RdVal:    DS    4
-RdWord:   DW    0
-TgTop:    DW    0
-ClCell:   DW    0
-ClSrc:    DW    0
-ClaTab:   DS    12
-
+RT_CTX    EQU   RunVars+0
+BrCount   EQU   RunVars+24
+KeyCount  EQU   RunVars+25
+KeyBuf    EQU   RunVars+26
+SavChar   EQU   RunVars+34
+errTrap   EQU   RunVars+35
+FnCellV   EQU   RunVars+37
+FnParV    EQU   RunVars+39
+; The files: the one on the disk and the
+; serial channel.
+DestExt   EQU   RunVars+41
+Offset    EQU   RunVars+44
+Writing   EQU   RunVars+45
+DiskChan  EQU   RunVars+46
+Serial    EQU   RunVars+47
+NewChan   EQU   RunVars+48
+Route     EQU   RunVars+49
+OldCol    EQU   RunVars+50
+CtA       EQU   RunVars+51
+CtBc      EQU   RunVars+52
+CtDe      EQU   RunVars+54
+CtHl      EQU   RunVars+56
+Craf      EQU   RunVars+58
+Crbc      EQU   RunVars+60
+Crde      EQU   RunVars+62
+Crhl      EQU   RunVars+64
+Varend    EQU   RunVars+66
+LetSrc    EQU   RunVars+68
+StrLen    EQU   RunVars+70
+CellLen   EQU   RunVars+72
+CurLine   EQU   RunVars+74
+BodyAt    EQU   RunVars+76
+ForCell   EQU   RunVars+78
+NxPtr     EQU   RunVars+80
+ForKind   EQU   RunVars+82
+LastTag   EQU   RunVars+83
+VarBase   EQU   RunVars+84
+StrBase   EQU   RunVars+86
+FnTpl     EQU   RunVars+88
+limitF    EQU   RunVars+90
+RdKind    EQU   RunVars+94
+DtPtr     EQU   RunVars+95
+DtScan    EQU   RunVars+97
+DtNextL   EQU   RunVars+99
+DtCurN    EQU   RunVars+101
+DtLNum    EQU   RunVars+103
+Rdadr     EQU   RunVars+105
+RdVal     EQU   RunVars+107
+RdWord    EQU   RunVars+111
+TgTop     EQU   RunVars+113
+ClCell    EQU   RunVars+115
+ClSrc     EQU   RunVars+117
+ClaTab    EQU   RunVars+119
 ; NEXT and CALL never overlap.
-
 FORWRD    EQU   ClaTab
 FORCTMP   EQU   ClaTab+2
-CLnAdr:   DB    0
-ClrOff:   DB    0
-VStk:     DS    160
-VStkEnd:
+CLnAdr    EQU   RunVars+131
+ClrOff    EQU   RunVars+132
+
+; These are written before use.
+VStk      EQU   RunIdle+0
+VStkEnd   EQU   RunIdle+160
+FWORK     EQU   RunIdle+160
 DWORK     EQU   FWORK
 LOGWORK   EQU   FWORK
 DNUM      EQU   DWORK

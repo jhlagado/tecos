@@ -12,18 +12,6 @@
 ; and fails under BAZ as it does when
 ; BAZC compiles it.
 
-; Run the program from its first line,
-; with RST 1 to 5 claimed as a compiled
-; program's START claims them, so the
-; runtime's exits give them back. Never
-; returns.
-
-runProg:
-  call RT_RSW    ; claim RST 1 to 5
-  call varInit   ; the cells, zeroed
-  call dtReset   ; READ from the start
-  ld hl,(Win)    ; the first line
-
 ; Start the line whose header is at HL.
 ; A zero length ends the program. The
 ; context gets the line's number, for
@@ -565,85 +553,6 @@ xIfElse:
   jr z,xIfHit
   dec b          ; an inner one's
   jr xIfSkip
-
-varInit:
-; The cells start above the stack, or
-; above the maths functions.
-  ld hl,RunFoot
-  ld a,(UseMath)
-  or a
-  jr z,vrStart
-  ld hl,MathsEnd
-vrStart:
-  ld (VarBase),hl
-  ld a,(nNum)
-  ld e,a
-  ld d,0
-  add hl,de
-  add hl,de
-  add hl,de
-  add hl,de
-  ld (StrBase),hl
-  ex de,hl
-  ld a,(nStr)
-  ld l,a
-  ld h,0
-  ld b,h
-  ld c,l
-  add hl,hl
-  add hl,bc
-  ld (StrLen),hl
-  add hl,de
-  ld (Varend),hl
-  ld de,(VarBase)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  ld hl,(Clip)
-  ld (RT_CTX+12),hl
-  ld de,(Varend)
-  or a
-  sbc hl,de
-  jp c,outMem
-  push hl        ; free after cells
-  ld hl,(VarBase)
-  ld a,b
-  or c
-  jr z,ctxInit
-  ld (hl),0
-  ld d,h
-  ld e,l
-  inc de
-  dec bc
-  ld a,b
-  or c
-  jr z,ctxInit
-  ldir           ; replicate the zero
-ctxInit:
-  call noVals
-  pop hl         ; DE at Varend
-  ld bc,512      ; the frames' bytes
-  ld a,h         ; free over 256
-  cp 32          ; 8 KB or more?
-  jr c,ctxHalf   ; no: 512
-  ld b,4         ; yes: 1,024
-
-ctxHalf:
-  or a           ; clear borrow
-  sbc hl,bc      ; room for them?
-  jr c,ctxBoot   ; else all there is
-  ex de,hl       ; HL = the cells' end
-  add hl,bc      ; where frames end
-  jr ctxReady
-ctxBoot:
-  ld hl,(Clip)
-ctxReady:
-  ld (RT_CTX+10),hl
-  ld (RT_CTX+20),hl
-  ld (RT_CTX+6),hl
-
-  ret
 
 ; FOR stores the start in the control
 ; variable. xfPush saves the limit,

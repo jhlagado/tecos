@@ -11,10 +11,20 @@ Cursor:   DW    0
 Pos:      DB    0
 TextEnd:  DW    0
 ; While editing, the end of the clipboard
-; that starts at Foot. During a run, the
+; that starts at Base. During a run, the
 ; top of the string space, below the
 ; clipboard, which waits under the names.
 Clip:     DW    0
+; KeepTop while both the editor and the
+; interpreter are in memory. Foot, where
+; the editor's work area ends, if only one
+; is. Only the high byte is compared.
+Base:     DW    KeepTop
+; Where the editor waits while the card
+; loads the interpreter, so that it comes
+; back if the load fails. The high byte is
+; 0 if there is no room for it.
+SaveAt:   DW    0
 ; The state of RND goes on from one run
 ; to the next.
 Seed:     DW    $1234,$5A4A
@@ -38,13 +48,29 @@ FaultNo:  DW    0
 errCode:  DB    0
 
 ; The line getLine reads, after its limit
-; and its length. The cold start uses it
-; first: CP/M has loaded the whole file,
-; so move the editor part and the rest of
-; the cold start down to their place.
+; and its length. The loader has its stack
+; here, clear of both parts. The cold
+; start uses it first. CP/M has loaded the
+; whole file, so move each part to its
+; place: the interpreter to where it waits
+; and the editor, by way of free memory,
+; to where it runs with the rest of the
+; cold start after it.
 INBUF:
 launch:
   ld hl,EditMem
+  ld de,KeepTop
+  ld bc,EditLen
+  ldir
+  ld hl,RunMem
+  ld de,KeepAt
+  ld bc,RunLen
+  ldir
+  ld hl,MathMem+MathLen-1
+  ld de,MathsOrg+MathLen-1
+  ld bc,MathLen
+  lddr
+  ld hl,KeepTop
   ld de,EditOrg
   ld bc,EditLen
   ldir
@@ -71,5 +97,6 @@ launched:
   ld (LdDrive),a
   jp EditWork
           DS    INBUF+82-$
+LdStack:
 
 Clear:    DB    27,"[2J",27,"[H$"

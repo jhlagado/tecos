@@ -185,7 +185,7 @@ for(const [label,message] of [['label',/Missing label/],['memory',/Out of memory
   if(label==='memory'){
     m.enqueueInput('\x12','matrix')
     for(;!on(m,'PBIND');m.step())m.pumpInput()
-    put(s.CLIP,word(s.MEMTOP)-8)
+    put(s.CLIP,word(s.MEMTOP)-8);put(s.BASE,s.FOOT)
   }else m.enqueueInput('\x12','matrix')
   const from=m.output.length
   idle('message')

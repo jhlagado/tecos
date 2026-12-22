@@ -3,6 +3,7 @@
 
 %include "BIND.INC"
 %include "LAYOUT.INC"
+%include "DEFAULT.INC"
 %include "VARS.INC"
 
   ORG EditOrg
@@ -10,7 +11,6 @@
 ; the order of the names in token-parts,
 ; which the build compares with these.
           DS    4
-  jp edFile      ; ioError
   jp 5           ; ioCall
   jp edKey       ; getRead
   jp pLong       ; getLong
@@ -35,3 +35,4 @@
 %include "STORAGE.ASM"
 %include "ACTIONS.ASM"
 %include "KEYS.ASM"
+%include "FILEIO.ASM"

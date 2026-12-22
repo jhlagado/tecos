@@ -26,7 +26,8 @@ for(const p of parts){
   p.at='part-'+p.name
   mkdirSync(p.at)
   cpSync(p.folder,p.at,{recursive:true})
-  for(const f of ['layout.inc','runwork.inc'])cpSync(f,join(p.at,f))
+  for(const f of ['layout.inc','default.inc','runwork.inc'])cpSync(f,join(p.at,f))
+  if(p.name==='run'||p.name==='edit')cpSync('files',p.at,{recursive:true})
   const read=name=>readFileSync(join(p.at,name.toLowerCase()),'latin1')
   const expand=t=>t.replace(/^%include "([^"]+)"/gim,(_,n)=>n==='BIND.INC'?'':expand(read(n)))
   const text=code(expand(read(p.root)))
@@ -40,7 +41,8 @@ const faults=[],used=new Set()
 for(const p of parts){
   p.imports=[]
   for(const name of p.names){
-    const owners=parts.filter(q=>q!==p&&q.labels.has(name))
+    const listed=crossings.includes(p.name+' '+name)
+    const owners=parts.filter(q=>q!==p&&(q.labels.has(name)||listed&&q.local.has(name)))
     if(!owners.length)continue
     const near=owners.filter(q=>p.sees.includes(q.name))
     if(near.length===1){p.imports.push([name,near[0]]);continue}

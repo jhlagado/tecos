@@ -1,4 +1,3 @@
-errTrap:  DW    0
 errLine   EQU   FaultNo
 
 ; Raise the error whose code follows the
@@ -20,7 +19,7 @@ rtMsg:
 
 ; A file error, unless it came from the
 ; close at the end of the run.
-runFile:
+ioError:
   ld a,(Running)
   dec a
   jp nz,runGone

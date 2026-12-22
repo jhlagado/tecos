@@ -14,7 +14,7 @@ edBack:
   cp RanOff
   jr z,edDone
   cp BadClose
-  jr z,edFile
+  jr z,ioError
   inc a
   ld de,BreakMsg
   jr z,edAtRow
@@ -62,13 +62,18 @@ edPause:
   jr z,edPause
   jp edShow
 
-edFile:
+ioError:
   ld de,IoMsg
   jp edError
 
-; The interpreter could not be loaded.
+; The interpreter could not be loaded. The
+; work area may be lost, and the card has
+; none to keep.
 edNoRun:
   ld sp,EdStkTop
+  call edReset
+  ld hl,Foot
+  ld (Base),hl
   call pClipDn
   ld de,NoBase
   jp edError

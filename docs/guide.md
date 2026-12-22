@@ -67,39 +67,47 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 34,123 bytes for the
+With the top of memory at B600h, a fresh editor has 33,669 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A run has 32,005 bytes for the
-program, its names, the clipboard and all of those, and 1,408 fewer if
-the program uses SQR, powers, logarithms or trigonometry. If the
-interpreter does not fit beside the program, Run reports Out of memory
-and stays in the editor. CAVERNS opens and runs. Use the shell compiler
-for larger listings.
+there is no single runnable limit. A large program has 31,878 bytes for
+itself, its names, the clipboard and all of those, and 1,408 fewer if it
+uses SQR, powers, logarithms or trigonometry. If the variables do not fit
+beside the program, Run reports Out of memory and stays in the editor.
+CAVERNS opens and runs. Use the shell compiler for larger listings.
 
-## Loading from the card
+## Running from memory and from the card
 
-BASE keeps either the editor or the interpreter in memory and reads the
-other from BASE.COM. Run spends about 1.6 seconds loading the
-interpreter and 0.3 seconds more for a program that uses the maths
-functions. The return to the editor takes about 1.2 seconds. Your program
-and the clipboard stay in memory throughout.
+The editor and the interpreter both stay in memory while the program, its
+names and the clipboard take no more than 18,308 bytes together. Run then
+starts at once, the return is as quick and neither needs the card. The
+data of such a program shares what the two leave, from about 2,700 bytes at
+that size to about 21,000 for a small program. A program that needs more
+reports OUT OF MEMORY.
 
-Leave the card in and BASE.COM in place while BASE is open. If the
-file is missing, cannot be read or is not the one that BASE was started
-from, the message is
+BASE keeps only one of them for a larger program and reads the other from
+BASE.COM. Run takes about 1.7 seconds, 1.9 for a program that uses
+the maths functions, and the return about 1.3. All the remaining memory
+is then free for data. Your program and the clipboard stay in memory
+throughout. A program that has just been opened or cut down to size
+loads once more before it runs from memory.
+
+Leave the card in and BASE.COM in place while you edit a larger program.
+If the file is missing, cannot be read or is not the one that BASE was
+started from, the message at the top of the page is
 
 ```
 Cannot load BASE.COM
 ```
 
-If nothing has been loaded over the editor, the message is at the top of
-the page. Press a key to go on editing. If part of the load was done, or
-the run is over, the message goes on:
+Press a key to go on editing. The editor comes back even if the card fails
+part way through the load, as long as the program, its names and the
+clipboard take no more than about 23,492 bytes, or 20,995 with maths. For
+a program above that, or when the run is over, the message can go on:
 
 ```
 Program kept. Key to retry
@@ -110,7 +118,7 @@ which loses the program
 A key can succeed if the card has stayed in and the fault has passed.
 Tecos prepares a card only when it starts, so a card that has been out
 cannot be read again before a reset, even if it is the same one. The
-program can only be saved once the editor has loaded and the card can be
+program can only be saved once the editor is back and the card can be
 written. Save before you take a card out.
 
 Each run starts and ends on the drive and in the user area where BASE was
@@ -140,6 +148,10 @@ comma advances to a print zone. INPUT# accepts lines up to 80 bytes.
 GET# reads one character per target. End of file or a channel error
 raises FILE I/O (52). Close a writer to commit it. Normal program end
 also closes it. An unhandled error discards a pending write.
+
+An open file has its own control block and record. The default ones at
+005Ch and 0080h are free for POKE and for machine code, which finds the
+DMA address at 0080h after each file statement.
 
 ```basic
 10 OPEN 2,"TTY:"
@@ -297,8 +309,9 @@ The build writes the token program as build/packed.com, and
 build/BASE.COM is the baseline editor that the next two commands test.
 `node tools/res-test.mjs ../tecos ../tas build/TAS.COM` checks the token
 program, and tools/res-all.mjs with the same arguments runs every check
-of it in turn. Among them, res-switch covers the loads with BASE.COM
-missing, changed or unreadable, res-stack and res-depth cover the stack of
+of it in turn. Among them, res-switch covers runs from memory and from
+the card, with BASE.COM missing, changed or unreadable, res-card tests the
+published dist/BASE.COM with the compiler on the real card, res-stack and res-depth cover the stack of
 a running program and res-play plays CAVERNS through. The tests
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.

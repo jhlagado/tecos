@@ -16,7 +16,7 @@ const planted=[
   ['run/bzcall.asm','Widow: DW pRun\n',/run PRUN is in edit/],
   ['core/shared.asm','  call expr\n',/core EXPR is in run/],
   ['run/bzfn.asm','  ld de,mfFrac\n  call mfRun\n',/run MFRUN is in maths/],
-  ['run/part.asm',[/(  jp runFile.*\n)(  jp runCall.*\n)/,'$2$1'],/run table of jumps/],
+  ['run/part.asm',[/(  jp runCall.*\n)(  jp getMore.*\n)/,'$2$1'],/run table of jumps/],
   ['run/part.asm',[/  jp brStop.*\n/,''],/run table of jumps/],
   ['edit/part.asm',[/  jp edNoRun.*\n/,''],/edit table of jumps/]
 ]

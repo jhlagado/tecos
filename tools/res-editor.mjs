@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {boot,cursorRow,at,watchIndex} from './res-boot.mjs'
+import {boot,cursorRow,at,watchIndex,watchKept} from './res-boot.mjs'
 
 import {compiler} from './token-compiler.mjs'
 const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
@@ -38,6 +38,7 @@ const {m,disk}=boot({'BASE.COM':base,
   'NAMES.BAS':Buffer.from('10 AB=7:XY=99\r20 DEF FNAB1(XY1)=XY1+AB\r30 PRINT FNAB2(3);XY;AB\x1a'),
   'T.BAS':Buffer.from('10 PRINT "HI"\r\n20 END\x1a')})
 const index=watchIndex(m,s,on)
+watchKept(m,s,on)
 const word=p=>m.read(p)+256*m.read(p+1)
 const name=pc=>Object.entries(s).find(([,v])=>v===pc)?.[0]
 // The pause at EDPAUSE or the message at EDERROR has discarded waiting
@@ -191,9 +192,9 @@ keys(' ')
 // Inject a failed BDOS rename during implicit close at END.
 keys('\x0fCLOSE.BAS\r')
 const before=[draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)]
-press('\x12','IORENAME',30e6,'implicit close')
+press('\x12','RUN.IORENAME',30e6,'implicit close')
 m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,20000,'rename call')
-assert.equal(word(m.pc+1),s.IOFILE)
+assert.equal(word(m.pc+1),s['RUN.IOFILE'])
 m.cpu.cpu.a=255
 m.cpu.cpu.pc+=3
 m.runUntil(()=>on(m,'EDERROR'),30e6,'rename error')
@@ -251,9 +252,10 @@ for(const n of [5,thrice]){
   keys(down)
   assert.equal(word(s.ANCHOR),0)
   const clip=word(s.CLIP)
-  assert.equal(bytes(s.FOOT,clip).toString(),big.join('\r')+'\r')
-  const state=()=>[word(6),word(s.MEMTOP),word(s.WIN),clip,m.read(s.NSLOTS),
-    bytes(s.FOOT,clip).toString('hex'),bytes(word(s.MEMTOP),word(6)).toString('hex')]
+  assert.equal(bytes(word(s.BASE),clip).toString(),big.join('\r')+'\r')
+  // The clipboard starts lower once the interpreter has gone from memory.
+  const state=()=>[word(6),word(s.MEMTOP),word(s.WIN),m.read(s.NSLOTS),
+    bytes(word(s.BASE),word(s.CLIP)).toString('hex'),bytes(word(s.MEMTOP),word(6)).toString('hex')]
   const before=state()
   const out=keys('\x16')
   if(n===thrice){
@@ -295,7 +297,7 @@ for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInp
   m.type('\x11')
   m.runUntil(()=>m.ready(),60e6,'quit')
   keys('BASE FULL\r')
-  const clip=()=>bytes(s.FOOT,word(s.CLIP)).toString()
+  const clip=()=>bytes(word(s.BASE),word(s.CLIP)).toString()
   keys((esc+'1;2B').repeat(half-1))
   copy()
   assert.equal(clip(),fullRows.slice(0,half).join('\r')+'\r')

@@ -5,9 +5,6 @@
 ; Looking directly leaves GET and
 ; INKEY$ in charge of the keyboard.
 
-BrCount:  DB    16
-KeyCount: DB    0
-KeyBuf:   DS    8
 brCheck:
   ld a,16
   ld (BrCount),a
@@ -57,23 +54,28 @@ brStop:
   ld a,Broken
   jr runLeave
 
-; Start the linked program. The part has
-; just been loaded, so its variables are
-; as assembled.
+; Start the linked program. The editor has
+; set the variables, so only what cannot
+; be done before the load is left: the
+; screen, the restart vectors, as a
+; compiled program's START claims them,
+; and the cells, which are zeroed.
 
 runStart:
   ld sp,BzStkTop
-  ld hl,Clear    ; without its $
-  ld b,7
-  call RT_PRINT
-  ld hl,0
-  ld (RT_COL),hl
-  ld (FaultNo),hl
-  ld a,l
-  ld (errCode),a
-  inc a
-  ld (Running),a
-  jp runProg
+  call clrScr
+  call RT_RSW
+runProg:
+  ld hl,(VarBase)
+  ld bc,(CellLen)
+  ld d,h
+  ld e,l
+  inc de
+  ld (hl),0
+  ldir
+  call dtReset   ; READ from the start
+  ld hl,(Win)    ; the first line
+  jp runLine
 
 ; Leave the program with the code of its
 ; end in A. Give back a claimed display.
@@ -101,7 +103,7 @@ runLeave:
   ld (RT_COL),a
 runKept:
   ld hl,Running
-  inc (hl)       ; see runFile
+  inc (hl)       ; see ioError
   pop af
   push af
   cp RanOff
@@ -115,5 +117,4 @@ runGone:
   call RT_RSW
   xor a
   ld (Running),a
-  ld (Serial),a
   jp goEdit

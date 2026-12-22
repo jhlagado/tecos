@@ -20,6 +20,19 @@ const cases=[
   ['moved DMA',['DIM M%(80):DEF CALL BD=5:A%=VARPTR(M%(0))',W,'FOR I%=1 TO 80:PRINT#1,I%:CALL BD,C=26,DE=A%:NEXT:CLOSE 1',
     'FOR I%=0 TO 80:IF M%(I%) THEN PRINT "WRITTEN"','NEXT:'+R+':FOR I%=1 TO 80:INPUT#1,K%:CALL BD,C=26,DE=A%:S%=S%+K%:NEXT:PRINT S%',
     'FOR I%=0 TO 80:IF M%(I%) THEN PRINT "READ"','NEXT'],/^\s*3240\s*$/,sum],
+  // The default control block and record belong to the program. It fills
+  // them while its own file is open, for writing and then for reading.
+  ['default block',[W+':FOR I%=1 TO 80:PRINT#1,I%:IF I% AND 15 THEN 30','FOR J%=92 TO 255:POKE J%,69:NEXT',
+    'NEXT:CLOSE 1',R+':FOR I%=1 TO 80:INPUT#1,K%:S%=S%+K%:IF I% AND 15 THEN 60','FOR J%=92 TO 255:POKE J%,49:NEXT',
+    'NEXT:CLOSE 1:PRINT S%'],/^\s*3240\s*$/,sum],
+  // Machine code looks for the open file with functions 17 and 18, and never
+  // sets the DMA address. Tecos puts the entry in the default record.
+  ['directory',['DIM M%(9),F%(18):FOR I%=0 TO 9:READ M%(I%):NEXT:FOR I%=0 TO 5:READ F%(I%):NEXT',
+    'M%(1)=VARPTR(F%(0)):M%(5)=VARPTR(M%(9)):DEF CALL SR=VARPTR(M%(0))',W,
+    'FOR I%=1 TO 80:PRINT#1,I%:IF I%=40 THEN CALL SR:GOSUB 100','NEXT:CLOSE 1:'+R,
+    'FOR I%=1 TO 80:INPUT#1,K%:S%=S%+K%:IF I%=40 THEN CALL SR:GOSUB 100','NEXT:PRINT S%:END',
+    'DATA 4352,0,4366,1485,12800,0,201,0,0,0,21248,20291,17746,8224,17440,21569',
+    'REM','A%=129+32*M%(9):FOR J%=A% TO A%+7:PRINT CHR$(PEEK(J%));:NEXT:RETURN'],/SCORE {3}SCORE {3}\s*3240\s*$/,sum],
   ['drive',['OPEN 1,"A:SCORE.DAT","W":PRINT#1,"X":CLOSE 1:OPEN 1,"A:SCORE.DAT","R":INPUT#1,A$:PRINT A$'],/X/,'X\r\n']
 ]
 const files=Object.fromEntries(cases.map(([,lines],i)=>['F'+i+'.BAS',Buffer.from(lines.map((l,n)=>(n+1)*10+' '+l).join('\r')+'\x1a')]))
@@ -27,6 +40,7 @@ const {m,disk}=boot({'BASE.COM':read(com),...files,'SCORE.DAT':Buffer.from('OLD\
 const names=()=>disk.list().map(f=>f.name).sort().join()
 const before=names()
 cases.forEach(([label,,want,text],i)=>{
+  if(process.env.ONLY&&!process.env.ONLY.split(',').includes(label))return
   disk.erase('SCORE.DAT');disk.write('SCORE.DAT',Buffer.from('OLD\x1a'))
   m.type('BASE F'+i+'\r')
   m.runUntil(()=>on(m,'EDKEY'),250e6,label+' open')

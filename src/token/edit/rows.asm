@@ -432,7 +432,7 @@ pBlock:
   ld de,4
   sbc hl,de
   pop hl
-  ret c
+  jr c,pNoIndex
   ld a,l
   ld (bc),a
   inc bc
@@ -458,6 +458,16 @@ pIndexOk:
   or a
   ret
 
+; Without the interpreter in memory there
+; may be room for the index.
+pNoIndex:
+  call pHeld
+  scf
+  ret nz
+  ld hl,(Clip)
+  call pLetGo
+  jr pIndex
+
 ; Editing a type declaration can
 ; affect all subsequent implicit names.
 ; Rebind only in documents using DEF
@@ -482,6 +492,8 @@ pBind:
   ld hl,(Win)
 pBindRow:
   ld (Low),hl
+  call pSpare
+  ld hl,(Low)
   call pkExpand
   ld (High),hl
   call pkScan
