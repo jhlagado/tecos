@@ -1437,7 +1437,7 @@ KeyTab:   DB    SPACE
   DB KVIEW
   DW f3Key
   DB KEDIT
-  DW f4Key
+  DW f3Key
   DB KREN
   DW renKey
   DB KCOPY

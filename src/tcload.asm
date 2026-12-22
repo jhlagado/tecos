@@ -15,13 +15,10 @@
 EOF       EQU   $1A
 
 
-f3Key:
-  xor a          ; OMVIEW
-  ld (Mode),a
-  jr edit
+; F3 and F4.
 
-f4Key:
-  call modOn     ; Mode: OMEDIT
+f3Key:
+  call modOn     ; Mode: which one
   jp nz,newKey   ; a name first
 
 ; Read the file and enter the editor

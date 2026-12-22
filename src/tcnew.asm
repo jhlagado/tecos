@@ -1,9 +1,10 @@
 ; TC's new file, included by tc.asm.
-; F4 with Ctrl or Shift asks for a name
-; on the active panel's volume. Ctrl
+; F3 or F4 with Ctrl or Shift asks for
+; a name on the active panel, where Ctrl
 ; offers the name under the cursor and
 ; Shift an empty field. A listed name
-; opens as F4 opens it. A name TC keeps
+; opens as the key alone opens it. F3
+; refuses any other. A name TC keeps
 ; for itself, a full panel, a volume
 ; that cannot be written and a name
 ; already on the volume are refused
@@ -24,8 +25,8 @@
 
 NPFULL    EQU   27
 
-; Ctrl or Shift with F4: a file to edit,
-; by name.
+; Ctrl or Shift with F3 or F4: a file
+; to view or edit, by name.
 
 newKey:
   call panLd
@@ -47,14 +48,16 @@ newKey:
   ld b,h
   ld c,l
   call panFix    ; under the cursor
-  jp edit        ; as F4
+  jp edit        ; as F3 or F4
 
 .new:
   ld hl,Tmp
   ld de,Fcb+1
   ld bc,11
   ldir
-  call mine      ; CY: TC's own
+  ld a,(Mode)
+  cp OMEDIT      ; CY: none to view
+  call nc,mine   ; CY: TC's own
   ld a,NBADN
   jr c,.note
   ld l,(ix+PCNT)
@@ -75,14 +78,21 @@ newKey:
   ld (Shown),a
   ret
 
-; The new file's screen.
+; The screen for F3's or F4's file.
 
 newScr:
   call clrScr
-  ld hl,NewTx
+  ld hl,NewTx    ; New file
+  ld a,(Mode)
+  or a
+  jr nz,.title
+  ld hl,ViewTx   ; View
+
+.title:
   ld de,Scr
   ld bc,8
-  ldir           ; New file
+  ldir
+  ld hl,NewTx+8
   jp fldScr      ; name
 
 ; F5 with both panels on one volume:

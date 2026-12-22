@@ -111,3 +111,43 @@ each("F2 keeps its filled field after a Shift chord, and with no file Ctrl+F4's 
   assert.deepEqual(top(m), file(""));
   plain(m, KEY.ESC);
 }, () => card({}, { "A.TXT": TEXT["A.TXT"] }));
+
+each("Ctrl+F3 and Shift+F3 ask for a listed file to view, and refuse any other", (m, image, before) => {
+  to(m, "B.TXT");
+  ask(m, CTRL, KEY.VIEW);
+  assert.deepEqual(top(m), file("B.TXT", "View"));
+  plain(m, KEY.ENTER);
+  assert.ok(inEditor(m));
+  assert.equal(top(m)[0], "bravo");
+  type(m, "x");
+  assert.equal(top(m)[0], "bravo", "the viewer, which takes no text");
+  plain(m, KEY.ESC);
+  assert.equal(state(m, 1).cursor, "B.TXT");
+
+  ask(m, SHIFT, KEY.VIEW);
+  assert.deepEqual(top(m), file("", "View"));
+  type(m, "c.txt");
+  plain(m, KEY.ENTER);
+  assert.ok(inEditor(m));
+  assert.equal(top(m)[0], "charlie");
+  type(m, "x");
+  assert.equal(top(m)[0], "charlie");
+  plain(m, KEY.ESC);
+  assert.equal(state(m, 1).cursor, "C.TXT", "the cursor on the file viewed");
+
+  for (const name of ["NONE.TXT", "", "A?.TXT"]) {
+    ask(m, SHIFT, KEY.VIEW);
+    type(m, name);
+    plain(m, KEY.ENTER);
+    assert.ok(!inEditor(m), `${name}: not opened`);
+    assert.equal(note(m), "Bad name", name);
+    assert.equal(state(m, 1).cursor, "C.TXT");
+  }
+  ask(m, SHIFT, KEY.VIEW);
+  plain(m, KEY.ESC);
+  assert.equal(note(m), "Cancelled");
+  assert.ok(Buffer.from(image).equals(Buffer.from(before)), "the card's image");
+  press(m, ...KEY.VIEW, waiting);
+  assert.ok(inEditor(m), "plain F3 opens at once");
+  plain(m, KEY.ESC);
+});
