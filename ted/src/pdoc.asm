@@ -558,8 +558,7 @@ docReaRa:
   add hl,bc
   jp c,docRanEr
   ld de,(Length)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.ranVa
   jp nz,docRanEr
 
@@ -622,15 +621,13 @@ docCheEx:
   add hl,bc
   jr c,.extWr
   ld de,Length
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.extAr
   jr z,.extAr
   push hl
   ld de,Length+2
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jp c,docAliEr
 
@@ -641,15 +638,13 @@ docCheEx:
   add hl,bc
   jr c,.extWr
   ld de,TEXTBASE
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.extWo
   jr z,.extWo
   push hl
   ld de,(TexLim)
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jp c,docAliEr
 
@@ -659,14 +654,12 @@ docCheEx:
   push hl
   add hl,bc
   ld de,DocSta
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.extRe
   jr z,.extRe
   ld de,DocWorEn
-  or a
-  sbc hl,de
+  rst $28
   jp c,docAliEr
 
 ; EditorDocumentExternalReady
@@ -802,8 +795,7 @@ docSpl:
   ld (DocChaFl),a
   ld hl,(DocSta)
   ld de,(Length)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.staVa
   jp nz,docRanEr
 
@@ -816,8 +808,7 @@ docSpl:
   jp c,docRanEr
   ld (DocEnd),hl
   ld de,(Length)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.endVa
   jp nz,docRanEr
 
@@ -832,8 +823,7 @@ docSpl:
   ret c
   ld hl,(Length)
   ld de,(DocRem)
-  or a
-  sbc hl,de
+  rst $28
   ld de,(DocIns)
   add hl,de
   jp c,docCapEr
@@ -848,13 +838,11 @@ docSpl:
   jp c,docCapEr
   ld de,(TexCap)
   ex de,hl
-  or a
-  sbc hl,de
+  rst $28
   jp c,docCapEr
   ld hl,(PdNp)
   ld de,PDMAX-2
-  or a
-  sbc hl,de
+  rst $28
   jp nc,docCapEr
   ld a,1
   ld (DocWorFl),a

@@ -256,9 +256,8 @@ loaRes:
   ld (DesCol),hl
   ld l,a
   ld (Flags),hl
-  ld a,(LayFla)
-  and $FB
-  ld (LayFla),a
+  ld hl,LayFla
+  res 2,(hl)     ; Top line cache.
   ret
 
 ; EditorLoadNotFound

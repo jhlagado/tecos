@@ -13,6 +13,11 @@ codeEnd:
 
 immSta:
 
+; Low words of the status divisors.
+; 100000 = 65536 + 34464.
+
+StaPows:  DW    34464,10000,1000,100,10
+
 ; The type the old file takes while a
 ; save writes the new one.
 ; EditorBackupExtension

@@ -854,25 +854,26 @@ staDec24:
   ld (ScratchB),a
   xor a
   ld (ScratchC+1),a
-  ld c,1
-  ld de,34464
+  ld hl,StaPows
+  ld bc,$0501    ; Five places. Only
+                 ; 100000 needs C=1.
+
+.place:
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  inc hl
+  push hl
+  push bc
   call staDecPl
+  pop bc
+  pop hl
   ld c,0
-  ld de,10000
-  call staDecPl
-  ld c,0
-  ld de,1000
-  call staDecPl
-  ld c,0
-  ld de,100
-  call staDecPl
-  ld c,0
-  ld de,10
-  call staDecPl
-  ld a,1
-  ld (ScratchC+1),a
-  ld c,0
-  ld de,1
+  djnz .place
+  ld a,(ScratchA)
+  add a,'0'      ; Always show units.
+  rst $10
+  ret
 
 ; EditorStatusDecimalPlace
 

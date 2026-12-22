@@ -51,9 +51,8 @@ layTopch:
 
 .topIn:
 
-  ld a,(LayFla)
-  and $FB
-  ld (LayFla),a
+  ld hl,LayFla
+  res 2,(hl)     ; Top line cache.
   ret
 
 ; Count LF bytes in the half-open
@@ -213,9 +212,8 @@ layTopup:
 
 .topSe:
 
-  ld a,(LayFla)
-  or 4
-  ld (LayFla),a
+  ld hl,LayFla
+  set 2,(hl)     ; Top line cache.
   ret
 
 ; Read boundary[A],
@@ -470,8 +468,7 @@ layComHo:
   ret nz
   ld hl,(LayScaCo)
   ld de,(Hor)
-  or a
-  sbc hl,de
+  rst $28
   ret
 
 ; Return row A's anchor in HL and its
@@ -661,7 +658,7 @@ layGetRo:
   ld de,(LayRowEn)
   or a
   sbc hl,de
-  jp z,.stoEn
+  jr z,.stoEn
 
 ; Save the start column; the next
 ; boundary must exceed H to cover it.
@@ -785,8 +782,7 @@ layCurc1:
 
   ld hl,(Cursor)
   ld de,(LayScaPo)
-  or a
-  sbc hl,de
+  rst $28
   jr c,.curCo
 
 ; EditorLayoutCursorScan
@@ -795,8 +791,7 @@ layCurc1:
 
   ld hl,(LayScaPo)
   ld de,(Cursor)
-  or a
-  sbc hl,de
+  rst $28
   jr z,.curs1
   ld hl,(LayScaPo)
   rst $20
@@ -942,8 +937,7 @@ layAdjSi:
 
   ld hl,(DocChaIn)
   ld de,(DocChaRe)
-  or a
-  sbc hl,de
+  rst $28
   ld (LayDel),hl
   ld b,h
   ld c,l         ; BC: the delta
@@ -1002,8 +996,7 @@ layAdjSi:
   push hl
   ex de,hl
   ld de,(DocChaSt)
-  or a
-  sbc hl,de
+  rst $28
   pop hl
   jr c,.adjNe
   jr z,.adjNe
@@ -1076,8 +1069,7 @@ layScrl:
   jp nz,.scNo
   ld hl,(Top)
   ld de,(LayOriTo)
-  or a
-  sbc hl,de
+  rst $28
   jp nz,.scNo
   ld hl,(Cursor)
   call navLinSt
@@ -1088,8 +1080,7 @@ layScrl:
   jr nz,.scUp
   call layBou1
   ld de,(ScratchA)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.scUp
 
 ; Down: rows 1..T become 0..T-1 and the
@@ -1140,8 +1131,7 @@ layScrl:
   call navNexLi
   jr c,.scNo
   ld de,(Top)
-  or a
-  sbc hl,de
+  rst $28
   jr nz,.scNo
 
 ; Up: rows 0..n-1 become 1..n, n =
@@ -1251,18 +1241,18 @@ layPre:
   ld (LayFir),a
   ld a,(LayFla)
   and 1
-  jp z,.preFu
+  jr z,.preFu
   ld a,(DocPenCh)
   cp 2
-  jp nc,.preFu
+  jr nc,.preFu
   or a
   jr z,.preVi
   ld a,(DocChaFl)
   and 1
-  jp z,.preFu
+  jr z,.preFu
   ld hl,(DocChaSt)
   call layFinOl
-  jp c,.preFu
+  jr c,.preFu
   ld (LayFir),a
   ld a,(DocChaFl)
   and 2
