@@ -67,14 +67,14 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 34,114 bytes for the
+With the top of memory at B600h, a fresh editor has 34,178 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A run has 32,083 bytes for the
+there is no single runnable limit. A run has 32,067 bytes for the
 program, its names, the clipboard and all of those, and 1,408 fewer if
 the program uses SQR, powers, logarithms or trigonometry. If the
 interpreter does not fit beside the program, Run reports Out of memory

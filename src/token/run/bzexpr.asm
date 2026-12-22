@@ -24,19 +24,6 @@ expr:
   ld (LastTag),a
   ld c,0         ; any priority
 
-; As exprP, at a bracket or after a sign,
-; where rows can nest without using value
-; slots. OUT OF MEMORY leaves StkRoom
-; bytes of the stack for the deepest use
-; between two of these checks.
-
-exprN:
-  push hl
-  ld hl,-ExFloor
-  add hl,sp
-  pop hl
-  jp nc,outMem
-
 ; As expr, taking operators of priority
 ; C or above only.
 
@@ -567,6 +554,7 @@ elSize:
 ; registers change.
 
 subS:
+  call nested
   ld a,(hl)
   cp '('         ; the bracket
   jp nz,synErr
@@ -620,6 +608,7 @@ subDone:
 
 prbrack:
   inc hl         ; past (
+  call nested
   rst $08        ; inside it
 
 ; Expect ) at HL and step past it.
@@ -632,8 +621,30 @@ expect:
   ret z
   jp synErr
 openP:
+  call nested
   ld a,'('
   jr expect
+
+; As exprP, after a sign.
+exprN:
+  call nested
+  jp exprP
+
+; Rows can nest brackets and signs without
+; using value slots, so each one checks the
+; stack. OUT OF MEMORY leaves StkRoom bytes
+; for the deepest use between two checks.
+; A call of DEF FN has its bracket. Only
+; DE and F change.
+
+nested:
+  ex de,hl
+  ld hl,-ExFloor
+  add hl,sp
+  ex de,hl
+  ret c
+  jp outMem
+
 comma:
   ld a,','
   jr expect

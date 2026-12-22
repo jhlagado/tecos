@@ -61,7 +61,8 @@ Each argument after the name sets one register:
 These addresses are taken just before the call, after every other
 argument, so nothing moves them first. Registers not named hold no
 particular value. The routine may change any register but must return
-with the stack as it found it.
+with the stack as it found it. It has about 700 bytes of stack, in BASE and
+in a compiled program.
 
 A program that has run `DEF CALL` may hold the display: Tecos hides the
 console while the VDP is claimed. So when such a program stops on a

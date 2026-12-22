@@ -35,7 +35,7 @@ export function resident() {
     for(const p of places)stamp.copy(bytes,p)
     // The cold start must not reach the row state or the saved command tail.
     assert(s.FILEEND<=s.PKSTATE&&s.BCARGS+128<=s.EDSTKTOP)
-    assert(s.PKCANON+768<=s.PKTOP&&s.PKLENS===s.PKTOP+2&&s.PKLENS+47<=s.EDVARS)
+    assert(s.PKCANON+704<=s.PKTOP&&s.PKLENS===s.PKTOP+2&&s.PKLENS+47<=s.EDVARS)
     assert(s.EDVARS+s.EDSIZE<=s.DECBUF&&s.DECBUF+9<=s.EDSTKTOP-512)
     assert.equal(s.BZSTKTOP,s.RUNFOOT)
     // The loader's stack lies above whole records of either part.

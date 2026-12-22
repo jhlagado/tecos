@@ -244,4 +244,21 @@ if(!isMainThread){
   for(const k of Object.keys(now))count+=now[k].length
   console.log('gaps '+tight.map((_,i)=>now['tight'+i][1]).join(' '))
   console.log(count+' results match the build at a21667b')
+  // The longest canonical text: each ? is six characters, and the last
+  // item may start just before the limit of 510.
+  const e=await codec(root,'build/packed.com','build/packed.json'),{m,s}=e
+  const size=s.PKTOP-s.PKCANON,row=(n,end)=>('1'+'?'.repeat(n)+end).padEnd(255,'x')
+  let most=0
+  for(let n=1;n<249;n++)for(const end of ['REM','DATA','PRINT"','?:REM'," REM"]){
+    e.reset();e.scan(row(n,end));e.keep()
+    m.fill(0xA5,s.PKCANON,s.PKTOP)
+    const tail=Buffer.from(m.subarray(s.PKTOP,s.EDVARS))
+    assert.equal(e.expand(e.row(0)),row(n,end))
+    assert(tail.equals(m.subarray(s.PKTOP,s.EDVARS)),'past the expander')
+    let used=size
+    while(used&&m[s.PKCANON+used-1]===0xA5)used--
+    most=Math.max(most,used)
+  }
+  assert(most<size,'expander full')
+  console.log('expander uses '+most+' of '+size)
 }

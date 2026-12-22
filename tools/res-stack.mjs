@@ -1,7 +1,7 @@
 // The CPU stack of a running program: nested DEF FN calls, brackets and
 // signs to the longest row, each with the deepest work of an operand at
 // the bottom. Either the value or OUT OF MEMORY, and never a byte below
-// the reserve that exprN keeps.
+// the reserve that nested keeps.
 // node tools/res-stack.mjs TECOS [OUT.json]
 import assert from 'node:assert/strict'
 import {readFileSync as read,writeFileSync} from 'node:fs'
@@ -64,7 +64,7 @@ for(const [name,x] of Object.entries(operands)){
 }
 // Rows as long as the editor takes.
 trapped('longest rows',[r('-',230)+'1',r('+',230)+'1',r('NOT',70)+' 1',r('(',110)+'1'+r(')',110),wrap('A(',70,'1'),r('-',60)+'1'])
-// A chain of calls. Nine calls deep was the most before exprN.
+// A chain of calls. Eight calls deep was the most before the check.
 const chain=(n,x)=>[...Array(n)].map((_,i)=>`${i+1} DEF FN${String.fromCharCode(65+i)}(X)=`+(i?`FN${String.fromCharCode(64+i)}(X)`:x))
 for(const [name,x] of Object.entries({plain:'X+1',power:'2.5^X',brackets:wrap('(',40,'X'),open:r('(',200)})){
   const depths=[]

@@ -9,10 +9,11 @@ PkLine    EQU   PkState+57
 PkSrc     EQU   PkLine+256
 PkCanon   EQU   PkSrc+256
 ; The page: top row and row lengths,
-; above the expander's 768 bytes. A row
+; above the expander's 704 bytes, for 510
+; and a last item of up to 170. A row
 ; opened or closed moves 23 lengths from
 ; any row, up to PkLens+46.
-PkTop     EQU   PkCanon+768
+PkTop     EQU   PkCanon+704
 PkLens    EQU   PkTop+2
 EdVars    EQU   PkLens+47
 ; Between LastNo and NStart. Include

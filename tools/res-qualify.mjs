@@ -1,4 +1,6 @@
-// Compare the two resident COMs on fresh copies of the same revision 51 card.
+// Compare the baseline and BASE.COM statement by statement: results, cells
+// and time, on fresh copies of the same card.
+// node tools/res-qualify.mjs TECOS [examples|statements]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -12,7 +14,8 @@ const versions=[
   {s:symbols('packed'),base:read('build/packed.com')}
 ]
 assert.deepEqual(versions[0].base,read('test/baseline/BASE.COM'))
-const report={images:versions.map(({s,base})=>({sha256:hash(base),bytes:base.length,text:s.TEXTBASE})),examples:{},loops:[]}
+const only=process.argv[3]
+const report={images:versions.map(({base})=>({sha256:hash(base),bytes:base.length})),examples:{},loops:[]}
 
 function session({s,base},source,name='TEST'){
   const files={'BASE.COM':base}
@@ -20,55 +23,60 @@ function session({s,base},source,name='TEST'){
   const {m,disk}=boot(files)
   const word=p=>m.read(p)+256*m.read(p+1)
   const stats={}
-  let stack=0,peak=0,reserved=0
+  let stack=0
+  // The PC is at a label whose own part is in memory.
+  const code={}
+  const here=n=>{
+    if(m.pc!==s[n])return false
+    const from=(s.$FILE?.[n]??s[n])-256
+    return (code[n]??=base.subarray(from,from+6)).every((b,i)=>m.read(s[n]+i)===b)
+  }
   function step(){
     if(m.pending?.length)m.pumpInput()
-    const pc=m.pc
-    if(pc>=256&&pc<s.IMAGEEND)stack=Math.max(stack,s.BZSTKTOP-m.cpu.cpu.sp)
-    if(pc===s.PKBOUND)reserved=Math.max(reserved,m.cpu.cpu.h*256+m.cpu.cpu.l-word(s.NEWTAIL))
-    if(pc===s.PKSIZE)peak=Math.max(peak,m.cpu.cpu.d*256+m.cpu.cpu.e-word(s.NEWTAIL))
+    const sp=m.cpu.cpu.sp
+    if(sp>=s.BZSTACK&&sp<=s.BZSTKTOP)stack=Math.max(stack,s.BZSTKTOP-sp)
     m.step()
   }
-  function until(pc,budget=300e6){
+  function until(label,budget=300e6){
+    assert(s[label],label)
     const start=m.cycles
-    while(m.pc!==pc){
-      if(m.cycles-start>budget)throw Error(name+' '+pc+' '+m.text().slice(-120))
+    while(!here(label)){
+      if(m.cycles-start>budget)throw Error(name+' '+label+' '+m.text().slice(-120))
       step()
     }
     return m.cycles-start
   }
   const begin=m.output.length
   m.type('BASE '+name+'\r')
-  until(s.EDLOAD)
-  stack=0
-  stats.open=until(s.EDKEY)
-  stats.editorStack=stack
-  if(s.PKSIZE)Object.assign(stats,{stagedRow:peak,reserved})
+  until('EDLOAD')
+  stats.open=until('EDKEY')
   if(/Out of memory|FILE I\/O/i.test(m.text(begin)))return {stats,failed:true}
   function key(k){
     const start=m.cycles
     m.type(k)
-    if(m.pc!==s.EDKEY)until(s.EDKEY)
+    if(!here('EDKEY'))until('EDKEY')
     return m.cycles-start
   }
   function run(timing=false){
     const out={},hits=[]
+    // The key of the last run must be up.
+    while(m.pending?.length)step()
     m.enqueueInput('\x12','matrix')
-    until(s.PRUN??s.EDRUN)
-    out.prepare=until(s.EDREADY)
-    until(s.RUNPROG)
+    until(s.PRUN?'PRUN':'EDRUN')
+    out.prepare=until(s.GORUN?'GORUN':'EDREADY')
+    out.load=until('RUNPROG')
     const start=m.cycles,from=m.output.length
     stack=0
-    until(s.RUNLINE)
+    until('RUNLINE')
     const heap=()=>word(s.RT_CTX+12)-word(s.RT_CTX+10)
     out.heap=heap()
     out.frames=word(s.RT_CTX+20)-word(s.VAREND)
     out.sampledLow=out.heap
     let ints=0
-    while(m.pc!==s.EDDONE){
-      if(m.pc===s.EDFAULT||m.cycles-start>250e6)throw Error(name+' '+m.text(from).slice(-100))
-      if(m.pc===s.IOPBYTE)ints++
-      if(m.pc===s.RUNSTMT){
+    while(!here(s.GOEDIT?'GOEDIT':'EDDONE')){
+      if(!s.GOEDIT&&here('EDFAULT')||m.cycles-start>250e6)throw Error(name+' '+m.text(from).slice(-100))
+      if(here('IOPBYTE'))ints++
+      if(here('RUNSTMT')){
         out.sampledLow=Math.min(out.sampledLow,heap())
         const no=word(s.RT_CTX)
         if(timing&&no===20)out.begin??=m.cycles
@@ -84,6 +92,7 @@ function session({s,base},source,name='TEST'){
       step()
     }
     out.execute=m.cycles-start
+    if(s.RANOFF)assert.equal(m.read(s.ERRCODE),s.RANOFF,name+' ended early')
     out.stack=stack
     if(s.IOPBYTE)out.integerBytes=ints
     if(name==='LIFE'||name==='BOUNCE'){
@@ -92,18 +101,21 @@ function session({s,base},source,name='TEST'){
     }
     const text=m.text(from).trim()
     const cells=Buffer.from(Array.from({length:m.read(s.NNUM)*4},(_,i)=>m.read(word(s.VARBASE)+i)))
-    out.finish=until(s.EDPAUSE)
-    m.type(' ')
-    out.redraw=until(s.EDKEY)
+    out.finish=until('EDPAUSE')
+    m.enqueueInput(' ','matrix')
+    until('PSHOW' in s?'PSHOW':'EDSHOW')
+    out.redraw=until('EDKEY')
     return {out,text,cells}
   }
   return {stats,run,key,disk}
 }
 
+if(only!=='statements'){
 for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   report.examples[name]=versions.map(v=>{
     const {stats,run,failed}=session(v,undefined,name)
-    if(name==='CAVERNS'){assert(failed);return {...stats,rejected:true}}
+    // The baseline is too small for CAVERNS. res-play plays it.
+    if(name==='CAVERNS'){assert.equal(!!failed,v===versions[0]);return {...stats,rejected:true}}
     const {out,text}=run()
     assert.match(text,{TIMES:/THEY ADD UP TO 546/,BOUNCE:/THANKS FOR PLAYING/,LIFE:/GENERATIONS/}[name])
     return {...stats,...out}
@@ -147,12 +159,14 @@ report.edit=versions.map(v=>{
   assert.equal(e.run().text,'1')
   return {insert,commit}
 })
+}
 function time(v,statement,expected){
   const source='10 A$="":B$="X":T%=0:DIM X(10):X=0:K%=0\r20 FOR I%=1 TO 100\r30 '+statement+'\r40 NEXT\r50 PRINT T%;X;K%:END'
   const {out,text}=session(v,source).run(true)
   assert.equal(text.replace(/\s+/g,' '),expected)
   return out.ticks
 }
+if(only!=='examples'){
 const empty=time(versions[1],'REM','0 0 0')
 const control=versions.map(v=>time(v,':','0 0 0'))
 report.control={empty,control}
@@ -163,16 +177,20 @@ report.statements=benchmarks.map(([statement,expected,limit])=>{
   console.error(statement,cycles,limit)
   return {statement,cycles,limit,paired,ticks}
 })
+}
 console.log(JSON.stringify(report,null,2))
+// The interpreter may be no slower than the baseline.
+const slow=[],no=(ok,what)=>{if(!ok)slow.push(what)}
 for(const [name,[released,native]] of Object.entries(report.examples)){
   if(native.rejected)continue
-  assert(native.prepare<released.prepare,name+' preparation')
-  assert(native.execute<=released.execute,name+' execution')
-  if(released.interval)assert(native.interval<=released.interval,name+' graphics')
+  no(native.prepare<released.prepare,name+' preparation')
+  no(native.execute<=released.execute,name+' execution')
+  if(released.interval)no(native.interval<=released.interval,name+' graphics')
 }
-for(const row of report.loops)assert(row.native<=row.released,row.body)
-for(const row of report.statements){
-  assert(row.cycles<=row.limit,row.statement+' historical')
-  assert(row.paired[1]<=row.paired[0],row.statement+' paired')
-  assert(row.ticks[1]<=row.ticks[0],row.statement+' elapsed')
+for(const row of report.loops)no(row.native<=row.released,row.body)
+for(const row of report.statements??[]){
+  no(row.cycles<=row.limit,row.statement+' historical')
+  no(row.paired[1]<=row.paired[0],row.statement+' paired '+row.paired.join(' '))
+  no(row.ticks[1]<=row.ticks[0],row.statement+' elapsed '+row.ticks.join(' '))
 }
+assert.deepEqual(slow,[],'slower than the baseline')

@@ -218,9 +218,9 @@ FnParV:   DW    0
 ; that calls itself is OUT OF MEMORY,
 ; where the reference's endless recursion
 ; ends up. So is a chain of calls too
-; deep for the CPU stack, as each body
-; starts at expr. Both go through GORAIS
-; and never return.
+; deep for the CPU stack, which nested
+; finds. Both go through GORAIS and
+; never return.
 ; Main registers change.
 
 FN_CALL:

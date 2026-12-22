@@ -6,8 +6,8 @@ StkRoom   EQU   192
 Work      EQU   RunWork
 BzStack   EQU   Work+52
 BzStkTop  EQU   BzStack+StkSize
-; An expression starts only above this,
-; with StkRoom bytes left below it.
+; A bracket or a sign is taken only above
+; this, with StkRoom bytes left below it.
 ExFloor   EQU   BzStack+StkRoom
 
 ; Scratch is written before use. INPUT
