@@ -182,6 +182,38 @@ for (const w of [40, 80]) {
     assert.ok(names(m, 0).includes("Q.TXT") && names(m, 1).includes("Q.TXT"), "on both");
   });
 
+  // CMD-9: no key is seen while a directory is read, so no list shows until both are read.
+  test(`${w} columns: both panels say Reading until both are read, at the start and after a program`, () => {
+    for (const [line, active] of [["CMDR A:R.COM", 0], ["CMDR A: B:R.COM", 1]]) {
+      let seen = [], second = false;
+      const prog = { "R.COM": Uint8Array.of(0xc9) };
+      const m = start(card({ ...text(4), ...prog }, prog), line, (m) => {
+        const step = m.step.bind(m);
+        m.step = () => {
+          if (m.pc === tcSym("READTWO")) second = true;
+          else if (second && m.pc === tcSym("ADDENT")) seen.push(shot(m)); // an entry of the second read
+          else if (second && m.pc === tcSym("MAIN")) second = false;
+          return step();
+        };
+      });
+      const reading = (label) => {
+        assert.ok(seen.length >= 3, `${label}: the second read seen`);
+        for (const s of [seen[0], seen.at(-1)]) for (const n of [0, 1]) {
+          const p = pane(m, s, n);
+          assert.equal(p[0], " Reading", `${label}: panel ${n}'s note`);
+          assert.equal(p.slice(1, 23).join(""), "", `${label}: panel ${n} lists nothing`);
+          assert.equal(p[23], (n === active ? ">" : " ") + ["A:SYSTEM", "B:WORK"][n], `${label}: panel ${n}'s volume`);
+        }
+        seen = [];
+        check(m, `${label}: both lists`);
+        lists(m, label);
+      };
+      reading(`${line}: start`);
+      key(m, `${line}: a program and back`, KEY.ENTER);
+      reading(`${line}: return`);
+    }
+  });
+
   test(`${w} columns: a volume that cannot be read says so in its panel and Tab reads it`, () => {
     let fault;
     const m = start(card(text(4)), undefined, (m) => {

@@ -25,15 +25,16 @@ cols:
   ret
 
 ; At the start, with both shown, the
-; panel not active is read too, after
-; the active one is drawn. IX: the
+; panel not active is read too. No list
+; shows before both are read: until then
+; no key is seen, and both panels keep
+; the Reading that pick drew. IX: the
 ; active panel.
 
 readTwo:
   ld a,(Pan1+PCOL)
   or a
   ret z          ; one panel
-  call draw
   call other
   call scan
   jp act

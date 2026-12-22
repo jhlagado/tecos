@@ -27,8 +27,10 @@ and on its volume, and the other shows `-` at its cursor. Tab moves
 between them. A note after an operation shows on the active panel's
 bottom row, and questions, prompts, the picker, Help, the viewer and the
 editor use the top four rows of the left panel's columns. Both
-directories are read at the start, which adds about 1.3 seconds for a
-1 MB volume and 2.5 for an 8 MB one, and again after each program.
+directories are read at the start and after each program. Both panels
+say Reading until then, and keys pressed meanwhile are lost. At the start,
+and after a copy to it, the second volume adds about 1.2 seconds when it
+is 1 MB and 2.4 when it is 8 MB.
 
 On the serial terminal, which has no display, `CMDR` says so and
 returns to the prompt. Use SHELL there.
