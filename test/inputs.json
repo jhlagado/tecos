@@ -384,12 +384,12 @@
     "CMDR.COM": {
       "env": "CMDR_COM",
       "default": "../tecos-cmdr/dist/CMDR.COM",
-      "source": "jhlagado/tecos-cmdr 64e5a2a, dist/CMDR.COM",
+      "source": "jhlagado/tecos-cmdr b9fa32d, dist/CMDR.COM",
       "repo": "jhlagado/tecos-cmdr",
-      "commit": "64e5a2a9f0e711daeb94d55305eac94336373fe0",
+      "commit": "b9fa32d993f5ea6879fd3b88a65c82c39b6859a9",
       "path": "dist/CMDR.COM",
-      "bytes": 11802,
-      "sha256": "6345c7f4f49e7947fdf137f0d0ad65ec9628f5e10ca62d554b3f54114f7aba44"
+      "bytes": 12068,
+      "sha256": "7084b8a5a27765e91cb1e40f4f98eadebc3e0d9ae25e9e902722971a2895c980"
     }
   }
 }
