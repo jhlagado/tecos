@@ -199,51 +199,36 @@ tAt:
   jp TEC_SVC
 
 lcdAt:
-  ld a,d
+  ld c,d
+  ld b,0
   ld hl,RowAt
-  add a,l
-  ld l,a
-  jr nc,.h
-  inc h          ; HL: the row's
-
-.h:
+  add hl,bc      ; HL: the row's
   ld a,(hl)
   add a,e
   jr lcdOp
 
-; Character A to the console through
-; BIOS CONOUT. Keeps every register.
-
-chOut:
-  push af
-  push bc
-  push de
-  push hl
-  push ix
-  ld c,a
-  ld hl,(1)      ; the BIOS's WBOOT
-  ld de,9
-  add hl,de      ; CONOUT
-  ld de,.back
-  push de
-  jp (hl)
-
-.back:
-  pop ix
-  pop hl
-  pop de
-  pop bc
-  pop af
-  ret
-
-; The terminal cleared.
+; The terminal cleared, by a form feed
+; to BIOS CONOUT. Keeps IX.
 
 clear:
   ld a,(Term)
   or a
   ret z
-  ld a,FF
-  jr chOut
+  push ix
+  ld c,FF
+  ld de,9        ; CONOUT
+  call bios
+  pop ix
+  ret
+
+; The BIOS entry DE past WBOOT, with C
+; and with E 1.
+
+bios:
+  ld hl,(1)      ; WBOOT
+  add hl,de
+  ld e,1
+  jp (hl)
 
 ; The cursor shown or hidden. Keeps
 ; BC, DE and HL.
@@ -271,21 +256,10 @@ curMode:
 ; Keeps BC.
 
 lcdOp:
-  push bc
-  ld b,a
-  ld c,0         ; 256 polls at most
-
-.wait:
-  in a,(LCDCMD)
-  rlca
-  jr nc,.go      ; not busy
-  dec c
-  jr nz,.wait
-
-.go:
-  ld a,b
-  out (LCDCMD),a
-  pop bc
+  push de
+  ld d,a
+  call cgAddr
+  pop de
   ret
 
 RowAt:    DB    $80,$C0,$94,$D4

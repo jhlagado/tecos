@@ -651,6 +651,7 @@ renew:
 
 look:
   push de
+  ex de,hl
   ld b,11
   xor a
 
@@ -659,55 +660,13 @@ look:
   add a,a
   add a,a
   add a,c        ; times 5, as addEnt
-  ld c,a
-  ld a,(de)
-  add a,c
-  inc de
+  add a,(hl)
+  inc hl
   djnz .hash
-  and $7F
-  ld l,a
-  ld h,0
-  add hl,hl
-  ld de,Heads
-  add hl,de
-
-.walk:
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a         ; file number + 1
-  or h
-  scf
-  jr z,.none
-  dec hl
-  push hl
-  call entAddr
-  pop bc         ; BC: the file
   pop de
-  push de
-  push bc
-  ld b,11
-
-.cmp:
-  ld a,(de)
-  cp (hl)
-  jr nz,.diff
-  inc hl
-  inc de
-  djnz .cmp
-  pop hl         ; NC, the file
-  pop de
-  ret
-
-.diff:
-  pop hl
-  add hl,hl
-  ld de,Links
-  add hl,de      ; its next link
-  jr .walk
-
-.none:
-  pop de
+  call find
+  ld h,b
+  ld l,c
   ret
 
 ; BC: up to (Room) of (Todo) records,

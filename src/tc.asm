@@ -154,21 +154,14 @@ start:
   jr nc,.fits    ; tables fit
 
 .no:
-  ld c,9         ; nothing written,
-  jp BDOS        ; SP as it came
+  jp sayDE       ; nothing written
 
 .fits:
   ld (SavSp),sp  ; the caller's stack
   ld sp,StkTop   ; a private stack
   call scrSet
   ld a,(LOADDRV)
-  dec a          ; 0 current, 1 A:
-  cp 16
-  jr c,.drv
-  ld a,(CURDSK)
-  and $0F
-
-.drv:
+  call drvOf     ; 0 current, 1 A:
   ld (ExeDrv),a
   ld e,$FF
   ld c,32
@@ -224,17 +217,13 @@ start:
 
 .lcd:
   ld b,0         ; save and lend
-  ld hl,LcdSave
-  ld c,TN_LSAV
-  call TEC_SVC
-  ld de,LcdMsg
-  jp c,fail      ; the panel kept
+  call lcdSv
+  jr c,.busy     ; the panel kept
   call cgSave
   jr nc,.glyphs
-  ld b,1         ; give it back
-  ld hl,LcdSave
-  ld c,TN_LSAV
-  call TEC_SVC
+  call lcdBack
+
+.busy:
   ld de,LcdMsg
   jp fail
 
@@ -269,9 +258,7 @@ start:
   jr nz,main     ; not read: none
   call look      ; the file named
   jr c,main
-  ld b,h
-  ld c,l
-  call panFix    ; under the cursor
+  call panAt     ; under the cursor
   xor a
   ld (Shown),a   ; all four rows
 
@@ -308,7 +295,9 @@ main:
 
 ; Run key A's handler from KeyTab, or
 ; from table HL at keyIn, with IX the
-; active panel. Other keys only redraw.
+; active panel and A the key. The entry
+; for 0 ends a table and takes every
+; other key: here they only redraw.
 
 dispatch:
   ld hl,KeyTab
@@ -318,16 +307,19 @@ keyIn:
 
 .find:
   ld a,(hl)
-  or a
-  ret z          ; not a key here
   inc hl
   ld e,(hl)
   inc hl
-  ld d,(hl)
+  ld d,(hl)      ; DE: the handler
   inc hl
+  or a
+  jr z,.run      ; not a key here
   cp b
   jr nz,.find
+
+.run:
   ex de,hl
+  ld a,b
   jp (hl)
 
 ; F10: the default error mode, then
@@ -349,16 +341,25 @@ leave:
   or a
   jp nz,clear    ; the terminal's
   call cgFree    ; the prior CGRAM
+
+; The LCD's text and modes given back,
+; or saved for B=0. CY: busy.
+
+lcdBack:
   ld b,1
+
+lcdSv:
   ld hl,LcdSave
   ld c,TN_LSAV
-  jp TEC_SVC     ; text and modes
+  jp TEC_SVC
 
 ; Refuse with message DE on the
 ; caller's stack, which SavSp holds.
 
 fail:
   ld sp,(SavSp)
+
+sayDE:
   ld c,9
   jp BDOS        ; returns to the caller
 
@@ -406,23 +407,13 @@ dosCall:
 vols:
   ld hl,Pan0     ; both records
   ld b,PSIZE*2
-
-.clear:
-  ld (hl),0
-  inc hl
-  djnz .clear
+  call zero
   ld hl,Pan0+PLBL
   call spaces    ; blank labels
   ld hl,Pan1+PLBL
   call spaces
   ld a,(ARG1)
-  dec a          ; the drive asked for
-  cp 16
-  jr c,.left
-  ld a,(CURDSK)
-  and $0F        ; or the current one
-
-.left:
+  call drvOf     ; the drive asked for
   ld (Pan0+PDRV),a
   ld a,$FF       ; no volume found
   ld (Pan0+PIDX),a
@@ -492,6 +483,17 @@ vols:
   ld (Pan1+PMRK),hl
   ret
 
+; Drive A less 1, or the current one
+; when that is not 0 to 15.
+
+drvOf:
+  dec a
+  cp 16
+  ret c
+  ld a,(CURDSK)
+  and $0F
+  ret
+
 ; Panel IX on drive A shows volume
 ; (DescIx), described in Desc.
 
@@ -532,7 +534,9 @@ fill:
   ld (hl),SPACE
   inc hl
   djnz fill
-  ret
+
+noKey:
+  ret            ; for a key unused
 
 ; Make panel A (0 or 1) active with its
 ; orientation row shown. Read its
@@ -574,19 +578,15 @@ pick:
 ; leave it logged with no entries.
 
 scan:
-  ld l,(ix+PMRK)
-  ld h,(ix+PMRK+1)
-  ld b,64
-  call zero      ; no marks
+  call escKey    ; no marks, B: 0
   ld hl,Heads
-  ld b,0
   call zero      ; 128 empty chains
-  ld (ix+PCNT),b    ; no files yet
-  ld (ix+PCNT+1),b
-  ld (ix+PCUR),b    ; cursor, top: 0
-  ld (ix+PCUR+1),b
-  ld (ix+PTOP),b
-  ld (ix+PTOP+1),b
+  push ix
+  pop hl
+  ld de,PCNT
+  add hl,de
+  ld b,6         ; no files yet and
+  call zero      ; cursor and top 0
   ld hl,Fcb
   ld a,(ix+PDRV)
   inc a
@@ -677,50 +677,11 @@ addEnt:
   inc hl
   inc de
   djnz .key
-  and $7F        ; 128 chains
   call recEnd    ; HL at EX, DE record
-  ld l,a
-  ld h,0
-  add hl,hl      ; a word each
-  ld de,Heads
-  add hl,de      ; its chain's head
-
-.walk:
-  ld (Link),hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a         ; file number + 1
-  or h
-  jr z,.new      ; the chain's end
-  dec hl
-  push hl
-  call entAddr
   ld de,(Slot)
-  ld b,11
-
-.cmp:
-  ld a,(de)
-  cp (hl)
-  jr nz,.diff
-  inc hl
-  inc de
-  djnz .cmp
-  pop bc         ; the same name
-  jr maxRec
-
-.diff:
-  pop hl
-  add hl,hl
-  ld de,Links
-  add hl,de      ; its next link
-  jr .walk
-
-.new:
-  ld l,(ix+PCNT)
-  ld h,(ix+PCNT+1)
-  ld de,-CAP
-  add hl,de
+  call find
+  jr nc,maxRec   ; the same name
+  call atCap
   ret c          ; full: dropped
   sbc hl,de      ; the count again
   push hl
@@ -740,6 +701,61 @@ addEnt:
   inc hl
   ld (hl),d
   ret
+
+; CY: IX's table is full. HL: its count
+; less CAP, DE: -CAP.
+
+atCap:
+  ld l,(ix+PCNT)
+  ld h,(ix+PCNT+1)
+  ld de,-CAP
+  add hl,de
+  ret
+
+; The file IX lists by the 11 bytes at
+; DE, whose hash is A, through the 128
+; chains scan left. NC: BC its number,
+; HL and DE past the two names. CY:
+; none, and (Link) its chain's end.
+
+find:
+  and $7F
+  add a,a        ; a word each
+  ld c,a
+  ld b,0
+  ld hl,Heads
+  add hl,bc      ; its chain's head
+
+.walk:
+  ld (Link),hl
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; file number + 1
+  or h
+  scf
+  ret z          ; the chain's end
+  dec hl
+  push hl
+  push de
+  call entAddr
+  pop de
+  push de
+  ld b,11
+  call same
+  pop bc         ; the name
+  jr z,.hit
+  ld d,b
+  ld e,c
+  pop hl
+  add hl,hl
+  ld bc,Links
+  add hl,bc      ; its next link
+  jr .walk
+
+.hit:
+  pop bc
+  ret            ; NC from cp
 
 ; The higher of the 24-bit records at
 ; HL and DE into HL's.
@@ -848,12 +864,13 @@ markAt:
 .bit:
   rlca
   djnz .bit
-  srl h
-  rr l
-  srl h
-  rr l
-  srl h
-  rr l           ; file / 8
+  add hl,hl
+  add hl,hl
+  add hl,hl
+  add hl,hl
+  add hl,hl
+  ld l,h
+  ld h,0         ; file / 8
   ld e,(ix+PMRK)
   ld d,(ix+PMRK+1)
   add hl,de
@@ -930,21 +947,23 @@ pgDnKey:
   sbc hl,de      ; NC from panLd
   add hl,de
   jr c,panFix
-  ex de,hl
-  dec hl         ; the last file
-  jr panFix
+  jr endAt       ; the last file
 
 homeKey:
   ld hl,0
-  ld b,h
-  ld c,l
-  jr panFix
+  jr panAt
 
 endKey:
   call panLd
   ret z          ; no files
+
+endAt:
   ex de,hl
   dec hl         ; the last file
+
+; The same with HL the top row too.
+
+panAt:
   ld b,h
   ld c,l
 
@@ -982,12 +1001,11 @@ panFix:
   jr nc,.store   ; on the screen
 
 .down:
-  ld a,(Page)
-  neg
-  ld l,a
-  ld h,$FF
+  push de
+  ex de,hl
   inc hl
-  add hl,de
+  call less4
+  pop de
   ld b,h
   ld c,l         ; on the last row
   jr .store
@@ -1233,25 +1251,15 @@ copyNs:
 orient:
   ld a,(Active)
   or a
-  ld a,LCDARR
-  jr z,.left
-  ld a,SPACE
-
-.left:
   ld hl,Pan0
   ld de,VolL
-  call volName
+  call volArr
   ld (LenL),a
   ld a,(Active)
-  or a
-  ld a,SPACE
-  jr z,.right
-  ld a,LCDARR
-
-.right:
+  dec a
   ld hl,Pan1
   ld de,VolR
-  call volName
+  call volArr
   ld c,a         ; right's length
   ld a,(LenL)
   add a,c
@@ -1282,6 +1290,12 @@ orient:
 
 ; Marker A, drive and trimmed label of
 ; panel HL at DE. Returns A its length.
+; volArr: the arrow for Z, else space.
+
+volArr:
+  ld a,LCDARR
+  jr z,volName
+  ld a,SPACE
 
 volName:
   push de
@@ -1472,6 +1486,7 @@ MoveTab:  DB    KUP
   DB KEND
   DW endKey
   DB 0
+  DW noKey
 
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
@@ -1511,5 +1526,4 @@ VolMsg:   DB    "CMDR: no volume"
 %INCLUDE "tcnew.asm"
 %INCLUDE "tctall.asm"
 %INCLUDE "tced.inc"
-  DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

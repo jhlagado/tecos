@@ -46,9 +46,7 @@ newKey:
   ld de,Tmp
   call listed
   jr c,.new      ; not listed
-  ld b,h
-  ld c,l
-  call panFix    ; under the cursor
+  call panAt     ; under the cursor
   jp edit        ; as F3 or F4
 
 .new:
@@ -60,10 +58,7 @@ newKey:
   call nc,mine   ; CY: TC's own
   ld a,NBADN
   jr c,.note
-  ld l,(ix+PCNT)
-  ld h,(ix+PCNT+1)
-  ld de,-CAP
-  add hl,de      ; CY: CAP files
+  call atCap     ; CY: CAP files
   ld a,NPFULL
   jr c,.note
   call volOK     ; CY: A its note
@@ -137,10 +132,7 @@ twin:
   ld a,NSAMEF
   scf
   ret z          ; its own name
-  ld l,(ix+PCNT)
-  ld h,(ix+PCNT+1)
-  ld de,-CAP
-  add hl,de      ; CY: CAP files
+  call atCap     ; CY: CAP files
   ld a,NPFULL
   ret c
 
@@ -301,9 +293,7 @@ edFresh:
 onName:
   call listed
   ret c
-  ld b,h
-  ld c,l
-  jp panFix
+  jp panAt
 
 ; HL: the file IX lists named by the
 ; 11 bytes at DE. CY: none.

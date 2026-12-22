@@ -68,10 +68,8 @@ volKey:
 .cur:
   ld l,a
   ld h,d
-  ld b,d
-  ld c,l
   ld ix,VList
-  call panFix    ; in view
+  call panAt     ; in view
 
 .loop:
   call drawPick
@@ -255,11 +253,8 @@ probe:
 
 .sel:
   ld c,a
-  ld hl,(1)      ; BIOS WBOOT
   ld de,24       ; SELDSK
-  add hl,de
-  ld e,1
-  jp (hl)
+  jp bios
 
 ; A drive whose volume may be replaced:
 ; the active panel's, else B: to D:.

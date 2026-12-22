@@ -227,9 +227,7 @@ runGo:
   xor a
   ld (de),a      ; the line's end
   call leave
-  ld de,DEFDMA
-  ld c,26
-  call BDOS
+  call dmaDef
   ld c,47
   call BDOS
   jp done

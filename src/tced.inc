@@ -159,24 +159,12 @@ do:
   inc hl         ; key keeps it
   ld (hl),a      ; SelWas
   ld hl,EdKeys
-
-.find:
-  ld a,(hl)
-  or a
-  jr z,.char     ; not in the table
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE: its handler
-  inc hl
-  cp b
-  jr nz,.find
-  ex de,hl
   ld a,b
-  jp (hl)        ; it returns to loop
+  jp keyIn       ; returns to loop
 
-.char:
-  ld a,b
+; A key not in the table.
+
+edChar:
   cp SPACE
   ret c          ; another control
   cp DELCH
@@ -1038,3 +1026,5 @@ EdKeys:   DB    KUP
   DW save
   DB ESC
   DW quit
+  DB 0           ; every other key
+  DW edChar

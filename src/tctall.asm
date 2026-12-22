@@ -13,33 +13,28 @@
 ; cursor as it was and as it is go.
 
 draw:
-  ld e,(ix+PTOP)
-  ld d,(ix+PTOP+1)
+  call panLd     ; HL cursor, BC top
   ld a,(Quick)
   or a
   jr z,.all      ; every band
-  ld hl,(LastTop)
-  sbc hl,de
-  jr nz,.none    ; the top moved
-  ld hl,(LastCur)
-  sbc hl,de
+  sbc hl,bc
   ld a,l
-  and $FC
-  ld (OldB),a    ; the old cursor's
-  ld l,(ix+PCUR)
-  ld h,(ix+PCUR+1)
-  sbc hl,de
-  ld a,l
-  and $FC
+  and $FC        ; NC
   ld (NewB),a    ; the new cursor's
-  jr .all
-
-.none:
-  xor a
+  ld hl,(LastCur)
+  sbc hl,bc
+  ld a,l
+  and $FC        ; NC
+  ld (OldB),a    ; the old cursor's
+  ld hl,(LastTop)
+  sbc hl,bc
+  jr z,.all
+  xor a          ; the top moved
   ld (Quick),a
 
 .all:
-  ex de,hl       ; HL: the top file
+  ld h,b
+  ld l,c         ; HL: the top file
   xor a          ; band 0
 
 .band:
@@ -137,26 +132,21 @@ draw:
   jp .band
 
 ; The top and cursor drawn, after the
-; sends, when no note shows, with B
+; sends, when no note shows, with A
 ; the last band's row. Quick lasts one
 ; draw, and one band keeps nothing.
 
 .rec:
-  inc b
-  dec b
+  or a
   ret z          ; one band
   xor a
   ld (Quick),a
   ld a,(Shown)
   cp NREAD
   ret nc         ; a note: all next
-  push ix
-  pop hl
-  ld de,PCUR
-  add hl,de
-  ld de,LastCur
-  ld bc,4
-  ldir           ; LastCur and LastTop
+  call panLd
+  ld (LastCur),hl
+  ld (LastTop),bc
   ret
 
 ; Scr's four rows to the display's
