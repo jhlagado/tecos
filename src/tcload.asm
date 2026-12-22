@@ -449,14 +449,13 @@ nameEq:
   ret            ; Z
 
 .skip:
-  dec b
-  jr z,.ne
-  inc de
-  jr .skip
-
-.ne:
+  djnz .past
   inc b          ; NZ
   ret
+
+.past:
+  inc de
+  jr .skip
 
 OwnTy:    DB    "$$$$$0BAKBA0"
 

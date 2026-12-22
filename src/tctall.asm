@@ -286,9 +286,8 @@ draw:
   pop hl
 
 .next:
-  ld a,(LastB)
-  ld b,a
-  ld a,(Band)
+  ld bc,(Band)   ; B: LastB
+  ld a,c
   cp b
   jr z,.rec      ; the last band sent
   add a,4

@@ -61,14 +61,14 @@ keySeq:
   jr nc,.final
   sub '0'
   ld c,a
-  ld a,(KeyNum)
-  ld b,a
+  ld hl,KeyNum
+  ld a,(hl)
   add a,a
   add a,a
-  add a,b
+  add a,(hl)
   add a,a        ; times 10
   add a,c
-  ld (KeyNum),a
+  ld (hl),a
   jr .param
 
 .semi:
@@ -80,10 +80,11 @@ keySeq:
 ; CSI 15, 17 through 21, then ~.
 
 .fn:
-  ld a,(KeyMod)
+  ld hl,(KeyNum)    ; H: KeyMod
+  ld a,h
   or a
   jr nz,.none
-  ld a,(KeyNum)
+  ld a,l
   sub 15
   jr c,.none
   jr z,.fn5
@@ -108,10 +109,11 @@ keySeq:
   jr nc,.none
   ld b,a
   ld c,KUP
-  ld a,(KeyMod)
+  ld hl,(KeyNum)
+  ld a,h
   or a
   jr z,.arrow
-  ld a,(KeyNum)
+  ld a,l
   ld c,KSUP
   cp 2
   jr z,.arrow
