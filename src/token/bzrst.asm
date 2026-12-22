@@ -1,0 +1,169 @@
+; Point RST 1 to 5 at the calls made
+; most while the program runs, as BAZC
+; points them at a compiled program's:
+; RST 1 expr, RST 2 numTop, RST 3
+; varCell, RST 4 dropSlot and RST 5 the
+; jump to stmtEnd. The runtime gives
+; them back at every exit and around
+; each BDOS call, as for a compiled
+; program. The tokeniser leaves the
+; vectors alone. Main registers change.
+
+; Each statement's routine, for tokens
+; 80h to 99h, notImpl for those BAZ
+; does not run.
+
+StmtTab:  DW    xEnd,xFor,xNext,xData
+          DW    xInFile,xInput,xDim
+          DW    xRead,xLetV,xGoto
+          DW    notImpl,xIfInt,xRest
+          DW    xGosub,xReturn,nextLine
+          DW    xEnd,xOn,xWait,notImpl
+          DW    notImpl,notImpl,xDef
+          DW    xPoke,xPrFile,xPrint
+
+xcls:
+  push hl
+  ld hl,Clear    ; without its $
+  ld b,7
+  call RT_PRINT
+  xor a          ; column 0
+  ld (RT_COL),a
+  pop hl
+  rst $28
+
+; RANDOMIZE n seeds RND from n made
+; negative, as BAZC's code does it, and
+; RANDOMIZE alone is RANDOM.
+
+xRandZ:
+  call atEnd
+  jr z,xrAnd
+  rst $08        ; DE = the seed
+  rst $10        ; a number
+  push hl
+  ex de,hl       ; HL = it
+  push hl
+  inc hl
+  inc hl
+  inc hl         ; sign and exponent
+  set 7,(hl)     ; made negative
+  pop hl
+  ld a,1         ; RND
+  call RN_FN     ; seeded
+  pop hl
+  rst $20
+  rst $28
+
+; RANDOM: the R register mixed into the
+; top byte of RND's state.
+
+xrAnd:
+  ld a,r         ; a varying byte
+  push hl
+  ld hl,RT_CTX+27
+  xor (hl)       ; mixed in
+  ld (hl),a
+  pop hl
+  rst $28
+
+
+; END and STOP, with nothing after them,
+; else SYNTAX, as BAZC has it.
+
+xEnd:
+  call atEnd     ; the statement's end?
+  jp nz,synErr
+  jp RT_EXIT     ; status 0
+
+; Z when HL is at the statement's end:
+; the line's, a colon or ELSE. Only AF
+; changes.
+
+atEnd:
+  ld a,(hl)
+  or a           ; the line's end?
+  ret z
+  cp ':'         ; a colon?
+  ret z
+  cp $CC         ; ELSE?
+  ret
+
+; Step HL past the token there, with its
+; operands. Only AF and HL change.
+
+tokSkip:
+  ld a,(hl)
+  inc hl         ; past the token
+  cp 32
+  jr nc,tsHigh
+  cp 10
+  jr z,tsLen
+  cp 18
+  jr z,tsLen
+  cp 8
+  jr z,tsTwo
+  cp 12
+  jr c,tsOne
+  cp 13
+  jr z,tsRef
+  cp 16
+  jr nc,tsRef
+  call tsLen
+tsRef:
+  inc hl
+  jr tsThree
+tsLen:
+  push de
+  ld e,(hl)      ; the length
+  ld d,0
+  inc hl
+  add hl,de      ; past the bytes
+  pop de
+  ret
+
+tsHigh:
+  cp $83         ; DATA
+  jr z,tsLen
+  cp $8F
+  jr nz,tsCheck
+tsRem:
+  ld a,(hl)
+  inc hl
+  or a
+  jr nz,tsRem
+  dec hl
+  ret
+tsCheck:
+  cp $96         ; DEF keeps 18
+  ret nz
+tsDef:
+  push de
+  ld de,18       ; past the eighteen
+  add hl,de
+  pop de
+  ret
+
+tsThree:
+  inc hl
+tsTwo:
+  inc hl         ; two bytes
+
+tsOne:
+  inc hl         ; one byte
+  ret
+
+mulDigit:
+  push hl
+  ld h,d
+  ld l,e         ; HL = the number
+  add hl,hl      ; times 2
+  add hl,hl      ; times 4
+  add hl,de      ; times 5
+  add hl,hl      ; times 10
+  ld e,a
+  ld d,0
+  add hl,de      ; plus the digit
+  ex de,hl       ; DE = the number
+  pop hl
+  ret

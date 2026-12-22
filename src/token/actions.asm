@@ -398,13 +398,6 @@ pRest:
   call pHeadOn
   jp pRedraw
 Needle    EQU   KeyCopy
-ClipAt:   DW    0
-Replace:  DB    0
-FindLen:  DB    0
-HitRow:   DW    0
-HitAt:    DB    0
-FromCol:  DB    0
-Wrapped:  DB    0
 FindMsg:  DB    "Find: $"
 WithMsg:  DB    "With: $"
 NoMatch:  DB    "No match$"

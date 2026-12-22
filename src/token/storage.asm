@@ -321,14 +321,6 @@ pNoRoom:
 pLong:
   ld de,MsgLong
   jp edError
-Staging:  DB    0
-RetSP:    DW    0
-RetPC:    DW    0
-Loading:  DB    0
-WriteOut: DB    0
-WasCR:    DB    0
-Sum:      DW    0
-NewTail:  DW    0
 
 ; Change the display only once the
 ; file transaction has committed.

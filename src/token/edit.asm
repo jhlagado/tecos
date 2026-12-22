@@ -391,15 +391,7 @@ pGot:
   pop hl
   or 1
   ret
-Low:      DW    0
-High:     DW    0
-Anchor:   DW    0
-Target:   DW    0
 Pos:      DB    0
-Len:      DB    0
-GoCol:    DB    0
-Changed:  DB    0
-LowBack:  DW    0
 
 ; One pointer per 16 rows, rebuilt on
 ; demand in the idle scanner output.
@@ -444,7 +436,6 @@ pIndexOk:
   ld (PkIndexV),a
   or a
   ret
-Near:     DW    0
 
 ; A returned packed offset must point
 ; to an actual header, even if the file
@@ -529,4 +520,3 @@ pBindAt:
   dec hl
   ld (hl),e
   ret
-Rebind:   DB    0

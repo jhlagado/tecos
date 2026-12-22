@@ -799,27 +799,25 @@ pRun:
   call nz,pkSweep
   call pBind
   call pClear
-  xor a
-  ld (PkIndexV),a
-  ld hl,TextBase
-  ld de,PkCanon
   call lklink
   or a
   jr nz,pLinkErr
-  ld hl,LoadTop
-  ld de,PkSave
-  ld bc,57
-  ldir
   ld hl,(MemTop)
+  ld bc,-57
+  add hl,bc
+  ld de,(TextEnd)
+  inc de
+  inc de
+  or a
+  sbc hl,de
+  jp c,pNoRoom
+  add hl,de
   ld (Clip),hl
-  call edReset
-  ld hl,(PkSave+11)
-  ld (nNum),hl
-  ld hl,TextBase
-  ld (ProgBase),hl
-  ld hl,(TextEnd)
-  ld (PEnd),hl
-  jp edReady
+  ex de,hl
+  ld hl,LoadTop
+  call pState
+  jp edReset
+
 ; A link error moves to column 0 of
 ; the row. Run committed any draft.
 pLinkErr:
@@ -855,8 +853,16 @@ pLocate:
   xor a
   ld (Pos),a
   ret
+
+; The run has used the editor's own
+; variables. Zero suits them all.
 pReturn:
-  call pkUndo
+  ld hl,(Clip)
+  ld de,LoadTop
+  call pState
+  ld hl,CtA
+  ld b,EDSIZE
+  call edZero
   ld hl,(Win)
   ld (Clip),hl
   jp pFresh
@@ -1013,20 +1019,12 @@ Keys:     DB    8
           DB    19
           DW    edSave
 KeyTotal EQU   13
-NavKey:   DB    0
 ; Nonzero while TN_ROW draws the rows.
-RowOn:    DB    0
 ; The first page row out of date, and
 ; nonzero to draw only selected rows.
 ; The two are set as one word.
-Stale:    DB    0
-Some:     DB    0
 ; The first column to draw through
 ; function 6, 0 again once used.
-From:     DB    0
-KeyArg:   DB    0
-Unfin:    DB    "Unfinished line$"
-Dupl:     DB    "Duplicate label$"
 Missing:  DB    "Missing label$"
 Normal:   DB    27,"[0m$"
 Reverse:  DB    27,"[7m$"
@@ -1034,4 +1032,5 @@ Below:    DB    27,"[J$"
 Region:   DB    27,"[r$"
 Star:     DB    27,"[H*$"
 ; Messages go to the title row.
-PkHead:   DB    27,"[0m",27,"[H",27,"[K$"
+PkHead:   DB    27,"[0m",27,"[H"
+Erase:    DB    27,"[K$"

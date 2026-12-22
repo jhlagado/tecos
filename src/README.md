@@ -2,20 +2,20 @@
 
 | Directory | Contents |
 | --- | --- |
-| [base](base/) | The interpreter and the baseline editor, from [base.asm](base/base.asm) |
-| [packed](packed/) | The token editor in BASE.COM |
+| [token](token/) | BASE.COM, from [base.asm](token/base.asm) |
+| [base](base/) | The baseline editor and interpreter, kept for comparisons |
 | [compiler](compiler/) | BASEC.COM, from [bazc.asm](compiler/bazc.asm) and the editor and channel integration |
 | [runtime](runtime/) | Z80 routines linked into compiled programs |
 | [generated](generated/) | Assembly includes generated from the runtime and its metadata |
 
-[resident.mjs](../tools/resident.mjs) joins base and packed to build
-BASE.COM. The baseline editor holds its text as ASCII and is kept for
-comparisons.
+[resident.mjs](../tools/resident.mjs) builds BASE.COM from token. The
+baseline editor holds its text as ASCII. Its sources also serve the
+compiler's channel support.
 
 The editor and interpreter share a program buffer. Start with
-[editor.asm](base/editor.asm) for input and Run, [bztoken.asm](base/bztoken.asm)
-for tokenisation and [bzexec.asm](base/bzexec.asm) for execution.
-[files.asm](base/files.asm) handles documents and BASIC channels.
+[editor.asm](token/editor.asm) for input and Run, [bztoken.asm](token/bztoken.asm)
+for tokenisation and [bzexec.asm](token/bzexec.asm) for execution.
+[files.asm](token/files.asm) handles documents and BASIC channels.
 
 Ctrl-B saves the source and starts the compiler. [bridge.asm](compiler/bridge.asm)
 handles both editor and shell invocations. [compiler.mjs](../tools/compiler.mjs)

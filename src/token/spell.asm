@@ -681,4 +681,3 @@ pkDone:
   ld (de),a
   ld hl,(PkLimit)
   ret
-PkLimit:  DW    0

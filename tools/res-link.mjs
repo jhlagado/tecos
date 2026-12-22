@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {resolve} from 'node:path'
 const {assemble}=await import(resolve(process.argv[2],'tools/tas.mjs'))
 const {symbols}=await import(resolve(process.argv[2],'tools/dbg-sym.mjs'))
-const dir=resolve('src/base')
+const dir=process.cwd()
 const read=name=>readFileSync(resolve(dir,name),'latin1')
 const put=(name,data)=>writeFileSync(resolve(dir,name),data)
 async function build(root) {
@@ -16,7 +16,7 @@ async function build(root) {
 function refs(text){
   return new Set(text.replace(/;.*/g,'').toUpperCase().match(/\b[A-Z]\w*/g))
 }
-const ext=['codec','spell','resolve','screen'].map(n=>read(n+'.asm')).join('\n')
+const ext=['codec','spell','resolve','screen','edit','storage','actions','keys'].map(n=>read(n+'.asm')).join('\n')
 const extern=refs(ext)
 const defs=Array.from(ext.matchAll(/^(\w+):/gm),m=>m[1].toUpperCase())
 const local=new Set(Array.from(ext.matchAll(/^(\w+)(?::| +EQU\b)/gm),m=>m[1].toUpperCase()))
