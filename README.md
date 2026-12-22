@@ -8,6 +8,15 @@ cursor, scroll position and marks. The right arrow beside a volume
 label shows the active panel, which is the source for a copy or move.
 Press Tab to see the destination.
 
+On the GLCD and the VDP, Commander shows one tall panel of 20-column
+rows down the left of the display: 8 rows on the GLCD and 24 on the VDP
+at 32, 40 and 80 columns. The files fill every row but the last two.
+The bottom row always shows both volumes, with `>` on the active one,
+or a note after an operation. The cursor shows as `>`, a mark as `*`
+and a marked file under the cursor as `>*`. Questions, prompts, the
+volume picker, Help, the viewer and the editor use the top four rows,
+as on the LCD, and the whole panel returns when they close.
+
 On the serial terminal, which has no display, `CMDR` says so and
 returns to the prompt. Use SHELL there.
 
@@ -40,14 +49,15 @@ The build writes `build/CMDR.COM` and `build/cmdr.sym.json`.
 Run `npm ci`, `npm run build` and `npm run media` in the Tecos
 checkout to prepare the emulator and card fixtures, then run
 `npm run test:strict` here. The emulator tests exercise the
-matrix keyboard, the LCD and file operations on card images.
+matrix keyboard, the LCD, the GLCD, the VDP and file operations on
+card images.
 
 | Key | Action |
 | --- | --- |
 | Up, Down | Move one file |
-| Ctrl with Up, Down | Move a page |
+| Ctrl with Up, Down | Move a page: 4 files on the LCD, 6 on the GLCD, 22 on the VDP |
 | Ctrl with Left, Right | First or last file |
-| Tab | Switch panels and show both volumes briefly |
+| Tab | Switch panels and show both volumes, briefly on the LCD |
 | Left, Right | Select a panel and show its volume again |
 | Space | Toggle a mark and advance |
 | Shift with Up, Down | Extend or shrink a marked range |
