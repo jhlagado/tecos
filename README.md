@@ -1,21 +1,33 @@
 # Commander
 
-Commander shows one of two file panels on the 20 × 4 LCD. A hollow
-triangle points to the current file and fills in when the file is
-marked. Each row shows the full filename and the space used in
+Commander has two file panels. A display of 40 columns or more shows
+both, and a narrower one shows the active panel alone.
+
+On the 20 × 4 LCD a hollow triangle points to the current file and
+fills in when the file is marked. Each row shows the full filename and the space used in
 128-byte records. Large sizes appear in K. Each panel keeps its own
 cursor, scroll position and marks. The right arrow beside a volume
 label shows the active panel, which is the source for a copy or move.
 Press Tab to see the destination.
 
-On the GLCD and the VDP, Commander shows one tall panel of 20-column
-rows down the left of the display: 8 rows on the GLCD and 24 on the VDP
-at 32, 40 and 80 columns. The files fill every row but the last two.
-The bottom row always shows both volumes, with `>` on the active one,
-or a note after an operation. The cursor shows as `>`, a mark as `*`
-and a marked file under the cursor as `>*`. Questions, prompts, the
-volume picker, Help, the viewer and the editor use the top four rows,
-as on the LCD, and the whole panel returns when they close.
+On the GLCD and the VDP at 32 columns, Commander shows one tall panel
+of 20-column rows down the left of the display: 8 rows on the GLCD and
+24 on the VDP. The files fill every row but the last two. The bottom row
+always shows both volumes, with `>` on the active one, or a note after
+an operation. The cursor shows as `>`, a mark as `*` and a marked file
+under the cursor as `>*`. Questions, prompts, the volume picker, Help,
+the viewer and the editor use the top four rows, as on the LCD, and the
+whole panel returns when they close.
+
+The VDP at 40 and 80 columns shows both panels side by side, each 20
+columns wide and 24 rows tall with its own volume on the bottom row. At
+40 columns they fill the width. At 80 columns they sit at columns 10 to
+29 and 50 to 69, counting from 0. The active panel has `>` at its cursor
+and on its volume, and the other shows `-` at its cursor. Tab moves
+between them. A note after an operation shows on the active panel's
+bottom row, and questions, prompts, the picker, Help, the viewer and the
+editor use the top four rows of the left panel's columns. Both
+directories are read at the start, which takes longer on a full volume.
 
 On the serial terminal, which has no display, `CMDR` says so and
 returns to the prompt. Use SHELL there.
@@ -57,7 +69,7 @@ card images.
 | Up, Down | Move one file |
 | Ctrl with Up, Down | Move a page: 4 files on the LCD, 6 on the GLCD, 22 on the VDP |
 | Ctrl with Left, Right | First or last file |
-| Tab | Switch panels and show both volumes, briefly on the LCD |
+| Tab | Switch panels, and on one panel show both volumes, briefly on the LCD |
 | Left, Right | Select a panel and show its volume again |
 | Space | Toggle a mark and advance |
 | Shift with Up, Down | Extend or shrink a marked range |
@@ -159,6 +171,7 @@ after Commander has come back and been left again.
 ## Copying and moving
 
 1. Press Tab, choose the destination with F7 and check its contents.
+   With both panels on screen the destination is the one marked `-`.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
 3. Press F5 to copy or F6 to move. It starts at once and shows the
