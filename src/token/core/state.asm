@@ -28,8 +28,6 @@ SaveAt:   DW    0
 ; The state of RND goes on from one run
 ; to the next.
 Seed:     DW    $1234,$5A4A
-; Nonzero if the program needs maths.
-UseMath:  DB    0
 Builder:  DB    "BASEC "
 DocName:  DB    "Untitled$"
           DS    6
@@ -66,10 +64,6 @@ launch:
   ld de,KeepAt
   ld bc,RunLen
   ldir
-  ld hl,MathMem+MathLen-1
-  ld de,MathsOrg+MathLen-1
-  ld bc,MathLen
-  lddr
   ld hl,KeepTop
   ld de,EditOrg
   ld bc,EditLen

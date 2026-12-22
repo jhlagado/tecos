@@ -1,12 +1,10 @@
 ; The two phases. The editor part and the
-; interpreter part run at one address, and
-; the maths functions above the stack of
-; the interpreter. While the program is
-; small enough for the other part to wait
-; in memory, the two change places and no
-; card is needed. Otherwise a part loads
-; from BASE.COM over the other, and the
-; maths only for a program that uses them.
+; interpreter part run at one address.
+; While the program is small enough for
+; the other part to wait in memory, the
+; two change places and no card is needed.
+; Otherwise a part loads from BASE.COM
+; over the other.
 
 ; Each part starts with this stamp of the
 ; whole build, then its table of jumps.
@@ -17,9 +15,7 @@ Stamp:    DS    4
 ; its address.
 RunPart:  DB    0,RunRec,RunCnt
           DW    RunOrg
-MathPart: DB    0,MathRec,MathCnt
-          DW    MathsOrg
-EditPart: DB    1,0,EditCnt
+EditPart: DB    0,EditRec,EditCnt
           DW    EditOrg
 ; The drive BASE came from, 1 for A, and
 ; the name. The start fills in the drive,
@@ -32,12 +28,13 @@ LdMsg:    DB    13,10
           DB    "Cannot load "
           DB    "BASE.COM",13,10
           DB    "Program kept. Key "
-          DB    "to retry",13,10
+          DB    "retries, Esc "
+          DB    "leaves",13,10
           DB    "A removed card "
-          DB    "needs a reset,"
+          DB    "needs a reset"
           DB    13,10
-          DB    "which loses the "
-          DB    "program$"
+          DB    "Esc or reset loses"
+          DB    " the program$"
 
 ; Run with the interpreter that waits in
 ; memory.
@@ -53,19 +50,13 @@ goPart:
 ; Load the interpreter and run. If the
 ; file cannot be used, the editor is still
 ; there to say so, or comes back from
-; where it was copied. The maths load
-; first, as they do not go over it. Only
-; if there is no room for the copy can a
-; card that fails part way leave no part
-; whole. Then the core asks until it
-; loads.
+; where it was copied. Only if there is no
+; room for the copy can a card that fails
+; part way leave no part whole. Then the
+; core asks for a key until it loads. Esc
+; leaves BASE.
 goRun:
   ld sp,LdStack
-  ld hl,MathPart
-  ld a,(UseMath)
-  or a
-  call nz,ldTry
-  jp c,noRun
   ld a,(SaveAt+1)
   or a
   jr z,goLoad
@@ -129,7 +120,8 @@ swByte:
   ret
 
 ; Load the part whose entry is at HL, or
-; ask for a key until it loads. The
+; ask for a key until it loads. Esc leaves
+; for the shell instead. The
 ; program, its names and the clipboard
 ; stay in memory all the while. A load may
 ; stop part way, so all that this uses is
@@ -145,6 +137,8 @@ ldAgain:
   ld c,9
   call 5
   call edKey
+  cp 27
+  jp z,0
   pop hl
   jr ldPart
 

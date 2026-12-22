@@ -1,6 +1,6 @@
 // The build must refuse a call from one part of BASE.COM into another
 // that is not on the list, a listed name that nothing uses, a table of
-// jumps out of order and a part too long for its extent.
+// jumps out of order and an interpreter too long for its extent.
 // node tools/res-parts.mjs TAS TAS.COM
 import assert from 'node:assert/strict'
 import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
@@ -15,7 +15,6 @@ const planted=[
   ['run/bzcall.asm','  jp pDraw\n',/run PDRAW is in edit/],
   ['run/bzcall.asm','Widow: DW pRun\n',/run PRUN is in edit/],
   ['core/shared.asm','  call expr\n',/core EXPR is in run/],
-  ['run/bzfn.asm','  ld de,mfFrac\n  call mfRun\n',/run MFRUN is in maths/],
   ['run/part.asm',[/(  jp runCall.*\n)(  jp getMore.*\n)/,'$2$1'],/run table of jumps/],
   ['run/part.asm',[/  jp brStop.*\n/,''],/run table of jumps/],
   ['edit/part.asm',[/  jp edNoRun.*\n/,''],/edit table of jumps/]
@@ -33,8 +32,7 @@ for(const [file,text,want] of planted){
     assert.match(r.stderr,want)
   }finally{rmSync(dir,{recursive:true,force:true})}
 }
-const size={core:1300,run:12000,maths:1300,edit:8600,boot:250}
+const size={core:1300,run:13300,edit:8600,boot:250}
 places(size)
-assert.throws(()=>places({...size,run:15000}),/first extent/)
-assert.throws(()=>places({...size,edit:16385}),/second extent/)
+assert.throws(()=>places({...size,run:15100}),/first extent/)
 console.log('Planted faults refused '+planted.length+', '+crossings.length+' on the list')

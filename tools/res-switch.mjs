@@ -2,7 +2,7 @@
 // missing, changed or unreadable BASE.COM, a retry, and what must outlive a
 // run. After every failure the document saves byte for byte and the clipboard
 // is whole. Nothing may write over the part that waits.
-// node tools/res-switch.mjs TECOS [shape|grow|run|return|ends|drive|card] [CASE]
+// node tools/res-switch.mjs TECOS [shape|grow|run|return|again|save|ends|drive|card] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,cursorRow,watchIndex,watchKept} from './res-boot.mjs'
@@ -12,32 +12,32 @@ const part=n=>!only||only===n
 const s=JSON.parse(read(map)),on=at(com,map),base=read(com)
 // Copies of BASE.COM with one byte of a part's stamp changed.
 const spoil=address=>{const b=Buffer.from(base);b[address-256]^=255;return b}
-const partAt={run:256+128*base[s.RUNPART-256+1],maths:256+128*base[s.MATHPART-256+1],edit:256+16384}
+const partAt={run:256+128*base[s.RUNPART-256+1],edit:256+128*base[s.EDITPART-256+1]}
 const rows=['10 REM first','20 INPUT A','30 PRINT "SUM";A+1','40 PRINT 1/0','50 REM last']
 const maths=['10 REM first','20 INPUT A','30 PRINT "ROOT";SQR(A)','40 PRINT 1/0','50 REM last']
 // A run finds the clipboard, below the names, at one of these addresses.
 // From KEEPTOP both parts stay in memory. Below it the card loads each part,
 // and the editor comes back from a load that fails while there is room to
-// copy it: from SAFE for a program without maths and from SAFEM with. In
-// BARE there is none.
-const SAFE=s.RUNIDLE+s.SWAPLEN,SAFEM=s.MATHTOP+s.SWAPLEN,LOADED=s.KEEPTOP-1500,BARE=SAFE-600
-assert(BARE>s.MATHTOP+100&&SAFEM<LOADED)
+// copy it, from SAFE. In BARE there is none.
+const SAFE=s.RUNIDLE+s.SWAPLEN,LOADED=s.KEEPTOP-1500,BARE=SAFE-600
+assert(BARE>s.RUNFOOT+100&&SAFE<LOADED)
 const e=await codec(process.argv[2],com,map)
 const pad=(...a)=>padded(e,...a)
-const note=/Cannot load BASE\.COM/,retry=/Key to retry\s+A removed card needs a reset,\s+which loses the program$/
+const note=/Cannot load BASE\.COM/,retry=/Key retries, Esc leaves\s+A removed card needs a reset\s+Esc or reset loses the program$/
 
 function session(lines,start={}) {
   const doc=Buffer.from(lines.join('\r')+'\x1a')
   const {m,disk}=boot({'BASE.COM':base,'P.BAS':doc,...start.files,...start.build?{'BASEC.COM':read('dist/BASEC.COM'),'BASEC.RTL':read('dist/BASEC.RTL')}:{},...Object.fromEntries(Object.entries(partAt).map(([n,p])=>[n.toUpperCase()+'.BAD',spoil(p)]))},start.drive)
   if(start.drive)m.command(start.drive+':')
   watchIndex(m,s,on)
-  const runs=watchKept(m,s,on),sdread=m.sym('SDREAD')
+  const runs=watchKept(m,s,on),sdread=m.sym('SDREAD'),sdwrite=m.sym('SDWRITE')
   const word=p=>m.read(p)+256*m.read(p+1)
   // Card transfers fail from the COUNTth on, as they do with no card.
   let fault=null
   const step=m.step.bind(m)
   m.step=()=>{
     if(m.pc===sdread)t.reads++
+    if(m.pc===sdwrite)t.writes++
     if(fault&&m.pc===m.sym(fault.entry)&&fault.count--<=0){
       fault.count=0;fault.hits++
       m.cpu.cpu.a=5;m.cpu.cpu.pc=m.sym('SDFAIL')
@@ -47,7 +47,7 @@ function session(lines,start={}) {
     if(t.failed)assert(m.pc<s.RUNORG||m.pc>=s.RUNFOOT,'runs in a part that is not whole')
     return step()
   }
-  const t={m,disk,word,from:0,reads:0,runs,
+  const t={m,disk,word,from:0,reads:0,writes:0,runs,
     both:()=>m.read(s.BASE+1)===s.KEEPTOP>>8,
     // The program, as it lies in memory, and what a run would find.
     program:()=>Buffer.from(Array.from({length:word(6)-word(s.MEMTOP)},(_,i)=>m.read(word(s.MEMTOP)+i))).toString('hex'),
@@ -171,13 +171,11 @@ if(part('run'))for(const [what,size,width,want] of [['clip below the variables',
 // least that a copy needs and one byte less.
 if(part('run'))for(const [what,lines,want,count,safe] of [
   ['copied, first sector',rows,LOADED,1,true],['copied, part way',rows,LOADED,8,true],['copied, last sector',rows,LOADED,-1,true],
-  ['least copy',rows,SAFE,-1,true],['one short of a copy',rows,SAFE-1,8,false],['no copy',rows,BARE,-1,false],
-  ['maths, least copy',maths,SAFEM,-1,true],['maths, one short',maths,SAFEM-1,8,false]
+  ['least copy',rows,SAFE,-1,true],['one short of a copy',rows,SAFE-1,8,false],['no copy',rows,BARE,-1,false]
 ]){
   if(pick&&pick!==what)continue
   const t=session(pad(lines,want)),before=t.program()
   assert.equal(t.place(),want,what)
-  // The interpreter starts after the maths part.
   const loading=()=>t.reach('GOLOAD',what)
   let n=count
   t.key('\x12');loading()
@@ -191,8 +189,8 @@ if(part('run'))for(const [what,lines,want,count,safe] of [
   t.fail(n)
   if(safe){
     assert.match(t.edit(what),note,what)
-    assert.doesNotMatch(t.text(),/retry/,what)
-    const file=base.subarray(16384,16384+s.SWAPLEN),own=[s.WANTCOL,s.WDCNT]
+    assert.doesNotMatch(t.text(),/retries/,what)
+    const file=base.subarray(partAt.edit-256,partAt.edit-256+s.SWAPLEN),own=[s.WANTCOL,s.WDCNT]
     file.forEach((b,i)=>assert(b===t.m.read(s.EDITORG+i)||own.includes(s.EDITORG+i),what+' editor at '+i))
     t.mend();t.key(' ');t.edit(what+' page')
     assert.equal(t.program(),before,what)
@@ -207,21 +205,6 @@ if(part('run'))for(const [what,lines,want,count,safe] of [
     t.mend();t.key(' ')
   }
   finish(t,what,lines===maths?/ROOT 3/:/SUM 10/);done()
-}
-// The maths part is missing, changed or unreadable. It loads first, so the
-// editor is still there, with or without room for a copy.
-if(part('run'))for(const want of [LOADED,BARE])for(const kind of ['maths missing','maths changed','maths unreadable','maths part way']){
-  const what=kind+(want===BARE?', no copy':'')
-  if(pick&&pick!==what)continue
-  const t=session(pad(maths,want))
-  if(kind==='maths missing')t.put(null)
-  if(kind==='maths changed')t.put('maths')
-  t.key('\x12')
-  if(/unreadable|way/.test(kind)){t.reach('GORUN',what);t.fail(kind==='maths unreadable'?0:2)}
-  assert.match(t.edit(what),note,what)
-  if(/unreadable|way/.test(kind))t.mend();else t.put('good')
-  t.key(' ');t.edit(what+' page');t.same(what)
-  t.key('\x12');finish(t,what,/ROOT 3/);done()
 }
 // The editor cannot be loaded after the run.
 if(part('return'))for(const what of ['return missing','return changed','return unreadable','return part way']){
@@ -280,7 +263,7 @@ if(part('card')){
   for(const card of [null,image]){
     if(card)t.m.swapCard(card)
     t.key('\x12');assert.match(t.edit(what),note,what)
-    assert.doesNotMatch(t.text(),/retry/,what)
+    assert.doesNotMatch(t.text(),/retries/,what)
     t.key(' ');t.edit(what+' page')
     t.key('\x13');t.edit(what+' save')
     t.key('OUT.BAS\r');assert.match(t.edit(what+' saved'),/FILE I\/O/,what)
@@ -304,6 +287,138 @@ if(part('card')){
   t.m.runUntil(()=>t.m.ready(),200e6,'reset')
   assert.deepEqual(t.disk.verify(),[],what);done()
 }
+// Esc gives up instead, and the shell answers.
+if(part('card')){
+  const t=session(pad(rows,BARE)),what='Esc at the message'
+  t.key('\x12');t.says(what+' question',/\? $/)
+  t.put(null)
+  t.key('9\r');t.says(what,retry)
+  t.failed=true
+  t.key('\x1b')
+  t.m.runUntil(()=>{t.failed&&=t.m.pc!==0;if(t.m.pending?.length)t.m.pumpInput();return t.m.ready()},400e6,what)
+  assert.match(t.m.command('CD A:BASIC'),/A:BASIC>$/,what)
+  assert.deepEqual(t.disk.verify(),[],what);done()
+}
+// The interpreter that waited in memory starts afresh. The first run leaves
+// a trap set, a function half done, output on a file or a Break, and the
+// second takes the other branch. SPOIL fills all that a run may change with
+// rubbish before the second.
+if(part('again')){
+  const cases=[
+    ['trap',['10 INPUT A:IF A=2 THEN 40','20 ON ERROR GOTO 60','30 END','40 PRINT 1/0','60 PRINT "TRAP"'],/^(?!.*ERROR).*/s,/DIVISION BY ZERO ERROR IN 40/],
+    ['function',['10 INPUT A:IF A=2 THEN 40','20 DEF FNA(X)=1/X','30 PRINT FNA(0)','40 ON ERROR GOTO 60','50 PRINT 1/0','60 PRINT "TRAP";ERL'],/ZERO ERROR IN 30/,/TRAP 50/],
+    ['break in a function',['10 INPUT A:IF A=2 THEN 60','20 DEF FNA(X)=FNB(X)+1','30 DEF FNB(X)=X+1','40 X=FNA(X):GOTO 40','60 ON ERROR GOTO 80','70 PRINT 1/0','80 PRINT "TRAP";ERL'],/Break in 40/,/TRAP 70/],
+    ['file',['10 INPUT A:IF A=2 THEN 40','20 OPEN 1,"O.DAT","W"','30 PRINT#1,"X":GOTO 30','40 PRINT "SCREEN"'],/Break in 30/,/SCREEN/]
+  ]
+  for(const [name,lines,first,second] of cases)for(const size of [0,LOADED])for(const spoil of [false,true]){
+    const what=name+(size?', loaded':', kept')+(spoil?', spoilt':'')
+    if(pick&&pick!==what)continue
+    const t=session(pad(lines,size))
+    t.key('\x12');t.says(what+' question',/\? $/)
+    t.key('1\r')
+    if(/Break/.test(first)){
+      // The program reads no key, so give it a second.
+      const from=t.m.cycles
+      t.m.runUntil(()=>{if(t.m.pending?.length)t.m.pumpInput();return t.m.cycles-from>4e6},8e6,what)
+      for(const [r,c] of [[0,1],[4,6]])t.m.tec1g.applyMatrixKey(r,c,true)
+      t.reach('BRSTOP',what)
+      for(const [r,c] of [[0,1],[4,6]])t.m.tec1g.applyMatrixKey(r,c,false)
+    }
+    assert.match(t.edit(what),first,what)
+    t.key(' ');t.edit(what+' page')
+    if(spoil)for(let a=s.RUNWORK;a<s.RUNFOOT;a++)if(!size)t.m.write(a,0xa5)
+    t.key('\x12');t.says(what+' second question',/\? $/)
+    t.key('2\r');assert.match(t.edit(what+' second'),second,what)
+    t.key(' ');t.edit(what+' second page')
+    assert.deepEqual([t.runs.kept,t.runs.loaded],size?[0,2]:[2,0],what)
+    t.same(what);done()
+  }
+}
+// A console of more rows than PkLens has room for is used as one of 24.
+if(part('again')&&!pick){
+  const t=session(Array.from({length:40},(_,i)=>i+1+' REM')),what='30 rows'
+  const step=t.m.step
+  t.m.step=()=>{if(on(t.m,'PSIZE'))t.m.cpu.cpu.h=30;return step()}
+  t.key('\x13');t.edit(what);t.key('\r');t.edit(what)
+  assert.equal(t.m.read(s.HEIGHT),24,what);done()
+}
+// A changed program is saved before a run that needs the card, and under its
+// name. If it is not saved it does not run, and the editor is as it was. With
+// both parts in memory nothing is saved, nor is a program without changes.
+if(part('save')){
+  const file=(t,name)=>t.disk.list().some(f=>f.name===name)?Buffer.from(t.disk.read(name)).toString('latin1').split('\x1a')[0].replace(/\r\n/g,'\r').replace(/\r$/,''):null
+  // Change the first row, and leave it or stay in it.
+  const change=(t,leave)=>{
+    t.key('\x1b[F');t.edit('end');t.key('!'+(leave?'\x1b[B':''));t.edit('changed')
+    t.lines=[t.lines[0]+'!',...t.lines.slice(1)]
+    assert.equal(t.m.read(s.DIRTY),1)
+  }
+  const start=(size,what,changed=true,leave=false)=>{
+    const t=session(pad(rows,size));t.old=t.lines.join('\r')
+    if(changed)change(t,leave)
+    t.written=t.writes
+    return t
+  }
+  for(const [what,size,changed,leave] of [['changed',LOADED,true,true],['changed, still in the row',LOADED,true,false],['changed, no copy',BARE,true,true],
+    ['unchanged',LOADED,false],['kept, changed',0,true,true],['kept, unchanged',0,false]]){
+    if(pick&&pick!==what)continue
+    const t=start(size,what,changed,leave),saves=changed&&!!size
+    t.key('\x12');t.says(what+' question',/\? $/)
+    if(saves)assert.match(t.text(),/Save: P\.BAS/,what);else assert.doesNotMatch(t.text(),/Save/,what)
+    assert.equal(t.writes>t.written,saves,what+' writes')
+    assert.equal(file(t,'P.BAS'),saves?t.lines.join('\r'):t.old,what)
+    t.key('9\r');t.edit(what);t.key(' ');t.edit(what+' page')
+    assert.equal(t.m.read(s.DIRTY),changed&&!size?1:0,what)
+    t.same(what);done()
+  }
+  // Refused saves: the run does not start.
+  const refused=(t,what)=>{
+    assert.deepEqual([t.runs.kept,t.runs.loaded],[0,0],what)
+    assert.equal(t.m.read(s.DIRTY),1,what)
+    assert.equal(file(t,'P.BAS'),t.old,what)
+    assert.equal(t.clip(),t.held,what)
+  }
+  for(const [what,ruin] of [['save fails',t=>t.fail(0,'SDWRITE')],['save fails part way',t=>t.fail(6,'SDWRITE')],['card out before Run',t=>t.m.swapCard(null)]]){
+    if(pick&&pick!==what)continue
+    const t=start(LOADED,what),before=()=>t.program()
+    ruin(t);t.key('\x12')
+    assert.match(t.edit(what),/FILE I\/O/,what)
+    t.key(' ');t.edit(what+' page')
+    refused(t,what)
+    const whole=before()
+    if(/out/.test(what)){t.key('\x12');assert.match(t.edit(what+' again'),/FILE I\/O/,what);t.key(' ');t.edit(what+' page');refused(t,what);assert.equal(before(),whole)}
+    else{
+      // The part of a file that a fault left is in the way of its name, as for
+      // any save, so save under another.
+      t.mend()
+      if(/way/.test(what))t.same(what+' elsewhere')
+      t.key('\x12');finish(t,what+' mended',/SUM 10/)
+    }
+    done()
+  }
+  // The name that a title has before the first save.
+  if(!pick||pick==='untitled'){
+    const what='untitled',t=start(LOADED,what)
+    Buffer.from('Untitled$').forEach((b,i)=>t.m.write(s.DOCNAME+i,b))
+    t.key('\x12');assert.match(t.edit(what),/Save: $/,what)
+    t.key('\r');t.edit(what+' cancelled');refused(t,what)
+    t.key('\x12');t.edit(what+' again');t.key('NEW.BAS\r')
+    t.says(what+' question',/\? $/)
+    assert.equal(file(t,'NEW.BAS'),t.lines.join('\r'),what)
+    assert.equal(file(t,'P.BAS'),t.old,what)
+    t.key('9\r');t.edit(what+' end');t.key(' ');t.edit(what+' page')
+    assert.match(t.m.screen()[0],/^ ?NEW\.BAS/,what);t.same(what);done()
+  }
+  // The card goes during the run. The changes are on it.
+  if(!pick||pick==='card out during the run'){
+    const what='card out during the run',t=start(LOADED,what)
+    t.key('\x12');t.says(what+' question',/\? $/)
+    t.m.swapCard(null)
+    t.key('9\r');t.says(what,retry)
+    assert.equal(file(t,'P.BAS'),t.lines.join('\r'),what)
+    assert.deepEqual(t.disk.verify(),[],what);done()
+  }
+}
 // A program leaves another drive or user area selected. The editor loads,
 // saves where it did before and finds the compiler.
 if(part('drive'))for(const [what,call,start] of [
@@ -320,8 +435,8 @@ if(part('drive'))for(const [what,call,start] of [
   if(!size&&!/drive B|both/.test(what))continue
   const t=session(pad(['10 REM first','20 DEF CALL BD=5',call?call.map(c=>'CALL BD,'+c).join(':').replace(/^/,'30 '):'30 POKE 80,2','40 PRINT "SUM 1"','50 REM last'],size),{...start,build:true})
   t.key('\x12')
-  t.until(()=>/to retry/i.test(t.text())||/\[Edit\]$/.test(t.text()),what)
-  assert.doesNotMatch(t.text(),/retry/i,what)
+  t.until(()=>/Key retries/.test(t.text())||/\[Edit\]$/.test(t.text()),what)
+  assert.doesNotMatch(t.text(),/retries/,what)
   t.edit(what);t.key(' ');t.edit(what+' page')
   t.same(what)
   t.key('\x12');assert.match(t.edit(what+' again'),/SUM 1/,what)

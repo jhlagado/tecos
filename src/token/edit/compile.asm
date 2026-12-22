@@ -12,23 +12,7 @@ bcLaunch:
   call ioFind
   ld de,BcMiss
   jp z,edError
-  ld hl,DocName
-  ld a,(DocName+1)
-  cp 'n'         ; mixed-case Untitled
-  jr nz,bcNamed
-  ld de,SaveMsg
-  call edName
-  jr bcType
-bcNamed:
-  ld a,'$'
-  ld bc,15
-  cpir
-  ld a,14
-  sub c
-  ld b,a
-  ld hl,DocName
-  call ioName
-bcType:
+  call docFile
   ld hl,FileFCB+9
   ld de,BasType
   ld b,3

@@ -89,8 +89,8 @@ export function watchIndex(m,s,on){
   return seen
 }
 
-// While both parts are in memory, fail on any write to the maths and to the
-// one that waits: the interpreter while editing and the editor during a run.
+// While both parts are in memory, fail on any write to the one that waits:
+// the interpreter while editing and the editor during a run.
 // What moves the parts or loads them may write there. Return the counts of
 // runs that found the interpreter in memory and that went to the card. ON
 // tells the editor from a compiler with other code at the same address.
@@ -106,15 +106,24 @@ export function watchKept(m,s,on){
     if(pc===0||pc===256||pc===5&&m.cpu.cpu.c===47)seen.mode=null
     else if(names.has(pc)&&on(m,names.get(pc))){
       seen.mode=marks.get(pc)
+      if(pc===s.EDBACK&&held())for(let i=4;i<s.RUNEND-s.RUNORG;i++){
+        const a=s.RUNORG+i
+        if(!own.slice(1).some(([p,n])=>a>=p&&a<p+n)&&m.read(s.KEEPAT+i)!==image[from+i])throw Error('the interpreter changed at '+a.toString(16))
+      }
       if(pc===s.GOKEPT)seen.kept++
       if(pc===s.GORUN)seen.loaded++
     }
     return step()
   }
+  // A run writes nothing in the interpreter but the restart vectors, which it
+  // swaps, two words and the cells of the maths, all written before each use. So the part is good
+  // for the next run, however this one ends.
+  const own=[[s.RSTTAB,15],[s.BYTENUM,2],[s.XCCELL,2],[s.MVBASE,32]]
+  const image=readFileSync('build/packed.com'),from=128*image[s.RUNPART-256+1]
   hardware.memWrite=(a,v)=>{
-    // The maths part has eight cells of its own, written before use.
-    const cells=seen.mode==='run'&&a>=s.MVBASE&&a<s.MVBASE+32
-    if(seen.mode&&!cells&&a>=s.RUNFOOT&&a<(seen.mode==='edit'?s.KEEPTOP:s.KEEPAT+s.SWAPLEN)&&held())
+    if(seen.mode==='run'&&a>=s.RUNORG&&a<s.RUNEND&&!own.some(([p,n])=>a>=p&&a<p+n))
+      throw Error('write of '+v+' at '+a.toString(16)+' in the interpreter, from '+m.pc.toString(16))
+    if(seen.mode&&a>=s.RUNFOOT&&a<(seen.mode==='edit'?s.KEEPTOP:s.KEEPAT+s.SWAPLEN)&&held())
       throw Error('write of '+v+' at '+a.toString(16)+' over the part that waits, from '+m.pc.toString(16)+' in '+seen.mode)
     return write(a,v)
   }

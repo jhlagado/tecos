@@ -9,7 +9,7 @@ const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','
 const base=readFileSync('build/packed.com')
 const report={
   bytes:base.length,sha256:createHash('sha256').update(base).digest('hex'),
-  editor:s.FOOT-256,interpreter:s.RUNFOOT-256,maths:s.MATHSEND-s.MATHSORG,stack:s.BZSTKTOP-s.BZSTACK,
+  editor:s.FOOT-256,interpreter:s.RUNFOOT-256,stack:s.BZSTKTOP-s.BZSTACK,
   foot:s.FOOT,workloads:{}
 }
 // Measure every row independently in the same native scanner.

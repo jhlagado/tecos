@@ -393,7 +393,13 @@ pTitle:
   or a
   jr nz,pSize
   ld hl,$1850
+; PkLens has room for 24 rows.
 pSize:
+  ld a,24
+  cp h
+  jr nc,pSizeOk
+  ld h,a
+pSizeOk:
   dec l
   ld (Width),hl
   ret
@@ -803,26 +809,17 @@ pRun:
 ; The clipboard waits below the names and
 ; the strings start below it. If it clears
 ; what KeepTop bounds, the editor stays in
-; memory during the run, and the maths with
-; it, below the cells. If not, the cells
-; start above the stack, or above the
-; maths part, a whole number of records.
+; memory during the run, below the cells.
+; If not, they start above the stack.
   call pClipLen
   ld hl,(MemTop)
   sbc hl,bc
   push hl
   ld de,KeepTop
   sbc hl,de
-  ld a,255
   ld hl,KeepAt+SwapLen
-  jr nc,pBoth
-  ld a,(UseMath)
-  or a
+  jr nc,pStart
   ld hl,RunFoot
-  jr z,pStart
-  ld hl,MathTop
-pBoth:
-  ld (UseMath),a
 pStart:
   ld (ClipAt),hl
 
@@ -837,6 +834,15 @@ pStart:
   ex de,hl
   sbc hl,de
   jp c,pNoRoom
+
+; A changed program is saved before a run
+; without the editor in memory, as the card
+; may fail before the run ends. If it is
+; not saved, it does not run.
+  ld a,(ClipAt+1)
+  cp HIGH(RunFoot)
+  ld a,(Dirty)
+  call z,pRunSave
   call pClipLen
   pop de
   ld (Clip),de
@@ -919,11 +925,6 @@ pFramed:
   or a
   sbc hl,de
   ld de,RunIdle
-  ld a,(UseMath)
-  or a
-  jr z,pAside
-  ld de,MathTop
-pAside:
   sbc hl,de
   add hl,de
   jr nc,pSaveAt
@@ -934,6 +935,18 @@ pStay:
 pSaveAt:
   ld (SaveAt),hl
   jp goRun
+
+; Save the program if A is not 0, showing
+; its name. An untitled one asks for it.
+pRunSave:
+  or a
+  ret z
+  ld de,SaveMsg
+  call pNote
+  ld de,DocName
+  call edMsg
+  call docFile
+  jp saveDoc
 
 ; DE where the cells start, BC where those
 ; of strings start and HL where they end.

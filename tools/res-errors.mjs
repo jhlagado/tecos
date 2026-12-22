@@ -79,9 +79,9 @@ if(part==='texts') {
   // Zeroing the cells passes their end by two bytes. A variable has a cell of
   // four bytes and a name of four. Run refuses a program whose cells do not
   // fit before it loads anything.
-  const top=s.MATHTOP-s.FOOT+2,low=edge+2
+  const low=edge+2
   const runs=[['full',40,''],['one short',low-1,''],['just runs',low,''],
-    ['maths one short',top-1,';SQR(4)'],['maths just runs',top,';SQR(4)'],
+    ['maths one short',low-1,';SQR(4)'],['maths just runs',low,';SQR(4)'],
     ['cells one short',low+3,';A',4],['cells just runs',low+4,';A',4]]
   runs.forEach(([name,free,more,names],i)=>{
     texts[name]=fill('1 PRINT "HI"'+more,free,names)

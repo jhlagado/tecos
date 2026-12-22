@@ -43,6 +43,24 @@ edRoom:
   jp z,edShow
   jp ioName
 
+; Fill the control block with the name of
+; the document, or ask for one if it is
+; untitled.
+docFile:
+  ld hl,DocName
+  ld a,(DocName+1)
+  cp 'n'         ; mixed-case Untitled
+  ld de,SaveMsg
+  jr z,edName
+  ld a,'$'
+  ld bc,15
+  cpir
+  ld a,14
+  sub c
+  ld b,a
+  ld hl,DocName
+  jp ioName
+
 ; Keep the document name separately
 ; from BASIC's reusable file slot.
 ; HL points to the successful FCB.

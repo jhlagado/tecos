@@ -25,7 +25,7 @@ const expand=(folder,file)=>read(`src/token/${folder}/${file}`,'latin1').split('
   if(!m)return [l]
   return readdirSync('src/token/'+folder).includes(name)?expand(folder,name):[]
 })
-for(const p of parts.filter(p=>['core','run','maths'].includes(p.name))){
+for(const p of parts.filter(p=>['core','run'].includes(p.name))){
   let block=add('('+p.name+')'),open=false,stack=false,runsOn=true
   for(let line of expand(p.folder,p.root)){
     line=line.replace(/"[^"]*"/g,'""').replace(/;.*/,'').toUpperCase()

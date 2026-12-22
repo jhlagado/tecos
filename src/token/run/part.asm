@@ -23,6 +23,7 @@
 %include "STRINGS.ASM"
 %include "ARRAYS.ASM"
 %include "WORDS.ASM"
+%include "MATHS.ASM"
 %include "BZEXEC.ASM"
 %include "BZEXPR.ASM"
 %include "BZINT.ASM"

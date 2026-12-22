@@ -12,8 +12,8 @@ function image(com,map) {
   const m=Buffer.from(z.hardware.memory.buffer),c=z.cpu
   const file=read(com)
   m.set(file,256)
-  // The interpreter and the maths functions lie where the loader puts them.
-  if(s.EDITMEM)for(const [at,rec,n] of [[s.RUNORG,s.RUNREC,s.RUNCNT],[s.MATHSORG,s.MATHREC,s.MATHCNT]])m.set(file.subarray(128*rec,128*(rec+n)),at)
+  // The interpreter lies where the loader puts it.
+  if(s.EDITMEM)m.set(file.subarray(128*s.RUNREC,128*(s.RUNREC+s.RUNCNT)),s.RUNORG)
   const hooks={[s.QHOOK]:'quantity',[s.DHOOK]:'division',[s.OHOOK]:'overflow'}
   return {cycles:0,low:0xffff,call(pc,a,x,y=0) {
     m.writeUInt32LE(x,X);m.writeUInt32LE(y,Y)

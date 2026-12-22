@@ -67,34 +67,38 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 33,669 bytes for the
+With the top of memory at B600h, a fresh editor has 33,678 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 31,878 bytes for
-itself, its names, the clipboard and all of those, and 1,408 fewer if it
-uses SQR, powers, logarithms or trigonometry. If the variables do not fit
-beside the program, Run reports Out of memory and stays in the editor.
+there is no single runnable limit. A large program has 30,520 bytes for
+itself, its names, the clipboard and all of those. If the variables do not
+fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
 
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 18,308 bytes together. Run then
+names and the clipboard take no more than 17,005 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
-data of such a program shares what the two leave, from about 2,700 bytes at
+data of such a program shares what the two leave, from about 4,100 bytes at
 that size to about 21,000 for a small program. A program that needs more
 reports OUT OF MEMORY.
 
 BASE keeps only one of them for a larger program and reads the other from
-BASE.COM. Run takes about 1.7 seconds, 1.9 for a program that uses
-the maths functions, and the return about 1.3. All the remaining memory
-is then free for data. Your program and the clipboard stay in memory
-throughout. A program that has just been opened or cut down to size
+BASE.COM. Run takes about 1.9 seconds and the return about 1.3. All the
+remaining memory is then free for data. Your program and the clipboard
+stay in memory throughout. A program that has just been opened or cut down to size
 loads once more before it runs from memory.
+
+Run saves a larger program first if it has changed, under its own name,
+and the title shows `Save:` with the name. An untitled program asks for
+one, and Return alone goes back to the editor. If the save fails, the
+program does not run. A card pulled out during the run then loses no work.
+A smaller program is not saved by Run.
 
 Leave the card in and BASE.COM in place while you edit a larger program.
 If the file is missing, cannot be read or is not the one that BASE was
@@ -106,13 +110,13 @@ Cannot load BASE.COM
 
 Press a key to go on editing. The editor comes back even if the card fails
 part way through the load, as long as the program, its names and the
-clipboard take no more than about 23,492 bytes, or 20,995 with maths. For
-a program above that, or when the run is over, the message can go on:
+clipboard take no more than about 22,147 bytes. For a larger program, or
+when the run is over, the message can go on:
 
 ```
-Program kept. Key to retry
-A removed card needs a reset,
-which loses the program
+Program kept. Key retries, Esc leaves
+A removed card needs a reset
+Esc or reset loses the program
 ```
 
 A key can succeed if the card has stayed in and the fault has passed.
