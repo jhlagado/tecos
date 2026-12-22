@@ -543,6 +543,14 @@ parse:
   or a
   ret
 
+; Z when the names Nm and Tmp are one.
+
+sameNm:
+  ld hl,Nm
+  ld de,Tmp
+  ld b,11
+  jp same
+
 ; Rename Nm to Tmp on IX's volume. CY:
 ; A the note, NC: A NRENAM.
 
@@ -551,10 +559,7 @@ rename:
   ret c
   call wild
   ret c          ; a ? in the old name
-  ld hl,Nm
-  ld de,Tmp
-  ld b,11
-  call same
+  call sameNm
   ld a,NSAME
   scf
   ret z          ; the same name
@@ -584,8 +589,7 @@ rename:
   call srcNm     ; HL: its end record
   call sizeAt
   ret c          ; A: its note
-  ld hl,Tmp
-  call absent
+  call absTmp
   ret c          ; A: its note
 
 .go:

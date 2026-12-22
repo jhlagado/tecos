@@ -216,8 +216,7 @@ start:
 
 .found:
   call dmaDef    ; entries at 0080h
-  ld a,(Term)
-  or a
+  call isTerm
   jr z,.lcd
   call clear
   jr .glyphs     ; the LCD untouched
@@ -347,8 +346,7 @@ leave:
   ld e,0         ; the CCP's mode
   ld c,45
   call BDOS
-  ld a,(Term)
-  or a
+  call isTerm
   jp nz,clear    ; the terminal's
   call cgFree    ; the prior CGRAM
 
@@ -1070,8 +1068,7 @@ drawRow:
   ld hl,(RowPtr)
   cp 6
   jr nz,.one     ; not both
-  ld a,(Term)
-  or a
+  call isTerm
   ld a,6
   jr z,.one      ; the LCD's glyph
   ld (hl),4
@@ -1369,8 +1366,7 @@ cgSave:
 ; hollow triangle and filled triangle.
 
 cgPut:
-  ld a,(Term)
-  or a
+  call isTerm
   ret nz         ; not on the terminal
   ld d,$50
   ld hl,Glyphs
@@ -1400,8 +1396,7 @@ cgFree:
 ; the LCD only.
 
 cgSlots:
-  ld a,(Term)
-  or a
+  call isTerm
   ret nz
 
 cgWrite:

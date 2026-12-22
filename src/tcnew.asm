@@ -63,8 +63,7 @@ newKey:
   jr c,.note
   call volOK     ; CY: A its note
   jr c,.note
-  ld hl,Tmp
-  call absent    ; hidden or unlisted
+  call absTmp    ; hidden or unlisted
   jp nc,edNew
 
 .note:
@@ -125,10 +124,7 @@ twin:
   ret
 
 .dup:
-  ld hl,Nm
-  ld de,Tmp
-  ld b,11
-  call same
+  call sameNm
   ld a,NSAMEF
   scf
   ret z          ; its own name

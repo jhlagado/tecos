@@ -113,8 +113,7 @@ svDo:
   ret c
 
 .tmp:
-  ld hl,Tmp
-  call absent
+  call absTmp
   ret c
   ld a,(NewOn)
   and 2
@@ -553,8 +552,12 @@ del:
   scf
   ret
 
-; NC when name HL is not on Dd. CY: A
-; NEXIST, or NREAD for a failed search.
+; NC when Tmp, or name HL, is not on Dd.
+; CY: A NEXIST, or NREAD for a failed
+; search.
+
+absTmp:
+  ld hl,Tmp
 
 absent:
   call seek

@@ -334,8 +334,7 @@ copy:
   jr nz,.gone
 
 .tmp:
-  ld hl,Tmp
-  call absent
+  call absTmp
   ret c
   jr tryMk
 
@@ -590,9 +589,7 @@ renew:
 
 .mark:
   ld de,(NmEnd)
-  or a
-  sbc hl,de
-  add hl,de
+  call cmpDE
   jr nc,.cur     ; every name
   push hl
   ex de,hl

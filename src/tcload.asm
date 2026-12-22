@@ -66,9 +66,7 @@ edNew:
   ld h,b
   ld l,b
   ld (Len),hl
-  call wsRoom
-  ld (TxtCap),hl
-  ld (TxtEnd),de
+  call txtRoom
   ld a,$81       ; OMEDIT, 1Ah ends it
   ld (Mode),a
   ld a,3         ; edited, not saved
@@ -82,8 +80,15 @@ edNew:
 wsRoom:
   ld hl,(BDOS+1)
   ld de,WsEnd
-  or a
-  sbc hl,de
+  jp subDE
+
+; The same, with the text's capacity
+; and its start set.
+
+txtRoom:
+  call wsRoom
+  ld (TxtCap),hl
+  ld (TxtEnd),de
   ret
 
 ; Open the file named by the 11 bytes
@@ -193,9 +198,7 @@ file:
   pop bc         ; BC: the records
   jr nz,.gone    ; another size
   ld (Recs),bc
-  call wsRoom
-  ld (TxtCap),hl
-  ld (TxtEnd),de ; where text goes
+  call txtRoom   ; where text goes
   ld a,b
   or c
   jp z,.end      ; empty

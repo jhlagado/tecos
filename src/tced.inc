@@ -231,9 +231,7 @@ edRoom:
   ld hl,ViewMsg
   jr z,msgNo     ; viewing
   ld hl,(Tail)
-  ld de,(Gap)
-  or a
-  sbc hl,de      ; the gap's size
+  call subGap    ; the gap's size
   ld b,0
   sbc hl,bc      ; less what is needed
   ret nc
@@ -381,9 +379,7 @@ pgDown:
 
 toHome:
   call gapSt
-  ld de,(Gap)
-  or a
-  sbc hl,de
+  call subGap
   add hl,de
   jr nz,goto     ; the line's start
   ld hl,(Buf)
@@ -391,9 +387,7 @@ toHome:
 
 toEnd:
   call lineEnd
-  ld de,(Tail)
-  or a
-  sbc hl,de
+  call subTail
   add hl,de
   jr nz,goto     ; the line's end
   ld hl,(Lim)
@@ -418,9 +412,7 @@ fastL:
   ld hl,(Gap)
   ld bc,-20
   add hl,bc
-  or a
-  sbc hl,de
-  add hl,de      ; CY: before the line
+  call cmpDE     ; CY: before the line
   jr nc,goto
   ex de,hl
   jr goto
@@ -431,9 +423,7 @@ fastR:
   ld hl,(Tail)
   ld bc,20
   add hl,bc
-  or a
-  sbc hl,de
-  add hl,de      ; CY: before the end
+  call cmpDE     ; CY: before the end
   jr c,goto
   ex de,hl
   jr goto
@@ -452,15 +442,11 @@ toCur:
 ; to just below Tail.
 
 goto:
-  ld de,(Gap)
-  or a
-  sbc hl,de
+  call subGap
   ret z          ; there already
   jr c,.back
   add hl,de      ; HL again
-  ld de,(Tail)
-  or a
-  sbc hl,de
+  call subTail
   ld a,h
   or l
   ret z          ; HL is Tail
@@ -520,9 +506,7 @@ lineSt:
 
 nextLn:
   ld hl,(Lim)
-  ld de,(Tail)
-  or a
-  sbc hl,de
+  call subTail
   ld b,h
   ld c,l         ; BC: bytes after
   ex de,hl       ; HL: Tail
@@ -546,8 +530,29 @@ lineEnd:
   ld a,(Eol)
   ld e,a
   ld d,0
+  jr subDE       ; back over the end
+
+; HL less the gap's start, its end or
+; DE, which each leaves in DE.
+
+subGap:
+  ld de,(Gap)
+  jr subDE
+
+subTail:
+  ld de,(Tail)
+
+subDE:
   or a
-  sbc hl,de      ; back over the end
+  sbc hl,de
+  ret
+
+; HL compared with DE and kept.
+
+cmpDE:
+  or a
+  sbc hl,de
+  add hl,de
   ret
 
 ; HL on from a line start to the column
@@ -736,9 +741,7 @@ fix:
 .rows:
   ld hl,(EdStart)
   ld de,(Top)
-  or a
-  sbc hl,de
-  add hl,de      ; CY: above Top
+  call cmpDE     ; CY: above Top
   jr nc,.find
   ld (Top),hl    ; the top row
   xor a
@@ -749,9 +752,7 @@ fix:
 
 .back:
   ld de,(Top)
-  or a
-  sbc hl,de
-  add hl,de
+  call cmpDE
   jr z,.found    ; HL is Top
   ld a,b
   cp 3

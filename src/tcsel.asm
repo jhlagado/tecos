@@ -32,9 +32,7 @@ range:
   ld l,(ix+PCUR)
   ld h,(ix+PCUR+1)
   ld de,(Anc)
-  or a
-  sbc hl,de
-  add hl,de
+  call cmpDE
   jr c,.mark     ; cursor the lower
   ex de,hl       ; anchor the lower
 

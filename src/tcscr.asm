@@ -46,6 +46,13 @@ pgSet:
   ld (Page),a
   ret
 
+; Z on the LCD, NZ on a terminal.
+
+isTerm:
+  ld a,(Term)
+  or a
+  ret
+
 ; Band A, Scr's four rows, to row A.
 
 bandOut:
@@ -95,8 +102,7 @@ overs:
 
 rowsD:
   ld (OutCol),a
-  ld a,(Term)
-  or a
+  call isTerm
   jr nz,tRows
 
 lcdRows:
@@ -212,8 +218,7 @@ PanCh     EQU   GlyTx+4
 
 curAt:
   ld d,a
-  ld a,(Term)
-  or a
+  call isTerm
   jr z,lcdAt
   ld a,(CurOn)
   cp $0E
@@ -243,8 +248,7 @@ lcdAt:
 ; to BIOS CONOUT. Keeps IX.
 
 clear:
-  ld a,(Term)
-  or a
+  call isTerm
   ret z
   push ix
   ld c,FF
@@ -278,8 +282,7 @@ curHide:
 
 curMode:
   ld (CurOn),a
-  ld a,(Term)
-  or a
+  call isTerm
   ret nz
   ld a,(CurOn)
 

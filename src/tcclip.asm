@@ -41,9 +41,7 @@ curOff:
 
 subBuf:
   ld de,(Buf)
-  or a
-  sbc hl,de
-  ret
+  jp subDE
 
 ; The lines selected before this key,
 ; or the cursor's line. The gap moves
@@ -60,9 +58,7 @@ span:
   ld l,e         ; one line
 
 .two:
-  or a
-  sbc hl,de
-  add hl,de
+  call cmpDE
   jr c,.lo       ; HL first, DE last
   ex de,hl
 
@@ -95,9 +91,7 @@ delSpan:
   call span
 
 cutAt:
-  ld de,(Gap)
-  or a
-  sbc hl,de
+  call subGap
   add hl,de
   ret z          ; no bytes to cut
   ld (Gap),hl    ; into the gap
@@ -401,9 +395,7 @@ clipIn:
   push hl
   ld b,a
   ld hl,(Gap)
-  ld de,(Tail)
-  or a
-  sbc hl,de
+  call subTail
   add hl,de
   jr nc,.full
   ld (hl),b
@@ -442,9 +434,7 @@ selMark:
   sbc hl,de
   ex de,hl
   jr nc,.off     ; before the gap
-  ld de,(Tail)
-  or a
-  sbc hl,de
+  call subTail
   ld de,(Gap)
   add hl,de      ; as with no gap
 
@@ -454,9 +444,7 @@ selMark:
   call curOff
   ex de,hl
   ld hl,(SelOff)
-  or a
-  sbc hl,de
-  add hl,de
+  call cmpDE
   jr c,.ord
   ex de,hl
 
