@@ -30,8 +30,7 @@ pLoad:
   call ioRead
   ld hl,LoadTop
   ld de,PkState
-  ld bc,57
-  ldir
+  call pState
   ld a,1
   ld (Loading),a
   ld hl,(MemTop)
@@ -141,6 +140,7 @@ pRevert:
   ld (hl),a
   ld hl,PkState
   ld de,LoadTop
+pState:
   ld bc,57
   ldir
   ret
@@ -274,6 +274,16 @@ pAppend:
   ld hl,(PkStart)
   ldir
   ret
+
+; HL bytes of growth above DE must end
+; below MemTop without passing FFFFh.
+pGrow:
+  add hl,de
+  jr c,pFull
+  ld bc,(MemTop)
+  sbc hl,bc
+  ret c
+  jr pFull
 pRoom:
   push de
   ld de,(MemTop)

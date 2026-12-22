@@ -88,3 +88,59 @@ for(const line of ['10 DEF FNA(X)=X+1','20 '+'.:'.repeat(100),'30 '+'pRiNt 1:'.r
     assert(m.subarray(top,top+32).every(b=>b===0x5a),line+' gap '+gap)
   }
 }
+
+// Replace the first row of a document of blank rows with R bytes of
+// staged blank records under a TPA ending at top. pSwapTo must report
+// Out of memory, or complete, without forming NewTail plus the growth
+// past FFFFh. These states are set directly. On the card a paste
+// cannot reach the wrap: it needs at least 65536-(6) bytes staged
+// from a clipboard of under ((6)*2-TEXTBASE-65541)/2 bytes, 18,944
+// from 543, and a source byte encodes to a few bytes at most. A 64K
+// CP/M with (6) at E406h can reach it.
+function swap(top,rows,r){
+  const clip=top-rows
+  m.writeUInt16LE(top,6)
+  m.writeUInt16LE(clip,s.CLIP)
+  m.fill(13,clip,top)
+  m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
+  call(s.PKINIT)
+  const blank=n=>Buffer.from(Array.from({length:n},(_,i)=>[3,255,255][i%3]))
+  m.set(blank(3*rows),s.TEXTBASE)
+  const end=s.TEXTBASE+3*rows,stage=end+2
+  m.writeUInt16LE(end,s.TEXTEND)
+  m.writeUInt16LE(0,end)
+  m.set(blank(r),stage)
+  for(const [k,v] of [['LOW',s.TEXTBASE],['LOWBACK',s.TEXTBASE],['HIGH',s.TEXTBASE+3],
+    ['STAGE',stage],['NEWTAIL',stage+r],['PKTOP',s.TEXTBASE]])m.writeUInt16LE(v,s[k])
+  m[s.UNSWEPT]=0
+  m[s.STAGING]=1
+  const page=Buffer.from(m.subarray(0,256))
+  const sp=s.BZSTKTOP-2
+  m.writeUInt16LE(0xf000,sp)
+  Object.assign(c,{pc:s.PSWAPTO,sp})
+  for(let n=0;c.pc!==0xf000&&c.pc!==s.EDERROR;n++){
+    if(n>2e6)throw Error('Stuck at '+c.pc.toString(16))
+    if(c.pc===s.PMOVE&&c.e+256*c.d+c.c+256*c.b>0x10000)
+      throw Error('move past FFFFh, room '+word(s.MEMTOP).toString(16)+' growth '+(r-3))
+    z.step()
+  }
+  assert.deepEqual(m.subarray(0,256),page)
+  assert(m.subarray(clip,top).every(b=>b===13),'clipboard')
+  const fits=stage+r+r-3<word(s.MEMTOP)
+  if(c.pc===s.EDERROR){
+    assert(!fits,'reported a growth that fits')
+    assert.equal(c.d*256+c.e,s.MSGMEM)
+  }else{
+    assert(fits,'completed a growth that does not fit')
+    assert.equal(word(s.TEXTEND),end+r-3)
+    assert.deepEqual(m.subarray(s.TEXTBASE,end+r-1),Buffer.concat([blank(r+3*rows-3),Buffer.alloc(2)]))
+  }
+}
+for(const top of [0xb600,0xe406]){
+  for(const rows of [1,500]){
+    const room=top-rows-s.TEXTBASE-3*rows-2
+    for(const r of [0,3,Math.floor((room+3)/6)*3,Math.ceil((room+3)/6)*3,Math.floor(room/3)*3,19500])
+      if(s.TEXTBASE+3*rows+2+r<top-rows)swap(top,rows,r)
+  }
+}
+console.log('pSwapTo room checks passed')

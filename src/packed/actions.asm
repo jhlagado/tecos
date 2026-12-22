@@ -92,7 +92,8 @@ pDrop:
   call pSwap
   jp pShow
 
-; Staging only arms the retry.
+; Staging arms the retry for pkReloc.
+; No sweep helps the clipboard fit.
 pCopyAll:
   call pStage
   call pRange
@@ -110,13 +111,13 @@ pCount:
   ld hl,(ClipAt)
   or a
   sbc hl,de
-  jp c,pFull
+  jp c,pNoRoom
   ld (ClipAt),hl
   ld de,(TextEnd)
   inc de
   inc de
   sbc hl,de
-  jp c,pFull
+  jp c,pNoRoom
   pop hl
   ld de,(High)
   or a

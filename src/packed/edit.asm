@@ -11,8 +11,8 @@ pOne:
 ; The records at [Stage,NewTail) follow
 ; the tail. Move both by the length
 ; difference D, then copy the records
-; down to Low. Names left unused stay
-; until a sweep.
+; down to Low. A shrink always fits.
+; Names left unused stay until a sweep.
 pSwap:
   ld hl,(Low)
   ld (LowBack),hl
@@ -25,11 +25,10 @@ pSwapTo:
   ld de,(Low)
   add hl,de
   ld de,(High)
-  sbc hl,de
+  sbc hl,de      ; borrow if D < 0
   push hl        ; D
   ld de,(NewTail)
-  add hl,de
-  call pRoom     ; DE kept
+  call nc,pGrow  ; DE kept
   ld hl,(High)
   ex de,hl
   or a
@@ -62,11 +61,12 @@ pTopOk:
   ld a,1
   ld (Dirty),a
   ld (Unswept),a
-  ld hl,0
-  ld (Anchor),hl
   xor a
   ld (Staging),a
   ld (PkIndexV),a
+  ld h,a
+  ld l,a
+  ld (Anchor),hl
   ld a,(PkTypes)
   ld (Rebind),a
   jp pArrive
@@ -405,9 +405,8 @@ pBlock:
   push hl
   ld hl,(MemTop)
   or a
-  sbc hl,bc
+  sbc hl,bc      ; BC <= MemTop
   ld de,4
-  or a
   sbc hl,de
   pop hl
   ret c

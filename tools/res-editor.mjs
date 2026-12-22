@@ -7,6 +7,7 @@ import {compiler} from './token-compiler.mjs'
 const s=JSON.parse(readFileSync('build/packed.json'))
 const base=readFileSync('build/packed.com')
 const remaining=0xb600-s.TEXTBASE-2-12
+const bigRows=n=>Array.from({length:n},(_,i)=>'x'.repeat(199)+String.fromCharCode(65+i))
 const rows=[]
 let free=remaining
 while(free>245){
@@ -19,6 +20,8 @@ const {m,disk}=boot({'BASE.COM':base,
   'CLOSE.BAS':Buffer.from('10 AB=7:OPEN 1,"TRY.DAT","W":PRINT#1,AB\x1a'),
   'LOOP.BAS':Buffer.from('10 GOTO 10\x1a'),
   'NEAR.BAS':Buffer.from(near+'\x1a'),
+  'BIG5.BAS':Buffer.from(bigRows(5).join('\r')+'\x1a'),
+  'BIG30.BAS':Buffer.from(bigRows(30).join('\r')+'\x1a'),
   'JOIN.BAS':Buffer.from('10 AB1234="\r"\x1a'),
   'MANY.BAS':Buffer.from(Array.from({length:60},(_,i)=>(i+1)+' PRINT '+i).join('\r')+'\x1a'),
   'FAIL.BAS':Buffer.from('5 DEFINT A-C\r10 AB=78\r20 Y=2\r'+ 'x'.repeat(256)+'\x1a'),
@@ -199,6 +202,47 @@ assert.match(keys(down+' '),/Out of memory/)
 assert.equal(draft(),'10 Q=5:REM '+rows[0])
 assert.equal(m.read(s.NSLOTS),0)
 save('10 Q=5:REM '+near)
+// Copy every row and paste the copy before the last row. Five rows
+// fit. Thirty fit staged but not the growth, which must report Out of
+// memory with the document, keys, clipboard and BDOS entry intact.
+// Open needs free space for the new file, so each starts afresh.
+function copy(){
+  const start=m.output.length
+  m.enqueueKey(38,1)
+  let left=false
+  for(const end=m.cycles+600e6;!left||m.pending.length||m.pc!==s.EDKEY||m.cpu.cpu.sp<s.BZSTKTOP-12;m.step()){
+    if(m.cycles>end)throw Error('no copy')
+    m.pumpInput()
+    if(m.pc===s.PCOPYALL)left=true
+  }
+  return m.text(start)
+}
+const bytes=(a,b)=>Buffer.from(Array.from({length:b-a},(_,i)=>m.read(a+i)))
+for(const n of [5,30]){
+  const big=bigRows(n)
+  m.type('\x11')
+  m.runUntil(()=>m.ready(),60e6,'quit')
+  keys('BASE BIG'+n+'\r')
+  keys((esc+'1;2B').repeat(n-1))
+  copy()
+  keys(down)
+  assert.equal(word(s.ANCHOR),0)
+  const clip=word(s.CLIP)
+  assert.equal(bytes(clip,word(6)).toString(),big.join('\r')+'\r')
+  const state=()=>[word(6),word(s.MEMTOP),word(s.WIN),clip,m.read(s.NSLOTS),
+    bytes(s.TEXTBASE,word(s.TEXTEND)+2).toString('hex'),bytes(word(s.MEMTOP),word(6)).toString('hex')]
+  const before=state()
+  const out=keys('\x16')
+  if(n===30){
+    assert.match(out,/Out of memory/)
+    keys(' ')
+    assert.deepEqual(state(),before)
+    save(big.join('\r'))
+  }else{
+    assert.doesNotMatch(out,/Out of memory/)
+    save([...big.slice(0,-1),...big,big.at(-1)].join('\r'))
+  }
+}
 console.log('Native editor, error recovery, Run, compiler return and draft rescue passed')
 
 // A separate shell compile is possible even when the listing cannot
