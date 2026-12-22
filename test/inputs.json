@@ -64,12 +64,12 @@
   "BASET.COM": {
     "env": "BASET_COM",
     "default": "../basec/dist/BASET.COM",
-    "source": "jhlagado/basec 29ca99c, dist/BASET.COM",
+    "source": "jhlagado/basec 09856fd, dist/BASET.COM",
     "repo": "jhlagado/basec",
-    "commit": "29ca99c8d5bd52088491aafca78d31d18359bdce",
+    "commit": "09856fddcaf27f37635d0ccfc4975b04232f7dd3",
     "path": "dist/BASET.COM",
-    "bytes": 24148,
-    "sha256": "56eb6f1b02d30a358cebf5dafbfc0e34c302c64af97545cf06784bfae80e9f81"
+    "bytes": 24168,
+    "sha256": "7237839673c14f2bc1e292b9ac1c72d27750808b6e9aada4c78bc2852e916ac2"
   },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
