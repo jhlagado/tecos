@@ -707,64 +707,6 @@ popRet:
   pop af
   ret
 
-; BC to HL gives DE the value and A
-; the style (decimal, hex, binary or
-; character). NDIG counts digits.
-
-numVal:
-  ld a,(bc)
-  cp $27
-  jr z,.char
-  cp '$'
-  jr z,.hex
-  cp '%'
-  jr z,.bin
-  dec hl         ; Its last: H, B or a
-                 ; digit.
-  ld a,(hl)
-  or $20
-  ld d,1
-  ld e,16
-  cp 'h'
-  jr z,.conv
-  inc d
-  ld e,2
-  cp 'b'
-  jr z,.conv
-  inc hl
-  ld d,0
-  ld e,10
-  jr .conv
-
-.hex:
-  inc bc
-  ld de,$0110
-  jr .conv
-
-.bin:
-  inc bc
-  ld de,$0202
-
-.conv:
-  push de
-  or a
-  sbc hl,bc
-  ld a,l
-  ld (NDIG),a
-  ld h,b
-  ld l,c
-  ld c,e
-  call digits    ; The value, in DE.
-  pop af         ; A: the kind.
-  ret
-
-.char:
-  ld h,b
-  ld l,c
-  call charLit
-  ld a,3
-  ret
-
 ; tok reads the token at HL, blanks
 ; before it passed: A its kind, TNAME,
 ; TFN or TNUM for a name, LOW or HIGH

@@ -10,7 +10,7 @@
 ; Classes below C_HL are a pair in
 ; ClsTab, a kind and a code; the rest
 ; each have a routine, selected
-; from .tab.
+; from FitTab.
 
 fits:
   cp C_HL        ; Table classes are the
@@ -65,32 +65,12 @@ fits:
   ld b,(ix+OCODE)   ; kind C and code B.
   sub C_HL       ; Number the special
                  ; classes from zero.
-  ld de,.tab     ; Jump to the test, HL
-  jp swJp        ; kept for the caller
-                 ; and A twice the
-                 ; class's number.
-
-; In class order from C_HL.
-
-.tab:     DW    fitHl
-  DW fitRrp      ; C_RRP.
-  DW fitCc       ; C_CC.
-  DW fitCc4      ; C_CC4.
-  DW fitMhl      ; C_MHLX.
-  DW fitR8c      ; C_R8C.
-  DW fitN        ; C_N.
-  DW fitNn       ; C_NN.
-  DW fitMnn      ; C_MNN.
-  DW fitPn       ; C_PN.
-  DW fitNn       ; C_E: a relative
-                 ; target, as a word;
-                 ; relFld checks its
-                 ; reach.
-  DW fitBit      ; C_BIT.
-  DW fitRst      ; C_RST.
-  DW fitIm       ; C_IM0.
-  DW fitIm       ; C_IM1.
-  DW fitIm       ; C_IM2.
+  push hl
+  ld hl,FitTab
+  ld de,fitHl
+  call tabB
+  ex (sp),hl     ; Return to the test,
+  ret            ; restoring HL.
 
 ; noFit is the shared exit for an
 ; operand that does not fit.
@@ -358,10 +338,9 @@ fitRst:
 
 ; fitIm accepts the one value each IM
 ; form takes, C_IM0 to C_IM2: A arrives
-; twice the class's number from C_HL.
+; as the class number less C_HL.
 
 fitIm:
-  rrca
   sub C_IM0-C_HL    ; The mode, 0 to 2.
   ld e,a
   call knownN
@@ -370,3 +349,23 @@ fitIm:
   sub e          ; Fits, and nothing to
   ret z          ; place.
   jr fitNo
+
+; Test offsets in order from C_HL.
+
+FitTab:
+  DB fitHl-fitHl
+  DB fitRrp-fitHl
+  DB fitCc-fitHl
+  DB fitCc4-fitHl
+  DB fitMhl-fitHl
+  DB fitR8c-fitHl
+  DB fitN-fitHl
+  DB fitNn-fitHl
+  DB fitMnn-fitHl
+  DB fitPn-fitHl
+  DB fitNn-fitHl
+  DB fitBit-fitHl
+  DB fitRst-fitHl
+  DB fitIm-fitHl
+  DB fitIm-fitHl
+  DB fitIm-fitHl

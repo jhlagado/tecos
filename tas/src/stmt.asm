@@ -250,6 +250,20 @@ swJp:
   push de        ; Returning goes to the
   ret            ; handler.
 
+; Entry A at HL is a byte offset
+; from DE. Return the address in HL.
+
+tabB:
+  push de
+  ld e,a
+  ld d,0
+  add hl,de
+  ld l,(hl)
+  ld h,d
+  pop de
+  add hl,de
+  ret
+
 ; tabW reads word A of the table at DE
 ; into DE. Changes HL.
 
@@ -484,8 +498,15 @@ mnLook:
   jr nc,.none    ; Not a letter: no
                  ; operation.
   push hl        ; The source waits.
-  ld de,MnIdx    ; DE at the letter's
-  call tabW      ; first entry.
+  ld hl,MnIdx
+  ld de,MnTab
+  cp 'L'-'A'     ; L starts a second
+  jr c,.first    ; set of offsets.
+  ld de,MNLL
+
+.first:
+  call tabB
+  ex de,hl
 
 .entry:
   ld a,(de)      ; Entries hold the name

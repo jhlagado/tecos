@@ -105,53 +105,83 @@ number:
   or a
   jr z,.end      ; The run ends at the
                  ; first non-name byte.
-  ld c,a         ; C ends up holding its
-                 ; last character.
   inc hl
   jr .run
 
 .end:
-
-; Save the token end before converting
-; its digits from the start.
-
-  ld (NUMEND),hl
-  pop hl         ; HL back at the run's
-                 ; start.
-  ld a,c         ; The suffix selects
-                 ; the radix in C.
-  ld c,16
-  cp 'H'         ; A last byte of H
-                 ; means hexadecimal.
-  jr z,.suffix
-  ld c,2
-  cp 'B'         ; B means binary.
-  jr z,.suffix
-  ld c,10
-  call digits    ; Decimal has no
-                 ; suffix.
-  jr .check      ; Digits must reach the
-                 ; end of the run.
-
-.suffix:
-  call digits
-  inc hl         ; Step over the H or B.
+  pop bc         ; Start of the number.
+  push hl
+  call numVal    ; Same conversion as
+  or a           ; for debug fields.
+  jr z,.check
+  inc hl         ; Past H or B.
 
 .check:
-  push de
-
-; Compare HL with the run's end.
-
-  ld de,(NUMEND)
+  pop bc         ; Reject leftover text.
   or a
-  sbc hl,de      ; The digits must have
-                 ; stopped at the end.
-  ex de,hl       ; DE back to the value,
-                 ; HL at the run's end.
-  pop de
+  sbc hl,bc
+  ld h,b
+  ld l,c
   jp nz,erNum
-  ld bc,0        ; Absolute, top byte
-                 ; zero.
+  ld bc,0
+  ret
+
+; BC to HL gives DE the value and A
+; the style (decimal, hex, binary or
+; character). NDIG counts digits.
+
+numVal:
+  ld a,(bc)
+  cp $27
+  jr z,.char
+  cp '$'
+  jr z,.hex
+  cp '%'
+  jr z,.bin
+  dec hl         ; Its last: H, B or a
+                 ; digit.
+  ld a,(hl)
+  or $20
+  ld d,1
+  ld e,16
+  cp 'h'
+  jr z,.conv
+  inc d
+  ld e,2
+  cp 'b'
+  jr z,.conv
+  inc hl
+  ld d,0
+  ld e,10
+  jr .conv
+
+.hex:
+  inc bc
+  ld de,$0110
+  jr .conv
+
+.bin:
+  inc bc
+  ld de,$0202
+
+.conv:
+  push de
+  or a
+  sbc hl,bc
+  ld a,l
+  ld (NDIG),a
+  ld h,b
+  ld l,c
+  ld c,e
+  call digits    ; The value, in DE.
+  pop af         ; A: the kind.
+  ret
+
+.char:
+  ld h,b
+  ld l,c
+  call charLit
+  ld a,3
   ret
 
 ; digits reads digits at HL in radix C,

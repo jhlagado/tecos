@@ -16,36 +16,6 @@
 ; initial-letter group, common mnemonics
 ; come first, and a zero ends the group.
 
-; The first entry for each letter.
-
-MnIdx:
-  DW MNLA        ; Names starting A.
-  DW MNLB        ; Names starting B.
-  DW MNLC        ; Names starting C.
-  DW MNLD        ; Names starting D.
-  DW MNLE        ; Names starting E.
-  DW MNLZ        ; No name starts F.
-  DW MNLZ        ; No name starts G.
-  DW MNLH        ; Names starting H.
-  DW MNLI        ; Names starting I.
-  DW MNLJ        ; Names starting J.
-  DW MNLZ        ; No name starts K.
-  DW MNLL        ; Names starting L.
-  DW MNLZ        ; No name starts M.
-  DW MNLN        ; Names starting N.
-  DW MNLO        ; Names starting O.
-  DW MNLP        ; Names starting P.
-  DW MNLZ        ; No name starts Q.
-  DW MNLR        ; Names starting R.
-  DW MNLS        ; Names starting S.
-  DW MNLZ        ; No name starts T.
-  DW MNLZ        ; No name starts U.
-  DW MNLZ        ; No name starts V.
-  DW MNLZ        ; No name starts W.
-  DW MNLX        ; Names starting X.
-  DW MNLZ        ; No name starts Y.
-  DW MNLZ        ; No name starts Z.
-
 ; The entries.
 
 MnTab:
@@ -479,6 +449,38 @@ MNLX:
 ; no name starts with.
 
 MNLZ:     DB    0
+
+; One byte per initial. From L on,
+; offsets start at MNLL.
+; Empty groups use an end marker.
+
+MnIdx:
+  DB MNLA-MnTab
+  DB MNLB-MnTab
+  DB MNLC-MnTab
+  DB MNLD-MnTab
+  DB MNLE-MnTab
+  DB MNLB-1-MnTab
+  DB MNLB-1-MnTab
+  DB MNLH-MnTab
+  DB MNLI-MnTab
+  DB MNLJ-MnTab
+  DB MNLB-1-MnTab
+  DB MNLL-MNLL
+  DB MNLZ-MNLL
+  DB MNLN-MNLL
+  DB MNLO-MNLL
+  DB MNLP-MNLL
+  DB MNLZ-MNLL
+  DB MNLR-MNLL
+  DB MNLS-MNLL
+  DB MNLZ-MNLL
+  DB MNLZ-MNLL
+  DB MNLZ-MNLL
+  DB MNLZ-MNLL
+  DB MNLX-MNLL
+  DB MNLZ-MNLL
+  DB MNLZ-MNLL
 
 ; The shared lists, each a count and its
 ; forms, with the opcode's bits that

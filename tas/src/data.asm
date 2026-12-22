@@ -136,13 +136,9 @@ MARKS     EQU   UNDEFR+2
 
 DRVN      EQU   MARKS+2
 
-; A number's end.
-
-NUMEND    EQU   DRVN+2
-
 ; A forward addend.
 
-FADD      EQU   NUMEND+2
+FADD      EQU   DRVN+2
 
 ; Its column: follows FADD.
 
