@@ -202,7 +202,7 @@ HelpTC:
 ViewTx:   DB    "View    F4 Edi",'t'+80h
   DB "F5 Copy    F6 Mov",'e'+80h
   DB "F7 Volume  F8 Delet",'e'+80h
-  DB "F10 Exi",'t'+80h
+  DB "F9 Info    F10 Exi",'t'+80h
   DB "^/Shift+F3-F6 Nam",'e'+80h
   DB "Tab Switch pane",'l'+80h
   DB LCDLEFT,"/",LCDARR

@@ -66,6 +66,7 @@ KCOPY     EQU   KHELP+4
 KMOVE     EQU   KHELP+5
 KVOL      EQU   KHELP+6
 KDEL      EQU   KHELP+7
+KINFO     EQU   KHELP+8
 KQUIT     EQU   KHELP+9
 KNONE     EQU   $FF
 
@@ -763,6 +764,18 @@ find:
 maxRec:
   push hl
   push de
+  call less24
+  pop hl
+  pop de
+  ret c          ; DE's was lower
+  ld bc,3
+  ldir
+  ret
+
+; CY: the three bytes at DE are a lower
+; number than those at HL.
+
+less24:
   ld b,3
   or a
 
@@ -772,11 +785,6 @@ maxRec:
   inc hl
   inc de
   djnz .sub
-  pop hl
-  pop de
-  ret c          ; DE's was lower
-  ld bc,3
-  ldir
   ret
 
 ; HL at an entry's EX. Write its end
@@ -1110,6 +1118,12 @@ drawRow:
   pop hl
   ld bc,11
   add hl,bc
+
+; The size of the records at HL, three
+; bytes, in the last cells of row
+; (RowPtr). NC.
+
+sizeOf:
   ld e,(hl)
   inc hl
   ld d,(hl)
@@ -1398,6 +1412,8 @@ KeyTab:   DB    SPACE
   DW delKey
   DB KVOL
   DW volKey
+  DB KINFO
+  DW infoKey
   DB KQUIT
   DW quitKey
   DB CR
@@ -1445,6 +1461,7 @@ VolMsg:   DB    "CMDR: no volume"
 %INCLUDE "tcload.asm"
 %INCLUDE "tcsel.asm"
 %INCLUDE "tcvol.asm"
+%INCLUDE "tcinfo.asm"
 %INCLUDE "tcsave.asm"
 %INCLUDE "tcops.asm"
 %INCLUDE "tcrun.asm"

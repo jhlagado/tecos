@@ -140,7 +140,7 @@ test("F1 opens browser help and returns to the same drive, cursor and marks", ()
     press(m, KEY.UP);
     assert.deepEqual(rows(m), first, "the top does not wrap");
     press(m, KEY.DOWN);
-    assert.deepEqual(rows(m), [...first.slice(1), "F10 Exit            "]);
+    assert.deepEqual(rows(m), [...first.slice(1), "F9 Info    F10 Exit "]);
     repeat(m, KEY.DOWN, 12);
     assert.deepEqual(rows(m), last, "the bottom does not wrap");
     press(m, KEY.UP);
@@ -157,13 +157,13 @@ test("F1 opens browser help and returns to the same drive, cursor and marks", ()
   assert.deepEqual(cgram(m), guest);
 });
 
-test("retired file shortcuts and F9 leave the file panel open without changes", () => {
+test("retired file shortcuts leave the file panel open without changes", () => {
   const m = tcMachine(twoVolumes());
   launch(m);
   press(m, KEY.DOWN);
   const before = rows(m);
   const io = measure(m, () => {
-    for (const key of ["r", "v", "e", "c", "m", "d", "q", "\b", [0x1c, KEY.FN]]) press(m, key);
+    for (const key of ["r", "v", "e", "c", "m", "d", "q", "\b"]) press(m, key);
   });
   assert.deepEqual(rows(m), before);
   assert.deepEqual([io.reads, io.writes], [0, 0]);

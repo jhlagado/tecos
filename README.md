@@ -89,6 +89,7 @@ card images.
 | F5 on one volume | Copy one file under a new name |
 | F7 | Choose a drive and volume for this panel |
 | F8 | Delete on this panel |
+| F9 | Show the free space and what the marked files need |
 | F10 | Leave Commander |
 | F1 | Show the browser keys |
 
@@ -201,6 +202,12 @@ after Commander has come back and been left again.
 F2 starts with the old name. Backspace over the part to change, type
 the replacement and press Enter. F2 accepts one mark or the current
 file when nothing is marked.
+
+F9 shows the free space on both panels' volumes, the marked files' number
+and size or the current file's, and `Fits` or `Too big` for the other volume.
+Each file takes whole blocks there, so many small files need more than
+their size. A file that replaces another needs room for both until the
+old one goes. A volume that cannot be read shows `?`. Any key closes it.
 
 With both panels on the same volume, F5 asks for a name for the copy
 and starts with the file's own name. Edit it as for F2 and press

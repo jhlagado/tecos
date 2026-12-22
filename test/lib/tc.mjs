@@ -29,7 +29,7 @@ export const KEY = {
   SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6,
   TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, ONE: 0x14, YES: "y",
   RENAME: [0x15, 2], VIEW: [0x16, 2], EDIT: [0x17, 2], COPY: [0x18, 2],
-  MOVE: [0x19, 2], DRIVE: [0x1a, 2], DEL: [0x1b, 2], QUIT: [0x13, 2],
+  MOVE: [0x19, 2], DRIVE: [0x1a, 2], DEL: [0x1b, 2], INFO: [0x1c, 2], QUIT: [0x13, 2],
 };
 
 /** A card of VOLUMES ({ geometry, label, mount, files }) with CMDR.COM, or TC, on A:. */

@@ -56,8 +56,10 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     assert.deepEqual(state(m, 0).marks, []);
 
     // The next operation asks again, and one file takes A as Y.
+    press(m, KEY.LEFT, KEY.CTRL, waiting);
+    while (state(m, 0).cursor !== "A.TXT") press(m, KEY.DOWN, undefined, waiting);
     hit(m, KEY.COPY);
-    assert.deepEqual(box(m), ask(state(m, 0).cursor), "asked again");
+    assert.deepEqual(box(m), ask("A.TXT"), "asked again");
     answer(m, "A");
     assert.equal(note(m), noteRow("Copied"));
 
@@ -132,10 +134,11 @@ test("a delete takes no A, and keys typed before the Replace question are droppe
   type(m, "n");
   queueKey(m, KEY.COPY);
   m.runUntil(() => (m.pumpInput(), m.pc === tcSym("OPONE")), 400_000_000, "the copy's start");
-  const drop = tcSym("ASKREP");
-  m.enqueueInput("a", "matrix");
-  m.runUntil(() => (m.pumpInput(), m.pc === drop), 4_000_000_000, "the question");
-  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 4_000_000_000, "Commander");
+  const asked = tcSym("YESNO");
+  m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);
+  m.runUntil(() => m.pc === asked, 4_000_000_000, "the question");
+  m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, false);
+  m.runUntil(() => waiting(m), 4_000_000_000, "Commander");
   assert.equal(screen(m)[3], "Y yes  N no  A all", "the question waits");
   assert.ok(filesOf(m.sdImage, "B")["A.TXT"].equals(Buffer.from(OLD)), "nothing replaced");
   type(m, "n");

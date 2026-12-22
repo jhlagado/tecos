@@ -68,6 +68,8 @@ DNm       EQU   Desc+32
 Nm        EQU   DNm+11
 Tmp       EQU   Nm+11
 Dst       EQU   Tmp+11
+Sum       EQU   Dst        ; F9's: records
+Whole     EQU   Sum+3      ; in blocks
 Bak       EQU   Dst+36
 Did       EQU   Bak+11
 OldC      EQU   Did+2

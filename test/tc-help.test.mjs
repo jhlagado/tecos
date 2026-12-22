@@ -13,7 +13,7 @@ import { KEY, columns, inEditor, launch, measure, pane, panelRows, press, screen
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const BROWSER = [
-  "F1 Help    F2 Rename", "F3 View    F4 Edit", "F5 Copy    F6 Move", "F7 Volume  F8 Delete", "F10 Exit",
+  "F1 Help    F2 Rename", "F3 View    F4 Edit", "F5 Copy    F6 Move", "F7 Volume  F8 Delete", "F9 Info    F10 Exit",
   "^/Shift+F3-F6 Name", "Tab Switch panel", "Left/Right Panel", "Space Mark", "Shift+Up/Dn Select", "A Replace all",
   "Enter Open/Run", "^Enter Command", "Esc Clear/Cancel", "^Up/^Dn Page", "^Left/^Right Ends",
 ];
