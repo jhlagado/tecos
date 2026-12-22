@@ -13,7 +13,7 @@ export function native(configure) {
     for(const folder of ['src/base','tools']) cpSync(folder,join(dir,folder),{recursive:true})
     const patch=(name,from,to)=>{
       const path='src/base/'+name+'.asm'
-      const before=read(path).toString('latin1'), after=before.replace(from,()=>to)
+      const before=read(path).toString('latin1'), after=before.replace(from,typeof to==='function'?to:()=>to)
       assert.notEqual(before,after,String(from))
       writeFileSync(join(dir,path),after,'latin1')
     }

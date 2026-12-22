@@ -67,7 +67,7 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 19,737 bytes for the
+With the top of memory at B600h, a fresh editor has 19,967 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
@@ -75,7 +75,7 @@ the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
 there is no single runnable limit. CAVERNS does not yet fit in the
-editor. It is about 6.4 KB short and will return after the size work.
+editor. It is about 6.1 KB short and will return after the size work.
 Use the shell compiler for it and for other larger listings.
 
 ## Sequential I/O

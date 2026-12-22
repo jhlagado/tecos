@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {native} from './token-native.mjs'
+import {compact} from './compact.mjs'
 
 export function resident() {
   return native((dir,patch)=>{
@@ -285,6 +286,7 @@ edSaved:`)
 bcAt:`)
     patch('boot','  ld (Cursor),hl','  ld (Cursor),hl\n  call pArrive')
     patch('compile',/bcHash:[^]*?bcByte:/,'bcHash:\n  jp pHash\nbcByte:')
+    compact(patch)
     const tas=resolve(process.argv[3])
     execFileSync(process.execPath,[resolve('tools/res-link.mjs'),tas,resolve(process.argv[4])],{cwd:dir,stdio:'inherit'})
     const bytes=readFileSync(join(dir,'out')),s=JSON.parse(readFileSync(join(dir,'map')))
