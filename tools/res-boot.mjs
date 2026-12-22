@@ -65,3 +65,26 @@ export function at(com,map) {
     return want.every((b,i)=>m.read(s[name]+i)===b)
   }
 }
+
+// The row index waits in the gap that copies, staged rows and the start of
+// a run write to. Each time the editor is about to use one it takes as
+// valid, compare it with the rows. Return the count of those looked at.
+export function watchIndex(m,s,on){
+  const word=p=>m.read(p)+256*m.read(p+1),seen={count:0},step=m.step.bind(m)
+  m.step=()=>{
+    if(m.pc===s.PPRIOR&&on(m,'PPRIOR')&&m.read(s.PKINDEXV)){
+      let at=word(s.CLIP),row=word(s.WIN)
+      seen.count++
+      for(let n=0;row!==word(s.TEXTEND);n++){
+        if(n%16===0){
+          if(word(at)!==row)throw Error('stale row index at row '+n)
+          at+=2
+        }
+        row+=m.read(row)||256*m.read(row+1)+m.read(row+2)
+      }
+      if(word(at)!==0xffff)throw Error('stale end of the row index')
+    }
+    return step()
+  }
+  return seen
+}

@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {boot,cursorRow,at} from './res-boot.mjs'
+import {boot,cursorRow,at,watchIndex} from './res-boot.mjs'
 
 import {compiler} from './token-compiler.mjs'
 const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
@@ -37,6 +37,7 @@ const {m,disk}=boot({'BASE.COM':base,
   'LABEL.BAS':Buffer.from('100 PRINT "A";:GOTO 32768 :END\r0 PRINT "C":END\r32768 PRINT "B";:GOTO 0\x1a'),
   'NAMES.BAS':Buffer.from('10 AB=7:XY=99\r20 DEF FNAB1(XY1)=XY1+AB\r30 PRINT FNAB2(3);XY;AB\x1a'),
   'T.BAS':Buffer.from('10 PRINT "HI"\r\n20 END\x1a')})
+const index=watchIndex(m,s,on)
 const word=p=>m.read(p)+256*m.read(p+1)
 const name=pc=>Object.entries(s).find(([,v])=>v===pc)?.[0]
 // The pause at EDPAUSE or the message at EDERROR has discarded waiting
@@ -324,4 +325,5 @@ const fixture=JSON.parse(readFileSync(process.argv[2]+'/test/caverns-basic.json'
 assert.equal(createHash('sha256').update(game).digest('hex'),fixture.comSha256)
 caverns.m.type('CAVERNS\r')
 caverns.m.expect(/Take the compass!/, {maxCycles:100e6})
+assert(index.count>0,'no use of a valid row index')
 console.log('CAVERNS shell compile and compiled opening passed',game.length)

@@ -796,6 +796,9 @@ pRun:
   call lklink
   or a
   jr nz,pLinkErr
+; The clipboard and the loader's stack
+; go over the row index.
+  ld (PkIndexV),a
 
 ; The clipboard waits below the names and
 ; the strings start below it. What the

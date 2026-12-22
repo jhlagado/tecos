@@ -1,11 +1,11 @@
 // The loads at Run and at the return: a missing, changed or unreadable
 // BASE.COM, a retry, and what must outlive a run. After every failure the
 // document saves byte for byte and the clipboard is whole.
-// node tools/res-switch.mjs TECOS [run|return|ends]
+// node tools/res-switch.mjs TECOS [run|return|ends] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
-import {boot,at,cursorRow} from './res-boot.mjs'
-const com='build/packed.com',map='build/packed.json',only=process.argv[3]
+import {boot,at,cursorRow,watchIndex} from './res-boot.mjs'
+const com='build/packed.com',map='build/packed.json',only=process.argv[3],pick=process.argv[4]
 const part=n=>!only||only===n
 const s=JSON.parse(read(map)),on=at(com,map),base=read(com)
 // Copies of BASE.COM with one byte of a part's stamp changed.
@@ -15,9 +15,10 @@ const rows=['10 REM first','20 INPUT A','30 PRINT "SUM";A+1','40 PRINT 1/0','50 
 const maths=['10 REM first','20 INPUT A','30 PRINT "ROOT";SQR(A)','40 PRINT 1/0','50 REM last']
 const note=/BASE\.COM missing or changed/
 
-function session(lines) {
+function session(lines,start={}) {
   const doc=Buffer.from(lines.join('\r')+'\x1a')
   const {m,disk}=boot({'BASE.COM':base,'P.BAS':doc,...Object.fromEntries(Object.entries(partAt).map(([n,p])=>[n.toUpperCase()+'.BAD',spoil(p)]))})
+  watchIndex(m,s,on)
   const word=p=>m.read(p)+256*m.read(p+1)
   // Card transfers fail from the COUNTth on, as they do with no card.
   let fault=null
@@ -65,14 +66,18 @@ function session(lines) {
       t.key('\x13');t.edit(what+' save')
       t.key(name+'\r');t.edit(what+' saved')
       assert.equal(Buffer.from(disk.read(name)).toString('latin1').split('\x1a')[0].replace(/\r\n/g,'\r').replace(/\r$/,''),lines.join('\r'),what)
-      assert.equal(t.clip(),lines[0]+'\r',what+' clipboard')
+      assert.equal(t.clip(),t.held,what+' clipboard')
       assert.deepEqual(disk.verify(),[],what)
     }
   }
   m.type('BASE P\r');t.edit('open')
-  // Copy the first row, so that the clipboard is in use.
+  // Copy the first row, or all of them, so that the clipboard is in use.
+  const rows=start.all?lines.length:1
+  for(let i=1;i<rows;i++)m.enqueueInput('\x1b[1;2B','matrix')
+  t.edit('select')
   m.enqueueKey(38,1);t.edit('copy')
-  assert.equal(t.clip(),lines[0]+'\r')
+  t.held=lines.slice(0,rows).join('\r')+'\r'
+  assert.equal(t.clip(),t.held)
   return t
 }
 let checks=0
@@ -109,6 +114,28 @@ if(part('run')){
   }
   t.put('good')
   t.key('\x12');finish(t,'run mended',/SUM 10/);done()
+}
+// The row index lies above the clipboard. A refused Run writes there: its
+// stack when the clipboard ends just below RUNFOOT, and the clipboard when
+// it is moved aside if it is over half the gap. Up must build the index
+// again.
+if(part('run'))for(const [what,size,width] of [['clip below the stack',s.RUNFOOT-s.FOOT-24,12],['clip over half the gap',12500,50]]){
+  if(pick&&pick!==what)continue
+  const lines=Array.from({length:Math.floor(size/width)},(_,i)=>(i+1+' REM ').padEnd(width-1,'x'))
+  lines[0]=lines[0].padEnd(width-1+size%width,'x')
+  const t=session(lines,{all:true})
+  assert.equal(t.clip().length,size)
+  t.key('\x1b[A');t.edit(what+' up')
+  assert.equal(t.m.read(s.PKINDEXV),255,what+' index')
+  const at=t.word(s.CLIP),index=()=>Array.from({length:2*Math.ceil(lines.length/16)},(_,i)=>t.m.read(at+i)).join()
+  const before=index()
+  t.put(null);t.key('\x12')
+  assert.match(t.edit(what),note,what)
+  assert.notEqual(index(),before,what+' leaves the index alone')
+  t.key(' ');t.edit(what+' page')
+  t.key('\x1b[A');t.edit(what+' up again')
+  assert.equal(cursorRow(t.m,s),lines.at(-3),what)
+  t.put('good');t.same(what);done()
 }
 // The card fails with part of the interpreter over the editor. The core
 // asks, as often as it takes.
