@@ -18,7 +18,7 @@ import { check, pinned } from "./lib/inputs.mjs";
 import { lcdRows, runFor } from "./lib/mon3.mjs";
 import { parseContainer } from "../tools/lib/container.mjs";
 
-const PINS = ["TED.COM", "LIVE TAS.COM", "BASEC.COM", "BASEC.RTL", "BASE.COM", "BOUNCE.BAS", "LIFE.BAS", "MON3.SVC", "MRUN.COM"].map(pinned);
+const PINS = ["TED.COM", "LIVE TAS.COM", "BASEC.COM", "BASEC.RTL", "BASE.COM", "BASET.COM", "BOUNCE.BAS", "LIFE.BAS", "MON3.SVC", "MRUN.COM"].map(pinned);
 const skip = PINS.find((p) => p.skip)?.skip ?? false;
 
 const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM"];
@@ -26,7 +26,7 @@ const OWN = {
   SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
   WORK: null,
   ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
-  BASIC: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+  BASIC: ["BASE.COM", "BASET.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
 };
 
 // Each kind of file the card may hold, by type. STARTUP.CMD is the shell's

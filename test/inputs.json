@@ -61,6 +61,16 @@
       "bytes": 20480,
       "sha256": "899f467885f2913fea1186313f545a9851d2f8cf71a4dcfcbbc426607a79ef65"
     },
+  "BASET.COM": {
+    "env": "BASET_COM",
+    "default": "../basec/dist/BASET.COM",
+    "source": "jhlagado/basec 968c1c5, dist/BASET.COM",
+    "repo": "jhlagado/basec",
+    "commit": "968c1c5d8e93482c28fb783fdbcc88a10d2d5f83",
+    "path": "dist/BASET.COM",
+    "bytes": 23968,
+    "sha256": "cf0bfc5b81080e11bb64b6de27f2a5e52f50fa30dd3a621fa507671be9701272"
+  },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
       "default": "../baz/examples/BOUNCE.BAS",

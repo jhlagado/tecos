@@ -30,6 +30,7 @@ const TAS = pinned("LIVE TAS.COM");
 const BASEC = pinned("BASEC.COM");
 const RTL = pinned("BASEC.RTL");
 const BASE = pinned("BASE.COM");
+const BASET = pinned("BASET.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
 const MON3 = pinned("MON3.SVC");
@@ -97,6 +98,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "BASEC.COM": sha(readFileSync(BASEC.path)),
     "BASEC.RTL": sha(readFileSync(RTL.path)),
     "BASE.COM": sha(readFileSync(BASE.path)),
+    "BASET.COM": sha(readFileSync(BASET.path)),
     "SAMPLE.ASM": sha(text("SAMPLE.ASM")),
     "DIGTONE.INC": sha(text("DIGTONE.INC")),
     "RTC.INC": sha(text("RTC.INC")),
@@ -117,7 +119,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
-    BASIC: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+    BASIC: ["BASE.COM", "BASET.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
   };
   // BAZ 3fd4237's BOUNCE.BAS as it is: the font through ROM 17, and no call
   // to the retired ROM 4 or ROM 15.
@@ -387,6 +389,16 @@ test("on the card, BASE returns to the faulty line and Ctrl-B builds the correct
   keys("\x11", () => m.ready());
   assert.match(Buffer.from(volume(card, "A").read("TRIAL.BAS")).toString("latin1"), /^10 PRINT "FIRST"\r\n20 PRINT 7/);
   keys("trial\r", out => m.ready() && /FIRST\s+7/.test(out));
+  assert.deepEqual(m.violations, []);
+});
+
+// BASET, the token editor under development, opens a listing on the card and quits to the shell.
+test("on the card, BASET TIMES opens the token editor on TIMES.BAS and Ctrl-Q returns to the shell", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
+  const m = boot(starter().on("BASIC"), VIEWER);
+  m.enqueueInput("baset times\r", "matrix");
+  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.screen().some((l) => l.startsWith("10 REM TIMES.BAS"))), 100_000_000, "BASET editor with the listing");
+  m.enqueueInput("\x11", "matrix"); // Ctrl-Q
+  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.ready()), 100_000_000, "the shell");
   assert.deepEqual(m.violations, []);
 });
 
