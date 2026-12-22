@@ -5,32 +5,20 @@
 ; at the ranges docs/language.md
 ; gives.
 
-; arith applies operator OPX. A forward
-; value on either side goes to fwdOp; if
-; either kind is non-absolute, kindOp
-; sets the result kind. Changes all
-; registers.
+; Operator A stays in B while the
+; value kinds are combined. The byte
+; routines only change the value.
 
 arith:
+  ld b,a
+  ld hl,KR
   ld a,(KL)
   ld c,a
-  ld a,(KR)
-  or c           ; Bit 7 of the kinds: a
-                 ; forward value.
-  jp m,fwdOp
-
-; Any kind but absolute has its
-; own rule.
-
+  or (hl)
   call nz,kindOp
-  ld a,(OPX)
-
-; arith2 runs the routine for operator
-; number A from .tab.
-
-arith2:
-  ld de,.tab     ; Its routine returns
-  jp swJp        ; to arith's caller.
+  ld a,b
+  ld de,.tab
+  jp swJp
 
 ; 0, or: numbered as OPTAB numbers them.
 
@@ -45,109 +33,61 @@ arith2:
   DW opDiv       ; 8, divide.
   DW opRem       ; 9, remainder.
 
-; kindOp sets KR from the relocation
-; rules. Only addition and subtraction
-; can preserve a value kind corrected
-; by a page offset. Other operations
-; produce VK_ERR.
+; C is the left kind, (HL) the right.
+; A holds their union. Only + and -
+; can retain a relocation.
 
 kindOp:
-  ld a,(OPX)
-  cp 5
-  jr z,.pm
-  cp 6
-  jr nz,.bad
-
-.pm:
-  ld b,a         ; 5 (+) or 6 (-).
-  ld a,(KR)
-  ld c,a
-  ld a,(KL)
-  inc c          ; KR of 0 gives KL for
-  dec c          ; both + and -.
-  jr z,.set
-  bit 0,b        ; Bit 0 set for +.
+  jp m,fwdOp
+  ld a,b
+  sub 5          ; 0 for +, 1 for -.
+  cp 2
+  jr nc,.bad
+  ld a,(hl)
+  or a
+  jr z,.left     ; Absolute right.
+  bit 0,b
   jr z,.sub
-  or a           ; Add: KL=0 keeps KR.
-  ret z
-  jr .bad
-
-.sub:
-  cp c           ; Equal non-err kinds
-  jr nz,.bad     ; cancel to absolute.
-  cp VK_ERR
-  jr z,.bad
-  xor a
-  jr .set
+  inc c
+  dec c
+  ret z          ; Absolute left + R.
 
 .bad:
-  ld a,VK_ERR
-
-.set:
-  ld (KR),a      ; This is the kind of
-                 ; the whole operation.
+  ld (hl),VK_ERR
   ret
 
-; fwdOp combines a forward value with a
-; known one. Only symbol+constant,
-; symbol-constant and constant+symbol
-; can be held in a pending entry, and
-; not once LOW or HIGH has been applied.
-
-fwdOp:
-  ld a,(OPX)     ; B holds the operator
-                 ; for all three paths.
-  ld b,a
-  ld a,(KL)
-  or a           ; Bit 7 of the left
-                 ; kind: the symbol's
-                 ; there.
-  jp p,.right
-
-; LOW(F)+1 needs a tree.
-
-  and VK_LOW+VK_HI
-  jp nz,erFwd
-  ld a,b         ; Left forward: + and -
-                 ; can keep one symbol.
-  cp 5
-  jr z,.left
-  cp 6
-  jp nz,erFwd
+.sub:
+  cp c           ; Equal valid kinds
+  jr nz,.bad     ; cancel in L - R.
+  cp VK_ERR
+  jr z,.bad
+  ld c,0
 
 .left:
-  ld a,(KR)      ; The constant's kind,
-                 ; to go in the low
-                 ; bits.
-  jr .do
+  ld (hl),c
+  ret
 
-.right:
-  ld a,b         ; Constant minus symbol
-                 ; needs a negative.
-  cp 5           ; Only plus has a
-                 ; symbol on the right.
-  jp nz,erFwd
-  ld a,(KR)      ; Its transform would
-                 ; be lost in a sum.
+; Only one forward symbol is possible.
+; Its transform must follow the sum.
+; Keep the other kind for the driver.
+
+fwdOp:
   and VK_LOW+VK_HI
   jp nz,erFwd
-  ld a,(KL)
-
-.do:
-  and 3          ; Keep the constant's
-                 ; kind for a driver's
-                 ; check.
-  or VK_FWD
-  push af        ; arith2's routines
-                 ; change every
-                 ; register.
   ld a,b
-  call arith2    ; The addend is
-                 ; ordinary arithmetic.
-  pop af
-  ld (KR),a      ; The result stays
-                 ; forward, kind in low
-                 ; bits.
+  bit 7,c
+  jr z,.right
+  ld c,(hl)      ; Symbol on the left.
+  cp 6
+  jr z,.keep     ; Symbol - constant.
+
+.right:
+  cp 5           ; Addition either way.
+  jp nz,erFwd
+
+.keep:
+  set 7,c
+  ld (hl),c
   ret
 
 ; opOr, opXor and opAnd each pass byteOp
@@ -173,18 +113,26 @@ opAnd:
   ld a,$A6       ; AND A,(HL) over each
                  ; byte.
 
-; byteOp sets VR to VL op VR over all
-; three bytes. A is the opcode of an
-; instruction op A,(HL), written into
-; the loop. Keeps C.
+; Apply A over three bytes, keeping C.
+; Expressions store VL op VR in VR.
+; Multiply and divide update VA with
+; VA op (HL). Patch both instructions
+; before entering the carry chain.
 
 byteOp:
-  ld (.op),a     ; The one instruction
-                 ; that varies.
-  ld hl,VR       ; HL walks the right
-                 ; value, the result
-                 ; too.
+  ld hl,VR
   ld de,VL
+  ld b,$77       ; LD (HL),A
+  jr runOp
+
+vaOp:
+  ld de,VA
+  ld b,$12       ; LD (DE),A
+
+runOp:
+  ld (.op),a
+  ld a,b
+  ld (.store),a
   ld b,3
   or a           ; ADC and SBC start
                  ; with no carry.
@@ -196,6 +144,8 @@ byteOp:
 
 .op:
   adc a,(hl)
+
+.store:
   ld (hl),a
   inc hl         ; INC and DJNZ keep the
                  ; carry for ADC and
@@ -388,27 +338,6 @@ absV:
   ld de,VA       ; VA and VQ start at
   ld b,6         ; zero together.
   jp clrB
-
-; vaOp applies opcode A (ADC or SBC)
-; between VA and (HL) into VA. Leaves
-; carry from the top byte.
-
-vaOp:
-  ld (.op),a
-  ld de,VA
-  ld b,3
-  or a
-
-.loop:
-  ld a,(de)
-
-.op:
-  adc a,(hl)
-  ld (de),a
-  inc hl
-  inc de
-  djnz .loop
-  ret
 
 ; opMul multiplies magnitudes by shift
 ; and add: a carry out of

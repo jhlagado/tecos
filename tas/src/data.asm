@@ -212,13 +212,9 @@ OPLV      EQU   SMODE+1
 
 OPID      EQU   OPLV+1
 
-; The one applied.
-
-OPX       EQU   OPID+1
-
 ; A definition's top byte.
 
-DEFX      EQU   OPX+1
+DEFX      EQU   OPID+1
 
 ; Its kind.
 

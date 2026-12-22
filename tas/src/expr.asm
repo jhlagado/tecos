@@ -148,9 +148,7 @@ eval:
   call eval      ; The right side, at
                  ; this operator's
                  ; level.
-  pop af
-  ld (OPX),a     ; arith works on these
-                 ; fixed places.
+  pop af         ; Operator for arith.
   ld (VR),de     ; Right value, fixed
                  ; place.
   ld (VR+2),bc   ; Top byte, then kind.
