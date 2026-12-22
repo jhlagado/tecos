@@ -223,7 +223,7 @@ MsgMem:`)
     patch('editor',/; TextBase[^]*?edPos:/,`%include "SESSION.ASM"
 Clip:     DW    0
 edShow:
-  jp pShow
+  jp pBack
 edPos:`)
     // Editor output goes through function 6 a byte at a time.
     patch('editor','edMsg:\n  ld c,9\n  jp 5',`edMsg:

@@ -334,7 +334,20 @@ pkExact:
   or a
   jr z,pkFinis
 
+; Each byte of the script uses up a byte
+; of the source or the canonical text,
+; so with five pages clear none needs a
+; check.
 pkScript:
+  ld iy,pkPut
+  ld a,(MemTop+1)
+  ld hl,PkTail+1
+  sub (hl)
+  cp 5
+  jr nc,pkRoom
+  ld iy,pkPutQ
+
+pkRoom:
   ld hl,PkCanon
   ld de,PkSrc
 
@@ -437,6 +450,9 @@ pkLower:
   ret
 
 pkEmit:
+  jp (iy)
+
+pkPutQ:
   push hl
   push de
   push ix
@@ -447,6 +463,8 @@ pkEmit:
   jp z,pkFull
   pop de
   pop hl
+
+pkPut:
   ld (ix+0),a
   inc ix
   ret

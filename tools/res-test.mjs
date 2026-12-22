@@ -114,6 +114,8 @@ function swap(top,rows,r){
     ['STAGE',stage],['NEWTAIL',stage+r],['PKTOP',s.TEXTBASE]])m.writeUInt16LE(v,s[k])
   m[s.UNSWEPT]=0
   m[s.STAGING]=1
+  // The replacement looks for a key. Here the BDOS has none.
+  m[5]=0xc9
   const page=Buffer.from(m.subarray(0,256))
   const sp=s.BZSTKTOP-2
   m.writeUInt16LE(0xf000,sp)

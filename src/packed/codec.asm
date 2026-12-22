@@ -14,6 +14,11 @@ PkPrev:   DB    0
 PkDest:   DB    0
 PkNest:   DB    0
 PkBack:   DB    0
+
+; The last letter dropped from a name in
+; the row being scanned. The high byte
+; is 0 if the row kept its spelling.
+Respelt:  DW    0
 PkSave:   DS    57
 
 pkInit:
@@ -40,6 +45,7 @@ pkStage:
   ld (PkBody),hl
   xor a
   ld (PkIndexV),a
+  ld (Respelt+1),a
   ld (PkSP),sp
   ld hl,LoadTop
   ld de,PkSave
@@ -344,6 +350,7 @@ pkRead:
   jr pkSpace
 pkErase:
   ld (hl),1
+  ld (Respelt),hl
 pkSpace:
   inc hl
   jr pkLetter

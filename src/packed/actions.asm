@@ -1,9 +1,12 @@
 ; Whole-row inclusive selection.
 pRange:
+  ld de,(Cursor)
+
+; As if the cursor were on row DE.
+pSpan:
   push hl
   push bc
   ld hl,(Anchor)
-  ld de,(Cursor)
   ld a,h
   or l
   jr nz,pOrder
@@ -52,12 +55,11 @@ pInSel:
 ; the clipboard at the TPA ceiling.
 pYank:
   call pCopyAll
-  jp pPage
+  jp pPlace
 pCut:
   call pCopyAll
   jr pDelete
 pKill:
-  call pFlush
   call pRange
 pDelete:
   call pStage
@@ -80,13 +82,13 @@ pRemove:
   jr nz,pDrop
   ld hl,(Low)
   call pPrior
-  ld (GoBack),hl
+  push hl
   ld hl,(Stage)
   ld de,(NewTail)
   or a
   sbc hl,de
+  pop hl
   jr nz,pDrop
-  ld hl,(GoBack)
   ld (LowBack),hl
   call pSwapTo
   jr pRemade
@@ -97,7 +99,11 @@ pRemade:
   jp pPage
 
 ; Staging arms the retry for pkReloc.
-; No sweep helps the clipboard fit.
+; No sweep helps the clipboard fit. Each
+; row is counted and, while the gap has
+; six pages clear for it and the names,
+; kept at NewTail. If any had no room
+; the rows are expanded again.
 pCopyAll:
   call pStage
   call pRange
@@ -105,7 +111,7 @@ pCopyAll:
   ld (ClipAt),hl
   ld hl,(Low)
 pCount:
-  call pkExpand
+  call pExpand
   push hl
   ld hl,PkLine-1
   ex de,hl
@@ -122,6 +128,23 @@ pCount:
   inc de
   sbc hl,de
   jp c,pNoRoom
+  ld de,(NewTail)
+  ld a,(ClipAt+1)
+  ld hl,Clip+1
+  cp (hl)
+  jr c,pLower
+  ld a,(hl)
+pLower:
+  sub d
+  jr c,pNoKeep
+  cp 6
+  call nc,pRowCopy
+  jr nc,pKeep
+pNoKeep:
+  xor a
+  ld (Stage+1),a
+pKeep:
+  ld (NewTail),de
   pop hl
   ld de,(High)
   or a
@@ -132,19 +155,23 @@ pCount:
   call pkReloc
   ld hl,(ClipAt)
   ld (Clip),hl
-  ld hl,(Low)
-pCopyRow:
-  call pkExpand
-  push hl
-  ld hl,PkLine-1
-  ex de,hl
+  ld de,(Stage)
+  ld hl,(NewTail)
   or a
   sbc hl,de
   ld b,h
   ld c,l
-  ld hl,PkLine
+  ex de,hl
   ld de,(ClipAt)
-  ldir
+  ld a,h
+  or a
+  jr nz,pKept
+  ld hl,(Low)
+pCopyRow:
+  call pExpand
+  push hl
+  ld de,(ClipAt)
+  call pRowCopy
   ld (ClipAt),de
   pop hl
   ld de,(High)
@@ -152,16 +179,25 @@ pCopyRow:
   sbc hl,de
   add hl,de
   jr nz,pCopyRow
+  jr pCopied
+pKept:
+  ldir
+pCopied:
   xor a
   ld (Staging),a
   ret
+
+; Copy the row at PkLine with its CR.
+pRowCopy:
+  ld hl,PkLine
+  jp pCopyCh
 
 pPaste:
   ld hl,(Clip)
   ld de,(6)
   or a
   sbc hl,de
-  jp z,pPage
+  jp z,pPlace
   call pRange
   ld hl,(Anchor)
   ld a,h
@@ -192,16 +228,15 @@ pFind:
 pReplace:
   ld a,1
 pAsk:
-  ld hl,0
-  ld (Anchor),hl
   ld (Replace),a
+  call pClear
   ld de,FindMsg
   call pNote
   ld a,b         ; the room left
   call getLine
   ld a,(INBUF+1)
   or a
-  jp z,pShow
+  jp z,pBack
   ld (FindLen),a
   ld c,a
   ld b,0
@@ -223,32 +258,47 @@ pSearch:
   ld (Wrapped),a
 pTryRow:
   ld (HitRow),hl
-  call pkExpand
+  call pExpand
   ld hl,PkLine
   ld a,(FromCol)
   ld c,a
   ld b,0
   add hl,bc
+  ex de,hl
+  or a
+  sbc hl,de
+  inc hl         ; the CR ends it
+  ld b,h
+  ld c,l
+  ex de,hl
+
+; Look for the first character, then
+; compare the rest after it.
 pTry:
-  ld a,(hl)
-  cp 13
-  jr z,pLater
+  ld a,(Needle)
+  cpir
+  jr nz,pLater
   push hl
-  ld de,Needle
+  push bc
+  ld de,Needle+1
   ld a,(FindLen)
   ld b,a
+  jr pTestN
 pTest:
   ld a,(de)
   cp (hl)
   jr nz,pMiss
   inc hl
   inc de
+pTestN:
   djnz pTest
+  pop bc
   pop hl
+  dec hl
   jr pHit
 pMiss:
+  pop bc
   pop hl
-  inc hl
   jr pTry
 pLater:
   ld hl,(HitRow)
@@ -273,6 +323,12 @@ pCont:
   ld (FromCol),a
   jr pTryRow
 
+; Expand a row in long work, looking for
+; a key before it.
+pExpand:
+  call pLook
+  jp pkExpand
+
 pHit:
   ld de,PkLine
   or a
@@ -282,34 +338,29 @@ pHit:
   ld a,(Replace)
   or a
   jr nz,pSubst
-  ld a,(FindLen)
-  add a,l
+  call pUnshift
+  ld a,(HitAt)
+  ld hl,FindLen
+  add a,(hl)
   ld (Pos),a
   ld hl,(HitRow)
   ld (Cursor),hl
-  jp pShow
+  jp pBack
 pSubst:
-  ld b,l
   ld a,(FindLen)
-  add a,b
-  ld l,a
-  ld h,0
+  add a,l
+  ld l,a         ; H is 0
   add hl,de
   ld de,PkSrc
-pSuffix:
-  ld a,(hl)
-  ldi
-  cp 13
-  jr nz,pSuffix
+  call pCopyCh
   ex de,hl
   ld de,PkSrc+1
   or a
   sbc hl,de
   ld a,(HitAt)
   add a,l
-  ld b,a
-  ld a,(INBUF+1)
-  add a,b
+  ld hl,INBUF+1
+  add a,(hl)
   jp c,pLong
   ld a,(HitAt)
   ld e,a
@@ -326,27 +377,32 @@ pSuffix:
   ldir
 pRest:
   ld hl,PkSrc
-pRestCh:
-  ld a,(hl)
-  ldi
-  cp 13
-  jr nz,pRestCh
+  call pCopyCh
   ld hl,(HitRow)
   ld (Low),hl
   call rowAfter
   ld (High),hl
   call pStage
   call pAppend
+  call pUnshift
   ld a,(HitAt)
-  ld b,a
-  ld a,(INBUF+1)
-  add a,b
+  ld hl,INBUF+1
+  add a,(hl)
   ld (Pos),a
+
+; A row above the page becomes its top.
+  ld hl,(Low)
+  ld de,(PkTop)
+  or a
+  sbc hl,de
+  push af
   call pSwap
-  jp pShow
+  pop af
+  jp c,pShow
+  call pHeadOn
+  jp pRedraw
 Needle    EQU   KeyCopy
 ClipAt:   DW    0
-GoBack:   DW    0
 Replace:  DB    0
 FindLen:  DB    0
 HitRow:   DW    0

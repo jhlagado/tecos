@@ -64,13 +64,18 @@ pTopOk:
   xor a
   ld (Staging),a
   ld (PkIndexV),a
+  ld (Some),a
+  ld (Changed),a
   ld h,a
   ld l,a
   ld (Anchor),hl
   ld a,(PkTypes)
   ld (Rebind),a
-  jp pArrive
+  jp pLook
 
+; Commit a changed row. The screen shows
+; the draft, so draw the row again only
+; if the scanner respelled a name.
 pFlush:
   ld a,(Changed)
   or a
@@ -84,9 +89,13 @@ pFlush:
   call pSwap
   pop af
   ld (Dirty),a
-  ret
+  ld a,(Respelt+1)
+  or a
+  ret z
+  jp pRowOut
 
-; Copy one CR-terminated source row.
+; Copy one CR-terminated source row, or
+; one at HL to DE from pCopyCh.
 pCopy:
   ld de,PkLine
 pCopyCh:
@@ -109,22 +118,13 @@ pArrive:
 
 ; Load the draft on the first edit.
 pEdit:
-  call pText
+  ld a,(Changed)
+  or a
   ret nz
+  call pText
   ld de,Draft
   ld bc,256
   ldir
-  ret
-
-; A row's length from its CR. HL kept.
-pLength:
-  push hl
-  ld bc,256
-  ld a,13
-  cpir
-  ld a,255
-  sub c
-  pop hl
   ret
 
 ; Row text at HL: NZ for the draft, Z
@@ -140,10 +140,7 @@ pText:
   xor a
   ret
 
-pClamp:
-  ld hl,Draft
-pClampAt:
-  call pLength
+; Set Len from A, and Pos within it.
 pFitLen:
   ld (Len),a
   ld b,a
@@ -153,11 +150,11 @@ pFitLen:
   ld a,b
   ld (Pos),a
   ret
+; Column Pos of the text at HL.
 pHere:
   ld a,(Pos)
   ld e,a
   ld d,0
-  ld hl,Draft
   add hl,de
   ret
 
@@ -182,32 +179,23 @@ pOrd:
   ld a,(Len)
   cp 255
   jp z,pLong
-  call pHere
-  push hl
-  ld a,(Len)
   ld c,a
   ld b,0
   ld hl,Draft
-  add hl,bc
-  push hl
-  or a
-  sbc hl,de
-  ld de,Draft
-  or a
-  sbc hl,de
-  inc hl
-  ld b,h
-  ld c,l
-  pop hl
+  add hl,bc      ; at the CR
+  ld de,Pos
+  ex de,hl
+  sub (hl)
+  inc (hl)
+  ex de,hl
+  ld c,a
+  inc bc
   ld d,h
   ld e,l
   inc de
   lddr
-  pop hl
   pop af
-  ld (hl),a
-  ld hl,Pos
-  inc (hl)
+  ld (de),a
 pChange:
   ld a,1
   ld (Changed),a
@@ -217,6 +205,22 @@ pChange:
   ld a,b
   or a
   call z,pStar
+
+; Function 6 draws from the change, one
+; column before the cursor, unless the
+; window moves.
+  ld a,(RowOn)
+  or a
+  jp nz,pRedraw
+  call pWin
+  ld hl,HShift
+  cp (hl)
+  jr nz,pChanged
+  ld a,e
+  sub 1
+  adc a,0        ; column 0 at least
+  ld (From),a
+pChanged:
   jp pRedraw
 
 pRub:
@@ -228,20 +232,19 @@ pRub:
   ld a,(Pos)
   or a
   jr z,pJoin
-  call pHere
+  ld c,a
+  ld b,0
+  ld hl,Draft
+  add hl,bc
+  dec a
+  ld (Pos),a
+  ld a,(Len)
+  sub c
+  ld c,a
+  inc bc
   ld d,h
   ld e,l
   dec de
-  ld a,(Len)
-  ld b,a
-  ld a,(Pos)
-  dec a
-  ld (Pos),a
-  ld c,a
-  ld a,b
-  sub c
-  ld c,a
-  ld b,0
   ldir
   jr pChange
 
@@ -264,11 +267,7 @@ pJoin:
   add hl,de
   ex de,hl
   ld hl,Draft
-pJoinCh:
-  ld a,(hl)
-  ldi
-  cp 13
-  jr nz,pJoinCh
+  call pCopyCh
   ld hl,(Cursor)
   call rowAfter
   ld (High),hl
@@ -297,13 +296,11 @@ pSplit:
   call pOne
   ld hl,Draft
   call pCopy
-  ld a,(Pos)
-  ld e,a
-  ld d,0
   ld hl,PkLine
-  add hl,de
+  call pHere
   ld (hl),13
   call pAppend
+  ld hl,Draft
   call pHere
   call pCopy
   call pAppend
@@ -312,9 +309,7 @@ pSplit:
 ; Redraw the first half in its place and
 ; open a row for the second, or scroll
 ; up to it from the bottom row.
-  xor a
-  ld (Pos),a
-  call pRowOut
+  call pColumn0
   call pStar
   ld hl,(Cursor)
   call rowAfter

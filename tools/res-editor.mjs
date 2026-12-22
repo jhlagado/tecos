@@ -32,10 +32,11 @@ const {m,disk}=boot({'BASE.COM':base,
   'T.BAS':Buffer.from('10 PRINT "HI"\r\n20 END\x1a')})
 const word=p=>m.read(p)+256*m.read(p+1)
 const name=pc=>Object.entries(s).find(([,v])=>v===pc)?.[0]
-// The pause has discarded waiting keys and reads the one to dismiss it.
-function paused(){
+// The pause at EDPAUSE or the message at EDERROR has discarded waiting
+// keys and reads the one to dismiss it.
+function paused(at=s.EDPAUSE){
   const sp=m.cpu.cpu.sp
-  return m.pc===s.EDKEY&&word(sp)>s.PDISMISS&&word(sp)<=s.PDRAIN&&word(sp+2)===s.EDPAUSE+3
+  return m.pc===s.EDKEY&&word(sp)>s.PDISMISS&&word(sp)<=s.PDRAIN&&word(sp+2)===at+(at===s.EDPAUSE?3:12)
 }
 function keys(text,stop=s.EDKEY){
   const start=m.output.length
@@ -44,8 +45,9 @@ function keys(text,stop=s.EDKEY){
     if(m.pc===s.EDKEY) m.runUntil(()=>m.pc!==s.EDKEY,1e5,'leave')
     // Output through function 6 polls no keys, so the pause can
     // already be waiting in edKey when the typed key is released.
-    // The pause reads its key through pDismiss.
-    m.runUntil(()=>m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12||stop===s.EDPAUSE&&paused(),100e6,'keys '+text)
+    // The pause reads its key through pDismiss, once it has discarded
+    // the keys already waiting.
+    m.runUntil(()=>stop===s.EDPAUSE||stop===s.EDERROR?paused(stop):m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12,100e6,'keys '+text)
   }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
   const out=m.text(start)
   if(process.env.TRACE)console.log(JSON.stringify([text,word(s.CURSOR),word(s.TEXTEND),m.read(s.LEN),out.slice(-120)]))
@@ -106,7 +108,8 @@ keys(end+'\x082')
 assert.match(keys('\x12',s.EDPAUSE),/0?\.5 /)
 keys(' ')
 save('10 PRINT "Hello"\r15 PRINT 1/2\r20 END')
-keys('\x0fMIS.BAS\r ')
+keys('\x0fMIS.BAS\r',s.EDERROR)
+keys(' ')
 assert.equal(draft(),'15 PRINT 1/2')
 keys('\x0fTYPES.BAS\r')
 keys(end+' ')
@@ -164,13 +167,15 @@ keys(esc+'1;2B'+'X'+'\x08')
 assert.equal(draft(),'')
 assert.equal(word(s.ANCHOR),0)
 keys('10 PRINT "unfinished')
-assert.match(keys('\x12 '),/Unfinished line/)
+assert.match(keys('\x12',s.EDERROR),/Unfinished line/)
+keys(' ')
 assert.equal(draft(),'10 PRINT "unfinished')
 keys('\x13DRAFT.BAS\r')
 keys('\x0fDRAFT.BAS\r')
 assert.equal(draft(),'10 PRINT "unfinished')
 keys('\x0fNAMES.BAS\r')
-keys('\x0fFAIL.BAS\r ')
+keys('\x0fFAIL.BAS\r',s.EDERROR)
+keys(' ')
 assert.equal(m.read(s.PKTYPES),0)
 assert.equal(draft(),'10 AB=7:XY=99')
 assert.match(keys('\x12',s.EDPAUSE),/10\s+99\s+7/)
@@ -207,7 +212,8 @@ keys('BASE NEAR\r')
 assert.equal(word(6)-word(s.TEXTEND)-2,12)
 keys('10 Q=5:REM ')
 assert.equal(draft(),'10 Q=5:REM '+rows[0])
-assert.match(keys(down+' '),/Out of memory/)
+assert.match(keys(down,s.EDERROR),/Out of memory/)
+keys(' ')
 assert.equal(draft(),'10 Q=5:REM '+rows[0])
 assert.equal(m.read(s.NSLOTS),0)
 save('10 Q=5:REM '+near)

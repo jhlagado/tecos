@@ -38,9 +38,8 @@ pPage:
   ld sp,BzStkTop
   call pTop
   call pRange
-  ld a,2
-pStale:
-  ld (Stale),a
+  ld hl,2        ; and Some is 0
+  ld (Stale),hl
 
 ; Redraw the cursor row if its window
 ; moved, then place the cursor.
@@ -64,59 +63,56 @@ pWait:
   ld hl,Stale
   cp (hl)
   jr nc,pStep
-  inc hl
-  ld (hl),0      ; Some
   call edKey
+
+; A key the editor does not use changes
+; nothing. Any other but an escape
+; sequence drops the preferred column.
+; The eight commands after Return in
+; Keys commit a changed row first.
 pKey:
   cp 27
   jp z,edEsc
+  ld b,KeyTotal
+  cp 32
+  jr c,pControl
+  ld de,pInsert
+  cp 127
+  jr c,pCommand
+  jr pUnused
+pControl:
+  ld hl,Keys
+pLookUp:
+  cp (hl)
+  inc hl
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  inc hl
+  jr z,pCommand
+  djnz pLookUp
+pUnused:
+  jr pWait
+pCommand:
   ld hl,WantCol
   ld (hl),255
+  push de
+  ld c,a
+  ld a,b
+  sub 4
   cp 8
-  jp z,pRub
-  cp 13
-  jp z,pSplit
-  cp 17
-  jp z,edQuit
-  cp 32
-  jr c,pCmd
-  cp 127
-  jp nc,pWait
-  jp pInsert
-pCmd:
-  cp 15
-  jp z,edOpen
-  cp 19
-  jp z,edSave
-  push af
-  call pFlush
-  pop af
-  cp 18
-  jp z,pRun
-  cp 2
-  jp z,bcLaunch
-  cp 3
-  jp z,pYank
-  cp 24
-  jp z,pCut
-  cp 22
-  jp z,pPaste
-  cp 25
-  jp z,pKill
-  cp 6
-  jp z,pFind
-  cp 20
-  jp z,pReplace
-  jp pPage
+  ld a,c
+  jp c,pFlush    ; then the command
+  ret
 
 pStep:
   ld b,(hl)
   inc (hl)
-  ld a,(Row)
-  cp b
-  jp z,pPlace    ; already drawn
   ld a,b
   ld (PRow),a
+  ld a,(Row)
+  cp b
+  jr z,pSkip     ; already drawn
   ld hl,(PkTop)
   dec b
   jr pWalkIn
@@ -130,7 +126,7 @@ pWalkIn:
   or a
   jr z,pOther
   call pInSel
-  jp nc,pPlace
+  jr nc,pSkip
 pOther:
   push hl
   call pkExpand
@@ -154,6 +150,15 @@ pOther:
   ld (hl),0
   jp pKey
 
+; A row left as it is sends nothing. The
+; cursor goes back after the last row.
+pSkip:
+  ld a,(PRow)
+  ld hl,Height
+  cp (hl)
+  jp nz,pWait
+  jp pPlace
+
 ; Clear the rows after the last.
 pPast:
   ld a,(PRow)
@@ -172,7 +177,14 @@ pPast:
 pRowOut:
   call pText
 pRowAt:
-  call pClampAt
+  push hl
+  ld bc,256
+  ld a,13
+  cpir           ; the CR
+  ld a,255
+  sub c
+  pop hl
+  call pFitLen
   call pWin
   ld (HShift),a
   ld e,a
@@ -203,6 +215,7 @@ pRowTo:
 ; space. A is 80h for a selected row.
 ; TN_ROW writes the whole row with bit 7
 ; set on the text and spaces after it.
+; Function 6 starts at column From.
 pDraw:
   ld c,a         ; the reverse bit
   ld a,(Width)
@@ -211,8 +224,17 @@ pDraw:
   or a
   jr nz,pCells
   push hl
+  ld hl,From
+  ld e,(hl)
+  ld (hl),a
+  ld d,a
+  pop hl
+  add hl,de
+  ld a,b
+  sub e
+  ld b,a
+  push hl
   push bc
-  ld e,a
   ld a,(PRow)
   call pAtRow
   pop bc
@@ -427,6 +449,16 @@ pNoteCh:
   djnz pNoteCh
   ret
 
+; Look for a key during long work. BDOS
+; function 11 keeps one for the next
+; read. Only AF changes.
+pLook:
+  push hl
+  push de
+  push bc
+  ld c,11
+  jr pCall5
+
 ; Write A. Only AF changes.
 pOut:
   push hl
@@ -434,6 +466,7 @@ pOut:
   push bc
   ld e,a
   ld c,6
+pCall5:
   call 5
   pop bc
   pop de
@@ -534,21 +567,21 @@ pRight:
   jr z,pAcrossR
   inc a
 
-; Move within the row. Only clearing a
-; selection needs the page.
+; Move within the row, clearing any
+; selection.
 pAt:
   ld (Pos),a
   ld hl,(Anchor)
   ld a,h
   or l
   jp z,pPlace
-  ld hl,(Cursor)
+  call pClear
+  jp pRedraw
+
+; To row HL, at either end.
 pGo:
-  ld de,0
-  ld (Anchor),de
-pGoV:
   ld (Cursor),hl
-  call pArrive
+  call pClear
   jp pPage
 
 ; Crossing a row end moves as Up or
@@ -576,11 +609,6 @@ pAcross:
   ld (KeyArg),a
   jr pWant
 
-; Selections and pages take the long
-; way.
-pSlowT:
-  jp pSlow
-
 edPgUp:
   ld a,'A'
   jr pPaging
@@ -592,10 +620,9 @@ pPaging:
   ld (KeyArg),a
 
 ; Vertical moves keep WantCol. A plain
-; step with nothing selected moves only
-; the cursor, after committing and
-; redrawing a changed row. Pos changes
-; only once the commit succeeds.
+; step with nothing selected, changed or
+; shifted moves only the cursor. Pos
+; changes only once a commit succeeds.
 pTravel:
   ld hl,WantCol
   ld a,(hl)
@@ -608,39 +635,64 @@ pWant:
   ld hl,(Anchor)
   or h
   or l
-  jr nz,pSlowT
-  ld a,(Changed)
+  ld hl,Changed
+  or (hl)
   ld hl,HShift
   or (hl)
   jr z,pFrom
-  call pFlush
 
-; Leave a shifted or committed row at
-; offset 0, then step. A commit redraws
-; the row from its expansion only if
-; that differs from the draft or the row
-; is shifted. At a page edge scroll one
-; row below the title and draw the new
-; row.
-  call pText
-  push hl
-  ld de,Draft
-pSame:
-  ld a,(de)
-  cp (hl)
-  jr nz,pDiffer
-  inc de
-  inc hl
-  cp 13
-  jp nz,pSame
-  ld a,(HShift)
+; Commit, and leave a shifted row at
+; offset 0. A plain step then clears a
+; selection.
+  call pFlush
+  ld a,(KeyArg)
+  cp 5
+  jp z,pPaged
   or a
-pDiffer:
-  pop hl
+  push af
+  call pUnshift
+  pop af
+  jr nz,pExtend
+  call pClear
   jr z,pFrom
-  xor a
-  ld (Pos),a
-  call pRowAt
+  jr pForce
+
+; A Shift step sets the anchor if none
+; is set. Stepping back into the
+; selection redraws the row being left
+; and any other step the row reached.
+pExtend:
+  ld hl,(Anchor)
+  ld a,h
+  or l
+  jr nz,pMarked
+  ld hl,(Cursor)
+  ld (Anchor),hl
+  call pRange
+  call pRowOut
+pMarked:
+  ld hl,(Cursor)
+  ld b,1
+  call pSteps
+  dec b
+  jr z,pFrom     ; cannot move
+  call pInSel
+  push af
+  ex de,hl
+  call pSpan     ; with the row ahead
+  pop af
+  jr nc,pForce
+  call pRowOut
+  jr pFrom
+
+; No window starts at 255, so pPlace
+; will draw the cursor row.
+pForce:
+  ld a,255
+  ld (HShift),a
+
+; Step. At a page edge scroll one row
+; below the title and draw the new row.
 pFrom:
   ld a,(WantCol)
   ld (Pos),a
@@ -650,7 +702,7 @@ pFrom:
   jr z,pVUp
   call rowAfter
   call pAtEnd
-  jp z,pVStay
+  jr z,pVStay
   ld (Cursor),hl
   ld a,(Height)
   ld hl,Row
@@ -699,6 +751,8 @@ pClose:
   cp 3
   jr c,pMoved
   dec (hl)
+  inc hl
+  ld (hl),0      ; Some
 pMoved:
   jp pRedraw
 pScrDn:
@@ -747,16 +801,12 @@ pRun:
   or a
   call nz,pkSweep
   call pBind
-  ld hl,(Anchor)
-  push hl
-  ld hl,0
-  ld (Anchor),hl
+  call pClear
   xor a
   ld (PkIndexV),a
   ld hl,TextBase
   ld de,PkCanon
   call lklink
-  pop de
   or a
   jr nz,pLinkErr
   ld hl,LoadTop
@@ -774,19 +824,16 @@ pRun:
   ld (PEnd),hl
   jp edReady
 ; A link error moves to column 0 of
-; the row. Run committed any draft, so
-; redraw the row being left. On the
-; page, report on the title row and
-; repaint nothing. A selection or a row
-; off the page needs the page.
+; the row. Run committed any draft.
 pLinkErr:
-  ld b,a
+  push af
+  push hl
+  call pUnshift
+  pop hl
+  ld (Cursor),hl
   xor a
   ld (Pos),a
-  ld a,d
-  or e
-  push af
-  ld a,b
+  pop af
   ld de,Unfin
   dec a
   jr z,pLinkAt
@@ -795,25 +842,6 @@ pLinkErr:
   jr z,pLinkAt
   ld de,Missing
 pLinkAt:
-  pop af
-  push de
-  jr nz,pLinkAll
-  push hl
-  call pRowOut
-  pop hl
-  ld (Cursor),hl
-  call pTop
-  jr nz,pLinkPg
-  pop de
-  call pNote
-  call pDismiss
-  call pHead
-  ld hl,Row
-  jp pVRow
-pLinkAll:
-  ld (Cursor),hl
-pLinkPg:
-  pop de
   jp edError
 pFault:
   ld hl,TextBase
@@ -836,53 +864,26 @@ pReturn:
   ld (Clip),hl
   jp pFresh
 
-; A step with Shift sets the anchor if
-; none is set. Any other clears it.
-pSlow:
-  call pFlush
-  ld a,(WantCol)
+; Draw a shifted cursor row at offset 0
+; before the cursor leaves it.
+pUnshift:
+  ld a,(HShift)
+  or a
+  ret z
+pColumn0:
+  xor a
   ld (Pos),a
-  ld hl,(Cursor)
-  ld a,(KeyArg)
-  cp 2
-  jr nz,pPlain
-  ld de,(Anchor)
-  ld a,d
-  or e
-  jr nz,pSingle
-  ld (Anchor),hl
-  jr pSingle
-pPlain:
-  ld de,0
-  ld (Anchor),de
-  cp 5
-  jr z,pPaged
-
-; One row. Leaving the page scrolls it
-; by that row.
-pSingle:
-  ld b,1
-  call pSteps
-  ld (Cursor),hl
-  dec b
-  jr z,pShown    ; did not move
-  ld a,(NavKey)
-  cp 'A'
-  ld a,2
-  jr z,pEdge
-  ld a,(Height)
-pEdge:
-  ld hl,Row
-  cp (hl)
-  jr nz,pShown
-  ld b,1
-  jr pTopBy
+  jp pRowOut
 
 ; A page of Height-2 rows keeps one row
 ; in common. Up moves the top as far as
 ; the first row, Down only while rows
 ; remain below the page.
 pPaged:
+  call pClear
+  ld a,(WantCol)
+  ld (Pos),a
+  ld hl,(Cursor)
   ld a,(Height)
   sub 2
   ld b,a
@@ -909,8 +910,7 @@ pTopBy:
   call pSteps
   ld (PkTop),hl
 pShown:
-  ld hl,(Cursor)
-  jp pGoV
+  jp pPage
 
 ; Step HL by up to B rows in NavKey's
 ; direction. B is left as the steps not
@@ -940,33 +940,94 @@ pStop:
 
 ; Escape, an unknown key sequence or an
 ; Escape alone drops the preferred
-; column and any selection. If the page
-; is current, only the selected rows on
-; it are drawn again.
+; column and any selection.
 pEscape:
   ld hl,WantCol
   ld (hl),255
+  call pClear
+  jp z,pWait
+  jp pRedraw
+
+; Clear any selection, with Z if there
+; is none. If the page is current, only
+; the selected rows on it are drawn
+; again. The cursor row is the caller's.
+pClear:
   ld hl,(Anchor)
   ld a,h
   or l
-  jp z,pWait
+  ret z
   ld hl,0
   ld (Anchor),hl
-  ld a,(Height)
   ld hl,Stale
+  ld a,(Height)
   sub (hl)
   sbc a,a        ; FFh if current
-  ld (Some),a
-  ld a,2
-  jp pStale
+  ld h,a
+  ld l,2
+  ld (Stale),hl
+  or l
+  ret
 
+; Back from a prompt or a message. Put
+; the title right and leave the page as
+; it is. A fresh document, or a cursor
+; off the page, needs the page.
+pBack:
+  ld sp,BzStkTop
+  call pHeadOn
+  ld hl,Row
+  jp pVRow
+pHeadOn:
+  ld a,(PkTop+1)
+  inc a
+  jp z,pShow
+  call pHead
+  call pTop
+  ret z
+  jp pPage
+
+; Control keys and their commands. The
+; eight from Ctrl-R to Ctrl-T commit a
+; changed row first.
+Keys:     DB    8
+          DW    pRub
+          DB    13
+          DW    pSplit
+          DB    18
+          DW    pRun
+          DB    3
+          DW    pYank
+          DB    22
+          DW    pPaste
+          DB    24
+          DW    pCut
+          DB    25
+          DW    pKill
+          DB    2
+          DW    bcLaunch
+          DB    6
+          DW    pFind
+          DB    20
+          DW    pReplace
+          DB    15
+          DW    edOpen
+          DB    17
+          DW    edQuit
+          DB    19
+          DW    edSave
+KeyTotal EQU   13
 NavKey:   DB    0
 ; Nonzero while TN_ROW draws the rows.
 RowOn:    DB    0
 ; The first page row out of date, and
 ; nonzero to draw only selected rows.
+; The two are set as one word.
 Stale:    DB    0
 Some:     DB    0
+; The first column to draw through
+; function 6, 0 again once used.
+From:     DB    0
 KeyArg:   DB    0
 Unfin:    DB    "Unfinished line$"
 Dupl:     DB    "Duplicate label$"

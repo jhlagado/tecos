@@ -257,6 +257,7 @@ pAppend:
   ld hl,(NewTail)
   call pkStage
   jr c,pFull
+  call pLook
   ld hl,(PkTail)
   ld de,(PkStart)
   or a
@@ -303,7 +304,7 @@ pFull:
   ld sp,(RetSP)
   ld hl,(RetPC)
   push hl
-  jr pStage
+  jp pStage
 pNoRoom:
   ld de,MsgMem
   jp edError
@@ -329,7 +330,7 @@ pSaved:
   ld de,Draft
   ld bc,256
   ldir
-  jp pClamp
+  jp pRowOut
 
 ; HL new top of the dictionary. Move
 ; in the direction safe for overlap.
