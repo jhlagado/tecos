@@ -362,6 +362,37 @@ test("a first save failing after its rename names NEW.TXT, and the retry replace
   assert.deepEqual(volume(image, "B").verify(), []);
 });
 
+test("a first save failing after its rename leaves a NEW.BAK that was there unnamed, and the retry it blocks calls it File", () => {
+  const image = card({ "NEW.BAK": textFile("other\n") });
+  const m = onB(image);
+  named(m, "new.txt");
+  type(m, "HELLO");
+  const at = tcSym("SRCOPEN"), stage = tcSym("STAGE"), step = m.step.bind(m);
+  m.step = () => {
+    if (m.pc === at && m.read(stage) === 6) {
+      const c = m.cpu.cpu;
+      c.a = 2; // Read error
+      c.flags.C = 1;
+      c.pc = m.read(c.sp) | (m.read(c.sp + 1) << 8);
+      c.sp += 2;
+      m.step = step;
+    }
+    return step();
+  };
+  exitSave(m);
+  assert.deepEqual(rows(m), [pad("Read error rename"), pad("New   B:NEW.TXT"), pad(""), pad("")], "NEW.BAK is not this save's");
+  key(m, KEY.SPACE);
+  for (const again of ["the retry", "and again"]) {
+    exitSave(m);
+    assert.deepEqual(rows(m), [pad("Exists     check"), pad("Old   B:NEW.TXT"), pad("File  B:NEW.BAK"), pad("")], again);
+    key(m, KEY.SPACE);
+  }
+  const b = filesOf(image, "B");
+  assert.ok(b["NEW.TXT"].equals(saved("HELLO")), "NEW.TXT as the first save made it");
+  assert.ok(b["NEW.BAK"].equals(Buffer.from(textFile("other\n"))), "NEW.BAK as it was");
+  assert.ok(!("NEW.$$$" in b), "no scratch name");
+});
+
 test("in one run a new file, then plain F4 on B.TXT, save each, and B.TXT is replaced through the ordinary save", () => {
   const image = card();
   const before = image.slice();

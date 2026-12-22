@@ -39,6 +39,19 @@ NSAVED    EQU   21
 svDo:
   ld a,$80
   ld (Stage),a   ; the volume unknown
+
+; A new file its last save renamed is
+; from here a file as any other, its
+; names those on the card.
+
+  ld hl,NewOn
+  bit 2,(hl)
+  jr z,.on
+  ld (hl),1      ; saved before
+  xor a
+  ld (Wrote),a
+
+.on:
   call user
   ld hl,NewRec
   ld a,(NewOn)
@@ -235,7 +248,6 @@ svDo:
   xor a
   ld (Own),a     ; never deleted now
   ld hl,NewOn
-  res 2,(hl)     ; a backup by default
   bit 1,(hl)
   jr nz,.new
   ld hl,Stage
@@ -369,12 +381,13 @@ svFail:
   ld hl,Nm
   call named
   ld a,(NewOn)
-  and 2
+  and 6          ; to be made, or made
   jr z,.bak
 
-; A new file has no NAME.BAK. It counts
-; as found, so NAME.EXT and NAME.$$$
-; both found make Split name.
+; This save made no NAME.BAK for a new
+; file. It counts as found, so NAME.EXT
+; and NAME.$$$ both found make Split
+; name.
 
   ld hl,Role
   rrc (hl)
