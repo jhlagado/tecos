@@ -5,7 +5,7 @@
     "TAS.COM": {
       "built": "tools/build-tas.sh",
       "bytes": 13010,
-      "sha256": "d78344e2ee436025c434dd76b403627291ff2c1f24eacbf0eb6fa8af7160fc1b"
+      "sha256": "2e4dca73b671d6da5ac07e88c185295697ab78e0580bf9a5667b7926ec00c81f"
     }
   }
 }

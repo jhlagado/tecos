@@ -1,5 +1,5 @@
 // The globals of a TBG, for comparing TAS with an older shipped TAS: each
-// "VALUE NAME", names in capitals, in order of value then name. Version 3
+// "VALUE NAME", names in capitals, in order of value then name. Version 4
 // is read by tools/dbg-sym.mjs; version 2, which only the older baselines
 // write, is read here.
 import { symbols } from "../dbg-sym.mjs";

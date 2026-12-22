@@ -1,7 +1,7 @@
 ; The program file's fields, and its
 ; end: the operands of each statement as
 ; they were written, then the names and
-; values once all is assembled.
+; labels once all is assembled.
 
 ; The hooks that give a field's text.
 ; tsS notes HL its start; tsE notes HL
@@ -1085,8 +1085,8 @@ tsOrg0:
 
 ; dbgGlob ends the file: the last
 ; scope's privates, then the sections
-; from the spool, the names and their
-; values, and the header.
+; from the spool, the names, the label
+; directory and the header.
 
 dbgGlob:
   call tsScope
@@ -1359,10 +1359,10 @@ splCopy:
   ld hl,(PBASE)
   ld de,(NCHK)
   add hl,de
-  jp c,erFull
+  jr c,erFull
   ld de,(NLAB)
   add hl,de
-  jp c,erFull
+  jr c,erFull
 
 .unit:
   ld a,h
@@ -1405,7 +1405,7 @@ splGet:
   ld c,FBREAD
   call splIO
   or a
-  jp nz,erRead
+  jr nz,erRead
   pop bc
   pop de
   ld hl,SPLBUF

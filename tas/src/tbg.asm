@@ -1124,6 +1124,8 @@ tsScope:
   ld hl,(PBASE)
   ld de,(PNUM)
   add hl,de
+  jp c,erFull    ; Keep the cumulative
+                 ; count in one word.
   ld (PBASE),hl
   ld hl,0
   ld (PNUM),hl
