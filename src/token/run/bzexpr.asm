@@ -24,6 +24,19 @@ expr:
   ld (LastTag),a
   ld c,0         ; any priority
 
+; As exprP, at a bracket or after a sign,
+; where rows can nest without using value
+; slots. OUT OF MEMORY leaves StkRoom
+; bytes of the stack for the deepest use
+; between two of these checks.
+
+exprN:
+  push hl
+  ld hl,-ExFloor
+  add hl,sp
+  pop hl
+  jp nc,outMem
+
 ; As expr, taking operators of priority
 ; C or above only.
 
@@ -632,7 +645,7 @@ comma:
 prMinus:
   inc hl         ; past -
   ld c,125       ; unary minus
-  call exprP     ; DE = the operand
+  call exprN     ; DE = the operand
   call numWord   ; a number
   push hl
   ex de,hl       ; HL = it
@@ -643,7 +656,7 @@ prMinus:
 prPlus:
   inc hl         ; past +
   ld c,125
-  call exprP
+  call exprN
   jp numWord     ; a number
 
 ; NOT and its operand, below the
@@ -652,7 +665,7 @@ prPlus:
 prNot:
   inc hl         ; past NOT
   ld c,90        ; NOT's priority
-  call exprP     ; DE = the operand
+  call exprN     ; DE = the operand
   call numWord   ; a number
   push hl
   ex de,hl       ; HL = it

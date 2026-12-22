@@ -11,7 +11,7 @@ export const parts=[
 // editor's alone.
 const jumps=['ioError','ioCall','getRead','getLong','getBreak','partGo','noRun']
 // The interpreter's work area and stack, as in runwork.inc.
-const RUNWORK=52+2232
+const RUNWORK=52+768
 const records=n=>Math.ceil(n/128)
 
 // The file. A part starts on a card sector, of four records, and lies in

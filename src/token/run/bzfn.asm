@@ -210,22 +210,17 @@ FnParV:   DW    0
 ; clear each flag and put each parameter
 ; back in RGFNUN.
 
-; A body may use a whole source line.
-; Its operators can recurse before
-; they allocate any value slots. Leave
-; room for the evaluator as well as
-; the arithmetic and error routines.
-
 ; Call the function whose cell is HL
 ; with its argument in the f32 slot DE.
 ; The body leaves the result in the
 ; same slot. Before the DEF has run the
 ; call is UNDEF'D FUNCTION. A function
-; that calls itself, or a chain of calls
-; too deep for the CPU stack, is OUT OF
-; MEMORY, which is where the reference's
-; endless recursion ends up. Both go
-; through GORAIS and never return.
+; that calls itself is OUT OF MEMORY,
+; where the reference's endless recursion
+; ends up. So is a chain of calls too
+; deep for the CPU stack, as each body
+; starts at expr. Both go through GORAIS
+; and never return.
 ; Main registers change.
 
 FN_CALL:
@@ -239,20 +234,6 @@ FN_CALL:
   ld a,(hl)
   or a           ; already running?
   jp nz,outMem
-
-; Keep FNROOM bytes below this call
-; for the evaluator and its helpers.
-
-  push de        ; argument slot
-  push hl        ; running flag
-  ld de,FnFloor
-  ld hl,0
-  add hl,sp      ; SP now
-  or a           ; for the SBC
-  sbc hl,de      ; below the floor?
-  pop hl
-  pop de
-  jp c,outMem
   ld (hl),1      ; running now
   push hl        ; its flag
 

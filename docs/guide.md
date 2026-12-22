@@ -74,7 +74,7 @@ Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A run has 30,611 bytes for the
+there is no single runnable limit. A run has 32,083 bytes for the
 program, its names, the clipboard and all of those, and 1,408 fewer if
 the program uses SQR, powers, logarithms or trigonometry. If the
 interpreter does not fit beside the program, Run reports Out of memory
@@ -168,9 +168,10 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   Whole powers of exact powers of two also use repeated squaring for
   exponents beyond 64. Large trig arguments lose accuracy above about
   6,400 radians.
-* Each DEF reserves 18 token bytes for its body. A nested function call
-  must leave 2,048 bytes of CPU stack for evaluating its body. Expressions
-  have 32 value slots. Exhausting either guard raises OUT OF MEMORY.
+* Each DEF reserves 18 token bytes for its body. A running program has a
+  CPU stack of 768 bytes, as a compiled one has. That allows about 20
+  function calls inside one another, or about 90 brackets or signs. An
+  expression has 32 value slots. Exhausting either raises OUT OF MEMORY.
 
 ## Compile a program
 

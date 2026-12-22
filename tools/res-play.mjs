@@ -43,8 +43,10 @@ function cell(name,kind){
 }
 const integer=name=>signed(cell(name,1)),room=()=>integer('RM'),turns=()=>integer('TU')
 const obj=i=>{const b=word(cell('OB',4));assert.equal(m.read(b),1);return signed(b+4+2*i)}
-let least=Infinity
-const free=()=>word(s.RT_CTX+12)-word(s.RT_CTX+10)
+// Cells, frames and arrays grow up from the interpreter to word 10 of the
+// context, and strings have the rest, up to the clipboard.
+let data=0,strings=Infinity
+const look=()=>{const top=word(s.RT_CTX+10);data=Math.max(data,top-s.RUNFOOT);strings=Math.min(strings,word(s.CLIP)-top)}
 const visited=new Set([1]),squash=t=>t.replace(/\s+/g,'')
 let last=''
 function command(cmd){
@@ -52,7 +54,7 @@ function command(cmd){
   last=send(cmd+'\r',cmd,asks)
   assert.doesNotMatch(last,/Another adventure|ERROR IN|killed|smashes your skull/i,cmd)
   if(room()!==before)assert(squash(last).includes(squash(map.descriptions[room()])),cmd+' room '+room())
-  visited.add(room());least=Math.min(least,free())
+  visited.add(room());look()
   return last
 }
 const walk=route=>{for(const c of route.split(','))command(c)}
@@ -81,7 +83,7 @@ assert.match(command('use key'),/quest is complete/)
 assert.equal(integer('SC'),126)
 assert.equal(visited.size,54)
 assert.match(command('score'),/126/)
-Object.assign(report,{score:126,rooms:visited.size,turns:turns(),leastFree:least})
+Object.assign(report,{score:126,rooms:visited.size,turns:turns(),data,stringRoom:strings})
 // Quit ends the program. Then break a second run at its question.
 send('quit\r','another',asks)
 send('n\r','end',waits)
