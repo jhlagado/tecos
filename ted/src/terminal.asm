@@ -4,8 +4,9 @@
 ; cells with trmChr and erases with
 ; trmEl and trmCls, all into the wanted
 ; screen, marking the rows it writes.
-; Before the editor
-; waits for a key, trmFlu compares each
+; On ABI 6.11 displays trmFlu writes
+; marked rows directly with TN_ROW.
+; Elsewhere trmFlu compares each
 ; marked row with the shown screen,
 ; sends only the span that differs, uses
 ; ESC [ K for a blank tail, and then
@@ -46,14 +47,26 @@ trmOn:
   call nz,trmReg
   ld hl,ScrWan
   ld de,ScrWan+1
-  ld bc,2*MAXCOL*MAXROW-1
+  ld bc,MAXCOL*MAXROW-1
   ld (hl),' '
   ldir
 
-; rows in order: want
-; slots, then shown slots
+; Only byte output keeps a copy of the
+; screen at the top of the arena.
 
+  ld a,(TrmIch)
+  cp 11
+  jr nc,.maps
+  ld hl,ScrWan
+  ld de,(TexLim)
+  ld bc,MAXCOL*MAXROW
+  ldir
+
+.maps:
   ld hl,TrmWmap
+  ld b,2
+
+.map:
   xor a
 
 ; EditorTerminalOnMap
@@ -63,8 +76,9 @@ trmOn:
   ld (hl),a
   inc hl
   inc a
-  cp 2*MAXROW
+  cp MAXROW
   jr nz,.onmp
+  djnz .map
   ld hl,ScrDir
   ld b,MAXROW
   call trmZero
@@ -305,6 +319,8 @@ trmRws:
   push af
   ld hl,TrmSmap
   call trmMapa
+  ld de,(TexLim)
+  add hl,de
   ex de,hl
   pop af
 
@@ -318,10 +334,12 @@ trmWad:
   push de
   ld hl,TrmWmap
   call trmMapa
+  ld de,ScrWan
+  add hl,de
   pop de
   ret
 
-; HL = ScrWan + slot * MAXCOL + C, the
+; HL = slot * MAXCOL + C, the
 ; slot read from the row map at HL for
 ; row A. Preserves BC.
 ;@ROUTINE in A,C,HL out HL clobbers A,carry,zero,sign,parity,halfCarry,DE
@@ -345,8 +363,6 @@ trmMapa:
   add hl,de
   ld e,c
   ld d,0
-  add hl,de
-  ld de,ScrWan
   add hl,de
   ret
 
@@ -479,6 +495,23 @@ trmFlu:
   or a
   jr z,.flnx
   ld (hl),0
+  ld a,(TrmIch)
+  cp 11
+  jr c,.bytes
+  ld a,(TrmFr)
+  ld d,a
+  ld e,0
+  ld c,e
+  call trmWad
+  ld a,(Columns)
+  ld b,a
+  ld c,TN_ROW
+  call TEC_SVC
+  ld a,$FF       ; Cursor moved past
+  ld (PhyRow),a  ; the last cell.
+  jr .flnx
+
+.bytes:
   call trmRowf
 
 ; EditorTerminalFlushNext
@@ -542,6 +575,9 @@ trmScrl:
 
   ld b,0
   call trmLine
+  ld a,(TrmIch)
+  cp 11
+  ret nc         ; No shown map.
   ld a,(TrmKb)
   ld hl,TrmSmap
   call trmRot
@@ -593,6 +629,9 @@ trmLmv:
   ret z          ; no line moved
   ld c,a
   ld a,(TrmIch)
+  cp 11
+  ret nc         ; rmPres marked every
+                 ; moved row for us.
   or a
   ret z
   ld a,(TexRows)
@@ -1021,6 +1060,15 @@ trmGo:
   ld (PhyRow),a
   ld a,c
   ld (PhyCol),a
+  ld a,(TrmIch)
+  cp 12
+  jr c,.cup
+  ld d,b
+  ld e,c
+  ld bc,TN_ROW
+  jp TEC_SVC
+
+.cup:
   call trmCsi
   ld a,(PhyRow)
   inc a

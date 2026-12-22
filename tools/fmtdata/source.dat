@@ -18,7 +18,7 @@
       "path": "ted/src/abi.inc",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "82cdd7984ceba12365e4022b88bb1287b40efae9d091c7012338c902806152c8"
+      "sha256": "39d13686f71017f5577f5ab7a45be03fcecb9681a33c22c4a947d46a154c5cbd"
     },
     {
       "path": "ted/src/bdos.asm",
@@ -60,7 +60,7 @@
       "path": "ted/src/main.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "1f8c862dbb80459b3ada695ad1f05f79a09de9cb39e59c3320478184e04d6a3b"
+      "sha256": "69b9baef13a44ab56d8cb2a9937e9762727ecce5d6d95e813bdd0630a83f86fa"
     },
     {
       "path": "ted/src/memory.asm",
@@ -102,7 +102,7 @@
       "path": "ted/src/ram.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "8e447f47e8a4d938af86a644278ae197f6535a0ddfd492897abb7f8896515db8"
+      "sha256": "9ba0b31468652cd5a747c5ea0f26015cd8154579b81a4f5be72646d05d045f3e"
     },
     {
       "path": "ted/src/replace.asm",
@@ -120,7 +120,7 @@
       "path": "ted/src/screen.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "bccb643d94ed54a24003d0744fcd599471c36ac2a5e32897089449e5f149cf9a"
+      "sha256": "f778470a9bf02a0649bc53ac6986a046d2dbab597382dfb16467b4d1f3f36ff4"
     },
     {
       "path": "ted/src/search.asm",
@@ -168,7 +168,7 @@
       "path": "ted/src/terminal.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "679183cb64a6b0220554e4aca1b0eeea7d0ec57e442f60b6cb4db62cad2e149b"
+      "sha256": "f14d406dd8ff6f9cd6d02dc9ef165e34fe9b5cca4e9a960465b71ef91389a8f5"
     },
     {
       "path": "demo/project/thor.prj",
@@ -240,8 +240,8 @@
     {
       "path": "ted/src/abi.inc",
       "line": 63,
-      "text": "TNINFO    EQU   0",
-      "sha256": "86db9c9747ff8cb2039ff2cf7eda02aef8a2b039368f8bb91160d2e4c80dfa10",
+      "text": "TN_INFO   EQU   0",
+      "sha256": "bfde65aaf5eb822f2ecc87ef7a5ca7f6807701da8bf23875dab4dfd1f0f4a5a7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
@@ -351,91 +351,91 @@
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 171,
+      "line": 177,
       "text": "TNEBAD    EQU   1",
       "sha256": "2c8928f61352756d6b87b66aa1486faf80093a9aa701f3cf2ddb444175515160",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 176,
+      "line": 182,
       "text": "TNENODV   EQU   2",
       "sha256": "ee0369aff6f1170bac39c4f393efe5d9d0c066ac722f3b307660004925b3c066",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 183,
+      "line": 189,
       "text": "SVCFMT    EQU   4",
       "sha256": "1d6372ffe3468cc2563769995c67633046ebd34f8e7de5096028df8b3974c979",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 189,
+      "line": 195,
       "text": "HWBMTX    EQU   $01",
       "sha256": "362f3fd4e1e741a3b96cb726dc4ec35bc2df4e4618f2e7cf28572606acbb4a04",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 193,
+      "line": 199,
       "text": "HWBPICO   EQU   $02",
       "sha256": "43b44fce603887f7dc7ea4dea40a00a1e9ee7b64cbb597ec12e392846853f456",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 197,
+      "line": 203,
       "text": "HWBGLCD   EQU   $04",
       "sha256": "66714d371116a814c0b210bfec33c48d79cafc322605524a26a29cf5d9183fd9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 201,
+      "line": 207,
       "text": "HWBRTC    EQU   $08",
       "sha256": "6a4a91c1ea3525921b65bdd01666fbbb8a9baece49fbfd2316103457d7e53242",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 205,
+      "line": 211,
       "text": "HWBCLM    EQU   $10",
       "sha256": "222211d3019e14034271104045af0353b9367b007d157364b9be2fe761faa70d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 209,
+      "line": 215,
       "text": "HWBWRD    EQU   $80",
       "sha256": "72433f6a2dc5454dd8a7cea01645a33fcc407383a432e6b6d4b90cebce948bb6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 219,
+      "line": 225,
       "text": "PICOREG   EQU   16",
       "sha256": "24fe850e960ad2f5d541b717fee6425393f5f5e6d41a9c18ceba9d03d8e99f40",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 223,
+      "line": 229,
       "text": "PICOFIL   EQU   18",
       "sha256": "0f1616688ea3fb48cb8e59b3272f2603670a6356f87dcedd805a5f4452080cf8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 227,
+      "line": 233,
       "text": "PICOWR    EQU   20",
       "sha256": "16f0b99975288098bac1c8190f9548ed1fe1ab61495f3d1853e9cd9ca8df1351",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 231,
+      "line": 237,
       "text": "PICORD    EQU   22",
       "sha256": "168bdb378dea8c18f97fe798e9b4979c26064bd6cd728041968785b1bfb6965f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -792,28 +792,28 @@
     },
     {
       "path": "ted/src/main.asm",
-      "line": 81,
+      "line": 77,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY",
       "sha256": "ba3e101d4350732f82b75e72f6acf7a9ee16f05f6663b787d6f3ebf6979ce6ad",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/main.asm",
-      "line": 384,
+      "line": 390,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/main.asm",
-      "line": 400,
+      "line": 406,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/main.asm",
-      "line": 424,
+      "line": 430,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
@@ -862,140 +862,140 @@
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 21,
-      "text": "ScrDir    EQU   ScrWan+2*MAXCOL*MAXROW",
-      "sha256": "1289616d0773791b9a0e6ea6aa227edc5c905a275f7e7c8c8057f52d6f19e6cc",
+      "line": 23,
+      "text": "ScrDir    EQU   ScrWan+MAXCOL*MAXROW",
+      "sha256": "ac9310c516bb706ce078a2ce1302a5164886eb0015761b6750e9df1c20b23c0a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 27,
+      "line": 29,
       "text": "TrmSha    EQU   ScrDir+MAXROW",
       "sha256": "4fea533905ad5879673430f685f693c37a4d6b91f859b1a1cbfce82e8f8ccdc9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 33,
+      "line": 35,
       "text": "TrmRow    EQU   TrmSha+1",
       "sha256": "e4f4c79bd1c04b3a027b73f88cf35706a9b17b09e153514df05160c9ce883c27",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 37,
+      "line": 39,
       "text": "TrmCol    EQU   TrmRow+1",
       "sha256": "0da38551c53dd0dee99b891b4e69c4ee0222bd7480491cbc23ee12e97cefd2df",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 41,
+      "line": 43,
       "text": "TrmAtt    EQU   TrmCol+1",
       "sha256": "25eed1b188cccb06d70884d951808fbf913a1139ab5ce67e98ac75f733cced0f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 51,
+      "line": 53,
       "text": "PhyCol    EQU   PhyRow+1",
       "sha256": "aec2d1a7389d122db9633cb74dd99f1e4a5e71349e76f93761b13ab86f9491fb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 55,
+      "line": 57,
       "text": "PhyAtt    EQU   PhyCol+1",
       "sha256": "3d51d6838914a3bdbcdaa0ea26deba889433dcb7cf995e07751d9fc330abd175",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 70,
+      "line": 72,
       "text": "TrmFr     EQU   PhyAtt+1",
       "sha256": "8adc659dec40904ea8ada6b2d113d933f67e227dec06e4105811e342e233a21a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 74,
+      "line": 76,
       "text": "TrmWp     EQU   TrmFr+1",
       "sha256": "b051fd5b405f4c3b8149174082a07f7b77f3f765f9fc5498dd4a90549b5baf98",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 78,
+      "line": 80,
       "text": "TrmFc     EQU   TrmWp+2",
       "sha256": "b201f7e65af24458269b7cb62c60049ba59b9d67fca7be691ce7475e9cf9f8f4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 82,
+      "line": 84,
       "text": "TrmLl     EQU   TrmFc+1",
       "sha256": "0d4002cb07ba0cd7f8fea31fb8ae9b88756d8f7358f581d8acab4048e319f2d5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 86,
+      "line": 88,
       "text": "TrmKk     EQU   TrmLl+1",
       "sha256": "37c7bb3351e66e96776b06fd68af3c4b056600eba9e2edd7b2113ee9d6a08e86",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 90,
+      "line": 92,
       "text": "TrmKb     EQU   TrmKk+1",
       "sha256": "4856028660a8dc571e3ec0486a772aa39a08cc7ef541df6539eb5c99e76f0e1a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 97,
+      "line": 99,
       "text": "TrmIch    EQU   TrmKb+1",
       "sha256": "082186c04c659bad3cf7b1f96cb1f1209dacdb24487a9c8823009f0938024708",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 105,
+      "line": 107,
       "text": "TrmSav    EQU   TrmIch+1",
       "sha256": "d4e108bc2fd00c6a778ae815c9a341f44ec3a633e4ee7a6c7ae522a1293749fd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 113,
+      "line": 115,
       "text": "TrmHint   EQU   TrmSav+6",
       "sha256": "cf31f4f068fca0ec669d361f60647234aeb6e677714ed838f701294ec872c6e8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 133,
+      "line": 135,
       "text": "TrmSmap   EQU   TrmWmap+MAXROW",
       "sha256": "4f8d70089d4b2dc61fa739d30deb51a727b71c37f304fd925b1db0b7355205d1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 139,
+      "line": 141,
       "text": "TrmPtr    EQU   TrmSmap+MAXROW",
       "sha256": "31ba1d7765e150e400da89c8969262360294704ba6f09f6b77ea2d62729e788d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 143,
+      "line": 145,
       "text": "TrmPv     EQU   TrmPtr+2",
       "sha256": "0e642e16aaec5755220e4105025b12e5abb346117f2d278a7352563a7284cc52",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 148,
+      "line": 150,
       "text": "TrmSp     EQU   TrmPv+1",
       "sha256": "b25ca5404430f22b1c67e10783e00d55ccf089a89fc26e52f5fc2ff5ff63cf3d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -1016,42 +1016,42 @@
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 670,
+      "line": 673,
       "text": "SesWrk    EQU   SesRec+SOWORK",
       "sha256": "15772dca2c53bf6fe60ae3095ec5e747aff4c51ccd02e3035369975c1ddb5942",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 671,
+      "line": 674,
       "text": "SesCur    EQU   SesRec+SOCUR",
       "sha256": "69332c0bd04cb9b8690636052ba272585f423215717aabe2d433ef6c4bc1e622",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 672,
+      "line": 675,
       "text": "SesVtp    EQU   SesRec+SOTOP",
       "sha256": "393ae57a292b159b6db9ba9346a3afebe7dca5871fddf311ea10d9fee0297418",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 673,
+      "line": 676,
       "text": "SesEfl    EQU   SesRec+SOERF",
       "sha256": "3abfe73c1c6e84d6bb5a8d2d4a162fa860d80057a145919a1f22262753785e31",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 676,
+      "line": 679,
       "text": "SesFlg    EQU   SesRec+SOFLG",
       "sha256": "f66cf4b980a1f74a8e29d7385769bb6027a5e29a1368d62d35585810cf5a637b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 677,
+      "line": 680,
       "text": "SesBlt    EQU   SesRec+SOBLD",
       "sha256": "931778e1871985fcaf57ef16ccb06a5bb946516e1bc6656f85fc9c7dcbce7f2f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -1520,16 +1520,9 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 75,
+      "line": 92,
       "text": ";@ROUTINE in A,BC out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "ec3f96a362deaa0e5b445d6ef1fb59a041779cbe8adbad37352a25b8f1f779ac",
-      "reason": "exact original machine annotation"
-    },
-    {
-      "path": "ted/src/screen.asm",
-      "line": 91,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
@@ -1541,84 +1534,84 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 301,
+      "line": 125,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 550,
+      "line": 318,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "ted/src/screen.asm",
+      "line": 567,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 597,
+      "line": 614,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 758,
+      "line": 775,
       "text": ";@ROUTINE in B,HL out A,C,carry,zero clobbers sign,parity,halfCarry,B,HL",
       "sha256": "0a695b502bc29d86afa005bee2e43cd8b7031521f688ecc99c535ed67e20448c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 781,
+      "line": 798,
       "text": ";@ROUTINE in B,C,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "7dea4e7b2db7703ed4d2d60cf2c5f287cca706dd0511db84dd0d55d9632dc35e",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 813,
+      "line": 830,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 849,
+      "line": 866,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 916,
+      "line": 933,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 935,
+      "line": 952,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 949,
+      "line": 966,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 997,
-      "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
-      "reason": "exact original machine annotation"
-    },
-    {
-      "path": "ted/src/screen.asm",
-      "line": 1009,
+      "line": 1014,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation"
@@ -1626,34 +1619,41 @@
     {
       "path": "ted/src/screen.asm",
       "line": 1026,
+      "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "ted/src/screen.asm",
+      "line": 1043,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1044,
+      "line": 1061,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1052,
+      "line": 1069,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1062,
+      "line": 1079,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c2280e9524342d7e6c0800280788ebe27c8bbd865ac0a6e27868477f4edae9b1",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1070,
+      "line": 1087,
       "text": ";@ROUTINE in DE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "e0b3eadcf4b4cb3ddc3efccbb1e4b8ac9b07afda96abc70708dd7036adaac51d",
       "reason": "exact original machine annotation"
@@ -1702,133 +1702,133 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 31,
+      "line": 32,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 83,
+      "line": 97,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "15929c53a42cd5ce944338e11384ac54a969d82703727763b73b858b8b17994b",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 100,
+      "line": 114,
       "text": ";@ROUTINE in B,HL out A,B,HL clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "8cab94a340909195b710f826cb106ac0df26613c372a122c28a05a01ce44d8e2",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 116,
+      "line": 130,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "81301bb72b42ca88bca3d6f8ff89a62dbf8dfb134b4845ca71cde1bc9790cddb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 300,
+      "line": 314,
       "text": ";@ROUTINE in A,C out HL,DE clobbers A,carry,zero,sign,parity,halfCarry",
       "sha256": "41c49705d8f3c630fca093fe8bb4f8f2cfb2cf79588e5d08ad76c14049826b72",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 313,
+      "line": 329,
       "text": ";@ROUTINE in A,C out HL clobbers A,carry,zero,sign,parity,halfCarry",
       "sha256": "59d0eae57e30689037f3b6f9d37607da3002940378ed265e4f9a80327b5902a1",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 327,
+      "line": 345,
       "text": ";@ROUTINE in A,C,HL out HL clobbers A,carry,zero,sign,parity,halfCarry,DE",
       "sha256": "fe5886219050d1754c272ce7c6a5c6ddaee6a62ade5d3fcca4638cfece86d88a",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 357,
+      "line": 373,
       "text": ";@ROUTINE in A,HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "ab8ac2c1fd590a5ad77df3eab0e62c482ece08ef4189614fbea45c02aab0e4ae",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 406,
+      "line": 422,
       "text": ";@ROUTINE in A clobbers A,carry,zero,sign,parity,halfCarry,C,DE,HL",
       "sha256": "dcccb7d9f58343eb68b5fd52400638e515be27c369691f9930eb858d472bcb98",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 456,
+      "line": 472,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 509,
+      "line": 542,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 654,
+      "line": 693,
       "text": ";@ROUTINE in A,B out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "7f8188bef8d3509b169398fcf4e8b89057075038d28e91181e81f3248314c589",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 675,
+      "line": 714,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 862,
+      "line": 901,
       "text": ";@ROUTINE out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c177cd640299ce2f5e054cebed8e742294181df9c8873e62a560e0a955d5dda7",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 974,
+      "line": 1013,
       "text": ";@ROUTINE in DE,HL out A,zero clobbers carry,sign,parity,halfCarry,B,DE,HL",
       "sha256": "1dc174ac0935f5c9504979e3a0e30c78f70348fd898bd88912888ff7dc5887b9",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1004,
+      "line": 1043,
       "text": ";@ROUTINE in B,C out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "ed6bd6f9d255fd00659240e610cf1a806d1b8b490eabd63f1489d9f5d9e0143a",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1040,
+      "line": 1088,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "3f9b5ab9d008269a03d42007b538df855c58af7157347af56a952e24d517f5cc",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1069,
+      "line": 1117,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "db9f8066f672a06b139d2eb4f7e66f8956998b7ba6286b8e5dc2e76a271ff6ac",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1098,
+      "line": 1146,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "3f9b5ab9d008269a03d42007b538df855c58af7157347af56a952e24d517f5cc",
       "reason": "exact original machine annotation"
@@ -2185,7 +2185,7 @@
     },
     {
       "path": "ted/src/main.asm",
-      "line": 432,
+      "line": 438,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "e9e4232e914e196bc1eb85c70d8e2e1d3589a27dbc39c217a67546fa948da0ff",
       "reason": "exact original machine annotation"
@@ -2234,49 +2234,49 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 132,
+      "line": 146,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c2280e9524342d7e6c0800280788ebe27c8bbd865ac0a6e27868477f4edae9b1",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 222,
+      "line": 236,
       "text": ";@ROUTINE in A out A,HL clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "dbf84a14bc31f14941e5c76e1e1ab9052b95c04f8f6fb0f1cf2741b6fc914f44",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 231,
+      "line": 245,
       "text": ";@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "e833bccca22f445230686847d4c5e31261891e5255f5f8ae45c09b65c300f9a4",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 244,
+      "line": 258,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 273,
+      "line": 287,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 370,
+      "line": 386,
       "text": ";@ROUTINE in A,C,HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "e48e4cf94eebfd90c976f0103df888d89fa5f2cea374cf8b5de1f4ff7d35b712",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 584,
+      "line": 620,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
@@ -2416,56 +2416,56 @@
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 678,
+      "line": 681,
       "text": "SesRot    EQU   SesRec+SOROOT",
       "sha256": "07ca5455fc0470ea10eff8b54c95010d6a337208720892a98ee6586122387843",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 679,
+      "line": 682,
       "text": "SesPrv    EQU   SesRec+SOPREV",
       "sha256": "7d7fe87e0aabd480cfd347e558bce5d2d3df5e3f365e600ef1e6dacb1f289d60",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 680,
+      "line": 683,
       "text": "SesPcu    EQU   SesPrv+11",
       "sha256": "c18e0e8a342e21cffe156d2fd41e493f029293aa4f8eb1fc5ca518572026de40",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 681,
+      "line": 684,
       "text": "SesPtp    EQU   SesPrv+13",
       "sha256": "ab41bcc8ba06b41a75aef44cd5d62d011d307853111a0d7bf2afc4e92381709b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 682,
+      "line": 685,
       "text": "SesFl2    EQU   SesRec+SOFL2",
       "sha256": "f01c11c158db0d7fce535d2f43da74c599ea43dbb43ec63239d10e5bc8e0f09e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 683,
+      "line": 686,
       "text": "SesDrv    EQU   SesRec+SODRV",
       "sha256": "bc26a225c9ad654faf907003c19395f694b664c801ea32ebb92c7d138cde0446",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 684,
+      "line": 687,
       "text": "SesTln    EQU   SesRec+SOTLEN",
       "sha256": "dc51b3065b6eb61edc31bea303cedf63cab5125db641b4f506dd60045aba5602",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 685,
+      "line": 688,
       "text": "SesTxt    EQU   SesRec+SOTEXT",
       "sha256": "85e3da19c699b9a49972389075cb2eec79634833987729e148e0639ed6b3797e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -3025,1078 +3025,1078 @@
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 17,
+      "line": 19,
       "text": "ScrWan    EQU   $",
       "sha256": "e34b6a0ee9f67a852366d780654ce3f3c70209cd2ea537b9351488d0b5505e20",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 47,
+      "line": 49,
       "text": "PhyRow    EQU   TrmAtt+1",
       "sha256": "b8af053d17f7c0963ba01741708db6a0fbeecb6fa7ae1a387ddb616d3eb1ff24",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 62,
+      "line": 64,
       "text": "TRMSTAN   EQU   6",
       "sha256": "ed3b867a86e47fe384b9fe08e431dea0be0739db64b06ed03664f4587a52a194",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 119,
+      "line": 121,
       "text": "TrmLmh    EQU   TrmHint+1",
       "sha256": "eff0db5e99832240446bcbc42c697c063f7b8fc2d12769bcba51d3fa46556fa6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 129,
+      "line": 131,
       "text": "TrmWmap   EQU   TrmLmh+1",
       "sha256": "a0044f71b3fee317813d23ea29a723c18874ea1177230c1e8b98e37a29174ba7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 158,
+      "line": 160,
       "text": "WORBAS    EQU   TrmSp+2",
       "sha256": "854c57bfb5d19f0aa14e52c24ff975aa72621ad076fde59a0e24b0785b089908",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 162,
+      "line": 164,
       "text": "Fcb       EQU   WORBAS",
       "sha256": "931380eee0d33f4ce3975bb663b4951e6d9fa6e02620e236e815ad5de33b9828",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 166,
+      "line": 168,
       "text": "TraFcb    EQU   Fcb+36",
       "sha256": "50e1c5d98b1b94cef35b42d38b3d49fcfdbca99b022d0e47438f45a1adb2e3d0",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 170,
+      "line": 172,
       "text": "Dma       EQU   TraFcb+36",
       "sha256": "d4e7bf96f48f84391b5606adf54e9d75b111a2b0e04dda94578fd43a5a742d4d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 174,
+      "line": 176,
       "text": "Length    EQU   Dma+128",
       "sha256": "4d2baefc6d2fbc301832bf89964fd2e1572141555f36cca7b3eb3e67f25860f6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 178,
+      "line": 180,
       "text": "Cursor    EQU   Length+2",
       "sha256": "2ba0a1b6e139ad9acfd6b12b0de8fbf55b3f5341e6e4c11b7cbb0888fe2697c5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 182,
+      "line": 184,
       "text": "Top       EQU   Cursor+2",
       "sha256": "5fe17d6fa1c2facea9c5745f0bf7f1fe4e3e4a2df4c190028b1a1f4975d0bc4e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 186,
+      "line": 188,
       "text": "Hor       EQU   Top+2",
       "sha256": "65930aaf49994a46348567056137824186b4ab5efe09208eff84a62c805ca025",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 190,
+      "line": 192,
       "text": "DesCol    EQU   Hor+2",
       "sha256": "a3156ee466eaebd60aec4aacc2ffe7fdbafd1e4020dbbd4e8b50da3bb6132714",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 194,
+      "line": 196,
       "text": "Flags     EQU   DesCol+2",
       "sha256": "9a9072a92a2041f2613d519b0f411609fd9b14e9e08f4a9bae494689f9618911",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 198,
+      "line": 200,
       "text": "Status    EQU   Flags+1",
       "sha256": "1ed1511af7905bf13fd666655276641af40f5baa3cbbb8f3bd6974b28736162f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 206,
+      "line": 208,
       "text": "LoaPenCr  EQU   Status+1",
       "sha256": "af90cf4ac337fbfcdc124d469f660e4a98ff9bb782e3061402e3da78eed87c2f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 210,
+      "line": 212,
       "text": "QueLen    EQU   LoaPenCr",
       "sha256": "1f4cde79ad34d22c12cc2c1e535317e7f0374424b710ae8d36683eb585e94bca",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 214,
+      "line": 216,
       "text": "QueBuf    EQU   QueLen+1",
       "sha256": "c472f2258d4d5de8370faf0d4a22a31cd68b6ca487173174a8c07d09725bb07e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 218,
+      "line": 220,
       "text": "QUECAP    EQU   64",
       "sha256": "8abc863bf194897ce271b228df118e9f6728742e391f4219a3c8c4ae6197d613",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 222,
+      "line": 224,
       "text": "SavSta    EQU   QueBuf+QUECAP",
       "sha256": "7cc78b8c1b8b5f0bba986a071c69c7e78a852e518872279953dd581c4a77d97b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 226,
+      "line": 228,
       "text": "ScratchA  EQU   SavSta+1",
       "sha256": "272b03e877cb34c3a2675847efbbce0fe8b33d66d10b77da817d9e4328d3b649",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 230,
+      "line": 232,
       "text": "ScratchB  EQU   ScratchA+2",
       "sha256": "e2af0e8fba657f15c03ac0df29aa9ead4fdc19263d6f29c194f7fd0ed08cc076",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 234,
+      "line": 236,
       "text": "ScratchC  EQU   ScratchB+2",
       "sha256": "6cad67db00989323963250a633450636a63daffa37ca43ba457229fcb13f4ce6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 238,
+      "line": 240,
       "text": "RenPoi    EQU   ScratchC+2",
       "sha256": "e57f128a449f681708a1864ed2c94c89b3c3aa83adbdf432e472792b70668c53",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 242,
+      "line": 244,
       "text": "RenCol    EQU   RenPoi+2",
       "sha256": "e4d49a4858b8eac25bfba2fe871f27e412d136af28a1b0e00f79398a1c22e408",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 246,
+      "line": 248,
       "text": "RenCou    EQU   RenCol+2",
       "sha256": "c92729c6ef71b68eb643619ddef27562ba6b5eea5fdb51871868c2dedca32ca7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 250,
+      "line": 252,
       "text": "CurScrRo  EQU   RenCou+2",
       "sha256": "d803aeb7477dacf25279d934d7837207bfe086046edcddc7bf26b89f98982ca0",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 254,
+      "line": 256,
       "text": "CurScrCo  EQU   CurScrRo+1",
       "sha256": "51e5549605fd949eaa58504eb114fe0e5adad63a7d29d3958163902445a14cd0",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 262,
+      "line": 264,
       "text": "HorHig    EQU   CurScrCo+1",
       "sha256": "4aa95b16476cece690130d7be54a4844fb9de8dc316d368a627194678ed82ba8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 266,
+      "line": 268,
       "text": "DesColHi  EQU   HorHig+1",
       "sha256": "003da7f8d4c655b0d2146fc54eaba76eebe2da822fc3c58fca7978ddef58a4af",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 270,
+      "line": 272,
       "text": "RenColHi  EQU   DesColHi+1",
       "sha256": "e1f8252f4c5d56c9f424632ddb3b34b3efb2d9a6ed68cdd5aeab93df487f0b03",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 274,
+      "line": 276,
       "text": "ColHig    EQU   RenColHi+1",
       "sha256": "419776a050d83a6b9e1fc077b8ad25bb999184447deabfbc713ca2cacfdc6d4d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 278,
+      "line": 280,
       "text": "TarColHi  EQU   ColHig+1",
       "sha256": "cf9fd559ad6c5d59b972d6f18a67c51f1a4710f803b1463ec901d1f8b07da3c9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 282,
+      "line": 284,
       "text": "LegWorEn  EQU   TarColHi+1",
       "sha256": "8dcc166749f3d35bd77410e8763f0aee4105bf4d0d7caf72e529008de39dfde4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 289,
+      "line": 291,
       "text": "DocSta    EQU   LegWorEn",
       "sha256": "b12231a0211e1236117d5b7ddbb2f69ea7faf4ef646f9a13a47142c5374934ca",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 293,
+      "line": 295,
       "text": "DocRem    EQU   DocSta+2",
       "sha256": "80ef6720f5e4ea6c68c645a4ae254a6c6d083e929df614c52ace1974792f74b8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 297,
+      "line": 299,
       "text": "DocInp    EQU   DocRem+2",
       "sha256": "040db1c5eaab499d0f45eb9318ac8a64310dca59cfa7fb2220ef0eca5b8b8364",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 301,
+      "line": 303,
       "text": "DocIns    EQU   DocInp+2",
       "sha256": "e3903983398a5f7a7ca98d2a2d1439901da56ff8510e0c9888ea8a4f0de27941",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 305,
+      "line": 307,
       "text": "DocChaSt  EQU   DocIns+2",
       "sha256": "483252f802d9b4e94bf751b05657313d9c86e19e6b3535a7e4dd5cf3b397c8e7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 309,
+      "line": 311,
       "text": "DocChaRe  EQU   DocChaSt+2",
       "sha256": "4f70a6fac7041be4876bac336197e1e275b69bfa895545f6b95dd88b29e5afad",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 313,
+      "line": 315,
       "text": "DocChaIn  EQU   DocChaRe+2",
       "sha256": "30b942759d0e8df90f1740b05bc65138756feebafdc1663be6406aaf2d204049",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 317,
+      "line": 319,
       "text": "DocChaFl  EQU   DocChaIn+2",
       "sha256": "9dfc78c78e826841e8f4c42aa29f12d45dac628fd8d13c05d5251eb6daa8aeb9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 321,
+      "line": 323,
       "text": "DocEnd    EQU   DocChaFl+1",
       "sha256": "c14cd66241ef0b0c6c58c69695f7dade2a16fc8240ab15c16e8f056dd25524fa",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 325,
+      "line": 327,
       "text": "DocNewLe  EQU   DocEnd+2",
       "sha256": "09ee9d10175cde3f730af821c2374601392971b362a46e2451951a8642ee1370",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 329,
+      "line": 331,
       "text": "DocTai    EQU   DocNewLe+2",
       "sha256": "7c42a218099450aa0024ea49755ac8dc88c815af3cf7361b59771be4c51dc735",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 333,
+      "line": 335,
       "text": "DocWorFl  EQU   DocTai+2",
       "sha256": "ff2b72cebec9f7829530f6ddc4ce3c9427dfd494a49c8bbbc16008c6e41b0925",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 337,
+      "line": 339,
       "text": "DocRanOf  EQU   DocWorFl+1",
       "sha256": "fa08244365ed798e120878f65c6a11ed7b29706626d2f9d8c8a8f1300fe0f13c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 341,
+      "line": 343,
       "text": "DocRanTa  EQU   DocRanOf+2",
       "sha256": "a5c31e72c0d89113c523fd352f0690218b991a2233aa1aee4f20f690564eac23",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 345,
+      "line": 347,
       "text": "DocRanCo  EQU   DocRanTa+2",
       "sha256": "1198881bfe6d322ada923de4b8402094b5ac470e699ede2207a5742f0d958e23",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 349,
+      "line": 351,
       "text": "DocMatOf  EQU   DocRanCo+2",
       "sha256": "d6675de418eeca2c28212f702a06ddccbb9ccad92a4ed220ee1b9914e4b4c79c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 353,
+      "line": 355,
       "text": "DocMatIn  EQU   DocMatOf+2",
       "sha256": "47c37a28fa228fa3b980651329074632e836d8f24c4d94c545f4f99b94e3dc5c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 357,
+      "line": 359,
       "text": "DocMatCo  EQU   DocMatIn+2",
       "sha256": "bc7499d30ef3a5d53967fb1419e3160470cf891fafb6cb37ed66b541a5771abd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 363,
+      "line": 365,
       "text": "DocGapSt  EQU   DocMatCo+1",
       "sha256": "d56242b8f19127ff77662d50e4492378d5ba0fa8de37912838e862afe3e6082f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 367,
+      "line": 369,
       "text": "DocGapEn  EQU   DocGapSt+2",
       "sha256": "cd6aa5a51045624d3f3166c65f8555f8596c86b2d1432ae04275261dd7a7e802",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 371,
+      "line": 373,
       "text": "DocPenCh  EQU   DocGapEn+2",
       "sha256": "ca89a3068d4a4ae98f89c9c1a660042cddaf983b9399e497cab7f488b31cd474",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 377,
+      "line": 379,
       "text": "TexLim    EQU   DocPenCh+1",
       "sha256": "e8f18d7d1f0b0e6f506b52d4a2b7e1cc3cb0b0b42b3e84a1c95274b883cc4b90",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 381,
+      "line": 383,
       "text": "TexCap    EQU   TexLim+2",
       "sha256": "ce5854ef0ccbbe83f3f210ae7adaef31adfc76d48a62cf55b3cba354693ab7e9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 385,
+      "line": 387,
       "text": "DocWorEn  EQU   TexCap+2",
       "sha256": "4b950d32f6f5d215ee78945690e7316293e89a29b8205e22d624002dc5b2da4a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 389,
+      "line": 391,
       "text": "SesOpc    EQU   DocWorEn",
       "sha256": "3072455207938508cec14fae39566bb7956e3200dcd6fab28ef8002a63fb565d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 393,
+      "line": 395,
       "text": "SesByt    EQU   SesOpc+1",
       "sha256": "59d229df8d0ceb6c556277604aeeb1ebaa855472fdae46197c6609d186b998ec",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 397,
+      "line": 399,
       "text": "SesWorEn  EQU   SesByt+1",
       "sha256": "b51d2eb9dc613b05229ca880be34c71d7058007ca185ef448b8e0582f7ddc0e6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 403,
+      "line": 405,
       "text": "LayBou    EQU   SesWorEn",
       "sha256": "0578440b228e7b5f0cc55a5aeb70b2b33124b946d72ff53b9784739beff2e63e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 407,
+      "line": 409,
       "text": "LayAnc    EQU   LayBou+48",
       "sha256": "f5f7b4cb5b976be92e77f894a151add795925b7ffa90326850264f64247c13bb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 416,
+      "line": 418,
       "text": "LayCur    EQU   LayAnc+69",
       "sha256": "4e5b39b4122c655d90b74d2925f7f9d568be935c90344ee1c937a383973e356c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 420,
+      "line": 422,
       "text": "LayCol    EQU   LayCur+2",
       "sha256": "b2226f130e603a14aaa0b1d6ffcf8a2a7bbc04f397338c1214efd9af67c58ba3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 424,
+      "line": 426,
       "text": "LayCurRo  EQU   LayCol+3",
       "sha256": "7d2b20084311405c2bd364576c16df98e217875b2a16ab6fd0f32529a921bb65",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 428,
+      "line": 430,
       "text": "LayOriHo  EQU   LayCurRo+1",
       "sha256": "235055b840acbaa66f3e9cf765f48781de06a05b6bb1c34aa53be80edd97c459",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 432,
+      "line": 434,
       "text": "LayOriTo  EQU   LayOriHo+3",
       "sha256": "f5a9a6534003409a9e07a3e153068fec1d163de19f0b2e836eb4dbc85f6c17ee",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 447,
+      "line": 449,
       "text": "LayTopLi  EQU   LayOriTo+2",
       "sha256": "e1ed53d8069a1567ed80e3e534fc8f852c2c4a5b868d1779847d5cd6f3492a32",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 451,
+      "line": 453,
       "text": "LayRowCo  EQU   LayTopLi+2",
       "sha256": "39e3716465fd62df86e3ce2dea4fbb9d2a24bd2b562f80095e05493cbc138942",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 455,
+      "line": 457,
       "text": "LayFla    EQU   LayRowCo+1",
       "sha256": "d026995c388f3abc674b54ada3188402404c52c22f2ef727b113a752ddc95edf",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 459,
+      "line": 461,
       "text": "LayRowEn  EQU   LayFla+1",
       "sha256": "500636049c29b1684709235611c2e05dc7aff35d2210c4afed668f56e85461f3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 463,
+      "line": 465,
       "text": "LayScaPo  EQU   LayRowEn+2",
       "sha256": "23e4868fc0a03254a205700421b98160425458cf4039b7676d35f7f84cf10b61",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 467,
+      "line": 469,
       "text": "LayScaCo  EQU   LayScaPo+2",
       "sha256": "49dc97bd9ee6d6c3fcb3c3be619e8f88e1eaef16905172f4e1fa5d282cbec674",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 471,
+      "line": 473,
       "text": "LayInd    EQU   LayScaCo+3",
       "sha256": "1ae470a54b19f8d6ac5ded32579f06f2ef5f0944badd2410fadfda75380b00f1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 475,
+      "line": 477,
       "text": "LayDam    EQU   LayInd+1",
       "sha256": "49bc25bed56ea95cfd7dd722ab5c1273c17ed3bc69f8e65294348bc7979b7385",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 479,
+      "line": 481,
       "text": "LayFir    EQU   LayDam+1",
       "sha256": "815ccb6fd32aa66594c2d5fb4c9126f0d3e2afdf3bb41877c3b83ef68de3f155",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 483,
+      "line": 485,
       "text": "LayDel    EQU   LayFir+1",
       "sha256": "f3d3706d4a6d20ad94a9b2eaf904c899b18fbad1a0e25a14969a7b5f48d17525",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 487,
+      "line": 489,
       "text": "LayWorEn  EQU   LayDel+2",
       "sha256": "9f05387f2377b4f82f1b271a8b2e0974d6665c9243d49b71e517c073544a351b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 491,
+      "line": 493,
       "text": "DisLasFl  EQU   LayWorEn",
       "sha256": "1f0fa23b76c7337c3ed78580d75c242031cb07add9afb2a89a3e537bb60d6c65",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 495,
+      "line": 497,
       "text": "DisLasSt  EQU   DisLasFl+1",
       "sha256": "2559f7208fd65c0fcb369fda82c8bc30f837e892105e5da763121a3dd47297fd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 499,
+      "line": 501,
       "text": "DisStaVa  EQU   DisLasSt+1",
       "sha256": "2d1d682076cffb662ed9aa79f2e077fff135a7d2d2ab4328472aebb6d94cc27c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 503,
+      "line": 505,
       "text": "DisLasCu  EQU   DisStaVa+1",
       "sha256": "d6c57062a275a14bae75fe267f8e52290bd1d4f4be5b93e9448db2f5ce3e6e5e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 507,
+      "line": 509,
       "text": "DisRow    EQU   DisLasCu+2",
       "sha256": "85130af0fd7167997b28025c45f8c75e032faf11c846f7ea268b11ee9107866f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 511,
+      "line": 513,
       "text": "DisEndRo  EQU   DisRow+1",
       "sha256": "b92c2529a8c1e15a389fe5b4cdcd54f622d05946786b1077124f3f2c8fa2e02a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 517,
+      "line": 519,
       "text": "Columns   EQU   DisEndRo+1",
       "sha256": "66fcf0e7d096c5ac4624041aa78ed10893a325554f43c85297d3b396ef900301",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 521,
+      "line": 523,
       "text": "TexRows   EQU   Columns+1",
       "sha256": "4a56bd56a78d409cca48d0c52c8648a4d46c95a9c3f8d24dc0802f17f829af5e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 528,
+      "line": 530,
       "text": "StaMesCe  EQU   TexRows+1",
       "sha256": "30088fdaf9c96a6f8ba5d7f5ba69c0abe07447696ac0f91aef95280545a6d162",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 536,
+      "line": 538,
       "text": "LayScrmv  EQU   StaMesCe+1",
       "sha256": "1cdabedffba2e02fffa03e7af4652a55f37c9ce08f08726f037810b685b2e711",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 544,
+      "line": 546,
       "text": "HelpPg    EQU   LayScrmv+1",
       "sha256": "e356307d9240bb3f118593a68b25da1f1cbf4134cb0ff89b4d188d72ec9a8d16",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 545,
+      "line": 547,
       "text": "SesRec    EQU   HelpPg+1",
       "sha256": "b2118b92eec74d833666c5b95b289363476a8c83c2654b58f2612edf5333cc4c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 551,
+      "line": 553,
       "text": "BldNam    EQU   SesRec+128",
       "sha256": "b1bd616aff3ccc69e97d8874f9a1a3738f4cac4fc2c58fab82322b4fb7697a1c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 556,
+      "line": 558,
       "text": "LitNew    EQU   BldNam+11",
       "sha256": "b17bf7d82062aa84740d01a63102d049a14496a6895c1028d923e523556a85b2",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 557,
+      "line": 559,
       "text": "StLine    EQU   LitNew+1",
       "sha256": "f851e66392d03e4d99a16c15ffe655c5928fbbda8043f3c66c9575d048c3427a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 558,
+      "line": 560,
       "text": "LdrVl     EQU   StLine+1",
       "sha256": "40455f41c30c580b442b03c3675dc4f715e19e286d5541f2a0f0e6e88f6cdcf1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 565,
+      "line": 567,
       "text": "PdNp      EQU   StLine+2",
       "sha256": "92cfc10152c80344cf7508b7e807c5c49dce9509eb1dd65317c87c718702902f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 566,
+      "line": 568,
       "text": "PdTop     EQU   PdNp+2",
       "sha256": "5846d4948aff0d2247ae418e8145a2cfa314e94bc45a5a97595fa887fb2acb13",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 571,
+      "line": 573,
       "text": "PdLs      EQU   PdTop+2",
       "sha256": "f6c202f3a4dc1a3ae686c80fd96a3c0f992b47e662d46895cb377cbb6612789d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 572,
+      "line": 574,
       "text": "PdLn      EQU   PdLs+2",
       "sha256": "72e9d39c7b9d1d58d2db0d2d7f11aab7caa8636e8521b2445b671c771d162041",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 573,
+      "line": 575,
       "text": "PdLp      EQU   PdLn+2",
       "sha256": "a0a08d7008c1c3799e1898b33e6c3cd169868c1447972e80539e39bdcab3d507",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 577,
+      "line": 579,
       "text": "PdCi      EQU   PdLp+2",
       "sha256": "989478d3b5761e27328de342d1ad62b64eb3117d3dd14cf2991c12e836de6eac",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 578,
+      "line": 580,
       "text": "PdCs      EQU   PdCi+2",
       "sha256": "497e852c12c81662030f7f0f2221aa19f7904839ba1e31f5a7b3dffb985578b1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 583,
+      "line": 585,
       "text": "PdP       EQU   PdCs+2",
       "sha256": "536f366c2988d1e83d560497a64addf32dca203c71df11c8cb56a484ff3e7e01",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 584,
+      "line": 586,
       "text": "PdOff     EQU   PdP+2",
       "sha256": "5ed3fd1d5a87b15d50743ef9014187ab6c1163fd472fb0737dad1dbf44a1fb56",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 585,
+      "line": 587,
       "text": "PdFi      EQU   PdOff+2",
       "sha256": "a28f8bb8f6cc57799af3d51dcaf86f82b88a85e1b7fc8df75403665e94f4778b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 586,
+      "line": 588,
       "text": "PdFs      EQU   PdFi+2",
       "sha256": "c895321a3583d135f31b74b1b802fea6ec2997ab43f82c3d4cf01eb5414570fc",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 587,
+      "line": 589,
       "text": "PdFe      EQU   PdFs+2",
       "sha256": "40c22fb3ad462d064433847fb383ba716e8d3033e3f338dde3252c233ad11766",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 588,
+      "line": 590,
       "text": "PdFo      EQU   PdFe+2",
       "sha256": "f53971be9ec9189a392a41f2939b7d62cb46595f6c2dcfb9333b9bb523947151",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 589,
+      "line": 591,
       "text": "PdT       EQU   PdFo+2",
       "sha256": "c107d3b4adb6c7a2ea3637756296ea5523b6b89298d957648dd193733f94dab1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 590,
+      "line": 592,
       "text": "PdA       EQU   PdT+2",
       "sha256": "0d2bd62f15ec2e88046429d3fb99c598c1d8363e14db7f4550f94c47d6d45e5c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 591,
+      "line": 593,
       "text": "PdB       EQU   PdA+2",
       "sha256": "44846060766464cee0e50a6108fdd79658c4c3447f3590292de875d7640a471b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 592,
+      "line": 594,
       "text": "PdK       EQU   PdB+2",
       "sha256": "d342c991608affa6e058f157f415bb87da6454084d86fb95f0479ce9b0a677e5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 593,
+      "line": 595,
       "text": "PdN       EQU   PdK+2",
       "sha256": "1cc3822e66b695c1497c870c3bb7e70a9edb678dbab870d8c95be97d9fa4dd51",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 594,
+      "line": 596,
       "text": "PdPg      EQU   PdN+2",
       "sha256": "159fe961872602f7b6581bcaa463a755d872b7cc123c9d1c538e19964ef1fb55",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 595,
+      "line": 597,
       "text": "PdNext    EQU   PdPg+1",
       "sha256": "e47ee5d4fc9c6dfec1ca613687ab0b3c52df78b5ccfdbfbb89488f0c94b9e18c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 600,
+      "line": 602,
       "text": "PdTag     EQU   PdNext+1",
       "sha256": "821c91674f731b315eb1ad9d55ff4191768373b14000320bf022f6bee47e6395",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 604,
+      "line": 606,
       "text": "PdFcb     EQU   PdTag+PDSLOTS",
       "sha256": "1d267dbba48cbeb98bf48a2fb91f061d0832705d6f44e990b184bbc2fc96aeb7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 610,
+      "line": 612,
       "text": "RmOld     EQU   PdFcb+36",
       "sha256": "2169b55f6b63ab5ed5326665b2e78ea04b6cd839f7c2bfdc6c536ea25c00f521",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 611,
+      "line": 613,
       "text": "RmOcnt    EQU   RmOld+2*MAXROW",
       "sha256": "44a89270045308cdecc3d137ac7571ce41c339ac5c85bbabab94f3265ab2284f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 612,
+      "line": 614,
       "text": "RmOk      EQU   RmOcnt+1",
       "sha256": "f6b891b6a811636bfeb941f6780bef1f4f3770e65de0a4f43b95e0b54c5ec20a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 613,
+      "line": 615,
       "text": "RmScr     EQU   RmOk+1",
       "sha256": "6b4702a440acdd27f8bd9802af896c992de6b4f33643712532f6e636d6305acc",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 614,
+      "line": 616,
       "text": "RmBot     EQU   RmScr+1",
       "sha256": "e12421b83e4f20ccfbd9336aca16f442e72b38883b292874b495b51f1e4c7a75",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 615,
+      "line": 617,
       "text": "RmEnd     EQU   RmBot+1",
       "sha256": "bbc363d4973fa406a8c55efba3bde6188fde72d6b1101d8fb2fb8a45b9d6f297",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 616,
+      "line": 618,
       "text": "RmDel     EQU   RmEnd+2",
       "sha256": "f57571a989c21d0c516308bfb40b891285e788e13e3b2d24a18267300deae8d9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 617,
+      "line": 619,
       "text": "RmAt      EQU   RmDel+2",
       "sha256": "083a9b9abcf727699d06e145c090c30b1e4e58a7948c012a8d4ffb3bede3d4b9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 618,
+      "line": 620,
       "text": "RmI       EQU   RmAt+2",
       "sha256": "0743202a8d321e3b5413c296270c63e6266147193c475c16a3231e23823f94b5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 619,
+      "line": 621,
       "text": "RmJ       EQU   RmI+1",
       "sha256": "83b89607f34b9c360aa1ce847bf0c74781b7b710809603193ff6a0b78b535e8a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 623,
+      "line": 625,
       "text": "SelOn     EQU   RmJ+1",
       "sha256": "2def65d425f9013a8b81c8b8a2f0c3541a1ab3cc24c248d12b35e1ba424d2e4f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 624,
+      "line": 626,
       "text": "SelShf    EQU   SelOn+1",
       "sha256": "82e9251e4d1528c363e54f28eeac23f546950b5830a8afc2ae15018a8be2f4b6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 625,
+      "line": 627,
       "text": "SelCr     EQU   SelShf+1",
       "sha256": "0d5473a3228a64eb0c537cb5c2f546b8608af64620454a44a79d70cfb83d3fcf",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 626,
+      "line": 628,
       "text": "SelDp     EQU   SelCr+1",
       "sha256": "a7f86c3d4305bd574663b52a11bf64e1e4efce9889aeb9394d70b1a89ef250c3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 627,
+      "line": 629,
       "text": "SelXp     EQU   SelDp+1",
       "sha256": "7cdc1b8b7cb38fc9a1487c73b06c6127943b323c6d64e0d054b8486920d7e322",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 628,
+      "line": 630,
       "text": "SelX1     EQU   SelXp+1",
       "sha256": "b50ea2015205eba2cda80e44a6331633ec02409cdfa76992f904dae5d48444e7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 629,
+      "line": 631,
       "text": "SelX2     EQU   SelX1+1",
       "sha256": "6fdbc3050bb73af5fee9233d26766b7b9a9d1b6c2ac37ec7d0ad5b2d620e00db",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 630,
+      "line": 632,
       "text": "SelAnc    EQU   SelX2+1",
       "sha256": "e864fa345d3ff4353d2fbddec569f47496b5cdefd5d21e0cc84b0e6924f493f6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 631,
+      "line": 633,
       "text": "SelOld    EQU   SelAnc+2",
       "sha256": "b8f040ca3d12821e7e765f5c84bdcee5b84841b775914c6c5bd4a06fe8678322",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 632,
+      "line": 634,
       "text": "SelLo     EQU   SelOld+2",
       "sha256": "e94b034319da408ceb49fd3ecbc42f5a59d2ba7bd186e33a205c61bb50145e27",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 633,
+      "line": 635,
       "text": "SelHi     EQU   SelLo+2",
       "sha256": "a311e6abf123c581b3c97b5670ab48e5c79fcb8f2bdaedb238de3830a5082fbc",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 634,
+      "line": 636,
       "text": "SelDlo    EQU   SelHi+2",
       "sha256": "ff9be79ce105b15ce71dbed169aba9aaca565ff9e688c36061882f9fbb745f00",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 635,
+      "line": 637,
       "text": "SelDhi    EQU   SelDlo+2",
       "sha256": "517842d01c005844edf0c7bb271f129f6c7d139ed6db64588b113c230598f7a4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 639,
+      "line": 641,
       "text": "EdOut     EQU   SelDhi+2",
       "sha256": "e1b27b959cef61693d748b6a13b6d6f7ab193fa0c10ef2235441cd40442235b7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 640,
+      "line": 642,
       "text": "EdLo      EQU   EdOut+1",
       "sha256": "5127795c8c7e3a62be991662bf0e9d5acae62d09c7e54378ef8127ea94924823",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 641,
+      "line": 643,
       "text": "EdHi      EQU   EdLo+2",
       "sha256": "845f069eaa1f79a1576d12b9d11f714af18abbaaab892149dd752727fce3972a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 642,
+      "line": 644,
       "text": "EdL1      EQU   EdHi+2",
       "sha256": "8d8fa2d55a4194d45e6369fac9022f54d36eca1cc428c77992f77a4402da2c77",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 643,
+      "line": 645,
       "text": "EdP       EQU   EdL1+2",
       "sha256": "32749f10b9c463ca4ce3958ac27f2700fc57cbd244bf50c709ff14416e8939e5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 644,
+      "line": 646,
       "text": "EdN       EQU   EdP+2",
       "sha256": "7f6e1f1ce099060b56b7d869ceae9dedbcf0b68ed1b311fc00d42305eb823648",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 648,
+      "line": 650,
       "text": "WOREND    EQU   EdN+2",
       "sha256": "b61ff570a15e904bc7cade63abe41f53252a429f0d96f1aa7a3cffd8dd52131b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 652,
+      "line": 654,
       "text": "TEXTBASE  EQU   WOREND",
       "sha256": "99f137e676e8aa28d4e732b9ecb359418c8192bdc67198c111d3ce219c4344cc",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 658,
-      "text": "MINTOP    EQU   TEXTBASE+TEXMIN+STASIZ",
-      "sha256": "b688dcadfb4b7cd194bb432e711a1c21cf3e7f4881397830932548ceec26a360",
+      "line": 661,
+      "text": "MINTOP    EQU   TEXTBASE+TEXMIN+TOPRES",
+      "sha256": "9b491c1c7c3e2907427c10f8ef66e6070a03a97fe6f6dbe573134e4ce98522b3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 664,
+      "line": 667,
       "text": "PDTAB0    EQU   TEXTBASE+PDMAX*5",
       "sha256": "ea2a82a045b88b09621d70171f89d6052fbdf2a4c6528c4474829a8fbcc4b018",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 665,
+      "line": 668,
       "text": "PDADD0    EQU   PDTAB0+PDSLOTS*PDPAGE",
       "sha256": "44ebefe199c73cb880fa419d86559e71ced43994362e53a7871385dce748b067",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 674,
+      "line": 677,
       "text": "SesEln    EQU   SesRec+SOERL",
       "sha256": "6c01a6c2dcbca515c0b45ffc3aa79481157209785a1f7c7dac7752242bb3b92f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/ram.asm",
-      "line": 675,
+      "line": 678,
       "text": "SesEcl    EQU   SesRec+SOERC",
       "sha256": "b7d7a4133d35da9de67ebf9d523f6663b233d80195ff452e036b2e5af782e192",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -4197,6 +4197,20 @@
       "line": 19,
       "text": "StaPows:  DW    34464,10000,1000,100,10",
       "sha256": "504e02f0975bcc8f89b858239060796f7ba814dcf486a230687a1023ff89b436",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/abi.inc",
+      "line": 169,
+      "text": "TN_ROW    EQU   31",
+      "sha256": "fdcf62a3e5f2db67b5bc0f07073c8baa4b5dbc256c16f8a3acba52c2b19245c1",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/ram.asm",
+      "line": 660,
+      "text": "TOPRES    EQU   STASIZ+MAXCOL*MAXROW",
+      "sha256": "883733f85190273cf9da04580c7b5429492a602c2bee707b882d6f884682ec3d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],
@@ -4435,7 +4449,7 @@
     },
     {
       "path": "ted/src/main.asm",
-      "line": 81,
+      "line": 77,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY",
       "sha256": "ba3e101d4350732f82b75e72f6acf7a9ee16f05f6663b787d6f3ebf6979ce6ad",
       "reason": "exact original machine annotation",
@@ -4443,7 +4457,7 @@
     },
     {
       "path": "ted/src/main.asm",
-      "line": 384,
+      "line": 390,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4451,7 +4465,7 @@
     },
     {
       "path": "ted/src/main.asm",
-      "line": 400,
+      "line": 406,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4459,7 +4473,7 @@
     },
     {
       "path": "ted/src/main.asm",
-      "line": 424,
+      "line": 430,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4683,17 +4697,9 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 75,
+      "line": 92,
       "text": ";@ROUTINE in A,BC out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "ec3f96a362deaa0e5b445d6ef1fb59a041779cbe8adbad37352a25b8f1f779ac",
-      "reason": "exact original machine annotation",
-      "rule": "width"
-    },
-    {
-      "path": "ted/src/screen.asm",
-      "line": 91,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
       "rule": "width"
     },
@@ -4707,7 +4713,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 301,
+      "line": 125,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4715,7 +4721,15 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 550,
+      "line": 318,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation",
+      "rule": "width"
+    },
+    {
+      "path": "ted/src/screen.asm",
+      "line": 567,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4723,7 +4737,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 597,
+      "line": 614,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4731,7 +4745,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 758,
+      "line": 775,
       "text": ";@ROUTINE in B,HL out A,C,carry,zero clobbers sign,parity,halfCarry,B,HL",
       "sha256": "0a695b502bc29d86afa005bee2e43cd8b7031521f688ecc99c535ed67e20448c",
       "reason": "exact original machine annotation",
@@ -4739,7 +4753,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 781,
+      "line": 798,
       "text": ";@ROUTINE in B,C,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "7dea4e7b2db7703ed4d2d60cf2c5f287cca706dd0511db84dd0d55d9632dc35e",
       "reason": "exact original machine annotation",
@@ -4747,7 +4761,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 813,
+      "line": 830,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4755,7 +4769,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 849,
+      "line": 866,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation",
@@ -4763,7 +4777,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 916,
+      "line": 933,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4771,7 +4785,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 935,
+      "line": 952,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation",
@@ -4779,7 +4793,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 949,
+      "line": 966,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4787,15 +4801,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 997,
-      "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
-      "reason": "exact original machine annotation",
-      "rule": "width"
-    },
-    {
-      "path": "ted/src/screen.asm",
-      "line": 1009,
+      "line": 1014,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation",
@@ -4804,6 +4810,14 @@
     {
       "path": "ted/src/screen.asm",
       "line": 1026,
+      "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
+      "reason": "exact original machine annotation",
+      "rule": "width"
+    },
+    {
+      "path": "ted/src/screen.asm",
+      "line": 1043,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4811,7 +4825,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1044,
+      "line": 1061,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4819,7 +4833,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1052,
+      "line": 1069,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4827,7 +4841,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1062,
+      "line": 1079,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c2280e9524342d7e6c0800280788ebe27c8bbd865ac0a6e27868477f4edae9b1",
       "reason": "exact original machine annotation",
@@ -4835,7 +4849,7 @@
     },
     {
       "path": "ted/src/screen.asm",
-      "line": 1070,
+      "line": 1087,
       "text": ";@ROUTINE in DE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "e0b3eadcf4b4cb3ddc3efccbb1e4b8ac9b07afda96abc70708dd7036adaac51d",
       "reason": "exact original machine annotation",
@@ -4891,7 +4905,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 31,
+      "line": 32,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4899,7 +4913,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 83,
+      "line": 97,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "15929c53a42cd5ce944338e11384ac54a969d82703727763b73b858b8b17994b",
       "reason": "exact original machine annotation",
@@ -4907,7 +4921,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 100,
+      "line": 114,
       "text": ";@ROUTINE in B,HL out A,B,HL clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "8cab94a340909195b710f826cb106ac0df26613c372a122c28a05a01ce44d8e2",
       "reason": "exact original machine annotation",
@@ -4915,7 +4929,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 116,
+      "line": 130,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "81301bb72b42ca88bca3d6f8ff89a62dbf8dfb134b4845ca71cde1bc9790cddb",
       "reason": "exact original machine annotation",
@@ -4923,7 +4937,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 300,
+      "line": 314,
       "text": ";@ROUTINE in A,C out HL,DE clobbers A,carry,zero,sign,parity,halfCarry",
       "sha256": "41c49705d8f3c630fca093fe8bb4f8f2cfb2cf79588e5d08ad76c14049826b72",
       "reason": "exact original machine annotation",
@@ -4931,7 +4945,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 313,
+      "line": 329,
       "text": ";@ROUTINE in A,C out HL clobbers A,carry,zero,sign,parity,halfCarry",
       "sha256": "59d0eae57e30689037f3b6f9d37607da3002940378ed265e4f9a80327b5902a1",
       "reason": "exact original machine annotation",
@@ -4939,7 +4953,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 327,
+      "line": 345,
       "text": ";@ROUTINE in A,C,HL out HL clobbers A,carry,zero,sign,parity,halfCarry,DE",
       "sha256": "fe5886219050d1754c272ce7c6a5c6ddaee6a62ade5d3fcca4638cfece86d88a",
       "reason": "exact original machine annotation",
@@ -4947,7 +4961,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 357,
+      "line": 373,
       "text": ";@ROUTINE in A,HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "ab8ac2c1fd590a5ad77df3eab0e62c482ece08ef4189614fbea45c02aab0e4ae",
       "reason": "exact original machine annotation",
@@ -4955,7 +4969,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 406,
+      "line": 422,
       "text": ";@ROUTINE in A clobbers A,carry,zero,sign,parity,halfCarry,C,DE,HL",
       "sha256": "dcccb7d9f58343eb68b5fd52400638e515be27c369691f9930eb858d472bcb98",
       "reason": "exact original machine annotation",
@@ -4963,7 +4977,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 456,
+      "line": 472,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4971,7 +4985,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 509,
+      "line": 542,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4979,7 +4993,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 862,
+      "line": 901,
       "text": ";@ROUTINE out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c177cd640299ce2f5e054cebed8e742294181df9c8873e62a560e0a955d5dda7",
       "reason": "exact original machine annotation",
@@ -4987,7 +5001,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 974,
+      "line": 1013,
       "text": ";@ROUTINE in DE,HL out A,zero clobbers carry,sign,parity,halfCarry,B,DE,HL",
       "sha256": "1dc174ac0935f5c9504979e3a0e30c78f70348fd898bd88912888ff7dc5887b9",
       "reason": "exact original machine annotation",
@@ -4995,7 +5009,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1004,
+      "line": 1043,
       "text": ";@ROUTINE in B,C out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "ed6bd6f9d255fd00659240e610cf1a806d1b8b490eabd63f1489d9f5d9e0143a",
       "reason": "exact original machine annotation",
@@ -5003,7 +5017,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1040,
+      "line": 1088,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "3f9b5ab9d008269a03d42007b538df855c58af7157347af56a952e24d517f5cc",
       "reason": "exact original machine annotation",
@@ -5011,7 +5025,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1069,
+      "line": 1117,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC",
       "sha256": "db9f8066f672a06b139d2eb4f7e66f8956998b7ba6286b8e5dc2e76a271ff6ac",
       "reason": "exact original machine annotation",
@@ -5019,7 +5033,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 1098,
+      "line": 1146,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry",
       "sha256": "3f9b5ab9d008269a03d42007b538df855c58af7157347af56a952e24d517f5cc",
       "reason": "exact original machine annotation",
@@ -5107,7 +5121,7 @@
     },
     {
       "path": "ted/src/terminal.asm",
-      "line": 675,
+      "line": 714,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -5373,7 +5387,7 @@
   "rowHashFormat": "SHA256 of Latin1 text plus LF; whole-file hashes bind actual line endings",
   "sourceFiles": 75,
   "descriptorFiles": 1,
-  "sameLineDeclarations": 921,
+  "sameLineDeclarations": 923,
   "annotations": 277,
   "layoutCatalogRecords": 300,
   "expectedUnresolvedGeneratedInputs": [

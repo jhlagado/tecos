@@ -7,18 +7,20 @@
 ; there and runs once before the first
 ; draw. memory.asm holds the constants.
 
-; The wanted and shown screens, MAXCOL
+; The wanted screen, MAXCOL
 ; cells a row (the row arithmetic in
 ; trmWad assumes 80), one
 ; written-since-flush flag per row, and
-; the shadow screen's state.
+; the shadow screen's state. Only the
+; byte output path needs a shown
+; screen, above TexLim.
 ; EditorScreenWant
 
 ScrWan    EQU   $
 
 ; EditorScreenDirty
 
-ScrDir    EQU   ScrWan+2*MAXCOL*MAXROW
+ScrDir    EQU   ScrWan+MAXCOL*MAXROW
 
 ; 1 while presentation output goes
 ; through the shadow screen.
@@ -89,9 +91,9 @@ TrmKk     EQU   TrmLl+1
 
 TrmKb     EQU   TrmKk+1
 
-; 1 when the terminal is Tecos's video
-; console, which inserts and deletes
-; characters (ESC [ @ and ESC [ P).
+; 0 for plain output, 1 for Tecos
+; display controls, 11 for row writes,
+; 12 or more for cursor placement too.
 ; EditorTerminalInsertDelete
 
 TrmIch    EQU   TrmKb+1
@@ -119,9 +121,9 @@ TrmHint   EQU   TrmSav+6
 TrmLmh    EQU   TrmHint+1
 
 ; Which buffer row holds each screen
-; row: want rows use slots 0-23 and
-; shown rows 24-47, MAXCOL cells each
-; from ScrWan. A scroll rotates entries
+; row: both maps use slots 0-23, from
+; ScrWan for wanted rows, TexLim for
+; shown rows. A scroll rotates entries
 ; instead of copying rows. The shown map
 ; must follow the want map.
 ; EditorTerminalWantMap
@@ -652,10 +654,11 @@ WOREND    EQU   EdN+2
 TEXTBASE  EQU   WOREND
 
 ; Lowest BDOS address that leaves the
-; minimum arena below the private stack.
+; minimum arena, shown screen and stack.
 ; EditorMinimumTop
 
-MINTOP    EQU   TEXTBASE+TEXMIN+STASIZ
+TOPRES    EQU   STASIZ+MAXCOL*MAXROW
+MINTOP    EQU   TEXTBASE+TEXMIN+TOPRES
 
 ; Fixed starts of the piece table and
 ; the added text, after the pieces and

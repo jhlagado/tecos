@@ -60,7 +60,7 @@ ABIEND    EQU   $C00B
 ; DE = ROM version, L = console columns,
 ; H = rows (0 for serial). Stack 6
 
-TNINFO    EQU   0
+TN_INFO   EQU   0
 
 ; HL -> 6 segment bytes, leftmost first:
 ; one scan of the digits. Stack 4
@@ -162,6 +162,12 @@ TNLIST    EQU   14
 
 TNCOUNT   EQU   15
 
+; Additional display service, ABI 6.11.
+; B cells at HL to row D, column E.
+; B=0 positions the cursor on 6.12.
+
+TN_ROW    EQU   31
+
 ; Status in A, with carry set.
 
 ; no such number,
@@ -182,7 +188,7 @@ TNENODV   EQU   2
 
 SVCFMT    EQU   4
 
-; TNINFO's bits in B.
+; TN_INFO's bits in B.
 
 ; a matrix keyboard
 

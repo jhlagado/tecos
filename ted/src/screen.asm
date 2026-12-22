@@ -40,7 +40,7 @@ selScr:
   cp 6
   jr nz,.scrCl
   push hl
-  ld c,TNINFO    ; the service by its
+  ld c,TN_INFO   ; the service by its
                  ; name in abi.inc
   call TEC_SVC
   pop de
@@ -55,6 +55,23 @@ selScr:
   jr .scrCl
 
 .scrh7:
+  ld a,1
+  ld (TrmIch),a
+  ld a,(ABIMIN)
+  cp 11
+  jr c,.scrCl
+
+; Probe a zero-length write before
+; giving the shown screen to edits.
+; A claimed display can refuse it.
+
+  push hl
+  ld bc,TN_ROW   ; B=0, C=service.
+  ld de,0
+  call TEC_SVC
+  pop hl
+  jr c,.scrCl
+  ld a,(ABIMIN)
   ld (TrmIch),a
 
 ; EditorSelectScreenClamp

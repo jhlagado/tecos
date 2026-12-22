@@ -43,10 +43,6 @@ entry:
   ld (hl),0
   ldir
   ld sp,(BDOSVEC)
-  ld hl,(BDOSVEC)
-  ld de,STASIZ
-  sbc hl,de
-  call docSetLi
   call rstIn     ; TED's RST vectors,
                  ; before any code that
                  ; uses them.
@@ -83,6 +79,16 @@ entTex:
 
 run:
   call selScr
+  ld hl,(BDOSVEC)
+  ld de,STASIZ
+  ld a,(TrmIch)
+  cp 11
+  jr nc,.limit
+  ld de,TOPRES
+
+.limit:
+  rst $28
+  call docSetLi
   call staRtup
   jp c,runError
   call render
