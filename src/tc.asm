@@ -362,7 +362,14 @@ fail:
   ld c,9
   jp BDOS        ; returns to the caller
 
-; DMA to 0080h, or to DE from dmaSet.
+; TC's user again, then the DMA to
+; 0080h, or to DE from dmaSet.
+
+user:
+  ld a,(Usr)
+  ld e,a
+  ld c,32
+  call dosCall
 
 dmaDef:
   ld de,DEFDMA

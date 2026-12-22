@@ -47,8 +47,7 @@ edJoin:
   call z,file    ; CY: A its note
   call nc,run    ; A: the result's note
   ld (Shown),a
-  call dmaDef
-  call user
+  call user      ; and the DMA
   ld a,(Wrote)
   or a
   call nz,edFresh    ; the saved volume
@@ -79,14 +78,6 @@ edNew:
   ld (NewOn),a
   xor a
   jr edJoin
-
-; TC's user again.
-
-user:
-  ld a,(Usr)
-  ld e,a
-  ld c,32
-  jp dosCall
 
 ; HL: the TPA above the workspace, DE
 ; WsEnd. CY: the workspace overruns.
@@ -156,13 +147,7 @@ count:
 ; length. CY: A a note.
 
 file:
-  ld e,(ix+PIDX)
-  push ix
-  pop hl
-  ld bc,PID
-  add hl,bc
-  ld a,(ix+PDRV)
-  call known
+  call ident
   jr nz,.gone    ; not the panel's
   call panLd
   call entAddr   ; HL: the file's entry
@@ -211,13 +196,11 @@ file:
   add hl,bc      ; the listed end
   push hl
   call count     ; HL records, DE bytes
-  pop bc
+  pop de         ; the listed end
   jr c,.disk
   jr nz,.room    ; 64K or more
   push hl
-  ld h,b
-  ld l,c
-  ld de,Fcb+33
+  ld hl,Fcb+33
   ld b,3
   call same
   pop bc         ; BC: the records

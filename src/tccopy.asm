@@ -257,8 +257,7 @@ what:
 ; reads the other panel again.
 
 copy:
-  call user
-  call dmaDef
+  call user      ; and the DMA
   call roomy
   ret c          ; too little
   call other
@@ -266,13 +265,8 @@ copy:
   ld (Dd),a
   call ident
   jp nz,.gone
-  ld a,(Desc+13)
-  rra            ; bit 0: read-only
-  ld a,NRO
-  ret c
-  call softRO
-  ld a,NRO
-  ret c
+  call wrOK
+  ret c          ; read-only
   call act
   ld a,(ix+PDRV)
   ld (Sd),a
@@ -281,13 +275,8 @@ copy:
   ld a,(Op)
   or a
   jr z,.vol      ; a copy only reads
-  ld a,(Desc+13)
-  rra
-  ld a,NRO
+  call wrOK
   ret c          ; the source's too
-  call softRO
-  ld a,NRO
-  ret c
 
 .vol:
   call oneVol
@@ -303,13 +292,9 @@ copy:
 
 .src:
   push af        ; Z: one volume
-  ld hl,(Src)
-  call entAddr
+  call srcNm     ; HL: its end record
   pop af
   push hl
-  ld de,Nm
-  ld bc,11
-  ldir           ; keeps Z
   jr z,.alt
   ld a,(Keys)
   and 3
@@ -331,26 +316,12 @@ copy:
   ld a,(Op)
   or a
   jr z,.size
-  ld a,(Fcb+9)
-  rla            ; T1: a read-only file
-  ld a,NRO
+  call roFile
   ret c
 
 .size:
-  ld bc,11
-  add hl,bc      ; the listed end
-  push hl
-  call count
-  pop hl
-  jr c,srcErr
-  ld de,Fcb+33
-  ld b,3
-  call same
-  jr nz,.gone    ; another size
-  call big
-  ret c          ; past 16-bit counts
-  ld hl,(Fcb+33)
-  ld (Recs),hl
+  call sizeAt
+  ret c          ; A: its note
 
 ; Neither name on the destination, in
 ; any extent, SYS or not.
@@ -940,6 +911,51 @@ dirDo:
   call dstErr
   pop af         ; CY kept
   ret
+
+; Open the source again, not a file
+; marked read-only. CY: A a note.
+
+srcRW:
+  call srcOpen
+  ret c
+
+; CY and A NRO: the open file is
+; read-only.
+
+roFile:
+  ld a,(Fcb+9)
+  rla            ; its T1
+  ld a,NRO
+  ret
+
+; (Src)'s name to Nm. HL: its entry's
+; end record.
+
+srcNm:
+  ld hl,(Src)
+  call entAddr
+  ld de,Nm
+  ld bc,11
+  ldir
+  ret
+
+; The open source's records to (Recs).
+; CY: A a note when they cannot be
+; read, differ from the listed end at
+; HL or pass a 16-bit count.
+
+sizeAt:
+  push hl
+  call count
+  ld (Recs),hl
+  pop hl
+  jp c,srcErr
+  ld de,Fcb+33
+  ld b,3
+  call same
+  ld a,NGONE
+  scf
+  ret nz         ; another size
 
 ; CY and A NBIG when the open file has
 ; 65,536 records or more, past the

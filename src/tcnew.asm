@@ -69,9 +69,7 @@ newKey:
   add hl,de      ; CY: CAP files
   ld a,NPFULL
   jr c,.note
-  ld a,2
-  ld (Op),a      ; checked as a delete
-  call prep      ; CY: A its note
+  call volOK     ; CY: A its note
   jr c,.note
   ld hl,Tmp
   call absent    ; hidden or unlisted

@@ -58,22 +58,13 @@ store:
   ld hl,Bak
   ld de,BakTyp
   call alt       ; NAME.BAK
-  ld a,(ix+PDRV)
-  ld (Sd),a
-  ld (Dd),a
-  call ident
-  ld a,NGONE
-  jp nz,svFail
+  call here
+  jp c,svFail
   xor a
   ld (Stage),a   ; checking
   call roomy     ; for the names later
   jp c,svFail
-  ld a,(Desc+13)
-  rra            ; bit 0: read-only
-  ld a,NRO
-  jp c,svFail
-  call softRO
-  ld a,NRO
+  call wrOK
   jp c,svFail
 
 ; An unchecked NAME.$$$ this edit made
@@ -104,21 +95,11 @@ store:
   jr .tmp
 
 .was:
-  call srcOpen   ; CY: A its note
-  jp c,svFail
-  ld a,(Fcb+9)
-  rla            ; T1: a read-only file
-  ld a,NRO
-  jp c,svFail
-  call count
-  call c,srcErr
+  call srcRW     ; CY: A its note
   jp c,svFail
   ld hl,(Ent)
-  ld de,Fcb+33
-  ld b,3
-  call same
-  ld a,NGONE
-  jp nz,svFail   ; another size
+  call sizeAt
+  jp c,svFail
 
 .tmp:
   ld hl,Tmp

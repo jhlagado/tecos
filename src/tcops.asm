@@ -262,23 +262,39 @@ prep:
   cp 2
   ccf
   ret nc         ; copies check each
+
+; The same for a rename or a new file.
+
+volOK:
   call roomy     ; save names at WsEnd
   ret c
-  call user
-  call dmaDef
-  ld a,(ix+PDRV)
-  ld (Sd),a
-  ld (Dd),a
-  call ident
-  ld a,NGONE
-  scf
-  ret nz
+  call user      ; and the DMA
+  call here
+  ret c
+
+; CY and A NRO: IX's volume, described
+; in Desc, is read-only.
+
+wrOK:
   ld a,(Desc+13)
   rra            ; bit 0: read-only
   ld a,NRO
   ret c
   call softRO
   ld a,NRO
+  ret
+
+; Source and destination on IX's drive.
+; CY: A NGONE, its volume not there.
+
+here:
+  ld a,(ix+PDRV)
+  ld (Sd),a
+  ld (Dd),a
+  call ident
+  ld a,NGONE
+  ret z          ; NC from its cp
+  scf
   ret
 
 ; Copy, move or delete (Src). CY: A
@@ -327,11 +343,7 @@ kept:
 ; a failure part way leaves the rest.
 
 delOne:
-  ld hl,(Src)
-  call entAddr
-  ld de,Nm
-  ld bc,11
-  ldir
+  call srcNm
   call wild
   ret c          ; A: its note
   ld a,1
@@ -548,23 +560,7 @@ parse:
 ; A the note, NC: A NRENAM.
 
 rename:
-  call roomy     ; save names at WsEnd
-  ret c
-  call user
-  call dmaDef    ; entries at 0080h
-  ld a,(ix+PDRV)
-  ld (Sd),a
-  ld (Dd),a
-  call ident
-  ld a,NGONE
-  scf
-  ret nz         ; not the listed volume
-  ld a,(Desc+13)
-  rra            ; bit 0: read-only
-  ld a,NRO
-  ret c
-  call softRO
-  ld a,NRO
+  call volOK     ; entries at 0080h
   ret c
   call wild
   ret c          ; a ? in the old name
@@ -596,27 +592,11 @@ rename:
 .check:
   xor a
   ld (Pend),a    ; another rename
-  call srcOpen
+  call srcRW
   ret c
-  ld a,(Fcb+9)
-  rla            ; T1: a read-only file
-  ld a,NRO
-  ret c
-  call count
-  jp c,srcErr
-  ld (Recs),hl
-  ld hl,(Src)
-  call entAddr
-  ld bc,11
-  add hl,bc      ; the listed end
-  ld de,Fcb+33
-  ld b,3
-  call same
-  ld a,NGONE
-  scf
-  ret nz         ; another size
-  call big
-  ret c          ; past 16-bit counts
+  call srcNm     ; HL: its end record
+  call sizeAt
+  ret c          ; A: its note
   ld hl,Tmp
   call absent
   ret c          ; A: its note
