@@ -128,8 +128,22 @@ hxWrite:
   ld hl,(HXPOS)
   add hl,bc
   ld (HXPOS),hl
-  ld a,128       ; A gap can skip
-  ld (HXOFF),a   ; any part of a page.
+
+; Keep the record across a short gap.
+; Bit 7 or a carry means a miss.
+
+  ld a,b
+  or a
+  jr nz,.miss
+  ld a,(HXOFF)
+  add a,c
+  jr nc,.save
+
+.miss:
+  ld a,128
+
+.save:
+  ld (HXOFF),a
   call .adv
   jr .next
 

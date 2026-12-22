@@ -92,6 +92,20 @@ test("native HEX handles no bytes, all-reserved bytes, zero address and the fina
   assert.deepEqual([...ok(await run("ORG $FFFF\nDB $A5\n")).map], [[65535, 165]]);
 });
 
+test("native HEX reads each sparse input record just once", async () => {
+  const reads = [];
+  const source = "ORG $100\n" + "DB 1\nDS 1\n".repeat(64) + "DB 2\nDS 256\nDB 3\n";
+  const hex = await run(source, "T.HEX", {
+    failRead({ name, offset }) {
+      if (name === "T.$$O") reads.push(offset);
+      return false;
+    }
+  });
+  const expected = Array.from({ length: 64 }, (_, i) => [0x100 + 2 * i, 1]);
+  assert.deepEqual([...ok(hex).map], [...expected, [0x180, 2], [0x281, 3]]);
+  assert.deepEqual(reads, [0, 128, 384]);
+});
+
 test("native HEX reads patched bytes across a large streamed gap", async () => {
   const source = "ORG $100\nDW TARGET\nDS 40000\nTARGET: DB $5A\n";
   const hex = await run(source), actual = ok(hex), target = 0x100 + 2 + 40000;
