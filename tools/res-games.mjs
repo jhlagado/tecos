@@ -9,7 +9,7 @@ const base=readFileSync('build/packed.com')
 const report={
   bytes:base.length,sha256:createHash('sha256').update(base).digest('hex'),
   resident:s.IMAGEEND-256,work:s.BZSTACK-s.WORK,stack:s.BZSTKTOP-s.BZSTACK,
-  fileBuffers:s.TEXTBASE-s.FILEFCB,scratch:0,
+  fileBuffers:s.FILEFCB<256?0:s.TEXTBASE-s.FILEFCB,scratch:0,
   textBase:s.TEXTBASE,workloads:{}
 }
 // Measure every row independently in the same native scanner.
