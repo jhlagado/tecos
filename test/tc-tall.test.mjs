@@ -220,6 +220,29 @@ for (const [what, opts, screen, lines] of CONSOLES) {
   });
 }
 
+// CMD-3: a picker that lists no volume, its descriptor table unread, still
+// leaves the panel paging by its own rows.
+for (const [what, opts] of CONSOLES.slice(1, 3)) {
+  test(`${what}: the picker with no volume listed restores the panel's page`, () => {
+    const m = boot(card(), { matrix: true, ...opts });
+    launch(m);
+    const page = m.read(tcSym("HEIGHT")) - 2;
+    press(m, KEY.TAB, undefined, waiting);
+    const sd = m.sd, handle = sd.handleCommand.bind(sd);
+    sd.handleCommand = (c) => {
+      if (c.cmd !== 17 || c.arg !== 0) return handle(c);
+      sd.pendingResponse = [0x40];
+      sd.delayBytes = 1;
+    };
+    press(m, KEY.DRIVE[0], KEY.DRIVE[1], waiting);
+    sd.handleCommand = handle;
+    assert.equal(m.read(tcSym("SHOWN")) !== 0, true, "a note shown");
+    assert.equal(m.read(tcSym("PAGE")), page, "the panel's page");
+    press(m, KEY.DOWN, KEY.CTRL, waiting);
+    assert.deepEqual(panel(m, 1), { cursor: page, top: page }, "Page Down by the panel's rows");
+  });
+}
+
 test("CMDR.COM within the gate's size, and the figures", () => {
   const bytes = TC.bytes.length;
   assert.ok(bytes <= 12_930, `CMDR.COM ${bytes} bytes`);

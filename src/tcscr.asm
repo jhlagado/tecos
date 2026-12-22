@@ -156,9 +156,9 @@ tRows:
 ; last cell, where the GLCD and the VDP
 ; draw it at each wait for a key, but
 ; for the editor's, placed next. The
-; 20 by 4 cells never reach that cell,
-; the smallest console being the
-; GLCD's 21 by 8.
+; panel, 20 columns by the display's
+; rows, never reaches that cell: every
+; display here is wider than 20.
 
   ld a,(CurOn)
   cp $0E

@@ -126,9 +126,11 @@ volKey:
   ld a,(Active)
   jp pick        ; read it
 
+; Every way out of the picker passes
+; act, which undoes its page.
+
 .note:
   ld (Shown),a
-  ret
 
 ; IX: the active panel's record, and
 ; the page the panels move by.
