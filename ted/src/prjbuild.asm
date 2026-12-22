@@ -494,7 +494,7 @@ bldGo:
   ld a,(Status)  ; A failed write left
                  ; STASES here.
   cp STASES
-  jp z,bldSta    ; No record: the key
+  jr z,bldSta    ; No record: the key
                  ; stays, the flag
                  ; unset.
   ld hl,BldNam   ; Saved, and TED.ERR
@@ -566,7 +566,7 @@ bldNoq:
   ld a,STANOS    ; The message for a
                  ; name that can't be
                  ; used.
-  jp bldSta
+  jr bldSta
 
 ; Leaves the screen as a quit does and
 ; chains. Takes the line at Dma. Returns

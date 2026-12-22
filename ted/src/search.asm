@@ -20,7 +20,7 @@ seaBeg:
   jr c,.can
   ld a,(QueLen)
   or a
-  jp nz,seaAcc
+  jr nz,seaAcc
 
 ; EditorSearchCancel
 

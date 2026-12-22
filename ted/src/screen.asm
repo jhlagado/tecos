@@ -98,7 +98,6 @@ render:
   call trmOn     ; A full repaint
                  ; resets the shown
                  ; screen state.
-  jp present
 
 ; present redraws affected rows after a
 ; command. Layout reports damage and
@@ -840,7 +839,6 @@ staPosN:
 ; EditorStatusPositionColumn
 
 .posC:
-  jp staDec24
 
 ; Output an unsigned 24-bit value in
 ; decimal without leading zeroes. The
@@ -945,7 +943,7 @@ staBeg:
   ld hl,0
   ld (RenCou),hl
   pop de
-  jp staTex
+  jr staTex
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusMessage
@@ -970,7 +968,7 @@ staMes:
   rrca
   call staHexNi
   pop af
-  jp staHexNi
+  jr staHexNi
 
 .mese:
   ld de,StaSpt

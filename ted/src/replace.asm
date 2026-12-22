@@ -25,7 +25,7 @@ repBeg:
   call litInp
   jp c,reaRet
   ld a,OPREP
-  jp sesExe
+  jr sesExe
 
 ; Apply the staged replacement at the
 ; current exact match as one document

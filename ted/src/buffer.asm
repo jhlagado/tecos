@@ -56,7 +56,7 @@ bufInsCu:
   ld de,(DocIns)
   add hl,de
   ld (Cursor),hl
-  jp bufCha
+  jr bufCha
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorBufferBackspace
@@ -66,7 +66,7 @@ bufBac:
   ld hl,(Cursor)
   ld a,h
   or l
-  jp z,bufBou
+  jr z,bufBou
   dec hl
   rst $20
   cp 10
@@ -111,7 +111,7 @@ bufDel:
 
   ld hl,(Cursor)
   rst $20
-  jp c,bufBou
+  jr c,bufBou
   cp 13
   ld a,1
   jr nz,bufDelSp
@@ -140,7 +140,7 @@ bufDelAt:
 bufDocFa:
 
   cp DOCERRCA
-  jp nz,bufBou
+  jr nz,bufBou
 
 ; EditorBufferFull
 

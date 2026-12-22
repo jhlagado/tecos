@@ -77,13 +77,7 @@ moveUp:
   jr z,bufBou
   dec hl
   call navLinSt
-  ld de,(DesCol)
-  ld a,(DesColHi)
-  call navOffFo
-  ld (Cursor),hl
-  xor a
-  ld (Status),a
-  ret
+  jp navPgcol
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorMoveDown
@@ -94,14 +88,8 @@ moveDown:
   ld hl,(Cursor)
   call navLinSt
   call navNexLi
-  jp c,bufBou
-  ld de,(DesCol)
-  ld a,(DesColHi)
-  call navOffFo
-  ld (Cursor),hl
-  xor a
-  ld (Status),a
-  ret
+  jr c,bufBou
+  jp navPgcol
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorMoveHome: the start of the line.
@@ -111,7 +99,7 @@ movHome:
   ld hl,(Cursor)
   call navLinSt
   ld (Cursor),hl
-  jp navHorDo
+  jr navHorDo
 
 ; End: before the line's LF, or its CR
 ; LF; on the last line, the end.
@@ -142,7 +130,7 @@ movEnd:
 .end1:
 
   ld (Cursor),hl
-  jp navHorDo
+  jr navHorDo
 
 ; EditorMoveEndLast
 
@@ -262,23 +250,20 @@ navPgln:
 
 navPreVe:
 
-  ld a,(Flags)
-  and FLADESVA
+  ld hl,Flags
+  bit 2,(hl)     ; Desired column set?
   jr nz,.verRe
   call navCurCo
   ld (DesCol),hl
   ld (DesColHi),a
-  ld a,(Flags)
-  or FLADESVA
-  ld (Flags),a
+  ld hl,Flags
+  set 2,(hl)
 
 ; EditorNavigationVerticalReady
 
 .verRe:
 
-  ld a,(Flags)
-  and $FD
-  ld (Flags),a
+  res 1,(hl)     ; Cancel pending quit.
   ret
 
 ;@ROUTINE in HL out HL,carry,zero clobbers sign,parity,halfCarry,A,DE

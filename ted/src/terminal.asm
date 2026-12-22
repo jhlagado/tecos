@@ -85,10 +85,7 @@ trmOn:
 
 trmReg:
 
-  ld a,27
-  rst $08
-  ld a,'['
-  rst $08
+  call trmCsi
   ld a,'1'
   rst $08
   ld a,';'
@@ -296,7 +293,7 @@ trmEl:
   inc hl
   djnz .ello
   ld a,(TrmRow)
-  jp trmMark
+  jr trmMark
 
 ; HL = wanted cell and DE = shown cell
 ; at row A, column C. Preserves BC.
@@ -649,7 +646,7 @@ trmLmv:
 
 .lmbl:
 
-  jp trmScbr
+  jr trmScbr
 
 ; Send ESC [ A at row B, column 1:
 ; insert (L) or delete (M) a line there.
@@ -662,10 +659,7 @@ trmLine:
   ld (TrmKk),a
   ld c,0
   call trmGo
-  ld a,27
-  rst $08
-  ld a,'['
-  rst $08
+  call trmCsi
   ld a,(TrmKk)
   rst $08
   ret
@@ -740,7 +734,7 @@ trmRowf:
   ld a,b
   ld (TrmLl),a
   call trmShift
-  jp z,trmRowf
+  jr z,trmRowf
   ld a,(Columns)
   ld b,a
   ld e,a
@@ -836,10 +830,7 @@ trmRowf:
   call trmGo
   xor a
   call trmAtr
-  ld a,27
-  rst $08
-  ld a,'['
-  rst $08
+  call trmCsi
   ld a,'K'
   rst $08
   ld a,(PhyCol)
@@ -919,10 +910,7 @@ trmShift:
   ld a,(TrmFc)
   ld c,a
   call trmGo
-  ld a,27
-  rst $08
-  ld a,'['
-  rst $08
+  call trmCsi
   ld a,(TrmKb)
   rst $08
   ld a,(TrmFc)
@@ -1033,10 +1021,7 @@ trmGo:
   ld (PhyRow),a
   ld a,c
   ld (PhyCol),a
-  ld a,27
-  rst $08
-  ld a,'['
-  rst $08
+  call trmCsi
   ld a,(PhyRow)
   inc a
   call trmDec
@@ -1073,10 +1058,7 @@ trmAtr:
 .atrs:
 
   push af
-  ld a,27
-  rst $08
-  ld a,'['
-  rst $08
+  call trmCsi
   pop af
   rst $08
   ld a,'m'
@@ -1134,3 +1116,12 @@ trmRaw:
 ; EditorTerminalCodeEnd
 
 trmCoden:
+
+; Start a display control sequence.
+
+trmCsi:
+  ld a,27
+  rst $08
+  ld a,'['
+  rst $08
+  ret

@@ -94,9 +94,8 @@ mainLoop:
   cp 17
   jp z,comQui
   push af
-  ld a,(Flags)
-  and $FD
-  ld (Flags),a
+  ld hl,Flags
+  res 1,(hl)     ; Cancel pending quit.
   ld hl,Status
   ld a,(hl)
   cp STAHLP      ; A help page goes at
@@ -322,15 +321,12 @@ comSs3:
 ; EditorCommandQuit
 
 comQui:
-  ld a,(Flags)
-  and FLADIR
+  ld hl,Flags
+  bit 0,(hl)     ; Dirty document?
   jr z,.exi
-  ld a,(Flags)
-  and FLACONQU
+  bit 1,(hl)     ; Quit confirmed?
   jr nz,.exi
-  ld a,(Flags)
-  or FLACONQU
-  ld (Flags),a
+  set 1,(hl)
   ld a,STADIS
   ld (Status),a
   call present

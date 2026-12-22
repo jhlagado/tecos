@@ -136,7 +136,7 @@ pdBind:
   ldir
   ld a,1
   ld (PdNp),a
-  ld hl,(PdTabp)
+  ld hl,TEXTBASE
   xor a
   ld (hl),a      ; From the file,
   inc hl
@@ -300,7 +300,7 @@ pdSlo1:
 
   ld l,(ix+1)
   ld h,(ix+2)
-  ld de,(PdAddp)
+  ld de,PDADD0
   add hl,de
   ld (PdLp),hl
   ld hl,(PdFs)
@@ -414,8 +414,7 @@ pdLoad:
 .read:
   push bc
   ld de,(PdT)
-  ld c,26
-  call callBdos
+  call setDma
   ld de,PdFcb
   ld c,33
   call callBdos
@@ -432,8 +431,7 @@ pdLoad:
   ld (PdFcb+33),hl
   djnz .read
   ld de,Dma      ; TED's own Dma again.
-  ld c,26
-  call callBdos
+  call setDma
   pop bc
   pop hl
   ld a,(PdPg)
@@ -444,8 +442,7 @@ pdLoad:
 
 .rbad:
   ld de,Dma
-  ld c,26
-  call callBdos
+  call setDma
   pop bc
   pop hl
   xor a          ; No span kept.
@@ -462,7 +459,7 @@ pdLoad:
 ; The address of slot B.
 
 pdSlot:
-  ld hl,(PdCbuf)
+  ld hl,PDTAB0
   ld a,b
   add a,a        ; 512 bytes: B*2 to
   add a,h        ; the high byte.
@@ -541,7 +538,7 @@ pdEnt:
   add hl,hl
   add hl,hl
   add hl,de
-  ld de,(PdTabp)
+  ld de,TEXTBASE
   add hl,de
   ret
 
@@ -563,7 +560,7 @@ docReaRa:
   ld de,(Length)
   or a
   sbc hl,de
-  jp c,.ranVa
+  jr c,.ranVa
   jp nz,docRanEr
 
 ; EditorDocumentRangeValid
@@ -807,7 +804,7 @@ docSpl:
   ld de,(Length)
   or a
   sbc hl,de
-  jp c,.staVa
+  jr c,.staVa
   jp nz,docRanEr
 
 ; EditorDocumentStartValid
@@ -821,7 +818,7 @@ docSpl:
   ld de,(Length)
   or a
   sbc hl,de
-  jp c,.endVa
+  jr c,.endVa
   jp nz,docRanEr
 
 ; EditorDocumentEndValid
@@ -1077,7 +1074,7 @@ pdEdit:
 ; The bytes go on the added text.
 
   ld hl,(PdTop)
-  ld de,(PdAddp)
+  ld de,PDADD0
   add hl,de
   ex de,hl
   ld hl,(DocInp)
@@ -1296,7 +1293,7 @@ docCheEn:
   dec hl
   rst $20
   cp 13
-  jp z,docTexEr
+  jr z,docTexEr
   or a
   ret
 
@@ -1327,11 +1324,3 @@ docAliEr:
   ld a,DOCERRAL
   scf
   ret
-
-; Fixed starts of the piece table,
-; page slots and added text. docSetLi
-; sets the upper limit for added text.
-
-PdTabp:   DW    TEXTBASE
-PdCbuf:   DW    PDTAB0
-PdAddp:   DW    PDADD0
