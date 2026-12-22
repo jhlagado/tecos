@@ -17,8 +17,8 @@ KeyMod    EQU   KeyNum+1
 Link      EQU   KeyMod+1
 Slot      EQU   Link+2
 RowPtr    EQU   Slot+2
-NumV      EQU   RowPtr+2
-LenL      EQU   NumV+3
+NumTx     EQU   RowPtr+2   ; numL's digits
+LenL      EQU   NumTx+5
 DescIx    EQU   LenL+1
 Usr       EQU   DescIx+1
 InitRO    EQU   Usr+1

@@ -187,22 +187,15 @@ what:
 ; HL in decimal at DE, left past it.
 
 numL:
-  call setNum
-
-.digit:
   push de
-  call div10
+  ld de,NumTx+5
+  ld c,0
+  call putNum
+  ld hl,NumTx+4
+  set 7,(hl)     ; its last digit
+  ex de,hl
   pop de
-  push af        ; the last digit
-  ld hl,(NumV)
-  ld a,h
-  or l
-  call nz,.digit ; those before it
-  pop af
-  add a,'0'
-  ld (de),a
-  inc de
-  ret
+  jp text
 
 ; Z when (Total) is one file.
 
@@ -211,14 +204,6 @@ one:
   dec hl
   ld a,h
   or l
-  ret
-
-; NumV: HL.
-
-setNum:
-  ld (NumV),hl
-  xor a
-  ld (NumV+2),a
   ret
 
 ; Copy (Src) of the active panel to
@@ -1054,15 +1039,13 @@ remains:
 
 tally1:
   ld hl,(Total)
-  call setNum
-  ld hl,Scr+80
+  ld c,0
+  ld de,Scr+80
   call putNum
-  dec hl
-  ld (hl),'/'
-  ex de,hl
+  dec de
+  ld a,'/'
+  ld (de),a
   ld hl,(Did)
-  call setNum
-  ex de,hl
   jp putNum
 
 ; Slot DE names what a search on Dd

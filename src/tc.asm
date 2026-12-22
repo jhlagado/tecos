@@ -1137,30 +1137,31 @@ sizeOf:
   ld d,(hl)
   inc hl
   ld c,(hl)      ; CDE: records
-  ld hl,(RowPtr)
   ld a,c
   or a
   jr nz,.kilo
-  push hl
   ld hl,-7813    ; a million bytes
   add hl,de
-  pop hl
   jr c,.kilo
-  xor a
-  srl d
-  rr e
-  rra            ; times 128
-  ld (NumV),a
-  ld (NumV+1),de
-  ld bc,20
-  add hl,bc
+  ex de,hl
+  ld b,7
+
+.by2:
+  add hl,hl
+  rl c
+  djnz .by2      ; times 128
+  push hl
+  ld hl,(RowPtr)
+  ld de,20
+  add hl,de
+  ex de,hl
+  pop hl
   jr putNum
 
 ; A million bytes or more: kilobytes,
 ; rounded up, and K.
 
 .kilo:
-  push hl
   ld hl,7
   add hl,de
   jr nc,.k8
@@ -1174,42 +1175,25 @@ sizeOf:
   rr h
   rr l
   djnz .shr      ; records / 8
-  call setNum
-  pop hl
-  ld bc,19
-  add hl,bc
+  push hl
+  ld hl,(RowPtr)
+  ld de,19
+  add hl,de
   ld (hl),'K'
+  ex de,hl
+  pop hl
 
-; NumV in decimal, its last digit in
-; the cell before HL. Changes all.
+; CHL in decimal, its last digit in the
+; cell before DE, which ends at the
+; first. C and HL end 0. Changes A, B.
 
 putNum:
-  push hl
-  call div10
-  pop hl
-  dec hl
-  add a,'0'
-  ld (hl),a
-  ld a,(NumV)
-  ld de,(NumV+1)
-  or d
-  or e
-  jr nz,putNum
-  ret
-
-; NumV divided by 10, the remainder in
-; A. Changes BC, DE and HL.
-
-div10:
-  ld hl,(NumV)
-  ld a,(NumV+2)
-  ld e,a
-  xor a
+  xor a          ; the remainder
   ld b,24
 
 .bit:
   add hl,hl
-  rl e
+  rl c
   rla
   cp 10
   jr c,.next
@@ -1218,11 +1202,13 @@ div10:
 
 .next:
   djnz .bit
-  ld (NumV),hl
-  ld c,a
-  ld a,e
-  ld (NumV+2),a
-  ld a,c
+  add a,'0'
+  dec de
+  ld (de),a
+  ld a,h
+  or l
+  or c
+  jr nz,putNum
   ret
 
 ; Ten bytes of note A to DE.
