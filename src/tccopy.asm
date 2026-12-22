@@ -371,7 +371,7 @@ copy:
   ld hl,Tmp
   call absent
   ret c
-  jr make
+  jr tryMk
 
 .gone:
   ld a,NGONE
@@ -400,14 +400,55 @@ dstErr:
   ld a,NREAD
   ret
 
+; Make the copy. From here the other
+; panel is read again.
+
+tryMk:
+  ld a,1
+  ld (Touch),a
+  call make
+  jr nc,keep
+
+; Name what is left: NAME.$$$ on row
+; 2, Split name for any NAME.EXT. A
+; failed search shows Check. On one
+; volume NAME.$$$ goes first unless
+; the rename began.
+
+cpFail:
+  push af
+  call oneVol
+  call z,drop
+  xor a          ; Left, Tmp
+  ld de,Left
+  call leftOf
+  ld a,(Repl)
+  dec a
+  jr z,kept1     ; its old file whole
+  ld hl,DNm
+  call seek
+  jr c,kept1
+  jr z,kept1
+  pop af
+  ld a,NSPLIT
+
+; Note A, the DMA at 0080h again.
+
+keep:
+  push af
+
+kept1:
+  call dmaDef
+  pop af
+  ret
+
 ; NAME.$$$ made, then written in
-; chunks read from the source.
+; chunks read from the source. A: the
+; copy's note. CY: it failed.
 
 make:
-  ld a,1
-  ld (Touch),a   ; panels read again
   call mkTmp
-  jp c,cpFail
+  ret c
 
   ld hl,(Recs)
   ld (Todo),hl
@@ -423,9 +464,7 @@ make:
   ld e,21
   call io        ; to NAME.$$$
   jr nc,.chunk
-  cp 3
-  jr nc,.wr      ; FFh: a disk error
-  add a,NDIRF-1  ; 1 or 2: full
+  call wrNote
   jr .shut
 
 .rd:
@@ -434,31 +473,22 @@ make:
 .shut:
   push af
   call seal      ; what it can
-  pop af
-  jp cpFail
-
-.wr:
-  ld a,NWRIT
-  jr .shut
+  pop af         ; CY
+  ret
 
 .seal:
   call seal
   ld a,NWRIT
-  jp c,cpFail
+  ret c
 
 ; Both files from the start: each
 ; record of NAME.$$$ against the
 ; source, then both at their ends.
 
   call srcOpen
-  jp c,cpFail
-  ld hl,Tmp
-  call dstFcb
-  ld c,15
-  call dstDo
-  inc a
-  ld a,NBAD
-  jp z,cpFail
+  ret c
+  call tmpOpn
+  ret c
   ld hl,(Recs)
   ld (Todo),hl
 
@@ -470,7 +500,7 @@ make:
   call io        ; source records
   pop bc
   call c,rdNote
-  jp c,cpFail
+  ret c
   ld hl,WsEnd
 
 .cmp:
@@ -494,7 +524,8 @@ make:
 .bad:
   pop bc
   ld a,NBAD      ; A: a byte or result
-  jp cpFail
+  scf
+  ret
 
 .ends:
   ld de,Fcb
@@ -502,11 +533,13 @@ make:
   call dosCall   ; DMA still 0080h
   dec a
   ld a,NGONE
-  jr nz,cpFail   ; the source grew
+  scf
+  ret nz         ; the source grew
   call next
   dec a
   ld a,NBAD
-  jr nz,cpFail   ; no end of file
+  scf
+  ret nz         ; no end of file
 
 ; A replaced file goes now that its
 ; copy is whole.
@@ -517,13 +550,12 @@ make:
   inc a
   ld (Repl),a    ; 2: its delete began
   ld hl,DNm
-  call dstDel
-  jr nc,.name
-  or a
-  jr z,.name     ; gone already
+  call noFile
+  jr nc,.name    ; or gone already
   cp 3
   ld a,NWRIT
-  jr nz,cpFail
+  scf
+  ret nz
 
 ; Read-only after all: the old file
 ; stays and the copy goes.
@@ -533,87 +565,23 @@ make:
   ld hl,Tmp
   call dstDel
   ld a,NWRIT
-  jr c,cpFail
+  ret c
   call flush
   ld a,NRO
-  jr keep
+  or a           ; NC: nothing left
+  ret
 
 ; NAME.$$$ becomes NAME.EXT, then
 ; neither may be left as it was.
 
 .name:
   ld hl,Tmp
-  call dstFcb
-  ld hl,DNm
-  ld de,Dst+17
-  ld bc,11
-  ldir
-  ld c,23
-  call dirDo
+  ld de,DNm
+  call swap
   ld a,NWRIT
-  jr c,cpFail
-  call flush
-  ld a,NWRIT
-  jr c,cpFail
-  ld hl,Tmp
-  call seek
-  ld a,NWRIT
-  jr c,cpFail
-  jr nz,cpFail   ; NAME.$$$ is left
-  ld hl,DNm
-  call seek
-  ld a,NWRIT
-  jr c,cpFail
-  jr z,cpFail
+  ret c
   ld a,NCOPY
-  jr keep
-
-; Name what is left: NAME.$$$ on row
-; 2, Split name for any NAME.EXT. A
-; failed search shows Check. On one
-; volume NAME.$$$ goes first unless
-; the rename began.
-
-cpFail:
-  push af
-  call oneVol
-  call z,drop
-  ld hl,Tmp
-  call seek      ; CY failed, NZ found
-  ld a,(Dd)
-  jr c,.unk
-  jr nz,.found
-  ld a,$FF       ; nothing left
-  jr .found
-
-.unk:
-  or $80         ; Check, not Left
-
-.found:
-  inc a          ; the drive + 1
-  ld (Left),a
-  ld a,(Repl)
-  dec a
-  jr z,.old      ; its old file whole
-  ld hl,DNm
-  call seek
-  pop bc
-  ld a,b
-  jr c,keep
-  jr z,keep
-  ld a,NSPLIT
-  jr keep
-
-.old:
-  pop af
-
-; Note A, the DMA at 0080h again.
-
-keep:
-  push af
-  call dmaDef
-  pop af
-  ret
+  ret            ; NC
 
 ; Read IX's panel again, its marks and
 ; cursor found by name through WsEnd.
@@ -883,6 +851,15 @@ dstDo:
 dstDel:
   call dstFcb
   ld c,19
+  jr dirDo
+
+; Rename the name in Dst to HL's.
+
+renTo:
+  ld de,Dst+17
+  ld bc,11
+  ldir
+  ld c,23
 
 ; Function C on Dst, a delete or a
 ; rename. CY: A the BDOS's error, 0
@@ -937,6 +914,50 @@ srcNm:
   ld de,Nm
   ld bc,11
   ldir
+  ret
+
+; Delete the file named at HL on Dd if
+; it is there. CY: A dirDo's error.
+
+noFile:
+  call dstDel
+  ret nc
+  or a
+  ret z          ; NC: no such file
+  scf
+  ret
+
+; Function C on Dd for name HL alone:
+; open, make. CY: FFh.
+
+nameDo:
+  push bc
+  call dstFcb
+  pop bc
+  call dstDo
+  add a,1
+  ret
+
+; Open NAME.$$$. CY: A NBAD.
+
+tmpOpn:
+  ld hl,Tmp
+  ld c,15
+  call nameDo
+  ld a,NBAD
+  ret
+
+; The note for write result A: 1 or 2
+; full, 3 and up a disk error. CY.
+
+wrNote:
+  cp 3
+  jr c,.full
+  ld a,3
+
+.full:
+  add a,NDIRF-1  ; NDIRF NFULL NWRIT
+  scf
   ret
 
 ; The open source's records to (Recs).
@@ -1178,18 +1199,15 @@ leftOf:
   jr c,.chk
   ld a,0
   jr z,.put      ; not there
-  ld a,b
   jr .drv
 
 .chk:
-  ld a,b
-  or $80
+  set 7,b
 
 .drv:
-  ld c,a
   ld a,(Dd)
   inc a
-  or c
+  or b
 
 .put:
   ld (de),a

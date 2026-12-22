@@ -218,21 +218,12 @@ clipSay:
 
 clipSwap:
   ld hl,ClpName
-  call dstDel
-  jr nc,.name
-  or a
-  scf
-  ret nz
-
-.name:
+  call noFile
+  ret c
   ld hl,ClpTmp
   call dstFcb
   ld hl,ClpName
-  ld de,Dst+17
-  ld bc,11
-  ldir
-  ld c,23
-  call dirDo
+  call renTo
   ret nc
   pop hl         ; not to clipOut: the
   jr clipSay     ; lines stay in TC.$$$
@@ -315,19 +306,11 @@ clipNew:
   ld (Clip),a    ; the panels read again
   call dmaDef
   ld hl,ClpTmp
-  call dstDel
-  jr nc,.make
-  or a
-  scf
-  ret nz         ; it cannot go
-
-.make:
+  call noFile
+  ret c          ; it cannot go
   ld hl,ClpTmp
-  call dstFcb
   ld c,22
-  call dstDo
-  add a,1        ; CY: FFh, none made
-  ret
+  jp nameDo      ; CY: none made
 
 ; Ctrl-V pastes TC.CLP's lines above
 ; the cursor's line with the text's own

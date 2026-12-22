@@ -32,11 +32,11 @@
 
 NSAVED    EQU   21
 
-; Save the editor's text over IX's
-; current file. NC: saved, A NSAVED.
-; CY: failed and shown.
+; The save's steps, for store. NC:
+; saved, A NSAVED. CY: stopped at
+; (Stage), A the note.
 
-store:
+svDo:
   ld a,$80
   ld (Stage),a   ; the volume unknown
   call user
@@ -59,13 +59,13 @@ store:
   ld de,BakTyp
   call alt       ; NAME.BAK
   call here
-  jp c,svFail
+  ret c
   xor a
   ld (Stage),a   ; checking
   call roomy     ; for the names later
-  jp c,svFail
+  ret c
   call wrOK
-  jp c,svFail
+  ret c
 
 ; An unchecked NAME.$$$ this edit made
 ; and failed to delete goes first.
@@ -77,7 +77,7 @@ store:
   ld hl,Tmp
   call del
   ld a,NWRIT
-  jp c,svFail
+  ret c
   xor a
   ld (Own),a
 
@@ -91,26 +91,26 @@ store:
   jr z,.was      ; saved before
   ld hl,Nm
   call absent
-  jp c,svFail
+  ret c
   jr .tmp
 
 .was:
   call srcRW     ; CY: A its note
-  jp c,svFail
+  ret c
   ld hl,(Ent)
   call sizeAt
-  jp c,svFail
+  ret c
 
 .tmp:
   ld hl,Tmp
   call absent
-  jp c,svFail
+  ret c
   ld a,(NewOn)
   and 2
   jr nz,.make    ; no NAME.BAK made
   ld hl,Bak
   call absent
-  jp c,svFail
+  ret c
 
 .make:
 
@@ -123,7 +123,7 @@ store:
   ld (Wrote),a
   ld (Own),a     ; this edit's
   call mkTmp
-  jp c,svFail
+  ret c
   ld hl,(Len)
   ld a,l
   and $7F
@@ -165,8 +165,8 @@ store:
   djnz .fill
 
 .write:
-  ld a,2
-  ld (Stage),a   ; writing
+  ld hl,Stage
+  inc (hl)       ; 2: writing
   ld bc,0
 
 .wr:
@@ -182,33 +182,22 @@ store:
   inc bc
   or a
   jr z,.wr
-  cp 3
-  jr nc,.wf      ; FFh: a disk error
-  add a,NDIRF-1  ; 1 or 2: full
-  jp svFail
-
-.wf:
-  ld a,NWRIT
-  jp svFail
+  jp wrNote      ; CY: A its note
 
 .seal:
-  ld a,3
-  ld (Stage),a   ; closing
+  ld hl,Stage
+  inc (hl)       ; 3: closing
   call seal
   ld a,NWRIT
-  jp c,svFail
+  ret c
 
 ; Each record of NAME.$$$ against the
 ; text, then its end of file.
 
-  ld a,4
-  ld (Stage),a   ; verifying
-  ld hl,Tmp
-  call dstFcb
-  ld c,15
-  call dstDo
-  inc a
-  jr z,.bad
+  ld hl,Stage
+  inc (hl)       ; 4: verifying
+  call tmpOpn
+  ret c
   ld bc,0
 
 .cmp:
@@ -235,7 +224,8 @@ store:
 
 .bad:
   ld a,NBAD
-  jr svFail
+  scf
+  ret
 
 ; The checked copy holds the text. The
 ; old file becomes NAME.BAK, the copy
@@ -250,13 +240,13 @@ store:
   res 2,(hl)     ; a backup by default
   bit 1,(hl)
   jr nz,.new
-  ld a,5
-  ld (Stage),a   ; backing up
+  ld hl,Stage
+  inc (hl)       ; 5: backing up
   ld hl,Nm
   ld de,Bak
   call swap
   ld a,NWRIT
-  jr c,svFail
+  ret c
 
 .new:
   ld a,6
@@ -265,7 +255,7 @@ store:
   ld de,Nm
   call swap
   ld a,NWRIT
-  jr c,svFail
+  ret c
 
 ; A new file is NAME.EXT from here, so
 ; a retry replaces it as any file.
@@ -278,23 +268,24 @@ store:
 
 .check:
   call srcOpen
-  jr c,svFail
+  ret c
   call count
   call c,srcErr
-  jr c,svFail
+  ret c
   ld de,(Recs)
   sbc hl,de      ; NC from count
   ld a,NWRIT
-  jr nz,svFail   ; not every record
+  scf
+  ret nz         ; not every record
   ld a,(NewOn)
   and 4
   jr nz,.size    ; no NAME.BAK
-  ld a,7
-  ld (Stage),a   ; deleting
+  ld hl,Stage
+  inc (hl)       ; 7: deleting
   ld hl,Bak
   call del
   ld a,NWRIT
-  jr c,svFail
+  ret c
 
 .size:
   call .put
@@ -313,6 +304,14 @@ store:
   inc hl
   ld (hl),0
   ret
+
+; Save the editor's text over IX's
+; current file. NC: saved, A NSAVED.
+; CY: failed and shown.
+
+store:
+  call svDo
+  ret nc
 
 ; The save failed at (Stage) with note
 ; A. Close and delete NAME.$$$ if this
@@ -518,11 +517,7 @@ swap:
   call dstFcb    ; HL's
   pop hl
   push hl
-  ld de,Dst+17
-  ld bc,11
-  ldir           ; DE's after it
-  ld c,23
-  call dirDo     ; CY: not renamed
+  call renTo     ; CY: not renamed
   call nc,flush
   pop de
   pop hl
@@ -545,18 +540,8 @@ swap:
 
 del:
   push hl
-  call dstFcb
-  ld c,19
-  call dirDo     ; CY: A 0 for none
-  jr nc,.flush
-  or a
-  jr z,.flush    ; the search decides
-  pop hl
-  scf            ; failed and flushed
-  ret
-
-.flush:
-  call flush
+  call noFile    ; CY: failed, flushed
+  call nc,flush
   pop hl
   ret c
   call seek
@@ -631,10 +616,8 @@ roomy:
 
 mkTmp:
   ld hl,Tmp
-  call dstFcb
   ld c,22
-  call dstDo
-  add a,1        ; CY: FFh
+  call nameDo
   ret nc         ; made
   or h           ; H: a disk error
   ld a,NDIRF
