@@ -362,6 +362,16 @@ fail:
   ld c,9
   jp BDOS        ; returns to the caller
 
+; The next record of Fcb's file, or
+; function C on Fcb.
+
+fcbRd:
+  ld c,20
+
+fcbDo:
+  ld de,Fcb
+  jr dosCall
+
 ; TC's user again, then the DMA to
 ; 0080h, or to DE from dmaSet.
 
@@ -498,16 +508,18 @@ setPan:
   ld bc,4
   ldir
   ld hl,Desc+16  ; label, after the id
-  ld c,11
-  ldir
-  ret
+  jp name11
 
-; Scr all spaces.
+; Scr all spaces. LDIR, as every draw
+; pays for it.
 
 clrScr:
   ld hl,Scr
-  ld b,80
-  jr fill
+  ld de,Scr+1
+  ld bc,79
+  ld (hl),SPACE
+  ldir
+  ret
 
 ; Eleven spaces at HL.
 
@@ -591,8 +603,7 @@ scan:
   ld c,17        ; the first entry
 
 .entry:
-  ld de,Fcb
-  call dosCall
+  call fcbDo
   inc a
   jr z,.end      ; FFh: end or error
   dec a          ; slot 0 to 3
@@ -799,8 +810,16 @@ recEnd:
   pop af
   ret
 
-; HL = IX's entry for file HL: the
-; table plus 14 times it. Changes DE.
+; HL = IX's entry for its cursor, for
+; file (Src) or for file HL: the table
+; plus 14 times it. Changes DE.
+
+curEnt:
+  call panLd
+  jr entAddr
+
+srcEnt:
+  ld hl,(Src)
 
 entAddr:
   ld d,h
@@ -841,7 +860,8 @@ markAt:
   ret
 
 ; HL = cursor, DE = count and BC = top
-; of IX's panel. panK also asks a tall
+; of IX's panel. Z, and A zero: no
+; files. NC. panK also asks a tall
 ; panel for a quick draw.
 
 panK:
@@ -855,6 +875,8 @@ panLd:
   ld d,(ix+PCNT+1)
   ld c,(ix+PTOP)
   ld b,(ix+PTOP+1)
+  ld a,d
+  or e
   ret
 
 ; Moves. Each leaves the cursor in HL
@@ -870,8 +892,6 @@ upKey:
 
 markKey:
   call panLd
-  ld a,d
-  or e
   ret z          ; no files
   call markAt
   xor (hl)       ; toggle it
@@ -880,8 +900,7 @@ markKey:
 downKey:
   call panK
   inc hl
-  or a
-  sbc hl,de
+  sbc hl,de      ; NC from panK
   ret nc         ; at the last
   add hl,de
   jr panFix
@@ -900,8 +919,6 @@ pgUpKey:
 
 pgDnKey:
   call panLd
-  ld a,d
-  or e
   ret z          ; no files
   ld a,(Page)
 
@@ -910,8 +927,7 @@ pgDnKey:
   inc bc
   dec a
   jr nz,.pg      ; a page on
-  or a
-  sbc hl,de
+  sbc hl,de      ; NC from panLd
   add hl,de
   jr c,panFix
   ex de,hl
@@ -926,8 +942,6 @@ homeKey:
 
 endKey:
   call panLd
-  ld a,d
-  or e
   ret z          ; no files
   ex de,hl
   dec hl         ; the last file
@@ -1178,8 +1192,7 @@ note:
 
 srcAt:
   push de
-  ld hl,(Src)
-  call entAddr
+  call srcEnt
   pop de
 
 ; NAME.EXT of the entry at HL to DE,
@@ -1278,8 +1291,7 @@ volName:
   call drvAt
   ld bc,PLBL
   add hl,bc
-  ld bc,11
-  ldir
+  call name11
   ld b,11
 
 .trim:

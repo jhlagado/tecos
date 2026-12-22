@@ -29,8 +29,6 @@ runKey:
   and 2          ; Ctrl with Enter
   ld (RunAsk),a
   call panLd
-  ld a,d
-  or e
   jr nz,.file
   ld a,(RunAsk)
   or a
@@ -82,8 +80,6 @@ runKey:
   dec a
   jr nz,.none    ; not read
   call panLd
-  ld a,d
-  or e
   jr z,.none     ; no files
   call entAddr
   pop de
@@ -138,8 +134,7 @@ runKey:
   push hl
   call runDrv
   push de
-  call panLd
-  call entAddr
+  call curEnt
   pop de
   call nameAt
   pop hl
@@ -244,21 +239,14 @@ runGo:
 ; active one.
 
 runPan:
-  ld ix,Pan0
-  or a
-  jr z,.drive
-  ld ix,Pan1
-
-.drive:
   ld b,a
+  call panA
   call runDrv
   ld a,(Active)
   cp b
   ret nz
   push de
   call panLd
-  ld a,d
-  or e
   jr z,.empty
   call entAddr
   pop de
@@ -392,9 +380,7 @@ assoc:
   push bc
   ex de,hl
   call dmaSet    ; the record here
-  ld de,Fcb
-  ld c,20
-  call dosCall
+  call fcbRd
   pop bc
   pop hl
   or a

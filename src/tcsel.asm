@@ -59,8 +59,6 @@ range:
 
 anchor:
   call panLd
-  ld a,d
-  or e
   ret z          ; no files
   ld a,(AncOn)
   or a

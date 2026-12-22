@@ -137,8 +137,12 @@ volKey:
 
 act:
   call pgSet     ; the picker's undone
-  ld ix,Pan0
   ld a,(Active)
+
+; IX: panel A's record. Keeps A.
+
+panA:
+  ld ix,Pan0
   or a
   ret z
   ld ix,Pan1
@@ -163,10 +167,19 @@ volRow:
 getDesc:
   ld a,(DescIx)
   ld e,a
+
+; The same for volume E.
+
+descE:
   ld hl,Desc
   ld c,TN_DESC
+
+; Service C, which may change IX, with
+; IX kept.
+
+svcIX:
   push ix
-  call TEC_SVC   ; may change IX
+  call TEC_SVC
   pop ix
   ret
 
@@ -204,10 +217,7 @@ mount:
   ld a,(DescIx)
   ld e,a
   ld c,TN_MOUNT
-  push ix
-  call TEC_SVC
-  pop ix
-  ret
+  jr svcIX
 
 ; NZ if occupied. Bind the default
 ; before BIOS SELDSK so we know which
@@ -338,14 +348,12 @@ confirm:
   inc hl
   inc hl         ; its label
   ld de,Scr+22
-  ld bc,11
-  ldir
+  call name11
   ld hl,WithTx
   ld de,Scr+41
   call text      ; with
   ld hl,Desc+16
-  ld c,11
-  ldir
+  call name11
   ld hl,EntTx
   ld de,Scr+61
   call text
@@ -417,8 +425,7 @@ pickRow:
   inc de
   inc de
   push bc
-  ld bc,11
-  ldir
+  call name11
   pop bc
   inc de         ; the gap
   ld hl,Pan0+PIDX

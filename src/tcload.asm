@@ -29,8 +29,6 @@ f3Key:
 
 edit:
   call panLd
-  ld a,d
-  or e
   ret z          ; no current file
   xor a
   ld (NewOn),a   ; a listed file
@@ -61,8 +59,7 @@ edJoin:
 edNew:
   ld hl,Tmp
   ld de,NewRec
-  ld bc,11
-  ldir
+  call name11
   ex de,hl
   ld b,3
   call zero      ; no records
@@ -96,17 +93,9 @@ wsRoom:
 
 open:
   ld de,Fcb
-  inc a
-  ld (de),a      ; the drive
-  inc de
-  ld bc,11
-  ldir
-  ex de,hl
-  ld b,24
-  call zero      ; EX to R2
-  ld de,Fcb
+  call mkFcb
   ld c,15        ; open
-  call dosCall
+  call fcbDo
   add a,1
   ret nc         ; open
   or h           ; H: a disk error
@@ -118,9 +107,8 @@ open:
 ; error. NZ: 512 records or more.
 
 count:
-  ld de,Fcb
   ld c,35        ; records
-  call dosCall
+  call fcbDo
   ld a,h
   or a
   scf
@@ -149,8 +137,7 @@ count:
 file:
   call ident
   jr nz,.gone    ; not the panel's
-  call panLd
-  call entAddr   ; HL: the file's entry
+  call curEnt    ; HL: the file's entry
   push hl
   call wildAt    ; never open a pattern
   pop hl
@@ -227,9 +214,7 @@ file:
 ; E the text bytes in the record.
 
 .rec:
-  ld de,Fcb
-  ld c,20        ; the next record
-  call dosCall
+  call fcbRd
   or a
   jr nz,.fault
   ld hl,DEFDMA
@@ -466,11 +451,7 @@ OwnTy:    DB    "$$$$$0BAKBA0"
 known:
   push hl
   push af
-  ld hl,Desc
-  ld c,TN_DESC
-  push ix
-  call TEC_SVC   ; may change IX
-  pop ix
+  call descE
   pop bc         ; B: the drive
   pop de         ; DE: the id
   sbc a,a

@@ -34,8 +34,6 @@ NPFULL    EQU   27
 newKey:
   call panLd
   ld (Src),hl    ; the cursor's file
-  ld a,d
-  or e
   ld (InpLen),a  ; none: an empty field
   ld hl,newScr
   call nz,offer
@@ -56,8 +54,7 @@ newKey:
 .new:
   ld hl,Tmp
   ld de,Fcb+1
-  ld bc,11
-  ldir
+  call name11
   ld a,(Mode)
   cp OMEDIT      ; CY: none to view
   call nc,mine   ; CY: TC's own
@@ -102,8 +99,7 @@ newScr:
 ; DNm set, NZ for no name typed.
 
 twin:
-  ld a,(Keys)
-  and 3
+  call mods
   jr nz,.ask     ; a chord
   ld a,(Op)
   or a
@@ -151,8 +147,7 @@ twin:
 .put:
   ld hl,Tmp
   ld de,DNm
-  ld bc,11
-  ldir
+  call name11
   call ask       ; shown while it runs
   xor a          ; Z, NC
   ld (Pend),a    ; no rename to finish
@@ -180,15 +175,9 @@ cpyScr:
 
 offer:
   push hl
-  ld hl,(Src)
-  call entAddr
-  push hl
-  ld de,Nm
-  ld bc,11
-  ldir
-  pop hl
+  call srcNm
   ld de,Inp
-  call nameAt    ; the old name first
+  call srcAt     ; the old name first
   ld a,(Keys)
   rra            ; CY: Shift
   ld a,e
@@ -323,11 +312,7 @@ listed:
   ld hl,0
 
 .file:
-  ld c,(ix+PCNT)
-  ld b,(ix+PCNT+1)
-  or a
-  sbc hl,bc
-  add hl,bc
+  call inCnt
   ccf
   ret c          ; past the last
   push hl
@@ -342,5 +327,16 @@ listed:
   ret z
   inc hl
   jr .file
+
+; CY when IX lists file HL. BC: how
+; many it lists.
+
+inCnt:
+  ld c,(ix+PCNT)
+  ld b,(ix+PCNT+1)
+  or a
+  sbc hl,bc
+  add hl,bc
+  ret
 
 NewTx:    DB    "New filename",SPACE+80h

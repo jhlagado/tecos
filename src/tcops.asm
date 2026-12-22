@@ -66,13 +66,10 @@ delKey:
 opKey:
   ld (Op),a
   call panLd
-  ld a,d
-  or e
   ret z          ; no current file
   xor a
   ld (Touch),a
-  ld a,(Keys)
-  and 3
+  call mods
   jr nz,.one
   ld (Pend),a    ; no rename to finish
   jr .all
@@ -232,11 +229,7 @@ nextMk:
 
 .f:
   inc hl
-  ld e,(ix+PCNT)
-  ld d,(ix+PCNT+1)
-  or a
-  sbc hl,de
-  add hl,de
+  call inCnt
   ccf
   ret c          ; past the last
   push hl
@@ -393,8 +386,6 @@ wildAt:
 
 renKey:
   call panLd
-  ld a,d
-  or e
   ret z          ; no current file
   ld a,3
   ld (Op),a
@@ -617,12 +608,10 @@ rename:
   jr c,.fail     ; and no more
   xor a
   ld (Pend),a
-  ld hl,(Src)
-  call entAddr
+  call srcEnt
   ex de,hl
   ld hl,Tmp
-  ld bc,11
-  ldir           ; the cursor follows
+  call name11    ; the cursor follows
   ld a,NRENAM
   ret            ; NC
 

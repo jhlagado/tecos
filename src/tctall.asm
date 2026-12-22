@@ -61,9 +61,9 @@ draw:
   jr .next
 
 .draw:
-  ex de,hl
+  push hl
   call clrScr
-  ex de,hl       ; HL: the band's file
+  pop hl         ; the band's file
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr nz,.files

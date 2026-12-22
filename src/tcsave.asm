@@ -44,13 +44,11 @@ svDo:
   ld a,(NewOn)
   or a
   jr nz,.name    ; a new file's
-  call panLd
-  call entAddr   ; HL: the listing
+  call curEnt    ; HL: the listing
 
 .name:
   ld de,Nm
-  ld bc,11
-  ldir
+  call name11
   ld (Ent),hl    ; its end record
   ld hl,Tmp
   ld de,Dollar

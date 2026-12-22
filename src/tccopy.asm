@@ -264,13 +264,11 @@ copy:
   pop af
   push hl
   jr z,.alt
-  ld a,(Keys)
-  and 3
+  call mods
   jr nz,.alt     ; a name typed
   ld hl,Nm
   ld de,DNm
-  ld c,11
-  ldir           ; the same name
+  call name11    ; the same name
 
 .alt:
   ld hl,Tmp
@@ -496,9 +494,7 @@ make:
   ret
 
 .ends:
-  ld de,Fcb
-  ld c,20
-  call dosCall   ; DMA still 0080h
+  call fcbRd     ; DMA still 0080h
   dec a
   ld a,NGONE
   scf
@@ -564,23 +560,16 @@ renew:
   ret nz         ; not read
   call panLd
   ld (OldC),hl
-  or a
-  sbc hl,bc
+  sbc hl,bc      ; NC from panLd
   ld (Off),hl    ; the cursor's row
   add hl,bc
-  call entAddr
   ld de,WsEnd
-  ld bc,11
-  ldir           ; the cursor's name
   ld (NmEnd),de
+  call .put      ; the cursor's name
   ld hl,0
 
 .save:
-  ld e,(ix+PCNT)
-  ld d,(ix+PCNT+1)
-  or a
-  sbc hl,de
-  add hl,de
+  call inCnt
   jr nc,.scan    ; every file seen
   push hl
   call markAt
@@ -595,8 +584,7 @@ renew:
 .put:
   call entAddr
   ld de,(NmEnd)
-  ld bc,11
-  ldir
+  call name11
   ld (NmEnd),de
   ret
 
@@ -634,14 +622,10 @@ renew:
   ld a,(Place)
   or a
   ret z          ; the first
-  ld e,(ix+PCNT)
-  ld d,(ix+PCNT+1)
-  ld a,d
-  or e
+  call panLd
   ret z          ; no files
   ld hl,(OldC)
-  or a
-  sbc hl,de
+  sbc hl,de      ; NC from panLd
   add hl,de
   jr c,.at       ; its place
   ex de,hl
@@ -825,8 +809,7 @@ dstDel:
 
 renTo:
   ld de,Dst+17
-  ld bc,11
-  ldir
+  call name11
   ld c,23
 
 ; Function C on Dst, a delete or a
@@ -877,9 +860,13 @@ roFile:
 ; end record.
 
 srcNm:
-  ld hl,(Src)
-  call entAddr
+  call srcEnt
   ld de,Nm
+
+; Eleven bytes from HL to DE. BC ends
+; 0, the flags are kept.
+
+name11:
   ld bc,11
   ldir
   ret
@@ -1007,11 +994,14 @@ seek:
 dstFcb:
   ld de,Dst
   ld a,(Dd)
+
+; FCB DE the same on drive A.
+
+mkFcb:
   inc a
   ld (de),a
   inc de
-  ld bc,11
-  ldir
+  call name11
   ex de,hl
   ld b,24
   jp zero
@@ -1053,12 +1043,9 @@ ident:
 ; IX: the inactive panel's record.
 
 other:
-  ld ix,Pan1
   ld a,(Active)
-  or a
-  ret z
-  ld ix,Pan0
-  ret
+  xor 1
+  jp panA
 
 ; Rows 2 and 1 name what Left and
 ; Left1 say is left, and a batch's

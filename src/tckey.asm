@@ -139,9 +139,11 @@ modOn:
   ld (Mode),a
   ld hl,Keys
   ld c,TN_KEYS
-  push ix
-  call TEC_SVC
-  pop ix
+  call svcIX
+
+; The modifiers so read.
+
+mods:
   ld a,(Keys)
   and 3
   ret

@@ -334,9 +334,7 @@ clipIn:
   jp c,.say
 
 .rec:
-  ld de,Fcb
-  ld c,20
-  call dosCall
+  call fcbRd
   or a
   jr z,.got
   dec a
