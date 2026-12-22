@@ -14,22 +14,22 @@
     "TED.COM": {
       "env": "TED_COM",
       "default": "../ted/dist/TED.COM",
-      "source": "jhlagado/ted 165aa3c, dist/TED.COM",
+      "source": "jhlagado/ted b8e3299, dist/TED.COM",
       "repo": "jhlagado/ted",
-      "commit": "165aa3cf3d164fe5248266d76139a874bbc56d6b",
+      "commit": "b8e3299294190df7ac32c0d86f34994e0a464921",
       "path": "dist/TED.COM",
-      "bytes": 13324,
-      "sha256": "3bb888ad8d564cb5e786f983b45c6e4a485ffc0b2904727292fdeab31c0b9534"
+      "bytes": 13279,
+      "sha256": "05c0d709ec20ec197974d3fb7eb797fe27ba85abc56fad48d5109e6eb35531f5"
     },
     "TED ted.sym": {
       "env": "TED_SYM",
       "default": "../ted/dist/ted.sym",
-      "source": "jhlagado/ted 165aa3c, dist/ted.sym",
+      "source": "jhlagado/ted b8e3299, dist/ted.sym",
       "repo": "jhlagado/ted",
-      "commit": "165aa3cf3d164fe5248266d76139a874bbc56d6b",
+      "commit": "b8e3299294190df7ac32c0d86f34994e0a464921",
       "path": "dist/ted.sym",
-      "bytes": 9237,
-      "sha256": "fff63ebae1adc3db15efbafc6799b5f4926c16f7d6f33367b06f8ff0f38d10fb"
+      "bytes": 9263,
+      "sha256": "5715512416d95abf68585f93036a47688ece645b10d0a4014f9697f40eb03483"
     },
     "BASEC.COM": {
       "env": "BASEC_COM",
@@ -384,22 +384,22 @@
     "LIVE TAS.COM": {
       "env": "LIVE_TAS_COM",
       "default": "../tas/dist/TAS.COM",
-      "source": "jhlagado/tas 34da17c, dist/TAS.COM",
+      "source": "jhlagado/tas af41b1d, dist/TAS.COM",
       "repo": "jhlagado/tas",
-      "commit": "34da17c18e5347c807dc01978b4e8709e03ddc06",
+      "commit": "af41b1d253e4297b15a6f061a6b7f709be3170f5",
       "path": "dist/TAS.COM",
-      "bytes": 13010,
-      "sha256": "d78344e2ee436025c434dd76b403627291ff2c1f24eacbf0eb6fa8af7160fc1b"
+      "bytes": 12661,
+      "sha256": "6a1975e0f28d01b6db5e634981a74487a850c60b807dd0c9cfdb5ef4f4a1a86b"
     },
     "CMDR.COM": {
       "env": "CMDR_COM",
       "default": "../tecos-cmdr/dist/CMDR.COM",
-      "source": "jhlagado/tecos-cmdr 07b9a18, dist/CMDR.COM",
+      "source": "jhlagado/tecos-cmdr 098b018, dist/CMDR.COM",
       "repo": "jhlagado/tecos-cmdr",
-      "commit": "07b9a18ddc937fa1b4e349f3493834ca223713a7",
+      "commit": "098b018b29091756f6da56061ce87e60c3823d01",
       "path": "dist/CMDR.COM",
-      "bytes": 11818,
-      "sha256": "d086fc7f5d7755a871eca4916eb6337852f78f9564f0f94f2fb9d1b178374b2f"
+      "bytes": 11815,
+      "sha256": "1ffe2fe02996d5ef5dbf360beb2013a319b4a49052f8bb6f5892285ae9d460e1"
     }
   }
 }
