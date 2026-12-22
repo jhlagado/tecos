@@ -403,52 +403,18 @@ primary:
   jp c,number
   xor a          ; A global name, read
   call getNmA    ; folded and hashed.
-  ld a,(NAMLEN)  ; LOW and HIGH have
-                 ; three and four
-                 ; letters.
-  cp 3           ; Without a bracket
-                 ; they are plain
-                 ; symbols.
-  jr z,.low
-  cp 4
-  jp nz,symVal   ; Other lengths must be
-                 ; symbols.
-  ld de,TxtHigh  ; Length 4: only HIGH
-                 ; can be a function.
-  ld b,VK_HI     ; B carries the
-                 ; transform to apply.
-  jr .func
-
-.low:
-  ld de,TXTLOW   ; Length 3: only LOW
-                 ; can be a function.
+  ld bc,(NAMEAT)
+  call fnQ       ; Same spelling test
+  cp TFN         ; as a debug field.
+  jp nz,symVal
+  ld a,(NAMLEN)
   ld b,VK_LOW
+  cp 3
+  jr z,.func
+  ld b,VK_HI
 
 .func:
-  ld c,a         ; C counts the name's
-                 ; length.
-  push hl
-  ld hl,NAMBUF   ; Compare the name with
-                 ; the function's text.
-
-.cmp:
-  ld a,(de)      ; One character at a
-                 ; time.
-  cp (hl)
-  jr nz,.sym
-  inc de
-  inc l          ; NAMBUF does not cross
-                 ; a page in this name.
-  dec c          ; C ran out: it is the
-                 ; function's name.
-  jr nz,.cmp
-  pop hl         ; Blanks are allowed
-                 ; before the bracket.
-  call skipB     ; An opening bracket
-                 ; identifies a LOW or
-                 ; HIGH function call.
-  cp '('
-  jp nz,symVal
+  call skipB     ; fnQ saw the bracket.
   inc hl         ; HL moves inside the
                  ; bracket.
   push bc        ; BC holds the
@@ -525,11 +491,6 @@ primary:
   sbc a,a
   ld c,a
   ret
-
-.sym:
-  pop hl         ; Drop the source saved
-                 ; at the compare.
-  jr symVal
 
 .paren:
   inc hl         ; HL moves inside the

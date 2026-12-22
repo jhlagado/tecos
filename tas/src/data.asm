@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3400
+BSS0      EQU   $3300
 
 ; The class table: a page.
 
@@ -531,27 +531,17 @@ TKBEG     EQU   FKIND+1
 
 TKEND     EQU   TKBEG+2
 
-; Its tokens, at most seven.
+; Simple reference and previous kind.
 
-TOKN      EQU   TKEND+2
+TREF      EQU   TKEND+2
 
-; Not 0: a name among them.
-
-TNAMES    EQU   TOKN+1
-
-; The first six: kind, start, end.
-
-TOKS      EQU   TNAMES+1
-
-; The kind before.
-
-TPREV     EQU   TOKS+30
+TPREV     EQU   TREF+2
 
 ; A constant added.
 
 TADD      EQU   TPREV+1
 
-; 1: it was hex.
+; Addend style, 1 for hex.
 
 THEX      EQU   TADD+2
 
@@ -559,15 +549,13 @@ THEX      EQU   TADD+2
 
 NDIG      EQU   THEX+1
 
-; At a scope boundary the field tokens
-; are dead. A private or global name
-; uses the first 16 of their 30 bytes.
+; The name record at a scope boundary.
 
-NMBUF     EQU   TOKS
+NMBUF     EQU   NDIG+1
 
 ; An include's path.
 
-PATHS     EQU   NDIG+1
+PATHS     EQU   NMBUF+16
 
 ; The depth before it.
 

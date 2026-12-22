@@ -166,143 +166,95 @@ tsFld:
 .start:
   ld (TKBEG),hl
 
-; The first pass: the tokens' kinds, the
-; first six kept.
+; Read simple fields in source order.
+; Only a general expression needs
+; another pass over the tokens.
 
-  xor a
-  ld (TOKN),a
-  ld (TNAMES),a
-  ld de,TOKS
-
-.pass:
   call tok
-  jr z,.form
-  cp TNAME
-  jr nz,.nn
-  ld (TNAMES),a
-
-.nn:
-  ex af,af'
-  ld a,(TOKN)    ; Seven counted at
-                 ; most.
-  inc a
-  cp 8
-  jr nc,.pass
-  ld (TOKN),a
-  cp 7
-  jr z,.pass
-  ex af,af'
-  ld (de),a
-  inc de
-  ex de,hl
-  ld (hl),c
-  inc hl
-  ld (hl),b
-  inc hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  inc hl
-  ex de,hl
-  jr .pass
-
-; Its form, from the kinds.
-
-.form:
-  ld a,(TOKN)
-  ld b,a
-  ld a,(TOKS)    ; The first's kind.
-  ld c,a
-  ld hl,TOKS
   ld e,0
-  dec b
-  jr nz,.two
-  cp TNUM        ; A number.
-  jp z,fdNum
-  cp TNAME       ; A name.
-  jp z,fdName
-  jr .expr
-
-.two:
-  dec b
-  jr nz,.three
-  cp '-'         ; A number after a
-                 ; minus.
-  jr nz,.expr
-  ld a,(TOKS+5)
+  cp TNUM
+  jr z,.num
+  cp '-'
+  jr nz,.ref
+  inc e
+  call tok
   cp TNUM
   jr nz,.expr
-  ld hl,TOKS+5
-  inc e
-  jp fdNum
 
-.three:
-  dec b
-  jr nz,.four
-  cp TNAME       ; A name, a sign and a
-                 ; number.
-  jr nz,.expr
-  ld hl,TOKS+5
-  call addOf
-  jr nz,.expr
-  ld hl,(TADD)   ; Nothing added: a
-                 ; name.
-  ld a,h
-  or l
-  ld hl,TOKS
-  jp z,fdName
-  ld a,FM_ADD
-  jp fdAdd
+.num:
+  push hl        ; Keep the digit end.
+  call skipB
+  pop hl
+  or a
+  jp z,fdNum
 
 .expr:
   jp fdExpr
 
-.four:
-  ld a,c         ; LOW or HIGH of one.
+.ref:
+  ld e,FM_ADD
+  cp TNAME
+  jr z,.name
   cp TFN
   jr nz,.expr
-  ld a,(TOKS+5)
-  cp '('
-  jr nz,.expr
-  ld a,(TOKS+10)
+  ld a,l         ; LOW has 3 letters.
+  sub c
+  ld e,a         ; FM_LOW=3, HIGH=4.
+  call tok       ; fnQ saw the '('.
+  call tok
   cp TNAME
   jr nz,.expr
-  ld hl,0
-  ld (TADD),hl
-  dec b
-  jr nz,.six
-  ld a,(TOKS+15)
+
+.name:
+  ld (TREF),bc
+  ld bc,0
+  ld (TADD),bc
+  call tok
+  cp '+'
+  jr z,.sign
+  cp '-'
+  jr nz,.end
+
+.sign:
+  ld d,a
+  call tok
+  cp TNUM
+  jr nz,.expr
+  push de
+  push hl
+  call numVal
+  ld (THEX),a    ; Style 1 means hex.
+  pop hl
+  pop bc
+  ld a,b
+  cp '-'
+  call z,negDE
+  ld (TADD),de
+  ld e,c
+  call tok
+
+.end:
+  ld d,a
+  ld a,e
+  cp FM_ADD
+  ld a,d
+  jr z,.plain
   cp ')'
   jr nz,.expr
-  jr .fn
-
-.six:
-  dec b
-  dec b
-  jr nz,.expr
-  ld a,(TOKS+25)
-  cp ')'
-  jr nz,.expr
-  ld hl,TOKS+15
-  call addOf
-  jr nz,.expr
-
-.fn:
-
-; LOW has three letters.
-
-  ld de,(TOKS+1)
-  ld hl,(TOKS+3)
+  call skipB
   or a
-  sbc hl,de
-  ld a,l
-  cp 3
-  ld a,FM_LOW
-  jr z,.lh
-  inc a
+  jr nz,.expr
+  ld a,e
+  jr fdAdd
 
-.lh:
-  ld hl,TOKS+10
+.plain:
+  or a
+  jr nz,.expr
+  ld hl,(TADD)
+  ld a,h
+  or l
+  jp z,fdName
+  ld a,e
   jr fdAdd
 
 ; fdHead adds the field's offset and its
@@ -325,7 +277,7 @@ fdHd:
   ld a,b
   jp fdByte
 
-; fdNum adds the number of token HL,
+; fdNum adds the number from BC to HL,
 ; after a minus if E is 1: its style,
 ; and its value in a directive. A
 ; displacement's is left to the image.
@@ -335,11 +287,11 @@ fdNum:
   cp 4
   ret z
   push de
-  push hl
+  push bc
   xor a          ; FM_NUM.
   call fdHead
-  pop hl
-  call numTok
+  pop bc
+  call numVal
   pop bc         ; C: the minus.
   ld b,a         ; B: the style.
   ld a,(FKIND)   ; Wide only in a
@@ -389,61 +341,46 @@ negDE:
   ld d,a
   ret
 
-; fdName adds token HL, a name, as a
-; reference.
+; Emit TREF alone or with an addend.
+; A nonzero hex addend sets bit 7.
 
 fdName:
-  push hl
   ld a,FM_NAME
   call fdHead
-  pop hl
   jr refTok
 
-; fdAdd adds form A, a name at token HL
-; and TADD added: F_HEX when TADD is not
-; 0 and THEX says hex.
-
 fdAdd:
-  push hl
   ld b,a
   ld hl,(TADD)
   ld a,h
   or l
   jr z,.head
   ld a,(THEX)
-  or a
-  jr z,.head
+  dec a
+  jr nz,.head
   set 7,b
 
 .head:
   ld a,b
   call fdHead
-  pop hl
   call refTok
   ld hl,(TADD)
   jp fdWord
 
-; refTok adds the reference to the name
-; at token HL, as spelt.
+; Resolve the original spelling.
 
 refTok:
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-  xor a
-  ld (PRIVF),a
+  ld hl,(TREF)
   ld a,(hl)
   cp '.'
+  ld a,0
   jr nz,.find
   inc hl
-  ld a,1
-  ld (PRIVF),a
+  inc a
 
 .find:
   push hl
-  call getName
+  call getNmA
   call lookup
   pop de         ; The reference, to the
   call refOf     ; fields.
@@ -455,50 +392,23 @@ refTok:
   ret z
   jp fdByte
 
-; addOf takes token HL, a sign followed
-; by a number: NZ if not, else TADD the
-; amount and THEX whether it was hex.
-
-addOf:
-  ld a,(hl)
-  cp '+'
-  jr z,.sign
-  cp '-'
-  ret nz
-
-.sign:
-  ld de,5
-  add hl,de
-  ld d,a
-  ld a,(hl)
-  cp TNUM
-  ret nz
-  push de
-  call numTok
-  dec a
-  ld a,0
-  jr nz,.hex
-  inc a
-
-.hex:
-  ld (THEX),a
-  pop af
-  cp '-'
-  call z,negDE
-  ld (TADD),de
-  cp a
-  ret
-
 ; fdExpr adds an expression or a
 ; constant, as its text: in normal form
 ; unless a quote or \ is in it.
 
 fdExpr:
-  ld a,(TNAMES)
-  or a
+  ld hl,(TKBEG)
+
+.names:
+  call tok
+  jr z,.const
+  cp TNAME
+  jr nz,.names
+  ld a,FM_EXP
+  jr .form
+
+.const:
   ld a,FM_CON
-  jr z,.form
-  inc a
 
 .form:
   call fdHead
@@ -801,24 +711,9 @@ popRet:
   pop af
   ret
 
-; numTok reads the number at token HL:
-; DE its value, A its kind, 0 decimal, 1
-; hex, 2 binary, 3 a character, and NDIG
-; its digits.
-
-numTok:
-  inc hl
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
-  inc hl
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a
-
-; numVal reads the number from BC to HL,
-; as numTok.
+; BC to HL gives DE the value and A
+; the style (decimal, hex, binary or
+; character). NDIG counts digits.
 
 numVal:
   ld a,(bc)
@@ -868,21 +763,10 @@ numVal:
   ret
 
 .char:
-  xor a
-  ld (NDIG),a
-  inc bc
-  ld a,(bc)
-  cp '\\'
-  jr nz,.one
-  inc bc         ; An escape, as the
-  ld h,b         ; source's was read.
+  ld h,b
   ld l,c
-  call escape
-
-.one:
-  ld e,a
-  ld d,0
-  ld a,3         ; The kind: character.
+  call charLit
+  ld a,3
   ret
 
 ; tok reads the token at HL, blanks
