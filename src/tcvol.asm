@@ -33,8 +33,7 @@ volKey:
   add hl,de
   ex de,hl       ; DE: the row's end
   ld hl,(BDOS+1)
-  or a
-  sbc hl,de
+  rst subDE
   pop de         ; DE: the row
   ld a,NROOM
   jr c,.end      ; no room for it
@@ -340,12 +339,12 @@ confirm:
   inc hl
   inc hl         ; its label
   ld de,Scr+22
-  call name11
+  rst name11
   ld hl,WithTx
   ld de,Scr+41
   call text      ; with
   ld hl,Desc+16
-  call name11
+  rst name11
   ld hl,EntTx
   ld de,Scr+61
   call text
@@ -415,7 +414,7 @@ pickRow:
   inc de
   inc de
   push bc
-  call name11
+  rst name11
   pop bc
   inc de         ; the gap
   ld hl,Pan0+PIDX

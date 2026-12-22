@@ -235,7 +235,7 @@ edRoom:
   ld hl,(Tail)
   call subGap    ; the gap's size
   ld b,0
-  sbc hl,bc      ; less what is needed
+  rst subBC      ; less what is needed
   ret nc
   ld hl,FullMsg
 
@@ -411,7 +411,8 @@ fastL:
   ld hl,(Gap)
   ld bc,-20
   add hl,bc
-  call cmpDE     ; CY: before the line
+  rst subDE
+  add hl,de      ; CY: before the line
   jr nc,goto
   ex de,hl
   jr goto
@@ -422,7 +423,8 @@ fastR:
   ld hl,(Tail)
   ld bc,20
   add hl,bc
-  call cmpDE     ; CY: before the end
+  rst subDE
+  add hl,de      ; CY: before the end
   jr c,goto
   ex de,hl
   jr goto
@@ -460,8 +462,7 @@ goto:
   add hl,de      ; HL again
   push hl
   ex de,hl
-  or a
-  sbc hl,de
+  rst subDE
   ld b,h
   ld c,l         ; BC: bytes to move
   ld hl,(Gap)
@@ -523,29 +524,14 @@ lineEnd:
   ld a,(Eol)
   ld e,a
   ld d,0
-  jr subDE       ; back over the end
+  rst subDE      ; back over the end
+  ret
 
-; HL less the gap's start, its end or
-; DE, which each leaves in DE.
+; HL less the gap's start, left in DE.
 
 subGap:
   ld de,(Gap)
-  jr subDE
-
-subTail:
-  ld de,(Tail)
-
-subDE:
-  or a
-  sbc hl,de
-  ret
-
-; HL compared with DE and kept.
-
-cmpDE:
-  or a
-  sbc hl,de
-  add hl,de
+  rst subDE
   ret
 
 ; HL on from a line start to the column
@@ -556,8 +542,7 @@ toCol:
 
 .col:
   ld bc,(Lim)
-  or a
-  sbc hl,bc
+  rst subBC
   add hl,bc
   ret z          ; the text's end
   ld a,(hl)
@@ -568,8 +553,7 @@ toCol:
   call adv       ; DE: the next column
   push hl
   ld hl,(Want)
-  or a
-  sbc hl,de
+  rst subDE
   pop hl
   ret c          ; this one holds Want
   inc hl
@@ -625,8 +609,7 @@ before:
 edAfter:
   ld hl,(Tail)
   ld de,(Lim)
-  or a
-  sbc hl,de
+  rst subDE
   ret z          ; at the end
   add hl,de
   ld a,(hl)
@@ -701,8 +684,7 @@ fix:
   ld (Vert),a
   ex de,hl
   ld de,(EdLeft)
-  or a
-  sbc hl,de      ; HL: its cell
+  rst subDE      ; HL: its cell
   jr c,.left     ; before the cells
   ld a,h
   or a
@@ -737,7 +719,8 @@ fix:
 
 .back:
   ld de,(Top)
-  call cmpDE
+  rst subDE
+  add hl,de
   jr c,.top      ; above Top
   jr z,.found    ; HL is Top
   ld a,b

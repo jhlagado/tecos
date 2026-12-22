@@ -65,7 +65,7 @@ delKey:
 
 opKey:
   ld (Op),a
-  call panLd
+  rst panLd
   ret z          ; no current file
   xor a
   ld (Touch),a
@@ -104,7 +104,7 @@ opKey:
   ld hl,(Src)
   call panTo
   call draw
-  call isTerm
+  rst isTerm
   call z,step    ; the LCD's is quick
   call opOne     ; CY: A its note
   push af
@@ -406,7 +406,7 @@ wildAt:
 ; the current one, to a typed name.
 
 renKey:
-  call panLd
+  rst panLd
   ret z          ; no current file
   ld a,3
   ld (Op),a
@@ -587,7 +587,7 @@ rename:
   call count
   jr c,.rd
   ld de,(Recs)
-  sbc hl,de      ; NC from count
+  rst subDE
   jr nz,.fail    ; not every record
   call big
   jr c,.fail     ; and no more
@@ -596,7 +596,7 @@ rename:
   call srcEnt
   ex de,hl
   ld hl,Tmp
-  call name11    ; the cursor follows
+  rst name11    ; the cursor follows
   ld a,NRENAM
   ret            ; NC
 

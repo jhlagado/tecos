@@ -27,9 +27,10 @@ range:
   call mrkHL
   ex de,hl
   ldir           ; the marks before
-  call panLd
+  rst panLd
   ld de,(Anc)
-  call cmpDE
+  rst subDE
+  add hl,de
   jr c,.mark     ; cursor the lower
   ex de,hl       ; anchor the lower
 
@@ -41,8 +42,7 @@ range:
   ld (hl),a      ; file HL marked
   pop de
   pop hl
-  or a
-  sbc hl,de
+  rst subDE
   ret z          ; the higher end
   add hl,de
   inc hl
@@ -53,7 +53,7 @@ range:
 ; kept in Base. Z: no files.
 
 anchor:
-  call panLd
+  rst panLd
   ret z          ; no files
   ld a,(AncOn)
   or a

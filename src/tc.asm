@@ -45,6 +45,15 @@ LCDARR    EQU   $7E       ; A00 arrow
 CAP       EQU   512
 ESIZE     EQU   14
 
+; Commander's restart vectors, the
+; slots of tcrst.asm.
+
+isTerm    EQU   $08
+subBC     EQU   $10
+subDE     EQU   $18
+panLd     EQU   $20
+name11    EQU   $28
+
 ; Keys as getKey decodes them.
 
 KUP       EQU   $80
@@ -157,6 +166,10 @@ start:
   and HWBLCD+HWBGLCD+HWBVDC
   ld de,TtyMsg
   jr z,.no       ; no display console
+  ld hl,VecTab   ; the vectors
+  ld de,isTerm
+  ld bc,VECLEN
+  ldir
   call wsRoom    ; HL: the room left
   ld de,MemMsg
   jr nc,.fits    ; tables fit
@@ -217,7 +230,7 @@ start:
 
 .found:
   call dmaDef    ; entries at 0080h
-  call isTerm
+  rst isTerm
   jr z,.lcd
   call clear
   jr .glyphs     ; the LCD untouched
@@ -349,7 +362,7 @@ leave:
   ld e,0         ; the CCP's mode
   ld c,45
   call BDOS
-  call isTerm
+  rst isTerm
   jp nz,clear    ; the terminal's
   call cgFree    ; the prior CGRAM
 
@@ -532,7 +545,8 @@ setPan:
   ld bc,4
   ldir
   ld hl,Desc+16  ; label, after the id
-  jp name11
+  rst name11
+  ret
 
 ; Scr all spaces, DE its start and HL
 ; kept. LDIR, as every draw pays for it.
@@ -674,7 +688,7 @@ addEnt:
   pop hl
   ret nz
   push hl
-  call panLd
+  rst panLd
   ex de,hl       ; HL: the count
   call entAddr   ; the next free slot
   ld (Slot),hl
@@ -696,7 +710,7 @@ addEnt:
   jr nc,maxRec   ; the same name
   call atCap
   ret c          ; full: dropped
-  sbc hl,de      ; the count again
+  rst subDE      ; the count again
   push hl
   add hl,hl
   ld de,Links
@@ -719,7 +733,7 @@ addEnt:
 ; less CAP, DE: -CAP.
 
 atCap:
-  call panLd
+  rst panLd
   ex de,hl
   ld de,-CAP
   add hl,de
@@ -859,7 +873,7 @@ recEnd:
 ; plus 14 times it. Changes DE.
 
 curEnt:
-  call panLd
+  rst panLd
   jr entAddr
 
 srcEnt:
@@ -871,7 +885,7 @@ entAddr:
   add hl,hl
   add hl,hl
   add hl,hl      ; NC: 512 files
-  sbc hl,de      ; times 7
+  rst subDE      ; times 7
   add hl,hl      ; times 14
   ld e,(ix+PTAB)
   ld d,(ix+PTAB+1)
@@ -907,7 +921,7 @@ markAt:
 ; of IX's panel. Z, and A zero: no
 ; files. NC.
 
-panLd:
+panLoad:
   ld l,(ix+PCUR)
   ld h,(ix+PCUR+1)
   ld e,(ix+PCNT)
@@ -922,7 +936,7 @@ panLd:
 ; and a top row in BC for panFix.
 
 upKey:
-  call panLd
+  rst panLd
   ld a,h
   or l
   ret z          ; at the first
@@ -930,22 +944,22 @@ upKey:
   jr panFix
 
 markKey:
-  call panLd
+  rst panLd
   ret z          ; no files
   call markAt
   xor (hl)       ; toggle it
   ld (hl),a
 
 downKey:
-  call panLd
+  rst panLd
   inc hl
-  sbc hl,de      ; NC from panLd
+  rst subDE
   ret nc         ; at the last
   add hl,de
   jr panFix
 
 pgUpKey:
-  call panLd
+  rst panLd
   call less4
   push hl
   ld h,b
@@ -957,7 +971,7 @@ pgUpKey:
   jr panFix
 
 pgDnKey:
-  call panLd
+  rst panLd
   ret z          ; no files
   ld a,(Page)
 
@@ -966,7 +980,7 @@ pgDnKey:
   inc bc
   dec a
   jr nz,.pg      ; a page on
-  sbc hl,de      ; NC from panLd
+  rst subDE
   add hl,de
   jr c,panFix
   jr endAt       ; the last file
@@ -976,7 +990,7 @@ homeKey:
   jr panAt
 
 endKey:
-  call panLd
+  rst panLd
   ret z          ; no files
 
 endAt:
@@ -990,8 +1004,7 @@ panTo:
   ld c,(ix+PTOP)
   ld b,(ix+PTOP+1)
   push hl
-  or a
-  sbc hl,bc
+  rst subBC
   call past
   pop hl
   jr nc,panFix
@@ -1013,8 +1026,7 @@ panFix:
   ld l,(ix+PCNT)
   ld h,(ix+PCNT+1)
   call less4     ; the highest top
-  or a
-  sbc hl,bc
+  rst subBC
   jr nc,.low     ; BC is no higher
   add hl,bc
   ld b,h
@@ -1024,8 +1036,7 @@ panFix:
   pop hl
   ld d,h
   ld e,l         ; DE: the cursor
-  or a
-  sbc hl,bc
+  rst subBC
   jr c,.up       ; above the top
   call past
   jr nc,.store   ; on the screen
@@ -1069,8 +1080,7 @@ less4:
   ld a,(Page)
   ld e,a
   ld d,0
-  or a
-  sbc hl,de
+  rst subDE
   ret nc
   ld hl,0
   ret
@@ -1089,9 +1099,9 @@ drawRow:
   ret nc         ; past the last
   push hl
   push hl
-  call panLd     ; HL: the cursor, NC
+  rst panLd     ; HL: the cursor, NC
   pop de
-  sbc hl,de
+  rst subDE
   ld c,0
   jr nz,.mark
   ld c,4         ; the triangle
@@ -1105,8 +1115,7 @@ drawRow:
 
 .cell:
   ld hl,(RowPtr)
-  ld a,(Term)
-  or a
+  rst isTerm
   jr z,.one      ; the LCD's one cell
   bit 2,c
   jr z,.star
@@ -1319,7 +1328,7 @@ cgSave:
 ; hollow triangle and filled triangle.
 
 cgPut:
-  call isTerm
+  rst isTerm
   ret nz         ; not on the terminal
   ld d,$50
   ld hl,Glyphs
@@ -1349,7 +1358,7 @@ cgFree:
 ; the LCD only.
 
 cgSlots:
-  call isTerm
+  rst isTerm
   ret nz
 
 cgWrite:
@@ -1459,6 +1468,7 @@ TtyMsg:   DB    " needs the LCD, GLCD or VDP.",CR,LF
 VolMsg:   DB    ": no volume"
   DB CR,LF,"$"
 
+%INCLUDE "tcrst.asm"
 %INCLUDE "tcload.asm"
 %INCLUDE "tcsel.asm"
 %INCLUDE "tcvol.asm"

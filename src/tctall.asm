@@ -128,7 +128,7 @@ idle:
 ; Three cells from HL to their place.
 
 cells:
-  call isTerm
+  rst isTerm
   jr z,.lcd
   ld de,7*256+17    ; the GLCD
   ld a,(Size)
@@ -161,10 +161,9 @@ MarkTx:   DB    " ",'('+80h
 ; last two.
 
 draw:
-  ld a,(Term)
-  or a
+  rst isTerm
   jr nz,.term
-  call panLd
+  rst panLd
   ld h,b
   ld l,c
   call .four
@@ -218,14 +217,14 @@ draw:
   ld (NoteNo),a
   cp NREAD
   call nc,stale  ; a note: every band
-  call panLd     ; HL cursor, BC top
+  rst panLd     ; HL cursor, BC top
   call z,stale   ; no files: a note
-  sbc hl,bc      ; NC from panLd
+  rst subBC
   ld a,l
   ld (NewR),a    ; the cursor's row
   ld l,(ix+PLTOP)
   ld h,(ix+PLTOP+1)
-  sbc hl,bc
+  rst subBC
   call nz,stale  ; the top moved
   ld (ix+PLTOP),c
   ld (ix+PLTOP+1),b
@@ -248,7 +247,7 @@ draw:
 
 .cur:
   ld (Band),a
-  call panLd
+  rst panLd
   ld a,(Band)
   ld l,a
   ld h,0
@@ -438,13 +437,6 @@ BarWd:    DB    "Hel",'p'+80h
   DB "Inf",'o'+80h
   DB "Qui",'t'+80h
 
-; IX's rows on the screen are not its
-; own: the next draw sends them all.
-
-stale:
-  ld (ix+PBND),$FF
-  ret
-
 ; Row 0 of a terminal: IX's volume with
 ; an arrow when it is active. One panel
 ; has both, the left at the left and the
@@ -548,8 +540,7 @@ orient:
   ldir           ; B is zero
   pop bc         ; C: right's length
   ld hl,Scr+80
-  or a
-  sbc hl,bc      ; right-aligned
+  rst subBC      ; right-aligned
   jr volRAt
 
 ; Marker A, drive and trimmed label of
@@ -564,8 +555,7 @@ volArr:
   ld c,SPACE
 
 .mark:
-  ld a,(Term)
-  or a
+  rst isTerm
   ld a,c
   jr z,volName   ; the LCD
   push hl
@@ -601,7 +591,7 @@ volName:
   call drvAt
   ld bc,PLBL
   add hl,bc
-  call name11
+  rst name11
   ex de,hl
   ld b,11
   ld a,SPACE
@@ -616,7 +606,6 @@ volName:
 .end:
   inc hl
   pop de         ; the start
-  or a
-  sbc hl,de
+  rst subDE
   ld a,l
   ret

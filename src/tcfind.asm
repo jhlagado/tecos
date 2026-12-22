@@ -120,8 +120,7 @@ findAt:
   ld a,(FndStr)
   ld c,a
   ld b,0
-  or a
-  sbc hl,bc
+  rst subBC
   ld (FndEnd),hl ; last possible match
   call subBuf
   jr c,.miss     ; text shorter
@@ -136,8 +135,7 @@ findAt:
 
 .bound:
   ld de,(FndEnd)
-  or a
-  sbc hl,de
+  rst subDE
   add hl,de      ; the flags kept
   jr c,.cmp
   jr z,.cmp

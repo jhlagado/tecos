@@ -28,7 +28,7 @@ f3Key:
 ; saved volume's panels read again.
 
 edit:
-  call panLd
+  rst panLd
   ret z          ; no current file
   xor a
   ld (NewOn),a   ; a listed file
@@ -62,7 +62,7 @@ edJoin:
 edNew:
   ld hl,Tmp
   ld de,NewRec
-  call name11
+  rst name11
   ex de,hl
   ld b,3
   call zero      ; no records
@@ -83,7 +83,8 @@ edNew:
 wsRoom:
   ld hl,(BDOS+1)
   ld de,WsEnd
-  jp subDE
+  rst subDE
+  ret
 
 ; The same, with the text's capacity
 ; and its start set.
@@ -204,7 +205,7 @@ file:
   srl b
   rr d
   rr e           ; DE: records - 1
-  sbc hl,de      ; times 128
+  rst subDE      ; times 128
   jr c,.room
   call dmaDef    ; records to 0080h
 
@@ -294,9 +295,8 @@ file:
   ld c,e
   ld hl,(BDOS+1)
   ld de,(TxtEnd)
-  or a
-  sbc hl,de      ; the room left
-  sbc hl,bc      ; B is zero
+  rst subDE      ; the room left
+  rst subBC      ; B is zero
   jp c,.room
   ld a,c
   or a
@@ -319,8 +319,7 @@ file:
 .end:
   ld hl,(TxtEnd)
   ld de,WsEnd
-  or a
-  sbc hl,de
+  rst subDE
   ld (Len),hl
   ret            ; NC
 

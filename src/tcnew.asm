@@ -32,7 +32,7 @@ NPFULL    EQU   27
 ; to view or edit, by name.
 
 newKey:
-  call panLd
+  rst panLd
   ld (Src),hl    ; the cursor's file
   ld (InpLen),a  ; none: an empty field
   ld hl,newScr
@@ -52,7 +52,7 @@ newKey:
 .new:
   ld hl,Tmp
   ld de,Fcb+1
-  call name11
+  rst name11
   ld a,(Mode)
   cp OMEDIT      ; CY: none to view
   call nc,mine   ; CY: TC's own
@@ -134,7 +134,7 @@ twin:
 .put:
   ld hl,Tmp
   ld de,DNm
-  call name11
+  rst name11
   xor a          ; Z, NC
   ld (Pend),a    ; no rename to finish
   ret
@@ -314,8 +314,7 @@ listed:
 inCnt:
   ld c,(ix+PCNT)
   ld b,(ix+PCNT+1)
-  or a
-  sbc hl,bc
+  rst subBC
   add hl,bc
   ret
 

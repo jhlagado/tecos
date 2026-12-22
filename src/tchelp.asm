@@ -83,7 +83,7 @@ help:
 ; terminal has no arrows and gets words.
 
 helpTx:
-  call isTerm
+  rst isTerm
   jr z,text
 
 .ch:

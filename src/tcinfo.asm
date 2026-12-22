@@ -14,7 +14,7 @@ infoKey:
   call freeAt    ; CY: not known
   push af
   call act
-  call panLd
+  rst panLd
   jr z,.none     ; no files
   call tally     ; (Src): the first
   ld de,Scr+40

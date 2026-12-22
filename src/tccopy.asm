@@ -255,7 +255,7 @@ copy:
   jr nz,.alt     ; a name typed
   ld hl,Nm
   ld de,DNm
-  call name11    ; the same name
+  rst name11    ; the same name
 
 .alt:
   ld hl,Tmp
@@ -473,10 +473,8 @@ make:
   jr .part
 
 .bad:
-  pop bc
-  ld a,NBAD      ; A: a byte or result
-  scf
-  ret
+  pop bc         ; A: a byte or result
+  jp badCpy
 
 .ends:
   call fcbRd     ; DMA still 0080h
@@ -534,9 +532,9 @@ renew:
   ld a,(ix+PSCN)
   or a
   ret z          ; unread
-  call panLd     ; A: 0 for no files
+  rst panLd     ; A: 0 for no files
   ld (OldC),hl
-  sbc hl,bc      ; NC from panLd
+  rst subBC
   ld (Off),hl    ; the cursor's row
   add hl,bc
   ld de,WsEnd
@@ -562,7 +560,7 @@ renew:
 .put:
   call entAddr
   ld de,(NmEnd)
-  call name11
+  rst name11
   ld (NmEnd),de
   ret
 
@@ -575,7 +573,8 @@ renew:
 
 .mark:
   ld de,(NmEnd)
-  call cmpDE
+  rst subDE
+  add hl,de
   jr nc,.cur     ; every name
   push hl
   ex de,hl
@@ -598,10 +597,10 @@ renew:
   ld a,(Place)
   or a
   ret z          ; the first
-  call panLd
+  rst panLd
   ret z          ; no files
   ld hl,(OldC)
-  sbc hl,de      ; NC from panLd
+  rst subDE
   add hl,de
   jr c,.at       ; its place
   ex de,hl
@@ -610,8 +609,7 @@ renew:
 .at:
   push hl
   ld de,(Off)
-  or a
-  sbc hl,de
+  rst subDE
   jr nc,.top
   ld hl,0
 
@@ -637,8 +635,7 @@ look:
 take:
   ld hl,(Todo)
   ld bc,(Room)
-  or a
-  sbc hl,bc
+  rst subBC
   jr nc,.part
   add hl,bc      ; the rest
   ld b,h
@@ -726,7 +723,7 @@ dstDel:
 
 renTo:
   ld de,Dst+17
-  call name11
+  rst name11
   ld c,23
 
 ; Function C on Dst, a delete or a
@@ -778,13 +775,7 @@ roFile:
 srcNm:
   call srcEnt
   ld de,Nm
-
-; Eleven bytes from HL to DE. BC ends
-; 0, the flags are kept.
-
-name11:
-  ld bc,11
-  ldir
+  rst name11
   ret
 
 ; Delete the file named at HL on Dd if
@@ -911,7 +902,7 @@ mkFcb:
   inc a
   ld (de),a
   inc de
-  call name11
+  rst name11
   ex de,hl
   ld b,24
   jp zero

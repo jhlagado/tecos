@@ -28,7 +28,7 @@ runKey:
   call modOn     ; Mode: OMEDIT, CR odd
   and 2          ; Ctrl with Enter
   ld (RunAsk),a
-  call panLd
+  rst panLd
   jr nz,.file
   ld a,(RunAsk)
   or a
@@ -68,7 +68,7 @@ runKey:
   ld a,(ix+PSCN)
   dec a
   jr nz,.none    ; not read
-  call panLd
+  rst panLd
   jr z,.none     ; no files
   call entAddr
   pop de
@@ -225,7 +225,7 @@ runPan:
   cp b
   ret nz
   push de
-  call panLd
+  rst panLd
   jr z,.empty
   call entAddr
   pop de
@@ -322,7 +322,7 @@ putA:
 assoc:
   call wsRoom    ; the room there
   ld de,EXTCAP+1 ; with its end
-  sbc hl,de
+  rst subDE
   ret c          ; no room
   call user
   ld hl,ExtName

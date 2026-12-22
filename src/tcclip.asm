@@ -41,7 +41,8 @@ curOff:
 
 subBuf:
   ld de,(Buf)
-  jp subDE
+  rst subDE
+  ret
 
 ; The lines selected before this key,
 ; or the cursor's line. The gap moves
@@ -58,7 +59,8 @@ span:
   ld l,e         ; one line
 
 .two:
-  call cmpDE
+  rst subDE
+  add hl,de
   jr c,.lo       ; HL first, DE last
   ex de,hl
 
@@ -67,8 +69,7 @@ span:
   ld hl,(Buf)
   add hl,de
   ld bc,(Gap)
-  or a
-  sbc hl,bc
+  rst subBC
   jr c,.at       ; the cursor's line
   ld bc,(Tail)
   add hl,bc      ; past the gap
@@ -97,8 +98,7 @@ cutAt:
   ld (Gap),hl    ; into the gap
   ex de,hl
   ld hl,(Top)
-  or a
-  sbc hl,de
+  rst subDE
   jr c,.done
   ld (Top),de    ; the top row went too
 
@@ -129,8 +129,7 @@ clipOut:
 
 .byte:
   ld bc,(Gap)
-  or a
-  sbc hl,bc
+  rst subBC
   add hl,bc
   jr z,.end
   ld a,(hl)
@@ -156,8 +155,7 @@ clipOut:
 
 .end:
   ld bc,(SelOff)
-  or a
-  sbc hl,bc
+  rst subBC
   add hl,bc
   jr z,.eof      ; no bytes: no line
   dec hl
@@ -228,13 +226,12 @@ typeOver:
   push hl
   ex de,hl
   ld hl,(Tail)
-  or a
-  sbc hl,de      ; the gap without them
+  rst subDE      ; the gap without them
   ld a,(Eol)
   inc a
   ld e,a         ; it and a line end
   ld d,0
-  sbc hl,de
+  rst subDE
   pop hl
   jr c,.full
   call cutAt
@@ -374,8 +371,7 @@ clipIn:
 .done:
   ld hl,(Gap)
   ld de,(SelOff)
-  or a
-  sbc hl,de
+  rst subDE
   ret z          ; nothing pasted
   add hl,de
   dec hl
@@ -432,8 +428,7 @@ selMark:
   push de
   ex de,hl       ; DE: the line
   ld hl,(Gap)
-  or a
-  sbc hl,de
+  rst subDE
   ex de,hl
   jr nc,.off     ; before the gap
   call subTail
@@ -446,21 +441,20 @@ selMark:
   call curOff
   ex de,hl
   ld hl,(SelOff)
-  call cmpDE
+  rst subDE
+  add hl,de
   jr c,.ord
   ex de,hl
 
 .ord:
   pop bc         ; HL first, DE last
-  or a
-  sbc hl,bc
+  rst subBC
   jr z,.in
   jr nc,.out     ; before the first
 
 .in:
   ex de,hl
-  or a
-  sbc hl,bc
+  rst subBC
   jr c,.out      ; after the last
   pop de
   ld hl,19

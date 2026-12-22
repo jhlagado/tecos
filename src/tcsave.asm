@@ -61,7 +61,7 @@ svDo:
 
 .name:
   ld de,Nm
-  call name11
+  rst name11
   ld (Ent),hl    ; its end record
   ld hl,Tmp
   ld de,Dollar
@@ -155,7 +155,7 @@ svDo:
   ld de,(Len)
   add hl,de      ; the text's end
   ld b,0
-  sbc hl,bc      ; NC from add
+  rst subBC
   ld de,Links
   ld a,c
   or a
@@ -234,9 +234,7 @@ svDo:
   jr z,.ren
 
 .bad:
-  ld a,NBAD
-  scf
-  ret
+  jp badCpy
 
 ; The checked copy holds the text. The
 ; old file becomes NAME.BAK, the copy
@@ -283,7 +281,7 @@ svDo:
   call c,srcErr
   ret c
   ld de,(Recs)
-  sbc hl,de      ; NC from count
+  rst subDE
   ld a,NWRIT
   scf
   ret nz         ; not every record
@@ -480,23 +478,13 @@ roleAt:
   pop hl
   jp nameAt
 
-; Z when record BC is the last, (Recs).
-; Keeps A.
-
-last:
-  ld hl,(Recs)
-  or a
-  sbc hl,bc
-  ret
-
 ; HL: record BC of the new file, the
 ; text's own bytes or the part record
 ; at Links.
 
 recAt:
   ld hl,(Full)
-  or a
-  sbc hl,bc
+  rst subBC
   ld hl,Links
   ret z          ; the part record
   ld h,b
