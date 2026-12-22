@@ -8,7 +8,7 @@ import { tecos } from "../tools/platform.mjs";
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, ctrl, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, queueKey, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { atWork, KEY, ctrl, data, enter, filesOf, hit, inEditor, launch, names, noteRow, panel, press, queueKey, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { withTransient } = await tecos("test/lib/transient.mjs");
 
 const RET = Uint8Array.from([0x1e, 0x72, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints r
@@ -68,11 +68,10 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   assert.equal(rows(m)[3], "→C:SPARE      B:WORK");
   assert.deepEqual(state(m, 1).marks.sort(), ["ONE.TXT", "TWO.TXT"], "the other panel's marks kept");
   press(m, KEY.TAB);
-  const first = tcSym("OPONE");
-  queueKey(m, KEY.COPY);
-  m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the copy's start");
-  assert.deepEqual(rows(m), ["Copy 2 files".padEnd(20), "from B:WORK".padEnd(20), "to   C:SPARE".padEnd(20), "".padEnd(20)], "shown while it copies at once");
-  m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 2_000_000_000, "TC after the copy");
+  atWork(m, () => {
+    queueKey(m, KEY.COPY);
+    m.runUntil(() => (m.pumpInput(), m.pending.length === 0 && waiting(m)), 2_000_000_000, "TC after the copy");
+  });
   assert.equal(rows(m)[3], noteRow("Copied", "2/2"));
   assert.ok(same(filesOf(image, "C")["ONE.TXT"], edited) && same(filesOf(image, "C")["TWO.TXT"], WORK["TWO.TXT"]), "both copies on SPARE");
 
@@ -99,7 +98,7 @@ test("a session: edit, save, mark, change volume, copy, rename, move, delete, st
   mark(m, 1, ["BIG.DAT", "ONE.TXT", "TWO.TXT"]);
   const kblast = m.sym("KBLAST"), did = tcSym("DID");
   queueKey(m, KEY.COPY);
-  m.runUntil(() => (m.pumpInput(), m.pc === first), 100_000_000, "the batch's start");
+  m.runUntil(() => (m.pumpInput(), m.pc === tcSym("OPONE")), 100_000_000, "the batch's start");
   m.runUntil(() => m.read(did) === 1, 2_000_000_000, "the first copy");
   m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);
   m.runUntil(() => m.read(kblast) === KEY.ESC, 2_000_000_000, "Escape");

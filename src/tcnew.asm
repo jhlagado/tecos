@@ -136,7 +136,6 @@ twin:
   ld hl,Tmp
   ld de,DNm
   call name11
-  call ask       ; shown while it runs
   xor a          ; Z, NC
   ld (Pend),a    ; no rename to finish
   ret

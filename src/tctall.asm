@@ -75,6 +75,79 @@ goPan:
   ld a,c
   jp pick
 
+; Work under way: one, two then three
+; chevrons to the panel the files go
+; to, or dots for other work, in three
+; cells of the active panel IX's volume
+; row. A display of one panel has them
+; in the row above, the LCD at the
+; bottom row's end. The next note
+; clears them. march steps once in 16
+; calls, one for each record, as the
+; GLCD takes 37,000 cycles to send a
+; row. step is for each file. Keeps IX.
+
+march:
+  ld hl,Calls
+  inc (hl)
+  ld a,(hl)
+  and 15
+  ret nz
+
+step:
+  ld a,(Step3)   ; any value at first
+  dec a
+  and 3
+  jr nz,.n
+  ld a,3
+
+.n:
+  ld (Step3),a
+  ld c,a         ; 3, 2, 1
+  ld b,0
+  ld hl,Dots-1
+  ld a,(Op)
+  cp 2
+  jr nc,.at      ; not a copy or move
+  ld hl,ToRight-1
+  ld a,(ix+PCOL)
+  cp 20
+  jr c,.at       ; to the right
+  xor a
+  sub c          ; NC: to the left
+  ld c,a
+  dec b
+  ld hl,ToLeft+3
+
+.at:
+  add hl,bc
+
+; Three cells from HL to their place.
+
+cells:
+  call isTerm
+  jr z,.lcd
+  ld a,(ix+PCOL)
+  add a,17
+  ld e,a
+  ld a,(Size)
+  cp 40
+  ld a,(Height)
+  sbc a,1        ; the last row
+  ld d,a
+  ld bc,3*256+TN_ROW
+  jp TEC_SVC
+
+.lcd:
+  ld d,$E5       ; row 3, column 17
+  ld bc,3*256+LCDDAT
+  jp cgWrite
+
+ToRight:  DB    ">>>"
+NoStep:   DB    "   "      ; ToRight's too
+Dots:     DB    "..."
+ToLeft:   DB    "  <<<"
+
 ; Build the panel in Scr four rows at
 ; a time and send each band down the
 ; display. The last band takes the

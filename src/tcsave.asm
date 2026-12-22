@@ -30,7 +30,7 @@
 ; kept. TC deletes only a NAME.$$$
 ; this edit made and has not checked.
 
-NSAVED    EQU   21
+NSAVED    EQU   20
 
 ; The save's steps, for store. NC:
 ; saved, A NSAVED. CY: stopped at
@@ -186,6 +186,7 @@ svDo:
   call recAt
   ex de,hl
   call dmaSet    ; DMA at record BC
+  call march
   ld c,21
   call dstDo
   pop bc
@@ -347,6 +348,7 @@ svFail:
   ld (Own),a
 
 .show:
+  call clear     ; and the dots
   call clrScr
   pop bc         ; B: the note
   ld hl,Stage
@@ -638,14 +640,12 @@ mkTmp:
 fresh:
   call renew     ; IX: the file's panel
   call other
-  ld a,(Pan0+PIDX)
-  ld hl,Pan1+PIDX
-  cp (hl)
+  call oneVol
   call z,renew   ; the same volume
   jp act
 
-Dollar:   DB    "$$$"
-BakTyp:   DB    "BAK"
+Dollar    EQU   OwnTy
+BakTyp    EQU   OwnTy+6
 
 ; Each stage's roles for NAME.EXT,
 ; NAME.BAK and NAME.$$$, two bits each:

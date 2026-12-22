@@ -953,6 +953,19 @@ endAt:
   ex de,hl
   dec hl         ; the last file
 
+; The same with the top row kept, or
+; HL's when HL is out of view.
+
+panTo:
+  ld c,(ix+PTOP)
+  ld b,(ix+PTOP+1)
+  push hl
+  or a
+  sbc hl,bc
+  call past
+  pop hl
+  jr nc,panFix
+
 ; The same with HL the top row too.
 
 panAt:
@@ -984,15 +997,8 @@ panFix:
   or a
   sbc hl,bc
   jr c,.up       ; above the top
-  ld a,h
-  or a
-  jr nz,.down
-  ld a,(Page)
-  dec a
-  cp l
+  call past
   jr nc,.store   ; on the screen
-
-.down:
   push de
   ex de,hl
   inc hl
@@ -1011,6 +1017,19 @@ panFix:
   ld (ix+PCUR+1),d
   ld (ix+PTOP),c
   ld (ix+PTOP+1),b
+  ret
+
+; CY: HL rows from the top is out of
+; view.
+
+past:
+  ld a,h
+  or a
+  scf
+  ret nz
+  ld a,(Page)
+  dec a
+  cp l
   ret
 
 ; HL less a page, or zero. Changes A

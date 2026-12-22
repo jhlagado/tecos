@@ -120,6 +120,16 @@ skipTx:
   djnz .past
   ret
 
+; The text at HL to Scr's start, the
+; rest of it cleared.
+
+title:
+  push hl
+  call clrScr
+  pop hl
+  ld de,Scr
+  jr text
+
 ; Text A of the table at HL to DE. HL
 ; and DE move past it. B ends 0, C is
 ; kept.

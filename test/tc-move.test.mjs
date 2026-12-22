@@ -14,10 +14,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
 const { volume } = await tecos("test/lib/fixtures.mjs");
-import {
-  queueKey, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect,
-  quit, reboot, rows, state, tcCard, tcMachine, tcSym, waiting,
-} from "./lib/tc.mjs";
+import { atWork, queueKey, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, press, protect, quit, reboot, rows, state, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
 
@@ -94,22 +91,6 @@ function op(m, ch) {
 
 const f6 = (m) => op(m, KEY.MOVE);
 
-/** The LCD as TC starts on the first file of the operation F runs. */
-function during(m, f) {
-  const step = m.step.bind(m), at = tcSym("OPONE");
-  let seen;
-  m.step = () => {
-    if (m.pc === at) seen ??= rows(m);
-    return step();
-  };
-  try {
-    f();
-  } finally {
-    m.step = step;
-  }
-  return seen;
-}
-
 /** The Replace question for NAME on B:. */
 const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no".padEnd(20)];
 
@@ -123,8 +104,7 @@ test("M moves marked files to the other volume, each source deleted after its ve
   mark(m, ["BIN.DAT", "EMPTY.DAT", "NOTE.TXT"]);
   press(m, KEY.LEFT, KEY.CTRL);
   let t;
-  const shown = during(m, () => (t = measure(m, () => f6(m))));
-  assert.deepEqual(shown, ["Move 3 files".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "".padEnd(20)], "shown while it runs");
+  atWork(m, () => (t = measure(m, () => f6(m))));
   cost("M move of three small files", t);
   assert.equal(rows(m)[3], noteRow("Moved", "3/3"));
   assert.equal(t.bdos[19], 3, "one delete a file");
@@ -403,9 +383,8 @@ test("Batches count 256, 257 and 512 marks without wrapping, and Backspace delet
   const w = cardWrites(m);
   for (const count of [256, 257, 512]) {
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, (1 << Math.max(0, Math.min(8, count - i * 8))) - 1);
-    for (const [key, verb] of [[KEY.COPY, "Copy"], [KEY.MOVE, "Move"]]) {
-      const shown = during(m, () => op(m, key));
-      assert.equal(shown[0], `${verb} ${count} files`.padEnd(20));
+    for (const key of [KEY.COPY, KEY.MOVE]) {
+      atWork(m, () => op(m, key));
       assert.equal(rows(m)[3], noteRow("Read-only", `0/${count}`));
       assert.equal(marks(m, 1).length, count);
     }

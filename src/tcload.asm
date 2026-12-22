@@ -39,6 +39,8 @@ edJoin:
   ld (Wrote),a   ; nothing written
   ld (Own),a     ; no NAME.$$$ made
   ld (Pend),a    ; no rename to finish
+  cpl
+  ld (Op),a      ; not a copy
   call user
   ld a,(NewOn)
   or a           ; NC
@@ -217,6 +219,7 @@ file:
 ; E the text bytes in the record.
 
 .rec:
+  call march
   call fcbRd
   or a
   jr nz,.fault
@@ -388,6 +391,7 @@ run:
   set 7,(hl)     ; padded with 1Ah
 
 .kept:
+  call clear     ; the dots
   ld a,OMWROTE
   jr .enter
 

@@ -13,10 +13,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import {
-  KEY, TC, cardWrites, data, filesOf, hit, launch, measure, names, noteRow, panelRows, press, protect, queueKey, quit, reboot,
-  rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting,
-} from "./lib/tc.mjs";
+import { atWork, KEY, TC, cardWrites, data, filesOf, hit, launch, measure, names, noteRow, panelRows, press, protect, queueKey, quit, reboot, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot, volume } = await tecos("test/lib/fixtures.mjs");
 
 const pad = (t) => t.padEnd(20);
@@ -75,22 +72,6 @@ function op(m, key) {
 const f5 = (m) => op(m, KEY.COPY);
 const prompt = (src, typed = src) => [pad(`Copy ${src}`), pad(`to   ${typed}_`), pad("on   B:WORK"), pad("Enter yes  Esc no")];
 
-/** The LCD as TC starts on the copy's file while F runs. */
-function during(m, f) {
-  const step = m.step.bind(m), at = tcSym("OPONE");
-  let seen;
-  m.step = () => {
-    if (m.pc === at) seen ??= rows(m);
-    return step();
-  };
-  try {
-    f();
-  } finally {
-    m.step = step;
-  }
-  return seen;
-}
-
 /** F5 on the cursor's or marked file, its name replaced by NAME, then Enter: the costs. */
 function copyAs(m, name, rub = 12) {
   f5(m);
@@ -147,8 +128,7 @@ test("BIG.DAT copies to BIG2.DAT with its exact bytes across extents", () => {
   const m = onB(image);
   to(m, "BIG.DAT");
   let t;
-  const shown = during(m, () => (t = copyAs(m, "BIG2.DAT")));
-  assert.deepEqual(shown, [pad("Copy BIG.DAT"), pad("from B:WORK"), pad("to   B:WORK"), pad("")], "the copy screen while it runs");
+  atWork(m, () => (t = copyAs(m, "BIG2.DAT")));
   cost("BIG2.DAT from BIG.DAT, 300 records", t);
   assert.ok(tcSym("STKTOP") - t.sp <= 64, "within TC's stack");
   assert.equal(rows(m)[3], noteRow("Copied"));

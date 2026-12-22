@@ -1,7 +1,7 @@
 import { tecos } from "../tools/platform.mjs";
 // KG-TC4A: Commander's verified single copy. CMDR.COM, built by TAS, on
-// the ROM's LCD console with the matrix keyboard. C names the file or count
-// and both volumes and copies at once: the marked files, or the current one.
+// the ROM's LCD console with the matrix keyboard. C copies at once with
+// the panel on screen: the marked files, or the current one.
 // On one volume it asks for a name and refuses the source's own. It refuses
 // a read-only destination, a changed source or volume and an existing
 // scratch name with nothing written. A name already on
@@ -20,7 +20,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 const { dirBlocks } = await tecos("test/lib/coalesce.mjs");
 const { volume } = await tecos("test/lib/fixtures.mjs");
-import { hit, KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, noteRow, press, queueKey, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
+import { atWork, hit, KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, noteRow, press, queueKey, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const F5 = KEY.COPY;
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -61,22 +61,6 @@ const f5 = (m) => op(m, F5);
 
 /** C on M, with the copy's costs up to its note or its Replace question. */
 const copy = (m) => measure(m, () => f5(m));
-
-/** The LCD as TC starts on the first file of the operation F runs. */
-function during(m, f) {
-  const step = m.step.bind(m), at = tcSym("OPONE");
-  let seen;
-  m.step = () => {
-    if (m.pc === at) seen ??= rows(m);
-    return step();
-  };
-  try {
-    f();
-  } finally {
-    m.step = step;
-  }
-  return seen;
-}
 
 /** The Replace question for NAME on B:. */
 const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no".padEnd(20)];
@@ -129,29 +113,26 @@ function reboot(m) {
   launch(m);
 }
 
-test("C shows the file or count and both volumes while it copies at once, the mark before the cursor", () => {
+test("C copies at once with the panel on screen, the mark before the cursor", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
   let t;
-  let shown = during(m, () => (t = copy(m)));
+  atWork(m, () => (t = copy(m)));
   cost("C at once on EMPTY.DAT", t);
-  assert.deepEqual(shown, ["Copy EMPTY.DAT".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "".padEnd(20)], "shown while it runs");
   assert.equal(rows(m)[3], note("Copied"), "no Enter asked for");
   assert.deepEqual(Object.keys(filesOf(image)).sort(), ["EMPTY.DAT", "KEEP.DAT"]);
   press(m, KEY.LEFT, KEY.CTRL);
   press(m, KEY.DOWN);
   press(m, KEY.SPACE); // NOTE marked, the cursor on BIN
-  shown = during(m, () => f5(m));
-  assert.equal(shown[0], "Copy NOTE.TXT".padEnd(20), "the mark, not the cursor");
+  atWork(m, () => f5(m));
   assert.equal(rows(m)[3], note("Copied"));
   assert.deepEqual(marks(m, 0), [], "the copied file unmarked");
   assert.deepEqual(Object.keys(filesOf(image)).sort(), ["EMPTY.DAT", "KEEP.DAT", "NOTE.TXT"]);
   press(m, KEY.SPACE);
   press(m, KEY.SPACE); // BIN and BIG marked
   assert.deepEqual(marks(m, 0), [2, 3]);
-  shown = during(m, () => f5(m));
-  assert.deepEqual(shown, ["Copy 2 files".padEnd(20), "from A:SYSTEM".padEnd(20), "to   B:WORK".padEnd(20), "".padEnd(20)], "a batch of two");
+  atWork(m, () => f5(m));
   assert.equal(rows(m)[3], noteRow("Copied", "2/2"));
   assert.deepEqual(marks(m, 0), [], "both unmarked");
   const b = filesOf(image);
@@ -429,8 +410,7 @@ test("C review: the mark count cannot wrap at 256, 257 or 512, and the screen an
   for (const count of [256, 257, 512]) {
     // Isolate the counter from the cost of hundreds of matrix inputs.
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, (1 << Math.max(0, Math.min(8, count - i * 8))) - 1);
-    const shown = during(m, () => f5(m));
-    assert.equal(shown[0], `Copy ${count} files`.padEnd(20));
+    atWork(m, () => f5(m));
     assert.equal(rows(m)[3], noteRow("Read-only", `0/${count}`));
     assert.equal(marks(m, 1).length, count);
   }
@@ -557,8 +537,7 @@ test("C on a batch of three whose middle name exists: N goes on, Y replaces and 
     press(m, KEY.SPACE);
     press(m, KEY.SPACE);
     press(m, KEY.SPACE); // EMPTY, NOTE and BIN marked
-    const shown = during(m, () => f5(m));
-    assert.equal(shown[0], "Copy 3 files".padEnd(20));
+    f5(m);
     assert.deepEqual(rows(m), replace("NOTE.TXT"), "asked at the second file");
     assert.deepEqual(Object.keys(filesOf(image)).sort(), ["EMPTY.DAT", "KEEP.DAT", "NOTE.TXT"], "the first copied");
     return { image, m };

@@ -26,8 +26,8 @@
   DB "Read-only Exists    "
   DB "Dir full  Disk full "
   DB "Write failBad copy  "
-  DB "Split nameCopied    "
-  DB "Saved     Moved     "
+  DB "Split nameSaved     "
+  DB "Copied    Moved     "
   DB "Deleted   Renamed   "
   DB "Bad name  Too big   "
   DB "Panel full"
@@ -42,7 +42,7 @@ NFULL     EQU   16
 NWRIT     EQU   17
 NBAD      EQU   18
 NSPLIT    EQU   19
-NCOPY     EQU   20
+NCOPY     EQU   21         ; plus Op
 NMOVED    EQU   22
 NDELD     EQU   23
 NRENAM    EQU   24
@@ -55,40 +55,16 @@ NBIG      EQU   26
 
 NEED      EQU   (CAP+1)*11/128+1
 
-; Show the operation, its file or
-; count and its volumes. NC: Enter,
-; CY: Escape. Delete asks for Y, and
-; takes N or Escape as no.
+; A copy or a move starts at once, NC.
+; Delete asks first: its file or count
+; and the first one, and its volume.
 
 ask:
+  ld a,(Op)
+  xor 2
+  ret nz         ; not a delete
   call verb
   call what
-  ld a,(Op)
-  cp 2
-  ld hl,CpMsg
-  jr c,.from
-  ld hl,CpMsg+8  ; on
-
-.from:
-  push af
-  ld de,Scr+20
-  call volTag    ; from, or on
-  pop af
-  jr nc,.del
-  push hl
-  call other
-  pop hl
-  ld de,Scr+40
-  call volTag    ; to
-  call act
-  call lcdOut    ; shown while it runs
-  or a
-  ret
-
-; Delete has a free row. Show both
-; the count and the first target.
-
-.del:
   call one
   ld de,Scr+40
   ld hl,DelOneTx
@@ -100,12 +76,22 @@ ask:
   call text
   pop af
   call nz,srcAt
-  call ynRow
 
+; Row 1 names IX's volume and row 3 the
+; keys. IX: the active panel after.
 ; Y is yes. N and Escape are no: CY
 ; with the key in A.
 
 yesNo:
+  ld de,Scr+20
+  call volTag
+  call act
+  ld hl,DelAsk
+  ld de,Scr+60
+  call text
+  call lcdOut
+
+.key:
   call getKey
   call upper
   cp 'Y'
@@ -113,7 +99,7 @@ yesNo:
   cp ESC
   jr z,.no
   cp 'N'
-  jr nz,yesNo
+  jr nz,.key
 
 .no:
   scf
@@ -131,33 +117,20 @@ verb:
   inc de
   ret
 
-; Y yes  N no on the bottom row, shown.
-
-ynRow:
-  ld hl,DelAsk
-  ld de,Scr+60
-  call text
-  jp lcdOut
-
 ; DNm is on the other panel's volume:
 ; ask before replacing it. NC for Y.
 ; CY: A is NSKIP for N, which keeps the
 ; file and goes on, NCANC for Escape.
 
 askRep:
-  call clrScr
+  ld hl,NoStep   ; not at work now
+  call cells
   ld hl,ReplTx
-  ld de,Scr
-  call text      ; Replace
+  call title     ; Replace
   ld hl,DNm
   call nameAt
   call other
-  ld hl,CpMsg+8  ; on
-  ld de,Scr+20
-  call volTag
-  call act
-  call ynRow
-  call yesNo
+  call yesNo     ; IX active again
   ret nc
   cp ESC
   ld a,NCANC
@@ -168,18 +141,16 @@ askRep:
   scf
   ret
 
-; Four bytes from HL to DE, then IX's
-; drive and label. HL moves on four.
+; At DE "on", then IX's drive and
+; label.
 
 volTag:
+  ld hl,OnTx
   call text
-  push hl
   ld a,SPACE
   push ix
   pop hl
-  call volName
-  pop hl
-  ret
+  jp volName
 
 ; At DE the name of (Src) or, for more
 ; than one, the count and files.
@@ -319,7 +290,7 @@ copy:
   ret c          ; N or Escape
   ld a,1
   ld (Repl),a    ; Y: after the copy
-  call ask       ; the operation again
+  call draw      ; the panels again
 
 ; Both volumes may have changed while
 ; the question waited.
@@ -692,6 +663,7 @@ io:
   push hl
   ex de,hl
   call dmaSet    ; DMA at the record
+  call march
   pop hl
   pop de
   push de
@@ -739,6 +711,7 @@ rdNote:
 
 next:
   call dmaDef
+  call march
   ld c,20
 
 ; Function C on Dst.
@@ -1099,9 +1072,7 @@ leftOf:
 ; Each text ends at a byte with bit 7
 ; set, for text and textA.
 
-CpMsg:    DB    "fro",'m'+80h
-  DB "to ",SPACE+80h
-  DB "on ",SPACE+80h
+OnTx:     DB    "on ",SPACE+80h
 DelAsk:   DB    "Y yes  N n",'o'+80h
 DelOneTx: DB    "1 fil",'e'+80h
 FirstTx:  DB    "First",SPACE+80h

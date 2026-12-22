@@ -464,10 +464,8 @@ assoc:
 ; on rows 1 and 2 with a _ after it.
 
 runScr:
-  call clrScr
   ld hl,RunTx
-  ld de,Scr
-  call text      ; Run
+  call title     ; Run
   ld hl,RUNTXT
   ld de,Scr+20
   ld a,(InpLen)

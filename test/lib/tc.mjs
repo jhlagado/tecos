@@ -5,6 +5,7 @@ import { tecos } from "../../tools/platform.mjs";
 // runs.
 
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
+import assert from "node:assert/strict";
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 const { createContainer, parseContainer, volumePayload } = await tecos("tools/lib/container.mjs");
@@ -480,4 +481,65 @@ function onePanel(m, n, note, pointer = ">") {
     out.push("", bottom);
   }
   return out.map((l) => l?.trimEnd());
+}
+
+/** M's screen: the LCD's rows, or the terminal's with no spaces at their ends. */
+export function screen(m) {
+  if (m.read(tcSym("TERM")) === 0) return rows(m).map((l) => l.trimEnd());
+  const w = m.read(tcSym("SIZE")), h = m.read(tcSym("SIZE") + 1);
+  return (h === 8 ? m.glcdScreen(w, h) : m.screen(w, h)).map((l) => l.trimEnd());
+}
+
+/** Where the march of three cells goes: under the active panel's files, or at the LCD's last row's end. */
+export function marchAt(m) {
+  if (m.read(tcSym("TERM")) === 0) return [3, 17];
+  const at = columns(m), a = m.read(tcSym("ACTIVE"));
+  return [m.read(tcSym("HEIGHT")) - (at.length === 1 ? 2 : 1), (at[a] ?? at[0]) + 17];
+}
+
+/**
+ * Run F, an operation on files, and look at the screen as each file starts
+ * and at every 20th BDOS call until its result is ready. It must show the
+ * panels as Commander has them, the files done without their marks, but for
+ * the march. A question stops the looking until the panels are drawn again.
+ * Returns the march's values in turn, the cursor's file as each file starts
+ * and the screens.
+ */
+export function atWork(m, f) {
+  const step = m.step.bind(m);
+  const [start, call, end, asked, drawn] = ["OPONE", "DOSCALL", "OPEND", "YESNO", "DRAW"].map(tcSym);
+  const frames = [], files = [], shots = [];
+  let on = false, done = false, n = 0, want;
+  const look = () => {
+    const now = screen(m), [y, x] = marchAt(m);
+    const mark = now[y].padEnd(x + 3).slice(x, x + 3);
+    want ??= panelRows(m).map((l) => l.trimEnd());
+    const but = (rows) => rows.map((l, r) => (r === y ? (l.padEnd(x + 3).slice(0, x) + "   " + l.slice(x + 3)).trimEnd() : l));
+    assert.deepEqual(but(now), but(want), "the panels while it works");
+    if (frames.at(-1) !== mark) frames.push(mark);
+    if (shots.length < 9) shots.push(now);
+  };
+  m.step = () => {
+    if (m.pc === start) {
+      on = true;
+      const a = m.read(tcSym("ACTIVE"));
+      files.push(names(m, a)[panel(m, a).cursor]);
+      look();
+    } else if (m.pc === end) {
+      on = false;
+      done = true;
+    } else if (m.pc === asked) on = false;
+    else if (m.pc === drawn && !done) {
+      on = files.length > 0;
+      want = undefined;
+    } else if (on && m.pc === call && ++n % 20 === 0) look();
+    return step();
+  };
+  try {
+    f();
+  } finally {
+    m.step = step;
+  }
+  assert.ok(files.length, "a file started");
+  return { frames, files, shots };
 }

@@ -85,7 +85,7 @@ opKey:
   call tally
   call twin      ; CY: A its note
   jr c,opEnd
-  call nz,ask    ; no name typed
+  call ask       ; delete's question
   ld a,NCANC
   jr c,opEnd
   call one
@@ -95,7 +95,14 @@ opKey:
   call prep
   jr c,opEnd
 
+; The cursor walks the files. Each one
+; done loses its mark here.
+
 .file:
+  ld hl,(Src)
+  call panTo
+  call draw
+  call step
   call opOne     ; CY: A its note
   push af
   call act
@@ -137,17 +144,17 @@ opKey:
   ld a,NCANC
   jr z,opEnd     ; every file kept
   ld a,(Op)
-  or a
-  ld a,NCOPY
-  jr z,opEnd
-  ld a,(Op)
-  add a,NMOVED-1
+  add a,NCOPY    ; Moved, Deleted
 
 ; Note A, after the panels written to
-; are read again.
+; are read again, with the cursor as it
+; was.
 
 opEnd:
   push af
+  ld hl,(CurWas)
+  ld bc,(TopWas)
+  call panFix
   call dmaDef
   ld a,(Touch)
   ld (Place),a   ; cursors keep places
@@ -189,6 +196,8 @@ after:
 
 tally:
   ld (Src),hl
+  ld (CurWas),hl
+  ld (TopWas),bc
   ld hl,0
   ld (Total),hl
 
@@ -307,6 +316,7 @@ opOne:
 ; Not deleted: the copy stays and the
 ; source is named Kept.
 
+unwrit:
   ld a,NWRIT
 
 kept:
@@ -342,14 +352,12 @@ delOne:
   cp 3           ; a read-only file
   ld a,NRO
   jr z,kept
-  ld a,NWRIT
-  jr kept
+  jr unwrit
 
 .flush:
   call flush
-  ld a,NWRIT
-  jr c,kept
-  ret            ; NC: deleted
+  ret nc         ; deleted
+  jr unwrit
 
 ; CY and A NBADN when Nm holds a ?,
 ; which the BDOS takes as any byte.
@@ -420,7 +428,6 @@ fldScr:
   ld hl,Inp
   ld a,(InpLen)
   call fldTx
-  ld hl,CpMsg+8
   ld de,Scr+40
   call volTag    ; on
 

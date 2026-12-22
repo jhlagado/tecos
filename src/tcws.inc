@@ -71,7 +71,9 @@ Dst       EQU   Tmp+11
 Bak       EQU   Dst+36
 Did       EQU   Bak+11
 OldC      EQU   Did+2
-InpLen    EQU   OldC+2
+CurWas    EQU   OldC+2
+TopWas    EQU   CurWas+2
+InpLen    EQU   TopWas+2
 Inp       EQU   InpLen+1
 
 ; Launch and rename use this field at
@@ -124,12 +126,18 @@ Page      EQU   LastB+1
 NewB      EQU   Page+1
 NoteNo    EQU   NewB+1
 
+; The march: records counted and the
+; cells' last step.
+
+Calls     EQU   NoteNo+1
+Step3     EQU   Calls+1
+
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with
 ; TN_ROW on the GLCD or the VDP, in
 ; test/tc-term.test.mjs's tour.
 
-OutCol    EQU   NoteNo+1
+OutCol    EQU   Step3+1
 EdMode    EQU   OutCol+1
 Eol       EQU   EdMode+1
 Row       EQU   Eol+1
