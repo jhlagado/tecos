@@ -85,22 +85,23 @@ NNODRV    EQU   9
 NMAP      EQU   10
 
 ; A panel's record, from IX: its drive,
-; container index (FFh none), state
-; (0 unread, 1 read, 2 failed),
+; container index (FFh none), a spare
+; byte, state (0 unread, 1 read, 2
+; failed),
 ; count, cursor, top row, table, marks,
 ; volume id and label.
 
 PDRV      EQU   0
 PIDX      EQU   1
-PSCN      EQU   2
-PCNT      EQU   3
-PCUR      EQU   5
-PTOP      EQU   7
-PTAB      EQU   9
-PMRK      EQU   11
-PID       EQU   13
-PLBL      EQU   17
-PSIZE     EQU   28
+PSCN      EQU   3
+PCNT      EQU   4
+PCUR      EQU   6
+PTOP      EQU   8
+PTAB      EQU   10
+PMRK      EQU   12
+PID       EQU   14
+PLBL      EQU   18
+PSIZE     EQU   29
 
   ORG $0100
 
