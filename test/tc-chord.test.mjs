@@ -151,3 +151,97 @@ each("Ctrl+F3 and Shift+F3 ask for a listed file to view, and refuse any other",
   assert.ok(inEditor(m), "plain F3 opens at once");
   plain(m, KEY.ESC);
 });
+
+const named = (verb, src, typed, on) => [`${verb} ${src}`, `to   ${typed}_`, `on   ${on}`, "Enter yes  Esc no"];
+const same = (b) => Buffer.from(b);
+
+/** A.TXT and C.TXT of B: marked and the cursor on NAME. */
+function marked(m, name) {
+  for (const f of ["A.TXT", "C.TXT"]) {
+    to(m, f);
+    press(m, KEY.SPACE);
+  }
+  to(m, name);
+  assert.deepEqual(state(m, 1), { marks: ["A.TXT", "C.TXT"], cursor: name });
+}
+
+/** F7 on the left panel picks B:, so both panels show it, B: active on the right. */
+function bothB(m) {
+  press(m, KEY.LEFT, undefined, waiting);
+  press(m, ...KEY.DRIVE, waiting);
+  plain(m, KEY.DOWN);
+  plain(m, KEY.ENTER);
+  press(m, KEY.RIGHT, undefined, waiting);
+  assert.deepEqual(names(m, 0), names(m, 1), "both panels on B:");
+}
+
+each("Ctrl+F5 and Shift+F5 copy the cursor's file to the other panel under the name typed, and leave the marks", (m, image, before) => {
+  marked(m, "B.TXT");
+  const w = cardWrites(m);
+  ask(m, CTRL, KEY.COPY);
+  assert.deepEqual(top(m), named("Copy", "B.TXT", "B.TXT", "A:SYSTEM"));
+  plain(m, KEY.ESC);
+  assert.equal(note(m), "Cancelled");
+  ask(m, SHIFT, KEY.COPY);
+  assert.deepEqual(top(m), named("Copy", "B.TXT", "", "A:SYSTEM"));
+  plain(m, KEY.ENTER);
+  assert.equal(note(m), "Bad name", "an empty name");
+  assert.equal(w.blocks.length, 0, "nothing written so far");
+  assert.deepEqual(state(m, 1), { marks: ["A.TXT", "C.TXT"], cursor: "B.TXT" });
+
+  ask(m, CTRL, KEY.COPY);
+  rub(m, 4, "2.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Copied");
+  ask(m, SHIFT, KEY.COPY);
+  type(m, "third");
+  op(m, "\r");
+  assert.equal(note(m), "Copied");
+  to(m, "A.TXT"); // a marked file keeps its mark
+  ask(m, CTRL, KEY.COPY);
+  op(m, "\r");
+  assert.equal(note(m), "Copied", "the name offered will do on another volume");
+  assert.deepEqual(state(m, 1), { marks: ["A.TXT", "C.TXT"], cursor: "A.TXT" });
+  assert.deepEqual(filesOf(image, "B"), filesOf(before, "B"), "B: as before");
+  const a = filesOf(before, "A");
+  assert.deepEqual(filesOf(image, "A"), { ...a, "B2.TXT": same(TEXT["B.TXT"]), THIRD: same(TEXT["B.TXT"]), "A.TXT": same(TEXT["A.TXT"]) });
+  press(m, KEY.LEFT, undefined, waiting);
+  for (const n of ["B2.TXT", "THIRD", "A.TXT"]) assert.ok(names(m, 0).includes(n), `the other panel lists ${n}`);
+});
+
+each("a name typed for F5 that exists asks to replace that name: N keeps it and Y replaces it", (m, image, before) => {
+  to(m, "B.TXT");
+  for (const [mod, n, yes] of [[CTRL, 5, false], [SHIFT, 0, true]]) {
+    ask(m, mod, KEY.COPY);
+    rub(m, n, "old.txt");
+    op(m, "\r");
+    assert.deepEqual(top(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
+    type(m, yes ? "y" : "n", 2_000_000_000);
+    assert.equal(note(m), yes ? "Copied" : "Cancelled");
+    assert.deepEqual(filesOf(image, "A")["OLD.TXT"], same(TEXT[yes ? "B.TXT" : "A.TXT"]));
+  }
+  assert.deepEqual(filesOf(image, "B"), filesOf(before, "B"), "B: as before");
+  assert.equal(Object.keys(filesOf(image, "A")).length, Object.keys(filesOf(before, "A")).length, "no scratch name");
+}, () => card({ "OLD.TXT": TEXT["A.TXT"] }));
+
+each("on one volume the F5 chords copy the cursor's file beside it, and plain F5 still takes the mark", (m, image, before) => {
+  bothB(m);
+  marked(m, "B.TXT");
+  ask(m, CTRL, KEY.COPY);
+  assert.deepEqual(top(m), named("Copy", "B.TXT", "B.TXT", "B:WORK"));
+  rub(m, 4, "2.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Copied");
+  assert.deepEqual(state(m, 1), { marks: ["A.TXT", "C.TXT"], cursor: "B2.TXT" });
+  ask(m, SHIFT, KEY.COPY);
+  assert.deepEqual(top(m), named("Copy", "B2.TXT", "", "B:WORK"));
+  type(m, "b.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Exists", "no replacement on one volume");
+  assert.deepEqual(filesOf(image, "B"), { ...filesOf(before, "B"), "B2.TXT": same(TEXT["B.TXT"]) });
+  to(m, "A.TXT");
+  press(m, KEY.SPACE); // C.TXT alone marked
+  op(m, KEY.COPY);
+  assert.deepEqual(top(m), named("Copy", "C.TXT", "C.TXT", "B:WORK"), "plain F5: the mark, its name offered");
+  plain(m, KEY.ESC);
+});

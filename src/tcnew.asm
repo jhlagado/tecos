@@ -12,11 +12,13 @@
 ; opens the editor empty, and the file
 ; is made by its first save.
 ;
-; F5 with both panels on one volume
-; asks for a name for the copy of the
+; F5 with Ctrl or Shift asks in the same
+; way for a name for the copy of the
+; cursor's file, whatever is marked. On
+; one volume plain F5 asks too, for the
 ; one marked file or the cursor's. Its
 ; own name, a full panel and a name
-; already on the volume are refused,
+; already on that volume are refused,
 ; and a copy that stops before its
 ; rename leaves no NAME.$$$.
 ;
@@ -95,12 +97,15 @@ newScr:
   ld hl,NewTx+8
   jp fldScr      ; name
 
-; F5 with both panels on one volume:
-; the copy's name to DNm. CY: A its
-; note. NC: Z for the copy to DNm, NZ
-; for any other copy or move.
+; A chord, or F5 with both panels on
+; one volume: the copy's name to DNm.
+; CY: A its note. NC: Z for a copy to
+; DNm, NZ for any other operation.
 
 twin:
+  ld a,(Keys)
+  and 3
+  jr nz,.ask     ; a chord
   ld a,(Op)
   or a
   ret nz         ; a move
@@ -113,6 +118,8 @@ twin:
   ld a,NMANY
   scf
   ret nz         ; one file only
+
+.ask:
   ld hl,cpyScr
   call srcFld    ; Z: Enter
   ld a,NCANC
@@ -121,6 +128,8 @@ twin:
   call parse     ; the name to Tmp
   ld a,NBADN
   ret c
+  call oneVol
+  jr nz,.put     ; its own name will do
   ld hl,Nm
   ld de,Tmp
   ld b,11
@@ -134,6 +143,8 @@ twin:
   add hl,de      ; CY: CAP files
   ld a,NPFULL
   ret c
+
+.put:
   ld hl,Tmp
   ld de,DNm
   ld bc,11
@@ -151,7 +162,8 @@ oneVol:
   xor (hl)
   ret
 
-; The copy's screen.
+; The copy's screen, with the other
+; panel's volume.
 
 cpyScr:
   call clrScr
@@ -161,8 +173,10 @@ cpyScr:
   ldir           ; Copy
   ld hl,Nm
   call nameAt
+  call other
   ld hl,RenMsg+7
-  jp fldScr      ; to
+  call fldScr    ; to
+  jp act
 
 ; (Src)'s name in Nm and the field,
 ; which Shift leaves empty. Keeps HL.

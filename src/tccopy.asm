@@ -3,8 +3,8 @@
 ; whose table these continue. C and
 ; M copy each file of a batch here,
 ; to the other panel's volume under
-; the same name, and F5 on one volume
-; copies one file to the name typed.
+; the same name. A name typed for it
+; is used instead, for one file.
 ; Nothing is overwritten and the
 ; source is only read.
 ;
@@ -153,7 +153,7 @@ ynRow:
   ldir
   jp lcdOut
 
-; Nm is on the other panel's volume:
+; DNm is on the other panel's volume:
 ; ask before replacing it. NC for Y.
 ; CY: A is NSKIP for N, which keeps the
 ; file and goes on, NCANC for Escape.
@@ -164,7 +164,7 @@ askRep:
   ld de,Scr
   ld bc,8
   ldir           ; Replace
-  ld hl,Nm
+  ld hl,DNm
   call nameAt
   call other
   ld hl,CpMsg+8  ; on
@@ -292,10 +292,10 @@ copy:
 
 ; The file as listed: its name, then
 ; its size from the BDOS. On one
-; volume F5 has set DNm.
+; volume, or for a chord, DNm is set.
 
 .src:
-  push af        ; Z: DNm set
+  push af        ; Z: one volume
   ld hl,(Src)
   call entAddr
   pop af
@@ -304,6 +304,9 @@ copy:
   ld bc,11
   ldir           ; keeps Z
   jr z,.alt
+  ld a,(Keys)
+  and 3
+  jr nz,.alt     ; a name typed
   ld hl,Nm
   ld de,DNm
   ld c,11

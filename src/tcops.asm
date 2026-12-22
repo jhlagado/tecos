@@ -56,7 +56,8 @@
 ; then each file, then the panels.
 
 copyKey:
-  xor a
+  call modOn
+  ld a,(Mode)
   jr opKey
 
 moveKey:
@@ -75,10 +76,16 @@ opKey:
   xor a
   ld (Pend),a    ; no rename to finish
   ld (Touch),a
+  ld a,(Keys)
+  and 3
+  jr z,.all
+  ld de,0        ; a chord: no marks
+
+.all:
   call tally
   call twin      ; CY: A its note
   jr c,opEnd
-  call nz,ask    ; not F5 on one
+  call nz,ask    ; no name typed
   ld a,NCANC
   jr c,opEnd
   ld hl,(Total)
@@ -106,17 +113,17 @@ opKey:
   jr .more
 
 .did:
-  ld hl,(Src)
-  call markAt
-  cpl
-  and (hl)
-  ld (hl),a      ; done: unmarked
   ld hl,(Did)
   inc hl
   ld (Did),hl
   ld a,(Mkd)
   or a
   jr z,.ok       ; the one file
+  ld hl,(Src)
+  call markAt
+  cpl
+  and (hl)
+  ld (hl),a      ; done: unmarked
 
 .more:
   call nextMk
@@ -180,13 +187,13 @@ after:
   call other
   jp renew
 
-; (Total): the marked files of IX's
-; panel, (Src) the first and (Mkd)
-; nonzero. None: (Src) the cursor's,
-; (Total) one and (Mkd) zero.
+; (Total): the marked files of the
+; first DE on IX's panel, (Src) the
+; first and (Mkd) nonzero. None: (Src)
+; the cursor HL, (Total) one and (Mkd)
+; zero.
 
 tally:
-  call panLd     ; HL cursor, DE count
   ld (Src),hl
   ld hl,0
   ld (Total),hl
