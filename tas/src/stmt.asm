@@ -221,23 +221,15 @@ piece:
   jp nz,erUnk    ; A label or an equate
                  ; cannot be here.
 
-; operate runs what mnLook found, with
-; DE at the entry's count byte and HL at
-; the operands. The byte is a form count
-; for an instruction, or 80h plus a
-; directive's number, which selects a
-; handler from DIRTAB.
+; Only $13 to $1D select a directive.
+; tsOp preserves the index and carry.
 
 operate:
-  call tsOp      ; Its kind.
-  ld a,(de)      ; The entry's count
-                 ; byte.
-  or a           ; Bit 7 clear: a count
-                 ; of forms.
-  jp p,doIns     ; An instruction goes
-                 ; to doIns.
-  and $7F        ; The directive's
-                 ; number.
+  ld a,(de)
+  sub $13
+  cp 11
+  call tsOp
+  jp nc,doIns
   ld de,DIRTAB
 
 ; swJp jumps to word A of the table at
@@ -560,18 +552,10 @@ mnLook:
                  ; character goes to
                  ; carry.
   jr nc,.skip
-  ld a,(de)      ; The count byte.
+  ld a,(de)
   inc de
-  or a           ; Bit 7 set: a
-                 ; directive, which has
-                 ; no forms.
-  jp m,.entry    ; On to the next entry.
-  bit 6,a        ; Bit 6: a shared list,
-  jr z,.forms    ; named by one byte.
-  inc de
-  jr .entry
-
-.forms:
+  cp $13         ; Only counts have
+  jr nc,.entry   ; inline forms.
   ld c,a         ; Three bytes for each
                  ; form.
   add a,a

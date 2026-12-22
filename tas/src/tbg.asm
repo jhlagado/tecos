@@ -400,20 +400,15 @@ tsName:
   pop hl
   ret
 
-; tsOp takes the statement's operation,
-; DE at its entry in the table. A label
-; beside an instruction, or a directive
-; other than data, goes first in a
-; record of its own. Keeps AF, DE and
-; HL.
+; Carry selects directive A. A label
+; before executable code stands alone.
+; Preserve AF, DE and HL.
 
 tsOp:
   push af
   push de
   push hl
-  ld a,(de)
-  sub $80
-  jr nc,.dir
+  jr c,.dir
   xor a          ; An instruction.
   jr .kind
 

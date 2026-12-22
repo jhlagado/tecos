@@ -1,13 +1,15 @@
 ; The instruction table. Each entry is
 ; the name less its first letter, which
 ; MnIdx has chosen, bit 7 on its last
-; byte; then a count of forms, or 80h
-; plus a directive's number, or 40h plus
-; the offset of a shared list in ShForms
-; and the opcode added to its forms'.
-; Then three bytes a form. The first
-; class byte holds its opcode bit
-; position in bits 5-6 and the CB flag
+; byte, followed by a descriptor.
+; 1..18 count forms, $13..$1D select
+; directives. Shared forms use one
+; byte each. $40..$53 select ALU,
+; shift and bit operations. The rest
+; hold a plain or ED opcode XOR $80.
+; Each inline form uses three bytes.
+; The first class byte holds its opcode
+; bit position in bits 5-6 and CB flag
 ; in bit 7. The second holds its
 ; position and the ED flag. The third
 ; byte is the opcode. The first matching
@@ -35,7 +37,7 @@ MNLA:
 
   DB $03,$64,$09
   ISTR "ND"      ; AND.
-  DB $40+8,$20   ; Shared: ALU.
+  DB $44         ; Shared: ALU.
   ISTR "DC"      ; ADC.
   DB 3           ; 3 forms.
 
@@ -51,13 +53,13 @@ MNLA:
 
   DB $0F,$E4,$4A
   ISTR "LIGN"    ; ALIGN.
-  DB $85         ; A directive, number
+  DB $13+5       ; A directive, number
                  ; 5.
   DB 0           ; The end of A's.
 
 MNLB:
   ISTR "IT"      ; BIT.
-  DB $40+25,$40  ; Shared: bit.
+  DB $51         ; Shared: bit.
   DB 0           ; The end of B's.
 
 MNLC:
@@ -72,21 +74,21 @@ MNLC:
 
   DB $51,$16,$C4
   ISTR "P"       ; CP.
-  DB $40+8,$38   ; Shared: ALU.
+  DB $47         ; Shared: ALU.
   ISTR "CF"      ; CCF.
-  DB $40+0,$3F   ; Shared: plain.
+  DB $3F^$80     ; Shared: plain.
   ISTR "PD"      ; CPD.
-  DB $40+4,$A9   ; Shared: ED.
+  DB $A9^$80     ; Shared: ED.
   ISTR "PDR"     ; CPDR.
-  DB $40+4,$B9   ; Shared: ED.
+  DB $B9^$80     ; Shared: ED.
   ISTR "PI"      ; CPI.
-  DB $40+4,$A1   ; Shared: ED.
+  DB $A1^$80     ; Shared: ED.
   ISTR "PIR"     ; CPIR.
-  DB $40+4,$B1   ; Shared: ED.
+  DB $B1^$80     ; Shared: ED.
   ISTR "PL"      ; CPL.
-  DB $40+0,$2F   ; Shared: plain.
+  DB $2F^$80     ; Shared: plain.
   ISTR "STR"     ; CSTR.
-  DB $86         ; A directive, number
+  DB $13+6       ; A directive, number
                  ; 6.
   DB 0           ; The end of C's.
 
@@ -102,18 +104,18 @@ MNLD:
 
   DB $64,$00,$0B
   ISTR "B"       ; DB.
-  DB $82         ; A directive, number
+  DB $13+2       ; A directive, number
                  ; 2.
   ISTR "W"       ; DW.
-  DB $83         ; A directive, number
+  DB $13+3       ; A directive, number
                  ; 3.
   ISTR "S"       ; DS.
-  DB $84         ; A directive, number
+  DB $13+4       ; A directive, number
                  ; 4.
   ISTR "AA"      ; DAA.
-  DB $40+0,$27   ; Shared: plain.
+  DB $27^$80     ; Shared: plain.
   ISTR "I"       ; DI.
-  DB $40+0,$F3   ; Shared: plain.
+  DB $F3^$80     ; Shared: plain.
   ISTR "JNZ"     ; DJNZ.
   DB 1           ; 1 form.
 
@@ -124,11 +126,11 @@ MNLD:
 
 MNLE:
   ISTR "I"       ; EI.
-  DB $40+0,$FB   ; Shared: plain.
+  DB $FB^$80     ; Shared: plain.
   ISTR "ND"      ; END.
-  DB $8A         ; Directive 10: no-op.
+  DB $13+10      ; Directive 10: no-op.
   ISTR "QU"      ; EQU.
-  DB $80         ; A directive, number
+  DB $13+0       ; A directive, number
                  ; 0.
   ISTR "X"       ; EX.
   DB 3           ; 3 forms.
@@ -145,12 +147,12 @@ MNLE:
 
   DB $09,$03,$E3
   ISTR "XX"      ; EXX.
-  DB $40+0,$D9   ; Shared: plain.
+  DB $D9^$80     ; Shared: plain.
   DB 0           ; The end of E's.
 
 MNLH:
   ISTR "ALT"     ; HALT.
-  DB $40+0,$76   ; Shared: plain.
+  DB $76^$80     ; Shared: plain.
   DB 0           ; The end of H's.
 
 MNLI:
@@ -189,18 +191,18 @@ MNLI:
 
   DB $54,$8A,$40
   ISTR "NCBIN"   ; INCBIN.
-  DB $89         ; A directive, number
+  DB $13+9       ; A directive, number
                  ; 9.
   ISTR "ND"      ; IND.
-  DB $40+4,$AA   ; Shared: ED.
+  DB $AA^$80     ; Shared: ED.
   ISTR "NDR"     ; INDR.
-  DB $40+4,$BA   ; Shared: ED.
+  DB $BA^$80     ; Shared: ED.
   ISTR "NI"      ; INI.
-  DB $40+4,$A2   ; Shared: ED.
+  DB $A2^$80     ; Shared: ED.
   ISTR "NIR"     ; INIR.
-  DB $40+4,$B2   ; Shared: ED.
+  DB $B2^$80     ; Shared: ED.
   ISTR "STR"     ; ISTR.
-  DB $88         ; A directive, number
+  DB $13+8       ; A directive, number
                  ; 8.
   DB 0           ; The end of I's.
 
@@ -307,32 +309,32 @@ MNLL:
 
   DB $05,$03,$F9
   ISTR "DD"      ; LDD.
-  DB $40+4,$A8   ; Shared: ED.
+  DB $A8^$80     ; Shared: ED.
   ISTR "DDR"     ; LDDR.
-  DB $40+4,$B8   ; Shared: ED.
+  DB $B8^$80     ; Shared: ED.
   ISTR "DI"      ; LDI.
-  DB $40+4,$A0   ; Shared: ED.
+  DB $A0^$80     ; Shared: ED.
   ISTR "DIR"     ; LDIR.
-  DB $40+4,$B0   ; Shared: ED.
+  DB $B0^$80     ; Shared: ED.
   DB 0           ; The end of L's.
 
 MNLN:
   ISTR "EG"      ; NEG.
-  DB $40+4,$44   ; Shared: ED.
+  DB $44^$80     ; Shared: ED.
   ISTR "OP"      ; NOP.
-  DB $40+0,$00   ; Shared: plain.
+  DB $00^$80     ; Shared: plain.
   DB 0           ; The end of N's.
 
 MNLO:
   ISTR "R"       ; OR.
-  DB $40+8,$30   ; Shared: ALU.
+  DB $46         ; Shared: ALU.
   ISTR "RG"      ; ORG.
-  DB $81         ; A directive, number
+  DB $13+1       ; A directive, number
                  ; 1.
   ISTR "TDR"     ; OTDR.
-  DB $40+4,$BB   ; Shared: ED.
+  DB $BB^$80     ; Shared: ED.
   ISTR "TIR"     ; OTIR.
-  DB $40+4,$B3   ; Shared: ED.
+  DB $B3^$80     ; Shared: ED.
   ISTR "UT"      ; OUT.
   DB 2           ; 2 forms.
 
@@ -344,9 +346,9 @@ MNLO:
 
   DB $0A,$D4,$41
   ISTR "UTD"     ; OUTD.
-  DB $40+4,$AB   ; Shared: ED.
+  DB $AB^$80     ; Shared: ED.
   ISTR "UTI"     ; OUTI.
-  DB $40+4,$A3   ; Shared: ED.
+  DB $A3^$80     ; Shared: ED.
   DB 0           ; The end of O's.
 
 MNLP:
@@ -363,7 +365,7 @@ MNLP:
 
   DB $70,$00,$C1
   ISTR "STR"     ; PSTR.
-  DB $87         ; A directive, number
+  DB $13+7       ; A directive, number
                  ; 7.
   DB 0           ; The end of P's.
 
@@ -379,31 +381,31 @@ MNLR:
 
   DB $51,$00,$C0
   ISTR "ES"      ; RES.
-  DB $40+25,$80  ; Shared: bit.
+  DB $52         ; Shared: bit.
   ISTR "ETI"     ; RETI.
-  DB $40+4,$4D   ; Shared: ED.
+  DB $4D^$80     ; Shared: ED.
   ISTR "ETN"     ; RETN.
-  DB $40+4,$45   ; Shared: ED.
+  DB $45^$80     ; Shared: ED.
   ISTR "L"       ; RL.
-  DB $40+21,$10  ; Shared: shift.
+  DB $4A         ; Shared: shift.
   ISTR "LA"      ; RLA.
-  DB $40+0,$17   ; Shared: plain.
+  DB $17^$80     ; Shared: plain.
   ISTR "LC"      ; RLC.
-  DB $40+21,$00  ; Shared: shift.
+  DB $48         ; Shared: shift.
   ISTR "LCA"     ; RLCA.
-  DB $40+0,$07   ; Shared: plain.
+  DB $07^$80     ; Shared: plain.
   ISTR "LD"      ; RLD.
-  DB $40+4,$6F   ; Shared: ED.
+  DB $6F^$80     ; Shared: ED.
   ISTR "R"       ; RR.
-  DB $40+21,$18  ; Shared: shift.
+  DB $4B         ; Shared: shift.
   ISTR "RA"      ; RRA.
-  DB $40+0,$1F   ; Shared: plain.
+  DB $1F^$80     ; Shared: plain.
   ISTR "RC"      ; RRC.
-  DB $40+21,$08  ; Shared: shift.
+  DB $49         ; Shared: shift.
   ISTR "RCA"     ; RRCA.
-  DB $40+0,$0F   ; Shared: plain.
+  DB $0F^$80     ; Shared: plain.
   ISTR "RD"      ; RRD.
-  DB $40+4,$67   ; Shared: ED.
+  DB $67^$80     ; Shared: ED.
   ISTR "ST"      ; RST.
   DB 1           ; 1 form.
 
@@ -414,7 +416,7 @@ MNLR:
 
 MNLS:
   ISTR "UB"      ; SUB.
-  DB $40+8,$10   ; Shared: ALU.
+  DB $42         ; Shared: ALU.
   ISTR "BC"      ; SBC.
   DB 3           ; 3 forms.
 
@@ -430,20 +432,20 @@ MNLS:
 
   DB $0F,$E4,$42
   ISTR "CF"      ; SCF.
-  DB $40+0,$37   ; Shared: plain.
+  DB $37^$80     ; Shared: plain.
   ISTR "ET"      ; SET.
-  DB $40+25,$C0  ; Shared: bit.
+  DB $53         ; Shared: bit.
   ISTR "LA"      ; SLA.
-  DB $40+21,$20  ; Shared: shift.
+  DB $4C         ; Shared: shift.
   ISTR "RA"      ; SRA.
-  DB $40+21,$28  ; Shared: shift.
+  DB $4D         ; Shared: shift.
   ISTR "RL"      ; SRL.
-  DB $40+21,$38  ; Shared: shift.
+  DB $4F         ; Shared: shift.
   DB 0           ; The end of S's.
 
 MNLX:
   ISTR "OR"      ; XOR.
-  DB $40+8,$28   ; Shared: ALU.
+  DB $45         ; Shared: ALU.
 
 ; The end of X's, and of the letters
 ; no name starts with.
@@ -486,20 +488,21 @@ MnIdx:
 ; forms, with the opcode's bits that
 ; vary left 0: added from the entry.
 
-ShForms:
+; Plain: no operand.
 
-; 0, plain: no operand.
-
+ShPlain:
   DB 1
   DB $00,$00,$00
 
-; 4, ED: no operand, ED.
+; ED: no operand, ED.
 
+ShEd:
   DB 1
   DB $00,$80,$00
 
-; 8, ALU: the ALU's four.
+; ALU: the ALU's four.
 
+ShAlu:
   DB 4
 
 ; op A,r
@@ -518,16 +521,18 @@ ShForms:
 
   DB $15,$00,$C6
 
-; 21, shift: a rotate or shift.
+; Shift: a rotate or shift.
 
+ShShift:
   DB 1
 
 ; op r
 
   DB $A1,$00,$00
 
-; 25, bit: BIT, RES and SET.
+; Bit: BIT, RES and SET.
 
+ShBit:
   DB 1
 
 ; op b,r

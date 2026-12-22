@@ -3,31 +3,51 @@
 ; the first matching form from the
 ; mnemonic's table entry.
 
-; doIns assembles an instruction. Takes
-; DE at the entry's form count, or at
-; 40h plus a shared list's offset, and
-; HL at the operands. Tries each form in
-; order. No matching form produces an
-; error at the mnemonic. Goes on to
-; encode, which ends the statement.
+; A count points to inline forms.
+; One shared descriptor supplies both
+; a list and its opcode contribution.
 
 doIns:
   ld a,(de)
-  ld b,0         ; Its own forms add
-                 ; nothing.
-  bit 6,a
-  jr z,.own
-  inc de         ; A shared list: the
-  ld a,(de)      ; opcode its forms add,
+  ld b,0
+  cp $13
+  jr c,.own
+  sub $40
+  cp 20
+  jr nc,.fixed
   ld b,a
-  dec de
-  ld a,(de)      ; and where it is.
-  and $3F
-  ld de,ShForms
-  add a,e
-  ld e,a
-  jr nc,.own
-  inc d
+  and 7
+  rlca
+  rlca
+  rlca
+  ld de,ShAlu
+  bit 4,b
+  jr nz,.bit
+  bit 3,b
+  jr z,.delta
+  ld de,ShShift
+  jr .delta
+
+.bit:
+  ld de,ShBit
+  rlca
+  rlca
+  rlca
+
+.delta:
+  ld b,a
+  jr .own
+
+.fixed:
+  ld a,(de)
+  xor $80        ; ED opcodes lie in
+  ld b,a         ; $40..$BF. HALT is
+  ld de,ShPlain  ; the exception.
+  cp $76
+  jr z,.own
+  sub $40
+  jp m,.own
+  ld de,ShEd
 
 .own:
   ld a,b

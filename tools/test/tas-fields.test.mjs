@@ -38,3 +38,22 @@ test('TBG4 fields preserve references, addend styles, characters and expressions
     '040d0000'
   ].join(''));
 });
+
+test('shared forms retain every opcode and prefix', async () => {
+  const ops = [
+    'and b', 'bit 0,b', 'cp b', 'ccf', 'cpd', 'cpdr', 'cpi', 'cpir', 'cpl', 'daa',
+    'di', 'ei', 'exx', 'halt', 'ind', 'indr', 'ini', 'inir', 'ldd', 'lddr', 'ldi',
+    'ldir', 'neg', 'nop', 'or b', 'otdr', 'otir', 'outd', 'outi', 'res 0,b',
+    'reti', 'retn', 'rl b', 'rla', 'rlc b', 'rlca', 'rld', 'rr b', 'rra', 'rrc b',
+    'rrca', 'rrd', 'sub b', 'scf', 'set 0,b', 'sla b', 'sra b', 'srl b', 'xor b'
+  ];
+  const r = await build(ops.map(op => '  ' + op + '\n').join(''));
+  assert.ifError(r.error);
+  assert.equal(r.bytes.toString('hex'), [
+    'a0cb40b83feda9edb9eda1edb12f27',
+    'f3fbd976edaaedbaeda2edb2eda8edb8eda0',
+    'edb0ed4400b0edbbedb3edabeda3cb80',
+    'ed4ded45cb1017cb0007ed6fcb181fcb08',
+    '0fed679037cbc0cb20cb28cb38a8'
+  ].join(''));
+});
