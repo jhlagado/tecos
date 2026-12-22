@@ -14,7 +14,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
 import {
-  KEY, TC, cardWrites, data, filesOf, hit, launch, measure, names, noteRow, press, protect, queueKey, quit, reboot,
+  KEY, TC, cardWrites, data, filesOf, hit, launch, measure, names, noteRow, panelRows, press, protect, queueKey, quit, reboot,
   rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting,
 } from "./lib/tc.mjs";
 const { boot, volume } = await tecos("test/lib/fixtures.mjs");
@@ -368,13 +368,18 @@ test("on the GLCD the prompt and the copy match the LCD, and the cards match", (
   const term = boot(files({}), { matrix: true, display: "glcd" });
   const aBefore = [lcd, term].map((m) => filesOf(m.sdImage, "A"));
   let steps = 0, sp = tcSym("STKTOP");
-  const plain = (b) => (b < 8 ? "^v+.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? ">" : b === 0x7f ? "<" : String.fromCharCode(b));
+  const plain = (b) => (b < 8 ? "^v*.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? ">" : b === 0x7f ? "<" : String.fromCharCode(b));
   const both = (label, f) => {
     f(lcd);
     const t = measure(term, () => f(term));
     sp = Math.min(sp, t.sp);
     steps += 1;
     const cells = lcd.tec1g.state.lcdCtrl.lcd;
+    if (rows(lcd).map((l) => l.trimEnd()).join("\n") === panelRows(lcd).join("\n")) {
+      // The LCD shows its panel: the GLCD shows its whole panel.
+      assert.deepEqual(term.glcdScreen(21, 8).map((l) => l.trimEnd()), panelRows(term), label);
+      return;
+    }
     const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), plain).join("").trimEnd());
     assert.deepEqual(term.glcdScreen(21, 8).slice(0, 4).map((l) => l.slice(0, 20)), want, label);
   };

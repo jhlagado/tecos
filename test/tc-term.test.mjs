@@ -1,11 +1,13 @@
 // Commander on the GLCD and the VDP. The same tour runs on an LCD machine
 // and on a machine whose console is the GLCD or the VDP at 32, 40 or 80
-// columns. After each
-// key the terminal's top-left 20 x 4 cells hold the LCD's cells as plain
-// characters, the rest of the screen stays blank, and the terminal's cursor
-// is the editor's when the editor shows one and waits in the last cell
-// otherwise. The LCD of the terminal machine is never touched, and both
-// stacks stay within their bounds with CONOUT on them. A command run from
+// columns. After each key that leaves the browser's panel, the terminal
+// shows its whole panel, the display's height, as panelRows computes it.
+// After any other key the terminal's top-left 20 x 4 cells hold the LCD's
+// cells as plain characters, over the panel as last drawn or alone in the
+// editor, and the terminal's cursor is the editor's when the editor shows
+// one and waits in the last cell otherwise. The LCD of the terminal machine
+// is never touched, and both stacks stay within their bounds with CONOUT on
+// them. A command run from
 // the command line leaves its output on the screen, and Commander's return
 // redraws it. A Down that moves the marker costs at most the gate's
 // figure on each console.
@@ -14,7 +16,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import { KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, press, queueKey, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, panelRows, press, queueKey, rows, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -35,7 +37,7 @@ const card = (extra = {}) => tcCard([
 
 /** An LCD cell as the terminal shows it: the glyphs and arrows as characters. */
 const plain = (b, text) =>
-  b < 8 ? "^v+.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? (text ? "~" : ">") : b === 0x7f ? "<" : String.fromCharCode(b);
+  b < 8 ? "^v*.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? (text ? "~" : ">") : b === 0x7f ? "<" : String.fromCharCode(b);
 
 const TERMS = [
   ["the GLCD", { display: "glcd" }, (m) => m.glcdScreen(21, 8), [21, 8], ["GLCD.SVC", 1024]],
@@ -53,16 +55,28 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       return JSON.stringify([Array.from(s.lcd), cgram(term), s.lcdAddr, s.lcdCursorOn, s.lcdCursorBlink]);
     };
     const lcdBefore = lcdState();
-    let steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
+    let shown = [], panels = 0, steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
 
     const check = (label) => {
       steps += 1;
       const cells = lcd.tec1g.state.lcdCtrl.lcd;
       const text = inEditor(lcd);
-      const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
       const got = screen(term);
-      assert.deepEqual(got.slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
-      assert.ok(got.every((l, r) => (r < 4 ? l.slice(20) : l) === ""), `${label}: nothing else drawn ${JSON.stringify(got)}`);
+      if (!text && rows(lcd).map((l) => l.trimEnd()).join("\n") === panelRows(lcd).join("\n")) {
+        // The LCD shows the panel: the terminal shows its whole panel.
+        const want = panelRows(term);
+        assert.deepEqual(got.map((l) => l.trimEnd()), [...want, ...Array(lines - want.length).fill("")], `${label}: the panel`);
+        shown = got.map((l) => l.trimEnd());
+        panels += 1;
+      } else {
+        // Four rows at the top as the LCD's, over the panel as last drawn
+        // or alone in the editor.
+        const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
+        assert.deepEqual(got.slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
+        if (text) shown = []; // the editor clears the screen
+        const below = shown.slice(4);
+        assert.ok(got.every((l, r) => (r < 4 ? l.slice(20) : l.trimEnd()) === (r < 4 ? "" : below[r - 4] ?? "")), `${label}: the rest ${JSON.stringify(got)}`);
+      }
       assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
@@ -95,7 +109,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       press(m, KEY.ENTER, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
     });
     keys("HIGH.TXT refused", [[KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.VIEW[0], KEY.VIEW[1]]]);
-    assert.match(screen(term)[3], /^ Not text/, "HIGH.TXT refused unopened");
+    assert.match(screen(term)[lines - 1], /^ Not text/, "HIGH.TXT refused unopened, the note on the bottom row");
     keys("A.TXT", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]]]);
     assert.ok(inEditor(term), "the editor");
     keys("moves", [[KEY.DOWN], [KEY.DOWN], [KEY.RIGHT], [KEY.RIGHT], [KEY.UP], [KEY.UP]]);
@@ -126,6 +140,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     keys("leaving again", [[KEY.ESC], [KEY.ESC]]);
     assert.ok(!inEditor(term), "back in the browser again");
     assert.ok(steps > 60, `${steps} screens compared`);
+    assert.ok(panels > 20, `${panels} of them whole panels`);
     assert.ok(sp >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - sp} of 64 bytes`);
     assert.ok(edSp >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - edSp} of 96 bytes`);
     console.log(`${what}: TC's stack ${tcSym("STKTOP") - sp} of 64, the editor's ${edSym("STACK") - edSp} of 96`);
@@ -185,8 +200,9 @@ test("a Down that moves the marker costs at most the gate's limit on each consol
   }
 });
 
-// A text filling all but a few bytes of the room below (0006h), and a copy
-// larger than the room, still draw on the GLCD as on the LCD.
+// A text filling all but a few bytes of the room below (0006h) draws on the
+// GLCD as on the LCD, and a copy larger than the room ends in the panel with
+// its note on the bottom row.
 test("on the GLCD a near-full text and a large copy draw as on the LCD", () => {
   const glcd = { matrix: true, display: "glcd" };
   const probe = boot(card(), glcd);
@@ -206,8 +222,15 @@ test("on the GLCD a near-full text and a large copy draw as on the LCD", () => {
   const drawn = (label) => {
     const text = inEditor(lcd);
     const cells = lcd.tec1g.state.lcdCtrl.lcd;
+    const got = m.glcdScreen(21, 8);
+    if (!text) {
+      // The browser: the GLCD's whole panel, the LCD's own panel on it.
+      assert.deepEqual(rows(lcd).map((l) => l.trimEnd()), panelRows(lcd), `${label}: the LCD's panel`);
+      assert.deepEqual(got.map((l) => l.trimEnd()), panelRows(m), `${label}: the panel`);
+      return;
+    }
     const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
-    assert.deepEqual(m.glcdScreen(21, 8).slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
+    assert.deepEqual(got.slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
   };
   const both = (f) => [m, lcd].forEach(f);
   both((x) => press(x, KEY.TAB, undefined, waiting));

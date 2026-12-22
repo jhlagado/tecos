@@ -8,14 +8,15 @@
 // read-only or protected drive and a full panel are refused at the prompt with
 // nothing written, as are Escape, an untouched editor and N. A full directory
 // or disk keeps the text in the editor. The prompt and the editor match the
-// LCD on the GLCD, and both stacks stay within their bounds.
+// LCD on the GLCD, where the panel shows whole at the display's height, and
+// both stacks stay within their bounds.
 // Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
 import {
-  KEY, TC, cardWrites, ctrl, filesOf, inEditor, launch, measure, names, noteRow, panel, press, protect, quit, reboot,
+  KEY, TC, cardWrites, ctrl, filesOf, inEditor, launch, measure, names, noteRow, panel, panelRows, press, protect, quit, reboot,
   rows, chord, shiftF4, state, tcCard, tcMachine, tcSym, edSym, textFile, type, waiting,
 } from "./lib/tc.mjs";
 const { boot, volume } = await tecos("test/lib/fixtures.mjs");
@@ -430,7 +431,7 @@ test("on the GLCD the prompt, the editor and the cancelled paths match the LCD, 
   const term = boot(files({}), { matrix: true, display: "glcd" });
   const aBefore = [lcd, term].map((m) => filesOf(m.sdImage, "A"));
   let steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
-  const plain = (b, text) => (b < 8 ? "^v+.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? (text ? "~" : ">") : b === 0x7f ? "<" : String.fromCharCode(b));
+  const plain = (b, text) => (b < 8 ? "^v*.>.*."[b] : b < 0x20 || b >= 0x80 ? "." : b === 0x7e ? (text ? "~" : ">") : b === 0x7f ? "<" : String.fromCharCode(b));
   const both = (label, f) => {
     f(lcd);
     const t = measure(term, () => f(term));
@@ -438,6 +439,11 @@ test("on the GLCD the prompt, the editor and the cancelled paths match the LCD, 
     edSp = Math.min(edSp, t.edSp);
     steps += 1;
     const cells = lcd.tec1g.state.lcdCtrl.lcd, text = inEditor(lcd);
+    if (!text && rows(lcd).map((l) => l.trimEnd()).join("\n") === panelRows(lcd).join("\n")) {
+      // The LCD shows its panel: the GLCD shows its whole panel.
+      assert.deepEqual(term.glcdScreen(21, 8).map((l) => l.trimEnd()), panelRows(term), label);
+      return;
+    }
     const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
     assert.deepEqual(term.glcdScreen(21, 8).slice(0, 4).map((l) => l.slice(0, 20)), want, label);
   };
