@@ -12,9 +12,10 @@
 ; opens the editor empty, and the file
 ; is made by its first save.
 ;
-; F5 with Ctrl or Shift asks in the same
-; way for a name for the copy of the
-; cursor's file, whatever is marked. On
+; F5 or F6 with Ctrl or Shift asks in
+; the same way for a new name for the
+; cursor's file, whatever is marked. F6
+; then renames it on one volume. On
 ; one volume plain F5 asks too, for the
 ; one marked file or the cursor's. Its
 ; own name, a full panel and a name
@@ -98,9 +99,9 @@ newScr:
   jp fldScr      ; name
 
 ; A chord, or F5 with both panels on
-; one volume: the copy's name to DNm.
-; CY: A its note. NC: Z for a copy to
-; DNm, NZ for any other operation.
+; one volume: the new name to DNm. CY:
+; A its note, a rename's too. NC: Z for
+; DNm set, NZ for no name typed.
 
 twin:
   ld a,(Keys)
@@ -130,6 +131,14 @@ twin:
   ret c
   call oneVol
   jr nz,.put     ; its own name will do
+  ld a,(Op)
+  or a
+  jr z,.dup
+  call rename    ; a move on one volume
+  scf            ; A: its note
+  ret
+
+.dup:
   ld hl,Nm
   ld de,Tmp
   ld b,11
@@ -162,15 +171,11 @@ oneVol:
   xor (hl)
   ret
 
-; The copy's screen, with the other
-; panel's volume.
+; The copy's or move's screen, with the
+; other panel's volume.
 
 cpyScr:
-  call clrScr
-  ld hl,Verbs
-  ld de,Scr
-  ld bc,5
-  ldir           ; Copy
+  call verb      ; Copy or Move
   ld hl,Nm
   call nameAt
   call other

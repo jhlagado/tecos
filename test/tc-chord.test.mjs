@@ -245,3 +245,74 @@ each("on one volume the F5 chords copy the cursor's file beside it, and plain F5
   assert.deepEqual(top(m), named("Copy", "C.TXT", "C.TXT", "B:WORK"), "plain F5: the mark, its name offered");
   plain(m, KEY.ESC);
 });
+
+each("Ctrl+F6 and Shift+F6 move the cursor's file to the other panel under the name typed, and leave the marks", (m, image, before) => {
+  marked(m, "B.TXT");
+  const w = cardWrites(m);
+  ask(m, CTRL, KEY.MOVE);
+  assert.deepEqual(top(m), named("Move", "B.TXT", "B.TXT", "A:SYSTEM"));
+  plain(m, KEY.ESC);
+  assert.equal(note(m), "Cancelled");
+  ask(m, SHIFT, KEY.MOVE);
+  assert.deepEqual(top(m), named("Move", "B.TXT", "", "A:SYSTEM"));
+  plain(m, KEY.ENTER);
+  assert.equal(note(m), "Bad name", "an empty name");
+  assert.equal(w.blocks.length, 0, "nothing written so far");
+
+  ask(m, CTRL, KEY.MOVE);
+  rub(m, 4, "2.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Moved");
+  assert.deepEqual(state(m, 1).marks, ["A.TXT", "C.TXT"]);
+  assert.deepEqual(names(m, 1).sort(), ["A.TXT", "C.TXT", "D.TXT"]);
+  to(m, "D.TXT");
+  ask(m, SHIFT, KEY.MOVE);
+  type(m, "old.txt");
+  op(m, "\r");
+  assert.deepEqual(top(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
+  type(m, "n");
+  assert.equal(note(m), "Cancelled");
+  assert.ok(filesOf(image, "B")["D.TXT"], "N keeps both files");
+  assert.deepEqual(filesOf(image, "A")["OLD.TXT"], same(TEXT["A.TXT"]));
+  ask(m, CTRL, KEY.MOVE);
+  rub(m, 5, "old.txt");
+  op(m, "\r");
+  type(m, "y", 2_000_000_000);
+  assert.equal(note(m), "Moved");
+  assert.deepEqual(state(m, 1).marks, ["A.TXT", "C.TXT"]);
+  const { "B.TXT": b, "D.TXT": d, ...rest } = filesOf(before, "B");
+  assert.deepEqual(filesOf(image, "B"), rest);
+  assert.deepEqual(filesOf(image, "A"), { ...filesOf(before, "A"), "B2.TXT": b, "OLD.TXT": d });
+}, () => card({ "OLD.TXT": TEXT["A.TXT"] }, { ...TEXT, "D.TXT": textFile("delta\n") }));
+
+each("on one volume the F6 chords rename the cursor's file, and plain F6 is still refused", (m, image, before) => {
+  bothB(m);
+  marked(m, "B.TXT");
+  ask(m, CTRL, KEY.MOVE);
+  assert.deepEqual(top(m), named("Move", "B.TXT", "B.TXT", "B:WORK"));
+  rub(m, 4, "2.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Renamed");
+  assert.deepEqual(state(m, 1), { marks: ["A.TXT", "C.TXT"], cursor: "B2.TXT" });
+  assert.deepEqual(names(m, 0), names(m, 1), "both panels list the new name");
+  const { "B.TXT": b, ...rest } = filesOf(before, "B");
+  assert.deepEqual(filesOf(image, "B"), { ...rest, "B2.TXT": b });
+  to(m, "A.TXT"); // a marked file keeps its mark under its new name
+  ask(m, SHIFT, KEY.MOVE);
+  assert.deepEqual(top(m), named("Move", "A.TXT", "", "B:WORK"));
+  type(m, "z.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Renamed");
+  assert.deepEqual(state(m, 1), { marks: ["C.TXT", "Z.TXT"].sort((x, y) => names(m, 1).indexOf(x) - names(m, 1).indexOf(y)), cursor: "Z.TXT" });
+  ask(m, SHIFT, KEY.MOVE);
+  type(m, "c.txt");
+  op(m, "\r");
+  assert.equal(note(m), "Exists", "no replacement on one volume");
+  ask(m, CTRL, KEY.MOVE);
+  op(m, "\r");
+  assert.equal(note(m), "Unchanged", "the name offered");
+  op(m, KEY.MOVE);
+  assert.equal(note(m), "Same file       0/2", "plain F6 takes the two marks");
+  const { "A.TXT": a, ...others } = rest;
+  assert.deepEqual(filesOf(image, "B"), { ...others, "B2.TXT": b, "Z.TXT": a });
+});

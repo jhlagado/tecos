@@ -61,20 +61,7 @@ NEED      EQU   (CAP+1)*11/128+1
 ; takes N or Escape as no.
 
 ask:
-  call clrScr
-  ld a,(Op)
-  ld l,a
-  add a,a
-  add a,l
-  add a,a        ; six bytes each
-  ld l,a
-  ld h,0
-  ld bc,Verbs
-  add hl,bc
-  ld de,Scr
-  ld b,6
-  call copyNs    ; the verb
-  inc de
+  call verb
   call what
   ld hl,CpMsg
   ld a,(Op)
@@ -142,6 +129,26 @@ yesNo:
 
 .no:
   scf
+  ret
+
+; Clear Scr but for the operation's
+; verb. DE: the cell for its file.
+
+verb:
+  call clrScr
+  ld a,(Op)
+  ld l,a
+  add a,a
+  add a,l
+  add a,a        ; six bytes each
+  ld l,a
+  ld h,0
+  ld bc,Verbs
+  add hl,bc
+  ld de,Scr
+  ld b,6
+  call copyNs
+  inc de
   ret
 
 ; Y yes  N no on the bottom row, shown.

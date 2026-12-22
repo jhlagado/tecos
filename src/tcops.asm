@@ -57,11 +57,7 @@
 
 copyKey:
   call modOn
-  ld a,(Mode)
-  jr opKey
-
-moveKey:
-  ld a,1
+  ld a,(Mode)    ; F5: 0, F6: 1
   jr opKey
 
 delKey:

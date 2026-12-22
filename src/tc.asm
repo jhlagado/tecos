@@ -1443,7 +1443,7 @@ KeyTab:   DB    SPACE
   DB KCOPY
   DW copyKey
   DB KMOVE
-  DW moveKey
+  DW copyKey
   DB KDEL
   DW delKey
   DB KVOL
