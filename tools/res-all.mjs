@@ -1,13 +1,14 @@
 // Every check of build/packed.com, one after another.
 // node tools/res-all.mjs TECOS TAS TAS.COM
-// res-qualify and the timed walks of res-latency are run by hand, as they
-// take longer and report times.
+// The timed walks of res-latency are run by hand, as they take longer and
+// report times.
 import {spawnSync} from 'node:child_process'
 const [tecos,tas,com]=process.argv.slice(2)
 const runs=[
   ['depth'],['parts',tas,com],['test',tecos,tas,com],['editor',tecos,tas,com],['equal',tecos],['stack',tecos],
   ['switch',tecos],['files',tecos],['errors',tecos,'texts'],['errors',tecos,'full'],['maths',tecos],
-  ['bind',tecos,'200'],['capacity',tecos],['games',tecos],['play',tecos]
+  ['bind',tecos,'200'],['capacity',tecos],['games',tecos],['play',tecos],['card',tecos],
+  ['qualify',tecos]
 ]
 const failed=[]
 for(const [name,...args] of runs){

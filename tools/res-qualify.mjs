@@ -38,9 +38,10 @@ function session({s,base},source,name='TEST'){
     m.step()
   }
   function until(label,budget=300e6){
-    assert(s[label],label)
+    const labels=[label].flat()
+    for(const l of labels)assert(s[l],l)
     const start=m.cycles
-    while(!here(label)){
+    while(!labels.some(here)){
       if(m.cycles-start>budget)throw Error(name+' '+label+' '+m.text().slice(-120))
       step()
     }
@@ -63,7 +64,7 @@ function session({s,base},source,name='TEST'){
     while(m.pending?.length)step()
     m.enqueueInput('\x12','matrix')
     until(s.PRUN?'PRUN':'EDRUN')
-    out.prepare=until(s.GORUN?'GORUN':'EDREADY')
+    out.prepare=until(s.GORUN?['GORUN','GOKEPT']:'EDREADY')
     out.load=until('RUNPROG')
     const start=m.cycles,from=m.output.length
     stack=0
@@ -170,16 +171,17 @@ if(only!=='examples'){
 const empty=time(versions[1],'REM','0 0 0')
 const control=versions.map(v=>time(v,':','0 0 0'))
 report.control={empty,control}
-report.statements=benchmarks.map(([statement,expected,limit])=>{
+report.statements=benchmarks.map(([statement,expected,limit,most,longest])=>{
   const ticks=versions.map(v=>time(v,statement,expected))
   const cycles=(ticks[1]-empty)/100
   const paired=ticks.map((t,i)=>(t-control[i])/100)
   console.error(statement,cycles,limit)
-  return {statement,cycles,limit,paired,ticks}
+  return {statement,cycles,limit,paired,ticks,most:most??paired[0],longest:longest??ticks[0]}
 })
 }
 console.log(JSON.stringify(report,null,2))
-// The interpreter may be no slower than the baseline.
+// The interpreter may be no slower than the baseline, save for the check of
+// the stack in the statements that test/statements.mjs names.
 const slow=[],no=(ok,what)=>{if(!ok)slow.push(what)}
 for(const [name,[released,native]] of Object.entries(report.examples)){
   if(native.rejected)continue
@@ -190,7 +192,7 @@ for(const [name,[released,native]] of Object.entries(report.examples)){
 for(const row of report.loops)no(row.native<=row.released,row.body)
 for(const row of report.statements??[]){
   no(row.cycles<=row.limit,row.statement+' historical')
-  no(row.paired[1]<=row.paired[0],row.statement+' paired '+row.paired.join(' '))
-  no(row.ticks[1]<=row.ticks[0],row.statement+' elapsed '+row.ticks.join(' '))
+  no(row.paired[1]<=row.most,row.statement+' paired '+row.paired.join(' '))
+  no(row.ticks[1]<=row.longest,row.statement+' elapsed '+row.ticks.join(' '))
 }
 assert.deepEqual(slow,[],'slower than the baseline')
