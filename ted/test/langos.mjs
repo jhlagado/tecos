@@ -383,8 +383,11 @@ function f5run(r, what, answer) {
   if (answer === undefined) burst(r.m, F5, what, () => /Press a key/.test(r.since()));
   else build(r, F5, what, () => /Press a key/.test(r.since()), answer);
   const out = r.since();
+  const screen = r.m.screen();
+  const output = screen.findIndex(line => line.startsWith("HI"));
+  const wait = screen.findIndex(line => line.startsWith("Press a key"));
   keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
-  return { built: new RegExp(`${CCP}A:TAS HELLO\\.ASM\\r\\n`).test(out), ran: new RegExp(`${CCP}HELLO\\r\\nHI\\r\\n`).test(out), asked: /Run: /.test(out) };
+  return { output, wait, built: new RegExp(`${CCP}A:TAS HELLO\\.ASM\\r\\n`).test(out), ran: new RegExp(`${CCP}HELLO\\r\\nHI\\r\\n`).test(out), asked: /Run: /.test(out) };
 }
 cases.push({
   id: "f5-run",
@@ -392,7 +395,7 @@ cases.push({
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
     return f5run(r, "the program and the wait", "");
   },
-  expect: (x) => x.built && x.ran,
+  expect: (x) => x.built && x.ran && x.output >= 0 && x.wait > x.output,
 });
 
 // 8. The same keys pressed as Fn+9, Fn+5, Fn+1 and Fn+3 on the TEC-1G's

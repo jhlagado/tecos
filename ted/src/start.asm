@@ -135,6 +135,39 @@ staRtup:
   or a
   ret
 
+; Only probe after the program output
+; and its wait. B=0 moves the cursor
+; on 6.12. On 6.11 it just checks that
+; the display accepts rows. A claimed
+; display can refuse them.
+; Set the edit limit below the stack.
+; Reserve a shown screen for byte
+; output only. Changes AF, BC, DE, HL.
+
+stRoom:
+  ld a,(TrmIch)
+  or a
+  jr z,.bytes
+  ld a,(ABIMIN)
+  cp 11
+  jr c,.bytes
+  ld bc,TN_ROW   ; B=0, C=service.
+  ld de,0
+  call TEC_SVC
+  jr c,.bytes
+  ld a,(ABIMIN)
+  ld (TrmIch),a
+  ld de,STASIZ
+  jr .limit
+
+.bytes:
+  ld de,TOPRES
+
+.limit:
+  ld hl,(BDOSVEC)
+  rst $28
+  jp docSetLi
+
 ; stSwer writes the session before
 ; deleting TED.ERR. If the write fails,
 ; TED.ERR remains for the next startup.

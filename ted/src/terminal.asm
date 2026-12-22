@@ -690,7 +690,7 @@ trmLmv:
 ; Send ESC [ A at row B, column 1:
 ; insert (L) or delete (M) a line there.
 ; Tecos leaves the cursor in column 1.
-;@ROUTINE in A,B out A clobbers carry,zero,sign,parity,halfCarry,BC
+;@ROUTINE in A,B out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalLine
 
 trmLine:
@@ -1040,7 +1040,7 @@ trmSamb:
 ; PhyCol before it is sent, so nothing
 ; here needs the stack
 ; beyond the output call.
-;@ROUTINE in B,C out A clobbers carry,zero,sign,parity,halfCarry,BC
+;@ROUTINE in B,C out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalGo
 
 trmGo:

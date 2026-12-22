@@ -9,9 +9,9 @@
 ; addresses ram.asm gives. The BDOS
 ; address in the word at $0006 is the
 ; exclusive top of the private stack.
-; The text arena ends where the stack
-; begins. This file holds the
-; constants.
+; Byte output reserves a shown screen
+; between the text arena and the stack.
+; Row output leaves that RAM for edits.
 
 ; EditorCodeBase
 
