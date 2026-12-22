@@ -168,7 +168,7 @@
       "path": "ted/src/terminal.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "f3d1912eb242bf7212c5ccb1c29845f4b6fc54141523df641ad7739a4450db64"
+      "sha256": "679183cb64a6b0220554e4aca1b0eeea7d0ec57e442f60b6cb4db62cad2e149b"
     },
     {
       "path": "demo/project/thor.prj",

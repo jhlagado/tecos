@@ -1113,10 +1113,6 @@ trmRaw:
   ld bc,(TrmSav+4)
   ret
 
-; EditorTerminalCodeEnd
-
-trmCoden:
-
 ; Start a display control sequence.
 
 trmCsi:
@@ -1125,3 +1121,7 @@ trmCsi:
   ld a,'['
   rst $08
   ret
+
+; EditorTerminalCodeEnd
+
+trmCoden:
