@@ -48,7 +48,7 @@ Sd        EQU   NmEnd+2
 Dd        EQU   Sd+1
 
 ; A copy's destination name: Nm, or
-; the name F5 asks for on one volume.
+; the name typed for F5 or F6.
 
 DNm       EQU   Dd+1
 Nm        EQU   DNm+11

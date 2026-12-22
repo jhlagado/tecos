@@ -316,3 +316,10 @@ each("on one volume the F6 chords rename the cursor's file, and plain F6 is stil
   const { "A.TXT": a, ...others } = rest;
   assert.deepEqual(filesOf(image, "B"), { ...others, "B2.TXT": b, "Z.TXT": a });
 });
+
+each("Help names the chords", (m) => {
+  press(m, KEY.ONE, KEY.FN, waiting);
+  for (let i = 0; i < 5; i += 1) plain(m, KEY.DOWN);
+  assert.deepEqual(top(m).slice(0, 2), ["^/Shift+F3-F6 Name", "Tab Switch panel"]);
+  plain(m, KEY.ESC);
+});

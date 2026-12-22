@@ -8,10 +8,11 @@
 ; a range and Escape clears the marks.
 ; Tab swaps panels, Left and Right pick
 ; one. F7 picks a panel's volume.
-; F3 views, F4 edits and Shift+F4
-; makes a file. F2 renames one
+; F3 views and F4 edits. F2 renames one
 ; file, F5 copies and F6 moves to the
-; other panel. F8 deletes files. Enter
+; other panel. Ctrl or Shift with F3 to
+; F6 asks for the name first. F8
+; deletes files. Enter
 ; opens a file and Ctrl-Enter opens a
 ; command line. F10 quits.
 ; A directory that fails to

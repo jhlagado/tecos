@@ -66,8 +66,9 @@ card images.
 | Ctrl+Enter | Open a command line on the active drive |
 | F2 | Rename one file on this volume |
 | F3, F4 | View or edit the file under the cursor |
-| Shift+F4 | Name a file to edit, new or listed |
 | F5, F6 | Copy or move to the other panel |
+| Ctrl with F3 to F6 | Ask for the name first, starting with the current file's |
+| Shift with F3 to F6 | Ask for the name first, starting empty |
 | F5 on one volume | Copy one file under a new name |
 | F7 | Choose a drive and volume for this panel |
 | F8 | Delete on this panel |
@@ -126,6 +127,12 @@ cursor on the file, except when the first command explicitly names a
 `.CMD` script. Ctrl+Enter shows the command first, to change or accept.
 F3 views and F4 edits the file directly.
 
+Ctrl or Shift with F3 or F4 asks which file to open on the active
+panel's volume. Ctrl starts with the current file's name and Shift with
+an empty line. Type or Backspace to change it and press Enter. F4 takes
+a new name and starts an empty file, which its first save creates. F3
+opens only a file that is listed.
+
 Commander reads the whole lines in the first 1,024 bytes of `TC.EXT`,
 in the user area it was started in. A command longer
 than 39 characters with the file name in place is not used, and the
@@ -174,6 +181,14 @@ and starts with the file's own name. Edit it as for F2 and press
 Enter. It copies one mark or the current file, refuses a name already
 on the volume and puts the cursor on the copy. F6 on one volume is
 refused, since F2 renames in place.
+
+Ctrl or Shift with F5 or F6 asks for the destination name first. Ctrl
+starts with the file's own name and Shift with an empty line. Each acts
+on the file under the cursor alone and leaves the marks as they are.
+The other panel's volume receives the file under the name you type, and
+Commander asks before replacing a file of that name. With both panels
+on the same volume, F5 copies beside the original and F6 renames the
+file. Both refuse a name already there. Escape cancels.
 
 F8 deletes all marked files on the active panel, or the current
 file. Check the first filename, count and volume, then press Y to
