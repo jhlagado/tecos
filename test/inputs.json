@@ -54,12 +54,12 @@
     "BASE.COM": {
       "env": "BASE_COM",
       "default": "../basec/dist/BASE.COM",
-      "source": "jhlagado/basec fe50924, dist/BASE.COM",
+      "source": "jhlagado/basec afe4d2a, dist/BASE.COM",
       "repo": "jhlagado/basec",
-      "commit": "fe50924af31d9dae735a1c5acb0428e5af436f65",
+      "commit": "afe4d2a3307b2b7d1012382bbbcccfff25c0b334",
       "path": "dist/BASE.COM",
-      "bytes": 24264,
-      "sha256": "6314bd5dcf3e3b2e5621ec758cd954455eb4d7b67b682824bbd34b44dd8d9a4f"
+      "bytes": 23134,
+      "sha256": "ef43882bad291dd8fb403d1c2e28b25692bf1c9815a94e68ba9c226784b608d4"
     },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
