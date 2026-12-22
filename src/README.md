@@ -2,20 +2,30 @@
 
 | Directory | Contents |
 | --- | --- |
-| [token](token/) | BASE.COM, from [base.asm](token/base.asm) |
+| [token](token/) | BASE.COM, in the parts described below |
 | [base](base/) | The baseline editor and interpreter, kept for comparisons |
 | [compiler](compiler/) | BASEC.COM, from [bazc.asm](compiler/bazc.asm) and the editor and channel integration |
 | [runtime](runtime/) | Z80 routines linked into compiled programs |
 | [generated](generated/) | Assembly includes generated from the runtime and its metadata |
 
-[resident.mjs](../tools/resident.mjs) builds BASE.COM from token. The
-baseline editor holds its text as ASCII. Its sources also serve the
+[resident.mjs](../tools/resident.mjs) builds BASE.COM from token, which
+has a folder for each part. [core](token/core/) serves the editor and a
+running program, [edit](token/edit/) is the editor, [run](token/run/) is
+the interpreter and [maths](token/maths/) holds SQR, SIN and the like.
+[layout.inc](token/layout.inc) has the names and work areas they share.
+Each part is assembled alone. [token-parts.mjs](../tools/token-parts.mjs)
+lists every name that one part takes from another outside the core, and
+the build fails on any other. The float routines are those of
+[runtime](runtime/).
+
+The baseline editor holds its text as ASCII. Its sources also serve the
 compiler's channel support.
 
 The editor and interpreter share a program buffer. Start with
-[editor.asm](token/editor.asm) for input and Run, [bztoken.asm](token/bztoken.asm)
-for tokenisation and [bzexec.asm](token/bzexec.asm) for execution.
-[files.asm](token/files.asm) handles documents and BASIC channels.
+[editor.asm](token/edit/editor.asm) for input and Run, [bztoken.asm](token/edit/bztoken.asm)
+for tokenisation and [bzexec.asm](token/run/bzexec.asm) for execution.
+[docs.asm](token/edit/docs.asm) handles documents and
+[channels.asm](token/run/channels.asm) BASIC's files.
 
 Ctrl-B saves the source and starts the compiler. [bridge.asm](compiler/bridge.asm)
 handles both editor and shell invocations. [compiler.mjs](../tools/compiler.mjs)

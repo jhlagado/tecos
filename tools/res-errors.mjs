@@ -3,7 +3,7 @@
 // node tools/res-errors.mjs TECOS texts|full
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
-import {boot} from './res-boot.mjs'
+import {boot,at} from './res-boot.mjs'
 const part=process.argv[3]
 assert(['texts','full'].includes(part),'texts or full')
 const cases={
@@ -23,22 +23,22 @@ for(const [name,body] of Object.entries(cases)) {
 sources.push(['resume','10 ON ERROR GOTO 60\r20 DEF FNA(X)=1/X\r30 FOR I%=2 TO 0 STEP -1:PRINT FNA(I%);:NEXT\r40 PRINT "MISSED"\r50 PRINT I%;X;:NEXT\r60 PRINT ERR;ERL:ON ERROR GOTO 0:RESUME 50'])
 const files=Object.fromEntries(sources.map(([,text],i)=>['E'+i+'.BAS',Buffer.from(text+'\x1a')]))
 function session(com,map) {
-  const s=JSON.parse(read(map)),{m}=boot({'BASE.COM':read(com),...files})
+  const s=JSON.parse(read(map)),on=at(com,map),{m}=boot({'BASE.COM':read(com),...files})
   m.type('BASE\r')
-  m.runUntil(()=>m.pc===s.EDKEY,250e6,'start')
+  m.runUntil(()=>on(m,'EDKEY'),250e6,'start')
   return i=>{
     const mark=m.output.length
     m.type('\x0fE'+i+'.BAS\r')
-    m.runUntil(()=>m.pc!==s.EDKEY,5e6,i+' open key')
-    m.runUntil(()=>m.pc===s.EDKEY&&!m.pending?.length&&/E\d+\.BAS.*E\d+\.BAS/s.test(m.text(mark)),250e6,i+' open')
+    m.runUntil(()=>!on(m,'EDKEY'),5e6,i+' open key')
+    m.runUntil(()=>on(m,'EDKEY')&&!m.pending?.length&&/E\d+\.BAS.*E\d+\.BAS/s.test(m.text(mark)),250e6,i+' open')
     const from=m.output.length
     m.type('\x12')
     m.expect(/\[Edit\]$/,{from,maxCycles:200e6})
     const out=m.text(from).split('\x1b[2J\x1b[H').at(-1).replace(/\s*\[Edit\]$/,'')
-    m.runUntil(()=>m.pc===s.EDKEY,50e6,i+' pause')
+    m.runUntil(()=>on(m,'EDKEY'),50e6,i+' pause')
     m.type(' ')
-    m.runUntil(()=>m.pc!==s.EDKEY,5e6,i+' key')
-    m.runUntil(()=>m.pc===s.EDKEY,50e6,i+' edit')
+    m.runUntil(()=>!on(m,'EDKEY'),5e6,i+' key')
+    m.runUntil(()=>on(m,'EDKEY'),50e6,i+' edit')
     const row=m.read(s.CURSOR)+256*m.read(s.CURSOR+1)-s.TEXTBASE
     return {out,first:row===0}
   }
@@ -54,9 +54,9 @@ if(part==='texts') {
   })
   console.log('Errors passed',sources.length,'with',seen.size,'texts')
 } else {
-  // Run parks 57 bytes below the names. A document with room for them
-  // runs, and one byte less reports in the editor and changes nothing.
-  const s=JSON.parse(read('build/packed.json')),room=0xb600-s.TEXTBASE
+  // Run needs no room beyond the program's own. The fullest document that
+  // loads runs, comes back and saves.
+  const s=JSON.parse(read('build/packed.json')),room=0xb600-s.TEXTBASE,on=at('build/packed.com','build/packed.json')
   const long=Array.from({length:Math.floor((room-400)/240)},(_,i)=>i+2+' REM '+'x'.repeat(234))
   function fill(trim) {
     // Short rows last, as each row needs room to be scanned.
@@ -65,24 +65,23 @@ if(part==='texts') {
     const {m,disk}=boot({'BASE.COM':read('build/packed.com'),'FILL.BAS':Buffer.from(rows.join('\r')+'\x1a')})
     const word=p=>m.read(p)+256*m.read(p+1)
     m.type('BASE FILL\r')
-    m.runUntil(()=>m.pc===s.EDKEY,250e6,'fill open')
+    m.runUntil(()=>on(m,'EDKEY'),250e6,'fill open')
     return {m,disk,word,rows,spare:word(s.MEMTOP)-word(s.TEXTEND)-2}
   }
-  const base=fill(30).spare-30
-  for(const [spare,want] of [[57,/HI/],[56,/Out of memory/]]) {
-    const {m,disk,word,rows,spare:left}=fill(spare-base)
-    assert.equal(left,spare)
+  {
+    const {m,disk,word,rows,spare}=fill(0)
+    assert(spare<57,'room left: '+spare)
     const from=m.output.length
     m.type('\x12')
-    m.expect(want,{from,maxCycles:200e6})
-    m.runUntil(()=>m.pc===s.EDKEY,50e6,'fill pause')
+    m.expect(/HI/,{from,maxCycles:200e6})
+    m.runUntil(()=>on(m,'EDKEY'),50e6,'fill pause')
     m.type(' ')
-    m.runUntil(()=>m.pc!==s.EDKEY,5e6,'fill key')
-    m.runUntil(()=>m.pc===s.EDKEY,50e6,'fill edit')
+    m.runUntil(()=>!on(m,'EDKEY'),5e6,'fill key')
+    m.runUntil(()=>on(m,'EDKEY'),50e6,'fill edit')
     assert.equal(word(s.MEMTOP),word(s.CLIP))
     m.type('\x13COPY.BAS\r')
-    m.runUntil(()=>m.pc!==s.EDKEY,5e6,'fill save')
-    m.runUntil(()=>disk.list().some(f=>f.name==='COPY.BAS')&&m.pc===s.EDKEY,250e6,'fill saved')
+    m.runUntil(()=>!on(m,'EDKEY'),5e6,'fill save')
+    m.runUntil(()=>disk.list().some(f=>f.name==='COPY.BAS')&&on(m,'EDKEY'),250e6,'fill saved')
     assert.equal(Buffer.from(disk.read('COPY.BAS')).toString().split('\x1a')[0],rows.join('\r\n'))
   }
   console.log('Run with little room passed')

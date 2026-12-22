@@ -1,10 +1,10 @@
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {boot,cursorRow} from './res-boot.mjs'
+import {boot,cursorRow,at} from './res-boot.mjs'
 
 import {compiler} from './token-compiler.mjs'
-const s=JSON.parse(readFileSync('build/packed.json'))
+const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
 const base=readFileSync('build/packed.com')
 const remaining=0xb600-s.TEXTBASE-2-12
 const bigRows=n=>Array.from({length:n},(_,i)=>'x'.repeat(199)+String.fromCharCode(65+i))
@@ -37,27 +37,27 @@ const word=p=>m.read(p)+256*m.read(p+1)
 const name=pc=>Object.entries(s).find(([,v])=>v===pc)?.[0]
 // The pause at EDPAUSE or the message at EDERROR has discarded waiting
 // keys and reads the one to dismiss it.
-function paused(at=s.EDPAUSE){
+function paused(at='EDPAUSE'){
   const sp=m.cpu.cpu.sp
-  return m.pc===s.EDKEY&&word(sp)>s.PDISMISS&&word(sp)<=s.PDRAIN&&word(sp+2)===at+(at===s.EDPAUSE?3:12)
+  return on(m,'EDKEY')&&word(sp)>s.PDISMISS&&word(sp)<=s.PDRAIN&&word(sp+2)===s[at]+(at==='EDPAUSE'?3:12)
 }
-function keys(text,stop=s.EDKEY){
+function keys(text,stop='EDKEY'){
   const start=m.output.length
   m.type(text)
   try{
-    if(m.pc===s.EDKEY) m.runUntil(()=>m.pc!==s.EDKEY,1e5,'leave')
+    if(on(m,'EDKEY')) m.runUntil(()=>!on(m,'EDKEY'),1e5,'leave')
     // Output through function 6 polls no keys, so the pause can
     // already be waiting in edKey when the typed key is released.
     // The pause reads its key through pDismiss, once it has discarded
     // the keys already waiting.
-    m.runUntil(()=>stop===s.EDPAUSE||stop===s.EDERROR?paused(stop):m.pc===stop&&m.cpu.cpu.sp>=s.BZSTKTOP-12,100e6,'keys '+text)
+    m.runUntil(()=>stop!=='EDKEY'?paused(stop):on(m,stop)&&m.cpu.cpu.sp>=s.BZSTKTOP-12,100e6,'keys '+text)
   }catch(e){console.error(m.pc,name(m.pc),m.text(start).slice(-400));throw e}
   const out=m.text(start)
   if(process.env.TRACE)console.log(JSON.stringify([text,word(s.CURSOR),word(s.TEXTEND),m.read(s.LEN),out.slice(-120)]))
   return out
 }
 keys('BASE T\r')
-keys('\x12',s.EDPAUSE)
+keys('\x12','EDPAUSE')
 keys(' ')
 const esc='\x1b[',home=esc+'H',end=esc+'F',down=esc+'B',up=esc+'A'
 // The cursor row. Arriving on a row leaves the draft unloaded.
@@ -79,7 +79,7 @@ function save(want){
 }
 keys(end+'\r15 PRINT 3')
 assert.equal(draft(),'15 PRINT 3')
-assert.match(keys('\x12',s.EDPAUSE),/HI\r\n 3 /)
+assert.match(keys('\x12','EDPAUSE'),/HI\r\n 3 /)
 keys(' ')
 save('10 PRINT "HI"\r15 PRINT 3\r20 END')
 keys(home+'\x08')
@@ -104,40 +104,40 @@ while(m.pending.length){m.pumpInput();m.step()}
 keys('3\r')
 assert.equal(draft(),'15 PRINT 3')
 keys(end+'\x081/0')
-assert.match(keys('\x12',s.EDPAUSE),/DIVISION BY ZERO ERROR IN 15/)
+assert.match(keys('\x12','EDPAUSE'),/DIVISION BY ZERO ERROR IN 15/)
 keys(' ')
 assert.equal(draft(),'15 PRINT 1/0')
 keys(end+'\x082')
-assert.match(keys('\x12',s.EDPAUSE),/0?\.5 /)
+assert.match(keys('\x12','EDPAUSE'),/0?\.5 /)
 keys(' ')
 save('10 PRINT "Hello"\r15 PRINT 1/2\r20 END')
-keys('\x0fMIS.BAS\r',s.EDERROR)
+keys('\x0fMIS.BAS\r','EDERROR')
 keys(' ')
 assert.equal(draft(),'15 PRINT 1/2')
 keys('\x0fTYPES.BAS\r')
 keys(end+' ')
-assert.match(keys('\x12',s.EDPAUSE),/ 1 /)
+assert.match(keys('\x12','EDPAUSE'),/ 1 /)
 keys(' ')
 keys(home+'\x14INT\rSNG\r')
-assert.match(keys('\x12',s.EDPAUSE),/ 1.5 /)
+assert.match(keys('\x12','EDPAUSE'),/ 1.5 /)
 keys(' ')
 keys('\x13TYPES.BAS\r')
 keys('\x0fLABEL.BAS\r')
 assert.equal(m.read(s.PKTYPES),0)
-assert.match(keys('\x12',s.EDPAUSE),/ABC/)
+assert.match(keys('\x12','EDPAUSE'),/ABC/)
 keys(' ')
 keys(down+home+'\r')
 assert.equal(m.read(s.PKTYPES),0)
-assert.match(keys('\x12',s.EDPAUSE),/ABC/)
+assert.match(keys('\x12','EDPAUSE'),/ABC/)
 keys(' ')
 keys('\x13LABEL.BAS\r')
 keys('\x0fNAMES.BAS\r')
-assert.match(keys('\x12',s.EDPAUSE),/10\s+99\s+7/)
+assert.match(keys('\x12','EDPAUSE'),/10\s+99\s+7/)
 keys(' ')
 function build(){
   const at=m.output.length
   m.type('\x02')
-  m.runUntil(()=>m.pc===s.EDKEY && m.cpu.cpu.sp>=s.BZSTKTOP-32,600e6,'compiler return')
+  m.runUntil(()=>on(m,'EDKEY') && m.cpu.cpu.sp>=s.BZSTKTOP-32,600e6,'compiler return')
   const reply=m.text(at)
   if(process.env.TRACE)console.log('build',reply.slice(-160))
   return reply
@@ -170,18 +170,18 @@ keys(esc+'1;2B'+'X'+'\x08')
 assert.equal(draft(),'')
 assert.equal(word(s.ANCHOR),0)
 keys('10 PRINT "unfinished')
-assert.match(keys('\x12',s.EDERROR),/Unfinished line/)
+assert.match(keys('\x12','EDERROR'),/Unfinished line/)
 keys(' ')
 assert.equal(draft(),'10 PRINT "unfinished')
 keys('\x13DRAFT.BAS\r')
 keys('\x0fDRAFT.BAS\r')
 assert.equal(draft(),'10 PRINT "unfinished')
 keys('\x0fNAMES.BAS\r')
-keys('\x0fFAIL.BAS\r',s.EDERROR)
+keys('\x0fFAIL.BAS\r','EDERROR')
 keys(' ')
 assert.equal(m.read(s.PKTYPES),0)
 assert.equal(draft(),'10 AB=7:XY=99')
-assert.match(keys('\x12',s.EDPAUSE),/10\s+99\s+7/)
+assert.match(keys('\x12','EDPAUSE'),/10\s+99\s+7/)
 keys(' ')
 // Inject a failed BDOS rename during implicit close at END.
 keys('\x0fCLOSE.BAS\r')
@@ -191,7 +191,7 @@ m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,5000,'rename call')
 assert.equal(word(m.pc+1),s.IOFILE)
 m.cpu.cpu.a=255
 m.cpu.cpu.pc+=3
-m.runUntil(()=>m.pc===s.EDERROR,1e6,'rename error')
+m.runUntil(()=>on(m,'EDERROR'),1e6,'rename error')
 // A key pressed before the message shows is discarded. The next one
 // dismisses it.
 const unseen=keys(' ')
@@ -199,12 +199,12 @@ assert.match(unseen,/FILE I\/O/)
 assert.doesNotMatch(unseen,/CLOSE\.BAS/)
 assert.match(keys(' '),/CLOSE\.BAS/)
 assert.deepEqual([draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)],before)
-assert.match(keys('\x12',s.EDPAUSE),/Edit/)
+assert.match(keys('\x12','EDPAUSE'),/Edit/)
 keys(' ')
 keys('\x0fLOOP.BAS\r')
 press('\x12',s.RUNLINE,5e6,'loop')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,true)
-m.runUntil(()=>m.pc===s.BRSTOP,5e6,'break')
+m.runUntil(()=>on(m,'BRSTOP'),5e6,'break')
 for(const row of [0,4])m.tec1g.applyMatrixKey(row,row?6:1,false)
 m.runUntil(paused,5e6,'back')
 keys(' ')
@@ -215,7 +215,7 @@ keys('BASE NEAR\r')
 assert.equal(word(6)-word(s.TEXTEND)-2,12)
 keys('10 Q=5:REM ')
 assert.equal(draft(),'10 Q=5:REM '+rows[0])
-assert.match(keys(down,s.EDERROR),/Out of memory/)
+assert.match(keys(down,'EDERROR'),/Out of memory/)
 keys(' ')
 assert.equal(draft(),'10 Q=5:REM '+rows[0])
 assert.equal(m.read(s.NSLOTS),0)
@@ -228,10 +228,10 @@ function copy(){
   const start=m.output.length
   m.enqueueKey(38,1)
   let left=false
-  for(const end=m.cycles+600e6;!left||m.pending.length||m.pc!==s.EDKEY||m.cpu.cpu.sp<s.BZSTKTOP-12;m.step()){
+  for(const end=m.cycles+600e6;!left||m.pending.length||!on(m,'EDKEY')||m.cpu.cpu.sp<s.BZSTKTOP-12;m.step()){
     if(m.cycles>end)throw Error('no copy')
     m.pumpInput()
-    if(m.pc===s.PCOPYALL)left=true
+    if(on(m,'PCOPYALL'))left=true
   }
   return m.text(start)
 }
@@ -272,7 +272,7 @@ for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInp
   keys((esc+'1;2B').repeat(40))
   const start=m.output.length
   key()
-  for(const end=m.cycles+600e6;m.pending.length||!paused(s.EDERROR);m.step()){
+  for(const end=m.cycles+600e6;m.pending.length||!paused('EDERROR');m.step()){
     if(m.cycles>end)throw Error('no failed '+name)
     m.pumpInput()
   }

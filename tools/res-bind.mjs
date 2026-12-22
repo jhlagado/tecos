@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {codec} from './res-codec.mjs'
-import {boot} from './res-boot.mjs'
+import {boot,at} from './res-boot.mjs'
 
 const [root,count='600',seed0='1']=process.argv.slice(2)
 let seed=Number(seed0)*7919
@@ -26,6 +26,7 @@ const piece=()=>pick([()=>name()+'='+name(),()=>'PRINT '+name()+';'+name(),()=>'
   ()=>'DIM '+name()+'('+rnd(20)+')',()=>'for '+name()+' = 1 to 9',()=>name()+'(1)="x"+'+name(),()=>'DEF FN'+pick(['A','b'])+'(X)=X+'+name(),
   ()=>'?'+name(),()=>pick(defs)])()
 const e=await codec(root,'build/packed.com','build/packed.json'),{s,m,word,c}=e
+const on=at('build/packed.com','build/packed.json')
 const next=at=>at+(m[at]||2+m[at+1]*256+m[at+2])
 const rows=()=>{const all=[];for(let at=s.TEXTBASE;at<word(s.TEXTEND);at=next(at))all.push(at);return all}
 // The tokens of a row with each slot as its name and kind.
@@ -180,7 +181,7 @@ for(const [label,message] of [['label',/Missing label/],['memory',/Out of memory
   const word=p=>m.read(p)+256*m.read(p+1),put=(p,v)=>{m.write(p,v&255);m.write(p+1,v>>8)}
   // Run for a time with the queued keys delivered, then to the key wait.
   const idle=(what,time=5e6)=>{
-    for(const from=m.cycles;m.pending?.length||m.cycles<from+time||m.pc!==s.EDKEY;m.step()){
+    for(const from=m.cycles;m.pending?.length||m.cycles<from+time||!on(m,'EDKEY');m.step()){
       if(m.cycles>from+time+60e6)throw Error('no '+what)
       m.pumpInput()
     }
@@ -193,7 +194,7 @@ for(const [label,message] of [['label',/Missing label/],['memory',/Out of memory
   assert(reversed()>6,'nothing selected')
   if(label==='memory'){
     m.enqueueInput('\x12','matrix')
-    for(;m.pc!==s.PBIND;m.step())m.pumpInput()
+    for(;!on(m,'PBIND');m.step())m.pumpInput()
     const low=word(s.TEXTEND)+10,size=word(s.WIN)-word(s.MEMTOP),names=Array.from({length:size},(_,i)=>m.read(word(s.MEMTOP)+i))
     names.forEach((b,i)=>m.write(low+i,b))
     put(s.MEMTOP,low);put(s.WIN,low+size);put(s.CLIP,low+size)

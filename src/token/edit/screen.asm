@@ -1,9 +1,3 @@
-Draft     EQU   BzStack+64
-KeyCopy   EQU   PkSrc
-
-HShift    EQU   PageX
-PRow      EQU   Column
-
 ; The page is rows 2 to Height. Rows
 ; from Stale down are out of date, and
 ; Stale is past Height once all are
@@ -802,21 +796,9 @@ pRun:
   call lklink
   or a
   jr nz,pLinkErr
-  ld hl,(MemTop)
-  ld bc,-57
-  add hl,bc
-  ld de,(TextEnd)
-  inc de
-  inc de
-  or a
-  sbc hl,de
-  jp c,pNoRoom
-  add hl,de
-  ld (Clip),hl
-  ex de,hl
-  ld hl,LoadTop
-  call pState
-  jp edReset
+  ld hl,(MemTop) ; strings start below
+  ld (Clip),hl   ; the names
+  jp runStart
 
 ; A link error moves to column 0 of
 ; the row. Run committed any draft.
@@ -857,9 +839,6 @@ pLocate:
 ; The run has used the editor's own
 ; variables. Zero suits them all.
 pReturn:
-  ld hl,(Clip)
-  ld de,LoadTop
-  call pState
   ld hl,CtA
   ld b,EDSIZE
   call edZero

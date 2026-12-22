@@ -216,8 +216,6 @@ FnParV:   DW    0
 ; room for the evaluator as well as
 ; the arithmetic and error routines.
 
-FNROOM    EQU   2048
-
 ; Call the function whose cell is HL
 ; with its argument in the f32 slot DE.
 ; The body leaves the result in the

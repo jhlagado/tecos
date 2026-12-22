@@ -1,70 +1,4 @@
-; One sequential disk and one serial
-; channel. The editor owns the same
-; disk slot while BASIC is stopped.
-
-edOpen:
-  call edAsk
-  ld de,OpenMsg
-  call edName
-  call edLoad
-  jp edShow
-edLoad:
-  jp pLoad
-edSave:
-  ld de,SaveMsg
-  call edName
-  call saveDoc
-  jp edShow
-saveDoc:
-  call ioWrite
-  call pSave
-edSaved:
-  call ioCommit
-  call pSaved
-  call ioTarget
-  ld hl,FileFCB
-  jp docSet
-edClean:
-  xor a
-  ld (Dirty),a
-  ret
-
-edName:
-  call pNote
-  ld a,b         ; the room left
-  cp 14
-  jr c,edRoom
-  ld a,14
-edRoom:
-  call getLine
-  ld hl,INBUF+1
-  ld b,(hl)
-  inc hl
-  ld a,b
-  or a
-  jp z,edShow
-
-%include "FILENAME.ASM"
-
-; Swap interpreter vectors around BDOS.
-; Preserve the result across the swap.
-
-ioCall:
-  ld a,(Running)
-  or a
-  jp z,5
-  push de
-  push bc
-  call RT_RSW
-  pop bc
-  pop de
-  call 5
-  push af
-  call RT_RSW
-  pop af
-  ret
-
-%include "RECORDS.ASM"
+; BASIC's file statements.
 
 ; OPEN n,"A:FILE","R" or "W".
 ; OPEN n,"TTY:" selects serial I/O.
@@ -199,14 +133,6 @@ ioClose:
   call ioFinish
   pop hl
   rst $28
-ioFinish:
-  xor a
-  ld (DiskChan),a
-  ld a,(Writing)
-  or a
-  ret z
-  jp ioCommit
-
 xPrFile:
   ld a,1         ; disk must be writable
   call ioSelect
@@ -248,29 +174,7 @@ ioEol:
 %include "RESETIO.ASM"
 
 %include "READLINE.ASM"
-
-%include "ABORT.ASM"
-
-ioError:
-  ld a,(Running)
-  or a
-  ld de,IoMsg
-  jp z,edError
-  call rtMsg
-          DB    9,52
-IoMsg:    DB    "?FILE I/O"
-          DB    "$"
-OpenMsg:  DB    "Open: $"
-SaveMsg:  DB    "Save: $"
 TtyName:  DB    "TTY:"
-Backup:   DB    "~B2"
-Temp:     DB    "~B1"
-DestExt:  DS    3
-Stage     EQU   CtA+138
-Offset:   DB    0
-Writing:  DB    0
-DiskChan: DB    0
-Serial:   DB    0
 NewChan:  DB    0
 Route:    DB    0
 OldCol:   DB    0

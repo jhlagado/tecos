@@ -4,9 +4,9 @@
 // node tools/res-files.mjs TECOS [COM MAP]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
-import {boot} from './res-boot.mjs'
+import {boot,at} from './res-boot.mjs'
 const [com='build/packed.com',map='build/packed.json']=process.argv.slice(3)
-const s=JSON.parse(read(map))
+const s=JSON.parse(read(map)),on=at(com,map)
 const W='OPEN 1,"SCORE.DAT","W"',R='OPEN 1,"SCORE.DAT","R"'
 const sum=Array.from({length:80},(_,i)=>` ${i+1} \r\n`).join('')
 const cases=[
@@ -29,7 +29,7 @@ const before=names()
 cases.forEach(([label,,want,text],i)=>{
   disk.erase('SCORE.DAT');disk.write('SCORE.DAT',Buffer.from('OLD\x1a'))
   m.type('BASE F'+i+'\r')
-  m.runUntil(()=>m.pc===s.EDKEY,250e6,label+' open')
+  m.runUntil(()=>on(m,'EDKEY'),250e6,label+' open')
   const from=m.output.length
   m.type('\x12')
   m.expect(/\[Edit\]$/,{from,maxCycles:200e6})
@@ -37,10 +37,10 @@ cases.forEach(([label,,want,text],i)=>{
   assert.match(out,want,label+' '+JSON.stringify(out.slice(-200)))
   assert.equal(Buffer.from(disk.read('SCORE.DAT')).toString('latin1').split('\x1a')[0],text,label)
   assert.equal(names(),before,label)
-  m.runUntil(()=>m.pc===s.EDKEY,50e6,label+' pause')
+  m.runUntil(()=>on(m,'EDKEY'),50e6,label+' pause')
   m.type(' ')
-  m.runUntil(()=>m.pc!==s.EDKEY,5e6,label+' key')
-  m.runUntil(()=>m.pc===s.EDKEY,50e6,label+' edit')
+  m.runUntil(()=>!on(m,'EDKEY'),5e6,label+' key')
+  m.runUntil(()=>on(m,'EDKEY'),50e6,label+' edit')
   m.type('\x11')
   m.runUntil(()=>m.ready(),50e6,label+' quit')
   assert.deepEqual(disk.verify(),[],label)

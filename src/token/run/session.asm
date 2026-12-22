@@ -8,7 +8,6 @@
 BrCount:  DB    16
 KeyCount: DB    0
 KeyBuf:   DS    8
-Console:  DB    0
 BreakMsg: DB    13,10,"Break in "
 BreakLen  EQU   $-BreakMsg
 
@@ -68,46 +67,53 @@ brStop:
   ld b,BreakLen
   jp erFull
 
-; Keep the document name separately
-; from BASIC's reusable file slot.
-; HL points to the successful FCB.
+; Start the linked program with a clear
+; context and no error trap. The last
+; four bytes of the context keep RND's
+; state.
 
-docSet:
-  ld de,DocName
-  ld a,(hl)
-  or a
-  jr z,docBase
-  add a,'A'-1
-  ld (de),a
-  inc de
-  ld a,':'
-  ld (de),a
-  inc de
-docBase:
+runStart:
+  ld sp,BzStkTop
+  ld hl,Clear    ; without its $
+  ld b,7
+  call RT_PRINT
+  ld hl,RT_CTX
+  ld b,24
+  call edZero
+  ld (RT_COL),a
+  ld (RT_COL+1),a
+  ld hl,errTrap
+  ld (hl),a
   inc hl
-  ld b,8
-  call docPart
-  ld a,(hl)
-  and $7F
-  cp 32
-  jr z,docEnd
-  ld a,'.'
-  ld (de),a
-  inc de
+  ld (hl),a
+  ld hl,FaultNo
   ld b,3
-  call docPart
-docEnd:
-  ld a,'$'
-  ld (de),a
-  jp edClean
-docPart:
-  ld a,(hl)
-  inc hl
-  and $7F
-  cp 32
-  jr z,docNext
-  ld (de),a
-  inc de
-docNext:
-  djnz docPart
+  call edZero
+  inc a
+  ld (Running),a
+  ld hl,16       ; and KeyCount
+  ld (BrCount),hl
+  jp runProg
+
+; Leave the program. RT_FAIL has a fault
+; to show and drops a file being
+; written. RT_EXIT keeps it.
+
+RT_FAIL:
+  ld sp,BzStkTop
+  call ioAbort
+  ld hl,edFault
+  jr runLeave
+RT_EXIT:
+  ld hl,edDone
+runLeave:
+  ld sp,BzStkTop
+  push hl
+  ld a,(RT_COL+1)
+  or a
+  call nz,RGFREE
+  call RT_RSW
+  xor a
+  ld (Running),a
+  ld (Serial),a
   ret

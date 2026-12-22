@@ -347,7 +347,7 @@ function actsPart(doc,cols){
   for(const edit of [false,true]){
     e=start(at,'TYPED',typed)
     if(edit){e.key('z');e.key(K.bs);e.key(K.down)}
-    take(e,edit?'runTypedEdited':'runTyped','\x12',()=>e.m.pc===e.s.EDREADY)
+    take(e,edit?'runTypedEdited':'runTyped','\x12',()=>e.m.pc===e.s.RUNSTART)
   }
   return r
 }
@@ -360,7 +360,7 @@ function runPart(doc){
       for(let i=rowsOf(doc).length>>1;i>0;i--)e.key(K.down)
       e.key('z');e.key(K.bs);e.key(K.down)
     }
-    out[label]=e.key('\x12',true,()=>e.m.pc===e.s.EDREADY)
+    out[label]=e.key('\x12',true,()=>e.m.pc===e.s.RUNSTART)
   }
   return out
 }
@@ -1525,7 +1525,7 @@ function walk(doc,width=40){
       history.push('runs')
       commit();unsel();st.want=null;centre()
       e.send('\x12')
-      e.run(()=>m.pc===s.EDREADY,1e8,'run')
+      e.run(()=>m.pc===s.RUNSTART,1e8,'run')
     }
     const back=()=>{e.send(' ');e.run(()=>m.pc===s.PSHOW,1e8,'return')}
     const paused=()=>e.run(()=>!m.pending.length&&e.idle(),1e8,'pause')

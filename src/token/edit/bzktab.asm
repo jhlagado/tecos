@@ -234,7 +234,3 @@ tkRHit:
   xor a          ; Z: written
   ret
 
-CallMd    EQU   LoadTop+55
-CallNm    EQU   LoadTop+56
-
-KTAB      EQU   VStk

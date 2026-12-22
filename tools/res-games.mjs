@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {boot} from './res-boot.mjs'
+import {boot,at} from './res-boot.mjs'
 import {resolve} from 'node:path'
 const {createZ80Runtime}=await import(resolve(process.argv[2],'node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js'))
-const s=JSON.parse(readFileSync('build/packed.json'))
+const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
 const base=readFileSync('build/packed.com')
 const report={
   bytes:base.length,sha256:createHash('sha256').update(base).digest('hex'),
@@ -51,7 +51,7 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   const src=Buffer.from(disk.read(name+'.BAS'))
   m.type('BASE '+name+'\r')
   const from=m.output.length
-  m.runUntil(()=>m.pc===s.EDKEY,250e6,name+' open')
+  m.runUntil(()=>on(m,'EDKEY'),250e6,name+' open')
   const run=report.workloads[name]={ceiling:word(6),available:word(6)-s.TEXTBASE}
   const measured=footprint(src,run.ceiling)
   if(name==='CAVERNS' && /Out of memory/i.test(m.text(from))){
@@ -68,7 +68,7 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   run.cells=m.read(s.NNUM)*4+m.read(s.NSTR)*3
   assert(word(s.TEXTEND)>s.TEXTBASE+3)
   m.type('\x13CHECK.BAS\r')
-  m.runUntil(()=>m.pc===s.EDKEY,250e6,'save')
+  m.runUntil(()=>on(m,'EDKEY'),250e6,'save')
   const ascii=f=>f.subarray(0,f.indexOf(26)<0?f.length:f.indexOf(26)).toString().replaceAll('\r\n','\r')
   const saved=ascii(Buffer.from(disk.read('CHECK.BAS')))
   if(saved!==ascii(src)){
@@ -85,9 +85,9 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   m.enqueueInput('\x12','matrix')
   const until=m.cycles+200e6
   while(!m.read(s.RUNNING)&&m.cycles<until){m.pumpInput();m.step()}
-  while(m.pc!==s.EDPAUSE && m.pc!==s.EDKEY && m.cycles<until){
+  while(!on(m,'EDPAUSE') && !on(m,'EDKEY') && m.cycles<until){
     if(m.pending?.length)m.pumpInput()
-    if(m.pc===s.RUNSTMT){
+    if(on(m,'RUNSTMT')){
       const no=word(s.RT_CTX)
       if(name==='TIMES'&&no===50)m.enqueueInput('SAM\r','matrix')
       if(name==='TIMES'&&no===70)m.enqueueInput('7\r','matrix')
@@ -99,7 +99,7 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
     }
     m.step()
   }
-  assert.equal(m.pc,s.EDPAUSE)
+  assert(on(m,'EDPAUSE'))
   if(name==='LIFE'||name==='BOUNCE'){
     run.interval=hits[2]-hits[0]
     assert(run.interval<=(name==='LIFE'?11370879:219856))

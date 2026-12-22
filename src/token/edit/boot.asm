@@ -1,5 +1,10 @@
-BcArgs    EQU   BzStack+64
-BuildErr  EQU   CtA+140
+; Cold start, over the work areas.
+
+%include "BIND.INC"
+%include "LAYOUT.INC"
+%include "VARS.INC"
+
+  ORG Work
 edMain:
   ld hl,(6)
   ld (Clip),hl
@@ -104,3 +109,4 @@ bcDigit:
   ld l,a
   djnz bcDigit
   ret
+FileEnd:

@@ -10,11 +10,17 @@ export function resident() {
   try {
     cpSync('src/token',dir,{recursive:true,dereference:true})
     execFileSync(process.execPath,[resolve('tools/res-link.mjs'),resolve(process.argv[3]),resolve(process.argv[4])],{cwd:dir,stdio:'inherit'})
-    const bytes=readFileSync(join(dir,'out')),s=JSON.parse(readFileSync(join(dir,'map')))
+    const parts=JSON.parse(readFileSync(join(dir,'out'))),origins=JSON.parse(readFileSync(join(dir,'origins')))
+    const bytes=Buffer.concat(parts.map(p=>Buffer.from(p.bytes,'base64')))
+    // A label in two parts takes the first part's address.
+    const s={}
+    for(const p of parts)for(const [k,v] of Object.entries(p.s))s[k]??=v
+    for(const [k,v] of Object.entries(origins))s[k.toUpperCase()]=v
+    const sizes=Object.fromEntries(parts.map(p=>[p.name,Buffer.from(p.bytes,'base64').length]))
     assert(s.FILEEND<=s.DRAFT)
     assert(s.PKCANON+768<=s.PKTOP&&s.PKLENS===s.PKTOP+2)
     assert(s.PKLENS+47<=s.BZSTKTOP-512)
     assert.equal(bytes.length,s.FILEEND-256)
-    return {s,bytes}
+    return {s,bytes,sizes}
   } finally {rmSync(dir,{recursive:true,force:true})}
 }

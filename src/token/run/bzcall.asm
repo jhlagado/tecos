@@ -492,42 +492,6 @@ prrWord:
   pop hl
   ret
 
-; E and D hold the name. B selects
-; the CALL prefix or the full REG list.
-; Return Z and the register code in A.
-
-regFind:
-  ld hl,CRegT
-regLoop:
-  ld a,(hl)
-  inc hl
-  cp e
-  jr nz,regNext
-  ld a,(hl)
-  cp d
-  jr z,regMatch
-regNext:
-  inc hl
-  inc hl
-  djnz regLoop
-  ret
-regMatch:
-  inc hl
-  ld a,(hl)
-  ret
-
-; Low bits index CtA. Add one modulo
-; eight for Craf. Bit 7 selects a pair.
-; Bit 6 selects carry from F.
-
-CRegT:    DB    "A",0,0,"B",0,2
-          DB    "C",0,1,"D",0,4
-          DB    "E",0,3,"H",0,6
-          DB    "L",0,5,"BC",129
-          DB    "DE",131,"HL",133
-          DB    "F",0,7,"AF",135
-          DB    "CY",71
-
 ; A native caller can write through
 ; a string address. Copy fixed text
 ; to the heap before passing it out.

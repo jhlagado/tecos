@@ -52,3 +52,16 @@ export function cursorRow(m,s){
   while(m.read(s.PKLINE+n)!==13)n++
   return Buffer.from(Array.from({length:n},(_,i)=>m.read(s.PKLINE+i))).toString('latin1')
 }
+
+// Whether the machine is at a label of one build. The bytes there must be
+// that build's too, as other programs and other parts of BASE run at the
+// same addresses. on(M,'EDKEY') is true at the editor's key wait.
+export function at(com,map) {
+  const s=JSON.parse(readFileSync(map)),image=readFileSync(com),bytes={}
+  return (m,name)=>{
+    if(m.pc!==s[name])return false
+    const from=(s.$FILE?.[name]??s[name])-256
+    const want=bytes[name]??=image.subarray(from,from+6)
+    return want.every((b,i)=>m.read(s[name]+i)===b)
+  }
+}

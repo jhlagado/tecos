@@ -1004,12 +1004,3 @@ keyFresh:
   cp 3
   jp z,brStop
   ret
-rawPoll:
-  ld e,$FF
-  ld c,6
-  push ix
-  push iy
-  call 5
-  pop iy
-  pop ix
-  ret

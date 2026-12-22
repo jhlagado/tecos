@@ -1,3 +1,74 @@
+; The maths functions: SQR, LOG, EXP,
+; COS, SIN, TAN, ATN and ^. RND is
+; in the interpreter. These functions
+; are built on the f32 operations of the
+; binary adapter and the floor. SQR is
+; correctly rounded, the series are
+; within 4 ULP and ^ loses accuracy as
+; y*LOG(x) grows, see differences.md.
+; The maths routines follow the loader
+; and share these cell numbers.
+
+; The work is done in 4-byte f32 cells
+; from MVBASE: eight work cells, then
+; the constants. The argument goes into
+; VX and the result comes out of VR.
+; Most sequences are scripts of 3-byte
+; steps, the operation, the destination
+; cell and the source cell, which MFRUN
+; runs until an FFh byte.
+
+; Every routine here may change the main
+; registers. The adapters keep IX, IY
+; and the alternates, and so does this
+; code. The cells are static, so a call
+; must finish before another starts. An
+; error goes through GORAIS, which never
+; returns.
+
+; Cell numbers in the scripts.
+
+VX        EQU   0
+VY        EQU   1
+VR        EQU   2
+VA        EQU   3
+VB        EQU   4
+VC        EQU   5
+VZ        EQU   6
+VS        EQU   7
+KONE      EQU   8
+KHALF     EQU   9
+KTWO      EQU   10
+KLOG2E    EQU   11
+KLN2HI    EQU   12
+KLN2LO    EQU   13
+KSQRT2    EQU   14
+KTAN15    EQU   15
+KSQRT3    EQU   16
+KPI6      EQU   17
+KPI2      EQU   18
+KTWOOPI   EQU   19
+KQUART    EQU   20
+KFOUR     EQU   21
+KMAXEXP   EQU   22
+KMINEXP   EQU   23
+KP1       EQU   24
+KP2       EQU   25
+KP3       EQU   26
+KPI4M     EQU   27
+K64       EQU   28
+
+; Script operations: the first four are
+; F32BIN's own numbers.
+
+OADD      EQU   0
+OSUB      EQU   1
+OMUL      EQU   2
+ODIV      EQU   3
+OMOV      EQU   4
+OFLR      EQU   5
+
+
 ; Function A updates the f32 at HL.
 ; In order, SQR, reserved, LOG, EXP,
 ; COS, SIN, TAN and ATN. RND has its
@@ -25,12 +96,7 @@ MFOUT:
   ld hl,MVBASE+4*VR
   ld de,(MFDST)
 
-; Copy an f32 from HL to DE. A is kept.
-
-copy4:
-  ld bc,4
-  ldir
-  ret
+  jp copy4
 
 MFJP:
   jp (hl)
@@ -920,3 +986,31 @@ MFDIV0    EQU   DHOOK
 MFTAB:    DW    FSQR,MFIQ,FLOG,mfExp
           DW    FCOS,FSIN,FTAN,FATN
 
+; The cells: eight work values, then
+; the constants in cell-number order,
+; KONE to K64. KLN2HI, KP1 and KP2
+; have short mantissas, so a product
+; with a small whole number is exact.
+
+MVBASE:   DS    32
+          DB    $00,$00,$80,$3F
+          DB    $00,$00,$00,$3F
+          DB    $00,$00,$00,$40
+          DB    $3B,$AA,$B8,$3F
+          DB    $00,$80,$31,$3F
+          DB    $83,$80,$5E,$B9
+          DB    $F3,$04,$B5,$3F
+          DB    $A3,$30,$89,$3E
+          DB    $D7,$B3,$DD,$3F
+          DB    $92,$0A,$06,$3F
+          DB    $DB,$0F,$C9,$3F
+          DB    $83,$F9,$22,$3F
+          DB    $00,$00,$80,$3E
+          DB    $00,$00,$80,$40
+          DB    $17,$72,$B1,$42
+          DB    $AA,$F1,$CF,$C2
+          DB    $00,$00,$C9,$3F
+          DB    $00,$B0,$FD,$39
+          DB    $2E,$BD,$3B,$B3
+          DB    $4C,$37,$49,$3F
+          DB    $00,$00,$80,$42

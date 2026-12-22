@@ -33,12 +33,6 @@
 ; possible second, set when a keyword
 ; begins with the pair.
 
-BZVAR     EQU   $01
-BZINT     EQU   $08
-BZSTR     EQU   $0A
-BZNUM     EQU   $0C
-BZF32     EQU   $0E
-
 ; At each Run the source stays below
 ; the tokens. Four-byte name entries
 ; grow down from the TPA ceiling, then
@@ -813,17 +807,3 @@ ownSlot:
   ld (de),a
   dec a
   ret
-nNum      EQU   LoadTop+11
-nStr      EQU   LoadTop+12
-
-; Load errors: print and end.
-
-DefTab    EQU   LoadTop+13
-LastNo    EQU   LoadTop+39
-NStart    EQU   LoadTop+43
-CvOut     EQU   LoadTop+45
-LenPl     EQU   LoadTop+47
-FKind     EQU   LoadTop+49
-NSlots    EQU   LoadTop+50
-MemTop    EQU   LoadTop+51
-LResv     EQU   LoadTop+53

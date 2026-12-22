@@ -1,47 +1,7 @@
-Respelt   EQU   CtA+18
-Unswept   EQU   CtA+78
-current   EQU   CtA+82
-after     EQU   CtA+84
-pending   EQU   CtA+86
-pageNo    EQU   CtA+88
-nextPage  EQU   CtA+89
-NavKey    EQU   CtA+90
-RowOn     EQU   CtA+91
-Stale     EQU   CtA+92
-Some      EQU   CtA+93
-From      EQU   CtA+94
-KeyArg    EQU   CtA+95
-Low       EQU   CtA+96
-High      EQU   CtA+98
-Anchor    EQU   CtA+100
-Target    EQU   CtA+102
-Len       EQU   CtA+104
-GoCol     EQU   CtA+105
-Changed   EQU   CtA+106
-LowBack   EQU   CtA+107
-Near      EQU   CtA+109
-Rebind    EQU   CtA+111
-Staging   EQU   CtA+112
-RetSP     EQU   CtA+113
-RetPC     EQU   CtA+115
-Loading   EQU   CtA+117
-WriteOut  EQU   CtA+118
-WasCR     EQU   CtA+119
-Sum       EQU   CtA+120
-NewTail   EQU   CtA+122
-ClipAt    EQU   CtA+124
-Replace   EQU   CtA+126
-FindLen   EQU   CtA+127
-HitRow    EQU   CtA+128
-HitAt     EQU   CtA+130
-FromCol   EQU   CtA+131
-Wrapped   EQU   CtA+132
-
 ; Scratch is live only in the editor.
 ; The scanner owns one bounded row.
 ; Input at PkLine ends in CR. Output
 ; at PkStart includes spelling edits.
-
 
 ; The last letter dropped from a name in
 ; the row being scanned. The high byte

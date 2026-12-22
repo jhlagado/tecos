@@ -12,8 +12,6 @@
 ; and fails under BAZ as it does when
 ; BAZC compiles it.
 
-BZLADDR   EQU   $0D
-
 ; Run the program from its first line,
 ; with RST 1 to 5 claimed as a compiled
 ; program's START claims them, so the
@@ -141,21 +139,6 @@ longNext:
   call rowAfter
   jp runLine
 
-; Return HL at next header.
-rowAfter:
-  ld e,(hl)
-  ld d,0
-  ld a,e
-  or a
-  jr nz,rowAdd
-  inc hl
-  ld d,(hl)
-  inc hl
-  ld e,(hl)
-rowAdd:
-  add hl,de
-  ret
-
 ; At the end of a statement, HL at what
 ; follows it: go on, end THEN's branch
 ; at an ELSE, or fail SYNTAX if
@@ -163,6 +146,7 @@ rowAdd:
 
 rstEnd:
   pop af         ; discard RST return
+
 stmtEnd:
   ld a,(hl)      ; what follows
   or a           ; the line ends

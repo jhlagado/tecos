@@ -11,7 +11,7 @@ ioGather:
   jr nz,ioCheck
   inc b
   dec b
-  jr z,ioError
+  jp z,ioError
   jr ioGotLn
 ioCheck:
   cp 10
@@ -26,7 +26,7 @@ ioCR:
   ld c,a
   ld a,b
   cp 80
-  jr nc,ioError
+  jp nc,ioError
   ld (hl),c
   inc hl
   inc b

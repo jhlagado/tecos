@@ -67,7 +67,6 @@ xrAnd:
   pop hl
   rst $28
 
-
 ; END and STOP, with nothing after them,
 ; else SYNTAX, as BAZC has it.
 
@@ -87,83 +86,4 @@ atEnd:
   cp ':'         ; a colon?
   ret z
   cp $CC         ; ELSE?
-  ret
-
-; Step HL past the token there, with its
-; operands. Only AF and HL change.
-
-tokSkip:
-  ld a,(hl)
-  inc hl         ; past the token
-  cp 32
-  jr nc,tsHigh
-  cp 10
-  jr z,tsLen
-  cp 18
-  jr z,tsLen
-  cp 8
-  jr z,tsTwo
-  cp 12
-  jr c,tsOne
-  cp 13
-  jr z,tsRef
-  cp 16
-  jr nc,tsRef
-  call tsLen
-tsRef:
-  inc hl
-  jr tsThree
-tsLen:
-  push de
-  ld e,(hl)      ; the length
-  ld d,0
-  inc hl
-  add hl,de      ; past the bytes
-  pop de
-  ret
-
-tsHigh:
-  cp $83         ; DATA
-  jr z,tsLen
-  cp $8F
-  jr nz,tsCheck
-tsRem:
-  ld a,(hl)
-  inc hl
-  or a
-  jr nz,tsRem
-  dec hl
-  ret
-tsCheck:
-  cp $96         ; DEF keeps 18
-  ret nz
-tsDef:
-  push de
-  ld de,18       ; past the eighteen
-  add hl,de
-  pop de
-  ret
-
-tsThree:
-  inc hl
-tsTwo:
-  inc hl         ; two bytes
-
-tsOne:
-  inc hl         ; one byte
-  ret
-
-mulDigit:
-  push hl
-  ld h,d
-  ld l,e         ; HL = the number
-  add hl,hl      ; times 2
-  add hl,hl      ; times 4
-  add hl,de      ; times 5
-  add hl,hl      ; times 10
-  ld e,a
-  ld d,0
-  add hl,de      ; plus the digit
-  ex de,hl       ; DE = the number
-  pop hl
   ret

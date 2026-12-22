@@ -8,88 +8,25 @@ ARN       EQU   FWORK+28
 ARSIZE    EQU   FWORK+29
 ARAUTO    EQU   FWORK+30
 ARTRIED   EQU   FWORK+31
-; The maths functions: SQR, LOG, EXP,
-; COS, SIN, TAN, ATN and ^. RND is
-; linked separately. These functions
-; are built on the f32 operations of the
-; binary adapter and the floor. SQR is
-; correctly rounded, the series are
-; within 4 ULP and ^ loses accuracy as
-; y*LOG(x) grows, see differences.md.
-; The maths routines follow the loader
-; and share these cell numbers.
+; RND borrows the work of SQR for its
+; argument and result, as neither runs
+; inside the other.
 
-; The work is done in 4-byte f32 cells
-; from MVBASE: eight work cells, then
-; the constants. The argument goes into
-; VX and the result comes out of VR.
-; Most sequences are scripts of 3-byte
-; steps, the operation, the destination
-; cell and the source cell, which MFRUN
-; runs until an FFh byte.
-
-; Every routine here may change the main
-; registers. The adapters keep IX, IY
-; and the alternates, and so does this
-; code. The cells are static, so a call
-; must finish before another starts. An
-; error goes through GORAIS, which never
-; returns.
-
-; Cell numbers in the scripts.
-
-VX        EQU   0
-VY        EQU   1
-VR        EQU   2
-VA        EQU   3
-VB        EQU   4
-VC        EQU   5
-VZ        EQU   6
-VS        EQU   7
-KONE      EQU   8
-KHALF     EQU   9
-KTWO      EQU   10
-KLOG2E    EQU   11
-KLN2HI    EQU   12
-KLN2LO    EQU   13
-KSQRT2    EQU   14
-KTAN15    EQU   15
-KSQRT3    EQU   16
-KPI6      EQU   17
-KPI2      EQU   18
-KTWOOPI   EQU   19
-KQUART    EQU   20
-KFOUR     EQU   21
-KMAXEXP   EQU   22
-KMINEXP   EQU   23
-KP1       EQU   24
-KP2       EQU   25
-KP3       EQU   26
-KPI4M     EQU   27
-K64       EQU   28
-
-; Script operations: the first four are
-; F32BIN's own numbers.
-
-OADD      EQU   0
-OSUB      EQU   1
-OMUL      EQU   2
-ODIV      EQU   3
-OMOV      EQU   4
-OFLR      EQU   5
+RndIn     EQU   MQ
+RndOut    EQU   MQ+4
 
 ; RND updates the argument at HL.
 
 RN_FN:
   ld (MFDST),hl
-  ld de,MVBASE
+  ld de,RndIn
   call copy4
   call FRND
-  ld hl,MVBASE+4*VR
+  ld hl,RndOut
   ld de,(MFDST)
   jp copy4
 FRND:
-  ld hl,(MVBASE+2)
+  ld hl,(RndIn+2)
   ld a,l
   and $80
   ld b,a
@@ -99,11 +36,11 @@ FRND:
   jr z,MRNDR
   bit 7,h
   jr z,MRNDNZ
-  ld hl,MVBASE+3
+  ld hl,RndIn+3
   ld a,(hl)
   push af
   res 7,(hl)
-  ld hl,MVBASE
+  ld hl,RndIn
   ld de,RT_CTX+24
   ld b,4
 MRNDS:
@@ -114,7 +51,7 @@ MRNDS:
   inc de
   djnz MRNDS
   pop af
-  ld (MVBASE+3),a
+  ld (RndIn+3),a
   jr MRNDNZ
 MRNDR:
   ld a,r
@@ -176,17 +113,17 @@ MRZERO:
   ld b,0
   ld c,b
 MRPACK:
-  ld (MVBASE+4*VR),hl
+  ld (RndOut),hl
   ld a,c
   and $7F
   srl b
   jr nc,MRP2
   or $80
 MRP2:
-  ld (MVBASE+4*VR+2),a
+  ld (RndOut+2),a
   ld a,b
-  ld (MVBASE+4*VR+3),a
-  ld hl,(MVBASE+2)
+  ld (RndOut+3),a
+  ld hl,(RndIn+2)
   bit 7,h
   ret nz
   ld de,$3F80
@@ -194,20 +131,20 @@ MRP2:
   sbc hl,de
   ret c
   jr nz,rRange
-  ld hl,(MVBASE)
+  ld hl,(RndIn)
   ld a,h
   or l
   ret z
 rRange:
-  ld hl,MVBASE
+  ld hl,RndIn
   call F32FLO
-  ld hl,MVBASE+8
-  ld de,MVBASE
+  ld hl,RndOut
+  ld de,RndIn
   ld a,2
   call F32BIN
-  ld hl,MVBASE+8
+  ld hl,RndOut
   call F32FLO
-  ld hl,MVBASE+8
+  ld hl,RndOut
   ld de,oneF
   xor a
   jp F32BIN
@@ -409,3 +346,10 @@ WDNEGHL   EQU   IMNEG
 MFFLOOR   EQU   F32FLO
 MFI16     EQU   F32ADR
 BZRTEND:
+
+; Copy an f32 from HL to DE. A is kept.
+
+copy4:
+  ld bc,4
+  ldir
+  ret
