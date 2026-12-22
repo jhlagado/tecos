@@ -58,4 +58,71 @@ MPASS     EQU   Work+133`)
 
   // BuildErr is zero in the file.
   patch('boot','edMain:\n  xor a\n  ld (BuildErr),a','edMain:')
+
+  // The one disk file uses CP/M's own control block and record buffer
+  // at 005Ch and 0080h, which nothing else needs once BASE has read
+  // its command tail. A CALL can move the DMA address, so it is set
+  // for each record. A save keeps only the extension it replaces.
+  patch('base','FileFCB   EQU   BzStkTop\nRecord    EQU   FileFCB+36\n','FileFCB   EQU   $5C\nRecord    EQU   $80\n')
+  patch('base','TextBase  EQU   Record+128','TextBase  EQU   BzStkTop')
+  patch('records',/; Set DMA only for one record[^]*?ioGet:/,'ioGet:')
+  patch('records','ioFile:',`; Set the DMA address for each record, as
+; a native call may have moved it.
+ioRecord:
+  push bc
+  ld c,26
+  ld de,Record
+  call ioCall
+  pop bc
+ioFile:`)
+  patch('records','  xor a\n  call ioTarget\n','  call ioTarget\n')
+  patch('records','  ld hl,FileFCB\n  ld de,DestFCB\n  ld bc,12\n  ldir\n',`  ld hl,FileFCB+9
+  ld de,DestExt
+  ld bc,3
+  ldir
+`)
+  patch('records',/ioTemp:\n[^]*?ioCommit:/,`ioTarget:
+  ld hl,DestExt
+ioTemp:
+  ld de,FileFCB+9
+ioExt:
+  ld bc,3
+  ldir
+  ret
+
+; Rename the file, giving it the
+; extension at HL. NZ if it is done.
+ioRename:
+  push hl
+  ld hl,FileFCB
+  ld de,FileFCB+16
+  ld bc,9
+  ldir
+  pop hl
+  call ioExt
+  ld c,23
+  call ioFile
+  inc a
+  ret
+ioCommit:`)
+  patch('records',/  ld hl,DestFCB\n  ld de,FileFCB\+16[^]*?  jp z,ioAbortE\nioMove:\n  call ioTarget\n/,`  ld hl,Backup
+  call ioRename
+  jp z,ioAbortE
+ioMove:
+`)
+  patch('records',/  ld hl,DestFCB\n  call ioRename/g,'  ld hl,DestExt\n  call ioRename')
+  patch('files','DestFCB:  DS    12','DestExt:  DS    3')
+  patch('files','  ld hl,DestFCB\n','  call ioTarget\n  ld hl,FileFCB\n')
+  patch('abort','  call ioTarget\n','')
+  // Opening the file reads into the command tail, so keep a copy in
+  // the draft buffer.
+  patch('boot','BuildErr  EQU','BcArgs    EQU   BzStack+64\nBuildErr  EQU')
+  patch('boot',/  ld hl,\$5C\n  ld de,FileFCB\n  ld bc,12\n  ldir\n/,'')
+  patch('boot','bootLoad:',`bootLoad:
+  ld hl,$80
+  ld de,BcArgs
+  ld bc,128
+  ldir`)
+  patch('boot','; The tail remains at 0080h. A return','; The tail is at BcArgs, a return')
+  patch('boot','  ld hl,$80\n  ld c,(hl)','  ld hl,BcArgs\n  ld c,(hl)')
 }
