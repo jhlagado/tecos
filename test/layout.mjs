@@ -1,4 +1,5 @@
-// Verify both include trees and all three deliverables from a fresh build.
+// Verify both include trees, all three deliverables and the baseline
+// editor from a fresh build.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -20,8 +21,13 @@ assert.equal(hash(source), receipt.sourceSha256)
 assert.deepEqual(Object.fromEntries(Object.entries(includes).map(([name, text]) =>
   [includePath(name), hash(text)])), receipt.includeSourceHashes)
 assert.deepEqual(readFileSync('build/rtl.inc'), readFileSync('src/generated/rtl.inc'))
-for (const name of ['BASE.COM', 'BASEC.COM', 'BASEC.RTL']) {
+for (const [name, kept] of [
+  ['packed.com', 'dist/BASE.COM'],
+  ['BASEC.COM', 'dist/BASEC.COM'],
+  ['BASEC.RTL', 'dist/BASEC.RTL'],
+  ['BASE.COM', 'test/baseline/BASE.COM']
+]) {
   const file = readFileSync('build/' + name)
-  assert.equal(hash(file), hash(readFileSync('dist/' + name)), name)
-  console.log(name, file.length, hash(file))
+  assert.equal(hash(file), hash(readFileSync(kept)), kept)
+  console.log(kept, file.length, hash(file))
 }

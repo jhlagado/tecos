@@ -31,7 +31,9 @@ a key, quit with Ctrl-Q and run `B:TRIAL` from the shell. If the
 compiler reports a source error, press a key to edit the offending line.
 
 Use `BASEC B:TRIAL` to build a saved listing from the shell. This
-also works for programs too large to open in the editor.
+also works for programs too large to open in the editor. The CAVERNS
+sample does not yet fit in the editor. It is about 6.4 KB short and
+will return after the size work.
 
 ## Repository
 

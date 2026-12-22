@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node tools/build.mjs ../tas build/TAS.COM && node tools/build-rtl.mjs build/BASEC.RTL build/rtl.inc && node tools/compiler.mjs ../tas build/TAS.COM && node test/layout.mjs",
+    "build": "node tools/build.mjs ../tas build/TAS.COM && node tools/build-rtl.mjs build/BASEC.RTL build/rtl.inc && node tools/compiler.mjs ../tas build/TAS.COM && node tools/token-build.mjs ../tecos ../tas build/TAS.COM && node test/layout.mjs",
     "test:editor": "node test/base.mjs ../tecos --editor",
     "test:card": "node test/card.mjs ../tecos",
     "check": "node tools/check-spec.mjs",

@@ -11,7 +11,7 @@ const versions=[
   {s:symbols('symbols'),base:read('build/BASE.COM')},
   {s:symbols('packed'),base:read('build/packed.com')}
 ]
-assert.deepEqual(versions[0].base,read('dist/BASE.COM'))
+assert.deepEqual(versions[0].base,read('test/baseline/BASE.COM'))
 const report={images:versions.map(({s,base})=>({sha256:hash(base),bytes:base.length,text:s.TEXTBASE})),examples:{},loops:[]}
 
 function session({s,base},source,name='TEST'){

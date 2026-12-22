@@ -1,7 +1,7 @@
 import { pressEnd } from './keys.mjs'
 import { checkChannels } from './channel-test.mjs'
 import { checkBuild } from './return.mjs'
-// Build a fresh BASEC development card and exercise it through the Tecos shell.
+// Build a card with the baseline editor and exercise it through the Tecos shell.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -20,7 +20,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const rom = read('tecos.rom')
 const starter = read('starter.img')
 const recipe = JSON.parse(read('starter.recipe.json'))
-const binary = local('../dist/BASE.COM')
+const binary = local('baseline/BASE.COM')
 assert.equal(sha(rom),'f54f1296f7ea70463170115326736596ceb2126d7933adc5d035fe435a190661')
 assert.equal(sha(starter),'8915886d417409474c8e64a0bd5ee4b5ca94a7cf0d9419210a73ea510435c734')
 assert.equal(recipe.revision,'48')

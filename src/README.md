@@ -2,10 +2,15 @@
 
 | Directory | Contents |
 | --- | --- |
-| [base](base/) | BASE.COM, from [base.asm](base/base.asm) |
+| [base](base/) | The interpreter and the baseline editor, from [base.asm](base/base.asm) |
+| [packed](packed/) | The token editor in BASE.COM |
 | [compiler](compiler/) | BASEC.COM, from [bazc.asm](compiler/bazc.asm) and the editor and channel integration |
 | [runtime](runtime/) | Z80 routines linked into compiled programs |
 | [generated](generated/) | Assembly includes generated from the runtime and its metadata |
+
+[resident.mjs](../tools/resident.mjs) joins base and packed to build
+BASE.COM. The baseline editor holds its text as ASCII and is kept for
+comparisons.
 
 The editor and interpreter share a program buffer. Start with
 [editor.asm](base/editor.asm) for input and Run, [bztoken.asm](base/bztoken.asm)

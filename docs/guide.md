@@ -28,9 +28,9 @@ unsaved changes.
 | Ctrl-C, Ctrl-X | Copy or cut the selection or current line |
 | Ctrl-V | Paste above the current line |
 | Ctrl-Y | Delete the selection or current line |
-| Return | Split the line and check the completed line with the tokeniser |
+| Return | Split the line |
 | Backspace | Remove the preceding character |
-| Ctrl-R | Tokenise and run from the beginning with fresh variables |
+| Ctrl-R | Run from the beginning with fresh variables |
 | Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
 | Ctrl-S | Save, entering a filename such as B:TRI.BAS |
 | Ctrl-O | Open a file by its full name |
@@ -41,7 +41,8 @@ scrolls by half a screen as the cursor crosses the visible edge.
 
 Selected lines appear in reverse video. Type to replace them or use
 Backspace to remove them. The RAM clipboard survives Run and Open.
-It uses one byte per character plus one carriage return per line.
+It holds plain text, with one byte per character plus one carriage
+return per line.
 Pasted lines keep their BASIC numbers. Adjust them before running.
 
 Answer Y to discard edits when opening or quitting. A blank filename
@@ -53,30 +54,29 @@ console, break checks buffer up to eight ordinary characters for GET,
 INKEY$ and INPUT. When full, the buffer keeps the earliest eight.
 
 Use increasing BASIC line numbers and up to 255 bytes per line.
-Return checks lexical errors. The executor checks statement syntax.
-Source is ASCII text. Saving preserves case, spacing and comments and
-uses CR LF and CP/M text EOF. The editor keeps the text while Run builds
-a token stream. Each DATA statement takes four bytes in the stream.
-Quoted strings longer than two bytes also take four bytes each. Both
-refer to the original text. Run rebuilds these references after edits.
-Passing a string backed by source or token text to CALL or VARPTR
-makes a writable copy. The source, tokens, clipboard, variables, frames,
-arrays and strings share the available memory. Open keeps the old text
-until the new file has loaded successfully.
+The editor stores each line as tokens when the cursor leaves it, and
+Run uses the same tokens. A line it cannot tokenise is kept as text, and
+Run reports it as an unfinished line. The executor checks statement
+syntax. Files are ASCII text. Saving preserves case, spacing and
+comments and uses CR LF and CP/M text EOF. A variable name keeps its
+first two characters and its type suffix, so `COUNT%` becomes `CO%`.
+Passing a string backed by source text to CALL or VARPTR makes a
+writable copy. The program, its names, the clipboard, variables, frames,
+arrays and strings share the available memory. Open keeps the old
+program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor can open 24,083 bytes
-of listing plus one end marker. CR LF counts as one byte. The editor
-stores one carriage return per line ending. Disk padding does not count.
-Opening another file also needs room for the old text and clipboard.
+With the top of memory at B600h, a fresh editor has 19,737 bytes for the
+tokens and the names they use. Opening another file also needs room for
+the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
-Run needs room for tokens, variables, arrays, strings and control
-frames. There is no single runnable source limit. For example, with
-extra DATA lines, BOUNCE ran at 19,164 bytes and LIFE at 15,832.
-Use the shell compiler for larger listings such as CAVERNS.
+Run needs room for variables, arrays, strings and control frames, so
+there is no single runnable limit. CAVERNS does not yet fit in the
+editor. It is about 6.4 KB short and will return after the size work.
+Use the shell compiler for it and for other larger listings.
 
 ## Sequential I/O
 
@@ -164,8 +164,8 @@ a copy, use Ctrl-S first. The COM goes alongside the source. A failed
 compile can leave an earlier executable on disk. Run it only after
 COM WRITTEN. Avoid BASE, BASEC, BAZ and BAZC as output names.
 
-Keep BASE.COM and BASEC.COM together under those names. Ctrl-B
-rereads two records from BASE.COM. The compiler needs BASEC.RTL.
+Keep BASE.COM and BASEC.COM together under those names. The compiler
+needs BASEC.RTL.
 The generated program runs independently. Compilation restarts BASE,
 so the clipboard and selection are lost.
 A source diagnostic selects the physical row even for duplicate BASIC
@@ -194,7 +194,9 @@ to return to the editor with the source location of an error.
 ## Development card
 
 The development card replaces the older BASIC tools on the Tecos
-revision 48 starter with BASE.COM, BASEC.COM and BASEC.RTL.
+revision 48 starter with BASEC.COM, BASEC.RTL and the
+[baseline](../test/baseline/) BASE.COM, the editor before the token
+program. To try the current editor, copy dist/BASE.COM over it.
 Start a fresh copy of the development card on the VDP console and type
 
 ```
@@ -208,9 +210,9 @@ save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
 After a cold boot, select BASIC again with `CD A:BASIC`.
 
 Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
-the game. CAVERNS.BAS exceeds the editor's memory. Use
-`BASEC CAVERNS` and then `CAVERNS` for that program. If Open reports FILE I/O, press a key to return
-to your existing document.
+the game. CAVERNS.BAS does not yet fit in the editor. Use
+`BASEC CAVERNS` and then `CAVERNS` for that program. If Open reports
+FILE I/O, press a key to return to your existing document.
 
 To create a fresh image, first follow the build instructions below.
 Use the Tecos d554dba checkout with its revision 48 media built.
@@ -221,7 +223,8 @@ node test/card.mjs ../tecos build/basec.img
 node ../tecos/tools/tecvol.mjs verify build/basec.img
 ```
 
-The card check compares the two assemblies with the files in dist/,
+The card check compares the baseline editor and the compiler with their
+saved files,
 boots a disposable copy and checks saved files after a cold start.
 It tests replacement and a full WORK volume on separate copies.
 The channel checks run the same programs with Ctrl-R and Ctrl-B,
@@ -246,9 +249,13 @@ node test/base.mjs ../tecos
 node test/maths.mjs ../tecos
 ```
 
-The build assembles both programs twice, regenerates the library and
-checks the three outputs against dist/. Keep the checkout’s symbolic
-links intact. The editor has a 20 KiB file limit. The tests
+The build assembles the baseline editor, the compiler and the token
+program twice, regenerates the library and checks the outputs against
+dist/ and test/baseline/. Keep the checkout’s symbolic links intact.
+The build writes the token program as build/packed.com, and
+build/BASE.COM is the baseline editor that the next two commands test.
+`node tools/res-test.mjs ../tecos ../tas build/TAS.COM` checks the token
+program, and tools/res-editor.mjs takes the same arguments. The tests
 boot disposable copies of the Tecos starter disk, exercise BASIC programs
 and time statements. A simulated port supplies changing input for WAIT.
 Run the test command with `--editor` for editing checks or `--games`
