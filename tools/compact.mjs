@@ -35,7 +35,7 @@ export function compact(patch,put) {
   patch('bztoken',/  cp 13 +; CR\n  jr z,tkEol\n  cp 26[^]*?badCtrl:\n  jp badByte\n/,'')
   patch('bztoken',/tkBlank:\n  jp pkRaw\n[^]*?  inc hl\n  ret\n/,'')
   patch('bztoken',/noNumber:\n  jp pkRaw\nnoMem:\n  jp pkFull\n/,'')
-  patch('bztoken',/putInt:\n  jp pkInt\n/,'')
+  patch('bztoken','putInt:\n  jp pkInt','  jp pkInt')
   patch('bzktab',/cvBad:\n  jp pkRaw\n/,'')
   patch('editor',/badByte:\n  jp pkRaw\n/,'')
   const target={cvBad:'pkRaw',badByte:'pkRaw',noNumber:'pkRaw',noMem:'pkFull',putInt:'pkInt'}
