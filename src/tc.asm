@@ -258,16 +258,19 @@ start:
 
 .side:
   push de
-  call pick      ; and read it
+  call goPan     ; and read it
   pop de
   ld a,(ix+PSCN)
   dec a
-  jr nz,main     ; not read: none
+  jr nz,.two     ; not read: none
   call look      ; the file named
-  jr c,main
+  jr c,.two
   call panAt     ; under the cursor
   xor a
   ld (Shown),a   ; all four rows
+
+.two:
+  call readTwo   ; the other's files
 
 ; Draw, then act on one key. Any key
 ; takes the orientation row off; Tab,
@@ -488,7 +491,7 @@ vols:
   ld (Pan1+PTAB),hl
   ld hl,Mrk1
   ld (Pan1+PMRK),hl
-  ret
+  jp cols        ; where each shows
 
 ; Drive A less 1, or the current one
 ; when that is not 0 to 15.
@@ -548,32 +551,19 @@ noKey:
 ; Make panel A (0 or 1) active with its
 ; orientation row shown. Read its
 ; directory until a read succeeds,
-; showing the target first. A panel
-; that takes another's place on the
-; screen is drawn whole.
-
-tabKey:
-  ld a,(Active)
-  xor 1          ; the other one
-  jr pick
-
-leftKey:
-  xor a          ; the left panel
-  jr pick
-
-rightKey:
-  ld a,1         ; the right panel
+; showing the target first. The keys
+; come through goPan.
 
 pick:
   ld (Active),a
   call act
   ld a,1
   ld (Shown),a   ; orientation shown
-  call stale
   ld a,(ix+PSCN)
   dec a
   ret z          ; cached
   ld (ix+PSCN),0    ; Reading
+  call stale
   call draw      ; before the wait
 
 ; Read IX's directory: every entry of

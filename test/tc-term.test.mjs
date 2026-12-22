@@ -1,8 +1,8 @@
 // Commander on the GLCD and the VDP. The same tour runs on an LCD machine
 // and on a machine whose console is the GLCD or the VDP at 32, 40 or 80
-// columns. After each key that leaves the browser's panel, the terminal
+// columns, whose two widest show both panels. After each key that leaves the browser's panel, the terminal
 // shows its whole panel, the display's height, as panelRows computes it.
-// After any other key the terminal's top-left 20 x 4 cells hold the LCD's
+// After any other key 20 x 4 cells at its left panel's top hold the LCD's
 // cells as plain characters, over the panel as last drawn or alone in the
 // editor, and the terminal's cursor is the editor's when the editor shows
 // one and waits in the last cell otherwise. The LCD of the terminal machine
@@ -16,7 +16,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
-import { KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, panelRows, press, queueKey, rows, shiftF4, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, TC, cgram, columns, filesOf, ctrl, inEditor, launch, measure, pane, panelRows, press, queueKey, rows, shiftF4, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -72,15 +72,17 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
         // Four rows at the top as the LCD's, over the panel as last drawn
         // or alone in the editor.
         const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
-        assert.deepEqual(got.slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
+        const x = columns(term)[0];
+        assert.deepEqual(got.slice(0, 4).map((l) => l.slice(x, x + 20).trimEnd()), want, `${label}: the four rows`);
         if (text) shown = []; // the editor clears the screen
-        const below = shown.slice(4);
-        assert.ok(got.every((l, r) => (r < 4 ? l.slice(20) : l.trimEnd()) === (r < 4 ? "" : below[r - 4] ?? "")), `${label}: the rest ${JSON.stringify(got)}`);
+        const beside = (l) => l.slice(0, x).padEnd(x) + l.slice(x + 20).trimEnd();
+        const rest = (l, r) => (r < 4 ? beside(l) : l).trimEnd();
+        assert.ok(got.every((l, r) => rest(l, r) === rest(shown[r] ?? "", r)), `${label}: the rest ${JSON.stringify(got)}`);
       }
       assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
-      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols - 1] : [c.row, c.col], `${label}: the cursor`);
+      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols - 1] : [c.row, columns(term)[0] + c.col], `${label}: the cursor`);
     };
     const both = (label, f) => {
       f(lcd);
@@ -109,7 +111,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       press(m, KEY.ENTER, undefined, () => m.cycles - from > 2_000_000 && waiting(m));
     });
     keys("HIGH.TXT refused", [[KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.DOWN], [KEY.VIEW[0], KEY.VIEW[1]]]);
-    assert.match(screen(term)[lines - 1], /^ Not text/, "HIGH.TXT refused unopened, the note on the bottom row");
+    assert.match(pane(term, screen(term), 1)[lines - 1], /^ Not text/, "HIGH.TXT refused unopened, the note on the bottom row");
     keys("A.TXT", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]]]);
     assert.ok(inEditor(term), "the editor");
     keys("moves", [[KEY.DOWN], [KEY.DOWN], [KEY.RIGHT], [KEY.RIGHT], [KEY.UP], [KEY.UP]]);
@@ -126,7 +128,8 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
 
     // The cursor on the last cell with the view moved sideways, on the last
     // row under a message, and over a selected line's "*" in that cell.
-    const at = () => [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
+    const x = columns(term)[0];
+    const at = () => [term.read(term.sym("VROW")), term.read(term.sym("VCOL")) - x];
     keys("A.TXT again", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]], ...Array(5).fill([KEY.DOWN])]);
     for (let i = 0; i < 27; i += 1) both(`past the edge ${i}`, key(KEY.RIGHT));
     assert.ok(term.read(tcSym("EDLEFT")) > 0, "the view moved sideways");
@@ -135,7 +138,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     assert.ok((term.read(tcSym("MSG")) | (term.read(tcSym("MSG") + 1) << 8)) !== 0, "a message on the last row");
     assert.deepEqual(at(), [3, 19], "the cursor on the message's row");
     keys("a selection back to the edge", [[KEY.UP, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT]]);
-    assert.equal(screen(term)[3][19], "*", "the selected line's mark");
+    assert.equal(screen(term)[3][x + 19], "*", "the selected line's mark");
     assert.deepEqual(at(), [3, 19], "the cursor on the mark");
     keys("leaving again", [[KEY.ESC], [KEY.ESC]]);
     assert.ok(!inEditor(term), "back in the browser again");
@@ -160,10 +163,10 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
 test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
   for (const [what, opts, , [cols, lines]] of TERMS) {
     const m = boot(card(), { matrix: true, ...opts });
-    const at = () => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
     launch(m);
+    const at = (x = columns(m)[0]) => [m.read(m.sym("VROW")), m.read(m.sym("VCOL")) - x];
     press(m, KEY.DOWN, undefined, waiting);
-    assert.deepEqual(at(), [lines - 1, cols - 1], `${what}: the browser's Down`);
+    assert.deepEqual(at(0), [lines - 1, cols - 1], `${what}: the browser's Down`);
     press(m, KEY.TAB, undefined, waiting); // B:, A.TXT first
     press(m, KEY.EDIT[0], KEY.EDIT[1], waiting);
     assert.ok(inEditor(m), `${what}: the editor`);
@@ -184,7 +187,7 @@ test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrow
   for (const [what, opts, screen] of [["the LCD", {}, rows], ...TERMS]) {
     const m = boot(card(), { matrix: true, ...opts });
     const tilde = what === "the LCD" ? "→" : "~";
-    const cells = () => screen(m).slice(0, 4).map((l) => l.slice(0, 20).trimEnd());
+    const cells = () => pane(m, screen(m).slice(0, 4), 0);
     const key = (k, mod) => press(m, k, mod, waiting);
     launch(m);
     key(KEY.TAB); // B:, A.TXT first

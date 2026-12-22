@@ -54,6 +54,7 @@ bandOut:
   ld hl,Scr
   ld a,$7E       ; 7Eh, 7Fh: arrows
   ld (XLim),a
+  ld a,(ix+PCOL)
   jr rowsD
 
 ; Scr's four rows over the panels', or
@@ -84,13 +85,16 @@ overs:
   ld a,$FF
   ld (Pan0+PBND),a
   ld (Pan1+PBND),a
+  ld a,(Pan0+PCOL)
 
 ; C rows of 20 bytes from HL to the
-; display from row B. On the LCD HL
-; ends past them. On the terminal no
+; display from row B, on the terminal
+; from column A. On the LCD HL ends
+; past them. On the terminal no
 ; register is kept.
 
 rowsD:
+  ld (OutCol),a
   ld a,(Term)
   or a
   jr nz,tRows
@@ -169,7 +173,8 @@ tRows:
   push bc
   push hl
   ld d,b
-  ld e,0         ; row D, column 0
+  ld a,(OutCol)
+  ld e,a         ; row D, column E
   ld hl,RowBuf
   ld bc,20*256+TN_ROW
   call TEC_SVC   ; the cursor after it
@@ -182,10 +187,9 @@ tRows:
 ; The terminal's cursor waits in its
 ; last cell, where the GLCD and the VDP
 ; draw it at each wait for a key, but
-; for the editor's, placed next. The
-; panel, 20 columns by the display's
-; rows, never reaches that cell: every
-; display here is wider than 20.
+; for the editor's, placed next. It
+; shows there as the cell reversed, so
+; a character there can be read.
 
   ld a,(CurOn)
   cp $0E
@@ -195,11 +199,16 @@ tRows:
   dec e          ; and column
   jr tAt
 
+; draw changes the cursor's, PanCh, for
+; the panel not active.
+
 GlyTx:    DB    "^v*.>.*."
+PanCh     EQU   GlyTx+4
 
 ; The cursor to row A, column E. On
-; the terminal it is the editor's and
-; moves only when shown.
+; the terminal it is the editor's, from
+; its rows' first column, and moves
+; only when shown.
 
 curAt:
   ld d,a
@@ -209,6 +218,9 @@ curAt:
   ld a,(CurOn)
   cp $0E
   ret nz         ; hidden: stays parked
+  ld a,(Pan0+PCOL)
+  add a,e
+  ld e,a
 
 ; The terminal's cursor to row D,
 ; column E. TN_ROW with no cells writes

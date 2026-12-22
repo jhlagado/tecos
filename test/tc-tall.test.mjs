@@ -2,7 +2,8 @@
 // and the VDP at 32, 40 and 80 columns run the same keys. After each key the
 // whole display equals the panel computed from Commander's state: the panel
 // the display's height in whole bands of four rows, the volumes or a note on
-// the bottom row, nothing past column 19. A question, the picker, Help and
+// the bottom row, nothing past column 19. The VDP at 40 and 80 columns shows
+// both panels, each with its own volume. A question, the picker, Help and
 // the editor show their four rows at the top, and the panel returns whole
 // when they close, so the partial redraw leaves no stale row. Cycles from a
 // key to the next key wait meet the gate's limits on the GLCD and the VDP,
@@ -17,7 +18,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { platform, root, tecos } from "../tools/platform.mjs";
-import { KEY, TC, edSym, enter, inEditor, launch, measure, panel, panelRows, press, rows, tcCard, tcSym, textFile, waiting } from "./lib/tc.mjs";
+import { KEY, TC, columns, edSym, enter, inEditor, launch, measure, pane, panel, panelRows, press, rows, tcCard, tcSym, textFile, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 const { assembleProgram } = await tecos("tools/lib/assemble.mjs");
 
@@ -121,14 +122,20 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     assert.equal(m.read(tcSym("PAGE")), page, "the page");
 
     // The display equals the panel; with OVER, rows 0 to 3 are not the
-    // panel's (a question, the picker or Help) and only the rest is.
+    // panel's (a question, the picker or Help) and only the rest is, with the
+    // right panel's part of them where two panels show.
     const shot = () => screen(m).map((l) => l.trimEnd());
+    const at0 = columns(m)[0], two = columns(m).length === 2;
+    assert.equal(two, /VDP [48]0/.test(what), "two panels at 40 and 80 columns");
+    const mine = () => pane(m, shot(), 1), left = () => pane(m, shot(), 0);
     const check = (label, over = false) => {
       const want = panelRows(m);
       const got = shot();
       for (let r = over ? 4 : 0; r < lines; r += 1) {
         assert.equal(got[r], want[r] ?? "", `${label}: row ${r} ${JSON.stringify(got)}`);
       }
+      const clear = (l) => l.slice(0, at0).padEnd(at0) + l.slice(at0 + 20);
+      if (over && two) for (let r = 0; r < 4; r += 1) assert.equal(clear(got[r]), clear(want[r]), `${label}: beside row ${r}`);
     };
     const at = (label, top, cursor) => {
       assert.deepEqual(panel(m, 1), { cursor, top }, `${label}: B:'s cursor and top`);
@@ -141,12 +148,12 @@ for (const [what, opts, screen, lines] of CONSOLES) {
 
     const fig = timed(m, page, waiting, (label) => check(label));
     at("after the timed keys", 1 + page, 2 * page);
-    const s = shot();
+    const s = mine();
     assert.match(s[0], new RegExp(`^ ${name(1 + page)}`), "the first file row after Tab back");
     // On the LCD the volumes cover the fourth row after Tab.
     const last = height === 4 ? 2 : page - 1;
     assert.match(s[last], new RegExp(`^[ >]${name(1 + page + last)}`), "the last file row after Tab back");
-    if (height > 4) assert.match(s[height - 1], /^ A:SYSTEM +>B:WORK$/, "the volumes on the bottom row");
+    if (height > 4) assert.match(shot()[height - 1], /^ +A:SYSTEM +>B:WORK$/, "the volumes on the bottom row");
 
     // Page Up and the edges of the list.
     key("PgUp", KEY.UP, KEY.CTRL);
@@ -155,7 +162,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     at("Home", 0, 0);
     key("End", KEY.RIGHT, KEY.CTRL);
     at("End", 60 - page, 59);
-    assert.match(shot()[page - 1], /^>F59\.TXT/, "the last file on the last file row");
+    assert.match(mine()[page - 1], /^>F59\.TXT/, "the last file on the last file row");
     key("Home again", KEY.LEFT, KEY.CTRL);
 
     // A Shift range from row 2 across the first band's edge, and back one.
@@ -164,8 +171,8 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     for (let i = 0; i < 3; i += 1) key(`Shift+Down ${i}`, KEY.DOWN, KEY.SHIFT);
     const t = height === 4 ? 2 : 0;
     at("the range", t, 5);
-    assert.match(shot()[5 - t], height === 4 ? /^\*F05\.TXT/ : /^>\*F05\.TXT/, "the cursor on a marked file");
-    assert.match(shot()[2 - t], /^[*+]F02\.TXT/, "the range's first");
+    assert.match(mine()[5 - t], height === 4 ? /^\*F05\.TXT/ : /^>\*F05\.TXT/, "the cursor on a marked file");
+    assert.match(mine()[2 - t], /^[*+]F02\.TXT/, "the range's first");
     key("Shift+Up", KEY.UP, KEY.SHIFT);
     key("Space on F04", KEY.SPACE);
     key("Escape", KEY.ESC);
@@ -175,7 +182,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     for (let c = 5; c < Math.min(page, 6); c += 1) key(`Down to ${c + 1}`, KEY.DOWN);
     press(m, KEY.DEL[0], KEY.DEL[1], waiting);
     check("the delete question", true);
-    assert.match(shot()[0], /^Delete/, "the question");
+    assert.match(left()[0], /^Delete/, "the question");
     press(m, "n", undefined, waiting);
     check("the question answered no");
     key("Down after the question", KEY.DOWN);
@@ -196,7 +203,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     for (const [label, k] of [["F4", KEY.EDIT], ["F3", KEY.VIEW]]) {
       press(m, k[0], k[1], waiting);
       assert.ok(inEditor(m), `${label}: the editor`);
-      assert.match(shot()[0], /^file \d+/, `${label}: the text`);
+      assert.match(left()[0], /^file \d+/, `${label}: the text`);
       if (height > 4) assert.ok(shot().slice(4).every((l) => l === ""), `${label}: nothing below its rows`);
       key(`${label} left`, KEY.ESC);
     }

@@ -383,6 +383,9 @@ export function protect(m, d) {
   settle(m);
 }
 
+/** Note K's text in M's image. */
+const notes = (m, k) => String.fromCharCode(...Array.from({ length: 10 }, (_, i) => m.read(tcSym("NOTES") + 10 * k + i))).trim();
+
 /** A row of the bottom line: a note, then any batch count at the right. */
 export const noteRow = (text, count = "") => ` ${text.padEnd(10)}`.padEnd(20 - count.length) + count;
 
@@ -422,10 +425,35 @@ function volLabel(m, n, active, term) {
  * tall panel the row above the bottom one is blank and the bottom row holds
  * the volumes, or a note when one shows: NOTE, or the one Shown names.
  * On the LCD the bottom row holds the volumes only when the orientation
- * shows, or the note.
+ * shows, or the note. A display of 40 columns or more shows both panels at
+ * columns(m), "-" for the cursor of the one not active, each with its own
+ * volume on the bottom row and a note on the active one's.
  */
 export function panelRows(m, note) {
-  const n = m.read(tcSym("ACTIVE"));
+  const active = m.read(tcSym("ACTIVE"));
+  const at = columns(m);
+  if (at.length === 1) return onePanel(m, active, note);
+  const [left, right] = [0, 1].map((n) => {
+    const out = onePanel(m, n, n === active ? note : "", n === active ? ">" : "-");
+    if (n !== active || (note === undefined && m.read(tcSym("SHOWN")) < tcSym("NREAD"))) out[out.length - 1] = volLabel(m, n, n === active, true);
+    return out;
+  });
+  return left.map((l, r) => (" ".repeat(at[0]) + l.padEnd(at[1] - at[0]) + right[r]).trimEnd());
+}
+
+/** The first column of each panel M's display shows, from its own width. */
+export function columns(m) {
+  if (m.read(tcSym("TERM")) === 0) return [0];
+  return { 40: [0, 20], 80: [10, 50] }[m.read(m.sym("VWID"))] ?? [0];
+}
+
+/** Panel N's 20 columns of the screen's ROWS, trimmed at the right. */
+export function pane(m, rows, n) {
+  const at = columns(m), c = at[n] ?? at[0];
+  return rows.map((l) => l.slice(c, c + 20).trimEnd());
+}
+
+function onePanel(m, n, note, pointer = ">") {
   const term = m.read(tcSym("TERM")) !== 0;
   const height = m.read(tcSym("HEIGHT"));
   const page = height === 4 ? 4 : height - 2;
@@ -434,17 +462,17 @@ export function panelRows(m, note) {
   const row = (i) => {
     if (i >= list.length) return "";
     const cur = i === cursor, mark = marked.has(i);
-    const lead = term ? (cur && mark ? ">*" : cur ? ">" : mark ? "*" : " ") : cur && mark ? "*" : cur ? ">" : mark ? "+" : " ";
+    const lead = term ? (cur && mark ? `${pointer}*` : cur ? pointer : mark ? "*" : " ") : cur && mark ? "*" : cur ? ">" : mark ? "+" : " ";
     const r = recs[i];
     const size = r < 7813 ? String(r * 128) : `${Math.ceil(r / 8)}K`;
     return `${lead}${list[i]}`.padEnd(20 - size.length) + size;
   };
   const out = Array.from({ length: page }, (_, r) => row(top + r));
+  if (!list.length) out[0] = noteRow(notes(m, m.read(tcSym(n ? "PAN1" : "PAN0") + tcSym("PSCN"))));
   const left = volLabel(m, 0, n === 0, term), right = volLabel(m, 1, n === 1, term);
   const vols = left + right.padStart(20 - left.length);
   const shown = m.read(tcSym("SHOWN"));
-  const at = tcSym("NOTES") + 10 * shown;
-  if (note === undefined && shown >= tcSym("NREAD")) note = noteRow(String.fromCharCode(...Array.from({ length: 10 }, (_, k) => m.read(at + k))).trim());
+  if (note === undefined && shown >= tcSym("NREAD")) note = noteRow(notes(m, shown));
   const bottom = note ?? vols;
   if (height === 4) {
     if (note !== undefined || shown === 1) out[3] = bottom;

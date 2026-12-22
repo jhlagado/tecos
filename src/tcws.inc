@@ -117,7 +117,8 @@ Page      EQU   LastB+1
 
 ; The panel being drawn: its cursor's
 ; band and Shown, or 0 for the panel
-; not active.
+; not active. OutCol is the column its
+; rows go to.
 
 NewB      EQU   Page+1
 NoteNo    EQU   NewB+1
@@ -127,7 +128,8 @@ NoteNo    EQU   NewB+1
 ; TN_ROW on the GLCD or the VDP, in
 ; test/tc-term.test.mjs's tour.
 
-EdMode    EQU   NoteNo+1
+OutCol    EQU   NoteNo+1
+EdMode    EQU   OutCol+1
 Dirty     EQU   EdMode+1
 Vert      EQU   Dirty+1
 Eol       EQU   Vert+1

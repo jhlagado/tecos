@@ -1,7 +1,77 @@
-; The panel in bands, included by
-; tc.asm. Height says the panel's
-; rows: 4 on the LCD, the display's
-; rows in whole bands on a terminal.
+; The panels in bands, included by
+; tc.asm. Height says a panel's rows: 4
+; on the LCD, the display's rows in
+; whole bands on a terminal. A display
+; of 40 columns or more shows both
+; panels, each of 20 columns in the
+; middle of its half, and Pan1's PCOL
+; is 0 on any other.
+
+; Each panel's first column, from the
+; display's width.
+
+cols:
+  ld a,(Size)
+  sub 40
+  ret c          ; both 0: one panel
+  rrca
+  rrca           ; 0 of 40, 10 of 80
+  ld (Pan0+PCOL),a
+  ld b,a
+  ld a,(Size)
+  rrca           ; half the width on
+  add a,b
+  ld (Pan1+PCOL),a
+  ret
+
+; At the start, with both shown, the
+; panel not active is read too, after
+; the active one is drawn. IX: the
+; active panel.
+
+readTwo:
+  ld a,(Pan1+PCOL)
+  or a
+  ret z          ; one panel
+  call draw
+  call other
+  call scan
+  jp act
+
+; Tab, Left and Right.
+
+tabKey:
+  ld a,(Active)
+  xor 1          ; the other one
+  jr goPan
+
+leftKey:
+  xor a          ; the left panel
+  jr goPan
+
+rightKey:
+  ld a,1         ; the right panel
+
+; Pick panel A with the marks on both
+; panels changed: each sends its
+; cursor's band and its last. A panel
+; that takes the other's place on the
+; display sends them all.
+
+goPan:
+  ld c,a
+  ld a,(Pan1+PCOL)
+  or a
+  ld a,(LastB)
+  jr nz,.set
+  ld a,$FE
+
+.set:
+  inc a
+  ld (Pan0+PBND),a
+  ld (Pan1+PBND),a
+  ld a,c
+  jp pick
 
 ; Build the panel in Scr four rows at
 ; a time and send each band down the
@@ -11,11 +81,34 @@
 ; Only the bands of the cursor as it
 ; was and as it is go, unless the top
 ; moved, a note shows or the panel is
-; stale.
+; stale. The panel not active goes
+; first, and only when its PBND is odd.
+; Its cursor shows as "-".
 
 draw:
+  ld a,(Pan1+PCOL)
+  or a
+  jr z,.one      ; one panel
+  call other
+  bit 0,(ix+PBND)
+  jr z,.act      ; nothing changed
+  ld a,'-'
+  ld (PanCh),a   ; its cursor
+  xor a          ; no note there
+  call .pan
+  ld a,'>'
+  ld (PanCh),a
+
+.act:
+  call act
+
+.one:
   ld a,(Shown)
+
+.pan:
   ld (NoteNo),a
+  cp NREAD
+  call nc,stale  ; a note: every band
   call panLd     ; HL cursor, BC top
   sbc hl,bc      ; NC from panLd
   ld a,l
@@ -27,9 +120,6 @@ draw:
   call nz,stale  ; the top moved
   ld (ix+PLTOP),c
   ld (ix+PLTOP+1),b
-  ld a,(NoteNo)
-  cp NREAD
-  call nc,stale  ; a note: every band
   ld h,b
   ld l,c         ; HL: the top file
   xor a          ; band 0
@@ -112,7 +202,7 @@ draw:
 .ori:
   ld hl,LastB
   or (hl)        ; always when tall
-  call nz,orient
+  call nz,volRow1
 
 .send:
   ld a,(Band)
@@ -146,3 +236,18 @@ draw:
 stale:
   ld (ix+PBND),$FF
   ret
+
+; The bottom row: both volumes, or with
+; both panels shown IX's own, with an
+; arrow when it is active.
+
+volRow1:
+  ld a,(Pan1+PCOL)
+  or a
+  jp z,orient
+  push ix
+  pop hl
+  ld de,Scr+60
+  ld a,(PanCh)
+  cp '>'
+  jp volArr
