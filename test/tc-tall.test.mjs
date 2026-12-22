@@ -148,11 +148,11 @@ for (const [what, opts, screen, lines] of CONSOLES) {
 
     const fig = timed(m, page, waiting, (label) => check(label));
     at("after the timed keys", 1 + page, 2 * page);
-    const s = mine();
-    assert.match(s[0], new RegExp(`^ ${name(1 + page)}`), "the first file row after Tab back");
+    const s = mine(), gut = height === 4 ? 1 : 2; // the cells before a name
+    assert.match(s[0], new RegExp(`^ {${gut}}${name(1 + page)}`), "the first file row after Tab back");
     // On the LCD the volumes cover the fourth row after Tab.
     const last = height === 4 ? 2 : page - 1;
-    assert.match(s[last], new RegExp(`^[ >]${name(1 + page + last)}`), "the last file row after Tab back");
+    assert.match(s[last], new RegExp(`^[ >] {${gut - 1}}${name(1 + page + last)}`), "the last file row after Tab back");
     if (height > 4) assert.match(shot()[height - 1], /^ +A:SYSTEM +>B:WORK$/, "the volumes on the bottom row");
 
     // Page Up and the edges of the list.
@@ -162,7 +162,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     at("Home", 0, 0);
     key("End", KEY.RIGHT, KEY.CTRL);
     at("End", 60 - page, 59);
-    assert.match(mine()[page - 1], /^>F59\.TXT/, "the last file on the last file row");
+    assert.match(mine()[page - 1], height === 4 ? /^>F59\.TXT/ : /^> F59\.TXT/, "the last file on the last file row");
     key("Home again", KEY.LEFT, KEY.CTRL);
 
     // A Shift range from row 2 across the first band's edge, and back one.
@@ -172,7 +172,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     const t = height === 4 ? 2 : 0;
     at("the range", t, 5);
     assert.match(mine()[5 - t], height === 4 ? /^\*F05\.TXT/ : /^>\*F05\.TXT/, "the cursor on a marked file");
-    assert.match(mine()[2 - t], /^[*+]F02\.TXT/, "the range's first");
+    assert.match(mine()[2 - t], height === 4 ? /^\+F02\.TXT/ : /^ \*F02\.TXT/, "the range's first");
     key("Shift+Up", KEY.UP, KEY.SHIFT);
     key("Space on F04", KEY.SPACE);
     key("Escape", KEY.ESC);

@@ -14,8 +14,8 @@ On the GLCD and the VDP at 32 columns, Commander shows one tall panel
 of 20-column rows down the left of the display: 8 rows on the GLCD and
 24 on the VDP. The files fill every row but the last two. The bottom row
 always shows both volumes, with `>` on the active one, or a note after
-an operation. The cursor shows as `>`, a mark as `*` and a marked file
-under the cursor as `>*`. Questions, prompts, the volume picker, Help,
+an operation. The first column holds `>` at the cursor, the second `*`
+for a marked file, and every name starts in the third. Questions, prompts, the volume picker, Help,
 the viewer and the editor use the top four rows, as on the LCD, and the
 whole panel returns when they close.
 

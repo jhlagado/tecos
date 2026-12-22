@@ -421,8 +421,8 @@ function volLabel(m, n, active, term) {
  * The browser's panel as M's display should show it, row by row with
  * trailing spaces trimmed: Height rows on a terminal, the LCD's four with
  * its glyphs as rows() names them. File rows from the active panel's top,
- * the cursor ">" and a mark "*" ("+" on the LCD), both as ">*" on a
- * terminal with the name one cell on, the size ending in column 19. On a
+ * the cursor ">" and a mark "*" ("+" on the LCD), on a terminal in a
+ * column each with the name from column 2, the size ending in column 19. On a
  * tall panel the row above the bottom one is blank and the bottom row holds
  * the volumes, or a note when one shows: NOTE, or the one Shown names.
  * On the LCD the bottom row holds the volumes only when the orientation
@@ -463,7 +463,7 @@ function onePanel(m, n, note, pointer = ">") {
   const row = (i) => {
     if (i >= list.length) return "";
     const cur = i === cursor, mark = marked.has(i);
-    const lead = term ? (cur && mark ? `${pointer}*` : cur ? pointer : mark ? "*" : " ") : cur && mark ? "*" : cur ? ">" : mark ? "+" : " ";
+    const lead = term ? (cur ? pointer : " ") + (mark ? "*" : " ") : cur && mark ? "*" : cur ? ">" : mark ? "+" : " ";
     const r = recs[i];
     const size = r < 7813 ? String(r * 128) : `${Math.ceil(r / 8)}K`;
     return `${lead}${list[i]}`.padEnd(20 - size.length) + size;

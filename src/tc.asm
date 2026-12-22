@@ -1045,10 +1045,13 @@ less4:
   ld hl,0
   ret
 
-; Row DE for file HL of IX's panel: one
-; marker, NAME.EXT in twelve cells, a
-; gap and the size in six. A row past
-; the last file stays blank.
+; Row DE for file HL of IX's panel, in
+; blank cells: on the LCD one marker,
+; NAME.EXT in twelve cells, a gap and
+; the size in six. On a terminal the
+; cursor and the mark have a cell each
+; and the name's end meets the size. A
+; row past the last file stays blank.
 
 drawRow:
   ld (RowPtr),de
@@ -1077,24 +1080,25 @@ drawRow:
   set 2,c        ; the triangle, 4 or 6
 
 .cell:
-  ld a,c
-  or a
-  jr nz,.put
-  ld a,SPACE
-
-.put:
   ld hl,(RowPtr)
-  cp 6
-  jr nz,.one     ; not both
-  call isTerm
-  ld a,6
-  jr z,.one      ; the LCD's glyph
-  ld (hl),4
+  ld a,(Term)
+  or a
+  jr z,.one      ; the LCD's one cell
+  bit 2,c
+  jr z,.star
+  ld (hl),4      ; the cursor's cell
+  res 2,c
+
+.star:
   inc hl
-  ld a,2         ; > then *
 
 .one:
+  ld a,c
+  or a
+  jr z,.name     ; left a space
   ld (hl),a
+
+.name:
   inc hl
   ex (sp),hl     ; keep the name cells
   call entAddr   ; HL: the file's entry
