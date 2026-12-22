@@ -94,7 +94,6 @@ doDs:
   inc hl         ; HL moves to the next
                  ; item.
   push bc
-  call tsS
   call exprCon
   call tsD1
   ld a,b
@@ -225,7 +224,6 @@ modu16:
 ; a space, by its page.
 
 con0:
-  call tsS
   call exprCon
   jp tsD0
 
@@ -277,9 +275,8 @@ doDb:
 .value:
   call waitData  ; Each value occupies
                  ; one byte.
-  call tsS
   call expr      ; A value item.
-  call tsE
+  call tsOff
   push hl        ; HL is kept while the
                  ; field is made.
   bit 7,b        ; Bit 7 of the kind: a
@@ -333,10 +330,9 @@ doDw:
                  ; are data.
   call roomQ     ; A long line needs
                  ; room item by item.
-  call tsS
   call expr      ; Each value of the
                  ; list in turn.
-  call tsE
+  call tsOff
   push hl
   bit 7,b        ; Bit 7 of the kind: a
                  ; forward reference.

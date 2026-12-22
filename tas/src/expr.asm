@@ -15,12 +15,17 @@
 ; and FADD.
 
 expr:
-  xor a          ; FSYM stays zero until
-                 ; a forward symbol.
+  ld (SPS),hl
+  ld de,0
+  ld (TADD),de
+  ld (TFORM),de  ; Clear TSUB too.
+  xor a
+  ld (TSYM+1),a
   ld (FSYM+1),a  ; Only its high byte
                  ; needs clearing.
   call eval      ; A is 0, the lowest
                  ; level: all operators.
+  ld (SPE),hl
   bit 7,b        ; Bit 7 of the kind
                  ; marks a forward
                  ; value.
@@ -144,6 +149,7 @@ eval:
   push bc
   push af        ; The operator's number
                  ; waits on top.
+  call capOp
   ld a,(OPLV)
   call eval      ; The right side, at
                  ; this operator's
@@ -307,6 +313,7 @@ unary:
   cp '~'
   jr nz,primary  ; Anything else starts
                  ; a value.
+  call capText
   call .arg      ; Complement all 24
                  ; bits.
 
@@ -326,12 +333,14 @@ unary:
                  ; complement.
 
 .plus:
+  call capText
   inc hl
   jr unary       ; Loop rather than
                  ; recurse: no stack is
                  ; used.
 
 .minus:
+  call capNeg
   call .arg      ; Negate all 24 bits:
   ld a,d         ; less one, then the
   or e           ; complement. There is
@@ -402,8 +411,8 @@ primary:
   xor a          ; A global name, read
   call getNmA    ; folded and hashed.
   ld bc,(NAMEAT)
-  call fnQ       ; Same spelling test
-  cp TFN         ; as a debug field.
+  call fnQ       ; LOW or HIGH with a
+                 ; following bracket.
   jp nz,symVal
   ld a,(NAMLEN)
   ld b,VK_LOW
@@ -412,6 +421,9 @@ primary:
   ld b,VK_HI
 
 .func:
+  ld a,(TFORM)   ; A nested function
+  or a           ; after an operator
+  call nz,capText   ; needs full text.
   call skipB     ; fnQ saw the bracket.
   inc hl         ; HL moves inside the
                  ; bracket.
@@ -422,6 +434,9 @@ primary:
                  ; the argument.
   call closeP    ; Its bracket must
                  ; close.
+  pop af
+  push af
+  call capFn
   pop af         ; A is the transform,
                  ; popped from B.
   bit 7,b        ; A forward argument
@@ -491,6 +506,7 @@ primary:
   ret
 
 .paren:
+  call capText
   inc hl         ; HL moves inside the
                  ; bracket.
   call eval0
@@ -517,6 +533,7 @@ primary:
   or a
   jr nz,.hex     ; A name byte: $ is a
                  ; hex prefix.
+  call capText
   call here      ; $ is relocatable.
 
 ; B of VK_REL, C of 0.
@@ -524,36 +541,16 @@ primary:
   ld bc,VK_REL*256
   ret
 
-.hex:
-  ld c,16        ; Hexadecimal digits
-                 ; after the $.
-  jr .digits
-
 .binary:
   inc hl
-  ld a,(hl)      ; A % where a value
-                 ; goes must be binary.
+  ld a,(hl)
   and $FE
   cp '0'
   jp nz,erExpr
-  ld c,2         ; Base 2 from here.
 
-.digits:
-  call digits    ; Prefixed digits must
-                 ; end the name run.
-
-; BC is the class table entry for
-; this byte.
-
-  ld b,HIGH(CLS)
-  ld c,(hl)
-  ld a,(bc)
-  or a           ; A letter after digits
-                 ; is an error.
-  jp nz,erNum
-  ld bc,0        ; Absolute, top byte
-                 ; zero.
-  ret
+.hex:
+  dec hl         ; Include the prefix.
+  jp number
 
 ; closeP requires a closing bracket,
 ; then passes it.
@@ -581,6 +578,12 @@ symVal:
   push hl
   call lookup    ; Makes the record at
                  ; first mention.
+  ld (TSYM),hl   ; Keep this lookup.
+  ld de,(NAMEAT)
+  ld (TREF),de
+  push af
+  call capName
+  pop af
   bit 7,a        ; Bit 7 of the flags:
                  ; defined.
   jr z,.fwd

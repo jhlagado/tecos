@@ -75,16 +75,26 @@ opParen:
                  ; the value.
   jp closeP      ; It must close.
 
-; exprSp reads an expression into C:DE,
-; keeping where its text starts and
-; ends, for the debug fields.
+; Save the field until the selected
+; form gives its kind and offset.
+; EXX keeps the parsed value and HL.
 
 exprSp:
-  ld (ix+OSPS),l
-  ld (ix+OSPS+1),h
   call expr
-  ld (ix+OSPE),l
-  ld (ix+OSPE+1),h
+  exx
+  call capPtr
+  ex de,hl
+  ld hl,SPS
+  ldir
+  exx
+  ret
+
+capPtr:
+  push ix
+  pop hl
+  ld bc,OCAP
+  add hl,bc
+  ld bc,CAPLEN
   ret
 
 ; setVal stores kind A and the value
@@ -157,13 +167,13 @@ indir:
   cp ')'
   jr z,.bare     ; (IX) has no
                  ; displacement.
-  cp '+'         ; Is it a sign?
-  jr z,.dsp      ; The expression starts
-                 ; on the sign.
-  cp '-'         ; Must be + or -.
+  cp '-'
+  jr z,.signed
+  cp '+'
   jp nz,erExpr
+  inc hl         ; Drop the index +.
 
-.dsp:
+.signed:
   call exprSp    ; The value, in C:DE.
   ld a,K_R8      ; Still a byte operand.
   jr setVal      ; The record now holds

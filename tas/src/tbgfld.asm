@@ -3,11 +3,6 @@
 ; they were written, then the names and
 ; labels once all is assembled.
 
-; The hooks that give a field's text.
-; tsS notes HL its start; tsE notes HL
-; its end and the field's offset in the
-; statement. Both keep all registers.
-
 ; staOff gives HL the cursor's offset
 ; from the statement's start. Changes
 ; DE.
@@ -19,13 +14,6 @@ staOff:
   or a
   sbc hl,de
   ret
-
-tsS:
-  ld (SPS),hl
-  ret
-
-tsE:
-  ld (SPE),hl
 
 ; tsOff notes the field's offset: the
 ; cursor's address less the statement's.
@@ -67,17 +55,10 @@ tsItem:
 
 tsD1:
   ld a,1
-  jr tsD
+  jr tsF0
 
 tsD0:
   xor a
-
-tsD:
-  ld (SPE),hl
-
-; tsF0 writes a directive's operand A, 0
-; or 1, as a field of kind 0. Keeps BC,
-; DE and HL.
 
 tsF0:
   ld (FLDOFF),a
@@ -118,143 +99,94 @@ tsIns:
   ret nz
 
 .span:
-  push hl
-  ld l,(ix+OSPS)
-  ld h,(ix+OSPS+1)
-  ld (SPS),hl
-  ld l,(ix+OSPE)
-  ld h,(ix+OSPE+1)
-  ld (SPE),hl
-  pop hl
+  exx
+  call capPtr
+  ld de,SPS
+  ldir
+  exx
   call tsOff
-  ld (FKIND),a
+  jr tsItem
 
-; tsFld writes the field of kind FKIND
-; at offset FLDOFF, its text from SPS to
-; SPE. Keeps all registers.
+; The parser starts with a number.
+; A single minus may precede it.
+; Anything more needs expression text.
+
+capName:
+  ld a,FM_NAME
+  jr capFirst
+
+capNeg:
+  ld a,$10
+
+capFirst:
+  ex af,af'
+  ld a,(TFORM)
+  or a
+  jr nz,capText
+  ex af,af'
+  jr capSet
+
+; A binary operator only stays compact
+; for a name followed by + or -.
+; A second name or operator forces text.
+
+capOp:
+  sub 5
+  cp 2
+  jr nc,capText
+  ld (TSUB),a
+  ld a,(TFORM)
+  dec a
+  jr nz,capText
+  ld a,FM_ADD
+  jr capSet
+
+; At the closing bracket only a name
+; or name with addend can stay compact.
+
+capFn:
+  ex af,af'
+  ld a,(TFORM)
+  dec a
+  cp 2
+  jr nc,capText
+  ex af,af'
+  cp VK_LOW
+  ld a,FM_LOW
+  jr z,capSet
+  inc a
+  jr capSet
+
+capText:
+  ld a,FM_CON
+
+capSet:
+  ld (TFORM),a
+  ret
+
+; Use the saved value or reference.
+; Only general expressions need text.
 
 tsFld:
   push af
   push bc
   push de
   push hl
-  ld hl,(SPS)    ; Blanks at its end go.
-  ld de,(SPE)
-  call trimR
-  ld (TKEND),de  ; Hold the end byte so
-  ld a,(de)      ; a zero stops scans.
-  push de
-  push af
-  xor a
-  ld (de),a
   call .work
-  pop af
-  pop de
-  ld (de),a
-  jp popRet      ; The registers back.
+  jp popRet
 
 .work:
-  ld a,(FKIND)   ; A displacement's +
-                 ; goes.
-  cp 4
-  jr nz,.start
-  ld a,(hl)
-  cp '+'
-  jr nz,.start
-  inc hl
-
-.start:
-  ld (TKBEG),hl
-
-; Read simple fields in source order.
-; Only a general expression needs
-; another pass over the tokens.
-
-  call tok
-  ld e,0
-  cp TNUM
-  jr z,.num
-  cp '-'
-  jr nz,.ref
-  inc e
-  call tok
-  cp TNUM
-  jr nz,.expr
-
-.num:
-  push hl        ; Keep the digit end.
-  call skipB
-  pop hl
+  ld a,(TFORM)
+  cp FM_CON
+  jp z,fdExpr
+  ld de,(TADD)
+  ld c,a
+  and $0F
+  jr z,fdNum
+  ld a,(TSUB)
   or a
-  jp z,fdNum
-
-.expr:
-  jp fdExpr
-
-.ref:
-  ld e,FM_ADD
-  cp TNAME
-  jr z,.name
-  cp TFN
-  jr nz,.expr
-  ld a,l         ; LOW has 3 letters.
-  sub c
-  ld e,a         ; FM_LOW=3, HIGH=4.
-  call tok       ; fnQ saw the '('.
-  call tok
-  cp TNAME
-  jr nz,.expr
-
-.name:
-  ld (TREF),bc
-  ld bc,0
-  ld (TADD),bc
-  call tok
-  cp '+'
-  jr z,.sign
-  cp '-'
-  jr nz,.end
-
-.sign:
-  ld d,a
-  call tok
-  cp TNUM
-  jr nz,.expr
-  push de
-  push hl
-  call numVal
-  ld (THEX),a    ; Style 1 means hex.
-  pop hl
-  pop bc
-  ld a,b
-  cp '-'
-  call z,negDE
-  ld (TADD),de
-  ld e,c
-  call tok
-
-.end:
-  ld d,a
-  ld a,e
-  cp FM_ADD
-  ld a,d
-  jr z,.plain
-  cp ')'
-  jr nz,.expr
-  call skipB
-  or a
-  jr nz,.expr
-  ld a,e
-  jr fdAdd
-
-.plain:
-  or a
-  jr nz,.expr
-  ld hl,(TADD)
-  ld a,h
-  or l
-  jp z,fdName
-  ld a,e
+  call nz,negDE
+  ld a,c
   jr fdAdd
 
 ; fdHead adds the field's offset and its
@@ -277,22 +209,16 @@ fdHd:
   ld a,b
   jp fdByte
 
-; fdNum adds the number from BC to HL,
-; after a minus if E is 1: its style,
-; and its value in a directive. A
-; displacement's is left to the image.
+; A displacement is in the image.
+; C holds the optional minus bit.
 
 fdNum:
   ld a,(FKIND)
   cp 4
   ret z
-  push de
-  push bc
-  xor a          ; FM_NUM.
+  xor a
   call fdHead
-  pop bc
-  call numVal
-  pop bc         ; C: the minus.
+  ld a,(THEX)
   ld b,a         ; B: the style.
   ld a,(FKIND)   ; Wide only in a
                  ; directive.
@@ -313,17 +239,13 @@ fdNum:
   set 5,b
 
 .minus:
-  bit 0,c
-  jr z,.put
-  set 4,b
-
-.put:
   ld a,b
+  or c           ; Bit 4 for a minus.
   call fdByte
   ld a,(FKIND)
   or a
   ret nz
-  bit 0,c
+  bit 4,c
   call nz,negDE
 
 .word:
@@ -341,49 +263,42 @@ negDE:
   ld d,a
   ret
 
-; Emit TREF alone or with an addend.
-; A nonzero hex addend sets bit 7.
-
-fdName:
-  ld a,FM_NAME
-  call fdHead
-  jr refTok
+; Only nonzero hex addends set bit 7.
+; NAME+0 is a plain name.
 
 fdAdd:
   ld b,a
-  ld hl,(TADD)
-  ld a,h
-  or l
-  jr z,.head
+  ld a,d
+  or e
+  jr nz,.style
+  ld a,b
+  cp FM_ADD
+  jr nz,.head
+  dec b
+  jr .head
+
+.style:
   ld a,(THEX)
   dec a
   jr nz,.head
   set 7,b
 
 .head:
+  push de
   ld a,b
+  push af
   call fdHead
   call refTok
-  ld hl,(TADD)
+  pop af
+  pop hl
+  cp FM_NAME
+  ret z
   jp fdWord
 
-; Resolve the original spelling.
-
 refTok:
-  ld hl,(TREF)
-  ld a,(hl)
-  cp '.'
-  ld a,0
-  jr nz,.find
-  inc hl
-  inc a
-
-.find:
-  push hl
-  call getNmA
-  call lookup
-  pop de         ; The reference, to the
-  call refOf     ; fields.
+  ld hl,(TSYM)
+  ld de,(TREF)
+  call refOf     ; Use original case.
   push af
   ld h,b
   ld l,c
@@ -397,22 +312,29 @@ refTok:
 ; unless a quote or \ is in it.
 
 fdExpr:
-  ld hl,(TKBEG)
-
-.names:
-  call tok
-  jr z,.const
-  cp TNAME
-  jr nz,.names
-  ld a,FM_EXP
-  jr .form
-
-.const:
+  ld a,(TSYM+1)
+  or a
   ld a,FM_CON
+  jr z,.form
+  inc a
 
 .form:
   call fdHead
-  ld hl,(TKBEG)
+  ld hl,(SPS)
+  ld de,(SPE)
+  call trimR
+  ld a,(de)
+  push de
+  push af
+  xor a
+  ld (de),a
+  call .write
+  pop af
+  pop de
+  ld (de),a
+  ret
+
+.write:
   call skipB     ; Blanks at its start
   push hl        ; go.
 
@@ -428,56 +350,102 @@ fdExpr:
 
 .raw:
   pop hl
-  ld de,(TKEND)
   jp fdText
 
 .norm:
   pop hl
   push hl
-  ld hl,(FLDP)   ; The count goes here.
+  ld hl,(FLDP)
   ex (sp),hl
   xor a
-  call fdByte
-  ld (TPREV),a
+  call fdByte    ; Reserve the length.
 
-.tok:
-  call tok
-  jr z,.done
-  push hl
-  ld e,a
-  ld a,(TPREV)   ; A blank either side
-                 ; of %, and between
-                 ; words.
+; The parser has checked the grammar.
+; Only remainder needs separating
+; blanks. A quoted or escaped source
+; took the raw path above.
+
+.next:
+  call skipB
   or a
-  jr z,.text
+  jp z,.done
+  ld b,h
+  ld c,l
+  inc hl
+  cp $27
+  jr z,.char
   cp '%'
-  jr z,.blank
-  ld d,a
-  ld a,e
-  cp '%'
-  jr z,.blank
-  ld a,d
-  cp TNAME
-  jr c,.text
-  ld a,e
-  cp TNAME
-  jr c,.text
+  jr z,.pct
+  cp '$'
+  jr z,.dollar
+  cp '.'
+  jr z,.name
+  ld d,HIGH(CLS)
+  ld e,a
+  ld a,(de)
+  or a
+  jr z,.punct
+  cp 'A'
+  jr nc,.name
+  jr .num
 
-.blank:
+.punct:
+  ld a,e
+
+.one:
+  call fdByte
+  jr .next
+
+.pct:
+  ld a,(hl)
+  and $FE
+  cp '0'
+  jr z,.num
   ld a,' '
   call fdByte
+  ld a,'%'
+  call fdByte
+  ld a,' '
+  jr .one
 
-.text:
-  ld a,e
-  ld (TPREV),a
-  pop hl
+.dollar:
+  ld a,(hl)
+  call hexDig
+  ld a,'$'
+  jr nc,.one
+
+.num:
+  dec hl
+  call number
   push hl
-  cp TNUM
-  jr z,.num
-  ld d,$FF       ; As written,
-  cp TFN
-  jr nz,.copy
-  ld d,$DF       ; or in capitals.
+  ld a,(THEX)
+  call fdNumT
+  pop hl
+  jr .next
+
+.char:
+  inc hl         ; Plain printable
+  inc hl         ; character and '.
+  jr .plain
+
+.name:
+  ld d,HIGH(CLS)
+
+.run:
+  ld e,(hl)
+  ld a,(de)
+  or a
+  jr z,.end
+  inc hl
+  jr .run
+
+.end:
+  call fnQ
+  ld d,$DF       ; Uppercase functions.
+  jr z,.copy
+
+.plain:
+  ld d,$FF
 
 .copy:
   ld a,(bc)
@@ -490,18 +458,10 @@ fdExpr:
   ld a,b
   cp h
   jr nz,.copy
-  jr .next
-
-.num:
-  call numVal
-  call fdNumT
-
-.next:
-  pop hl
-  jr .tok
+  jp .next
 
 .done:
-  pop de         ; Its count.
+  pop de
   ld hl,(FLDP)
   scf
   sbc hl,de
@@ -512,70 +472,14 @@ fdExpr:
 ; fdNumT adds number DE of kind A as an
 ; expression has it: hex in two digits
 ; or four, binary in eight or sixteen,
-; decimal, or a character.
+; or decimal.
 
 fdNumT:
   or a
   jr z,.dec
   dec a
   jr z,.hex
-  dec a
-  jr z,.bin
-  ld a,$27       ; A character.
-  call fdByte
-  ld a,e
-  cp $27
-  jr z,.esc
-  cp '\\'
-  jr z,.esc
-  cp ' '
-  jr c,.named
-  cp 127
-  jr c,.plain
-
-.named:
-  ld hl,ESCTAB   ; Its selector, from
-  ld b,4         ; the first four pairs,
-                 ; or \xHH.
-
-.find:
-  ld d,(hl)
-  inc hl
-  ld a,(hl)
-  inc hl
-  cp e
-  jr z,.sel
-  djnz .find
-  jr .x
-
-.sel:
-  ld e,d
-
-.esc:
-  ld a,'\\'
-  call fdByte
-  ld a,e
-
-.plain:
-  call fdByte
-
-.close:
-  ld a,$27
-  jp fdByte
-
-.x:
-  ld a,'\\'
-  call fdByte
-  ld a,'x'
-  call fdByte
-  ld a,e
-  call fdHex
-  ld hl,(FLDP)   ; In small letters.
-  dec hl
-  set 5,(hl)
-  dec hl
-  set 5,(hl)
-  jr .close
+  jr .bin
 
 .dec:
   ex de,hl
@@ -586,12 +490,7 @@ fdNumT:
   call fdByte
   ld a,(NDIG)
   cp 3
-  jr nc,.h4
-  ld a,d
-  or a
-  jr z,.h2
-
-.h4:
+  jr c,.h2
   ld a,d
   call fdHex
 
@@ -604,12 +503,7 @@ fdNumT:
   call fdByte
   ld a,(NDIG)
   cp 9
-  jr nc,.b16
-  ld a,d
-  or a
-  jr z,.b8
-
-.b16:
+  jr c,.b8
   ld a,d
   call fdBin
 
@@ -707,128 +601,11 @@ popRet:
   pop af
   ret
 
-; tok reads the token at HL, blanks
-; before it passed: A its kind, TNAME,
-; TFN or TNUM for a name, LOW or HIGH
-; before a bracket, or a number, or else
-; the character; BC its start, HL past
-; it. Z at the end (the zero sentinel
-; at TKEND). Keeps DE.
-
-tok:
-  call skipB
-  or a
-  ret z
-  ld b,h
-  ld c,l
-  inc hl
-  cp '.'
-  jr nz,.word
-  ld a,(hl)
-  call nmSt
-  jr c,.name
-  ld a,'.'
-  jr .one
-
-.word:
-  call nmSt
-  jr c,.name
-  cp '0'
-  jr c,.dollar
-  cp '9'+1
-  jr c,.run
-
-.dollar:
-  cp '$'
-  jr nz,.pct
-  ld a,(hl)
-  call hexDig
-  jr c,.run
-  ld a,'$'
-  jr .one
-
-.pct:
-  cp '%'
-  jr nz,.apos
-  ld a,(hl)
-  and $FE
-  cp '0'
-  jr z,.run
-  ld a,'%'
-  jr .one
-
-.apos:
-  cp $27
-  jr nz,.one
-  push hl        ; After a name's
-                 ; character, a plain '.
-  ld hl,(TKBEG)
-  or a
-  sbc hl,bc
-  pop hl
-  jr z,.lit
-  dec bc
-  ld a,(bc)
-  inc bc
-  call nmChr
-  ld a,$27
-  jr c,.one
-
-.lit:
-  ld a,(hl)      ; A character: ', one,
-                 ; \ and one, or \x and
-                 ; two; then '.
-  cp '\\'
-  ld a,2
-  jr nz,.skip
-  inc hl
-  ld a,(hl)
-  dec hl
-  cp 'x'
-  ld a,5
-  jr z,.skip
-  ld a,3
-
-.skip:
-  add a,l
-  ld l,a
-  adc a,h
-  sub l
-  ld h,a
-  jr .num
-
-.run:
-  ld a,(hl)
-  call nmChr
-  jr nc,.num
-  inc hl
-  jr .run
-
-.num:
-  ld a,TNUM
-  jr .one
-
-.name:
-  ld a,(hl)
-  call nmChr
-  jr nc,.fn
-  inc hl
-  jr .name
-
-.fn:
-  call fnQ
-
-.one:
-  or a
-  ret
-
-; fnQ gives A TFN if the name from BC to
-; HL is LOW or HIGH, a bracket next,
-; else TNAME. Keeps all registers but A.
+; Z for LOW or HIGH followed by a
+; bracket. Keep BC and HL, change DE.
 
 fnQ:
   push bc
-  push de
   push hl
   or a
   sbc hl,bc
@@ -857,46 +634,13 @@ fnQ:
   push hl
   call skipB
   cp '('
-  ld a,TFN
-  jr z,.out
 
 .no:
-  ld a,TNAME
-
-.out:
   pop hl
-  pop de
   pop bc
   ret
 
-; nmSt sets carry if A starts a name: a
-; letter or _. nmChr if A goes in one: a
-; digit too. Both keep A.
-
-nmChr:
-  push hl
-  ld h,HIGH(CLS)
-  ld l,a
-  ld a,(hl)
-  cp 1
-  jr nmEnd
-
-nmSt:
-  push hl
-  ld h,HIGH(CLS)
-  ld l,a
-  ld a,(hl)
-  cp 'A'
-
-nmEnd:
-  ccf
-  ld a,l
-  pop hl
-  ret
-
-; tsOrg0 starts the statement again at
-; the origin the first ORG gives. Keeps
-; all registers.
+; Restart the statement at its ORG.
 
 tsOrg0:
   push de

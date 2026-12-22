@@ -124,7 +124,6 @@ doEqu:
   call tsDef     ; HL is the name's
                  ; record.
   ex (sp),hl     ; The record waits; HL
-  call tsS       ; Its value's text.
                  ; is the source again.
   call expr
   call tsD0      ; C:DE and B are the

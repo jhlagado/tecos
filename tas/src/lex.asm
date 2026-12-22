@@ -84,75 +84,43 @@ getName:
   ld (NAMLEN),a
   ret
 
-; number reads a literal starting with a
-; digit. The whole run of
-; name characters is one token, and its
-; last character picks the base: H, B or
-; none. Returns DE, with BC 0 for an
-; absolute value that fits 16 bits.
+; Read a number including any prefix
+; or suffix. The converted digits must
+; end exactly at the suffix or end of
+; the token. Keep its style and width.
 
 number:
-  push hl
-
-; D keeps the class table's page.
-
+  ld b,h
+  ld c,l
+  inc hl
   ld d,HIGH(CLS)
 
 .run:
-  ld e,(hl)      ; Find the end of the
-                 ; run.
+  ld e,(hl)
   ld a,(de)
   or a
-  jr z,.end      ; The run ends at the
-                 ; first non-name byte.
+  jr z,.end
   inc hl
   jr .run
 
 .end:
-  pop bc         ; Start of the number.
   push hl
-  call numVal    ; Same conversion as
-  or a           ; for debug fields.
-  jr z,.check
-  inc hl         ; Past H or B.
-
-.check:
-  pop bc         ; Reject leftover text.
-  or a
-  sbc hl,bc
-  ld h,b
-  ld l,c
-  jp nz,erNum
-  ld bc,0
-  ret
-
-; BC to HL gives DE the value and A
-; the style (decimal, hex, binary or
-; character). NDIG counts digits.
-
-numVal:
   ld a,(bc)
-  cp $27
-  jr z,.char
   cp '$'
   jr z,.hex
   cp '%'
   jr z,.bin
-  dec hl         ; Its last: H, B or a
-                 ; digit.
+  dec hl
   ld a,(hl)
   or $20
-  ld d,1
-  ld e,16
+  ld de,$0110    ; Style 1, radix 16.
   cp 'h'
   jr z,.conv
-  inc d
-  ld e,2
+  ld de,$0202    ; Style 2, radix 2.
   cp 'b'
   jr z,.conv
   inc hl
-  ld d,0
-  ld e,10
+  ld de,10       ; Style 0, radix 10.
   jr .conv
 
 .hex:
@@ -165,7 +133,9 @@ numVal:
   ld de,$0202
 
 .conv:
-  push de
+  ld a,d
+  ld (THEX),a
+  push hl        ; End of digits.
   or a
   sbc hl,bc
   ld a,l
@@ -173,15 +143,16 @@ numVal:
   ld h,b
   ld l,c
   ld c,e
-  call digits    ; The value, in DE.
-  pop af         ; A: the kind.
-  ret
+  call digits
+  pop bc
+  or a
+  sbc hl,bc
+  pop hl         ; End of token.
+  jp nz,erNum
 
-.char:
-  ld h,b
-  ld l,c
-  call charLit
-  ld a,3
+capNum:
+  ld (TADD),de
+  ld bc,0
   ret
 
 ; digits reads digits at HL in radix C,
@@ -279,9 +250,9 @@ charLit:
                  ; apostrophe.
   cp $27
   jr nz,badStr
-  ld bc,0        ; Absolute, top byte
-                 ; zero.
-  ret
+  ld a,3         ; Character style.
+  ld (THEX),a
+  jp capNum
 
 ; escape decodes the selector at HL,
 ; just after a backslash, into A,

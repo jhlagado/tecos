@@ -309,17 +309,12 @@ OSYM      EQU   8
 
 OCOL      EQU   10
 
-; Where its value's text starts.
+; Expression capture follows the
+; machine value, copied as a block.
 
-OSPS      EQU   11
-
-; And where it ends.
-
-OSPE      EQU   13
-
-; An operand.
-
-OPSIZE    EQU   15
+OCAP      EQU   11
+CAPLEN    EQU   14
+OPSIZE    EQU   OCAP+CAPLEN
 
 ; No operand.
 
@@ -634,15 +629,7 @@ HASHMSK   EQU   127
 
 WORDCNT   EQU   23
 
-; The program file's token kinds: a
-; name, LOW or HIGH before a bracket,
-; and a number.
-
-TNAME     EQU   $80
-TFN       EQU   $81
-TNUM      EQU   $82
-
-; The forms of its fields.
+; Program file field forms.
 
 FM_NUM    EQU   0
 FM_NAME   EQU   1

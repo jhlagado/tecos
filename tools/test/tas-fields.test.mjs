@@ -57,3 +57,33 @@ test('shared forms retain every opcode and prefix', async () => {
     '0fed679037cbc0cb20cb28cb38a8'
   ].join(''));
 });
+
+test('index and immediate fields retain separate captures and general expressions keep their text', async () => {
+  const r = await build([
+    'Root: nop',
+    '.pr: ld (ix+low(.pr-1)),HIGH(rOoT+$0100)',
+    "  db low(Root+0),Root+low(1),- -1,7 % %11,' '+1,'\\n'+1",
+    ''
+  ].join('\n'));
+  assert.ifError(r.error);
+  assert.equal(r.bytes.toString('hex'), '00dd36000200010101210b');
+  const program = Buffer.from(sections(r.dbg).get(4));
+  assert.equal(program.toString('hex'), [
+    '0b0c000005542e41534d00072b0000000000030001052b000080',
+    '10000402430080ffff03b40040050001', // private displacement, mixed-case immediate
+    '3e0106003300000000',               // LOW(Root+0)
+    '01360b526f6f742b4c4f57283129',     // Root+LOW(1)
+    '0235032d2d31',                     // --1
+    '03350d37202520253030303030303131', // 7 % %00000011
+    '0435052720272b31053506275c6e272b31040d0000'
+  ].join(''));
+});
+
+test('alternating arithmetic destinations preserve carries, signs and forward addends', async () => {
+  const r = await build('  dw 3+4,8-11,9*256,-1000/7,-1000 % 7,7^3,1<<14,-16>>2\n  dw 1+Next,Next-1\nNext: ret\n');
+  assert.ifError(r.error);
+  assert.equal(r.bytes.toString('hex'), '0700fdff000972fffaff04000040fcff15011301c9');
+  for (const expr of ['2-Next', 'HIGH(Next)+1', 'Next*2', 'Next+Next', '1/0', '65535*129']) {
+    assert.ok((await build('  dw ' + expr + '\nNext: ret\n')).error, expr);
+  }
+});

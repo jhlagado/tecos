@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3300
+BSS0      EQU   $3100
 
 ; The class table: a page.
 
@@ -498,51 +498,27 @@ MKOFF     EQU   PCTL+1
 
 SPLP      EQU   MKOFF+1
 
-; A field's text.
+; A parsed field. The instruction
+; operands each keep one such block.
 
 SPS       EQU   SPLP+2
-
-; Its end.
-
 SPE       EQU   SPS+2
-
-; Its offset.
-
-FLDOFF    EQU   SPE+2
-
-; Its kind.
-
-FKIND     EQU   FLDOFF+1
-
-; The text being read.
-
-TKBEG     EQU   FKIND+1
-
-; Its end.
-
-TKEND     EQU   TKBEG+2
-
-; Simple reference and previous kind.
-
-TREF      EQU   TKEND+2
-
-TPREV     EQU   TREF+2
-
-; A constant added.
-
-TADD      EQU   TPREV+1
-
-; Addend style, 1 for hex.
-
+TSYM      EQU   SPE+2
+TREF      EQU   TSYM+2
+TADD      EQU   TREF+2
 THEX      EQU   TADD+2
-
-; A number's digits.
-
 NDIG      EQU   THEX+1
+TFORM     EQU   NDIG+1
+TSUB      EQU   TFORM+1
+
+; Offset and kind depend on encoding.
+
+FLDOFF    EQU   SPS+CAPLEN
+FKIND     EQU   FLDOFF+1
 
 ; The name record at a scope boundary.
 
-NMBUF     EQU   NDIG+1
+NMBUF     EQU   FKIND+1
 
 ; An include's path.
 
