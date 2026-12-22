@@ -267,6 +267,8 @@ A filename alone cannot establish which version survived.
   Repeat F8 only if you intend to remove the remaining entries.
 
 The read-back verify after a copy or save reads through the system's
-block cache, so it checks the file system's logic and not the card's
-media. These checks cannot guarantee recovery after a torn sector
+block cache of 30 blocks of 512 bytes. Most of the read-back comes from
+that cache, and only blocks of a larger file that have left it are read
+from the card, so the verify mainly checks the file system's logic and
+does not test the card's media. These checks cannot guarantee recovery after a torn sector
 write or physical power loss.
