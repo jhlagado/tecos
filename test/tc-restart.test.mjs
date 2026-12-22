@@ -1,7 +1,8 @@
 // Commander's restart vectors, RST 1 to RST 5. The start copies them from the
 // image to 0008h. A program may write there, and each way back into Commander
 // has to leave them right: a program that returns, one that ends through 0000h,
-// a service and a script that starts Commander again. Emulator evidence.
+// a service and a script that starts Commander again. RST 0, RST 6 and RST 7
+// are never written. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -42,7 +43,12 @@ test("the vectors are right at the start and after each way back into Commander"
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } },
     { geometry: "G1M", label: "WORK", mount: "B", files: { "B1.TXT": bytes(128), "B2.TXT": bytes(256), "WIPE.COM": wipe(0xc9), "WIPE0.COM": wipe(0xc3, 0, 0), "RES.SVC": await service("res"), "WIPES.CMD": script } },
   ]));
+  // The warm boot entry at 0000h, the debugger's RST 6 and the interrupt
+  // vector are not a program's to write.
+  const others = () => [slots(m, 0, 3), slots(m, 0x30, 8), slots(m, 0x38, 8)];
+  const before = others();
   launch(m);
+  assert.deepEqual(others(), before, "RST 0, RST 6 and RST 7 after the start");
   right(m, "the start");
   keys(m, "the start");
   for (const [file, wiped] of [["WIPE.COM", true], ["WIPE0.COM", true], ["RES.SVC", false], ["WIPES.CMD", true]]) {
@@ -61,8 +67,10 @@ test("the vectors are right at the start and after each way back into Commander"
     assert.equal(seen, wiped, `${file} wrote over them`);
     right(m, file);
     keys(m, file);
+    assert.deepEqual(others(), before, `${file}: RST 0, RST 6 and RST 7`);
   }
   quit(m);
   assert.deepEqual(slots(m), Array.from({ length: 0x28 }, (_, i) => (i % 8 === 7 ? 0xc9 : 0)), "their defaults after F10");
+  assert.deepEqual(others(), before, "RST 0, RST 6 and RST 7 after F10");
   assert.deepEqual(m.violations, []);
 });
