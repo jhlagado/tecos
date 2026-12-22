@@ -41,15 +41,8 @@ runKey:
   ld de,8
   add hl,de
   ld de,Nm
-  ld b,3
-
-.type:
-  ld a,(hl)
-  and $7F        ; no attribute bit
-  ld (de),a      ; Nm: the type
-  inc hl
-  inc de
-  djnz .type
+  ld bc,3
+  ldir           ; Nm: the type
   ld hl,Nm
   ld de,ComTx    ; to SvcTx
   ld c,3
@@ -192,10 +185,7 @@ runKey:
 ; hand the line over. Function 47
 ; returns only for a line it refuses.
 
-runGo:
-  ld a,(Inp)
-  cp 'D'
-  jr z,.end      ; a script: no TC
+  jr c,.end      ; a script: no TC
   ld a,'!'
   ld (de),a
   inc de
@@ -244,26 +234,21 @@ runPan:
 .empty:
   pop de
   ld a,'?'       ; select this panel
-  ld (de),a      ; without a file
-  inc de
-  ret
+  jr putA        ; without a file
 
 ; An explicitly named .CMD runs after
 ; the command line. Leave it without
 ; a TC return, as on a selected script.
-; HL is the first word. Keeps DE.
+; HL is the first word. CY: a .CMD.
+; Keeps DE.
 
 runType:
   ld b,0
 
 .word:
   ld a,(hl)
-  or a
-  jr z,.end
-  cp SPACE
-  jr z,.end
-  cp '!'
-  jr z,.end
+  cp '!'+1       ; the end, a space, !
+  jr c,.end
   cp '&'
   jr z,.end
   inc hl
@@ -271,35 +256,29 @@ runType:
   jr .word
 
 .end:
-  ld a,'M'
-  ld (Inp),a
-  ld a,b
-  cp 5           ; name and .CMD
-  ret c
+  ld a,4
+  cp b           ; name and .CMD
+  ret nc
   push de
   ld de,-4
   add hl,de
-  pop de
-  ld a,(hl)
-  cp '.'
-  ret nz
-  push de
-  inc hl
   ld de,CmdTx
   ld b,3
+  ld a,(hl)
+  xor '.'
+  jr nz,.done
 
 .type:
+  inc hl
   ld a,(hl)
   call upper
   ld c,a
   ld a,(de)
-  cp c
-  jr nz,.done
+  xor c
+  jr nz,.done    ; NC
   inc de
-  inc hl
   djnz .type
-  ld a,'D'
-  ld (Inp),a
+  scf
 
 .done:
   pop de
@@ -312,9 +291,7 @@ runPre:
   ld de,DEFDMA
   call runDrv
   ld a,'!'
-  ld (de),a
-  inc de
-  ret
+  jr putA
 
 ; At DE IX's drive letter and a colon.
 
@@ -328,6 +305,8 @@ drvAt:
   ld (de),a
   inc de
   ld a,':'
+
+putA:
   ld (de),a
   inc de
   ret

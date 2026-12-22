@@ -392,20 +392,13 @@ wild:
 ; Check a listed name at HL too.
 
 wildAt:
-  ld b,11
+  ld bc,11
   ld a,'?'
-
-.byte:
-  cp (hl)
-  jr z,.bad
-  inc hl
-  djnz .byte
-  or a
-  ret
-
-.bad:
+  cpir
   ld a,NBADN
   scf
+  ret z
+  or a
   ret
 
 ; F2: rename the one marked file, or
@@ -491,44 +484,13 @@ parse:
   ld de,Tmp
   ld b,8
 
+; The next byte, refused when it is a
+; delimiter, ? or *, or has no room.
+
 .name:
-  call .char
-  ret c          ; not a name
-  jr z,.end
-  cp '.'
-  jr z,.dot
-  call .add
-  ret c
-  jr .name
-
-.dot:
-  bit 7,c
-  scf
-  ret nz         ; a second dot
-  ld a,e
-  cp LOW(Tmp)
-  scf
-  ret z          ; no name
-  ld de,Tmp+8
-  ld b,3
-  set 7,c        ; the type now
-  jr .name
-
-.end:
-  ld a,(Tmp)
-  cp SPACE
-  scf
-  ret z          ; no name
-  or a
-  ret
-
-; A: the next byte. Z: none left. CY:
-; a delimiter, ? or *.
-
-.char:
   ld a,c
   and $7F
-  ret z
+  jr z,.end
   dec c
   ld a,(hl)
   inc hl
@@ -541,19 +503,31 @@ parse:
   pop hl
   scf
   ret z          ; refused
-  or a           ; NZ, NC
-  ret
-
-; A to DE when B has room. CY: full.
-
-.add:
+  cp '.'
+  jr z,.dot
   inc b
   dec b
   scf
-  ret z
+  ret z          ; no room
   ld (de),a
   inc de
   dec b
+  jr .name
+
+.dot:
+  bit 7,c
+  scf
+  ret nz         ; a second dot
+  ld de,Tmp+8
+  ld b,3
+  set 7,c        ; the type now
+  jr .name
+
+.end:
+  ld a,(Tmp)
+  cp SPACE
+  scf
+  ret z          ; no name
   or a
   ret
 
