@@ -17,27 +17,20 @@ EOF       EQU   $1A
 
 f3Key:
   xor a          ; OMVIEW
+  ld (Mode),a
   jr edit
 
 f4Key:
-  call modOn
-  rra            ; bit 0: Shift
-  jp c,newKey    ; a new file
-
-; Enter on a file with no command edits
-; it, Shift or not.
-
-f4Edit:
-  ld a,OMEDIT
+  call modOn     ; Mode: OMEDIT
+  jp nz,newKey   ; a name first
 
 ; Read the file and enter the editor
-; in mode A, then give DMA, user
+; in (Mode), then give DMA, user
 ; and glyphs back and show a note on
 ; the bottom row. After any write the
 ; saved volume's panels read again.
 
 edit:
-  ld (Mode),a
   call panLd
   ld a,d
   or e

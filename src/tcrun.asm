@@ -25,7 +25,7 @@ RUNMAX    EQU   39
 EXTCAP    EQU   1024
 
 runKey:
-  call modOn
+  call modOn     ; Mode: OMEDIT, CR odd
   and 2          ; Ctrl with Enter
   ld (RunAsk),a
   call panLd
@@ -157,7 +157,7 @@ runKey:
 .noCmd:
   ld a,(RunAsk)
   or a
-  jp z,f4Edit
+  jp z,edit      ; Shift or not
 
 .blank:
   call runPre    ; no preset command

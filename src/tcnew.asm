@@ -1,6 +1,8 @@
 ; TC's new file, included by tc.asm.
-; Shift+F4 asks for a name on the
-; active panel's volume. A listed name
+; F4 with Ctrl or Shift asks for a name
+; on the active panel's volume. Ctrl
+; offers the name under the cursor and
+; Shift an empty field. A listed name
 ; opens as F4 opens it. A name TC keeps
 ; for itself, a full panel, a volume
 ; that cannot be written and a name
@@ -22,12 +24,17 @@
 
 NPFULL    EQU   27
 
-; Shift+F4: a file to edit, by name.
+; Ctrl or Shift with F4: a file to edit,
+; by name.
 
 newKey:
-  xor a
-  ld (InpLen),a  ; the field empty
+  call panLd
+  ld (Src),hl    ; the cursor's file
+  ld a,d
+  or e
+  ld (InpLen),a  ; none: an empty field
   ld hl,newScr
+  call nz,offer
   call field     ; Z: Enter
   ld a,NCANC
   jr nz,.note
@@ -40,7 +47,6 @@ newKey:
   ld b,h
   ld c,l
   call panFix    ; under the cursor
-  ld a,OMEDIT
   jp edit        ; as F4
 
 .new:
@@ -148,11 +154,10 @@ cpyScr:
   ld hl,RenMsg+7
   jp fldScr      ; to
 
-; The field holding (Src)'s name, also
-; put in Nm, edited under screen HL.
-; Z: Enter, NZ: Escape.
+; (Src)'s name in Nm and the field,
+; which Shift leaves empty. Keeps HL.
 
-srcFld:
+offer:
   push hl
   ld hl,(Src)
   call entAddr
@@ -163,10 +168,23 @@ srcFld:
   pop hl
   ld de,Inp
   call nameAt    ; the old name first
+  ld a,(Keys)
+  rra            ; CY: Shift
   ld a,e
+  jr nc,.len
+  ld a,LOW(Inp)
+
+.len:
   sub LOW(Inp)   ; its length
   ld (InpLen),a
   pop hl
+  ret
+
+; The field so filled, edited under
+; screen HL. Z: Enter, NZ: Escape.
+
+srcFld:
+  call offer
 
 ; Edit the name in Inp, InpLen long,
 ; drawing screen HL before each key.

@@ -122,18 +122,22 @@ getKey:
   ld a,ESC
   ret
 
-; The matrix's modifier row in A: bit
-; 0 Shift, bit 1 Ctrl. Keeps DE and IX.
+; For the key in A: its bit 0 in Mode,
+; which is view or edit, and copy or
+; move. A and Keys from the matrix's
+; modifier row: bit 0 Shift, bit 1
+; Ctrl. Z: neither. Keeps IX.
 
 modOn:
-  push de
+  and 1
+  ld (Mode),a
   ld hl,Keys
   ld c,TN_KEYS
   push ix
   call TEC_SVC
   pop ix
-  pop de
   ld a,(Keys)
+  and 3
   ret
 
 ; A letter in A in upper case.

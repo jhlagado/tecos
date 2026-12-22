@@ -293,6 +293,7 @@ main:
   ld hl,0
   ld (Shown),hl  ; and Left
   ld (Left1),hl  ; and Bat
+  ld (Keys),hl   ; no chord yet
   cp KSUP
   jr z,.key
   cp KSDN
