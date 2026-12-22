@@ -18,7 +18,7 @@ lklink:
 ; next address field. The last is zero.
 ; Symbol words are never overwritten.
 
-  ld hl,TextBase
+  ld hl,(Win)
 collect:
   call lkheader
   jp z,walkEnd
@@ -125,7 +125,7 @@ begin:
   inc de
   ld bc,511
   ldir
-  ld hl,TextBase
+  ld hl,(Win)
 indexRow:
   call lkheader
   jr z,resolve
@@ -242,7 +242,7 @@ lastLink:
   jr lastLink
 locate:
   ld (pending),hl
-  ld hl,TextBase
+  ld hl,(Win)
 findRow:
   call lkheader
   ld hl,(after)

@@ -72,7 +72,7 @@ bcTail:
   ld (de),a
   inc de
   ld hl,(Cursor)
-  ld bc,TextBase
+  ld bc,(Win)
   or a
   sbc hl,bc
   call bcWord

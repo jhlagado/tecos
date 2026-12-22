@@ -528,7 +528,7 @@ pToStart:
   or a
   jr nz,pHome
   call pFlush
-  ld hl,TextBase
+  ld hl,(Win)
   jr pGo
 pNormal:
   cp 'H'
@@ -796,8 +796,20 @@ pRun:
   call lklink
   or a
   jr nz,pLinkErr
-  ld hl,(MemTop) ; strings start below
-  ld (Clip),hl   ; the names
+
+; The clipboard waits below the names,
+; and the strings start below it.
+  ld hl,(Clip)
+  ld de,Foot
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ld hl,(MemTop)
+  sbc hl,bc
+  ld (Clip),hl
+  ex de,hl
+  call pMove
   jp runStart
 
 ; A link error moves to column 0 of
@@ -821,7 +833,7 @@ pLinkErr:
 pLinkAt:
   jp edError
 pFault:
-  ld hl,TextBase
+  ld hl,(Win)
 pLocate:
   call lkheader
   ret z
@@ -842,8 +854,21 @@ pReturn:
   ld hl,CtA
   ld b,EDSIZE
   call edZero
-  ld hl,(Win)
+
+; Bring the clipboard back to Foot.
+  ld hl,(MemTop)
+  ld de,(Clip)
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ld hl,Foot
+  push hl
+  add hl,bc
   ld (Clip),hl
+  pop hl
+  ex de,hl
+  call pMove
   jp pFresh
 
 ; Draw a shifted cursor row at offset 0

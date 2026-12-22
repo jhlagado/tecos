@@ -1,6 +1,6 @@
 ; Replacement interval [Low,High).
-; Stage above EOF, then move the tail
-; once by the length difference.
+; Stage at the foot of the gap, then move
+; what lies before the row once.
 pOne:
   ld hl,(Cursor)
 pOneAt:
@@ -9,10 +9,11 @@ pOneAt:
   ld (High),hl
   jp pStage
 
-; The records at [Stage,NewTail) follow
-; the tail. Move both by the length
-; difference D, then copy the records
-; down to Low. A shrink always fits.
+; The records at [Stage,NewTail) replace
+; the interval. Its end stays, and the
+; names and the rows before it move down
+; by the length difference D. A shrink
+; always fits.
 ; Names left unused stay until a sweep.
 pSwap:
   ld hl,(Low)
@@ -42,44 +43,84 @@ pTopOk:
   ld (Rebind),a
   jp pLook
 
-; Move the records in. Return D in BC.
+; Make room and move the records in.
 pSplice:
   ld hl,(NewTail)
   ld de,(Stage)
   or a
   sbc hl,de
   push hl        ; R, the records
-  ld de,(Low)
-  add hl,de
-  ld de,(High)
+  ex de,hl
+  ld hl,(High)
+  ld bc,(Low)
+  sbc hl,bc      ; what they replace
+  ex de,hl
   sbc hl,de      ; borrow if D < 0
   push hl        ; D
   ld de,(NewTail)
-  call nc,pGrow  ; DE kept
-  ld hl,(High)
-  ex de,hl
+  call nc,pGrow
+  ld hl,(Low)
+  ld de,(MemTop)
   or a
   sbc hl,de
   ld b,h
-  ld c,l         ; tail and records
+  ld c,l         ; names and rows
   pop hl
   push hl
+  ex de,hl
+  push hl
+  or a
+  sbc hl,de
+  ld (MemTop),hl
+  ex de,hl
+  pop hl
+  call pMove
+  pop bc
+  ld hl,Win
+  call pFollow
+  ld hl,Cursor
+  call pFollow
+  ld hl,PkTop
+  call pFollow
+  ld hl,LowBack
+  call pFollow
+  ld hl,Low
+  call pFollow   ; DE is Low
+  pop bc
+  ld hl,(Stage)
+  jp pMove
+
+; The row address held at HL follows its
+; row down by BC. One in the interval
+; goes to its new start, one past it
+; stays. Return it in DE.
+pFollow:
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  push hl
+  ld hl,(Low)
+  or a
+  sbc hl,de
   add hl,de
   ex de,hl
-  call pMove
-  pop bc
-  ld hl,(TextEnd)
-  add hl,bc
-  ld (TextEnd),hl
-  ld hl,(Stage)
-  add hl,bc
-  pop de
-  push bc
-  ld b,d
-  ld c,e
-  ld de,(Low)
-  call pMove
-  pop bc
+  jr nc,pMoves
+  push de
+  ex de,hl
+  ld hl,(High)
+  scf
+  sbc hl,de
+  pop hl
+  jr c,pStays
+pMoves:
+  or a
+  sbc hl,bc
+  ex de,hl
+pStays:
+  pop hl
+  ld (hl),d
+  dec hl
+  ld (hl),e
   ret
 
 ; Commit a changed row. The screen shows
@@ -334,7 +375,7 @@ pSplit:
 ; Go to a physical row or reject an
 ; invalid compiler reply.
 pSeek:
-  ld hl,TextBase
+  ld hl,(Win)
 pSeekN:
   dec de
   ld a,d
@@ -349,18 +390,16 @@ pSeekN:
 ; HL at current row. Return Z only
 ; when already at the first one.
 pPrior:
-  ld de,TextBase
+  ld de,(Win)
   or a
   sbc hl,de
   add hl,de
   ret z
   ld (Target),hl
   call pIndex
-  ld hl,TextBase
+  ld hl,(Win)
   jr c,pFindRow
-  ld hl,(TextEnd)
-  inc hl
-  inc hl
+  ld hl,(Clip)
 pNear:
   ld e,(hl)
   inc hl
@@ -399,10 +438,8 @@ pIndex:
   ld a,(PkIndexV)
   or a
   ret nz
-  ld bc,(TextEnd)
-  inc bc
-  inc bc
-  ld hl,TextBase
+  ld bc,(Clip)
+  ld hl,(Win)
 pBlock:
   push hl
   ld hl,(MemTop)
@@ -442,7 +479,7 @@ pIndexOk:
 ; hash matches and the tail is damaged.
 pValid:
   ex de,hl
-  ld hl,TextBase
+  ld hl,(Win)
 pCheckAt:
   or a
   sbc hl,de
@@ -475,7 +512,7 @@ pBind:
   ld b,26
   call edZero
   ld (Some),a    ; Low and High move
-  ld hl,TextBase
+  ld hl,(Win)
 pBindRow:
   ld (Low),hl
   call pkExpand
@@ -487,10 +524,6 @@ pBindRow:
   ld hl,(PkTail)
   ld (NewTail),hl
   call pSplice
-  ld hl,Cursor
-  call pBindAt
-  ld hl,PkTop
-  call pBindAt
   ld hl,(Low)
   call pNextRow
   jr nz,pBindRow
@@ -500,23 +533,3 @@ pBindRow:
   xor a
   ld (Rebind),a
   jp pkSweep
-
-; Move the row address at HL by BC if
-; its row follows Low.
-pBindAt:
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  push hl
-  ld hl,(Low)
-  or a
-  sbc hl,de
-  pop hl
-  ret nc
-  ex de,hl
-  add hl,bc
-  ex de,hl
-  ld (hl),d
-  dec hl
-  ld (hl),e
-  ret

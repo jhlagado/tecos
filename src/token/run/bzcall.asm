@@ -508,11 +508,11 @@ writable:
   ld e,(hl)
   inc hl
   ld d,(hl)
-  ld hl,(TextEnd)    ; source and tokens
-  or a
+  ld hl,(Win)    ; the program or above
+  scf
   sbc hl,de
   pop hl
-  ret c
+  ret nc
   push hl
   ex de,hl
   call ST_MAKE

@@ -6,7 +6,7 @@ import {boot,cursorRow,at} from './res-boot.mjs'
 import {compiler} from './token-compiler.mjs'
 const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
 const base=readFileSync('build/packed.com')
-const remaining=0xb600-s.TEXTBASE-2-12
+const remaining=0xb600-s.FOOT-2-12
 const bigRows=n=>Array.from({length:n},(_,i)=>'x'.repeat(199)+String.fromCharCode(65+i))
 const rows=[]
 let free=remaining
@@ -212,7 +212,7 @@ assert.equal(draft(),'10 GOTO 10')
 m.type('\x11')
 m.runUntil(()=>m.ready(),60e6,'quit')
 keys('BASE NEAR\r')
-assert.equal(word(6)-word(s.TEXTEND)-2,12)
+assert.equal(word(s.MEMTOP)-word(s.CLIP),12)
 keys('10 Q=5:REM ')
 assert.equal(draft(),'10 Q=5:REM '+rows[0])
 assert.match(keys(down,'EDERROR'),/Out of memory/)
@@ -246,9 +246,9 @@ for(const n of [5,30]){
   keys(down)
   assert.equal(word(s.ANCHOR),0)
   const clip=word(s.CLIP)
-  assert.equal(bytes(clip,word(6)).toString(),big.join('\r')+'\r')
+  assert.equal(bytes(s.FOOT,clip).toString(),big.join('\r')+'\r')
   const state=()=>[word(6),word(s.MEMTOP),word(s.WIN),clip,m.read(s.NSLOTS),
-    bytes(s.TEXTBASE,word(s.TEXTEND)+2).toString('hex'),bytes(word(s.MEMTOP),word(6)).toString('hex')]
+    bytes(s.FOOT,clip).toString('hex'),bytes(word(s.MEMTOP),word(6)).toString('hex')]
   const before=state()
   const out=keys('\x16')
   if(n===30){
@@ -282,6 +282,32 @@ for(const [name,key] of [['copy',()=>m.enqueueKey(38,1)],['cut',()=>m.enqueueInp
   keys(up)
   assert.equal(draft(),fullRows[39],name+' then Up')
   save(fullRows.join('\r'))
+}
+// A second copy too large to stage above the first is expanded straight
+// to the foot of the gap. A run then uses the memory between, and the
+// clipboard must come back whole, for a paste.
+{
+  m.type('\x11')
+  m.runUntil(()=>m.ready(),60e6,'quit')
+  keys('BASE FULL\r')
+  const clip=()=>bytes(s.FOOT,word(s.CLIP)).toString()
+  keys((esc+'1;2B').repeat(19))
+  copy()
+  assert.equal(clip(),fullRows.slice(0,20).join('\r')+'\r')
+  keys(down)
+  keys((esc+'1;2B').repeat(19))
+  assert(word(s.MEMTOP)-word(s.CLIP)<20*236,'room to stage the second copy')
+  copy()
+  const second=fullRows.slice(20,40)
+  assert.equal(clip(),second.join('\r')+'\r')
+  keys(down)
+  keys(home+'\r'+up+'5 A$="x":B$=A$+"y":PRINT B$')
+  keys(down)
+  const free=word(s.MEMTOP)-word(s.CLIP)
+  assert.match(keys('\x12','EDPAUSE'),/xy/)
+  keys(' ')
+  assert.equal(word(s.MEMTOP)-word(s.CLIP),free,'free room after a run')
+  assert.equal(clip(),second.join('\r')+'\r','clipboard after a run')
 }
 console.log('Native editor, error recovery, Run, compiler return and draft rescue passed')
 

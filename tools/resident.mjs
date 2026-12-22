@@ -17,7 +17,8 @@ export function resident() {
     for(const p of parts)for(const [k,v] of Object.entries(p.s))s[k]??=v
     for(const [k,v] of Object.entries(origins))s[k.toUpperCase()]=v
     const sizes=Object.fromEntries(parts.map(p=>[p.name,Buffer.from(p.bytes,'base64').length]))
-    assert(s.FILEEND<=s.DRAFT)
+    // The cold start must not reach the command tail it has saved.
+    assert(s.FILEEND<=s.BCARGS&&s.BCARGS+128<=s.PKSTATE)
     assert(s.PKCANON+768<=s.PKTOP&&s.PKLENS===s.PKTOP+2)
     assert(s.PKLENS+47<=s.BZSTKTOP-512)
     assert.equal(bytes.length,s.FILEEND-256)

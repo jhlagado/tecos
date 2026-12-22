@@ -6,6 +6,10 @@ Running:  DB    0
 Console:  DB    0
 Cursor:   DW    0
 TextEnd:  DW    0
+; While editing, the end of the clipboard
+; that starts at Foot. During a run, the
+; top of the string space, below the
+; clipboard, which waits under the names.
 Clip:     DW    0
 Builder:  DB    "BASEC "
 DocName:  DB    "Untitled$"

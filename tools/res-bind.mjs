@@ -27,8 +27,7 @@ const piece=()=>pick([()=>name()+'='+name(),()=>'PRINT '+name()+';'+name(),()=>'
   ()=>'?'+name(),()=>pick(defs)])()
 const e=await codec(root,'build/packed.com','build/packed.json'),{s,m,word,c}=e
 const on=at('build/packed.com','build/packed.json')
-const next=at=>at+(m[at]||2+m[at+1]*256+m[at+2])
-const rows=()=>{const all=[];for(let at=s.TEXTBASE;at<word(s.TEXTEND);at=next(at))all.push(at);return all}
+const {next,rows,squeeze}=e.doc
 // The tokens of a row with each slot as its name and kind.
 const meaning=at=>{
   const label=at+(m[at]?1:3)
@@ -56,9 +55,7 @@ const load=texts=>{
 const extra='7 PRINT 1'
 let least=0
 for(let gap=1;!least;gap++){
-  e.reset()
-  m.writeUInt16LE(s.TEXTBASE+2+gap,s.CLIP)
-  e.call(s.PKINIT)
+  e.reset(s.FOOT+2+gap)
   if(e.scan(extra))least=gap
 }
 // Stage and append the row as a commit does, from a stub.
@@ -75,12 +72,6 @@ const append=()=>{
   e.hook=null
   return !failed
 }
-// Leave GAP bytes between the text and the names.
-const squeeze=gap=>{
-  const low=word(s.TEXTEND)+2+gap,size=word(s.WIN)-word(s.MEMTOP)
-  m.copyWithin(low,word(s.MEMTOP),word(s.WIN))
-  m.writeUInt16LE(low,s.MEMTOP);m.writeUInt16LE(low+size,s.WIN);m.writeUInt16LE(low+size,s.CLIP)
-}
 let moved=0,refused=0,bound=0,reclaimed=0
 for(let n=0;n<Number(count);n++){
   const texts=Array.from({length:3+rnd(24)},(_,i)=>(i+1)*10+' '+Array.from({length:1+rnd(4)},piece).join(pick([':',' : '])))
@@ -91,26 +82,23 @@ for(let n=0;n<Number(count);n++){
   const now=(at+1)*10+' '+pick(defs)
   assert(e.scan(now))
   const record=Buffer.from(m.subarray(word(s.PKSTART),word(s.PKTAIL)))
-  const from=rows()[at],end=word(s.TEXTEND)
-  const tail=Buffer.from(m.subarray(next(from),end))
-  m.set(record,from);m.set(tail,from+record.length)
-  const last=from+record.length+tail.length
-  m.writeUInt16LE(last,s.TEXTEND);m.writeUInt16LE(0,last)
+  const from=rows()[at],low=word(s.MEMTOP),grew=record.length-(next(from)-from)
+  m.copyWithin(low-grew,low,from)
+  m.set(record,from-grew)
+  m.writeUInt16LE(low-grew,s.MEMTOP);m.writeUInt16LE(word(s.WIN)-grew,s.WIN)
   texts[at]=now
   m[s.REBIND]=m[s.PKTYPES]=1
   m[s.UNSWEPT]=1
   const before=rows(),places=[s.CURSOR,s.PKTOP].map(p=>[p,rnd(before.length)])
   for(const [p,i] of places)m.writeUInt16LE(before[i],p)
   e.call(s.PKSWEEP)
-  // Leave little above the text in some cases by moving the names down.
+  let guard=0
+  // Leave little below the names in some cases, over a clipboard.
   if(n%4===3){
     const longest=Math.max(...texts.map(t=>t.length))
-    const low=word(s.TEXTEND)+2+longest+8+rnd(120),size=word(s.WIN)-word(s.MEMTOP)
-    if(low<word(s.MEMTOP)){
-      m.copyWithin(low,word(s.MEMTOP),word(s.WIN))
-      m.writeUInt16LE(low,s.MEMTOP);m.writeUInt16LE(low+size,s.WIN);m.writeUInt16LE(low+size,s.CLIP)
-      m.fill(0xa5,low+size,low+size+64)
-    }
+    squeeze(longest+8+rnd(120))
+    guard=word(s.CLIP)
+    m.fill(0xa5,guard-64,guard)
   }
   let failed=false
   e.hook=pc=>{if(pc===s.EDERROR)throw 'refused'}
@@ -118,10 +106,11 @@ for(let n=0;n<Number(count);n++){
   e.hook=null
   const after=rows()
   assert.equal(after.length,texts.length)
-  assert.equal(after.length?next(after.at(-1)):0,word(s.TEXTEND))
+  assert.equal(next(after.at(-1)),0xb5fe)
+  assert.equal(word(s.TEXTEND),0xb5fe)
   texts.forEach((t,i)=>assert.equal(e.expand(after[i]),t,'case '+n+' row '+i))
   for(const [p,i] of places)assert.equal(word(p),after[i],'case '+n+' pointer '+p.toString(16))
-  if(n%4===3){const w=word(s.WIN);assert(m.subarray(w,w+64).every(b=>b===0xa5||w>0xb000),'names')}
+  if(guard)assert(m.subarray(guard-64,guard).every(b=>b===0xa5),'clipboard')
   if(failed){
     refused++
     assert(m[s.REBIND]&&m[s.PKTYPES],'a refused bind forgets')
@@ -153,22 +142,23 @@ for(const [first,second] of [['ab','AB'],['Ab$','aB$'],['cd(1)','CD(1)']]){
   const key=()=>Array.from({length:m[s.NSLOTS]},(_,i)=>m[word(s.WIN)-4*i-2]&32)
   e.reset()
   assert(e.scan('10 '+first+'=1'))
-  const at=e.keep(),end=word(s.TEXTEND)
+  e.keep()
+  const head=rows()[0],gone=next(head)-head
   assert(e.scan('20 '+second+'='+second+':'+first+'='+second))
   e.keep()
   const stored=key()
   // Delete the first row.
-  const last=word(s.TEXTEND)
-  m.copyWithin(at,end,last+2)
-  m.writeUInt16LE(last-(end-at),s.TEXTEND)
+  const low=word(s.MEMTOP),start=word(s.WIN)
+  m.copyWithin(low+gone,low,start)
+  m.writeUInt16LE(low+gone,s.MEMTOP);m.writeUInt16LE(start+gone,s.WIN)
   e.call(s.PKSWEEP)
   assert.deepEqual(key(),stored,'case of '+first)
-  assert.equal(e.expand(at),'20 '+second+'='+second+':'+first+'='+second)
-  m.writeUInt16LE(at,s.TEXTEND);m.writeUInt16LE(0,at)
+  assert.equal(e.expand(rows()[0]),'20 '+second+'='+second+':'+first+'='+second)
+  m.writeUInt16LE(word(s.TEXTEND),s.WIN)
   e.call(s.PKSWEEP)
   assert.equal(m[s.NSLOTS],0)
   assert(e.scan('30 '+second+'=1'))
-  assert.equal(e.expand(e.keep()),'30 '+second+'=1')
+  assert.equal(e.expand(e.row(e.keep())),'30 '+second+'=1')
   assert.deepEqual(key(),[second.charCodeAt(0)&32])
 }
 
@@ -195,9 +185,7 @@ for(const [label,message] of [['label',/Missing label/],['memory',/Out of memory
   if(label==='memory'){
     m.enqueueInput('\x12','matrix')
     for(;!on(m,'PBIND');m.step())m.pumpInput()
-    const low=word(s.TEXTEND)+10,size=word(s.WIN)-word(s.MEMTOP),names=Array.from({length:size},(_,i)=>m.read(word(s.MEMTOP)+i))
-    names.forEach((b,i)=>m.write(low+i,b))
-    put(s.MEMTOP,low);put(s.WIN,low+size);put(s.CLIP,low+size)
+    put(s.CLIP,word(s.MEMTOP)-8)
   }else m.enqueueInput('\x12','matrix')
   const from=m.output.length
   idle('message')

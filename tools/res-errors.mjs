@@ -22,6 +22,7 @@ for(const [name,body] of Object.entries(cases)) {
 // A trap inside a loop and a function, resumed by line.
 sources.push(['resume','10 ON ERROR GOTO 60\r20 DEF FNA(X)=1/X\r30 FOR I%=2 TO 0 STEP -1:PRINT FNA(I%);:NEXT\r40 PRINT "MISSED"\r50 PRINT I%;X;:NEXT\r60 PRINT ERR;ERL:ON ERROR GOTO 0:RESUME 50'])
 const files=Object.fromEntries(sources.map(([,text],i)=>['E'+i+'.BAS',Buffer.from(text+'\x1a')]))
+const word=(m,p)=>m.read(p)+256*m.read(p+1)
 function session(com,map) {
   const s=JSON.parse(read(map)),on=at(com,map),{m}=boot({'BASE.COM':read(com),...files})
   m.type('BASE\r')
@@ -39,7 +40,7 @@ function session(com,map) {
     m.type(' ')
     m.runUntil(()=>!on(m,'EDKEY'),5e6,i+' key')
     m.runUntil(()=>on(m,'EDKEY'),50e6,i+' edit')
-    const row=m.read(s.CURSOR)+256*m.read(s.CURSOR+1)-s.TEXTBASE
+    const row=word(m,s.CURSOR)-(s.TEXTBASE??word(m,s.WIN))
     return {out,first:row===0}
   }
 }
@@ -56,20 +57,22 @@ if(part==='texts') {
 } else {
   // Run needs no room beyond the program's own. The fullest document that
   // loads runs, comes back and saves.
-  const s=JSON.parse(read('build/packed.json')),room=0xb600-s.TEXTBASE,on=at('build/packed.com','build/packed.json')
+  const s=JSON.parse(read('build/packed.json')),room=0xb600-s.FOOT,on=at('build/packed.com','build/packed.json')
   const long=Array.from({length:Math.floor((room-400)/240)},(_,i)=>i+2+' REM '+'x'.repeat(234))
-  function fill(trim) {
+  function fill(fewer) {
     // Short rows last, as each row needs room to be scanned.
-    const rows=['1 PRINT "HI"',long[0].slice(0,long[0].length-trim),...long.slice(1)]
-    for(let n=900;n<900+(room-15-240*long.length-26)/26;n++)rows.push(n+' REM '+'y'.repeat(20))
+    const rows=['1 PRINT "HI"',...long]
+    for(let n=900;n<900+Math.floor((room-15-240*long.length)/26)-fewer;n++)rows.push(n+' REM '+'y'.repeat(20))
     const {m,disk}=boot({'BASE.COM':read('build/packed.com'),'FILL.BAS':Buffer.from(rows.join('\r')+'\x1a')})
     const word=p=>m.read(p)+256*m.read(p+1)
     m.type('BASE FILL\r')
     m.runUntil(()=>on(m,'EDKEY'),250e6,'fill open')
-    return {m,disk,word,rows,spare:word(s.MEMTOP)-word(s.TEXTEND)-2}
+    return {m,disk,word,rows,spare:word(s.MEMTOP)-word(s.CLIP)}
   }
   {
-    const {m,disk,word,rows,spare}=fill(0)
+    let fewer=0,doc
+    while((doc=fill(fewer)).spare>room-20)assert(++fewer<4,'nothing opens')
+    const {m,disk,word,rows,spare}=doc
     assert(spare<57,'room left: '+spare)
     const from=m.output.length
     m.type('\x12')
@@ -78,7 +81,7 @@ if(part==='texts') {
     m.type(' ')
     m.runUntil(()=>!on(m,'EDKEY'),5e6,'fill key')
     m.runUntil(()=>on(m,'EDKEY'),50e6,'fill edit')
-    assert.equal(word(s.MEMTOP),word(s.CLIP))
+    assert.equal(word(s.CLIP),s.FOOT)
     m.type('\x13COPY.BAS\r')
     m.runUntil(()=>!on(m,'EDKEY'),5e6,'fill save')
     m.runUntil(()=>disk.list().some(f=>f.name==='COPY.BAS')&&on(m,'EDKEY'),250e6,'fill saved')

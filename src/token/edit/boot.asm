@@ -6,10 +6,30 @@
 
   ORG Work
 edMain:
-  ld hl,(6)
-  ld (Clip),hl
   ld sp,BzStkTop
-  call pNew
+  ld hl,Foot
+  ld (Clip),hl
+
+; One empty row, then the zero word at
+; the top of memory that ends a program.
+  ld hl,(6)
+  xor a
+  dec hl
+  ld (hl),a
+  dec hl
+  ld (hl),a
+  ld (TextEnd),hl
+  dec a
+  dec hl
+  ld (hl),a
+  dec hl
+  ld (hl),a
+  dec hl
+  ld (hl),3
+  ld (Win),hl
+  ld (Cursor),hl
+  call pkInit
+  call pFresh
   ld a,($5D)
   cp 32
   jp z,edShow
@@ -46,7 +66,7 @@ bootLoad:
   ld (hl),'$'
   pop de
   call bcRead
-  ld bc,TextBase
+  ld bc,(Win)
   add hl,bc
   jp c,edShow
   push hl

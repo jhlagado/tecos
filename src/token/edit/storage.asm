@@ -1,27 +1,10 @@
-; Empty document always has one row.
 ; Draft, transaction backup and search
 ; fields share the idle runtime stack.
-pNew:
-  call pkInit
-  ld hl,TextBase
-  ld (Cursor),hl
-  ld (hl),3
-  inc hl
-  ld (hl),255
-  inc hl
-  ld (hl),255
-  inc hl
-  call pSetEnd
-  jp pFresh
-pSetEnd:
-  ld (TextEnd),hl
-  ld (hl),0
-  inc hl
-  ld (hl),0
-  ret
 
-; A failed Open restores the previous
-; dictionary. Old rows remain in place.
+; Rows stage at the foot of the gap and
+; new names below the old ones. A failed
+; Open restores the previous dictionary.
+; Old rows remain in place until the end.
 pLoad:
   call ioRead
   ld hl,LoadTop
@@ -30,11 +13,8 @@ pLoad:
   ld a,1
   ld (Loading),a
   ld hl,(MemTop)
-  push hl
-  call pkInit
-  pop hl
   ld (Win),hl
-  ld (MemTop),hl
+  call pkInit
   call pStage
   xor a
   ld (WasCR),a
@@ -85,31 +65,48 @@ pStore:
 pEof:
   ld (hl),13
   call pAppend
-  ld hl,(Clip)
-  call pkReloc
-  ld hl,(Stage)
-  ld de,(NewTail)
-  ex de,hl
+
+; The names wait in the line buffers while
+; the rows move to the top of memory.
+  ld hl,(Win)
+  ld de,(MemTop)
   or a
   sbc hl,de
   ld b,h
   ld c,l
+  push bc
   ex de,hl
-  ld de,TextBase
-  ldir
+  ld de,PkLine
+  call pMove
+  ld hl,(NewTail)
+  ld de,(Stage)
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  ld hl,(TextEnd)
+  or a
+  sbc hl,bc
+  ld (Win),hl
+  ld (Cursor),hl
   ex de,hl
-  call pSetEnd
-  inc hl
-  ld (LResv),hl
+  call pMove
+  pop bc
+  ld hl,(Win)
+  or a
+  sbc hl,bc
+  ld (MemTop),hl
+  ex de,hl
+  ld hl,PkLine
+  call pMove
   xor a
   ld (Loading),a
   ld (Rebind),a
   ld (Unswept),a
   ld (Pos),a
-  ld hl,0
+  ld h,a
+  ld l,a
   ld (Anchor),hl
-  ld hl,TextBase
-  ld (Cursor),hl
   call pFresh
   ld hl,FileFCB
   jp docSet
@@ -152,7 +149,7 @@ pStream:
   ld (WriteOut),a
   ld hl,$FFFF
   ld (Sum),hl
-  ld hl,TextBase
+  ld hl,(Win)
 pSaveRow:
   ld a,(Changed)
   or a
@@ -257,9 +254,7 @@ pSpace:
   xor a
   ld (PkIndexV),a
   ld (Some),a
-  ld hl,(TextEnd)
-  inc hl
-  inc hl
+  ld hl,(Clip)
   ld (Stage),hl
   ld (NewTail),hl
   ret
@@ -333,36 +328,6 @@ pSaved:
   ld bc,256
   ldir
   jp pRowOut
-
-; HL new top of the dictionary. Move
-; in the direction safe for overlap.
-; The old keys stay live until Open or
-; the clipboard replacement succeeds.
-pkReloc:
-  ex de,hl
-  ld hl,(Win)
-  ld bc,(MemTop)
-  or a
-  sbc hl,bc
-  ld b,h
-  ld c,l
-  ex de,hl
-  push hl
-  or a
-  sbc hl,bc
-  jr c,pFull
-  push hl
-  ld de,(TextEnd)
-  inc de
-  inc de
-  or a
-  sbc hl,de
-  jr c,pFull
-  pop de
-  pop hl
-  ld (Win),hl
-  ld hl,(MemTop)
-  ld (MemTop),de
 
 ; Move BC bytes from HL to DE in the
 ; direction safe for overlap.

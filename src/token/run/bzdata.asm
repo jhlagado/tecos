@@ -28,7 +28,7 @@ xRest:
 ; first line. Main registers change.
 
 dtReset:
-  ld hl,TextBase
+  ld hl,(Win)
   ld (DtNextL),hl
   ld hl,DtZero   ; that line next
   ld (DtScan),hl

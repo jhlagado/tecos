@@ -22,7 +22,7 @@ runProg:
   call RT_RSW    ; claim RST 1 to 5
   call varInit   ; the cells, zeroed
   call dtReset   ; READ from the start
-  ld hl,TextBase ; the first line
+  ld hl,(Win)    ; the first line
 
 ; Start the line whose header is at HL.
 ; A zero length ends the program. The
@@ -573,9 +573,7 @@ clrRegs:
   ld (hl),0
   inc hl
   djnz clrRegs
-  ld hl,(TextEnd)
-  inc hl
-  inc hl
+  ld hl,Foot
   ld (VarBase),hl
   ld a,(nNum)
   ld e,a

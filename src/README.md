@@ -21,7 +21,12 @@ the build fails on any other. The float routines are those of
 The baseline editor holds its text as ASCII. Its sources also serve the
 compiler's channel support.
 
-The editor and interpreter share a program buffer. Start with
+The program ends at the top of memory, with its names below it. What is
+free lies below the names, down to the clipboard and the work areas. A
+row that grows moves the rows before it down. During a run the clipboard
+waits under the names and variables grow from the work areas up.
+
+The editor and interpreter share this program. Start with
 [editor.asm](token/edit/editor.asm) for input and Run, [bztoken.asm](token/edit/bztoken.asm)
 for tokenisation and [bzexec.asm](token/run/bzexec.asm) for execution.
 [docs.asm](token/edit/docs.asm) handles documents and

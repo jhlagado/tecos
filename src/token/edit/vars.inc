@@ -1,7 +1,7 @@
 ; The editor's work areas and variables.
 
 ; Editing borrows the lower execution
-; stack. Draft starts past cold boot.
+; stack.
 ; At least 512 bytes remain for calls.
 PkState   EQU   BzStack+320
 PkLine    EQU   PkState+57
@@ -85,7 +85,9 @@ Column    EQU   CtA+136
 PageX     EQU   CtA+137
 DecBuf    EQU   CtA+141
 Stage     EQU   CtA+138
-BcArgs    EQU   BzStack+64
+; The command tail lies past the cold start
+; that reads it, which may run over Draft.
+BcArgs    EQU   PkState-128
 BuildErr  EQU   CtA+140
 Draft     EQU   BzStack+64
 KeyCopy   EQU   PkSrc

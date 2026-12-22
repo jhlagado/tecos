@@ -35,7 +35,7 @@ const P=eds.packed.s
 // The near-capacity listing res-editor builds: 12 bytes free.
 function nearRows(spare){
   const rows=[]
-  let free=0xb600-P.TEXTBASE-2-spare
+  let free=0xb600-(P.TEXTBASE??P.FOOT)-2-spare
   while(free>245){rows.push('x'.repeat(200));free-=203}
   rows.push('x'.repeat(free-3))
   return rows
@@ -157,7 +157,7 @@ function session(name,files,doc,cols=40){
     c={calls:{},bytes:{},polls:0,prior:[],error:false,move:0,
       routines:Object.fromEntries(ROUTINES.filter(r=>s[r]).map(r=>[r,{calls:0,cycles:0,...r==='PINDEX'?{rebuilds:0}:{}}]))}
     last=null
-    const end=s.PKEXPAND?word(s.TEXTEND):0
+    const used=()=>word(s.TEXTEND)-(s.TEXTBASE??word(s.WIN)),end=s.PKEXPAND?used():0
     run(()=>m.cycles>at&&(stop?stop():idle()),1.5e9,String(k))
     const cycles=m.cycles-at,text=m.text(from)
     const r={cycles,ms:cycles/4000,calls:c.calls,bytes:c.bytes,conout:m.output.length-from,
@@ -165,7 +165,7 @@ function session(name,files,doc,cols=40){
     if(s.PKEXPAND){
       const {PKEXPAND:pkExpand,PKSWEEP:pkSweep,PINDEX:pIndex,PPRIOR:pPrior}=c.routines
       Object.assign(r,{rawPoll:c.routines.RAWPOLL,look:c.routines.PLOOK,pkExpand,pkSweep,pIndex,pPrior,priors:c.prior,move:c.move+(c.routines.PMOVE?.cycles??0),
-        grew:word(s.TEXTEND)-end})
+        grew:used()-end})
     }
     if(c.error)r.error=text.replace(/\x1b\[[0-9;]*[A-Za-z]/g,' ').trim().split(/\r\n/).at(-1)
     c=null;frames=[]
@@ -178,7 +178,11 @@ function session(name,files,doc,cols=40){
   const word=p=>m.read(p)+256*m.read(p+1)
   // The cursor row and column as each editor holds them.
   function where(){
-    if(s.DRAFT)return {text:cursorRow(m,s),col:m.read(s.POS),at:word(s.CURSOR)}
+    if(s.DRAFT){
+      let at=0
+      for(let p=s.TEXTBASE??word(s.WIN);p!==word(s.CURSOR);p+=m.read(p)||2+256*m.read(p+1)+m.read(p+2))assert(at++<5000,'cursor off the rows')
+      return {text:cursorRow(m,s),col:m.read(s.POS),at}
+    }
     const cur=word(s.CURSOR)
     let a=cur,b=cur
     while(a>s.TEXTBASE&&m.read(a-1)!==13)a--
@@ -221,8 +225,8 @@ function keysPart(doc,name,cols){
       const before=where().col,res=key(k,true),w=where()
       r[label]={before,...res,after:{col:w.col,text:w.text.slice(0,24)}}
     }
-    // Return to the row by its start address, which edits to this
-    // row and later rows leave in place.
+    // Return to the row by its number, or in the release by its start
+    // address, which edits to this row and later rows leave in place.
     const at=where().at
     const back=()=>{
       for(let i=0;i<3&&where().at!==at;i++)key(where().at>at?K.up:K.down)
@@ -281,7 +285,7 @@ function keysPart(doc,name,cols){
     for(let i=0;i<40&&row()<H;i++){const was=e.word(s.CURSOR);key(K.down);if(e.word(s.CURSOR)===was)break}
     if(row()===H)sample('downAtPageBottom',K.down)
     for(let i=0;i<40&&row()>2;i++)key(K.up)
-    if(row()===2&&top()!==s.TEXTBASE)sample('upAtPageTop',K.up)
+    if(row()===2&&top()!==(s.TEXTBASE??e.word(s.WIN)))sample('upAtPageTop',K.up)
     r.final=where().text.slice(0,24)
     out[pos]=r
   }
@@ -441,7 +445,7 @@ function priorPart(){
 function prior(doc,file){
   const e=session('packed',{[doc+'.BAS']:file},doc)
   const {m,s,key}=e
-  const r={rows:file.toString().split('\r').length,free:m.read(6)+256*m.read(7)-e.word(s.TEXTEND)-2,memTop:e.word(s.MEMTOP),textEnd:e.word(s.TEXTEND)}
+  const r={rows:file.toString().split('\r').length,free:freeIn(e),memTop:e.word(s.MEMTOP),textEnd:e.word(s.TEXTEND)}
   r.indexAfterOpen=m.read(s.PKINDEXV)
   key(K.ctrlEnd)
   r.ctrlEndFromTop=key(K.ctrlEnd,true)
@@ -522,6 +526,9 @@ const FREE={NEAR:12}
 // free space the editor reports after Open.
 const NAMED=Array.from({length:10},(_,i)=>{const l='ABCDEFGHIJ'[i];return `${10*(i+1)} C${l}=${i}:D${l}$="qq"`})
 const SPARE=60
+// The bytes free in the editor. A build with a fixed text base keeps the
+// names above the gap and the rows below it.
+const freeIn=({s,word})=>word(s.MEMTOP)-(s.TEXTBASE?word(s.TEXTEND)+2:word(s.CLIP))
 function namesDoc(){
   if(docs.NAMES)return docs.NAMES
   const make=cut=>{
@@ -531,7 +538,7 @@ function namesDoc(){
   let cut=SPARE+NAMED.join('').length+3*NAMED.length+80
   for(let i=0;i<3;i++){
     const e=session('packed',{'NAMES.BAS':make(cut)},'NAMES')
-    const free=e.word(e.s.MEMTOP)-e.word(e.s.TEXTEND)-2
+    const free=freeIn(e)
     if(free===SPARE)return docs.NAMES=make(cut)
     cut-=free-SPARE
   }
@@ -810,7 +817,7 @@ function walk(doc,width=40){
   }
   function records(){
     const at=[]
-    for(let p=s.TEXTBASE;p!==word(s.TEXTEND);p+=m.read(p)||2+256*m.read(p+1)+m.read(p+2)){
+    for(let p=s.TEXTBASE??word(s.WIN);p!==word(s.TEXTEND);p+=m.read(p)||2+256*m.read(p+1)+m.read(p+2)){
       at.push(p)
       assert(at.length<=st.rows.length+1,doc+' record count')
     }

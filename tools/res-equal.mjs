@@ -95,7 +95,7 @@ async function results(com,map,wanted){
   const guard=()=>m.fill(0x5a,s.PKTOP,s.PKTOP+26)
   const check=what=>assert(m.subarray(s.PKTOP,s.PKTOP+26).every(b=>b===0x5a),'past the buffers: '+what)
   // Bit 5 of a kind is the case a name is written in.
-  const names=()=>[Buffer.from(m.subarray(word(s.MEMTOP),word(s.CLIP))).map((b,i)=>i%4===2?b&7:b).toString('hex'),m[s.NNUM],m[s.NSTR],m.toString('hex',s.DEFTAB,s.DEFTAB+26),m[s.PKTYPES]].join()
+  const names=()=>[Buffer.from(m.subarray(word(s.MEMTOP),word(s.WIN))).map((b,i)=>i%4===2?b&7:b).toString('hex'),m[s.NNUM],m[s.NSTR],m.toString('hex',s.DEFTAB,s.DEFTAB+26),m[s.PKTYPES]].join()
   // A record without its header or script, or a raw row whole.
   const tokens=at=>{
     const label=at+(m[at]?1:3)
@@ -105,7 +105,7 @@ async function results(com,map,wanted){
   }
   const document=()=>{
     const all=[]
-    for(let at=s.TEXTBASE;m[at]||m[at+1];at+=m[at]||2+m[at+1]*256+m[at+2])all.push(tokens(at))
+    for(const at of e.doc.rows())all.push(tokens(at))
     return all
   }
   const row=t=>{
@@ -143,10 +143,9 @@ async function results(com,map,wanted){
     if(!wanted.includes('tight'+i))continue
     let kept='',from=0
     for(let gap=0;gap<=1100;gap++){
-      m.writeUInt16LE(s.TEXTBASE+2+gap,s.CLIP)
-      m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
-      e.call(s.PKINIT)
-      m.fill(0xa5,s.TEXTBASE+2+gap,s.TEXTBASE+34+gap)
+      const top=s.FOOT+2+gap
+      e.reset(top)
+      m.fill(0xa5,top,top+32)
       const got=row(t)
       if(got==='full'){
         assert(!kept,t+' refused again at gap '+gap)
@@ -156,7 +155,7 @@ async function results(com,map,wanted){
         if(!kept){kept=all;from=gap}
         assert.equal(all,kept,t+' gap '+gap)
       }
-      assert(m.subarray(s.TEXTBASE+2+gap,s.TEXTBASE+34+gap).every(b=>b===0xa5),t+' gap '+gap)
+      assert(m.subarray(top,top+32).every(b=>b===0xa5),t+' gap '+gap)
     }
     assert(kept,t+' never kept')
     out['tight'+i]=[kept,from]
@@ -167,10 +166,7 @@ async function results(com,map,wanted){
   // reclaims the dead and the rest are looked up again.
   for(const ceiling of [0xb600,0xb5ff,0xa381,0xe406]){
     if(!wanted.includes('names '+ceiling.toString(16)))continue
-    m.writeUInt16LE(ceiling,s.CLIP)
-    m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
-    m.fill(0,s.TEXTBASE,s.TEXTBASE+2)
-    e.call(s.PKINIT)
+    e.reset(ceiling)
     const full=[],held=[],uses=[]
     const name=i=>{
       const two=String.fromCharCode(65+i%26)+'BCDGHJKLMQVWXYZ0123456789'[i*7%25]
@@ -188,11 +184,11 @@ async function results(com,map,wanted){
     assert(m[s.NSLOTS]>=250,'names '+m[s.NSLOTS])
     const again=()=>{for(let i=0;i<uses.length;i+=6)full.push(row('9 PRINT '+uses.slice(i,i+6).join(';')+':DEF FNQ(X)=X')+' '+m[s.NSLOTS])}
     again()
-    for(const at of held)full.push(e.expand(at))
+    for(const i of held)full.push(e.expand(e.row(i)))
     e.call(s.PKSWEEP)
     full.push('swept '+m[s.NSLOTS])
     assert(m[s.NSLOTS]<200,'dead names kept')
-    for(const at of held)full.push(e.expand(at))
+    for(const i of held)full.push(e.expand(e.row(i)))
     again()
     full.push(...document(),names())
     out['names '+ceiling.toString(16)]=full
@@ -208,7 +204,7 @@ async function results(com,map,wanted){
   }
   e.call(s.PKSWEEP)
   const text=[]
-  for(let at=s.TEXTBASE;at<word(s.TEXTEND);at=c.h*256+c.l)text.push(e.expand(at))
+  for(const at of e.doc.rows())text.push(e.expand(at))
   out.sweep=[...document(),...text,names()]
   return out
 }

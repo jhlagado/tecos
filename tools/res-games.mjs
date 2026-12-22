@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {boot,at} from './res-boot.mjs'
+import {doc} from './res-doc.mjs'
 import {resolve} from 'node:path'
 const {createZ80Runtime}=await import(resolve(process.argv[2],'node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js'))
 const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
@@ -9,8 +10,7 @@ const base=readFileSync('build/packed.com')
 const report={
   bytes:base.length,sha256:createHash('sha256').update(base).digest('hex'),
   resident:s.IMAGEEND-256,work:s.BZSTACK-s.WORK,stack:s.BZSTKTOP-s.BZSTACK,
-  fileBuffers:s.FILEFCB<256?0:s.TEXTBASE-s.FILEFCB,scratch:0,
-  textBase:s.TEXTBASE,workloads:{}
+  foot:s.FOOT,workloads:{}
 }
 // Measure every row independently in the same native scanner.
 // Keep the dictionary and type declarations between rows. This
@@ -31,8 +31,7 @@ function footprint(src,ceiling){
     assert.equal(z.cpu.sp,sp+2)
   }
   mem.set(base,256)
-  mem.writeUInt16LE(ceiling,s.CLIP)
-  mem.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
+  doc(s,mem).empty(ceiling)
   call(s.PKINIT)
   let packed=0
   for(const line of src.toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/)){
@@ -40,10 +39,10 @@ function footprint(src,ceiling){
     mem.write(line+'\r',s.PKLINE,'latin1')
     mem.writeUInt16LE(0,s.PKSTART)
     call(s.PKSCAN)
-    assert(word(s.PKSTART)>s.TEXTBASE)
+    assert(word(s.PKSTART)>=s.FOOT)
     packed+=word(s.PKTAIL)-word(s.PKSTART)
   }
-  return {packed,keys:ceiling-word(s.MEMTOP)}
+  return {packed,keys:word(s.WIN)-word(s.MEMTOP)}
 }
 for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   const {m,disk}=boot({'BASE.COM':base})
@@ -52,21 +51,21 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   m.type('BASE '+name+'\r')
   const from=m.output.length
   m.runUntil(()=>on(m,'EDKEY'),250e6,name+' open')
-  const run=report.workloads[name]={ceiling:word(6),available:word(6)-s.TEXTBASE}
+  const run=report.workloads[name]={ceiling:word(6),available:word(6)-s.FOOT}
   const measured=footprint(src,run.ceiling)
   if(name==='CAVERNS' && /Out of memory/i.test(m.text(from))){
-    assert.equal(word(s.TEXTEND),s.TEXTBASE+3)
+    assert.equal(word(s.TEXTEND),word(s.WIN)+3)
     run.open='Out of memory'
     run.individualRows=measured
     run.shortfall=measured.packed+measured.keys+2-run.available
     continue
   }
-  run.packed=word(s.TEXTEND)-s.TEXTBASE
-  run.keys=word(6)-word(s.MEMTOP)
+  run.packed=word(s.TEXTEND)-word(s.WIN)
+  run.keys=word(s.WIN)-word(s.MEMTOP)
   assert.deepEqual(measured,{packed:run.packed,keys:run.keys})
-  run.remaining=word(s.MEMTOP)-word(s.TEXTEND)-2
+  run.remaining=word(s.MEMTOP)-word(s.CLIP)
   run.cells=m.read(s.NNUM)*4+m.read(s.NSTR)*3
-  assert(word(s.TEXTEND)>s.TEXTBASE+3)
+  assert(word(s.TEXTEND)>word(s.WIN)+3)
   m.type('\x13CHECK.BAS\r')
   m.runUntil(()=>on(m,'EDKEY'),250e6,'save')
   const ascii=f=>f.subarray(0,f.indexOf(26)<0?f.length:f.indexOf(26)).toString().replaceAll('\r\n','\r')

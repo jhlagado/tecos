@@ -10,7 +10,11 @@ BZNUM     EQU   $0C
 BZF32     EQU   $0E
 BZLADDR   EQU   $0D
 
-; The scanner's state, 57 bytes.
+; The scanner's state, 57 bytes. The
+; names lie in [MemTop,Win), the program
+; from Win to TextEnd. A zero word there
+; ends it, at the top of memory. All that
+; is free lies below, down to Foot.
 
 Win       EQU   LoadTop+2
 nNum      EQU   LoadTop+11
@@ -33,7 +37,7 @@ BzStack   EQU   Work+134
 BzStkTop  EQU   BzStack+2232
 FileFCB   EQU   $5C
 Record    EQU   $80
-TextBase  EQU   BzStkTop
+Foot      EQU   BzStkTop
 
 ; Scratch is written before use. INPUT
 ; targets may evaluate maths functions,

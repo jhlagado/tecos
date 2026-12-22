@@ -52,7 +52,7 @@ pInSel:
   ret
 
 ; Count ASCII bytes before replacing
-; the clipboard at the TPA ceiling.
+; the clipboard at the foot of the gap.
 pYank:
   call pCopyAll
   jp pPlace
@@ -64,7 +64,7 @@ pKill:
 pDelete:
   call pStage
   ld hl,(Low)
-  ld de,TextBase
+  ld de,(Win)
   or a
   sbc hl,de
   jr nz,pRemove
@@ -98,46 +98,35 @@ pRemade:
   call pStar
   jp pPage
 
-; Staging arms the retry for pkReloc.
-; No sweep helps the clipboard fit. Each
-; row is counted and, while the gap has
-; six pages clear for it and the names,
-; kept at NewTail. If any had no room
-; the rows are expanded again.
+; Each row is counted and, while there is
+; a page clear for it above the staged
+; ones, kept there. The kept rows move
+; down to Foot. If any had no room all
+; are expanded again, straight to Foot.
+; No sweep helps the clipboard fit.
 pCopyAll:
   call pStage
   call pRange
-  ld hl,(6)
+  ld hl,Foot
   ld (ClipAt),hl
   ld hl,(Low)
 pCount:
   call pExpand
   push hl
-  ld hl,PkLine-1
-  ex de,hl
-  or a
-  sbc hl,de
-  ex de,hl
-  ld hl,(ClipAt)
-  or a
-  sbc hl,de
-  jp c,pNoRoom
+  ld hl,1-PkLine
+  add hl,de      ; the length
+  ld de,(ClipAt)
+  add hl,de
   ld (ClipAt),hl
-  ld de,(TextEnd)
-  inc de
-  inc de
+  ld de,(MemTop)
+  scf
   sbc hl,de
-  jp c,pNoRoom
+  jp nc,pNoRoom
+  ld a,d
   ld de,(NewTail)
-  ld a,(ClipAt+1)
-  ld hl,Clip+1
-  cp (hl)
-  jr c,pLower
-  ld a,(hl)
-pLower:
   sub d
   jr c,pNoKeep
-  cp 6
+  cp 2
   call nc,pRowCopy
   jr nc,pKeep
 pNoKeep:
@@ -146,45 +135,48 @@ pNoKeep:
 pKeep:
   ld (NewTail),de
   pop hl
-  ld de,(High)
-  or a
-  sbc hl,de
-  add hl,de
+  call pPastHi
   jr nz,pCount
-  ld hl,(ClipAt)
-  call pkReloc
-  ld hl,(ClipAt)
-  ld (Clip),hl
-  ld de,(Stage)
-  ld hl,(NewTail)
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l
-  ex de,hl
-  ld de,(ClipAt)
+  ld de,Foot
+  ld hl,(Stage)
   ld a,h
   or a
   jr nz,pKept
   ld hl,(Low)
 pCopyRow:
+  push de
   call pExpand
+  pop de
   push hl
-  ld de,(ClipAt)
   call pRowCopy
-  ld (ClipAt),de
   pop hl
+  push de
+  call pPastHi
+  pop de
+  jr nz,pCopyRow
+  jr pCopied
+pKept:
+  push hl
+  ld hl,(ClipAt)
+  or a
+  sbc hl,de
+  ld b,h
+  ld c,l
+  pop hl
+  ldir
+pCopied:
+  ld (Clip),de
+  xor a
+  ld (Staging),a
+  ret
+
+; Z if the row at HL is the first past
+; the selection.
+pPastHi:
   ld de,(High)
   or a
   sbc hl,de
   add hl,de
-  jr nz,pCopyRow
-  jr pCopied
-pKept:
-  ldir
-pCopied:
-  xor a
-  ld (Staging),a
   ret
 
 ; Copy the row at PkLine with its CR.
@@ -194,7 +186,7 @@ pRowCopy:
 
 pPaste:
   ld hl,(Clip)
-  ld de,(6)
+  ld de,Foot
   or a
   sbc hl,de
   jp z,pPlace
@@ -207,13 +199,13 @@ pPaste:
   ld (High),hl
 pRepRows:
   call pStage
-  ld hl,(Clip)
+  ld hl,Foot
 pPasteR:
   call pCopy
   push hl
   call pAppend
   pop hl
-  ld de,(6)
+  ld de,(Clip)
   or a
   sbc hl,de
   add hl,de
@@ -316,7 +308,7 @@ pFurther:
   jr nz,pCont
   ld a,1
   ld (Wrapped),a
-  ld hl,TextBase
+  ld hl,(Win)
 pCont:
   xor a
   ld (FromCol),a

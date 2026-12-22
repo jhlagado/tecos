@@ -8,22 +8,20 @@
 ; is 0 if the row kept its spelling.
 
 pkInit:
+  ld hl,(Win)
+  push hl
   ld hl,LoadTop
   ld b,57
   call edZero
-  ld hl,(Clip)
+  pop hl
   ld (Win),hl
   ld (MemTop),hl
-  ld hl,(TextEnd)
-  inc hl
-  inc hl
+  ld hl,(Clip)
   ld (LResv),hl
   ret
 
 pkScan:
-  ld hl,(TextEnd)
-  inc hl
-  inc hl
+  ld hl,(Clip)
 pkStage:
   inc hl
   inc hl
@@ -438,7 +436,7 @@ pkDead:
   ld a,1
   ld (PkPass),a
 pkWalk:
-  ld hl,TextBase
+  ld hl,(Win)
 pkRow:
   call lkheader
   ret z

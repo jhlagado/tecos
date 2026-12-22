@@ -1,19 +1,22 @@
 // The packed editor's scanner and expander run alone on a bare Z80.
 // codec(TECOS, COM, MAP) loads one build. scan(ROW) stages the row past
-// the document and keep() adds the staged record to it. expand(AT)
+// the document and keep() adds the staged record to it as its last row,
+// returning its number. row(N) is where that row lies now. expand(AT)
 // returns the text of the record at AT.
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {doc} from './res-doc.mjs'
 
-export async function codec(root,com,map,ceiling=0xb600){
+export async function codec(root,com,map,top=0xb600){
   const {createZ80Runtime}=await import(resolve(root,'node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js'))
   const s=JSON.parse(readFileSync(map))
   const z=createZ80Runtime({memory:new Uint8Array(65536),startAddress:0},0)
   const m=Buffer.from(z.hardware.memory.buffer),c=z.cpu
   const word=p=>m.readUInt16LE(p)
   m.set(readFileSync(com),256)
+  const d=doc(s,m)
   // HOOK, when set, sees the PC, stack and cycles before each step.
-  const e={s,m,c,word,hook:null,cycles:0,call(pc,hl=0){
+  const e={s,m,c,word,doc:d,hook:null,cycles:0,call(pc,hl=0){
     const sp=s.BZSTKTOP-2
     m.writeUInt16LE(0xf000,sp)
     Object.assign(c,{pc,sp,h:hl>>8,l:hl&255})
@@ -26,10 +29,8 @@ export async function codec(root,com,map,ceiling=0xb600){
     if(e.hook)e.hook(c.pc,c.sp,n)
     if(c.sp!==sp+2)throw Error('stack')
     return e.cycles=n
-  },reset(){
-    m.writeUInt16LE(ceiling,s.CLIP)
-    m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
-    m.fill(0,s.TEXTBASE,s.TEXTBASE+2)
+  },reset(ceiling=top){
+    d.empty(ceiling)
     e.call(s.PKINIT)
   },scan(row){
     m.write(row+'\r',s.PKLINE,'latin1')
@@ -38,12 +39,9 @@ export async function codec(root,com,map,ceiling=0xb600){
     if(c.flags.C)return null
     return Buffer.from(m.subarray(word(s.PKSTART),word(s.PKTAIL)))
   },keep(){
-    const at=word(s.TEXTEND)
-    const end=at+m.copy(m,at,word(s.PKSTART),word(s.PKTAIL))
-    m.writeUInt16LE(end,s.TEXTEND)
-    m.writeUInt16LE(0,end)
-    return at
-  },expand(at){
+    d.append(m.subarray(word(s.PKSTART),word(s.PKTAIL)))
+    return d.rows().length-1
+  },row:i=>d.rows()[i],expand(at){
     m.fill(0,s.PKLINE,s.PKLINE+256)
     e.call(s.PKEXPAND,at)
     return m.toString('latin1',s.PKLINE,m.indexOf(13,s.PKLINE))
