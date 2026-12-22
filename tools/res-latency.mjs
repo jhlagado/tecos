@@ -2,7 +2,7 @@
 // node tools/res-latency.mjs TECOS OUT.json [--fallback] [part ...]
 // Parts: keys:DOC:EDITOR[:COLUMNS] (DOC is TEST, LIFE, BOUNCE, NEAR or
 // ROOM, EDITOR release or packed, COLUMNS 40 unless given), run:DOC,
-// expand, prior, find, defects. --fallback makes every TN_ROW call
+// open, expand, prior, find, defects. --fallback makes every TN_ROW call
 // return TN_ENODV, as on the serial terminal or with the VDP claimed.
 // Each part runs twice in fresh sessions, must match, and is merged
 // into OUT.json. screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40
@@ -281,6 +281,26 @@ function runPart(doc){
       e.key('z');e.key(K.bs);e.key(K.down)
     }
     out[label]=e.key('\x12',true,()=>e.m.pc===e.s.EDREADY)
+  }
+  return out
+}
+
+// Opening a listing from the shell: from the entry to edLoad, after the
+// name is parsed, until the editor waits for a key.
+function openPart(){
+  const out={}
+  for(const doc of ['LIFE','BOUNCE'])for(const name of ['release','packed']){
+    const e=session(name,{[doc+'.BAS']:fileOf(doc)}),{m,s}=e
+    e.send('BASE '+doc+'\r')
+    e.run(()=>m.pc===s.EDLOAD,3e8,'edLoad')
+    const at=m.cycles
+    let expand=0,scan=0,f=null
+    e.run(()=>{
+      if(f&&m.cpu.cpu.sp>f.sp){if(f.pc===s.PKSTAGE)scan+=m.cycles-f.at;else expand+=m.cycles-f.at;f=null}
+      if(!f&&s.PKSTAGE&&(m.pc===s.PKSTAGE||m.pc===s.PKEXPAND))f={pc:m.pc,sp:m.cpu.cpu.sp,at:m.cycles}
+      return e.idle()
+    },3e8,'open')
+    ;(out[doc]??={})[name]={cycles:m.cycles-at,ms:(m.cycles-at)/4000,...name==='packed'?{pkStage:scan,pkExpand:expand}:{}}
   }
   return out
 }
@@ -1035,6 +1055,7 @@ report.method=[
   'calls and bytes count BDOS entries by function. Function 6 with E of FDh or above is counted under polls. Function 9 bytes exclude the dollar. conout counts bytes reaching the BIOS and clears counts ESC [ 2 J. calls.row and bytes.row count TN_ROW calls through TEC_SVC and the cells they pass. With --fallback every TN_ROW call returns TN_ENODV with carry, as on the serial terminal.',
   'pkExpand, pkSweep, pIndex, pPrior and pMove give calls and the cycles of outermost calls. pIndex rebuilds are entries with the index marked stale. priors lists each pPrior call. move is the cycles spent between pSwapTo and pFlush, which held the three pFlip reversals before increment 4, plus pMove. grew is the change in TextEnd, the encoded length difference.',
   'commit leaves the row after typeFirst, typeEnd, typeMid and backMid, so it holds two more characters. commitLonger types one character at the middle column and leaves the row, commitShorter rubs it out and leaves it, and commitSame types and rubs out a character and leaves it. Each leaves by Down. ROOM is the NEAR listing with 300 bytes free, enough to stage its longest row.',
+  'open runs from the entry to edLoad to the first wait for a key with the page drawn, and includes reading the card. pkStage and pkExpand give the cycles in the scanner and the expander.',
   'run measures Ctrl-R from the key to edReady, on the document as opened and after typing and rubbing out a character on the middle row and leaving it by Down.',
   'Right, Home, Down and Up start at column 0. Mid-row is column min(length/2, 18), inside the first window. downAgain and upAgain repeat Down and Up, so the second pPrior finds the index the first one built. downAtPageBottom and upAtPageTop are Down on the bottom row and Up on row 2, reached by plain Down and Up after the page keys.',
   'screen walks LIFE, BOUNCE, NEAR, NAMES and TEST at 40 columns, LIFE and TEST at 80 and TEST\'s rows as LONGNAME at 32, all selected with CON VDP, with seeded movement and scripted episodes: typing and Backspace, leaving a changed row in the middle and at both page edges, first changes on the top and bottom rows from a clean document and after Ctrl-S (typing, Backspace, Return and join), commits that respell a name on the top and bottom rows, commits that grow, shrink and keep a row\'s length at the top, middle and bottom of the page, Return and join, Page Up and Page Down, a link error on and off the page, error and link messages dismissed by an arrow key, Shift selection across both page edges cleared by Escape, F1 and Shift-Tab, cut, copy and paste, a Find prompt longer than the width, and failed commits near capacity. NAMES holds ten rows with two names each and raw rows filling memory to 60 bytes free. Its walk renames names and runs, checking that Run leaves only live names, renames until a commit succeeds only after a sweep, commits a long name as its first two letters and fails a commit no sweep can fit. After each walk the document and a file saved with Ctrl-S equal the host\'s rows. On a ROM at ABI 6.12 or later without --fallback, any key that changes the text of rows 2 to the height must make a TN_ROW call that writes cells, and the editor must end the walk with the row write in use. With --fallback or an earlier ROM the editor must make at most the one refused call. Each walk counts the cursor cells and reversed selected cells it checked and fails if any comparison missed the cursor or a walk with selections checked no reversed cell. A host model of the brief\'s contract keeps its own document, top row, cursor, column, preferred column, selection, clipboard, change mark and title from the keys alone. Width is one less than the console\'s columns and the page is rows 2 to its height, both read from Tecos. After each key every cell of the displayed VDP table and its reverse bit are compared with the host rendering, the stored length of each visible row with the host\'s row, and the editor\'s cursor, top row, row, column, window and anchor with the host\'s. Any mismatch fails the run. Typing stays inside REM text, strings and raw rows, where a commit keeps the spelling, and the document is compared with the host after the walk.',
@@ -1042,7 +1063,7 @@ report.method=[
 let failed=0
 for(const part of parts){
   const [kind,doc,name,cols=40]=part.split(':')
-  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
+  const fn={keys:()=>keysPart(doc,name,+cols),run:()=>runPart(doc),open:openPart,expand:expandPart,prior:priorPart,find:findPart,defects:defectsPart,screen:screenPart}[kind]
   const t=Date.now()
   try{
     const a=fn(),b=fn()

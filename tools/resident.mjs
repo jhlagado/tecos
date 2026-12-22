@@ -171,6 +171,50 @@ pkRem:
     patch('bztoken',/tkTDone:[^]*?tkTLen:/,'tkTDone:')
     patch('bztoken',/  ld \(hl\),c +; the length\n  pop hl\n  jp tkLoop/,'  ld (hl),c\n  pop hl\n  ld b,4\n  jp tkBodyB')
     patch('bztoken',/putInt:[^]*?; As written: the value/,'putInt:\n  jp pkInt\n\n; As written: the value')
+    // Pass a run of spaces before the next frontier check.
+    patch('bztoken','tkSkip:\n  inc hl         ; the next byte',`tkSkip:
+  inc hl         ; the next byte
+  ld a,(hl)
+  cp 32
+  jr z,tkSkip`)
+    // Look down the keys for the first letter alone, in A with the
+    // count in E, then compare the second letter and the kind.
+    patch('bztoken',/bzTFind:[^]*?bzTNew:/,`bzTFind:
+  ld hl,(Win)
+  ld a,(NSlots)
+  or a
+  jr z,bzTNew
+  ld b,a
+  ld a,e
+  ld e,b
+  ld bc,-4
+keyScan:
+  add hl,bc
+  cp (hl)
+  jr z,keyMaybe
+keyNext:
+  dec e
+  jr nz,keyScan
+  ld e,a
+  jr bzTNew
+keyMaybe:
+  inc hl
+  ld a,(hl)
+  cp d
+  inc hl
+  jr nz,keyMiss
+  ld a,(FKind)
+  cp (hl)
+  jr nz,keyMiss
+  inc hl
+  ld a,(hl)
+  ret
+keyMiss:
+  dec hl
+  dec hl
+  ld a,(hl)
+  jr keyNext
+bzTNew:`)
     patch('bztoken',/noNumber:[^]*?MsgMem:/,`noNumber:
   jp pkRaw
 noMem:

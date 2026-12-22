@@ -75,7 +75,7 @@ docs.awkward=awkward
 randoms.forEach((r,i)=>docs['random'+i]=r)
 // Rows staged in too little memory fail at the same gap.
 const tight=['10 DEF FNA(X)=X+1','20 '+'.:'.repeat(100),'30 '+'pRiNt 1:'.repeat(25),'40 A  =  B1$  :  C%','50 AB12ANDCD34 = 5  ','60 '+'?'.repeat(120),
-  '70 REM '+'q'.repeat(60),'80 PRINT "abc" , 1.5']
+  '70 REM '+'q'.repeat(60),'80 PRINT "abc" , 1.5','90 '+'a1=1:'.repeat(50)]
 
 async function results(com,map){
   const e=await codec(root,com,map),{s,m,word,c}=e,out={},cycles={}
@@ -109,7 +109,7 @@ async function results(com,map){
     console.log(com,name,rows.length,'rows, scan',cycles.scan,'expand',cycles.expand)
   }
   out.tight=[]
-  for(const t of tight)for(let gap=0;gap<=300;gap++){
+  for(const t of tight)for(let gap=0;gap<=1100;gap++){
     m.writeUInt16LE(s.TEXTBASE+2+gap,s.CLIP)
     m.writeUInt16LE(s.TEXTBASE,s.TEXTEND)
     e.call(s.PKINIT)

@@ -48,10 +48,12 @@ pkStage:
   ld hl,PkLine
   ld de,PkSrc
   ld bc,256
+  ld a,13
+
+; LDI keeps the zero flag.
 pkInput:
-  ld a,(hl)
+  cp (hl)
   ldi
-  cp 13
   jr nz,pkInput
   ld (PkEndIn),de
   ; Even the raw form must fit.
@@ -139,8 +141,18 @@ pkShort:
 ; the remaining text plus six bytes
 ; for a decimal token, or 19 for DEF.
 ; New keys check this same frontier.
+; It is under 517 bytes past DE, so with
+; three pages clear DE will do for it.
 pObserve:
   push hl
+  ld (LResv),de
+  ld a,(MemTop+1)
+  sub d
+  jr c,pkTight
+  cp 3
+  jr nc,pkRoomy
+
+pkTight:
   push de
   ex de,hl
   ld hl,(PkEndIn)
@@ -155,38 +167,50 @@ pObserve:
   cp 19
   jr nc,pkWide
   ld l,19
+
 pkWide:
   pop de
   add hl,de
   ld (LResv),hl
   call pkBound
-  pop hl
-  push hl
+
+pkRoomy:
   ld hl,(PkAt)
   or a
   sbc hl,de
   jr z,pkObsEnd
   add hl,de
   ld (PkAt),de
+  ld b,(hl)
+  ld hl,PkPrev
   ld a,(hl)
-  ld b,a
-  call pkCheck
-  ld a,(PkPrev)
-  ld (PkBack),a
   ld c,a
+  cp $89         ; the first to check
+  call nc,pkCheck
+  ld (hl),b
+  inc hl         ; PkDest
+  ld (hl),0
+  inc hl         ; PkNest
+  inc hl         ; PkBack
+  ld (hl),c
+  dec hl
   ld a,b
-  ld (PkPrev),a
   cp '('
+  jr c,pkObsEnd  ; a name or literal
   jr nz,pkRight
-  ld hl,PkNest
   inc (hl)
+
 pkRight:
   cp ')'
   jr nz,pkTest
-  ld hl,PkNest
   dec (hl)
+
 pkTest:
+  dec hl
+  cp ','
+  jr z,pkComma
   cp $89
+  jr c,pkObsEnd
   jr z,pkTarget
   cp $8D
   jr z,pkTarget
@@ -197,28 +221,24 @@ pkTest:
   cp $CC
   jr z,pkTarget
   cp $A4
-  jr nz,pkComma
+  jr nz,pkObsEnd
   ld a,c
   cp $CB
   jr z,pkTarget
-  jr pkClear
+  jr pkObsEnd
+
 pkComma:
-  cp ','
-  jr nz,pkClear
   ld a,c
   cp 13
   jr z,pkTarget
   cp 16
   jr z,pkTarget
   cp 17
-  jr z,pkTarget
-pkClear:
-  xor a
-  jr pkSet
+  jr nz,pkObsEnd
+
 pkTarget:
-  ld a,1
-pkSet:
-  ld (PkDest),a
+  inc (hl)
+
 pkObsEnd:
   pop hl
   ret
