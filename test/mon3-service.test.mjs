@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { ABI, ROOT } from "./lib/fixtures.mjs";
 import { bytesAt, card, line, machine, word } from "./lib/mon3.mjs";
@@ -45,6 +46,13 @@ function load(m, table, command, ceiling = word(m, 6)) {
     b: ceiling >> 8, c: ceiling & 255,
   });
 }
+
+// A change to the sources, the ABI file or the packer that alters the shipped
+// service must be meant: update the hash with it.
+test("MON3.SVC builds to the shipped bytes", () => {
+  assert.equal(image.length, 3093);
+  assert.equal(createHash("sha256").update(image).digest("hex"), "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058");
+});
 
 test("installation publishes the MON3 registry table without taking over low memory", () => {
   const m = boot();
