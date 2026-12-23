@@ -318,10 +318,10 @@ npm run media
 
 From apps/basec, `node tools/res-card.mjs ../..` checks the three
 programs on a copy of that card, with a cold start between saving and
-reopening. test/card.mjs is older. It checks the
+reopening. `npm run test:card` uses test/card.mjs to check the
 [baseline](../test/baseline/) editor, the one before the token program,
-and accepts only starter revision 48. Give it the path of a checkout of
-Tecos d554dba with its media built.
+and accepts only starter revision 48. Run `node test/card.mjs TECOS`
+with the path of a Tecos d554dba checkout that has its media built.
 
 ## Build and test
 
