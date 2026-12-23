@@ -302,6 +302,10 @@ const bigFile = (bytes) => {
   return Buffer.concat(Array.from({ length: bytes / 64 }, () => line));
 };
 
+// TED's title. On a display TED writes whole rows through TN_ROW, which leaves
+// no bytes in the console's output, so the title is read from the screen too.
+const opened = (m, mark, title) => [m.text(mark), ...m.screen(), ...m.glcdScreen(21, 8)].some((row) => title.test(row));
+
 test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under the shell", { skip: TED.skip, timeout: 900_000 }, async () => {
   check(TED);
   const files = await displayFiles(ROOT);
@@ -324,7 +328,7 @@ test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under the sh
     const m = boot(image, board);
     assert.ok(transient(m));
     const where = board.tms ? "on a board with both" : "with no display";
-    keys(m, "ted big.txt\r", "TED on the 64,000-byte file", () => /TED +BIG\.TXT/.test(m.text(0)));
+    keys(m, "ted big.txt\r", "TED on the 64,000-byte file", () => opened(m, 0, /TED +BIG\.TXT/));
     assert.equal(word(m, LENGTH), 64_000, `the whole file ${where}`);
     const floor = 23_110;
     assert.ok(word(m, TEXCAP) >= floor, `${word(m, TEXCAP)} bytes for edits ${where}, at least ${floor}`);
@@ -344,14 +348,15 @@ test("TED edit capacity with MON3 under the shell on serial and GLCD", { skip: T
     const floor = 18_502;
     const m = boot(image, board);
     assert.ok(transient(m));
+    let mark;
     const type = (line, done, what) => {
-      const mark = m.output.length;
+      mark = m.output.length;
       m.enqueueInput(line, via);
       m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done(m.text(mark))), 2_000_000_000, what);
     };
     m.runUntil(() => (m.pumpInput(), m.waitingForInput() && m.ready() && P.test(m.text(0))), 2_000_000_000, "the prompt");
     type("MON3.SVC\r", (t) => P.test(t), "install MON3");
-    type("ted x.asm\r", (t) => /TED +X\.ASM/.test(t), "TED");
+    type("ted x.asm\r", () => opened(m, mark, /TED +X\.ASM/), "TED");
     assert.ok(word(m, TEXCAP) >= floor, `${word(m, TEXCAP)} bytes on ${via}, at least ${floor}`);
   }
 });
