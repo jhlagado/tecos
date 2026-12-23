@@ -100,7 +100,9 @@ cutAt:
   ld hl,(Top)
   rst subDE
   jr c,.done
-  ld (Top),de    ; the top row went too
+  xor a          ; the top row went too
+  ld (Row),a
+  call reTop
 
 .done:
   jp changed

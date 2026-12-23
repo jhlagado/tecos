@@ -131,7 +131,8 @@ test("Backspace deletes a selection without the clipboard, Ctrl-Y deletes the li
   assert.deepEqual(rows(m).slice(0, 3), ["a", "b", "cd"].map(pad), "Backspace with none selected deletes to the left");
   for (let i = 0; i < 3; i += 1) key(m, KEY.DOWN, KEY.SHIFT); // cd to g, past the screen's end
   type(m, "\b");
-  assert.deepEqual(rows(m), [pad(""), pad(""), pad(""), pad("")], "the selected lines gone, the cursor on the empty last line");
+  assert.deepEqual(rows(m), [pad("a"), pad("b"), pad(""), pad("")], "the selected lines gone, the cursor on the empty last line, under the text");
+  assert.equal(m.lcdCursor().row, 2);
   key(m, KEY.UP);
   key(m, KEY.UP);
   assert.deepEqual(rows(m), [pad("a"), pad("b"), pad(""), pad("")], "the lines before them intact");

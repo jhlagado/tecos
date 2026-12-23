@@ -84,6 +84,27 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     }
   });
 
+  test(`${display}: the end of the text leaves the last screenful showing`, () => {
+    const rows = shape[1], n = (k) => Array.from({ length: k }, (_, i) => `line ${i}`).join("\n");
+    const NONE = "", FIVE = "one\ntwo\nthree\nfour\nfive\n";
+    // Five lines, one line more than the rows with and without an end, exactly the rows, a long file and none.
+    for (const text of [FIVE, n(rows + 1), `${n(rows)}\n`, n(rows), `${n(3 * rows + 2)}\n`, NONE]) {
+      const lines = text.split("\n");
+      for (const keys of [["pgDown", "pgDown", "pgDown", "pgDown", "pgDown"], ["down", "pgDown", "pgDown", "pgDown", "pgDown"], ["end", "end"], Array(lines.length).fill("down")]) {
+        const m = open({ "A.TXT": text }), want = model(text, shape), label = `${lines.length} lines, ${keys[0]} ${keys[1]}`;
+        for (const k of keys) {
+          act(m, k);
+          want.key(k);
+          agrees(m, want, label);
+        }
+        // From the text itself, apart from the model.
+        const last = lines.slice(-rows), got = screen(m).slice(0, rows);
+        assert.deepEqual(got, [...last, ...Array(rows - last.length).fill("")], `${label}: the last screenful`);
+        assert.equal(cursor(m)[0], last.length - 1, `${label}: the cursor on the last line`);
+      }
+    }
+  });
+
   test(`${display}: Find, its box and a message`, () => {
     const text = Array.from({ length: 40 }, (_, i) => `line ${i} of the text, well past the box and its columns`).join("\n") + "\nneedle\n";
     const m = open({ "A.TXT": text }), want = model(text, shape), [cols, rows] = shape;

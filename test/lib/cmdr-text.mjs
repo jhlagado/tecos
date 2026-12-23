@@ -23,8 +23,10 @@ export function model(text, [cols, rows, step], first = FIRST) {
   const down = () => s.line < lines.length - 1 && (s.at = holds(++s.line, s.want));
   const page = (f) => {
     for (let i = 0; i < rows; i += 1) f();
-    if (rows !== 4) s.top = Math.max(0, s.line - s.row);
+    if (rows !== 4) s.top = filled(s.line - s.row, lines.length);
   };
+  // No row is empty under the end of N lines while there is text above.
+  const filled = (top, n) => Math.max(0, Math.min(top, n - rows));
   const end = () => lines[s.line].length;
   const MOVES = {
     up, down,
@@ -77,7 +79,7 @@ export function model(text, [cols, rows, step], first = FIRST) {
     lines.splice(a, b - a + 1, ...(last ? [""] : []));
     s.line = a;
     s.at = 0;
-    if (a < s.top) s.top = a;
+    if (a <= s.top) s.top = filled(a, lines.length);
   };
   const typed = (c) => {
     if (s.was !== undefined) {
@@ -85,7 +87,7 @@ export function model(text, [cols, rows, step], first = FIRST) {
       lines.splice(a, b - a + 1, "", ...(b === lines.length - 1 ? [""] : []));
       s.line = a;
       s.at = 0;
-      if (a < s.top) s.top = a;
+      if (a <= s.top) s.top = filled(a, lines.length - 1); // before the new line
     }
     lines[s.line] = lines[s.line].slice(0, s.at) + c + lines[s.line].slice(s.at);
     s.at += 1;

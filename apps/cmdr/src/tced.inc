@@ -371,11 +371,15 @@ back:
 
 ; A page is the rows of text. But for
 ; four rows, where the view only follows
-; the cursor, the cursor keeps its row.
+; the cursor, the cursor keeps its row
+; while the text fills the rows below.
 
 pgUp:
   ld hl,up
   jr pgGo
+
+goHL:
+  jp (hl)
 
 pgDown:
   ld hl,down
@@ -387,21 +391,44 @@ pgGo:
 .n:
   push bc
   push hl
-  call .go
+  call goHL
   pop hl
   pop bc
   djnz .n
   ld a,(EdRows)
   cp 4
   ret z
-  ld a,(Row)
-  ld (Deep),a    ; for fix
+
+; For fix, the cursor's row: (Row), or
+; as far below it as leaves no row
+; empty under the text's end.
+
+reTop:
   ld hl,(Buf)
   ld (Top),hl
-  ret
+  ld a,(EdRows)
+  dec a
+  push af
+  call nextLn
+  pop de         ; D: the last row
 
-.go:
-  jp (hl)
+.low:
+  jr nz,.set     ; no line after
+  ld a,(Row)
+  cp d
+  jr z,.set
+  dec d          ; one line under it
+  ld a,b
+  or c
+  jr z,.set      ; that one is empty
+  ld a,LF
+  cpir           ; the next, as nextLn
+  jr .low
+
+.set:
+  ld a,d
+  ld (Deep),a
+  ret
 
 ; Moves. Up and Down keep the column
 ; they started from in Want.
