@@ -72,7 +72,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
-    ...Object.fromEntries(["LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
+    ...Object.fromEntries(["LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
       const pin = pinned(name);
       check(pin);
       return [name, sha(readFileSync(pin.path))];
@@ -102,7 +102,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(text("HELLO3.ASM")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -761,7 +761,7 @@ test("LIVE refresh replaces only the unchanged TBG3 example and retires writable
     disk.write("TAS.COM", OLD);
     disk.write("LIVE.SVC", OLD);
     disk.write("LIVEDBG.HLP", OLD);
-    disk.erase("LIVEOV3.SVC");
+    disk.erase("LIVEOV4.SVC");
     if (variant === "blocked") disk.write("LIVEIDX.SVC", OLD, { readOnly: true });
     if (variant === "edited COM") disk.write("HELLO.COM", HELLO_EDIT);
     const project = STOCK_TBG3.slice();
@@ -774,7 +774,7 @@ test("LIVE refresh replaces only the unchanged TBG3 example and retires writable
     assert.deepEqual(Buffer.from(after.read("HELLO.TBG")), variant === "stock" ? shipped("SYSTEM", "HELLO.TBG") : Buffer.from(project));
     const blocked = variant === "blocked";
     assert.equal(!!after.find("LIVEDBG.HLP"), blocked);
-    assert.equal(!!after.find("LIVEOV3.SVC"), !blocked);
+    assert.equal(!!after.find("LIVEOV4.SVC"), !blocked);
     for (const name of ["TAS.COM", "LIVE.SVC"]) {
       assert.deepEqual(Buffer.from(after.read(name)), blocked ? padded(OLD) : shipped("SYSTEM", name));
     }
@@ -1190,3 +1190,42 @@ for (const display of ["lcd", "vdp", "glcd"]) {
     });
   }
 }
+
+test("LIVE GREET creates a project, which opens again after a cold start", { skip: PAGE_SKIP }, () => {
+  const image = Uint8Array.from(starter().card);
+  const start = () => {
+    const m = boot(image, { matrix: true, display: "lcd" });
+    const wait = (re) => {
+      m.runUntilChecked(() => re.test(m.lcdScreen().join("|")), 400e6, String(re));
+      const settled = m.cycles + 350000;
+      m.runUntil(() => m.cycles >= settled, 400000, "LCD settled");
+    };
+    const key = (k) => {
+      for (const down of [true, false]) {
+        m.tec1g.applyMatrixKey(k >> 3, k & 7, down);
+        const stop = m.cycles + (down ? 150000 : 800000);
+        while (m.cycles < stop) assert.ok(!m.step().halted);
+      }
+    };
+    const quit = () => {
+      key(52);
+      wait(/Quit LIVE/);
+      key(60);
+      m.runUntil(() => m.ready(), 150e6, "prompt");
+      assert.deepEqual(m.violations, []);
+    };
+    m.type("LIVE GREET\r");
+    return { wait, key, quit };
+  };
+  const first = start();
+  first.wait(/Create project\? Y\/N/);
+  first.key(60);
+  first.wait(/0100>RET.*DEBUG/);
+  first.quit();
+  const names = volume(image, "A").list().map((f) => f.name).filter((n) => n.startsWith("GREET")).sort();
+  assert.deepEqual(names, ["GREET.COM", "GREET.TBG"]);
+  assert.equal(volume(image, "A").read("GREET.COM")[0], 0xc9);
+  const again = start();
+  again.wait(/0100>RET.*DEBUG/);
+  again.quit();
+});
