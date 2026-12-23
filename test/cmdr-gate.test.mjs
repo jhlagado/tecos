@@ -14,7 +14,7 @@ import { KEY, bytes, enter, launch, press, quit, rows, settle, tcCard, tcMachine
 import { withTransient } from "./lib/transient.mjs";
 import { TEST_CLOCK, romFor, service, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+import { TED } from "./lib/apps.mjs";
 
 const z = (s) => [...s].map((c) => c.charCodeAt(0));
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -34,8 +34,6 @@ function owners(m) {
 }
 
 const NOTE = Buffer.from("note\r\n\x1a".padEnd(128, "\x1a"));
-const TED = pinned("TED.COM");
-check(TED);
 
 function card({ a = {}, avol = {}, shell = true } = {}) {
   const image = tcCard([

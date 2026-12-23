@@ -249,7 +249,7 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   assert.match(recipe.instruction, /BASE TIMES.*Ctrl-R.*Ctrl-B.*Ctrl-Q.*BASEC TIMES/);
   assert.match(recipe.instruction, /BASEC BOUNCE then BOUNCE a game on the VDP/);
   assert.match(recipe.instruction, /BASEC CAVERNS then CAVERNS builds and plays the adventure/);
-  assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.MN3 then HELLO3\.MN3 shows/);
+  assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.MN3 then HELLO3 shows/);
   assert.match(recipe.instruction, /tap W\/A\/S\/D or the arrow keys, Q to quit/);
   assert.doesNotMatch(recipe.instruction, /CHAIN/);
   for (const label of BOOTABLE)
