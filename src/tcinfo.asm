@@ -48,6 +48,12 @@ infoKey:
   or e
   ld e,a
   inc de         ; whole blocks
+  ld a,d
+  or e
+  jr nz,.whole
+  inc c          ; 65,536 of them
+
+.whole:
   call add24     ; to Whole
   call nextMk
   jr nc,.file

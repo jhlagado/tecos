@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
 import { KEY, columns, failReads, filesOf, hit, launch, measure, panelRows, press, screen, starter, state, tcCard, tcSym, waiting } from "./lib/tc.mjs";
-const { boot } = await tecos("test/lib/fixtures.mjs");
+const { boot, volume } = await tecos("test/lib/fixtures.mjs");
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true, width: 40 } };
 const BLOCK = { G1M: 2048, G8M: 4096 }, SIZE = { G1M: 1 << 20, G8M: 1 << 23 }, DIRS = { G1M: 8192, G8M: 16384 };
@@ -139,6 +139,22 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     fault(m, 1, line("Free A:", "?"));
     key(m, KEY.TAB);
     copyNew(m, "A");
+  });
+
+  test(`${display}: a sparse file whose last block ends at 65,536 records is too big`, () => {
+    const image = tcCard([
+      { geometry: "G8M", label: "SYSTEM", mount: "A", files: { "SPARSE.DAT": new Uint8Array(128) } },
+      { geometry: "G8M", label: "WORK", mount: "B", files: {} },
+    ]);
+    // One entry, for the last extent, with record 65,530 its last.
+    const v = volume(image, "A"), [e] = v.find("SPARSE.DAT").entries, raw = v.entry(e.index);
+    [raw[12], raw[14], raw[15]] = [31, 15, 122];
+    const m = boot(image, { matrix: true, ...o });
+    launch(m);
+    while (state(m, 0).cursor !== "SPARSE.DAT") key(m, KEY.DOWN);
+    key(m, ...KEY.INFO);
+    assert.deepEqual(box(m).slice(1), [line("Free B:", sizeTx(SIZE.G8M - DIRS.G8M)), line("SPARSE.DAT", "8192K"), "Too big"]);
+    key(m, KEY.ESC);
   });
 
   test(`${display}: both panels on one volume, and 512 files marked in time`, () => {
