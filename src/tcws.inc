@@ -177,14 +177,18 @@ FndStr    EQU   SelWas+1
 RepStr    EQU   Dirty+EDZERO-1
 FndInp    EQU   RepStr+20
 
-; The text's rows, columns and the step
-; a sideways move leaves before the
-; cursor, negative, and toCol's column.
+; The text's columns, 0 in the browser,
+; and rows, the columns a sideways move
+; leaves before the cursor, negative,
+; the row of a message, the last row for
+; the cursor and toCol's column.
 
-EdRows    EQU   FndInp+20
-EdCols    EQU   EdRows+1
-EdStep    EQU   EdCols+1
-Goal      EQU   EdStep+2
+EdCols    EQU   FndInp+20
+EdRows    EQU   EdCols+1
+EdStep    EQU   EdRows+1
+MsgRow    EQU   EdStep+2
+Deep      EQU   MsgRow+1
+Goal      EQU   Deep+1
 StkLo     EQU   Goal+2
 Stack     EQU   StkLo+96
 

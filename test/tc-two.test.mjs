@@ -118,7 +118,6 @@ for (const w of [40, 80]) {
 
   test(`${w} columns: names typed, the editor and a return from a program`, () => {
     const m = start(card(text(4)));
-    const x = columns(m)[0];
 
     // The viewer opened from the left panel leaves both to be drawn, and a
     // file refused unopened puts its note on a panel drawn already.
@@ -131,8 +130,8 @@ for (const w of [40, 80]) {
     key(m, "Tab", KEY.TAB);
     key(m, "Down", KEY.DOWN);
 
-    // A new file on the right panel: the prompt and the editor at the left
-    // panel's place, the editor alone on the screen.
+    // A new file on the right panel: the prompt at the left panel's place
+    // and the editor alone on the screen.
     const before = shot(m);
     shiftF4(m);
     assert.match(pane(m, shot(m), 0)[0], /^New file/, "the prompt");
@@ -140,7 +139,7 @@ for (const w of [40, 80]) {
     type(m, "NEW.TXT\r");
     assert.ok(inEditor(m), "the editor");
     type(m, "hello");
-    assert.equal(shot(m)[0], `${" ".repeat(x)}hello`, "the text at the left panel's place");
+    assert.equal(shot(m)[0], "hello", "the text from the first column");
     assert.ok(shot(m).slice(1).every((l) => l === ""), "nothing else on the screen");
     press(m, KEY.ESC, undefined, waiting);
     type(m, "y", 2_000_000_000);

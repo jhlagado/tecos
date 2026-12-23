@@ -263,6 +263,7 @@ start:
   ld (AncOn),a   ; no range
   ld (Pend),a    ; no split rename
   ld (Place),a   ; renew: the first
+  ld (EdCols),a  ; not in the editor
   ld de,ARG1+1
   ld hl,ARG2+1
   ld a,(hl)

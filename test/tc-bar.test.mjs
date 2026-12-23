@@ -92,13 +92,13 @@ for (const [display, bar] of Object.entries(BAR)) {
       key(KEY.DOWN); // a note goes
       whole(label);
     }
-    for (const [label, k] of [["the viewer", KEY.VIEW], ["the editor", KEY.EDIT]]) {
+    for (const [label, k, last] of [["the viewer", KEY.VIEW, "Esc Back     F1 Help"], ["the editor", KEY.EDIT, ""]]) {
       key(...k);
       assert.ok(inEditor(m), label);
-      assert.equal(shot().at(-1), "", `${label} has no bar`);
+      assert.equal(shot().at(-1), last, `${label} has no bar`);
       key(KEY.ONE, KEY.FN);
       key(KEY.ESC);
-      assert.equal(shot().at(-1), "", `${label} has none after Help`);
+      assert.equal(shot().at(-1), last, `${label} has none after Help`);
       key(KEY.ESC);
       key(KEY.DOWN);
       whole(label);

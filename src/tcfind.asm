@@ -57,8 +57,9 @@ search:
   ld (Msg),hl
   call fix
   ld a,(Row)
-  cp 3
-  jr nz,.draw
+  ld hl,MsgRow
+  cp (hl)
+  jr nz,.draw    ; not under it
   ld hl,(Top)    ; uncover the match
 
 .lf:

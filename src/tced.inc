@@ -1,8 +1,8 @@
-; TC's viewer and quick editor on the
-; 20 x 4 LCD, included by tc.asm. It
-; ends the key table. F3 views the
-; current file's text and F4 also
-; edits it and asks TC to save.
+; TC's viewer and quick editor,
+; included by tc.asm. It ends the key
+; table. F3 views the current file's
+; text and F4 also edits it and asks TC
+; to save.
 ;
 ; Entry: A mode, HL text, BC length,
 ; DE capacity; text ends at (0006h).
@@ -57,12 +57,6 @@ edEntry:
   cp OMMORE
   jr nc,again    ; resume after save
   ld (EdMode),a
-  push hl
-  ld hl,20*256+4
-  ld (EdRows),hl ; and EdCols
-  ld hl,-12
-  ld (EdStep),hl
-  pop hl
   ld (Buf),hl
   ld (Top),hl    ; the first row
   push hl
@@ -76,6 +70,7 @@ edEntry:
   ld b,EDZERO
   call zero
   call eolOf     ; the text's line end
+  call edSize
   ld hl,HelpV
   ld a,(EdMode)
   or a
@@ -87,6 +82,40 @@ edEntry:
   ld hl,(Buf)
   call goto      ; the text after it
   jr loop
+
+; The text's columns and rows, the row
+; of its messages and the step sideways.
+; The viewer takes all of
+; the GLCD and the VDP, with messages on
+; the bottom row. The LCD and the editor
+; have 4 rows of 20, with a message over
+; the last.
+
+edSize:
+  ld hl,4*256+20
+  ld de,-12
+  ld c,3
+  ld a,(EdMode)
+  or a
+  jr nz,.set     ; editing
+  rst isTerm
+  jr z,.set
+  ld hl,(Size)
+  dec h
+  ld c,h
+  ld a,20
+  sub l
+  ld e,a         ; -12, -20 or -60
+  inc a
+  jr nz,.set
+  ld e,$FC       ; -4: 21 columns
+
+.set:
+  ld (EdCols),hl ; and EdRows
+  ld (EdStep),de
+  ld a,c
+  ld (MsgRow),a
+  ret
 
 ; Resume from the returned text, HL
 ; and BC, with the cursor and top row
@@ -111,8 +140,8 @@ again:
   ld (Msg),hl
 
 ; Show, take a key, act. A message
-; covers the bottom row until the next
-; key, which still acts.
+; shows until the next key, which still
+; acts.
 
 loop:
   call fix       ; Top, EdLeft, row
@@ -340,6 +369,40 @@ back:
   ld sp,(Sp0)
   ret
 
+; A page is the rows of text. But for
+; four rows, where the view only follows
+; the cursor, the cursor keeps its row.
+
+pgUp:
+  ld hl,up
+  jr pgGo
+
+pgDown:
+  ld hl,down
+
+pgGo:
+  ld a,(EdRows)
+  ld b,a
+
+.n:
+  push bc
+  push hl
+  call .go
+  pop hl
+  pop bc
+  djnz .n
+  ld a,(EdRows)
+  cp 4
+  ret z
+  ld a,(Row)
+  ld (Deep),a    ; for fix
+  ld hl,(Buf)
+  ld (Top),hl
+  ret
+
+.go:
+  jp (hl)
+
 ; Moves. Up and Down keep the column
 ; they started from in Want.
 
@@ -364,20 +427,6 @@ down:
   call nextLn    ; HL: the next line
   ret nz         ; this is the last
   jr colGo
-
-pgUp:
-  call .two      ; four lines
-
-.two:
-  call up
-  jr up
-
-pgDown:
-  call .two
-
-.two:
-  call down
-  jr down
 
 ; Ctrl-Left and Ctrl-Right go to the
 ; line's ends, and from there to the
@@ -720,8 +769,9 @@ fix:
   ld (EdLeft),hl
 
 ; Back from the cursor's line to find
-; Top. Further than the last row puts
-; the cursor there.
+; Top. Further than row Deep, the last
+; but after a page, puts the cursor
+; there.
 
 .rows:
   ld hl,(EdStart)
@@ -733,8 +783,7 @@ fix:
   add hl,de
   jr c,.top      ; above Top
   jr z,.found    ; HL is Top
-  ld a,(EdRows)
-  dec a
+  ld a,(Deep)
   cp b
   jr z,.top
   inc b
@@ -750,12 +799,16 @@ fix:
 .found:
   ld a,b
   ld (Row),a     ; the cursor's row
+  ld a,(EdRows)
+  dec a
+  ld (Deep),a
   ret
 
-; Draw EdRows rows from Top, each built
-; in Scr and sent before the next, with
-; a message over the last. Then put the
-; cursor.
+; Draw the rows from Top, each built in
+; Scr and sent before the next, with a
+; message in row MsgRow. That is the
+; text's last of four rows, or a row of
+; its own. Then put the cursor.
 
 show:
   ld hl,(Top)    ; HL: the line, below
@@ -766,18 +819,22 @@ show:
   call clrScr
   pop bc
   push bc
-  ld a,(EdRows)
-  dec a
+  ld a,(MsgRow)
   cp b
   jr nz,.text
   ld de,(Msg)
   ld a,d
   or e
-  jr z,.text     ; none
+  jr z,.none
   ex de,hl
   ld de,Scr
-  call text      ; in the last row
+  call text
   jr .send
+
+.none:
+  ld a,(EdRows)
+  cp b
+  jr z,.send     ; its own row, blank
 
 .text:
   ld a,h
@@ -797,15 +854,13 @@ show:
   pop bc
   push bc
   push hl
-  ld c,1
-  ld hl,Scr
-  call txtOut
+  call edSend
   pop hl
   pop bc
   inc b
-  ld a,(EdRows)
+  ld a,(MsgRow)
   cp b
-  jr nz,.row
+  jr nc,.row
   ld a,(Col)
   ld hl,EdLeft
   sub (hl)

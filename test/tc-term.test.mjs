@@ -16,6 +16,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tecos } from "../tools/platform.mjs";
+import { SHAPE, model } from "./lib/text.mjs";
 import { KEY, TC, cgram, columns, filesOf, ctrl, inEditor, launch, measure, pane, panelRows, press, queueKey, rows, shiftF4, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/tc.mjs";
 const { boot } = await tecos("test/lib/fixtures.mjs");
 
@@ -72,7 +73,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
         // Four rows at the top as the LCD's, over the panel as last drawn
         // or alone in the editor.
         const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
-        const x = columns(term)[0];
+        const x = text ? 0 : columns(term)[0];
         assert.deepEqual(got.slice(0, 4).map((l) => l.slice(x, x + 20).trimEnd()), want, `${label}: the four rows`);
         if (text) shown = []; // the editor clears the screen
         const beside = (l) => l.slice(0, x).padEnd(x) + l.slice(x + 20).trimEnd();
@@ -82,7 +83,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
-      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols - 1] : [c.row, columns(term)[0] + c.col], `${label}: the cursor`);
+      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols - 1] : [c.row, c.col], `${label}: the cursor`);
     };
     const both = (label, f) => {
       f(lcd);
@@ -138,8 +139,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
 
     // The cursor on the last cell with the view moved sideways, on the last
     // row under a message, and over a selected line's "*" in that cell.
-    const x = columns(term)[0];
-    const at = () => [term.read(term.sym("VROW")), term.read(term.sym("VCOL")) - x];
+    const at = () => [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
     keys("A.TXT again", [[KEY.UP, KEY.CTRL], [KEY.EDIT[0], KEY.EDIT[1]], ...Array(5).fill([KEY.DOWN])]);
     for (let i = 0; i < 27; i += 1) both(`past the edge ${i}`, key(KEY.RIGHT));
     assert.ok(term.read(tcSym("EDLEFT")) > 0, "the view moved sideways");
@@ -148,7 +148,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
     assert.ok((term.read(tcSym("MSG")) | (term.read(tcSym("MSG") + 1) << 8)) !== 0, "a message on the last row");
     assert.deepEqual(at(), [3, 19], "the cursor on the message's row");
     keys("a selection back to the edge", [[KEY.UP, KEY.SHIFT], [KEY.DOWN, KEY.SHIFT]]);
-    assert.equal(screen(term)[3][x + 19], "*", "the selected line's mark");
+    assert.equal(screen(term)[3][19], "*", "the selected line's mark");
     assert.deepEqual(at(), [3, 19], "the cursor on the mark");
     keys("leaving again", [[KEY.ESC], [KEY.ESC]]);
     assert.ok(!inEditor(term), "back in the browser again");
@@ -174,9 +174,9 @@ test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
   for (const [what, opts, , [cols, lines]] of TERMS) {
     const m = boot(card(), { matrix: true, ...opts });
     launch(m);
-    const at = (x = columns(m)[0]) => [m.read(m.sym("VROW")), m.read(m.sym("VCOL")) - x];
+    const at = () => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
     press(m, KEY.DOWN, undefined, waiting);
-    assert.deepEqual(at(0), [lines - 1, cols - 1], `${what}: the browser's Down`);
+    assert.deepEqual(at(), [lines - 1, cols - 1], `${what}: the browser's Down`);
     press(m, KEY.TAB, undefined, waiting); // B:, A.TXT first
     press(m, KEY.EDIT[0], KEY.EDIT[1], waiting);
     assert.ok(inEditor(m), `${what}: the editor`);
@@ -204,7 +204,7 @@ test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrow
     if (tilde === "~") assert.match(screen(m).join("\n"), />B:WORK/, `${what}: the active volume's arrow`);
     const typed = (label, row, before) => {
       key(TILDE, KEY.FN);
-      assert.equal(cells()[row], `${before}${tilde}_`, `${what}: ${label}`);
+      assert.equal(label === "Find" ? screen(m)[row].trimEnd() : cells()[row], `${before}${tilde}_`, `${what}: ${label}`);
     };
 
     key(...KEY.RENAME);
@@ -264,13 +264,14 @@ test("a Down that moves the marker costs at most the gate's limit on each consol
 // A text filling all but a few bytes of the room below (0006h) draws on the
 // GLCD as on the LCD, and a copy larger than the room ends in the panel with
 // its note on the bottom row.
-test("on the GLCD a near-full text and a large copy draw as on the LCD", () => {
+test("on the GLCD a near-full text opens and a large copy draws as on the LCD", () => {
   const glcd = { matrix: true, display: "glcd" };
   const probe = boot(card(), glcd);
   launch(probe);
   const room = (probe.read(6) | (probe.read(7) << 8)) - tcSym("WSEND");
   const lines = Math.floor((room - 140) / 21); // 19 characters and CR LF
-  const near = textFile(Array.from({ length: lines }, (_, i) => `${String(i).padStart(5, "0")} the text runs`).join("\n") + "\n");
+  const text = Array.from({ length: lines }, (_, i) => `${String(i).padStart(5, "0")} the text runs`).join("\n") + "\n";
+  const near = textFile(text), view = model(text, SHAPE.GLCD);
   const big = Uint8Array.from({ length: 40 * 1024 }, (_, i) => (i * 7) & 0x7f);
   const image = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
@@ -281,24 +282,17 @@ test("on the GLCD a near-full text and a large copy draw as on the LCD", () => {
   launch(m);
   launch(lcd);
   const drawn = (label) => {
-    const text = inEditor(lcd);
-    const cells = lcd.tec1g.state.lcdCtrl.lcd;
-    const got = m.glcdScreen(21, 8);
-    if (!text) {
-      // The browser: the GLCD's whole panel, the LCD's own panel on it.
-      assert.deepEqual(rows(lcd).map((l) => l.trimEnd()), panelRows(lcd), `${label}: the LCD's panel`);
-      assert.deepEqual(got.map((l) => l.trimEnd()), panelRows(m), `${label}: the panel`);
-      return;
-    }
-    const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
-    assert.deepEqual(got.slice(0, 4).map((l) => l.slice(0, 20)), want, `${label}: the four rows`);
+    // The browser: the GLCD's whole panel, the LCD's own panel on it.
+    assert.deepEqual(rows(lcd).map((l) => l.trimEnd()), panelRows(lcd), `${label}: the LCD's panel`);
+    assert.deepEqual(m.glcdScreen(21, 8).map((l) => l.trimEnd()), panelRows(m), `${label}: the panel`);
   };
   const both = (f) => [m, lcd].forEach(f);
   both((x) => press(x, KEY.TAB, undefined, waiting));
   both((x) => press(x, ...KEY.VIEW, waiting)); // NEAR.TXT, the first
   assert.ok(inEditor(m), `NEAR.TXT, ${near.length} bytes in ${room} of room, opens`);
   both((x) => press(x, KEY.DOWN, KEY.CTRL, waiting));
-  drawn("NEAR.TXT's end");
+  view.key("pgDown");
+  assert.deepEqual(m.glcdScreen(21, 8).map((l) => l.trimEnd()), view.screen(), "NEAR.TXT's second page");
   both((x) => press(x, KEY.ESC, undefined, waiting));
   both((x) => press(x, KEY.DOWN, undefined, waiting)); // BIG.DAT
   both((x) => {

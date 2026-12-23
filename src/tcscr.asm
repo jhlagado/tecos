@@ -69,13 +69,12 @@ panOut:
   ld a,(ix+PCOL)
   jr rowsD
 
-; Scr's four rows over the panels', or
-; the editor's C rows of 20 bytes from
-; HL to row B. No panel's rows are its
-; own after them. The editor's text
-; comes through txtOut and keeps 7Eh, a
-; "~". So does a screen with a typed
-; field, through fldOut.
+; Scr's four rows as a box on the top
+; rows, over the left panel or, with
+; EdCols set, the start of the text. No
+; panel's rows are its own after it. A
+; screen with a typed field comes
+; through fldOut and keeps 7Eh, a "~".
 
 lcdOut:
   ld a,$7E       ; 7Eh, 7Fh: arrows
@@ -85,18 +84,14 @@ fldOut:
   ld a,$7F       ; 7Eh, a "~", as is
 
 scrOut:
+  ld (XLim),a
+  call gone
   ld bc,4        ; rows 0 to 3
   ld hl,Scr
-  jr overs
-
-txtOut:
-  ld a,$7F
-
-overs:
-  ld (XLim),a
-  ld a,$FF
-  ld (Pan0+PBND),a
-  ld (Pan1+PBND),a
+  ld a,(EdCols)
+  or a
+  ld a,0
+  jr nz,rowsD    ; over the text
   ld a,(Pan0+PCOL)
 
 ; C rows of 20 bytes from HL to the
@@ -122,7 +117,9 @@ lcdRows:
 
 ; On the terminal each row goes to
 ; RowBuf as characters and all 20 cells
-; go from there to the screen.
+; go from there to the screen, or in the
+; editor and the viewer as many as reach
+; the right edge.
 
 tRows:
   push bc
@@ -183,11 +180,26 @@ tRows:
   pop bc
   push bc
   push hl
-  ld d,b
   ld a,(OutCol)
-  ld e,a         ; row D, column E
+  ld c,a
+  ld a,(EdCols)
+  or a
+  ld a,20
+  jr z,.n        ; the browser
+  push bc
+  ex de,hl
+  ld b,60
+  call fill      ; blank after the 20
+  pop bc
+  ld a,(Size)
+  sub c
+
+.n:
+  ld d,b
+  ld e,c         ; row D, column E
   ld hl,RowBuf
-  ld bc,20*256+TN_ROW
+  ld b,a
+  ld c,TN_ROW
   call TEC_SVC   ; the cursor after it
   pop hl
   pop bc
@@ -216,10 +228,30 @@ tRows:
 GlyTx:    DB    "^v*.>.*."
 PanCh     EQU   GlyTx+4
 
+; Row B of the text from Scr, the whole
+; width of the terminal.
+
+edSend:
+  rst isTerm
+  ld hl,Scr
+  ld c,1
+  jp z,lcdRows
+  ld d,b
+
+; Scr to the whole of the terminal's row
+; D.
+
+rowAll:
+  ld e,0
+  ld a,(Size)
+  ld b,a
+  ld c,TN_ROW
+  ld hl,Scr
+  jp TEC_SVC
+
 ; The cursor to row A, column E. On
-; the terminal it is the editor's, from
-; its rows' first column, and moves
-; only when shown.
+; the terminal it is the editor's and
+; moves only when shown.
 
 curAt:
   ld d,a
@@ -228,9 +260,6 @@ curAt:
   ld a,(CurOn)
   cp $0E
   ret nz         ; hidden: stays parked
-  ld a,(Pan0+PCOL)
-  add a,e
-  ld e,a
 
 ; The terminal's cursor to row D,
 ; column E. TN_ROW with no cells writes
@@ -252,12 +281,22 @@ lcdAt:
   add a,e
   jr lcdOp
 
+; Neither panel's rows on the screen are
+; its own.
+
+gone:
+  ld a,$FF
+  ld (Pan0+PBND),a
+  ld (Pan1+PBND),a
+  ret
+
 ; The terminal cleared, by a form feed
 ; to BIOS CONOUT. Keeps IX.
 
 clear:
   rst isTerm
   ret z
+  call gone
   xor a
   ld (BarOn),a
   push ix

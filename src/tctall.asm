@@ -414,12 +414,8 @@ bar:
 
 .send:
   ld de,(Size)
-  ld b,e         ; its columns
   dec d          ; the last row
-  ld e,0
-  ld c,TN_ROW
-  ld hl,Scr
-  jp TEC_SVC
+  jp rowAll
 
 Bar2:     DB    "H",'e'+80h,"R",'e'+80h
   DB "V",'u'+80h,"E",'d'+80h

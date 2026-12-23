@@ -18,9 +18,9 @@ row names the function keys, F1 to F9 and then F10 as 0. A note after an
 operation takes that row until the next key. The first column holds `>` at the cursor, the second `*`
 for a marked file, and every name starts in the third. The number of
 marked files follows the volume's label, as in `>A:SYSTEM (3)`. Two
-volumes too long for one row cut the one that is not active. Questions, prompts, the volume
-picker, the viewer and the editor use the top four rows, as on the LCD,
-and the whole panel returns when they close.
+volumes too long for one row cut the one that is not active. Questions, prompts
+and the volume picker use the top four rows, as on the LCD, and the whole
+panel returns when they close.
 
 The VDP at 40 and 80 columns shows both panels side by side, each 20
 columns wide with its own volume on the top row and 22 rows of files. At
@@ -28,8 +28,8 @@ columns wide with its own volume on the top row and 22 rows of files. At
 29 and 50 to 69, counting from 0. The active panel has `>` at its cursor
 and on its volume, and the other shows `-` at its cursor. Tab moves
 between them. A note after an operation shows on the active panel's
-bottom row, and questions, prompts, the picker, the viewer and the
-editor use the top four rows of the left panel's columns. Both
+bottom row, and questions, prompts and the picker use the top four rows
+of the left panel's columns. Both
 directories are read at the start and after each program. Both panels
 say Reading until then, and keys pressed meanwhile are lost. At the start,
 and after a copy to it, the second volume adds about 1.2 seconds when it
@@ -235,8 +235,14 @@ F3 and F4 open text that fits in the available memory, about 18,000
 bytes with nothing else resident. A larger file is refused as No room
 and is left untouched. Use TED for large files. The editor
 accepts printable ASCII, tabs and consistent LF or CR LF line endings.
-It returns directly to Commander. Use the arrows to move and Ctrl
-with Up or Down for a page. Ctrl with Left or Right goes to the
+It returns directly to Commander.
+
+On the GLCD and the VDP the viewer fills the display, 7 rows of 21
+columns or 23 rows of 32, 40 or 80, with its messages on the bottom row.
+The editor shows four rows of 20 columns at the top left there, with a
+message over the last. The LCD shows both that way.
+
+Use the arrows to move and Ctrl with Up or Down for a page. Ctrl with Left or Right goes to the
 line's end, and from there to the start or end of the text. Shift with
 Left or Right moves 20 characters and stays on the line. Enter
 splits a line and Backspace deletes to the left.

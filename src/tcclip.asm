@@ -418,8 +418,8 @@ clipIn:
 .say:
   jp setMsg
 
-; A * in the 20th cell of Scr when the
-; line at HL is selected.
+; A * in the last cell of Scr's row when
+; the line at HL is selected.
 
 selMark:
   ld a,(SelOn)
@@ -457,8 +457,11 @@ selMark:
   or a
   sbc hl,bc
   ret c          ; after the last
-  ld a,'*'
-  ld (Scr+19),a
+  ld hl,(EdCols)
+  ld h,0
+  ld de,Scr-1
+  add hl,de
+  ld (hl),'*'
   ret
 
 ClpName:  DB    "TC      CLP"

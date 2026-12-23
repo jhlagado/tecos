@@ -3,8 +3,8 @@
 // whole display equals the panel computed from Commander's state: the panel
 // the display's height in whole bands of four rows, the volumes or a note on
 // the bottom row, nothing past column 19. The VDP at 40 and 80 columns shows
-// both panels, each with its own volume. A question, the picker and the
-// editor show their four rows at the top, Help all of its panel's rows, and
+// both panels, each with its own volume. A question and the
+// picker show their four rows at the top, Help all of its panel's rows, and
 // the panel returns whole when they close, so the partial redraw leaves no stale row. Cycles from a
 // key to the next key wait meet the gate's limits on the GLCD and the VDP,
 // and on the LCD stay within 1 % of main 4a2ed92's own, built and run here.
@@ -197,13 +197,14 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     key("Help left", KEY.ESC);
     key("Down after Help", KEY.DOWN);
 
-    // The editor and the viewer on the top four rows, the rest clear, and
-    // the whole panel back after each.
+    // The editor and the viewer with nothing else on the screen but their
+    // message, and the whole panel back after each.
     for (const [label, k] of [["F4", KEY.EDIT], ["F3", KEY.VIEW]]) {
       press(m, k[0], k[1], waiting);
       assert.ok(inEditor(m), `${label}: the editor`);
-      assert.match(left()[0], /^file \d+/, `${label}: the text`);
-      if (height > 4) assert.ok(shot().slice(4).every((l) => l === ""), `${label}: nothing below its rows`);
+      assert.match(shot()[0], /^file \d+/, `${label}: the text`);
+      // The editor's message is still on row 3 of its four.
+      if (height > 4) assert.ok(shot().every((l, r) => l === "" || r === 0 || r === (label === "F4" ? 3 : height - 1)), `${label}: nothing below it`);
       key(`${label} left`, KEY.ESC);
     }
 
@@ -251,7 +252,7 @@ for (const [what, opts] of CONSOLES.slice(1, 3)) {
 
 test("CMDR.COM within the gate's size, and the figures", () => {
   const bytes = TC.bytes.length;
-  assert.ok(bytes <= 12_155, `CMDR.COM ${bytes} bytes`);
+  assert.ok(bytes <= 12_276, `CMDR.COM ${bytes} bytes`);
   const cell = (c) => (c === undefined ? "-" : `${c} ${(c / CLOCK * 1000).toFixed(1)}ms`);
   const out = [`CMDR.COM ${bytes} bytes, workspace to ${TC.symbols.WSEND.toString(16)}h`, ["console", "rows", ...KEYS, "text", "stacks"].join(" | ")];
   for (const [what, h, fig, text, sp, ed] of table) out.push([what, h, ...KEYS.map((k) => cell(fig[k])), text, `${sp} ${ed}`].join(" | "));
