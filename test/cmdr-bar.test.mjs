@@ -8,7 +8,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, atWork, chord, columns, hit, inEditor, launch, panelRows, press, screen, tcCard, tcSym, textFile, waiting } from "./lib/cmdr.mjs";
+import { KEY, active0, atWork, chord, columns, hit, inEditor, launch, panelRows, press, screen, tcCard, tcSym, textFile, waiting, wantActive0 } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const BAR = {
@@ -44,10 +44,12 @@ for (const [display, bar] of Object.entries(BAR)) {
     const whole = (label) => {
       assert.deepEqual(shot(), panelRows(m).map((l) => l.trimEnd()), `${label}: the whole screen`);
       assert.equal(shot().at(-1), bar, `${label}: the bar`);
+      assert.equal(active0(m), wantActive0(m), `${label}: the active volume's label alone reversed`);
     };
-    const tops = two ? `${" ".repeat(x)}${">A:SYSTEM".padEnd(columns(m)[1] - x)} B:WORK` : ">A:SYSTEM     B:WORK";
+    const tops = two ? `${" ".repeat(x)}${"  A:SYSTEM".padEnd(columns(m)[1] - x)}  B:WORK` : "  A:SYSTEM    B:WORK";
     whole("start");
     assert.equal(shot()[0], tops);
+    assert.equal(active0(m), `${" ".repeat(x)}  A:SYSTEM`);
     assert.equal(shot()[1].slice(x, x + 20), "> F00.TXT        128");
     const last = shot()[page].slice(x, x + 20);
     assert.match(last, /^  \S+ +\d+$/, "a file on every row to the bar");
@@ -60,7 +62,7 @@ for (const [display, bar] of Object.entries(BAR)) {
       assert.deepEqual([bars, low], [0, 0], `${label} leaves the bottom row alone`);
       whole(label);
     }
-    assert.match(shot()[0], /^ *>A:SYSTEM \(1\)/, "the count");
+    assert.match(shot()[0], /^ *  A:SYSTEM \(1\)/, "the count");
 
     // A note stands alone and the next key brings the bar back.
     atWork(m, () => hit(m, KEY.COPY)); // looks at the screen meanwhile

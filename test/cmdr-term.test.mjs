@@ -189,7 +189,7 @@ test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
 });
 
 // CMD-1: a "~" typed in a field shows as itself, stored as 7Eh, while the
-// active volume's and Help's arrows still show as ">" and "<". The LCD's ROM
+// arrows of Help still show as ">" and "<". The LCD's ROM
 // has an arrow at 7Eh and shows that.
 const TILDE = 0x3f; // backslash, with Fn "~"
 test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrows stay", () => {
@@ -200,7 +200,6 @@ test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrow
     const key = (k, mod) => press(m, k, mod, waiting);
     launch(m);
     key(KEY.TAB); // B:, A.TXT first
-    if (tilde === "~") assert.match(screen(m).join("\n"), />B:WORK/, `${what}: the active volume's arrow`);
     const typed = (label, row, before) => {
       key(TILDE, KEY.FN);
       assert.equal(label === "Find" ? screen(m)[row].trimEnd() : cells()[row], `${before}${tilde}_`, `${what}: ${label}`);

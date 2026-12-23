@@ -414,12 +414,28 @@ function records(m, n) {
   });
 }
 
-/** Panel N's volume as the bottom row names it: marker, drive and label. */
+/** Panel N's volume: on the LCD its marker, drive and label, on a terminal its drive, label and count in at most 18 cells. */
 function volLabel(m, n, active, term) {
   const base = tcSym(n ? "PAN1" : "PAN0");
   const label = String.fromCharCode(...Array.from({ length: 11 }, (_, k) => m.read(base + tcSym("PLBL") + k))).trim();
   const count = term ? marks(m, n).length : 0;
-  return `${active ? (term ? ">" : "→") : " "}${String.fromCharCode(65 + m.read(base + tcSym("PDRV")))}:${label}${count ? ` (${count})` : ""}`;
+  const name = `${String.fromCharCode(65 + m.read(base + tcSym("PDRV")))}:${label}`;
+  return term ? `${name}${count ? ` (${count})` : ""}`.slice(0, 18) : `${active ? "→" : " "}${name}`;
+}
+
+/** Row 0 of a terminal with every cell that is not reversed as a space: the active volume's label where it is. */
+export function active0(m) {
+  const w = m.read(tcSym("SIZE")), h = m.read(tcSym("SIZE") + 1), { glcdCtrl } = m.tec1g.state.display;
+  // The GLCD's cells are 6 pixels wide and the last is clear in every glyph.
+  const dark = (c) => (h === 8 ? (glcdCtrl.glcd[(c * 6 + 5) >> 3] >> (7 - ((c * 6 + 5) & 7))) & 1 : m.cell(0, c) & 0x80);
+  return Array.from(screen(m)[0].padEnd(w), (ch, c) => (dark(c) ? (ch === " " ? "_" : ch) : " ")).join("").trimEnd();
+}
+
+/** What active0 should give for M's active panel. */
+export function wantActive0(m) {
+  const a = m.read(tcSym("ACTIVE")), at = columns(m), text = volLabel(m, a, true, true);
+  const x = at.length === 2 ? at[a] + 2 : a ? 20 - text.length : 2;
+  return " ".repeat(x) + text.replace(/ \(\d+\)?$/, "");
 }
 
 /** The key bar at each width of the VDP. The GLCD has none. */
@@ -434,7 +450,7 @@ const BAR = {
  * trailing spaces trimmed. The LCD's four rows have its glyphs as rows()
  * names them, the cursor ">" and a mark "+", the volumes on the bottom row
  * when the orientation shows, or a note. A terminal has its volumes on row
- * 0 with the active one's arrow, then the files from the top, the cursor
+ * 0 from column 2, then the files from the top, the cursor
  * ">" and a mark "*" in a column each and the name from column 2, and on the
  * bottom row the key bar, or alone there a note when one shows: NOTE, or the
  * one Shown names. A display of 40 columns or more shows both panels at
@@ -455,10 +471,10 @@ export function panelRows(m, note) {
   let rows;
   if (at.length === 1) {
     // Both volumes in 20 cells, the one not active cut when they do not fit.
-    const right = label(1), x = active ? 20 - right.length : Math.max(label(0).length, 20 - right.length);
-    rows = [label(0).slice(0, x).padEnd(x) + right.slice(0, 20 - x), ...fileRows(m, active, page)];
+    const left = `  ${label(0)}`, right = label(1), x = active ? 20 - right.length : Math.max(left.length, 20 - right.length);
+    rows = [left.slice(0, x).padEnd(x) + right.slice(0, 20 - x), ...fileRows(m, active, page)];
   } else {
-    const [l, r] = [0, 1].map((n) => [label(n), ...fileRows(m, n, page, n === active ? ">" : "-")]);
+    const [l, r] = [0, 1].map((n) => [`  ${label(n)}`, ...fileRows(m, n, page, n === active ? ">" : "-")]);
     rows = l.map((t, i) => " ".repeat(at[0]) + t.padEnd(at[1] - at[0]) + r[i]);
   }
   rows.push(note === undefined ? BAR[m.read(tcSym("SIZE"))] ?? "" : " ".repeat(at[active] ?? at[0]) + note);

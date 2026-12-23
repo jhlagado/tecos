@@ -152,7 +152,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     // On the LCD the volumes cover the fourth row after Tab.
     const last = height === 4 ? 2 : page - 1;
     assert.match(s[last], new RegExp(`^[ >] {${gut - 1}}${name(1 + page + last)}`), "the last file row after Tab back");
-    if (height > 4) assert.match(shot()[0], /^ +A:SYSTEM *>B:WORK \(2\)$/, "the volumes on the top row");
+    if (height > 4) assert.match(shot()[0], /^ +A:SYSTEM *B:WORK \(2\)$/, "the volumes on the top row");
 
     // Page Up and the edges of the list.
     key("PgUp", KEY.UP, KEY.CTRL);

@@ -12,12 +12,12 @@ Press Tab to see the destination.
 
 On the GLCD and the VDP at 32 columns, Commander shows one tall panel
 of 20-column rows down the left of the display: 8 rows on the GLCD and
-24 on the VDP. The top row shows both volumes, with `>` on the active
-one, and the files fill every row but the last. On the VDP the bottom
+24 on the VDP. The top row shows both volumes, the active one's label
+reversed, and the files fill every row but the last. On the VDP the bottom
 row names the function keys, F1 to F9 and then F10 as 0. A note after an
 operation takes that row until the next key. The first column holds `>` at the cursor, the second `*`
 for a marked file, and every name starts in the third. The number of
-marked files follows the volume's label, as in `>A:SYSTEM (3)`. Two
+marked files follows the volume's label, as in `A:SYSTEM (3)`. Two
 volumes too long for one row cut the one that is not active. Questions, prompts
 and the volume picker use the top four rows, as on the LCD, and the whole
 panel returns when they close.
@@ -26,7 +26,7 @@ The VDP at 40 and 80 columns shows both panels side by side, each 20
 columns wide with its own volume on the top row and 22 rows of files. At
 40 columns they fill the width. At 80 columns they sit at columns 10 to
 29 and 50 to 69, counting from 0. The active panel has `>` at its cursor
-and on its volume, and the other shows `-` at its cursor. Tab moves
+and its volume's label reversed, and the other shows `-` at its cursor. Tab moves
 between them. A note after an operation shows on the active panel's
 bottom row, and questions, prompts and the picker use the top four rows
 of the left panel's columns. Both

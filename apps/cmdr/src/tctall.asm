@@ -433,11 +433,12 @@ BarWd:    DB    "Hel",'p'+80h
   DB "Inf",'o'+80h
   DB "Qui",'t'+80h
 
-; Row 0 of a terminal: IX's volume with
-; an arrow when it is active. One panel
-; has both, the left at the left and the
-; right at the right, with the one not
-; active cut when they do not fit.
+; Row 0 of a terminal: IX's volume over
+; the names, from column 2, reversed
+; when it is active. One panel has both,
+; the left there and the right at the
+; right, with the one not active cut
+; when they do not fit.
 
 topRow:
   ld hl,Scr
@@ -447,20 +448,21 @@ topRow:
   jr z,.both
   push ix
   pop hl
-  ld de,Scr
+  ld de,Scr+1
   ld a,(PanCh)
   cp '>'
   jp volArr
 
 .both:
   call twoVol
-  ld a,20
+  ld a,21        ; less its space
   sub c
   ld e,a         ; the right's start
   ld a,(Active)
   or a
   jr nz,.at      ; over the left's end
   ld a,(LenL)
+  inc a          ; from column 1
   cp e
   jr c,.at
   ld e,a         ; cut to what is left
@@ -471,7 +473,7 @@ topRow:
   ld a,(LenL)
   ld c,a
   ld b,d
-  ld de,Scr
+  ld de,Scr+1
   ld hl,VolL
   ldir
   pop hl
@@ -481,18 +483,22 @@ topRow:
   ld c,a
   ld de,Scr
   add hl,de
+  ld de,VolR+1   ; not its space
+  jr toHL
 
-; VolR's BC bytes to HL.
+; VolR's BC bytes to HL, or DE's.
 
 volRAt:
+  ld de,VolR
+
+toHL:
   ex de,hl
-  ld hl,VolR
   ldir
   ret
 
 ; Both volumes in VolL and VolR with the
-; arrow on the active one, their lengths
-; in (LenL) and C.
+; active one's sign, their lengths in
+; (LenL) and C.
 
 twoVol:
   ld a,(Active)
@@ -542,9 +548,11 @@ orient:
 
 ; Marker A, drive and trimmed label of
 ; panel HL at DE. Returns A its length.
-; volArr: the arrow for Z, else space,
-; and on a terminal the number of files
-; marked after the label.
+; volArr: the arrow for Z, else space.
+; On a terminal a space, the label
+; reversed for Z and the number of files
+; marked. 20 cells have no room for the
+; last ")".
 
 volArr:
   ld c,LCDARR
@@ -556,8 +564,24 @@ volArr:
   ld a,c
   jr z,volName   ; the LCD
   push hl
+  push bc
+  ld a,SPACE
   call volName
+  pop bc
   add hl,de      ; past the label
+  bit 6,c        ; LCDARR has it
+  jr z,.plain
+  push hl
+  ld b,a
+  dec b          ; not the space
+
+.rev:
+  dec hl
+  set 7,(hl)
+  djnz .rev
+  pop hl
+
+.plain:
   ex (sp),hl     ; the panel
   push de
   call marked
@@ -570,10 +594,14 @@ volArr:
   call text
   pop hl
   call numL
+  pop bc
+  ld a,e
+  sub c
+  cp 19
+  ret z
   ld a,')'
   ld (de),a
   inc de
-  pop bc
 
 .len:
   ld a,e

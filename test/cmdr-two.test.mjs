@@ -12,7 +12,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteRow, pane, panel, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { KEY, active0, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteRow, pane, panel, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
 import { boot, volume } from "./lib/fixtures.mjs";
 
 const text = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`W${String(i).padStart(2, "0")}.TXT`, textFile(`work ${i}\n`)]));
@@ -30,7 +30,10 @@ for (const w of [40, 80]) {
     return m;
   };
   const shot = (m) => m.screen(w, 24).map((l) => l.trimEnd());
-  const check = (m, label, note) => assert.deepEqual(shot(m), panelRows(m, note), label);
+  const check = (m, label, note) => {
+    assert.deepEqual(shot(m), panelRows(m, note), label);
+    assert.equal(active0(m), wantActive0(m), `${label}: the active volume's label alone reversed`);
+  };
   const key = (m, label, k, mod, note) => {
     press(m, k, mod, waiting, 4_000_000_000);
     check(m, label, note);
@@ -61,7 +64,7 @@ for (const w of [40, 80]) {
     };
     check(m, "start");
     lists(m, "start");
-    assert.match(shot(m)[0], /^ *>A:SYSTEM +B:WORK$/, "the active volume");
+    assert.match(shot(m)[0], /^ *  A:SYSTEM +B:WORK$/, "the volumes");
 
     // A copy of two marked files from the left to the right.
     while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
@@ -104,7 +107,8 @@ for (const w of [40, 80]) {
     spare();
     key(m, "SPARE taken", KEY.ENTER);
     assert.match(pane(m, shot(m), 1)[1], /^ No files/, "an empty panel says so in its columns");
-    assert.match(pane(m, shot(m), 1)[0], /^>B:SPARE$/, "and is the active one");
+    assert.match(pane(m, shot(m), 1)[0], /^  B:SPARE$/, "under its volume");
+    assert.equal(active0(m).trim(), "B:SPARE", "the active one");
     for (const k of [KEY.DOWN, KEY.UP, KEY.SPACE]) key(m, "a move on no files", k);
     key(m, "Page Down on no files", KEY.DOWN, KEY.CTRL);
     key(m, "Tab from no files", KEY.TAB);
@@ -220,7 +224,7 @@ for (const w of [40, 80]) {
         const step = m.step.bind(m);
         m.step = () => {
           if (m.pc === tcSym("READTWO")) second = true;
-          else if (second && m.pc === tcSym("ADDENT")) seen.push(shot(m)); // an entry of the second read
+          else if (second && m.pc === tcSym("ADDENT")) seen.push(Object.assign(shot(m), { reversed: active0(m) })); // an entry of the second read
           else if (second && m.pc === tcSym("MAIN")) second = false;
           return step();
         };
@@ -231,7 +235,8 @@ for (const w of [40, 80]) {
           const p = pane(m, s, n);
           assert.equal(p[1], " Reading", `${label}: panel ${n}'s note`);
           assert.equal(p.slice(2, 23).join(""), "", `${label}: panel ${n} lists nothing`);
-          assert.equal(p[0], (n === active ? ">" : " ") + ["A:SYSTEM", "B:WORK"][n], `${label}: panel ${n}'s volume`);
+          assert.equal(p[0], `  ${["A:SYSTEM", "B:WORK"][n]}`, `${label}: panel ${n}'s volume`);
+          if (n === active) assert.equal(s.reversed, `${" ".repeat(columns(m)[n])}${p[0]}`, `${label}: the active one reversed`);
         }
         seen = [];
         check(m, `${label}: both lists`);

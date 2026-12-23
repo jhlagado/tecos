@@ -136,13 +136,13 @@ tRows:
   cp c
   jr c,.k        ; as it is
 
-; From XLim, 7Eh and 7Fh are arrows
-; and 80h on are dots. The editor's
-; text and a typed field hold only 20h
-; to 7Eh.
+; From XLim, 7Eh and 7Fh are arrows.
+; 80h on are reversed: the active
+; volume. The editor's text and a typed
+; field hold only 20h to 7Eh.
 
   cp $80
-  jr nc,.dot
+  jr nc,.k
   cp LCDARR
   ld a,'>'
   jr z,.k
