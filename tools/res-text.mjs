@@ -198,9 +198,14 @@ if(part('native')){
       return m.text(mark)
     }
     const said=[send('CAVERND\r')]
-    if(out)m.swapCard(null)
-    // The rooms from 19 on are in the second file, so the way there reads it.
-    for(const c of out?['north','west','inventory']:['north','inventory'])said.push(send(c+'\r'))
+    // Room 23 is in the second file, which nothing has read before the card
+    // goes. The crystal lights the way there.
+    const way=out?['take compass','galar','take crystal','south','west']:['north','inventory']
+    for(const c of way){
+      if(c==='west')m.swapCard(null)
+      said.push(send(c+'\r'))
+    }
+    if(out)said.push(send(' '))
     report[name]=said.map(t=>t.replaceAll('\x1b[2J\x1b[H','').trim().split(/\r?\n/).slice(-8))
   }
   save('native',report)
