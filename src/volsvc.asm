@@ -295,11 +295,12 @@ VBAD:
 ; and select again (14) only if it is
 ; this drive, so 27/31 use its new
 ; DPB/vector. Fatal BDOS errors end the
-; program. Returned errors reach VOK
-; too. Neither rolls back the published
-; mapping. The saved drive is popped
-; before reselection. Return A=0/Z,
-; carry clear.
+; program. A returned error gives
+; TN_EBAD/carry with the drive not
+; logged in. Neither rolls back the
+; published mapping. The saved drive is
+; popped before reselection. Success
+; returns A=0/Z, carry clear.
 
 VMNTRS:
   push bc
@@ -311,7 +312,9 @@ VMNTRS:
   jr nz,VOK
   ld c,14
   call BDOS
-  jr VOK
+  or a           ; FFh: login failed
+  ret z
+  jr VBAD
 
 ; Set C=B and MNTCB=FFh, forcing the
 ; next metadata request to refill even

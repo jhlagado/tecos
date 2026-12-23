@@ -138,7 +138,12 @@ TN_KEYS EQU 6
 ; with BDOS 37 and reselect with 14 if
 ; default. Invalid input,
 ; descriptor/flush failure returns
-; TN_EBAD. Stack bound 24.
+; TN_EBAD. With returned BDOS errors, a
+; failed reselection also returns it,
+; after the new volume is on the drive.
+; TN_DESC tells the two apart. Retry
+; with BDOS 14, not another mount.
+; Stack bound 24.
 
 TN_MOUNT EQU 9
 

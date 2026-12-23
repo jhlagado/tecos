@@ -155,9 +155,11 @@ SECSAME:
 ; Keep logged vectors, including
 ; open-FCB reservations, through LOGFAST
 ; without rescan. Otherwise
-; clear/reserve ALV, set LOGINV, clear
-; counters and scan all records or
-; ceil(saved mark/4) for WARMV.
+; clear/reserve ALV, clear counters and
+; scan all records or ceil(saved mark/4)
+; for WARMV. LOGDONE sets LOGINV after
+; the last record, so a failed read
+; leaves the drive unlogged.
 ; Binding resets search state.
 ; Default-pointer queries do not bind.
 ; Changes AF/BC/DE/HL/IX.
@@ -217,8 +219,6 @@ LOGOK:
   pop af         ; recover login state
   jr nz,LOGFAST  ; keep reservations
   call INITALV   ; clear/reserve ALV
-  ld hl,LOGINV   ; publish login bit
-  call VSET
 
   ld hl,0        ; rebuild counters
   ld (DIRCNT),hl
@@ -308,7 +308,9 @@ LOGCNT:
 ; Finish a rebuild: retain the maximum
 ; mark through DUSAVE and save ALVSUM's
 ; 16-bit sum at DPH+2. Clear dirty byte
-; DPH+4 and the current WARMV bit. Join
+; DPH+4 and the current WARMV bit, then
+; set the login bit: only a complete
+; map is ever marked logged in. Join
 ; LOGCNT for total capacity and search
 ; reset. Changes AF/BC/DE/HL.
 
@@ -325,6 +327,8 @@ LOGDONE:
   ld (hl),0
   ld hl,WARMV    ; clear pending rebuild
   call VCLR
+  ld hl,LOGINV   ; publish login bit
+  call VSET
   jr LOGCNT
 
 ; Raise the current drive's saved DPH+6

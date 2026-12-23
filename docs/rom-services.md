@@ -10,7 +10,7 @@ drive prompt, and service 31 writes a run of cells on the display. Slot 15 is re
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,239 bytes (`tecos`) and has 145 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,241 bytes (`tecos`) and has 143 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -148,13 +148,18 @@ IX, IY and the alternate registers are preserved, but `TN_MOUNT` and `TN_DESC` m
 IX and the alternates. The pager and prompt use BDOS console calls. `TN_MOUNT` resets
 the drive through function 37 on the BDOS's own stack; a `TN_MOUNT` onto the default
 drive then selects it again through function 14, logging the new volume in, so
-functions 27 and 31 answer for it at once. A CP/M program that finds no signature is on
+functions 27 and 31 answer for it at once. If that login fails and the program has
+asked for returned errors, `TN_MOUNT` returns status 1 with carry set. The new
+volume stays on the drive, not logged in, and the next selection or file
+operation scans its directory again. Until then functions 27 and 31 don't
+describe it. `TN_DESC` shows whether the volume is on the drive. Retry with
+function 14, since mounting the same volume again is refused. A CP/M program that finds no signature is on
 another system and carries on without the TEC-1G's devices.
 
 | Status | Meaning |
 | ---: | --- |
 | 0 | Success |
-| 1 | No such hardware service, or an argument out of range |
+| 1 | No such hardware service, an argument out of range, or a `TN_MOUNT` that failed |
 | 2 | The device is not fitted, or not the console |
 
 The rules that make the hardware services safe for CP/M programs:
@@ -391,7 +396,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->145<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->143<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector; a multiply, a 32 ÷ 16

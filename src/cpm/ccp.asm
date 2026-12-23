@@ -91,9 +91,9 @@ CCPRST:
   jr nz,CCPRDY
 
 ; No normal command, shell LINE or
-; program starts with incomplete login.
+; program starts after a failed login.
 ; Discard only command continuation and
-; incomplete login bits, not dirty data.
+; all login bits, not dirty data.
 ; A buffered cold startup stays pending
 ; until saved-drive selection succeeds.
 ; APIs 9/1 need no default disk pointers
