@@ -344,6 +344,7 @@ test("Enter on each of GAME.COM, GAME.SVC, GAME.MN3 and GAME.CMD side by side ru
     to(m, name);
     const { ran, out } = guest(m), what = `${name}: ${JSON.stringify(out)}`;
     assert.ok(out.includes(`B:WORK>${name}\r\n`), what);
+    assert.doesNotMatch(out, /\?/, what);
     assert.equal(/\r\nr\r\n/.test(out), com, what);
     assert.equal(ran, mn3, what);
     assert.doesNotMatch(out, /from the script/, what);

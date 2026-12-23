@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  KEY, cardWrites, chord, data, edSym, filesOf, inEditor, launch, measure, names, press, queueKey, rows, state, tcCard, tcSym, textFile, type, waiting,
+  KEY, cardWrites, chord, data, edSym, filesOf, inEditor, launch, measure, names, noteOn, press, queueKey, rows, state, tcCard, tcSym, textFile, type, waiting,
 } from "./lib/cmdr.mjs";
 import { boot, volume } from "./lib/fixtures.mjs";
 
@@ -311,7 +311,7 @@ each("on one volume the F6 chords rename the cursor's file, and plain F6 is stil
   op(m, "\r");
   assert.equal(note(m), "Unchanged", "the name offered");
   op(m, KEY.MOVE);
-  assert.equal(note(m), "Same file       0/2", "plain F6 takes the two marks");
+  assert.equal(note(m), noteOn(m, "Same file", "0/2").trim(), "plain F6 takes the two marks");
   const { "A.TXT": a, ...others } = rest;
   assert.deepEqual(filesOf(image, "B"), { ...others, "B2.TXT": b, "Z.TXT": a });
 });
