@@ -81,26 +81,6 @@
       "bytes": 3448,
       "sha256": "b4f35ab26cfe5624425f4608c9fc3aa7889b666a287067b330c7a48347afaf94"
     },
-    "MON3.SVC": {
-      "env": "MON3_SVC",
-      "default": "../tecos-mon3/artifacts/MON3.SVC",
-      "source": "jhlagado/tecos-mon3 d8b1666, artifacts/MON3.SVC",
-      "repo": "jhlagado/tecos-mon3",
-      "commit": "d8b166657f7a04edc146f145d469042e2d260311",
-      "path": "artifacts/MON3.SVC",
-      "bytes": 3093,
-      "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
-    },
-    "MRUN.COM": {
-      "env": "MRUN_COM",
-      "default": "../tecos-mon3/artifacts/MRUN.COM",
-      "source": "jhlagado/tecos-mon3 d8b1666, artifacts/MRUN.COM",
-      "repo": "jhlagado/tecos-mon3",
-      "commit": "d8b166657f7a04edc146f145d469042e2d260311",
-      "path": "artifacts/MRUN.COM",
-      "bytes": 630,
-      "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
-    },
     "MON3.BIN": {
       "env": "MON3_BIN",
       "default": "../debug80-tec1g-mon3/roms/tec1g/mon-3/mon3.bin",

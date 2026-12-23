@@ -1,5 +1,5 @@
 ; Shell-free MON3.SVC.
-%INCLUDE "abi.inc"
+%INCLUDE "../../../src/abi.inc"
 %INCLUDE "mon3.inc"
 
 LATCH EQU LATCHV

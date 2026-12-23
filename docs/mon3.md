@@ -1,7 +1,7 @@
 # MON3.SVC: MON-3 programs on Tecos
 
 This document records the historical shell implementation used by Tecos's
-regression tests. Current media ships the [standalone service](https://github.com/jhlagado/tecos-mon3).
+regression tests. Current media ships the [standalone service](../services/mon3/README.md).
 
 
 Status: **S3**, 2026-11-11 (KS53): install and entry, `LOAD` of a `.BIN` or a

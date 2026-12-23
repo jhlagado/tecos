@@ -22,6 +22,7 @@ import { prepareCard, setDisplayLine } from "../host/card.mjs";
 import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
+import { mon3Files } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 
@@ -33,9 +34,7 @@ const RTL = pinned("BASEC.RTL");
 const BASE = pinned("BASE.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
-const MON3 = pinned("MON3.SVC");
-const MRUN = pinned("MRUN.COM");
-const PAGE_SKIP = CMDR.skip || TED.skip || TAS.skip || BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip;
+const PAGE_SKIP = CMDR.skip || TED.skip || TAS.skip || BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -77,8 +76,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   check(BASE);
   check(BOUNCE);
   check(LIFE);
-  check(MON3);
-  check(MRUN);
+  const mon3 = await mon3Files(ROOT);
   const { card, recipe } = starter();
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
@@ -109,8 +107,8 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "DEMO.ASM": sha(text("DEMO.ASM")),
     "LIFE.ASM": sha(text("LIFE.ASM")),
     "M3DEMO.ASM": sha(text("M3DEMO.ASM")),
-    "MON3.SVC": sha(readFileSync(MON3.path)),
-    "MRUN.COM": sha(readFileSync(MRUN.path)),
+    "MON3.SVC": sha(mon3.service),
+    "MRUN.COM": sha(mon3.runner),
     "HELLO3.ASM": sha(textAt("test/programs/hello3.asm")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };

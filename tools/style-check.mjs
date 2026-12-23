@@ -7,6 +7,9 @@
 //
 //   node tools/style-check.mjs [--json FILE] [--faults] [--strict] [FILE...]
 //
+// services/mon3 keeps the layout it was imported with until its sources are
+// cleaned up. Name its files to check them.
+//
 // --strict exits 1 when any file breaks a rule; without it the run reports.
 // Current rules and protected legacy profiles: docs/assembly-style.md.
 
@@ -26,7 +29,7 @@ export function sources(root = ROOT) {
   const walk = (dir) => {
     for (const name of readdirSync(resolve(root, dir)).sort()) {
       const path = `${dir}/${name}`;
-      if (path === "src/gen" || path === "diag/gen" || path === "hwtest/gen") continue;
+      if (path === "src/gen" || path === "diag/gen" || path === "hwtest/gen" || path === "services/mon3") continue;
       if (statSync(resolve(root, path)).isDirectory()) walk(path);
       else if (/\.(asm|inc)$/i.test(name)) out.push(path);
     }

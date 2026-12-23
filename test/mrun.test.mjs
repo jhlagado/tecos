@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { ROOT } from "./lib/fixtures.mjs";
+import { bytesAt, card, lcdRows, line, machine, word } from "./lib/mon3.mjs";
+import { assembleProgram } from "../tools/lib/assemble.mjs";
+import { mon3Files } from "../tools/lib/mon3.mjs";
 
-if (!process.env.TECOS_SRC) throw new Error("Set TECOS_SRC to the built Tecos checkout");
-const { bytesAt, card, lcdRows, line, machine, word } = await import(
-  pathToFileURL(resolve(process.env.TECOS_SRC, "test/lib/mon3.mjs"))
-);
-const mon3 = readFileSync(new URL("../dist/MON3.SVC", import.meta.url));
-const runner = readFileSync(new URL("../dist/MRUN.COM", import.meta.url));
+const { service: mon3, runner } = await mon3Files(ROOT);
 const guest = [
   0x0e, 0x00,             // LD C,0 (MON-3 software ID)
   0xd7,                   // RST 10h
@@ -76,9 +73,7 @@ test("MRUN diagnoses missing service and rejects loads that overlap its code or 
 });
 
 test("MRUN starts Snake9 and Escape from the title returns to Tecos", async () => {
-  const tecos = process.env.TECOS_SRC;
-  const { assembleProgram } = await import(pathToFileURL(resolve(tecos, "tools/lib/assemble.mjs")));
-  const snake = await assembleProgram(resolve(tecos, "programs/SNAKE9.ASM"), { base: 0x4000 });
+  const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   const m = boot({ "SNAKE9.BIN": snake.bytes }, { matrix: true });
   run(m, "MON3.SVC");
   const installed = word(m, 6);

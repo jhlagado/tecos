@@ -1,5 +1,5 @@
 ; Run a BIN or Intel HEX program through resident MON3.
-%INCLUDE "abi.inc"
+%INCLUDE "../../../src/abi.inc"
 %INCLUDE "mon3.inc"
 
 BDOS EQU $0005

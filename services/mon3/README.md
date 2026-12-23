@@ -6,21 +6,16 @@ runs MON-3 programs from the Tecos prompt.
 
 ## Build and test
 
-Build with Tecos ABI 6.1 or later and its pinned TAS inputs. MON3 uses the
-Tecos assembler, service packer and ABI declarations. The test command uses
-the ROM and emulator fixtures from `TECOS_SRC`. The same binary was tested
-on Tecos ABI 6.1.
+The sources are in `src/`: `mon3.asm` includes the other service files
+and `mrun.asm` is the client. Both take the Tecos ABI from the repository's
+`src/abi.inc`. `tools/lib/mon3.mjs` assembles the pair with TAS, and
+`npm run media` puts them on the starter card. With the ROM built, run
 
 ```sh
-export TECOS_SRC=/path/to/tecos
-node build.mjs
-node --test-isolation=none --test test/*.test.mjs
+node --test --test-concurrency=1 test/mon3-service.test.mjs test/mrun.test.mjs
 ```
 
-The matched binaries are in `artifacts/`. Tecos pins service builds from
-this directory.
-
-Put `dist/MON3.SVC` on the card and enter `MON3.SVC` at the Tecos prompt.
+Put `MON3.SVC` on the card and enter `MON3.SVC` at the Tecos prompt.
 Install it before the runner if the runner is itself a resident service.
 Tecos stages the file at `0100h` as part of installation. MON3's INIT only
 registers the entry table, with no restart slots or compatibility workspace
@@ -101,4 +96,4 @@ The loader still rejects wildcards.
 TBUG integration and additional legacy restart handlers remain pending.
 
 The compatibility routines and loader were adapted from Tecos's
-`drivers/mon3*.asm` under the [GPL-3.0 license](LICENSE).
+`services/mon3*.asm` under the [GPL-3.0 license](../../LICENSE).

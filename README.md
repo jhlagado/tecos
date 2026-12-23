@@ -104,20 +104,20 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. For a tecos-mon3 update run
+by repository, commit, path, size and SHA-256. For a tecos-cmdr update run
 
 ```sh
-npm run pin -- <commit> MON3.SVC MRUN.COM
-npm run inputs -- --refresh MON3.SVC MRUN.COM
+npm run pin -- <commit> CMDR.COM
+npm run inputs -- --refresh CMDR.COM
 npm run media
 ```
 
 The tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
-TAS assembles the main ROM, the diagnostics, VDP.SVC,
-SHELL.COM, DEMO.COM, and the tests' programs and services. The distributed
-MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3). TAS
+TAS assembles the main ROM, the diagnostics, VDP.SVC, GLCD.SVC,
+SHELL.COM, DEMO.COM, MON3.SVC and MRUN.COM from
+[services/mon3](services/mon3/README.md) and the tests' programs and services. TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
 binary on the card.
@@ -266,7 +266,7 @@ The standalone `MON3.SVC` supplies BIN and Intel HEX loading and the MON-3
 `RST 10h` API for a compatible runner. Installing it returns to the Tecos
 prompt. On ASM, build the source-only example with
 `TAS HELLO3 HELLO3.BIN`. There, `TAS SNAKE9 SNAKE9.BIN` builds Snake9, and
-`MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
+`MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs. See the [standalone service](services/mon3/README.md)
 for its client interface.
 
 To see the sprite game’s title screen in the interpreter, type

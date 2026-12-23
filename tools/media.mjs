@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { displayFiles } from "./lib/starter.mjs";
+import { mon3Files } from "./lib/mon3.mjs";
 import { buildRecipe, saveImage } from "./tecvol.mjs";
 import { pinnedBytes as readPinnedBytes } from "./lib/pins.mjs";
 import { LIVE } from "./lib/live.mjs";
@@ -289,11 +290,11 @@ async function main() {
   // TAS DEMO on the card makes it.
   files.push({ name: "DEMO.ASM", description: "a demonstration of the hardware, LCD, digits, LEDs and VDP, as source: TAS DEMO builds DEMO.COM, TED DEMO.ASM reads it", bytes: text("DEMO.ASM") });
   // The standalone MON-3 service and MRUN, which loads a MON-3 BIN or HEX
-  // file and runs it under the service, both pinned from tecos-mon3. The
+  // file and runs it under the service, both from services/mon3/src. The
   // MON-3 examples are source: TAS builds each BIN on the card.
-  const mon3 = pinnedBytes("MON3.SVC");
+  const { service: mon3, runner: mrun } = await mon3Files(ROOT);
   files.push({ name: "MON3.SVC", description: "MON-3 compatibility service for MRUN", bytes: mon3 });
-  files.push({ name: "MRUN.COM", description: "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC", bytes: pinnedBytes("MRUN.COM") });
+  files.push({ name: "MRUN.COM", description: "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC", bytes: mrun });
   files.push({ name: "HELLO3.ASM", description: "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it", bytes: textAt("test/programs/hello3.asm") });
 
   files.push({ name: "M3DEMO.ASM", description: "MON-3 LCD demo at 5000h", bytes: text("M3DEMO.ASM") });

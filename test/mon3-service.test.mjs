@@ -1,15 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { ABI, ROOT } from "./lib/fixtures.mjs";
+import { bytesAt, card, line, machine, word } from "./lib/mon3.mjs";
+import { mon3Files } from "../tools/lib/mon3.mjs";
 
-if (!process.env.TECOS_SRC) throw new Error("Set TECOS_SRC to the built Tecos checkout");
-const { ABI } = await import(pathToFileURL(resolve(process.env.TECOS_SRC, "test/lib/fixtures.mjs")));
-const { bytesAt, card, line, machine, word } = await import(
-  pathToFileURL(resolve(process.env.TECOS_SRC, "test/lib/mon3.mjs"))
-);
-const image = readFileSync(new URL("../dist/MON3.SVC", import.meta.url));
+const { service: image } = await mon3Files(ROOT);
 const name = Buffer.from("MON3    ");
 const defaultSlot = [0, 0, 0, 0, 0, 0, 0, 0xc9];
 
