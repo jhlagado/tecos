@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ABI, PUT_COM, ROOT, abi5Declarations, asPinned, beforeLcdApi, boot, putBytes, romFor, standardCard, starterOn, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
+import { BASEC, BOUNCE, RTL } from "./lib/basec.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { recoveryInput } from "./lib/public-caller.mjs";
 import { BUF, DMA, FCB, FCB2, FCB3, MUTANTS, backlog, card, closed8, dirBlocks, flushRun, pat, rig, same, three } from "./lib/coalesce.mjs";
@@ -739,7 +740,7 @@ test("AC3 later public input repairs the private CPMOVE omission", { timeout: 30
 
 // The starter card's commands, as the Viewer runs them: the VDP at 40
 // columns and the matrix keyboard.
-const PINS = ["BASEC.COM", "BASEC.RTL", "BOUNCE.BAS", "TAS.COM"].map(pinned);
+const PINS = [BASEC, RTL, BOUNCE, pinned("TAS.COM")];
 // A prompt, with or without the shell's volume label.
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
 const CARD_SKIP = PINS.some((p) => p.skip);
