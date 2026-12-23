@@ -418,14 +418,13 @@ clipIn:
 .say:
   jp setMsg
 
-; A * in the last cell of row DE when
-; the line at HL is selected. Keeps DE.
+; A * in the 20th cell of Scr when the
+; line at HL is selected.
 
 selMark:
   ld a,(SelOn)
   or a
   ret z
-  push de
   ex de,hl       ; DE: the line
   ld hl,(Gap)
   rst subDE
@@ -451,21 +450,15 @@ selMark:
   or a
   sbc hl,bc
   jr z,.in
-  jr nc,.out     ; before the first
+  ret nc         ; before the first
 
 .in:
   ex de,hl
   or a
   sbc hl,bc
-  jr c,.out      ; after the last
-  pop de
-  ld hl,19
-  add hl,de
-  ld (hl),'*'
-  ret
-
-.out:
-  pop de
+  ret c          ; after the last
+  ld a,'*'
+  ld (Scr+19),a
   ret
 
 ClpName:  DB    "TC      CLP"

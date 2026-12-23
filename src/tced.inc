@@ -57,6 +57,12 @@ edEntry:
   cp OMMORE
   jr nc,again    ; resume after save
   ld (EdMode),a
+  push hl
+  ld hl,20*256+4
+  ld (EdRows),hl ; and EdCols
+  ld hl,-12
+  ld (EdStep),hl
+  pop hl
   ld (Buf),hl
   ld (Top),hl    ; the first row
   push hl
@@ -348,6 +354,7 @@ up:
   call lineSt    ; the line before
 
 colGo:
+  ld de,(Want)
   call toCol
   jr goto
 
@@ -534,10 +541,11 @@ subGap:
   rst subDE
   ret
 
-; HL on from a line start to the column
-; Want, or to the line's end.
+; HL on from a line start to column DE,
+; or to the line's end.
 
 toCol:
+  ld (Goal),de
   ld de,0        ; DE: the column
 
 .col:
@@ -553,10 +561,10 @@ toCol:
   ret z
   call adv       ; DE: the next column
   push hl
-  ld hl,(Want)
+  ld hl,(Goal)
   rst subDE
   pop hl
-  ret c          ; this one holds Want
+  ret c          ; this one holds it
   inc hl
   jr .col
 
@@ -654,8 +662,8 @@ eolOf:
 
 ; Fit the view to the cursor: its line
 ; start, column and row. Left keeps
-; the cursor in the 20 cells, Top
-; within the four rows.
+; the cursor in the EdCols cells, Top
+; within the EdRows rows.
 
 fix:
   call gapSt
@@ -691,17 +699,18 @@ fix:
   or a
   jr nz,.left
   ld a,l
-  cp 20
+  ld hl,EdCols
+  cp (hl)
   jr c,.rows     ; within them
 
-; Out of view: Left 12 to 19 columns
-; before the cursor, from 0.
+; Out of view: Left EdStep to 7 more
+; columns before the cursor, from 0.
 
 .left:
   ld hl,(Col)
-  ld de,-12
+  ld de,(EdStep)
   add hl,de
-  jr c,.on       ; column 12 or more
+  jr c,.on       ; that many or more
   ld hl,0
 
 .on:
@@ -710,9 +719,9 @@ fix:
   ld l,a
   ld (EdLeft),hl
 
-; Back up to three lines from the
-; cursor's to find Top. Further than
-; that puts the cursor on the last row.
+; Back from the cursor's line to find
+; Top. Further than the last row puts
+; the cursor there.
 
 .rows:
   ld hl,(EdStart)
@@ -724,8 +733,9 @@ fix:
   add hl,de
   jr c,.top      ; above Top
   jr z,.found    ; HL is Top
-  ld a,b
-  cp 3
+  ld a,(EdRows)
+  dec a
+  cp b
   jr z,.top
   inc b
   push bc
@@ -742,157 +752,169 @@ fix:
   ld (Row),a     ; the cursor's row
   ret
 
-; Draw four rows from Top, a message
-; over the last, then put the cursor.
+; Draw EdRows rows from Top, each built
+; in Scr and sent before the next, with
+; a message over the last. Then put the
+; cursor.
 
 show:
-  ld hl,Rows
-  ld b,80
-  call fill
-  ld hl,(Top)
-  ld de,Rows
-  ld b,4
+  ld hl,(Top)    ; HL: the line, below
+  ld b,0         ; 0100h after the last
 
-.line:
+.row:
+  push bc        ; B: the row
+  call clrScr
+  pop bc
   push bc
-  push de
+  ld a,(EdRows)
+  dec a
+  cp b
+  jr nz,.text
+  ld de,(Msg)
+  ld a,d
+  or e
+  jr z,.text     ; none
+  ex de,hl
+  ld de,Scr
+  call text      ; in the last row
+  jr .send
+
+.text:
+  ld a,h
+  or a
+  jr z,.send     ; past the text
   push hl
   call line      ; HL: the next line
-  pop bc         ; BC: this one
-  pop de
+  ex (sp),hl     ; this one
   push af
-  push hl
-  ld h,b
-  ld l,c
   call selMark
-  pop hl
   pop af
-  pop bc
-  jr c,.msg      ; the text ended
-  ld a,e
-  add a,20
-  ld e,a
-  jr nc,.d
-  inc d          ; DE: the next row
-
-.d:
-  djnz .line
-
-.msg:
-  ld hl,(Msg)
-  ld a,h
-  or l
-  jr z,.send     ; none
-  push hl
-  ld hl,Rows+60
-  call fill20
   pop hl
-  ld de,Rows+60
-  call text      ; over the last row
+  jr nc,.send
+  ld h,0         ; the text ended
 
 .send:
-  ld hl,Rows
-  ld bc,4        ; rows 0 to 3
+  pop bc
+  push bc
+  push hl
+  ld c,1
+  ld hl,Scr
   call txtOut
-  ld a,(EdLeft)
-  ld b,a
+  pop hl
+  pop bc
+  inc b
+  ld a,(EdRows)
+  cp b
+  jr nz,.row
   ld a,(Col)
-  sub b
-  ld e,a         ; the cell, 0 to 19
+  ld hl,EdLeft
+  sub (hl)
+  ld e,a         ; the cell
   ld a,(Row)
   jp curAt
 
-; The line from HL in the 20 cells at
-; DE, from column Left. HL: the next
-; line. CY: the text ended.
+; The line from HL to Scr, from column
+; EdLeft for EdCols cells. HL: the next
+; line. CY: the text ended. Scr holds
+; spaces, so a tab only moves on. One
+; can pass the row's end by 7 cells.
 
 line:
-  ld bc,(EdLeft)
-  xor a
-  sub c
-  ld c,a
-  sbc a,a
-  sub b
-  ld b,a         ; BC: -Left, the cell
+  ld de,(EdLeft)
+  call toCol     ; its first character
+  ld de,Scr      ; DE: the cell
 
-.byte:
-  call skip
+.run:
+  call toStop    ; BC: bytes in a run
   scf
   ret z          ; the end
+  ld a,(EdCols)
+  add a,LOW(Scr)
+  sub e
+  dec a          ; cells left, less one
+  cp 80
+  jr nc,.rest    ; none
+  inc a
+  inc b
+  dec b
+  jr nz,.cells
+  cp c
+  jr nc,.byte    ; the run fits
+
+.cells:
+  ld b,0
+  ld c,a
+
+.byte:
   ld a,(hl)
+  cp SPACE
+  jr c,.ctl
+  ldi
+  jp pe,.byte    ; BC is not 0
+  jr .run
+
+.ctl:
   inc hl
   cp LF
   ret z          ; NC
   cp CR
-  jr z,.byte     ; its LF follows
-  cp TAB
-  jr nz,.draw
+  jr z,.run      ; its LF follows
   push hl
   ld hl,(EdLeft)
-  add hl,bc      ; absolute column
+  add hl,de
+  ld bc,Scr
+  or a
+  sbc hl,bc      ; the tab's column
   ld a,h
   pop hl
   cp TabPage
   jr c,.tab
-  ld a,SPACE
-
-.draw:
-  call cell
-  jr .byte
+  inc de         ; one space
+  jr .run
 
 .tab:
-  ld a,SPACE
-  call cell
-  ld a,c
+  inc de
+  ld a,e
+  sub LOW(Scr)
   and 7          ; Left is a multiple
   jr nz,.tab     ; of 8: so is the stop
-  jr .byte
+  jr .run
 
-; Character A in cell BC of the 20 at
-; DE if BC is one of them. BC moves on.
+; Past the rest of the line.
 
-cell:
-  push hl
-  ld h,a         ; H: the character
-  ld a,b
-  or a
-  jr nz,.next    ; off either side
-  ld a,c
-  cp 20
-  jr nc,.next
-  push de
-  add a,e
-  ld e,a
-  jr nc,.put
-  inc d          ; DE: the cell
-
-.put:
-  ld a,h
-  ld (de),a
-  pop de
-
-.next:
-  inc bc
-  pop hl
+.rest:
+  ld a,LF
+  cpir
+  ret z          ; NC
+  call toStop
+  jr nz,.rest
+  scf
   ret
 
-; At Gap, HL moves past the gap. Z: HL
-; at the text's end.
+; At Gap, HL moves past the gap. BC:
+; the bytes from HL to the gap or the
+; text's end. Z: HL at the end. Keeps
+; DE.
 
-skip:
+toStop:
   push de
   ld de,(Gap)
-  or a
-  sbc hl,de
-  add hl,de
-  jr nz,.end     ; not the gap
+  rst subDE
+  add hl,de      ; Z kept
+  jr c,.to       ; before the gap
+  jr nz,.past
   ld hl,(Tail)
 
-.end:
+.past:
   ld de,(Lim)
-  or a
-  sbc hl,de
-  add hl,de      ; Z from sbc: at Lim
+
+.to:
+  push hl
+  ex de,hl
+  rst subDE
+  ld b,h
+  ld c,l
+  pop hl
   pop de
   ret
 

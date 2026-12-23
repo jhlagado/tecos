@@ -251,7 +251,7 @@ for (const [what, opts] of CONSOLES.slice(1, 3)) {
 
 test("CMDR.COM within the gate's size, and the figures", () => {
   const bytes = TC.bytes.length;
-  assert.ok(bytes <= 12_117, `CMDR.COM ${bytes} bytes`);
+  assert.ok(bytes <= 12_155, `CMDR.COM ${bytes} bytes`);
   const cell = (c) => (c === undefined ? "-" : `${c} ${(c / CLOCK * 1000).toFixed(1)}ms`);
   const out = [`CMDR.COM ${bytes} bytes, workspace to ${TC.symbols.WSEND.toString(16)}h`, ["console", "rows", ...KEYS, "text", "stacks"].join(" | ")];
   for (const [what, h, fig, text, sp, ed] of table) out.push([what, h, ...KEYS.map((k) => cell(fig[k])), text, `${sp} ${ed}`].join(" | "));
