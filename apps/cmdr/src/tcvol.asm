@@ -212,7 +212,12 @@ free:
   ret
 
 ; Volume (DescIx) on drive (Tgt). CY:
-; refused, the drive as it was.
+; refused, the drive as it was. The ROM
+; also refuses when it cannot log in
+; the volume it has just mounted. Its
+; descriptor tells the two apart, and
+; that one is mounted, for the panel's
+; own read to try again.
 
 mount:
   ld a,(Tgt)
@@ -220,7 +225,16 @@ mount:
   ld a,(DescIx)
   ld e,a
   ld c,TN_MOUNT
-  jr svcIX
+  call svcIX
+  ret nc
+  call getDesc
+  ret c
+  ld a,(Tgt)
+  ld hl,Desc+14  ; its drive
+  cp (hl)
+  ret z          ; NC: mounted
+  scf
+  ret
 
 ; NZ if occupied. Bind the default
 ; before BIOS SELDSK so we know which
