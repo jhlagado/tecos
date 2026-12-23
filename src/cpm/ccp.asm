@@ -22,6 +22,8 @@ FCBONE EQU $005C
 FCBTWO EQU $006C
 CMDTAIL EQU $0080
 TPA EQU $0100
+MN3ORG EQU $4000 ; an MN3 file's load
+MN3STK EQU $0880 ; and its stack top
 
 ; RCFAIL=FF00h: this CCP's chosen
 ; failure code in function 108's shared
@@ -443,10 +445,11 @@ SVCF1:
 
 ; Load a COM image. A blank type tries
 ; COM, then SVC, then CMD (SVCFAIL's
-; script). Type CMD opens the script.
-; Reject other explicit types
-; before LOADCOM changes memory. The
-; parser left-aligns and pads the type.
+; script). Type CMD opens the script and
+; type MN3 runs a MON-3 program. Reject
+; other explicit types before LOADCOM
+; changes memory. The parser left-aligns
+; and pads the type.
 ; Call LOADCOM on the named/default
 ; drive. Carry clear enters CMDRUN.
 ; Carry/NZ rejects unloadable input.
@@ -463,7 +466,54 @@ CMDCOM:
   jr z,CMDSCR
   ld de,TsName+8 ; COM
   call typeIs
+  jr z,COMTYPE
+  ld de,Mn3Type
+  call typeIs
   jp nz,BADCMD
+
+; An MN3 file is a MON-3 program: raw
+; code for 4000h, entered at its first
+; byte. It is found as a COM file is and
+; runs under the resident MON3 service,
+; whose first entry installs RST 10h.
+; Without the service, or if RST 10h is
+; another program's, the reply is MON3?.
+; An empty file is refused. Services
+; stay above SVCFLOOR, past 4000h.
+
+  call openCmd
+  ld hl,MN3ORG
+  call nc,LOADLOOP
+  jp c,BADCMD    ; absent or too big
+  ld hl,(LOADTOP)
+  ld a,h
+  sub HIGH(MN3ORG)
+  or l
+  jp z,BADCMD    ; nothing loaded
+  call PREPPAGE  ; arguments/FCBs/DMA
+  ld a,(CMDFCB)
+  ld (PZLDRV),a  ; the program's drive
+  ld de,Mon3Name
+  ld bc,1*256+TN_FIND
+  call TEC_SVC
+  call nc,VHLJP  ; activate MON-3
+  jr c,noMon3
+
+; MON-3's stack, with a return to warm
+; boot, which takes RST 10h away again.
+
+  ld sp,MN3STK
+  ld hl,WBOOT
+  push hl
+  ld h,HIGH(MN3ORG)
+  jp (hl)
+
+noMon3:
+  ld hl,Mon3Name
+  jp BADLOOP     ; prints up to a space
+
+Mn3Type:  DB    "MN3"
+Mon3Name: DB    "MON3    "
 
 COMTYPE:
   call SETCOM

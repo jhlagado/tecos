@@ -116,7 +116,7 @@ The tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC, GLCD.SVC,
-SHELL.COM, DEMO.COM, MON3.SVC and MRUN.COM from
+SHELL.COM, DEMO.COM, MON3.SVC from
 [services/mon3](services/mon3/README.md) and the tests' programs and services. TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
@@ -214,8 +214,8 @@ which lists the services loaded, `DIR` with each file's size, and lines of
 several commands. `EXIT` returns to the ROM's prompt and `A:SHELL.COM` starts
 it again. The starter card has four drives.
 A: holds a bootable volume, SYSTEM at boot, ASM or BASIC, each with the same
-core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`, `MON3.SVC` and
-`MRUN.COM`, TAS, TED, CMDR, and LIVE's services, help and `LIVEX.COM`. SYSTEM
+core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`,
+`MON3.SVC`, TAS, TED, CMDR, and LIVE's services, help and `LIVEX.COM`. SYSTEM
 adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example.
 Run `LIVE HELLO` from A:SYSTEM and watch the LCD. The trial supports
 same-length edits in programs without DB. Project creation is unavailable. ASM holds
@@ -262,11 +262,12 @@ current rules, qualification and provenance.
 `DEMO.COM` and `DEMO` runs it, showing the LCD, the 7-segment digits, the
 8 × 8 LEDs and the VDP in Graphics I, and `TED DEMO.ASM` reads it.
 
-The standalone `MON3.SVC` supplies BIN and Intel HEX loading and the MON-3
-`RST 10h` API for a compatible runner. Installing it returns to the Tecos
-prompt. On ASM, build the source-only example with
-`TAS HELLO3 HELLO3.BIN`. There, `TAS SNAKE9 SNAKE9.BIN` builds Snake9, and
-`MON3.SVC` then `MRUN SNAKE9.BIN` plays it on the 8 × 8 LEDs. See the [standalone service](services/mon3/README.md)
+An `.MN3` file is a MON-3 program: raw code for 4000h. With `MON3.SVC`
+loaded, which supplies the MON-3 `RST 10h` API, type its full name to run it
+from any drive. On ASM, `MON3.SVC` installs the service, `TAS HELLO3 HELLO3.MN3`
+then `HELLO3.MN3` builds and runs a short example, and
+`TAS SNAKE9 SNAKE9.MN3` then `SNAKE9.MN3` plays Snake9 on the 8 × 8 LEDs.
+See the [MON-3 service](services/mon3/README.md)
 for its client interface.
 
 To see the sprite game’s title screen in the interpreter, type

@@ -1,51 +1,43 @@
 # Tecos MON3
 
 `MON3.SVC` is a resident MON-3 compatibility service for Tecos. It provides
-a loader and the MON-3 `RST 10h` API. Its `MRUN.COM` client loads and
-runs MON-3 programs from the Tecos prompt.
+the MON-3 `RST 10h` API, which the ROM uses to run `.MN3` programs, and a
+BIN and Intel HEX loader for debuggers.
 
 ## Build and test
 
-The sources are in `src/`: `mon3.asm` includes the other service files
-and `mrun.asm` is the client. Both take the Tecos ABI from the repository's
-`src/abi.inc`. `tools/lib/mon3.mjs` assembles the pair with TAS, and
-`npm run media` puts them on the starter card. With the ROM built, run
+The sources are in `src/`, where `mon3.asm` includes the other files. It
+takes the Tecos ABI from the repository's `src/abi.inc`.
+`tools/lib/mon3.mjs` assembles it with TAS and `npm run media` puts it on the
+starter card. With the ROM built, run
 
 ```sh
-node --test --test-concurrency=1 test/mon3-service.test.mjs test/mrun.test.mjs
+node --test --test-concurrency=1 test/mon3-service.test.mjs test/mn3.test.mjs
 ```
 
-Put `MON3.SVC` on the card and enter `MON3.SVC` at the Tecos prompt.
-Install it before the runner if the runner is itself a resident service.
-Tecos stages the file at `0100h` as part of installation. MON3's INIT only
-registers the entry table, with no restart slots or compatibility workspace
-initialized.
+Enter `MON3.SVC` at the Tecos prompt. Tecos stages the file at `0100h` as part
+of installation. MON3's INIT only registers the entry table, with no restart
+slots or compatibility workspace initialized.
 
 ## Running a program
 
-Put `MON3.SVC` and `MRUN.COM` from the same build on the card.
-
 ```text
 MON3.SVC
-MRUN SNAKE9.BIN
-MRUN DEMO.BIN 5000
-MRUN DEMO.HEX
+SNAKE9.MN3
+B:GAME.MN3
 ```
 
-MRUN loads the target, activates MON3, and enters the guest with a MON-3
-stack at `0880h`. A BIN defaults to `4000h`. HEX uses the file's data
-addresses. An optional hexadecimal address overrides either format's load
-base. MRUN excludes its own code, argument buffer and stack from load
-destinations. When the guest returns or warm boots, Tecos clears `RST 10h`
-and keeps MON3 installed for the next run. The first build uses MON3's
-current `RST 10h` compatibility API. Programs that need other legacy
-restart handlers may require further support.
+An `.MN3` file is raw code for `4000h`, entered at its first byte. The ROM
+loads it from any drive, calls Activate below and starts it with a MON-3 stack
+at `0880h`. When the program returns or warm boots, Tecos clears `RST 10h` and
+keeps MON3 installed for the next run. Programs that need other legacy restart
+handlers may require further support.
 
 ## Client interface, version 2
 
 Find the table with Tecos `TN_FIND` for the eight-byte name `MON3    `.
 The table contains callable three-byte jumps. The first two are compatible
-with version 1. MRUN requests version 2.
+with version 1. The ROM uses Activate alone.
 
 | Offset | Entry | Input | Result |
 | --- | --- | --- | --- |

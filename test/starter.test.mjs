@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { GLCD_SVC, VDP_SVC, ROOT, boot, fnDigit, starterOn, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { fontBytes } from "../tools/lib/font.mjs";
-import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
+import { digitsOf, find, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
 import { STOCK_TBG3 } from "../host/hello.mjs";
@@ -22,7 +22,7 @@ import { prepareCard, setDisplayLine } from "../host/card.mjs";
 import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
-import { mon3Files } from "../tools/lib/mon3.mjs";
+import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 
@@ -76,7 +76,6 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   check(BASE);
   check(BOUNCE);
   check(LIFE);
-  const mon3 = await mon3Files(ROOT);
   const { card, recipe } = starter();
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
@@ -107,12 +106,11 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "DEMO.ASM": sha(text("DEMO.ASM")),
     "LIFE.ASM": sha(text("LIFE.ASM")),
     "M3DEMO.ASM": sha(text("M3DEMO.ASM")),
-    "MON3.SVC": sha(mon3.service),
-    "MRUN.COM": sha(mon3.runner),
-    "HELLO3.ASM": sha(textAt("test/programs/hello3.asm")),
+    "MON3.SVC": sha(await mon3Service(ROOT)),
+    "HELLO3.ASM": sha(text("HELLO3.ASM")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -255,7 +253,7 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   assert.match(recipe.instruction, /BASE TIMES.*Ctrl-R.*Ctrl-B.*Ctrl-Q.*BASEC TIMES/);
   assert.match(recipe.instruction, /BASEC BOUNCE then BOUNCE a game on the VDP/);
   assert.match(recipe.instruction, /BASEC CAVERNS then CAVERNS builds and plays the adventure/);
-  assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.BIN builds the LCD example/);
+  assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.MN3 then HELLO3\.MN3 shows/);
   assert.match(recipe.instruction, /tap W\/A\/S\/D or the arrow keys, Q to quit/);
   assert.doesNotMatch(recipe.instruction, /CHAIN/);
   for (const label of BOOTABLE)
@@ -449,6 +447,13 @@ test("on the card, TAS DEMO builds DEMO.COM and DEMO runs it until a key", { ski
   assert.deepEqual(m.violations, []);
 });
 
+// The historical session's HELLO3, which uses RST 20h too.
+function historicalAsm() {
+  const card = starter().on("ASM");
+  volume(card, "A").write("HELLO3.ASM", textAt("test/programs/hello3.asm"));
+  return card;
+}
+
 const HELLO3_ROWS = ["MON-3 ON TECOS      ", "LCD BY RST 10H      ", "DIGITS BY RST 20H   ", "KEY BEEPS, AD QUITS "];
 
 // HELLO3 with the historical service supplied by the test, as the old page ran
@@ -492,7 +497,7 @@ function hello3Round(card) {
 }
 
 test("with the historical service, LOAD HELLO3.BIN and GO write HELLO3's four lines on the LCD, Esc returns to MON3> and EXIT to A>", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
-  const card = starter().on("ASM");
+  const card = historicalAsm();
   volume(card, "A").write("MON3.SVC", (await mon3Svc()).file);
   hello3Round(card);
 });
@@ -513,7 +518,7 @@ test("mutant: a MON3.SVC that doesn't wait for release or record keys delivers E
     b[i + 4] = 0x18; // JR: no wait, whatever the keys
     noRecord(b, at);
   });
-  const card = starter().on("ASM");
+  const card = historicalAsm();
   volume(card, "A").write("MON3.SVC", file);
   assert.throws(() => hello3Round(card), /no held Escape reaches monitor line input/);
 });
@@ -540,7 +545,7 @@ function hello3OnTty(card) {
 }
 
 test("with the historical service after CON TTY, Esc held as the page holds it returns to MON3> and EXIT to A>", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
-  const card = starter().on("ASM");
+  const card = historicalAsm();
   volume(card, "A").write("MON3.SVC", (await mon3Svc()).file);
   hello3OnTty(card);
 });
@@ -555,7 +560,7 @@ test("mutant: a MON3.SVC that waits for the keys whatever the console, and doesn
     b[i + 5] = 0x00;
     noRecord(b, at);
   });
-  const card = starter().on("ASM");
+  const card = historicalAsm();
   volume(card, "A").write("MON3.SVC", file);
   assert.throws(() => hello3OnTty(card), /no MON3> after Esc on TTY/);
 });
@@ -584,7 +589,7 @@ function hello3KeyThenEsc(card) {
 }
 
 test("with the historical service, a key and then Esc, held as the page holds them, reach HELLO3, which shows the key and returns to MON3>, and EXIT to A>", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
-  const card = starter().on("ASM");
+  const card = historicalAsm();
   volume(card, "A").write("MON3.SVC", (await mon3Svc()).file);
   hello3KeyThenEsc(card);
 });
@@ -592,21 +597,28 @@ test("with the historical service, a key and then Esc, held as the page holds th
 test("mutant: a MON3.SVC whose matrix scan doesn't record the key leaves the 1 held, and the Esc never comes", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
   const svc = await mon3Svc();
   const file = svcMutant(svc, noRecord);
-  const card = starter().on("ASM");
+  const card = historicalAsm();
   volume(card, "A").write("MON3.SVC", file);
   assert.throws(() => hello3KeyThenEsc(card), /no key 1 on HELLO3's digits, and let go/);
 });
 
 // The starter holds only the source; the card's assembler makes the image.
-test("on the card, TAS HELLO3 HELLO3.BIN builds the source-only example", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
+test("on the card, TAS HELLO3 HELLO3.MN3 builds the source-only example and its name runs it", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
   const card = starter().on("ASM");
-  const want = await hello3();
-  const m = boot(card);
-  assert.ok(!volume(card, "A").list().some((f) => f.name === "HELLO3.BIN"), "no prebuilt image");
-  assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
-  const built = Buffer.from(volume(card, "A").read("HELLO3.BIN"));
-  assert.equal(sha(built.subarray(0, want.length)), sha(want), "the card's HELLO3.BIN");
+  const { bytes: want } = await assembleProgram(resolve(ROOT, "programs/HELLO3.ASM"), { base: 0x4000 });
+  const m = boot(card, { matrix: true });
+  assert.ok(!volume(card, "A").list().some((f) => f.name === "HELLO3.MN3"), "no prebuilt image");
+  assert.match(m.command("TAS HELLO3 HELLO3.MN3", { maxCycles: 3_000_000_000 }), /HELLO3\.MN3 written/);
+  const built = Buffer.from(volume(card, "A").read("HELLO3.MN3"));
+  assert.equal(sha(built.subarray(0, want.length)), sha(want), "the card's HELLO3.MN3");
   assert.ok(built.subarray(want.length).every((b) => b === 0 || b === 0x1a), "nothing after the program but the record's padding");
+  m.command("MON3.SVC");
+  m.type("HELLO3.MN3\r");
+  m.runUntilChecked(() => lcdRows(m).join("") === HELLO3_ROWS.join("").replace("20H", "10H"), 50_000_000, "HELLO3's four lines on the LCD");
+  m.enqueueInput("1", "matrix");
+  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && digitsOf(m).key === 1), 20_000_000, "the key on the digits");
+  m.enqueueInput("\x1b", "matrix");
+  m.runUntilChecked(() => (m.pumpInput(), m.ready() && /A:ASM>$/.test(m.text(0))), 50_000_000, "Esc returns to ASM");
   assert.deepEqual(m.violations, []);
 });
 
@@ -706,7 +718,8 @@ function refreshed(prepare) {
   volume(card, "SYSTEM").write("HELLO.COM", HELLO_EDIT);
   volume(card, "WORK").write("NOTES.TXT", NOTES);
   volume(card, "SYSTEM").write("NOTES.TXT", NOTES);
-  volume(card, "BASIC").write("MRUN.COM", OLD, { readOnly: true });
+  volume(card, "BASIC").write("CMDR.COM", OLD, { readOnly: true });
+  volume(card, "ASM").write("MRUN.COM", OLD);
   return { card, got: prepare(card, "tms", "40", starter().card) };
 }
 /** The file's records, or null where the volume hasn't it. */
@@ -715,6 +728,7 @@ const shipped = (label, name) => bytesOf(starter().card, label, name);
 const padded = (b) => Buffer.concat([b, Buffer.alloc(-b.length & 127)]);
 const REFRESH = {
   "the old BASIC compiler is retired": ({ card }) => assert.equal(bytesOf(card, "BASIC", "BAZC.COM"), null),
+  "MRUN.COM is retired": ({ card }) => assert.equal(bytesOf(card, "ASM", "MRUN.COM"), null),
   "a changed TED.COM is replaced": ({ card }) => assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(shipped("ASM", "TED.COM")), "ASM's TED.COM the starter's"),
   "an edited SAMPLE.ASM is kept": ({ card }) => assert.ok(bytesOf(card, "SYSTEM", "SAMPLE.ASM")?.equals(padded(EDIT)), "SYSTEM's SAMPLE.ASM the user's"),
   "an edited HELLO.COM is kept": ({ card }) => assert.ok(bytesOf(card, "SYSTEM", "HELLO.COM")?.equals(padded(HELLO_EDIT)), "SYSTEM's HELLO.COM the user's"),
@@ -722,8 +736,8 @@ const REFRESH = {
     for (const label of ["WORK", "SYSTEM"]) assert.ok(bytesOf(card, label, "NOTES.TXT")?.equals(padded(NOTES)), `${label}'s NOTES.TXT`);
   },
   "a read-only program is kept": ({ card, got }) => {
-    assert.ok(bytesOf(card, "BASIC", "MRUN.COM")?.equals(padded(OLD)), "BASIC's MRUN.COM the user's");
-    assert.ok(volume(card, "BASIC").find("MRUN.COM").readOnly, "still read-only");
+    assert.ok(bytesOf(card, "BASIC", "CMDR.COM")?.equals(padded(OLD)), "BASIC's CMDR.COM the user's");
+    assert.ok(volume(card, "BASIC").find("CMDR.COM").readOnly, "still read-only");
     assert.equal(got.note, null, "left alone, with no note");
   },
 };
@@ -1054,6 +1068,13 @@ test("the web host: the refresh leaves another user's copy and an unpaired HELLO
   assert.ok(bytesOf(card, "SYSTEM", "HELLO.TBG")?.equals(padded(OLD)), "HELLO.TBG as the user left it");
 });
 
+test("the web host: a read-only MRUN.COM is kept", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = Uint8Array.from(starter().card);
+  volume(card, "ASM").write("MRUN.COM", OLD, { readOnly: true });
+  prepareCard(card, "tms", "40", starter().card);
+  assert.ok(bytesOf(card, "ASM", "MRUN.COM")?.equals(padded(OLD)));
+});
+
 test("the web host: a program a full directory can't take is skipped and named", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const card = Uint8Array.from(starter().card);
   const asm = volume(card, "ASM");
@@ -1084,6 +1105,7 @@ test("the web host: a power on that only brings programs up to date is a change,
 // catches it.
 const REFRESH_MUTANTS = [
   ["the old BASIC compiler is retired", [["group ? OLD_BASIC :", "group ? [] :"]]],
+  ["MRUN.COM is retired", [['["MRUN.COM"]', "[]"]]],
   ["a changed TED.COM is replaced", [["if (current) continue;", "if (had) continue;"]]],
   ["an edited SAMPLE.ASM is kept", [["const PROGRAM = /\\.(COM|SVC|HLP|RTL)$/;", "const PROGRAM = /\\.(COM|SVC|HLP|RTL|ASM)$/;"]]],
   ["an edited HELLO.COM is kept", [['const KEEP = new Set(["HELLO.COM"]);', "const KEEP = new Set();"]]],

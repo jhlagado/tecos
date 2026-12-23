@@ -63,8 +63,13 @@ names use normal file lookup here.
   or current drive only. A built-in wins over a file of the same name.
   A found but unloadable executable
   stops the search. `NAME.` keeps its COM-only meaning. An explicit `.COM`,
-  `.SVC` or `.CMD` selects only that type; other explicit types produce
+  `.SVC`, `.CMD` or `.MN3` selects only that type; other explicit types produce
   `NAME.EXT?` with FF00h before any load.
+- `NAME.MN3` is a MON-3 program, raw code for 4000h entered at its first byte.
+  It is found as a COM file is, on the named drive or the current one then A:,
+  and needs its type typed. It runs under the resident `MON3.SVC`, on MON-3's
+  stack at 0880h, and a `ret` returns to the prompt. Without the service the
+  reply is `MON3?`.
 - The prompt is the same with the shell and without: the drive and its
   volume, `A:SYSTEM>`, or `C:>` for a drive with none.
 - The editor and the history work at the bare prompt.

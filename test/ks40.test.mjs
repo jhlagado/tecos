@@ -219,6 +219,6 @@ test('KS40 DEMO and VIDMODE match their expected native bytes and DEMO equals ac
  // DEMO.ASM's exact text: the card ships it, comments and all, so a
  // change to any line, not only to the code, must be seen.
  assert.equal(sha(readFileSync(root+'/programs/DEMO.ASM')),'fd2420962afabbb8897eb874c151eacecc8b324bc55690ded8d87172ccc1338d');
- // HELLO3.ASM's too: the card ships test/programs/hello3.asm as it is.
+ // The historical MON3 session's HELLO3.ASM.
  assert.equal(sha(readFileSync(root+'/test/programs/hello3.asm')),'f0c93f35b475007cc7b2e22fef4ad21ba30900210570d018f0f2d41bae5ae3d5');
 });

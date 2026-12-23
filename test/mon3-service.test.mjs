@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { ABI, ROOT } from "./lib/fixtures.mjs";
 import { bytesAt, card, line, machine, word } from "./lib/mon3.mjs";
-import { mon3Files } from "../tools/lib/mon3.mjs";
+import { mon3Service } from "../tools/lib/mon3.mjs";
 
-const { service: image } = await mon3Files(ROOT);
+const image = await mon3Service(ROOT);
 const name = Buffer.from("MON3    ");
 const defaultSlot = [0, 0, 0, 0, 0, 0, 0, 0xc9];
 
@@ -39,11 +39,11 @@ function install(m) {
   assert.equal(line(m, "MON3.SVC").mon3, false, "install returns to Tecos");
 }
 
-function load(m, table, command, ceiling = word(m, 6)) {
+function load(m, table, command, ceiling = word(m, 6), { entry = 3, ...input } = {}) {
   write(m, 0x310, Buffer.from(command + "\0"));
-  return call(m, table + 3, {
+  return call(m, table + entry, {
     h: 3, l: 16, d: 0x20, e: 0,
-    b: ceiling >> 8, c: ceiling & 255,
+    b: ceiling >> 8, c: ceiling & 255, ...input,
   });
 }
 
@@ -151,6 +151,25 @@ test("registered loader handles BIN and sparse Intel HEX without activation", ()
     assert.equal(load(m, table, name, ceiling).carry, true, name);
     assert.equal(m.read(0x4400), 0xa5);
     assert.equal(word(m, m.sym("CURDMA")), 0x2000);
+  }
+});
+
+test("the loader's third entry refuses an image below the caller's floor before writing any of it", () => {
+  const m = boot({
+    "PROBE.BIN": Buffer.from([0x3e, 0x55, 0x76]),
+    "MIXED.HEX": Buffer.from(":014400005566\r\n:014200005568\r\n:00000001FF\x1a", "latin1"),
+  });
+  install(m);
+  const { hl: table } = find(m);
+  for (const [name, floor, carry] of [
+    ["PROBE.BIN 4400", 0x4400, false],
+    ["PROBE.BIN 4400", 0x4401, true],
+    ["MIXED.HEX", 0x4200, false],
+    ["MIXED.HEX", 0x4300, true], // its second record is below the floor
+  ]) {
+    m.write(0x4400, 0xa5);
+    assert.equal(load(m, table, name, 0x5000, { entry: 6, iy: floor }).carry, carry, `${name} from ${floor.toString(16)}h`);
+    assert.equal(m.read(0x4400) === 0xa5, carry, "a refused image writes nothing");
   }
 });
 

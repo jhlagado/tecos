@@ -37,7 +37,7 @@ This branch was the Tecos release 1 candidate in Origo's release roadmap
 - A tidy starter card (KD-527, starter card 47): four volumes, SYSTEM on
   A:, WORK on B:, and ASM and BASIC for A:. SYSTEM, ASM and BASIC each hold
   the core set, `STARTUP.CMD`, `SHELL.COM`, `VDP.SVC`, `GLCD.SVC`,
-  `MON3.SVC`, `MRUN.COM`, `TAS.COM`, `TED.COM`, `CMDR.COM` and LIVE's
+  `MON3.SVC`, `TAS.COM`, `TED.COM`, `CMDR.COM` and LIVE's
   `LIVE.SVC`, `LIVEED.SVC`, `LIVEDBG.SVC`, `LIVEDSK.SVC`, `LIVEDBG.HLP` and
   `LIVEX.COM`, and WORK holds nothing. SYSTEM adds `SAMPLE.ASM`,
   `DIGTONE.INC`, `HELLO.COM` and `HELLO.TBG`. ASM adds `SAMPLE.ASM`,
@@ -45,7 +45,7 @@ This branch was the Tecos release 1 candidate in Origo's release roadmap
   `M3DEMO.ASM` and `SNAKE9.ASM`. BASIC adds `BAZ.COM`, `BAZC.COM`,
   `BAZC.RTL`, `TIMES.BAS`, `LIFE.BAS`, `BOUNCE.BAS`, `CAVERNS.BAS` and
   `CAVERNS.TXT`. Nothing on the card is compiled from a source it ships:
-  `TAS SNAKE9 SNAKE9.BIN`, `BAZC CAVERNS` and `BAZC BOUNCE` build the games
+  `TAS SNAKE9 SNAKE9.MN3`, `BAZC CAVERNS` and `BAZC BOUNCE` build the games
   where their sources are. The card holds no text file but source, apart
   from `CAVERNS.TXT`, the adventure's rules and commands. TED's build key
   runs BAZC from A:, so BASIC is built from TED with the BASIC volume on A:.

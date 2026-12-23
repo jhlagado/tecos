@@ -1,6 +1,8 @@
-; MON-3 debugger demo. Build with TAS M3DEMO DEMO.BIN.
-; Load at 5000h. RET returns to the runner.
-  ORG $5000
+; MON-3 LCD demo. Build it with
+; TAS M3DEMO M3DEMO.MN3, then enter
+; MON3.SVC and M3DEMO.MN3. RET returns
+; to Tecos.
+  ORG $4000
 
 Start:
   LD B,$80       ; first LCD row
@@ -12,4 +14,4 @@ Start:
   RET
 
 Message:
-  DB "MON3 DEMO AT 5000H  ",0
+  DB "MON3 DEMO AT 4000H  ",0

@@ -1,8 +1,31 @@
 # MON3.SVC: MON-3 programs on Tecos
 
-This document records the historical shell implementation used by Tecos's
-regression tests. Current media ships the [standalone service](../services/mon3/README.md).
+## Running a program on the starter card
 
+An `.MN3` file is raw MON-3 code assembled for 4000h, entered at its first
+byte. On the starter card try
+
+```text
+CD A:ASM
+TAS HELLO3 HELLO3.MN3
+MON3.SVC
+HELLO3.MN3
+```
+
+Watch the LCD and the digits. Press a key to see its code, then Esc to return
+to Tecos. The service stays for the next program. For Snake9, use
+`TAS SNAKE9 SNAKE9.MN3` and then `SNAKE9.MN3`.
+
+The file can be on any drive: `B:GAME.MN3` runs it from B:. Type the `.MN3`.
+The ROM loads the program, asks [the service](../services/mon3/README.md) to
+install `RST 10h` and starts it on MON-3's stack at 0880h. A `ret` warm boots,
+which takes `RST 10h` away. `MON3?` means the service isn't loaded or another
+program holds `RST 10h`.
+
+## The earlier session service
+
+The rest of this document describes the earlier service, `services/mon3.asm`,
+which regression tests still use.
 
 Status: **S3**, 2026-11-11 (KS53): install and entry, `LOAD` of a `.BIN` or a
 `.HEX`, `GO`, `EXIT` and re-entry; MON-3's restarts, 46 of its 63
@@ -19,21 +42,14 @@ MON-3, the TEC-1G's own monitor, under Tecos. The MON-3 it follows is
 `jhlagado/debug80-tec1g-mon3` at `000c052`, whose ROM is the pinned
 `MON3.BIN` the tests compare it with (`test/inputs.json`). The old media build placed it
 beside the ROM and on the starter card. `HELLO3.ASM` is its source-only
-example, from `test/programs/hello3.asm`, and the starter card ships it on
-its ASM volume. `TAS HELLO3 HELLO3.BIN` builds the image that MON-3 loads at
-4000h (`test/starter.test.mjs`). On the starter card the shipped standalone
-service runs it from ASM: `CD A:ASM` puts the volume on A:, `MON3.SVC`
-installs the service and returns to the Tecos prompt, and `MRUN HELLO3.BIN`
-loads the image and runs it.
+example, from `test/programs/hello3.asm`. `TAS HELLO3 HELLO3.BIN` builds the image that MON-3 loads at
+4000h (`test/starter.test.mjs`).
 
 ## What the service is for
 
 Use `MON3.SVC` to run finished MON-3 programs on Tecos. For example, with
 Snake9 built by `TAS SNAKE9 SNAKE9.BIN`, enter this service, then type
-`LOAD SNAKE9.BIN` and `GO` at `MON3>`. On the starter card the shipped
-standalone service does the same without a monitor prompt: after `CD A:ASM`,
-`TAS SNAKE9 SNAKE9.BIN` builds the game, `MON3.SVC` installs the service and
-returns to the Tecos prompt, and `MRUN SNAKE9.BIN` loads the game and runs it. A BIN normally loads at 4000h. The load
+`LOAD SNAKE9.BIN` and `GO` at `MON3>`. A BIN normally loads at 4000h. The load
 commands below also cover explicit addresses and Intel HEX files.
 Use the original MON-3 ROM when you need to develop or single-step
 a MON-3 program.

@@ -81,7 +81,7 @@ function volumesOf(image) {
 // The files the page keeps current: the starter card's programs and
 // services, on user 0. Sources, text, STARTUP.CMD and LIVE's HELLO project,
 // which its user edits, are the user's, as is every file the starter card
-// doesn't ship, except retired Commander and BASIC tools. Mark a local
+// doesn't ship, except retired Commander, BASIC and MON-3 tools. Mark a local
 // build of TED.COM, say, read-only to keep it.
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
@@ -154,7 +154,7 @@ function refresh(image, starter) {
         if (basicHandled) continue;
         basicHandled = true;
       }
-      const old = group ? OLD_BASIC : live ? ["LIVEDBG.HLP"] : name === "CMDR.COM" ? OLD_CMDR : [];
+      const old = group ? OLD_BASIC : live ? ["LIVEDBG.HLP"] : name === "CMDR.COM" ? OLD_CMDR : name === "MON3.SVC" ? ["MRUN.COM"] : [];
       try {
         let names = group ? BASEC : [name];
         if (live) {

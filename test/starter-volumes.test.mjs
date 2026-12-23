@@ -3,7 +3,7 @@
 // the card is compiled from a source the card ships, and every file is
 // source, a program or a service, CAVERNS.TXT, the adventure's rules and
 // commands, aside. Each volume's workflows run where its files are: TAS
-// SAMPLE on SYSTEM and ASM and TAS then MRUN for SNAKE9 on ASM. LIVE
+// SAMPLE on SYSTEM and ASM and TAS then SNAKE9.MN3 on ASM. LIVE
 // HELLO, BASEC BOUNCE and BASEC CAVERNS have their
 // own tests (test/starter.test.mjs, test/caverns.test.mjs). Emulator
 // evidence; external programs are pinned in test/inputs.json.
@@ -21,7 +21,7 @@ import { parseContainer } from "../tools/lib/container.mjs";
 const PINS = ["TED.COM", "LIVE TAS.COM", "BASEC.COM", "BASEC.RTL", "BASE.COM", "BOUNCE.BAS", "LIFE.BAS"].map(pinned);
 const skip = PINS.find((p) => p.skip)?.skip ?? false;
 
-const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
 const OWN = {
   SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
   WORK: null,
@@ -102,12 +102,12 @@ for (const label of ["SYSTEM", "ASM"]) {
 // The 8x8 display's ports: row select, red, green and blue.
 const RGB = new Set([0x05, 0x06, 0xf8, 0xf9]);
 
-test("on ASM, TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 display", { skip, timeout: 1_800_000 }, () => {
+test("on ASM, TAS SNAKE9 SNAKE9.MN3 builds Snake9, and MON3.SVC then SNAKE9.MN3 plays it on the 8x8 display", { skip, timeout: 1_800_000 }, () => {
   PINS.forEach(check);
   const image = starterOn("ASM", Uint8Array.from(starter()));
   const m = boot(image);
-  assert.match(m.command("TAS SNAKE9 SNAKE9.BIN", { maxCycles: 3_000_000_000 }), /SNAKE9\.BIN written/, "TAS builds the game");
-  assert.ok(names(image, "A").includes("SNAKE9.BIN"), "SNAKE9.BIN on ASM");
+  assert.match(m.command("TAS SNAKE9 SNAKE9.MN3", { maxCycles: 3_000_000_000 }), /SNAKE9\.MN3 written/, "TAS builds the game");
+  assert.ok(names(image, "A").includes("SNAKE9.MN3"), "SNAKE9.MN3 on ASM");
   assert.match(m.command("MON3.SVC"), /A:ASM>$/, "the standalone service installs");
   let rgb = 0;
   const write = m.cpu.hardware.ioWrite;
@@ -116,10 +116,10 @@ test("on ASM, TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9
     write(port, value);
   };
   const from = m.output.length;
-  m.type("MRUN SNAKE9.BIN\r");
+  m.type("SNAKE9.MN3\r");
   m.runUntilChecked(() => /Tutankhamen's Snake/.test(lcdRows(m).join(" | ")), 400_000_000, "Snake9's title on the LCD");
   runFor(m, 8_000_000);
   assert.ok(rgb > 4096, `the game drives the 8x8 display: ${rgb} writes`);
-  assert.doesNotMatch(m.text(from), /\?\r\n|not found|error/i, "MRUN found and ran it");
+  assert.doesNotMatch(m.text(from), /\?\r\n|not found|error/i, "the ROM found and ran it");
   assert.deepEqual(m.violations, []);
 });

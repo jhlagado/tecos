@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { displayFiles } from "./lib/starter.mjs";
-import { mon3Files } from "./lib/mon3.mjs";
+import { mon3Service } from "./lib/mon3.mjs";
 import { buildRecipe, saveImage } from "./tecvol.mjs";
 import { pinnedBytes as readPinnedBytes } from "./lib/pins.mjs";
 import { LIVE } from "./lib/live.mjs";
@@ -37,7 +37,7 @@ const PROGRAMS = [];
 // whichever volume is on A:, plus its own files (KD-527). Nothing compiled
 // from a source on the card is on it: the user builds it. B: is the WORK
 // disk and C: and D: spare drives for any of them.
-const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "MRUN.COM", "TAS.COM", "TED.COM", "CMDR.COM", ...LIVE];
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", ...LIVE];
 const THEMES = [
   { label: "SYSTEM", files: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"] },
@@ -289,17 +289,15 @@ async function main() {
   // DEMO.COM is built and checked here, but the card holds only its source:
   // TAS DEMO on the card makes it.
   files.push({ name: "DEMO.ASM", description: "a demonstration of the hardware, LCD, digits, LEDs and VDP, as source: TAS DEMO builds DEMO.COM, TED DEMO.ASM reads it", bytes: text("DEMO.ASM") });
-  // The standalone MON-3 service and MRUN, which loads a MON-3 BIN or HEX
-  // file and runs it under the service, both from services/mon3/src. The
-  // MON-3 examples are source: TAS builds each BIN on the card.
-  const { service: mon3, runner: mrun } = await mon3Files(ROOT);
-  files.push({ name: "MON3.SVC", description: "MON-3 compatibility service for MRUN", bytes: mon3 });
-  files.push({ name: "MRUN.COM", description: "Run MON-3 BIN or Intel HEX files using the installed MON3.SVC", bytes: mrun });
-  files.push({ name: "HELLO3.ASM", description: "HELLO3's source: TAS HELLO3 HELLO3.BIN builds it, TED HELLO3.ASM reads it", bytes: textAt("test/programs/hello3.asm") });
+  // The MON-3 service, from services/mon3/src. The ROM runs .MN3 programs
+  // under it. The MON-3 examples are source: TAS builds each MN3 on the card.
+  const mon3 = await mon3Service(ROOT);
+  files.push({ name: "MON3.SVC", description: "MON-3 compatibility service: load it, then type a program's name with its type, as SNAKE9.MN3", bytes: mon3 });
+  files.push({ name: "HELLO3.ASM", description: "HELLO3's source: TAS HELLO3 HELLO3.MN3 builds it, TED HELLO3.ASM reads it", bytes: text("HELLO3.ASM") });
 
-  files.push({ name: "M3DEMO.ASM", description: "MON-3 LCD demo at 5000h", bytes: text("M3DEMO.ASM") });
+  files.push({ name: "M3DEMO.ASM", description: "MON-3 LCD demo's source: TAS M3DEMO M3DEMO.MN3 builds it", bytes: text("M3DEMO.ASM") });
 
-  files.push({ name: "SNAKE9.ASM", description: "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.BIN builds the game, MON3.SVC then MRUN SNAKE9.BIN plays it", bytes: text("SNAKE9.ASM") });
+  files.push({ name: "SNAKE9.ASM", description: "Tutankhamen's Snake source: TAS SNAKE9 SNAKE9.MN3 builds the game, MON3.SVC then SNAKE9.MN3 plays it", bytes: text("SNAKE9.ASM") });
 
   // Revision 27 introduces the 2 MiB starter volume geometry; 28 adds LIFE
   // and BAZ 28b7747; 29 takes LIFE at 16 x 12 cells from BAZ 7e68f77; 30
@@ -356,12 +354,14 @@ async function main() {
   // 81 shortens TED literal matching.
   // 82 logs a drive in only after its whole directory is read.
   // 83 updates TAS with an arena fix, a TBG4 addend fix and a smaller file.
+  // 84 runs .MN3 programs from the ROM, retires MRUN.COM and moves HELLO3 to
+  // RST 10h and M3DEMO to 4000h.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "83",
+    revision: "84",
     name: "Tecos starter",
-    instruction: "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC and MRUN, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. TAS SNAKE9 SNAKE9.BIN builds Snake9, and MON3.SVC then MRUN SNAKE9.BIN plays it on the 8x8 matrix. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS M3DEMO DEMO.BIN the demo for 5000h; MRUN runs a MON-3 BIN or HEX file under MON3.SVC. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+    instruction: "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its full name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9.MN3 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3.MN3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
     drives: 4,
     volumes: [
