@@ -78,7 +78,7 @@ LCD, the GLCD, the VDP and file operations on card images.
 | Space | Toggle a mark and advance |
 | Shift with Up, Down | Extend or shrink a marked range |
 | Escape | Cancel a question or clear marks on this panel |
-| Enter | Run `.COM`, `.CMD` or `.SVC`, or open another file |
+| Enter | Run `.COM`, `.CMD`, `.SVC` or `.MN3`, or open another file |
 | Ctrl+Enter | Open a command line on the active drive |
 | F2 | Rename one file on this volume |
 | F3, F4 | View or edit the file under the cursor |
@@ -110,6 +110,10 @@ different volume clears that panel's marks.
 Enter runs a `.COM` program or loads or enters a `.SVC` service with
 its panel's drive as the current drive. Commander then comes back to
 the same two drives with the cursor on the file. Marks are cleared.
+
+Enter on a `.MN3` file runs a MON-3 program in the same way. Load
+`MON3.SVC` first. Without it the ROM prints `MON3?`, the program
+does not run and Commander comes back.
 
 Ctrl+Enter opens a command line on the active drive. If a program is
 under the cursor, its name and the other panel's file are supplied once

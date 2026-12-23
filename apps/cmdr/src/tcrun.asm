@@ -1,6 +1,6 @@
 ; TC's launch, included by tc.asm.
-; Enter on .COM, .CMD or .SVC hands
-; the ROM one line and leaves. It
+; Enter on .COM, .CMD, .SVC or .MN3
+; hands the ROM one line and leaves. It
 ; makes the panel's drive current,
 ; runs the file and brings TC back
 ; to the same panels and file, as in
@@ -44,8 +44,8 @@ runKey:
   ld bc,3
   ldir           ; Nm: the type
   ld hl,Nm
-  ld de,ComTx    ; to SvcTx
-  ld c,3
+  ld de,ComTx    ; to Mn3Tx
+  ld c,4
   call typeIn
   jr nz,.data
 
@@ -448,5 +448,6 @@ runScr:
 ComTx:    DB    "COM"
 CmdTx:    DB    "CMD"
 SvcTx:    DB    "SVC"
+Mn3Tx:    DB    "MN3"
 ExtName:  DB    "TC      EXT"
 BackTx:   DB    ":CMDR "

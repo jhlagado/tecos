@@ -9,7 +9,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KEY, bytes, failReads, inEditor, launch, measure, press, quit, rows, tcCard, tcMachine, waiting } from "./lib/cmdr.mjs";
+import { ROOT } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
+import { mon3Service } from "../tools/lib/mon3.mjs";
 
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
 const cost = (what, t) => console.log(`TC run cost ${what}: ${JSON.stringify({ ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes })}`);
@@ -273,11 +275,90 @@ test("with no shell on the card Enter still runs a program and returns: the ROM 
   assert.deepEqual(m.violations, []);
 });
 
-// Registered applications: TC.EXT on TC's own drive gives a command for a
-// file type, each $ the file with its drive.
+// MON-3 programs: the ROM loads one at 4000h and starts it under MON3.SVC,
+// which has to be in memory already.
 
 const text = (s) => Buffer.from((s + "\x1a").padEnd(Math.ceil((s.length + 1) / 128) * 128, "\x1a"));
 const NOTE = text("note\r\n");
+const MON3 = Uint8Array.from(await mon3Service(ROOT));
+// MON-3's software ID through RST 10h, kept at 7000h, then RET.
+const GUEST = Uint8Array.from([0x0e, 0x00, 0xd7, 0x7e, 0x32, 0x00, 0x70, 0xc9]);
+
+/** A machine at its prompt, with MON3.SVC loaded or not, and then Commander. */
+function mon3Machine(loaded, a = {}) {
+  const m = tcMachine(withTransient(tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "MON3.SVC": MON3, "HERE.MN3": GUEST, ...a } },
+    { geometry: "G1M", label: "WORK", mount: "B", files: { "GAME.MN3": GUEST, "NOTE.TXT": NOTE } },
+  ])));
+  if (loaded) m.command("MON3.SVC");
+  launch(m);
+  return m;
+}
+
+/** Enter on the file under the cursor: how often its first instruction ran, and what was printed. */
+function guest(m) {
+  const before = m.text(0).length, step = m.step.bind(m);
+  let ran = 0;
+  m.write(0x7000, 0);
+  m.step = () => {
+    if (m.pc === 0x4000 && GUEST.every((b, i) => m.read(0x4000 + i) === b)) ran += 1;
+    return step();
+  };
+  away(m);
+  m.step = step;
+  return { ran, out: m.text(before) };
+}
+
+for (const loaded of [true, false]) test(`Enter on an MN3 file ${loaded ? "runs it under MON3.SVC" : "without MON3.SVC shows the ROM's refusal"} and returns with the cursor on it, whatever TC.EXT says`, () => {
+  for (const a of [{}, { "TC.EXT": text("MN3=RET.COM $\r\n*=RET.COM $\r\n") }]) {
+    const m = mon3Machine(loaded, a);
+    for (const [name, drive, line] of [["HERE.MN3", "A:SYSTEM", "A:CMDR A:HERE.MN3 B:"], ["GAME.MN3", "B:WORK", "A:CMDR A: B:GAME.MN3"]]) {
+      if (name === "GAME.MN3") press(m, KEY.TAB);
+      to(m, name);
+      const { ran, out } = guest(m);
+      assert.equal(ran, loaded ? 1 : 0, `${name}: ${JSON.stringify(out)}`);
+      if (loaded) assert.doesNotMatch(out, /\?/, name);
+      else assert.ok(out.includes(`${drive}>${name}\r\nMON3?\r\n`), `${name}: ${JSON.stringify(out)}`);
+      assert.ok(out.includes(`${drive}>${line}`), `${name}: ${JSON.stringify(out)}`);
+      assert.ok(rows(m).includes(row(">", name, 128)), `${name} under the cursor again`);
+    }
+    press(m, KEY.TAB);
+    assert.equal(rows(m)[3], "→A:SYSTEM     B:WORK", "the same panels");
+    quit(m);
+    assert.deepEqual(m.violations, []);
+  }
+});
+
+// The ROM tries COM, SVC, MN3 and CMD in turn for a bare name, so Commander's
+// line always has the type.
+test("Enter on each of GAME.COM, GAME.SVC, GAME.MN3 and GAME.CMD side by side runs that one", () => {
+  const m = tcMachine(withTransient(tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "MON3.SVC": MON3 } },
+    { geometry: "G1M", label: "WORK", mount: "B", files: { "GAME.CMD": SCRIPT, "GAME.COM": PROGS["RET.COM"], "GAME.MN3": GUEST, "GAME.SVC": MON3 } },
+  ])));
+  m.command("MON3.SVC");
+  launch(m);
+  press(m, KEY.TAB);
+  // The program's mark, how often the MN3 file ran, and the script's line, which stays at the prompt.
+  for (const [name, com, mn3] of [["GAME.COM", true, 0], ["GAME.MN3", false, 1], ["GAME.SVC", false, 0]]) {
+    to(m, name);
+    const { ran, out } = guest(m), what = `${name}: ${JSON.stringify(out)}`;
+    assert.ok(out.includes(`B:WORK>${name}\r\n`), what);
+    assert.equal(/\r\nr\r\n/.test(out), com, what);
+    assert.equal(ran, mn3, what);
+    assert.doesNotMatch(out, /from the script/, what);
+  }
+  to(m, "GAME.CMD");
+  const before = m.text(0).length;
+  press(m, KEY.ENTER, undefined, () => m.ready() && /from the script/.test(m.text(before)));
+  assert.match(m.text(before), /B:WORK>GAME\.CMD\r\n[^]*from the script/);
+  assert.doesNotMatch(m.text(before), /\r\nr\r\n/);
+  assert.deepEqual(m.violations, []);
+});
+
+// Registered applications: TC.EXT on TC's own drive gives a command for a
+// file type, each $ the file with its drive.
+
 const EXT = "; comment lines match no type\r\nTXT=RET.COM $ /Q\r\nbas=ret.com $\r\nX=JP0.COM $ $\r\n=BDOS0.COM $\r\nLNG=RET.COM $ 012345678901234567890123456789\r\n";
 
 test("Enter on a data file runs the command TC.EXT gives its type and comes back to the file", () => {
