@@ -30,7 +30,8 @@ function fetched(name, entry) {
     git(work, "init", "-q");
     git(work, "remote", "add", "origin", `https://github.com/${entry.repo}.git`);
   }
-  git(work, "fetch", "-q", "--depth", "1", "origin", entry.commit);
+  // By address, since the folder may have been made for an earlier repository.
+  git(work, "fetch", "-q", "--depth", "1", `https://github.com/${entry.repo}.git`, entry.commit);
   return work;
 }
 
