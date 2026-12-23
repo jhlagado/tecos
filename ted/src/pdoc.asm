@@ -157,63 +157,36 @@ pdBind:
 ;@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorDocumentReadByte
 
-; RST 4's slot holds PUSH HL and LD
-; DE,(Length), then jumps here. Every
-; exit pops HL.
+; RST 4 saves HL and loads DE with
+; PdLs. A hit is inside a live piece,
+; so only a miss needs the EOF test.
 
 docReaBy:
   or a
-  sbc hl,de
-  jr nc,.reab1
-  add hl,de
-
-; Within the kept span, the byte is at
-; once: no call, no search.
-
-  ld de,(PdLs)
-  or a
-  sbc hl,de      ; Into the span.
-  jr c,.reab2
+  sbc hl,de      ; Offset in the span.
+  jr c,.miss
   ex de,hl
   ld hl,(PdLn)
   scf
-  sbc hl,de      ; Past its end?
-  jr c,.reab3
+  sbc hl,de      ; Length > offset?
+  jr c,.miss
   ld hl,(PdLp)
   add hl,de
+
+.reab1:
   ld a,(hl)
   pop hl
   or a
   ret
 
-; Before the span: HL back to the
-; offset.
-
-.reab2:
-  add hl,de
-  jr .reab4
-
-; After it.
-
-.reab3:
-  ld hl,(PdLs)
-  add hl,de
-
-.reab4:
+.miss:
+  pop hl         ; Restore the offset.
+  push hl
   push bc
   call pdSlow
   pop bc
-  jr c,.reab1
-  ld a,(hl)
+  jr nc,.reab1
   pop hl
-  or a
-  ret
-
-; EditorDocumentReadByteEnd
-
-.reab1:
-  pop hl
-  scf
   ret
 
 ; Forward span at logical HL: its first
@@ -225,12 +198,6 @@ docReaBy:
 ; EditorDocumentReadSpan
 
 docReaSp:
-  ld de,(Length)
-  push hl
-  or a
-  sbc hl,de
-  pop hl
-  jr nc,.reas3
   call pdSpan
   jr c,.reas3
   xor a
@@ -243,7 +210,7 @@ docReaSp:
   scf
   ret
 
-; The span at logical HL, below Length:
+; The span at logical HL:
 ; HL its address, BC its count. The
 ; last span found is kept, so reading
 ; on through it costs no search. Carry
@@ -277,6 +244,11 @@ pdSpan:
 ; the caller's again after.
 
 pdSlow:
+  ld de,(Length)
+  rst $28
+  ccf
+  ret c          ; At or beyond EOF.
+  add hl,de
   push ix
   call pdSlo1
   pop ix
@@ -285,12 +257,8 @@ pdSlow:
 pdSlo1:
   ld (PdP),hl
   call pdFind
-  ld hl,(PdP)
-  ld de,(PdFs)
-  rst $28
-  ld (PdOff),hl  ; The offset in the
-                 ; piece.
-  ld ix,(PdFe)
+  ld b,h
+  ld c,l         ; BC within piece.
   ld a,(ix+0)
   or a
   jr z,.sfile
@@ -303,12 +271,11 @@ pdSlo1:
   ld de,PDADD0
   add hl,de
   ld (PdLp),hl
-  ld hl,(PdFs)
+  ld hl,(PdCs)
   ld (PdLs),hl
   ld l,(ix+3)
   ld h,(ix+4)
-  ld (PdLn),hl
-  jr .skeep
+  jr .keep
 
 ; From the file: the part of the piece
 ; within one page.
@@ -316,49 +283,67 @@ pdSlo1:
 .sfile:
   ld l,(ix+1)
   ld h,(ix+2)
-  ld de,(PdOff)
-  add hl,de      ; The byte's place in
-  ld (PdFo),hl   ; the file.
+  add hl,bc      ; File offset.
+  push bc        ; Offset in piece.
+  push hl
   ld a,h
   srl a          ; Its page: offset/512.
   call pdLoad
+  pop de
+  pop bc
   ret c
-  ld (PdLp),hl   ; The page's address.
-  ld a,(PdFo+1)
+  ld a,d
   and 1
-  ld d,a
-  ld a,(PdFo)
-  ld e,a         ; Offset in the page.
+  ld d,a         ; DE within page.
   add hl,de
-  ld (PdLp),hl   ; The byte's address.
-  ld (PdT),de
+  push bc        ; Offset in piece.
+  push de        ; Offset in page.
+  push hl        ; Address of byte P.
+
+; Keep bytes on both sides of P.
+; Prefix BC is the smaller offset,
+; back to the piece or page start.
+
+  ld h,b
+  ld l,c
+  rst $28
+  jr nc,.page
+  add hl,de
+  ex de,hl       ; Piece starts later.
+
+.page:
+  ld b,d
+  ld c,e
+  pop hl
+  rst $28
+  ld (PdLp),hl
+  ld hl,(PdP)
+  rst $28
+  ld (PdLs),hl
+
+; Count forward up to either end.
+; Add BC to include the prefix.
+
+  pop de
   ld hl,PDPAGE
-  rst $28        ; Left in the page.
+  rst $28
+  pop de
   push hl
   ld l,(ix+3)
   ld h,(ix+4)
-  ld de,(PdOff)
-  rst $28        ; Left in the piece.
+  rst $28
   pop de
   push hl
   rst $28
   pop hl
-  jr c,.sfil1
-  ex de,hl       ; The page ends first.
-
-.sfil1:
-  ld (PdLn),hl
-  ld hl,(PdP)
-  ld (PdLs),hl
-
-.skeep:
-  ld hl,(PdLs)
-  ld de,(PdP)
+  jr c,.piece
   ex de,hl
-  rst $28
-  ld b,h
-  ld c,l         ; P less the span's
-  ld hl,(PdLn)   ; start.
+
+.piece:
+  add hl,bc
+
+.keep:
+  ld (PdLn),hl
   or a
   sbc hl,bc
   push hl
@@ -466,68 +451,53 @@ pdSlot:
   ld h,a
   ret
 
-; The piece holding logical (PdP), below
-; Length, or PdNp at the end: index in
-; PdFi, start in PdFs, entry in PdFe.
-; From the last piece found when it lies
-; before, else from the first.
+; Both callers have checked PdP is
+; below Length. The pieces cover that
+; range. Return IX at the entry and
+; HL at the offset within it. Keep
+; the index and logical start for
+; forward scans until the next edit.
 
 pdFind:
   ld hl,(PdP)
   ld de,(PdCs)
-  or a
-  sbc hl,de
-  jr nc,.find1
-  ld hl,0
-  ld (PdCi),hl
-  ld (PdCs),hl
-
-.find1:
+  rst $28
+  jr c,.first
+  push hl
   ld hl,(PdCi)
-  ld (PdFi),hl
+  ld b,h
+  ld c,l
   call pdEnt
-  ld (PdFe),hl
-  ld hl,(PdCs)
-  ld (PdFs),hl
+  push hl
+  pop ix
+  pop hl
+  jr .walk
 
-.find2:
-  ld hl,(PdFi)
-  ld de,(PdNp)
-  or a
-  sbc hl,de
-  jr nc,.fend    ; Past the last piece.
-  ld ix,(PdFe)
-  ld l,(ix+3)
-  ld h,(ix+4)
-  ld de,(PdFs)
-  add hl,de      ; This piece's end.
-  ld de,(PdP)
-  or a
-  sbc hl,de
-  jr z,.fnext
-  jr nc,.fhit
+.first:
+  add hl,de      ; Before cached piece.
+  ld bc,0
+  ld ix,TEXTBASE
 
-.fnext:
-  ld l,(ix+3)
-  ld h,(ix+4)
-  ld de,(PdFs)
-  add hl,de
-  ld (PdFs),hl
-  ld hl,(PdFi)
-  inc hl
-  ld (PdFi),hl
+.walk:
+  ld e,(ix+3)
+  ld d,(ix+4)
+  rst $28
+  jr c,.hit
+  inc bc
   ld de,5
   add ix,de
-  ld (PdFe),ix
-  jr .find2
+  jr .walk
 
-.fhit:
-  ld hl,(PdFi)
-  ld (PdCi),hl
-  ld hl,(PdFs)
+.hit:
+  add hl,de      ; Offset in piece.
+  ld (PdCi),bc
+  ex de,hl
+  ld hl,(PdP)
+  rst $28
   ld (PdCs),hl
-
-.fend:
+  ex de,hl
+  ld a,h
+  or l           ; Z at a boundary.
   ret
 
 ; HL = the entry of piece HL.
@@ -1024,7 +994,13 @@ pdEdit:
   ld hl,(DocRem)
   ld a,h
   or l
-  jr z,.eins
+  jr nz,.remove
+  ld hl,(DocSta)
+  call pdSplit
+  ld (PdA),hl
+  jr .insert
+
+.remove:
   ld hl,(DocEnd)
   call pdSplit
   ld (PdB),hl    ; First piece after.
@@ -1050,14 +1026,15 @@ pdEdit:
   call pdDel
   call pdReset
 
-.eins:
   ld hl,(DocIns)
   ld a,h
   or l
   ret z
-  ld hl,(DocSta)
-  call pdSplit
-  ld (PdA),hl
+
+; PdA still names the insertion point
+; even when we removed the last piece.
+
+.insert:
 
 ; The bytes go on the added text.
 
@@ -1138,20 +1115,17 @@ pdSplit:
 
 .spl1:
   call pdFind
-  ld hl,(PdP)
-  ld de,(PdFs)
-  rst $28
   jr nz,.spl2
-  ld hl,(PdFi)   ; A piece starts here.
+  ld hl,(PdCi)   ; A piece starts here.
   ret
 
 .spl2:
   ld (PdOff),hl
-  ld hl,(PdFi)
+  ld hl,(PdCi)
   inc hl
   push hl
   call pdOpens   ; Room after it.
-  ld hl,(PdFi)
+  ld hl,(PdCi)
   call pdEnt
   push hl
   pop ix         ; The piece cut short,

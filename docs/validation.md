@@ -60,7 +60,7 @@ The tidied layout of December 2026 changed three of these facts. `RST 5`
 now holds the 16-bit compare, `or a`, `sbc hl,de` and `ret`, which most
 compares outside the hot loops and the document checks reach in one byte,
 and `layBou1` is an ordinary call. `RST 4` enters
-`docReaBy` with `Length` in DE, and `docReaBy` keeps HL on every exit.
+`docReaBy` with `PdLs` in DE, and `docReaBy` keeps HL on every exit.
 `rstIn` still writes all five slots, 40 bytes, so no byte of `0008h` to
 `002Fh` keeps what RAM held. The image now holds only code and initialised
 data, end to end from `0100h`: the resident and document code, then the

@@ -347,7 +347,7 @@ edFwd:
   ret z
   push hl
   push bc
-  call navNexLi
+  call navNexl3  ; Scan from line start.
   pop bc
   jr c,.fwd1
   pop de

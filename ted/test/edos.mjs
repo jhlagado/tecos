@@ -66,7 +66,35 @@ const body = lines(40);
 const cut = (s, from, to) => s.slice(0, from) + s.slice(to);
 const lineAt = (s, k) => s.split("\n").slice(0, k - 1).join("\n").length + (k > 1 ? 1 : 0);
 
+// ABCDEFGH begins at 507. Insert at 509, then scan back through
+// file page 1, page 0, the inserted piece and the original prefix.
+const split = ("x".repeat(31) + "\n").repeat(15) + "a".repeat(27) + "ABCDEFGH\n" + lines(200);
 const cases = [
+  ["replace-all-bytes", t => {
+    t.press(FIND, "abc\r", "\x12", "new\r");
+    return { file: t.save() };
+  }, x => x.file === "new", "abc"],
+  ["replace-suffix-across-pieces", t => {
+    t.press(n(R, 8), "ZZ", GOTO, "1\r", FIND, "aZZbc\r", "\x12", "Q\r");
+    return { file: t.save() };
+  }, x => x.file === "prefix Q", "prefix abc"],
+  ["previous-across-page-and-edit", t => {
+    t.press(FIND, "CDEFGH\r", "ZZ", GOTO, "1\r", FIND, n("\b", 6) + "ABZZCDEFGH\r");
+    const found = /Found/.test(t.status());
+    const start = t.m.cycles;
+    t.press(PREV);
+    const cycles = t.m.cycles - start;
+    const wrapped = /Wrapped/.test(t.status());
+    t.press(GOTO, ESC);
+    return { found, wrapped, cycles, at: t.at(), saved: t.save() === split.replace("ABC", "ABZZC") };
+  }, x => x.found && x.wrapped && x.at.line === 16 && x.at.col === 28 && x.saved, split],
+  ["go-zero", t => { t.press(D, GOTO, "0\r"); return t.at(); }, x => x.line === 1],
+  ["go-last-possible-line", t => {
+    t.press(GOTO, "65535\r");
+    const before = t.at();
+    t.press(GOTO, "65536\r");
+    return { before, last: t.at() };
+  }, x => x.before.line === 65535 && x.last.line === 65536 && x.last.col === 1, "\n".repeat(65535)],
   ...["65535", "65536", "65537", "9999999999"].map(number => [
     "go-to-" + number, t => { t.press(GOTO, number + "\r"); return t.at(); },
     x => x.line === 41 && x.col === 1,

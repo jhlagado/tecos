@@ -584,11 +584,7 @@ PdCs      EQU   PdCi+2
 
 PdP       EQU   PdCs+2
 PdOff     EQU   PdP+2
-PdFi      EQU   PdOff+2
-PdFs      EQU   PdFi+2
-PdFe      EQU   PdFs+2
-PdFo      EQU   PdFe+2
-PdT       EQU   PdFo+2
+PdT       EQU   PdOff+2
 PdA       EQU   PdT+2
 PdB       EQU   PdA+2
 PdK       EQU   PdB+2
