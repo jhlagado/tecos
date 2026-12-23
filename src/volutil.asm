@@ -130,9 +130,8 @@ SUMDE1:
 ; drive. On read failure return NZ
 ; without an IX result guarantee.
 ; Success gives IX=MNBUF/Z. Keep C.
-; Change AF/B/DE/HL and IX as result. A
-; full metadata fill sets I=0. DESCIX's
-; shared-buffer and bank/IFF
+; Change AF/B/DE/HL and IX as result.
+; DESCIX's shared-buffer and bank/IFF
 ; conditions apply.
 
 DRVDESC:

@@ -389,10 +389,10 @@ TOSETARG:
 ; Read SDLBA into 512 writable bytes at
 ; HL. SDXB=0 or LATEXP selects the
 ; buffer bank. Return A=0/Z or SDE*/NZ.
-; Store A in SDERR. Change F/BC/DE/HL. A
-; full payload sets I=0. Caller supplies
-; safe bank/interrupt state. CRC bytes
-; are consumed unchecked.
+; Store A in SDERR. Change F/BC/DE/HL.
+; Caller supplies safe bank/interrupt
+; state. CRC bytes are consumed
+; unchecked.
 
 SDREAD:
   push hl
@@ -459,14 +459,17 @@ SDRNG:
 ; After start token with CS/CLK low,
 ; read 512 bytes to writable HL with
 ; MOSI high. SDXB=0/LATEXP selects
-; LATCHV OR SDXB view. I counts 256
-; two-byte passes. Return HL advanced,
-; I=0 and CLK low. Change AF/BC/DE.
-; Restore LATCHV before RET. The mapped
-; loop uses no stack. Caller supplies
-; interrupt protection.
+; LATCHV OR SDXB view. IXL counts 256
+; two-byte passes. Return HL advanced
+; and CLK low. Change AF/BC/DE. Keep IX.
+; Restore LATCHV before RET. The stack
+; can be behind the mapped bank, so the
+; mapped loop uses none: IX is saved
+; before the view and restored after it.
+; Caller supplies interrupt protection.
 
 SDRBLK:
+  push ix
   ld a,(SDXB)
   ld b,a
   ld a,(LATCHV)
@@ -474,114 +477,114 @@ SDRBLK:
   out (SYSLAT),a
   ld c,SDIO
   ld de,$0103
-  xor a
-  ld i,a
+
+; TAS has no names for IX's halves.
+
+  DB $DD,$2E,0   ; ld ixl,0: 256 passes
 
 SDRB2:
   out (c),d      ; bit 7: CLK low, the
                  ; card shifts it out
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 6
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 5
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 4
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 3
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 2
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 1
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 0
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   ld (hl),b
   inc hl
   out (c),d      ; second byte: bit 7
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 6
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 5
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 4
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 3
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 2
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 1
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   out (c),d      ; bit 0
   out (c),e
-  in a,(c)
+  in a,(SDIO)
   rla
   rl b
   ld (hl),b
   inc hl
-  ld a,i
-  dec a
-  ld i,a
+  DB $DD,$2D     ; dec ixl
   jp nz,SDRB2
   out (c),d
   ld a,(LATCHV)
-
   out (SYSLAT),a
+  pop ix
   ret
 
 ; After start token with CS low, send
 ; 512 bytes from HL. SDXB=0/LATEXP
 ; selects LATCHV OR SDXB view. MOSI
-; changes with CLK low. Two passes of
-; 256 bytes advance HL. Return CLK low
-; and latch=LATCHV. Change AF/BC/DE. I
-; stays intact. The mapped loop uses no
-; stack. Caller supplies interrupt
-; protection.
+; changes with CLK low. E is CLK's bit.
+; C counts 256 bytes and D two passes.
+; Return HL advanced, CLK low and
+; latch=LATCHV. Change AF/BC/DE. The
+; mapped loop uses no stack. Caller
+; supplies interrupt protection.
 
 SDWBLK:
   ld a,(SDXB)
@@ -589,8 +592,8 @@ SDWBLK:
   ld a,(LATCHV)
   or b
   out (SYSLAT),a
-  ld c,SDIO
-  ld de,$0200
+  ld c,0
+  ld de,$0202
 
 SDWB2:
   ld b,(hl)
@@ -598,58 +601,58 @@ SDWB2:
                  ; low
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 6
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 5
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 4
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 3
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 2
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 1
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   xor a          ; bit 0
   rl b
   rla
-  out (c),a
-  or 2
-  out (c),a
+  out (SDIO),a
+  or e
+  out (SDIO),a
   inc hl
-  dec e
+  dec c
   jp nz,SDWB2
   dec d
   jp nz,SDWB2
   and $FD
-  out (c),a
+  out (SDIO),a
   ld a,(LATCHV)
   out (SYSLAT),a
   ret

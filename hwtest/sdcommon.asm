@@ -188,7 +188,7 @@ readN:
 ; the card's CRC (CrcCard) and the CRC
 ; of the bytes (CrcCalc). Returns A=0/Z
 ; or the SDE code SDREAD would give.
-; Changes all; I is left 0.
+; Changes all but IX, IY and I.
 
 rdBlk:
   push hl        ; the buffer

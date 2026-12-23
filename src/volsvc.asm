@@ -7,8 +7,8 @@
 ; Success retains slots and TPA.
 ; RSLIDX/RSLTMP are scratch. Cold caller
 ; supplies maskable exclusion. Change
-; AF/BC/DE/HL/IX. Full metadata reads
-; set I=0. No public A/flag result.
+; AF/BC/DE/HL/IX. No public A/flag
+; result.
 
 RESEL:
 
@@ -158,8 +158,7 @@ RSEQ2:
 ; A=0/Z, carry clear, or A=TN_EBAD/carry
 ; with Z unspecified. Keep IY. Other
 ; registers and alternates may change.
-; Full metadata reads set I=0. Stack
-; bound: 24 bytes below return,
+; Stack bound: 24 bytes below return,
 ; dispatch included. Mount calls public
 ; BDOS with no active caller BDOS call.
 
@@ -389,10 +388,9 @@ VCL1:
 ; drive or FFh for none. Range failure
 ; gives A=FFh/NZ. Read failure gives NZ
 ; without a valid IX result. Keep BC/DE.
-; Change AF/HL/IX and MNTI/MNBUF. A full
-; metadata fill sets I=0. The descriptor
-; lasts until later metadata scratch
-; use. No rollback or
+; Change AF/HL/IX and MNTI/MNBUF. The
+; descriptor lasts until later metadata
+; scratch use. No rollback or
 ; reentrancy protection.
 
 VDESC:

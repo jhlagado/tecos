@@ -50,7 +50,9 @@ const INTEGRITY = { used: 16144, tpa: 47094, starter: 47158, entry: 0xb936 }; //
 // the build took 7,630,193 T, and with the test on the caller's stack
 // (ff17c6f) 7,599,569 T. The cost is an exact cycle count, so B is held
 // to 0.05 %, below MNC's.
-const QUALIFIED_COST = { bdos11: 3886, worstOnB: 7_599_409, worstOnA: 7_806_699 };
+// The faster card loops of revision 85 take B from 7,599,409 to 6,944,017 T
+// and A to 6,947,369 T. MNC takes 6,949,969 T on B.
+const QUALIFIED_COST = { bdos11: 3886, worstOnB: 6_944_017, worstOnA: 6_947_369 };
 const COST = { emptyIncrease: 360, file16: 30_328_602 };
 // Revision 51, BASEC 74da77f on ROM afeeecf7, including command input.
 const STARTER_COST = { bounceB: 79_115_388, bounceA: 78_626_661 };

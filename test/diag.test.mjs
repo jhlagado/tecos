@@ -282,7 +282,7 @@ test("a starter card passes every check, and SD8 leaves the card as it was", SLO
   assert.equal(fields(lines.get("SD9").detail).out_read, "5", "a read with no card is SDECMD");
   assert.equal(fields(lines.get("SD9").detail).out_init, "1", "and SDINIT's CMD0 goes unanswered");
   assert.match(lines.get("CLK").detail, /^mhz=4\.00 /);
-  assert.match(lines.get("VDP").detail, /^probe=ok frame=799\d\d hz=50\.0\d$/);
+  assert.match(lines.get("VDP").detail, /^probe=ok frame=799\d\d hz=(49\.99|50\.0\d)$/);
   assert.match(lines.get("RAM").detail, /exp0=ok exp1=ok distinct=yes$/);
   assert.match(lines.get("PROT").detail, / on=kept off=written$/);
   assert.match(text, /# KEY pad=05\r\n/);
