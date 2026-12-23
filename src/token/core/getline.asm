@@ -5,8 +5,8 @@ edKey:
   jr z,edKey
   ret
 
-; The next byte of an escape sequence, or
-; 255 if none follows.
+; The next byte of an escape sequence,
+; or 255 if none follows.
 edMore:
   ld b,0
 edPoll:

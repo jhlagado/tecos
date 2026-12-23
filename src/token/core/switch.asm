@@ -45,8 +45,8 @@ goKept:
 goRest:
   ld bc,RestLen
   ldir
-; A load ends with the DMA address in the
-; part. Machine code may expect the
+; A load ends with the DMA address in
+; the part. Machine code may expect the
 ; default one.
 goPart:
   ld de,$80
@@ -129,7 +129,7 @@ swByte:
 ; Load the part whose entry is at HL, or
 ; ask for a key until it loads. Esc leaves
 ; for the shell instead, but not the one
-; that begins an arrow or a function key,
+; that begins an arrow or function key,
 ; which counts as any other key. The
 ; program, its names and the clipboard
 ; stay in memory all the while. A load may
