@@ -1,6 +1,6 @@
 // The fixed point of TAS.COM: build/tas/TAS.COM runs on a plain CP/M 2.2, the
 // pinned Z80 core and the BDOS served here from a map of
-// files, and assembles tas/src to NEW.COM, which CP/M rounds up to whole records.
+// files, and assembles src to NEW.COM, which CP/M rounds up to whole records.
 // A byte that differs fails the build.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -115,7 +115,7 @@ function run(com, args, files) {
 }
 
 const com = readFileSync(resolve(ROOT, "build/tas/TAS.COM"));
-const dir = resolve(ROOT, "tas/src");
+const dir = resolve(ROOT, "src");
 // Lowercase host filenames keep the existing uppercase CP/M FCB namespace.
 const sources = readdirSync(dir).filter(n => /\.(asm|inc)$/i.test(n));
 const files = new Map();

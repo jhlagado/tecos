@@ -1,4 +1,4 @@
-// The chained-line change's mutants: each is tas/src with one edit,
+// The chained-line change's mutants: each is src with one edit,
 // assembled with dist/TAS.COM, and must fail the cases named for it. One
 // passes every case: the mutant without the room check at each statement
 // after a backslash. The check is needed. The 128-character bound is tested
@@ -18,7 +18,7 @@ import { DIST, ROOT, build, cases, chain, expected, result } from "./chain-lib.m
 async function mutant(file, from, to) {
   const dir = mkdtempSync(join(tmpdir(), "chain-mut-"));
   try {
-    cpSync(join(ROOT, "tas/src"), dir, { recursive: true });
+    cpSync(join(ROOT, "src"), dir, { recursive: true });
     const text = readFileSync(join(dir, file), "latin1");
     const n = text.split(from).length - 1;
     assert.ok(n >= 1, `${file}: the edit's text is not there`);

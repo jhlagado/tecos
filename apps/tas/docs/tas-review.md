@@ -7,9 +7,9 @@ This is development evidence in emulation, not hardware or release qualification
 ## Prioritized findings
 
 1. **High: publication can report success after losing the old output.**
-   In [out.asm](../tas/src/out.asm#L182), `ERRCLR` deletes the previous
+   In [out.asm](../src/out.asm#L182), `ERRCLR` deletes the previous
    diagnostic, the old output is deleted, and the result of BDOS rename at
-   line 200 is ignored. [debug.asm](../tas/src/debug.asm#L868) also deletes
+   line 200 is ignored. [debug.asm](../src/debug.asm#L868) also deletes
    the old debug file and returns the unchecked rename result. A returned
    rename refusal therefore reaches `written` and exits successfully even
    when the new final file is absent. Injecting FFh on function 23 with
@@ -21,7 +21,7 @@ This is development evidence in emulation, not hardware or release qualification
    alone cannot make the output/debug pair transactional.
 
 2. **Medium: source-read error statuses become successful EOF.**
-   [src.asm](../tas/src/src.asm#L60) treats every nonzero sequential-read
+   [src.asm](../src/src.asm#L60) treats every nonzero sequential-read
    result as EOF, including a returned disk error distinct from normal EOF.
    With `DB 42` in the first record and `RET` in the second, injecting FFh
    on the second read published only byte 42, printed `written`, and returned

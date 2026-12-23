@@ -6,3 +6,5 @@ web/dist/
 diag/gen/
 .inputs/
 hwtest/gen/
+!/apps/tas/dist/
+!/apps/ted/dist/

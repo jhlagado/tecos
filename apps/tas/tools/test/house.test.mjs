@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { MAXBYTES, check } from "../house.mjs";
 
-const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../tas/src");
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../../src");
 const good = "; A routine.\n\nstart:\n  ld a,1         ; One,\n                 ; and more.\n  ld hl,(IX+5)+LONGNAME  ; Long.\n\nDATA      DB    1,2,\"a b\"\nX         EQU   3       ; Three.\n%IF X\n  ld a,LOW (X)\n%ENDIF\n";
 
 test("TAS's sources are in the house style", () => {

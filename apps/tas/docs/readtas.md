@@ -1,42 +1,42 @@
 # Reading TAS
 
-Start with [tas.asm](../tas/src/tas.asm). It gives the assembler's memory model
+Start with [tas.asm](../src/tas.asm). It gives the assembler's memory model
 and the assembly include order. For the language a source program can use, keep
 [language.md](language.md) beside the code. The route below follows an assembly
 from its entry point to its output, so it differs from the include order.
 
-1. Read [equs.asm](../tas/src/equs.asm) and
-   [data.asm](../tas/src/data.asm) for constants, record fields and workspace
-   addresses, then [main.asm](../tas/src/main.asm). `START` sets up the stack,
+1. Read [equs.asm](../src/equs.asm) and
+   [data.asm](../src/data.asm) for constants, record fields and workspace
+   addresses, then [main.asm](../src/main.asm). `START` sets up the stack,
    arena and filenames before opening the source and debug files. The workspace
    declarations in `data.asm` assign addresses with `EQU`, rather than emitting
    storage into the program.
-2. Follow `NEWLINE` and `STMT` in [stmt.asm](../tas/src/stmt.asm), with
-   [lex.asm](../tas/src/lex.asm) open for name scanning. `MNLOOK` finds an entry
-   in [table.asm](../tas/src/table.asm). `OPERATE` distinguishes an instruction's
+2. Follow `NEWLINE` and `STMT` in [stmt.asm](../src/stmt.asm), with
+   [lex.asm](../src/lex.asm) open for name scanning. `MNLOOK` finds an entry
+   in [table.asm](../src/table.asm). `OPERATE` distinguishes an instruction's
    form count from a directive's handler number. Read
-   [dirs.asm](../tas/src/dirs.asm) and [cond.asm](../tas/src/cond.asm) for those
+   [dirs.asm](../src/dirs.asm) and [cond.asm](../src/cond.asm) for those
    other paths, including conditional source and includes.
-3. Read [operand.asm](../tas/src/operand.asm),
-   [expr.asm](../tas/src/expr.asm) and [arith.asm](../tas/src/arith.asm).
+3. Read [operand.asm](../src/operand.asm),
+   [expr.asm](../src/expr.asm) and [arith.asm](../src/arith.asm).
    These turn source text into operand records and expression values. Keep the
    value kind beside the number: an unresolved reference or relocatable address
    needs different treatment from an absolute value.
-4. Follow `DOINS` in [encode.asm](../tas/src/encode.asm), then `FITS` in
-   [fits.asm](../tas/src/fits.asm). The form table supplies the choices and
+4. Follow `DOINS` in [encode.asm](../src/encode.asm), then `FITS` in
+   [fits.asm](../src/fits.asm). The form table supplies the choices and
    `FITS` tests each operand against a form's classes. `ENCODE` places the
    operand codes in the opcode and writes prefixes and fields in Z80 order.
-5. Read [sym.asm](../tas/src/sym.asm) with [win.asm](../tas/src/win.asm).
+5. Read [sym.asm](../src/sym.asm) with [win.asm](../src/win.asm).
    `DEFINE` and `PATCH` resolve pending references. Symbols grow down through
    memory while the image grows up. `win.asm` can spill older image records to
    the work file and patch a field there through `PATCHH`. This image window is
-   separate from the source window in [src.asm](../tas/src/src.asm).
-6. Finish with [out.asm](../tas/src/out.asm), [drv.asm](../tas/src/drv.asm),
-   [debug.asm](../tas/src/debug.asm), [tbg.asm](../tas/src/tbg.asm) and
-   [tbgfld.asm](../tas/src/tbgfld.asm). They cover final output,
+   separate from the source window in [src.asm](../src/src.asm).
+6. Finish with [out.asm](../src/out.asm), [drv.asm](../src/drv.asm),
+   [debug.asm](../src/debug.asm), [tbg.asm](../src/tbg.asm) and
+   [tbgfld.asm](../src/tbgfld.asm). They cover final output,
    service-image relocation and the program file. Read the writer alongside
-   [the program file's format](tbg4.md). [err.asm](../tas/src/err.asm) and
-   [msg.asm](../tas/src/msg.asm) connect failure branches to printed diagnostics.
+   [the program file's format](tbg4.md). [err.asm](../src/err.asm) and
+   [msg.asm](../src/msg.asm) connect failure branches to printed diagnostics.
 
 For a first trace, follow `LD A,1` through `STMT`, `MNLOOK`, `OPERATE` and
 `DOINS`. `OPER` fills the operand records and `DOINS` uses `FITS` to find a

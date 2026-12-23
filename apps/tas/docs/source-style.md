@@ -6,7 +6,7 @@ no other layout, and no exception: a source in the house style is the same
 source when it goes through the TBG and back.
 
 `node tools/house.mjs FILE ...` checks files against it, and the build checks
-`tas/src/` first. Beyond the house style it checks:
+`src/` first. Beyond the house style it checks:
 
 - Each file holds at most 24,576 bytes, so that TED can edit it.
 - A comment line ends by column 40, for the 40-column display. Code may run
@@ -33,7 +33,7 @@ label can resemble an opcode or register; resolve its role before renaming it.
 
 Source files use lowercase 8.3 names: one to eight letters, digits or
 underscores, a dot and an extension of one to three. CP/M command and FCB
-spelling remains in capitals. TAS's sources are in `tas/src/`.
+spelling remains in capitals. TAS's sources are in `src/`.
 
 ## Messages
 

@@ -17,10 +17,11 @@ When a build fails and TED's session is present, TAS writes its diagnostic to
 `TED.ERR` as `NAME.EXT:line:col: text`, so that TED opens the source at the
 error.
 
-TAS moved here from Thorium, now TED's repository,
-[jhlagado/ted](https://github.com/jhlagado/ted), with its history. TED, the editor, builds with a pinned
-`TAS.COM` from this repository; Tecos assembles its ROM with it and carries it
-on the card.
+TAS builds itself and Tecos. This folder needs nothing else from Tecos: it
+has its own package file, lock, seed `dist/TAS.COM`, build and tests, and can
+be copied elsewhere and built there. The starter card carries `dist/TAS.COM`.
+The ROM and the other programs are assembled by an older TAS, pinned in
+`test/inputs.json` at the top of the repository.
 
 ## Documents
 
@@ -35,13 +36,15 @@ on the card.
 `dist/TAS.COM` is the built assembler. TAS assembles itself: `tools/tas.mjs`
 runs a `TAS.COM` on the host under a plain CP/M 2.2 BDOS.
 
+In this folder:
+
 ```sh
 npm ci
 tools/build-tas.sh
 npm test
 ```
 
-`tools/build-tas.sh` checks the source style, assembles `tas/src` with
+`tools/build-tas.sh` checks the source style, assembles `src` with
 `dist/TAS.COM`, checks that the new `TAS.COM` assembles its own source to
 itself byte for byte, and compares it with `build.json`. After a source change,
 `tools/build-tas.sh --record` records the new figures.

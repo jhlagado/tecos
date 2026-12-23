@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes the coded text of tas/src/msg.asm from the plain text kept in
+// Writes the coded text of src/msg.asm from the plain text kept in
 // its comments. Each message's text is in quotes in the comment above its
 // DB line, wrapped at spaces over as many comment lines as it needs. Codes
 // below 32 never occur in a message, so each stands for one of the 32
@@ -11,14 +11,14 @@
 // strings give correct messages, so it needs a new search only when the
 // texts change enough to matter.
 //
-//   node tools/msgs.mjs          rewrites tas/src/msg.asm
+//   node tools/msgs.mjs          rewrites src/msg.asm
 //   node tools/msgs.mjs --check  exit 1 if it is not as written
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../tas/src/msg.asm");
+const FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../src/msg.asm");
 
 const PARTS = [
   "expected ", " instruction or ", "directive", "invalid ",
@@ -125,7 +125,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const source = readFileSync(FILE, "utf8");
   const done = write(source);
   if (process.argv.includes("--check")) {
-    if (done !== source) { console.error("tas/src/msg.asm: its coded text is not its messages': run node tools/msgs.mjs"); process.exit(1); }
+    if (done !== source) { console.error("src/msg.asm: its coded text is not its messages': run node tools/msgs.mjs"); process.exit(1); }
     console.log("msg.asm: coded as its messages");
   } else writeFileSync(FILE, done);
 }
