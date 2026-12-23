@@ -394,6 +394,9 @@ const notes = (m, k) => {
 /** A row of the bottom line: a note, then any batch count at the right. */
 export const noteRow = (text, count = "") => ` ${text.padEnd(10)}`.padEnd(20 - count.length) + count;
 
+/** The same on M's display: a terminal keeps its last cell for the block. */
+export const noteOn = (m, text, count) => (count && m.read(tcSym("TERM")) ? noteRow(text, `${count} `) : noteRow(text, count));
+
 /** Bytes 0 to N-1 in a pattern that differs in every record and holds every value. */
 export const data = (n, salt = 0) => Uint8Array.from({ length: n }, (_, i) => (i * 7 + (i >> 7) * 13 + salt) & 0xff);
 
@@ -423,12 +426,26 @@ function volLabel(m, n, active, term) {
   return term ? `${name}${count ? ` (${count})` : ""}`.slice(0, 18) : `${active ? "→" : " "}${name}`;
 }
 
+/** Whether the cell at row R, column C of a terminal is reversed. */
+const dark = (m, r, c) => {
+  if (m.read(tcSym("SIZE") + 1) !== 8) return (m.cell(r, c) & 0x80) !== 0;
+  // The GLCD's cells are 6 pixels wide and the last is clear in every glyph.
+  const x = c * 6 + 5;
+  return ((m.tec1g.state.display.glcdCtrl.glcd[r * 128 + (x >> 3)] >> (7 - (x & 7))) & 1) === 1;
+};
+
+/** Whether the block of work shows: the last cell of a terminal reversed, or the LCD's cursor in its last cell. */
+export function block(m) {
+  if (m.read(tcSym("TERM")) === 0) {
+    const c = m.lcdCursor();
+    return m.tec1g.state.lcdCtrl.lcdCursorOn && c.row === 3 && c.col === 19;
+  }
+  return dark(m, m.read(tcSym("SIZE") + 1) - 1, m.read(tcSym("SIZE")) - 1);
+}
+
 /** Row 0 of a terminal with every cell that is not reversed as a space: the active volume's label where it is. */
 export function active0(m) {
-  const w = m.read(tcSym("SIZE")), h = m.read(tcSym("SIZE") + 1), { glcdCtrl } = m.tec1g.state.display;
-  // The GLCD's cells are 6 pixels wide and the last is clear in every glyph.
-  const dark = (c) => (h === 8 ? (glcdCtrl.glcd[(c * 6 + 5) >> 3] >> (7 - ((c * 6 + 5) & 7))) & 1 : m.cell(0, c) & 0x80);
-  return Array.from(screen(m)[0].padEnd(w), (ch, c) => (dark(c) ? (ch === " " ? "_" : ch) : " ")).join("").trimEnd();
+  return Array.from(screen(m)[0].padEnd(m.read(tcSym("SIZE"))), (ch, c) => (dark(m, 0, c) ? (ch === " " ? "_" : ch) : " ")).join("").trimEnd();
 }
 
 /** What active0 should give for M's active panel. */
@@ -518,20 +535,14 @@ export function screen(m) {
   return (h === 8 ? m.glcdScreen(w, h) : m.screen(w, h)).map((l) => l.trimEnd());
 }
 
-/** Where the march of three cells goes: the active volume's row, beside one panel, or the bottom row. */
-export function marchAt(m) {
-  const w = m.read(tcSym("TERM")) === 0 ? 20 : m.read(tcSym("SIZE"));
-  if (w < 32) return [w === 20 ? 3 : 7, 17];
-  return [0, w === 32 ? 21 : columns(m)[m.read(tcSym("ACTIVE"))] + 17];
-}
-
 /**
  * Run F, an operation on files, and look at the screen as each file starts
  * and is deleted and at every 20th BDOS call until its result is ready. It must show the
- * panels as Commander has them, the files done without their marks, but for
- * the march. A question stops the looking until the panels are drawn again.
- * Returns the march's values in turn, the cursor's file as each file starts
- * and the screens.
+ * panels as Commander has them and the files done without their marks. A
+ * question stops the looking until the panels are drawn again. No block may
+ * show before or after it. Returns whether the block shows, each time that
+ * changes at a BDOS call, the cursor's file as each file starts and the
+ * screens.
  */
 export function atWork(m, f) {
   const step = m.step.bind(m);
@@ -539,12 +550,9 @@ export function atWork(m, f) {
   const frames = [], files = [], shots = [];
   let on = false, done = false, n = 0, want;
   const look = () => {
-    const now = screen(m), [y, x] = marchAt(m);
-    const mark = now[y].padEnd(x + 3).slice(x, x + 3);
+    const now = screen(m);
     want ??= panelRows(m).map((l) => l.trimEnd());
-    const but = (rows) => rows.map((l, r) => (r === y ? (l.padEnd(x + 3).slice(0, x) + "   " + l.slice(x + 3)).trimEnd() : l));
-    assert.deepEqual(but(now), but(want), "the panels while it works");
-    if (frames.at(-1) !== mark) frames.push(mark);
+    assert.deepEqual(now, want, "the panels while it works");
     if (shots.length < 9) shots.push(now);
   };
   m.step = () => {
@@ -561,13 +569,19 @@ export function atWork(m, f) {
       on = files.length > 0;
       want = undefined;
     } else if (on && (m.pc === del || (m.pc === call && ++n % 20 === 0))) look();
+    if (on && m.pc === call) {
+      const b = block(m);
+      if (frames.at(-1) !== b) frames.push(b);
+    }
     return step();
   };
+  assert.ok(!block(m), "no block before it");
   try {
     f();
   } finally {
     m.step = step;
   }
   assert.ok(files.length, "a file started");
+  assert.ok(!block(m), "no block after it");
   return { frames, files, shots };
 }

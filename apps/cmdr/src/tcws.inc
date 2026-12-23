@@ -128,13 +128,12 @@ Page      EQU   LastB+1
 NewR      EQU   Page+1
 NoteNo    EQU   NewR+1
 
-; The march: records counted and the
-; cells' last step.
+; The block: records counted down, bit 3
+; set while it shows.
 
 Calls     EQU   NoteNo+1
 All       EQU   Calls+1
-Step3     EQU   All+1
-BarOn     EQU   Step3+1    ; FFh: the bar shows
+BarOn     EQU   All+1      ; FFh: the bar shows
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with

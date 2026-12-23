@@ -5,7 +5,7 @@
 // After any other key 20 x 4 cells at its left panel's top hold the LCD's
 // cells as plain characters, over the panel as last drawn or alone in the
 // editor, and the terminal's cursor is the editor's when the editor shows
-// one and waits in the last cell otherwise. The LCD of the terminal machine
+// one and is past the last cell otherwise, where the ROM shows none. The LCD of the terminal machine
 // is never touched, and both stacks stay within their bounds with CONOUT on
 // them. A command run from
 // the command line leaves its output on the screen, and Commander's return
@@ -82,7 +82,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
-      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols - 1] : [c.row, c.col], `${label}: the cursor`);
+      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols] : [c.row, c.col], `${label}: the cursor`);
     };
     const both = (label, f) => {
       f(lcd);
@@ -166,7 +166,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
 }
 
 // TN_ROW with no cells places the cursor. After a Down in the browser it
-// waits in the terminal's last cell, and after each move in the editor it
+// is past the terminal's last cell, and after each move in the editor it
 // is on the text's cell. Without that call it stays past the last row
 // drawn.
 test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
@@ -175,7 +175,7 @@ test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
     launch(m);
     const at = () => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
     press(m, KEY.DOWN, undefined, waiting);
-    assert.deepEqual(at(), [lines - 1, cols - 1], `${what}: the browser's Down`);
+    assert.deepEqual(at(), [lines - 1, cols], `${what}: the browser's Down`);
     press(m, KEY.TAB, undefined, waiting); // B:, A.TXT first
     press(m, KEY.EDIT[0], KEY.EDIT[1], waiting);
     assert.ok(inEditor(m), `${what}: the editor`);

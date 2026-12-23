@@ -12,7 +12,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, active0, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteRow, pane, panel, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
+import { KEY, active0, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteOn, noteRow, pane, panel, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
 import { boot, volume } from "./lib/fixtures.mjs";
 
 const text = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`W${String(i).padStart(2, "0")}.TXT`, textFile(`work ${i}\n`)]));
@@ -70,18 +70,18 @@ for (const w of [40, 80]) {
     while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
     key(m, "mark A.TXT", KEY.SPACE);
     key(m, "mark B.TXT", KEY.SPACE);
-    step(() => key(m, "two copied", KEY.COPY[0], KEY.COPY[1], noteRow("Copied", "2/2")));
+    step(() => key(m, "two copied", KEY.COPY[0], KEY.COPY[1], noteOn(m, "Copied", "2/2")));
     lists(m, "copied");
     assert.ok(names(m, 1).includes("A.TXT"), "the copy listed on the right");
     assert.deepEqual(marks(m, 0), [], "the marks gone");
     key(m, "the note goes", KEY.UP);
 
-    // A move of two from the right to the left, the count under the waiting
-    // cursor at 40 columns.
+    // A move of two from the right to the left, the count clear of the last
+    // cell at 40 columns.
     key(m, "Tab", KEY.TAB);
     key(m, "mark one", KEY.SPACE);
     key(m, "mark two", KEY.SPACE);
-    step(() => key(m, "two moved", KEY.MOVE[0], KEY.MOVE[1], noteRow("Moved", "2/2")));
+    step(() => key(m, "two moved", KEY.MOVE[0], KEY.MOVE[1], noteOn(m, "Moved", "2/2")));
     lists(m, "moved");
     assert.equal(names(m, 1).includes("W00.TXT"), false, "the source gone");
     key(m, "the note goes on Tab", KEY.TAB);

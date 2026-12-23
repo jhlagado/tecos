@@ -69,7 +69,7 @@ opKey:
   ret z          ; no current file
   xor a
   ld (Touch),a
-  ld (Calls),a   ; march steps at once
+  ld (Calls),a   ; the block on first
   ld (All),a     ; ask at each clash
   call mods
   jr nz,.one
@@ -104,8 +104,7 @@ opKey:
   ld hl,(Src)
   call panTo
   call draw
-  rst isTerm
-  call z,step    ; the LCD's is quick
+  call step
   call opOne     ; CY: A its note
   push af
   call act
@@ -166,7 +165,6 @@ opEnd:
   xor a
   ld (Place),a   ; saves go to the first
   call act
-  call idle      ; beside one panel too
   pop af
   ld (Shown),a
   ret
@@ -359,7 +357,6 @@ kept:
 ; a failure part way leaves the rest.
 
 delOne:
-  call step
   call srcNm
   call wild
   ret c          ; A: its note

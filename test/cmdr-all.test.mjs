@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, columns, filesOf, hit, launch, noteRow, press, queueKey, screen, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { KEY, columns, filesOf, hit, launch, noteOn, noteRow, press, queueKey, screen, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true, width: 40 } };
@@ -49,7 +49,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     hit(m, KEY.COPY);
     assert.deepEqual(box(m), ask("B.TXT"));
     answer(m, "a");
-    assert.equal(note(m), noteRow("Copied", "4/4"));
+    assert.equal(note(m), noteOn(m, "Copied", "4/4"));
     assert.equal(m.asked.length, 1, "one question");
     have(m, NEW);
     assert.deepEqual(state(m, 0).marks, []);
@@ -68,7 +68,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     hit(m, KEY.MOVE);
     assert.deepEqual(box(m), ask(marked[0]));
     answer(m, "a");
-    assert.equal(note(m), noteRow("Moved", `${marked.length}/${marked.length}`));
+    assert.equal(note(m), noteOn(m, "Moved", `${marked.length}/${marked.length}`));
     assert.equal(m.asked.length, 3);
     have(m, NEW);
   });
@@ -77,7 +77,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     const m = start(["B.TXT", "D.TXT"], ["D.TXT"]);
     hit(m, KEY.COPY);
     answer(m, "a");
-    assert.equal(note(m), noteRow("Read-only", "3/4"));
+    assert.equal(note(m), noteOn(m, "Read-only", "3/4"));
     assert.equal(m.asked.length, 1);
     assert.deepEqual(state(m, 0).marks, ["D.TXT"]);
     have(m, { ...NEW, "D.TXT": OLD });
@@ -91,7 +91,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
       answer(m, first);
       assert.deepEqual(box(m), ask("B.TXT"), "still asked");
       answer(m, "a");
-      assert.equal(note(m), noteRow("Copied", kept ? "3/4" : "4/4"));
+      assert.equal(note(m), noteOn(m, "Copied", kept ? "3/4" : "4/4"));
       assert.equal(m.asked.length, 2);
       assert.deepEqual(state(m, 0).marks, kept ? [kept] : []);
       have(m, kept ? { ...NEW, [kept]: OLD } : NEW);

@@ -49,7 +49,7 @@ edJoin:
   ld (Shown),a
   xor a
   ld (EdCols),a  ; not in the editor
-  call clear     ; its text, or the dots
+  call clear     ; its text
   call user      ; and the DMA
   ld a,(Wrote)
   or a
@@ -376,7 +376,6 @@ run:
   set 7,(hl)     ; padded with 1Ah
 
 .kept:
-  call clear     ; the dots
   ld a,OMWROTE
   jr .enter
 

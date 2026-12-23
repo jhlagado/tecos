@@ -7,6 +7,7 @@
 ; KNONE for unsupported sequences.
 
 getKey:
+  call noMark
   call conIn
 
 ; The key that byte A begins.

@@ -71,89 +71,68 @@ goPan:
   ret nz
   jp stale       ; one panel's place
 
-; Work under way: one, two then three
-; chevrons to the panel the files go
-; to, or dots for other work, in three
-; cells of the active panel IX's volume
-; row. They are beside a single panel at
-; 32 columns and in the bottom row of
-; the GLCD and the LCD. opEnd clears
-; them. march steps on the first
-; of 16 calls, one for each record, as
-; the GLCD takes 20,000 to 34,000
-; cycles. A delete, which reads none,
-; steps for each file. Keeps IX.
+; Work under way: one block flashes in
+; the last cell of a terminal's bottom
+; row, which nothing else uses. On the
+; LCD its cursor flashes under it.
+; step turns it over as each file starts
+; and march after every 8 records. Keeps
+; IX.
+
+step:
+  ld hl,Calls
+  ld a,(hl)
+  and $F8        ; the turn is now
+  ld (hl),a
 
 march:
   ld hl,Calls
+  dec (hl)
   ld a,(hl)
-  inc (hl)
-  and 15
+  cpl
+  and 7
   ret nz
+  bit 3,(hl)
+  ld e,3         ; CONST shows it
+  jr nz,mark
 
-step:
-  ld a,(Step3)   ; any value at first
-  dec a
-  and 3
-  jr nz,.n
-  ld a,3
+; No block, before each wait for a key.
+; A space written there leaves the
+; terminal's cursor past the edge, where
+; the ROM shows none.
 
-.n:
-  ld (Step3),a
-  ld c,a         ; 3, 2, 1
-  ld b,0
-  ld hl,Dots-1
-  ld a,(Op)
-  cp 2
-  jr nc,.at      ; not a copy or move
-  ld hl,ToRight-1
-  ld a,(ix+PCOL)
-  cp 20
-  jr c,.at       ; to the right
-  xor a
-  sub c          ; NC: to the left
-  ld c,a
-  dec b
-  ld hl,ToLeft+3
+noMark:
+  ld e,9         ; CONOUT
 
-.at:
-  add hl,bc
-  jr cells
+; BIOS entry E with the cursor there.
+; The ROM shows the cursor as the cell
+; reversed when CONST finds no key.
 
-; The three cells blank: no work.
-
-idle:
-  ld hl,NoStep
-
-; Three cells from HL to their place.
-
-cells:
+mark:
+  push de
   rst isTerm
   jr z,.lcd
-  ld de,7*256+17    ; the GLCD
-  ld a,(Size)
-  cp 32
-  jr c,.put
-  ld de,21       ; beside one panel
-  cp 40
-  jr c,.put
-  ld a,(ix+PCOL)
-  add a,17       ; the volume row
-  ld e,a
-
-.put:
-  ld bc,3*256+TN_ROW
-  jp TEC_SVC
+  ld de,(Size)
+  dec d          ; the last row
+  dec e          ; and column
+  call tAt
+  pop de
+  ld d,0
+  ld c,SPACE
+  push ix
+  call bios
+  pop ix
+  ret
 
 .lcd:
-  ld d,$E5       ; row 3, column 17
-  ld bc,3*256+LCDDAT
-  jp cgWrite
+  ld de,3*256+19
+  call lcdAt
+  pop de
+  ld a,e         ; 3 on, 9 off
+  and 2
+  or $0C         ; 0Eh, 0Ch
+  jp lcdOp
 
-ToRight:  DB    ">>>"
-NoStep:   DB    "   "      ; ToRight's too
-Dots:     DB    "..."
-ToLeft:   DB    "  <<<"
 MarkTx:   DB    " ",'('+80h
 
 ; The LCD: four rows of files, the last

@@ -345,7 +345,6 @@ svFail:
   ld (Own),a
 
 .show:
-  call clear     ; and the dots
   call clrScr
   pop bc         ; B: the note
   ld hl,Stage

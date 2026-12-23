@@ -206,21 +206,7 @@ tRows:
   inc b
   dec c
   jr nz,tRows
-
-; The terminal's cursor waits in its
-; last cell, where the GLCD and the VDP
-; draw it at each wait for a key, but
-; for the editor's, placed next. It
-; shows there as the cell reversed, so
-; a character there can be read.
-
-  ld a,(CurOn)
-  cp $0E
-  ret z
-  ld de,(Size)
-  dec d          ; the last row
-  dec e          ; and column
-  jr tAt
+  ret
 
 ; draw changes the cursor's, PanCh, for
 ; the panel not active.
@@ -259,7 +245,7 @@ curAt:
   jr z,lcdAt
   ld a,(CurOn)
   cp $0E
-  ret nz         ; hidden: stays parked
+  ret nz         ; hidden: noMark's
 
 ; The terminal's cursor to row D,
 ; column E. TN_ROW with no cells writes
@@ -325,9 +311,9 @@ curShow:
 curHide:
   ld a,$0C
 
-; On the terminal only the flag: the
-; next draw parks the cursor and only
-; a shown one moves from there.
+; On the terminal only the flag: noMark
+; hides the cursor before each wait and
+; only a shown one is placed.
 
 curMode:
   ld (CurOn),a

@@ -145,7 +145,6 @@ askRep:
   ld a,(All)
   or a
   ret nz         ; NC
-  call idle      ; not at work now
   ld hl,ReplTx
   call title     ; Replace
   ld hl,DNm
@@ -314,6 +313,7 @@ copy:
   ld a,1
   ld (Repl),a    ; Y: after the copy
   call draw      ; the panels again
+  call step
 
 ; Both volumes may have changed while
 ; the question waited.
@@ -1025,12 +1025,19 @@ remains:
   inc a          ; from Left
   jp roleAt
 
-; (Did)/(Total) at row 3's end.
+; (Did)/(Total) at row 3's end, or on a
+; terminal before its last cell, which
+; is noMark's.
 
 tally1:
   ld hl,(Total)
   ld c,0
   ld de,Scr+80
+  rst isTerm
+  jr z,.put
+  dec de
+
+.put:
   call putNum
   dec de
   ld a,'/'

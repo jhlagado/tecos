@@ -188,11 +188,9 @@ after Commander has come back and been left again.
 2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
    the operation applies to the current file.
 3. Press F5 to copy or F6 to move. It starts at once. The cursor
-   walks through the files, each one done loses its mark, and
-   chevrons march on the volume's row towards the other panel, on the
-   bottom row on the LCD and the GLCD.
-   Dots march there for a delete, and in the editor and the viewer
-   while a file loads or saves.
+   walks through the files and each one done loses its mark. A block
+   flashes in the display's last cell while Commander works, and while
+   a file loads or saves. On the LCD it is a line under that cell.
 4. When the destination already has a file of that name, Commander
    asks before replacing it. Y replaces it. N keeps it and goes on
    with the next marked file, which leaves the kept file marked.
