@@ -19,7 +19,7 @@
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
 ; again reads it again.
-; Build it with node tools/tc.mjs.
+; tools/lib/cmdr.mjs builds it.
 
 %INCLUDE "abi.inc"
 

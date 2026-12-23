@@ -18,6 +18,7 @@
     "hwtest": "node tools/hwtest.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "test:strict": "STRICT=1 node --test --test-concurrency=1 test/*.test.mjs",
+    "test:cmdr": "STRICT=1 node --test --test-concurrency=1 test/cmdr*.test.mjs",
     "media": "node tools/media.mjs",
     "check": "npm run build && npm test && npm run media && npm run web",
     "web": "node web/build.mjs",

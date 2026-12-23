@@ -12,8 +12,8 @@
 // replaces the local copies in .inputs/. Sizes and hashes the tests derive from
 // these files still need their own update.
 //
-// Example, after a new tecos-cmdr build:
-//   node tools/pin.mjs <tecos-cmdr commit> CMDR.COM
+// Example, after a new TED build:
+//   node tools/pin.mjs <ted commit> TED.COM "TED ted.sym"
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

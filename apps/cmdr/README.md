@@ -38,9 +38,9 @@ is 1 MB and 2.4 when it is 8 MB.
 On the serial terminal, which has no display, `CMDR` says so and
 returns to the prompt. Use SHELL there.
 
-## Standalone use
+## Use
 
-Put `dist/CMDR.COM` on a Tecos card and type `CMDR` at the prompt.
+CMDR.COM is on every A: volume of the starter card. Type `CMDR` at the prompt.
 The one file holds the browser and the quick editor. Commander needs
 a Tecos ROM of ABI 6.12 or later. On an older ROM it prints
 `CMDR needs Tecos ABI 6.12` and returns to the prompt.
@@ -54,21 +54,19 @@ not mounted, Commander starts as it does with no words at all.
 
 ## Build and test
 
-Use Node 22 or later and the Tecos commit in `tecos.json`. Put the
-checkout in `.inputs/tecos` or set `TECOS_DIR` to its absolute path.
-Prepare the pinned TAS inputs using that checkout's README.
+`npm run media` builds CMDR.COM from `src/` and puts it on the starter
+card. `tools/lib/cmdr.mjs` does the assembly.
+
+From the repository's top folder run `npm run build` and
+`npm run media`, then
 
 ```sh
-npm ci
-npm run build
+npm run test:cmdr
 ```
 
-The build writes `build/CMDR.COM` and `build/cmdr.sym.json`.
-Run `npm ci`, `npm run build` and `npm run media` in the Tecos
-checkout to prepare the emulator and card fixtures, then run
-`npm run test:strict` here. The emulator tests exercise the
-matrix keyboard, the LCD, the GLCD, the VDP and file operations on
-card images.
+The tests are `test/cmdr*.test.mjs`. They use the matrix keyboard, the
+LCD, the GLCD, the VDP and file operations on card images.
+`test/cmdr-build.test.mjs` holds the shipped size and hash.
 
 | Key | Action |
 | --- | --- |

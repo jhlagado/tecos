@@ -22,19 +22,19 @@ import { prepareCard, setDisplayLine } from "../host/card.mjs";
 import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
+import { cmdrProgram } from "../tools/lib/cmdr.mjs";
 import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 
 const TED = pinned("TED.COM");
-const CMDR = pinned("CMDR.COM");
 const TAS = pinned("LIVE TAS.COM");
 const BASEC = pinned("BASEC.COM");
 const RTL = pinned("BASEC.RTL");
 const BASE = pinned("BASE.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
-const PAGE_SKIP = CMDR.skip || TED.skip || TAS.skip || BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
+const PAGE_SKIP = TED.skip || TAS.skip || BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -68,7 +68,6 @@ function starter() {
 }
 
 test("each A: volume holds the core set and its theme's files, each by its hash, the LCD's console being the ROM's, VDP.SVC the VDP's and GLCD.SVC the GLCD's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
-  check(CMDR);
   check(TED);
   check(TAS);
   check(BASEC);
@@ -90,7 +89,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
     "TED.COM": sha(readFileSync(TED.path)),
-    "CMDR.COM": sha(readFileSync(CMDR.path)),
+    "CMDR.COM": sha((await cmdrProgram(ROOT)).bytes),
     "TAS.COM": sha(readFileSync(TAS.path)),
     "BASEC.COM": sha(readFileSync(BASEC.path)),
     "BASEC.RTL": sha(readFileSync(RTL.path)),

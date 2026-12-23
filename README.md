@@ -104,11 +104,11 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. For a tecos-cmdr update run
+by repository, commit, path, size and SHA-256. For a TED update run
 
 ```sh
-npm run pin -- <commit> CMDR.COM
-npm run inputs -- --refresh CMDR.COM
+npm run pin -- <commit> TED.COM "TED ted.sym"
+npm run inputs -- --refresh TED.COM "TED ted.sym"
 npm run media
 ```
 
@@ -117,7 +117,8 @@ The tests that measure a pinned file's size, pages or screens follow it: run
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC, GLCD.SVC,
 SHELL.COM, DEMO.COM, MON3.SVC from
-[services/mon3](services/mon3/README.md) and the tests' programs and services. TAS
+[services/mon3](services/mon3/README.md), CMDR.COM from
+[apps/cmdr](apps/cmdr/README.md) and the tests' programs and services. TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
 binary on the card.

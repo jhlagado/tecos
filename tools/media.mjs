@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { displayFiles } from "./lib/starter.mjs";
+import { cmdrProgram } from "./lib/cmdr.mjs";
 import { mon3Service } from "./lib/mon3.mjs";
 import { buildRecipe, saveImage } from "./tecvol.mjs";
 import { pinnedBytes as readPinnedBytes } from "./lib/pins.mjs";
@@ -256,7 +257,7 @@ async function main() {
     })).image,
   }));
   files.push({ name: "TED.COM", description: "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit", bytes: ted });
-  files.push({ name: "CMDR.COM", description: "Commander file manager. F1 opens Help, F3 views a file and F9 checks free space. Exit the MON3 session before starting CMDR.", bytes: pinnedBytes("CMDR.COM") });
+  files.push({ name: "CMDR.COM", description: "Commander file manager. F1 opens Help, F3 views a file and F9 checks free space. Exit the MON3 session before starting CMDR.", bytes: (await cmdrProgram(ROOT)).bytes });
   // SAMPLE.ASM, a first program for TAS, and TIMES.BAS, a first program for
   // BASEC, as CP/M text files. The card holds no text file but source, apart
   // from CAVERNS.TXT, the adventure's rules and commands.
@@ -357,10 +358,12 @@ async function main() {
   // 84 runs .MN3 programs from the ROM, retires MRUN.COM and moves HELLO3 to
   // RST 10h and M3DEMO to 4000h.
   // 85 reads and writes card blocks faster.
+  // 86 builds CMDR.COM from apps/cmdr, with three fixes for data loss after
+  // a failed disk call.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "85",
+    revision: "86",
     name: "Tecos starter",
     instruction: "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. Creating projects in LIVE is unavailable in this trial. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its full name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9.MN3 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3.MN3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
