@@ -1,0 +1,269 @@
+{
+  "scope": "Native Save lifecycle: repeated growing and shrinking Saves, each removing the previous PRIOR backup, reserving/capturing/sealing a catalog, recording the request with caller identities, preparing, moving and retiring it, all through native entries on freshly booted machines; retire refusals and cold resumption after every completed retire sector write. Export is supplied by the host; no live-editor integration, arbitrary controller/hardware faults, review or promotion.",
+  "node": "v22.23.5",
+  "binaryBytes": 11056,
+  "binarySha256": "66427dccadf4f6129ce1c94f3bf83283ec3758a393d805cc0784c5b07a9a56d2",
+  "buffersBytes": 640,
+  "crcTableBytes": 1024,
+  "stackBytes": 512,
+  "sources": {
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "dirpage.asm": "10eb5e461888bc6d93d394c79cd1f5c6afed639a944b50d33b4c19e1c723ede2",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "dstream.asm": "e11d912711fc1bed91ea42e4aaadbaf1af76ff94dc779eb76216591e623b25ba",
+    "dguard.asm": "21f313abcb5e3ea954161b4da63058534f6b3879c0bdfc03f6f6a3076793de6c",
+    "dalloc.asm": "d6fdc432775424ce34bcb7f9e53b263de697b91b851bc2dcad49d05888c66665",
+    "dcreate.asm": "e116da3ee1221811633f0ca31608a31acea0dc73256f5a9d1eb016be3fc212d9",
+    "crprobe.asm": "46c45d90a738ea5a6b16f70d6c2f1117fb96d8fa4fa3a1cd42471372fbbc10a4",
+    "cseal.asm": "fb1aea12f80f3e8bffee7abac85c4237158c68d6699bd9da19d18ccf2edf8509",
+    "csprobe.asm": "3f4f276a66ce3bbb55a3b26e4306fee3620e5f2292951ddd62aa2a4328e56ac4",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "ribind.asm": "218638eb369f607ae19c12d2b7f62f7cf94dbe35e93a87acceb788711e91d3b4",
+    "rbprobe.asm": "a545d15c6ac1d52ab9885547f1fa862b924df2c3a46dbbbee4d619c933fc2c64",
+    "rrecord.asm": "df0a2fd7587c08fa4227a25cc18098888e73c29c69339a2811b3665c4269fc56",
+    "ppart.asm": "9cb84834fd370c106b136ec9f2664bd71d501b984a140718d8b0412449c15f36",
+    "ppmove.asm": "e664b4d0d1fc301fd74028d4c74b782630671524e3a6be1166666ced662d3d69",
+    "ppprobe.asm": "de088c4e81bba9d5dc7103457cc1d7b95b73807bbcfdd59c26025c1ec4054122"
+  },
+  "runnerSha256": "9b7a0f35208252b7f2c62db8159e12bd4ccbaca3f26631a5e6ae567119635ad9",
+  "runtimeHashes": {
+    "test/lib/fixtures.mjs": "0912252d93309cddaed8bd0dafa8ff80fd92b4844579757f54e8ae4ac29a87e4",
+    "host/machine.mjs": "51eebe012bca9e1f3f46979ae88231c9745bc8dc1a90fcc7bb20922c4f399064",
+    "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+    "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
+  },
+  "romSha256": "06e8c0f1dcb8eea2a9b91936f4a2b6c98b2ea8b8b51c2fd8ba1388d47087f28a",
+  "cases": 12,
+  "rows": [
+    {
+      "case": "repeated resizing Save: backup removed, catalog reserved/captured/sealed, request recorded, prepared, moved and retired natively",
+      "drive": 1,
+      "from": 65537,
+      "to": 32769,
+      "steps": {
+        "DCCREATE": 3.35393275,
+        "DGCAP": 8.48358125,
+        "SCSEAL": 4.40449925,
+        "RPWRITE": 46.99299025,
+        "PPPREP": 7.0943875,
+        "PPMOVE": 15.19426475,
+        "PPRETIRE": 4.695066,
+        "total": 90.21872175
+      }
+    },
+    {
+      "case": "repeated resizing Save: backup removed, catalog reserved/captured/sealed, request recorded, prepared, moved and retired natively",
+      "drive": 1,
+      "from": 32769,
+      "to": 98305,
+      "steps": {
+        "backupDeleted": true,
+        "DCCREATE": 3.214438,
+        "DGCAP": 8.47328375,
+        "SCSEAL": 4.394186,
+        "RPWRITE": 59.19386425,
+        "PPPREP": 7.01238975,
+        "PPMOVE": 15.30027375,
+        "PPRETIRE": 4.75405875,
+        "total": 102.34249424999999
+      }
+    },
+    {
+      "case": "repeated resizing Save: backup removed, catalog reserved/captured/sealed, request recorded, prepared, moved and retired natively",
+      "drive": 1,
+      "from": 98305,
+      "to": 1025,
+      "steps": {
+        "backupDeleted": true,
+        "DCCREATE": 3.20967075,
+        "DGCAP": 8.47218175,
+        "SCSEAL": 4.3916465,
+        "RPWRITE": 47.57874375,
+        "PPPREP": 7.00433375,
+        "PPMOVE": 15.19206275,
+        "PPRETIRE": 4.73848275,
+        "total": 90.58712200000001
+      }
+    },
+    {
+      "case": "repeated resizing Save: backup removed, catalog reserved/captured/sealed, request recorded, prepared, moved and retired natively",
+      "drive": 2,
+      "from": 65537,
+      "to": 32769,
+      "steps": {
+        "DCCREATE": 11.8638645,
+        "DGCAP": 22.64854125,
+        "SCSEAL": 15.676875,
+        "RPWRITE": 57.43122925,
+        "PPPREP": 17.1352965,
+        "PPMOVE": 39.447194,
+        "PPRETIRE": 11.08782925,
+        "total": 175.29082975
+      }
+    },
+    {
+      "case": "repeated resizing Save: backup removed, catalog reserved/captured/sealed, request recorded, prepared, moved and retired natively",
+      "drive": 2,
+      "from": 32769,
+      "to": 131073,
+      "steps": {
+        "backupDeleted": true,
+        "DCCREATE": 9.452562,
+        "DGCAP": 22.61097725,
+        "SCSEAL": 15.62313025,
+        "RPWRITE": 81.26254575,
+        "PPPREP": 17.082508,
+        "PPMOVE": 39.44725325,
+        "PPRETIRE": 11.059124,
+        "total": 196.53810049999998
+      }
+    },
+    {
+      "case": "repeated resizing Save: backup removed, catalog reserved/captured/sealed, request recorded, prepared, moved and retired natively",
+      "drive": 2,
+      "from": 131073,
+      "to": 1025,
+      "steps": {
+        "backupDeleted": true,
+        "DCCREATE": 9.451259,
+        "DGCAP": 22.61106525,
+        "SCSEAL": 15.622879,
+        "RPWRITE": 69.7190325,
+        "PPPREP": 17.069728,
+        "PPMOVE": 39.3917635,
+        "PPRETIRE": 11.05785275,
+        "total": 184.92358
+      }
+    },
+    {
+      "case": "PPRETIRE refuses a request that is not complete, with no write",
+      "drive": 1,
+      "label": "flag 0 recorded",
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "flag": 0,
+      "wstate": 0,
+      "renameCalls": 0,
+      "flushCalls": 0,
+      "pending": 0,
+      "cycles": 19011043,
+      "secondsAt4MHz": 4.75276075,
+      "bdosRecordReads": 65,
+      "searchCalls": 269,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "PPRETIRE refuses a request that is not complete, with no write",
+      "drive": 1,
+      "label": "flag 1 prepared, not moved",
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "flag": 0,
+      "wstate": 0,
+      "renameCalls": 0,
+      "flushCalls": 0,
+      "pending": 0,
+      "cycles": 18330874,
+      "secondsAt4MHz": 4.5827185,
+      "bdosRecordReads": 65,
+      "searchCalls": 269,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "retire stopped after a completed sector write: a fresh retire finishes or finds nothing left, and the next Save works",
+      "drive": 1,
+      "k": 1,
+      "of": 1,
+      "catalogLeft": false,
+      "again": {
+        "error": 3
+      },
+      "next": 80.20047375
+    },
+    {
+      "case": "PPRETIRE refuses a request that is not complete, with no write",
+      "drive": 2,
+      "label": "flag 0 recorded",
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "flag": 0,
+      "wstate": 0,
+      "renameCalls": 0,
+      "flushCalls": 0,
+      "pending": 0,
+      "cycles": 53368004,
+      "secondsAt4MHz": 13.342001,
+      "bdosRecordReads": 129,
+      "searchCalls": 521,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "PPRETIRE refuses a request that is not complete, with no write",
+      "drive": 2,
+      "label": "flag 1 prepared, not moved",
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "flag": 0,
+      "wstate": 0,
+      "renameCalls": 0,
+      "flushCalls": 0,
+      "pending": 0,
+      "cycles": 43736596,
+      "secondsAt4MHz": 10.934149,
+      "bdosRecordReads": 129,
+      "searchCalls": 521,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "retire stopped after a completed sector write: a fresh retire finishes or finds nothing left, and the next Save works",
+      "drive": 2,
+      "k": 1,
+      "of": 1,
+      "catalogLeft": false,
+      "again": {
+        "error": 3
+      },
+      "next": 163.05853224999998
+    }
+  ]
+}

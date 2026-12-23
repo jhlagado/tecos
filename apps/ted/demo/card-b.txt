@@ -1,0 +1,8 @@
+The cards for the loop logged on to B:, made by PROJECT_DRIVE=B tools/demo-card.sh on 3 November 2026,
+with TED.COM at Thorium 04ec086 (11,831 bytes, d42b6d2a) and TAS.COM on A: alone, the project on B:.
+
+TEC-OS a0a3c7a, P3's ks36a-model head: SHA-256 7380b4c930474427bf2bf735a2dc0827e42bee5f693ac09a1a065ba55194f4fd
+  demo/loop-b.txt: the whole loop, each chained program found on A: by the CCP.
+TEC-OS 718c01b, ABI 4: SHA-256 9ee56a9d25c600c48e0b33f377f4e2387e36b98d9912a7c8b73d65f0789b964d
+  demo/loop-b-718c01b.txt: ^T B stops at TAS? and TED?, the known limit until KS36a. Its pinned
+  TAS.COM, Thorium 7604daa, was built from that commit's source by tools/tas.mjs to TEC-OS's hash.

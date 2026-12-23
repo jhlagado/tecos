@@ -1,0 +1,16 @@
+{
+  "name": "ted",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TED, the editor for Tecos on the TEC-1G",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tools/build-ted.sh"
+  },
+  "dependencies": {
+    "@jhlagado/debug80-runtime": "0.2.0"
+  }
+}

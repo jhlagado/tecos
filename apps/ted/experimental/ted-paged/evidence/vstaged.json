@@ -1,0 +1,227 @@
+{
+  "scope": "Pinned-ROM capability characterization through trusted private diagnostic entries: same-writer random reads of 260 unclosed staged node records, selected boundary revisits, final existing whole-batch verification and selected aborts. Host exact-byte comparison, not a new native checked provisional-read implementation. Existing public constructors reject active batches; VEDIT/VCJOIN remain per-node. No production speedup, root publication, reset/media/directory/controller/hardware or review acceptance.",
+  "node": "v24.22.1",
+  "binaryBytes": 6746,
+  "binarySha256": "5e5227fb827927e9742bdcaeadd13ad696d25acfd7ee2e5a98cbd80bd0922eb4",
+  "externalNodeBuffersBytes": 256,
+  "externalPathBytes": 96,
+  "externalStructuralBytes": 117,
+  "externalCrcTableBytes": 1024,
+  "stackBytes": 512,
+  "sources": {
+    "vprobe.asm": "2b5fb2dc22e695e8a6a0b8a4c9ba36bf7788841f91baebb88b5980d191a35b83",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "0b3e42b896ede8a84f5ee31534daddf1de061276bde09c75d79835f18bedef10",
+    "vnode.asm": "50e6fd55a1babd3e471f9f028aa53da9438aa706aa0d35db20bc4db6dc10c8d8",
+    "vbatch.asm": "bf0d925188a6e144d07fb53bd7ff4a1d22b0d63a8889f5b6db11a2dec0b4aacc",
+    "vpack.asm": "c0b5a1e7d07924df54718852cbfe68ecf52dfeea1384ff3ad78567bb28f0af4a",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "48c5e968af10737fd217b66645d1490a2d086ff7d60571b50c52d6ff8c889970",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "eb17ade8a43369908dd2bef9648935844efa0b8d452f3c10b83040c55b75ba90",
+    "vrange.asm": "e1d010ffb95b5eb32e8923039c2a62a95bbd4112ebaf646b1db3fdc1e1a730c4",
+    "vcoal.asm": "e9ba1088bc3bf9374c7e81c4df55f8bda98727c133a1c9c1964df021b0e7d1aa"
+  },
+  "runnerSha256": "27597081ccc7f65b747071f841c0682aae8d186d1046252da70586ee2162ac21",
+  "fixtureSha256": "7b7ba66598a310e01e19d406248eb72f7864e1bc1fdcff5d502422f09ea4d776",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 32,
+  "rows": [
+    {
+      "case": "fresh separate reader cannot read first record beyond unclosed extent EOF",
+      "error": 2,
+      "result": 2,
+      "root": 1,
+      "next": 3,
+      "ready": 1,
+      "cycles": 243077,
+      "secondsAt4MHz": 0.06076925,
+      "nodeWrites": 0,
+      "nodeReads": 1,
+      "flushes": 0
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 1,
+      "id": 2
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 2,
+      "id": 3
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 4,
+      "id": 5
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 5,
+      "id": 6
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 31,
+      "id": 32
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 32,
+      "id": 33
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 33,
+      "id": 34
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 127,
+      "id": 128
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 128,
+      "id": 129
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 129,
+      "id": 130
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 255,
+      "id": 256
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 256,
+      "id": 257
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 257,
+      "id": 258
+    },
+    {
+      "case": "same writer FCB reads exact new record before explicit close/flush",
+      "relativeRecord": 260,
+      "id": 261
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 260,
+      "id": 261
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 257,
+      "id": 258
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 256,
+      "id": 257
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 255,
+      "id": 256
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 129,
+      "id": 130
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 128,
+      "id": 129
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 127,
+      "id": 128
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 33,
+      "id": 34
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 32,
+      "id": 33
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 31,
+      "id": 32
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 5,
+      "id": 6
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 4,
+      "id": 5
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 2,
+      "id": 3
+    },
+    {
+      "case": "same writer FCB revisits staged records across block/extent boundaries",
+      "relativeRecord": 1,
+      "id": 2
+    },
+    {
+      "case": "existing final barrier validates every staged record and aggregate, still no root publication",
+      "error": 0,
+      "result": 261,
+      "root": 1,
+      "next": 262,
+      "ready": 1,
+      "cycles": 35774419,
+      "secondsAt4MHz": 8.94360475,
+      "nodeWrites": 0,
+      "nodeReads": 260,
+      "flushes": 1
+    },
+    {
+      "case": "selected staged writer-read failure is explicitly aborted with old root retained",
+      "mode": "before",
+      "error": 2,
+      "result": 0,
+      "root": 1,
+      "next": 3,
+      "ready": 2,
+      "cycles": 254621,
+      "secondsAt4MHz": 0.06365525,
+      "nodeWrites": 0,
+      "nodeReads": 0,
+      "flushes": 1
+    },
+    {
+      "case": "selected staged writer-read failure is explicitly aborted with old root retained",
+      "mode": "after",
+      "error": 2,
+      "result": 0,
+      "root": 1,
+      "next": 3,
+      "ready": 2,
+      "cycles": 254621,
+      "secondsAt4MHz": 0.06365525,
+      "nodeWrites": 0,
+      "nodeReads": 0,
+      "flushes": 1
+    }
+  ]
+}

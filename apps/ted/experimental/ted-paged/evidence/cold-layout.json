@@ -1,0 +1,1101 @@
+{
+  "scope": "Cold fixed-size validation/repair with explicit fixture transaction pins. No unsaved-session, arbitrary torn-sector/directory/controller power-loss or hardware guarantee; production ownership is open.",
+  "externalHintBytes": 2048,
+  "externalCrcTableBytes": 1024,
+  "binaryBytes": 13134,
+  "binarySha256": "f2b03723d16422c13c2f636bbb15e692202379961e8d92c863708eb9377bb19a",
+  "externalCoreBuffersBytes": 3328,
+  "externalJournalBuffersBytes": 2560,
+  "externalColdBuffersBytes": 1024,
+  "stackReservationBytes": 256,
+  "sources": {
+    "rprobe.asm": "b1dccb5bdffa92732606abd9fd3a8bcc2eb773b0b1d13952274a1e1deb6da737",
+    "rcparse.asm": "20fddd563df479203817cce3fa97f70e96bc9a991d051ea31195d5c3bfd0ece9",
+    "rcsource.asm": "266dec03747f4f547fcfecb1e15f4b1db7454381db74c49dfd192bf21bc6f1c1",
+    "rcrepair.asm": "cd26155f4d97b760fcbe242003763e606d0801b6d2ce09e2e80a5d6b44ed3259",
+    "jsprobe.asm": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31",
+    "jio.asm": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "jwcold.asm": "f457a2d32643fea0fc201926cf47e29718c5c7170aa6db5476c257046c311a3e",
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "fdfb27e092a2b6146b1496c5bbc6bae7d09a1dbeeca78251fa8f017686008bff",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "measurementScope": "Single native functional-case samples excluding boot/program load; ROM lower caches are not normalized; no hardware/statistical latency claim.",
+  "cases": 30,
+  "rows": [
+    {
+      "case": "fresh-ROM prepared journal: pinned source/transaction, zero live baseline, repeat read-only undo decision"
+    },
+    {
+      "case": "all target source writes persisted without terminal marker remains uncommitted"
+    },
+    {
+      "case": "fresh-ROM bound commit receipt is recognized, inspection repeat is idempotent"
+    },
+    {
+      "case": "partially applied touched record accepts exact per-byte old/new mixture without trusting current logical EOF"
+    },
+    {
+      "case": "unknown touched byte refuses destructive interpretation"
+    },
+    {
+      "case": "changed unaffected group fails reconstructed whole-source before/after CRCs"
+    },
+    {
+      "case": "damaged copy without surviving terminal evidence refuses to guess rollback",
+      "name": "EDIT.JA0",
+      "record": 0
+    },
+    {
+      "case": "damaged copy without surviving terminal evidence refuses to guess rollback",
+      "name": "EDIT.JA1",
+      "record": 0
+    },
+    {
+      "case": "damaged copy without surviving terminal evidence refuses to guess rollback",
+      "name": "EDIT.JA0",
+      "record": 8
+    },
+    {
+      "case": "damaged copy without surviving terminal evidence refuses to guess rollback",
+      "name": "EDIT.JA1",
+      "record": 12
+    },
+    {
+      "case": "absent mate without terminal evidence refuses to guess rollback"
+    },
+    {
+      "case": "wrong caller transaction pin is refused"
+    },
+    {
+      "case": "wrong user cannot adopt the journal: missing copies are refused",
+      "expected": "no valid journal"
+    },
+    {
+      "case": "complete reconstructed CRC validation crosses 64 KiB with partial final group"
+    },
+    {
+      "case": "prepared unchanged source gains verified abort receipt; second fresh-boot recovery has zero source writes"
+    },
+    {
+      "case": "uncommitted fully applied source restores every latest-before byte; two fresh-ROM recoveries"
+    },
+    {
+      "case": "partial current source is restored from checked current before-images; recovery repeated from disk"
+    },
+    {
+      "case": "committed complete source is preserved, repeated cold recovery performs no source writes"
+    },
+    {
+      "case": "valid commit selects after-images for old/new data mixture, then repeated recovery is read-only"
+    },
+    {
+      "case": "one fully checked committed survivor repairs mixed source; damaged mate is retained untouched",
+      "name": "EDIT.JA0"
+    },
+    {
+      "case": "one fully checked committed survivor repairs mixed source; damaged mate is retained untouched",
+      "name": "EDIT.JA1"
+    },
+    {
+      "case": "cold repair API error after effects preserves journals and permits fresh-ROM repair retry",
+      "fn": 34,
+      "target": "JSRCFCB"
+    },
+    {
+      "case": "cold repair API error after effects preserves journals and permits fresh-ROM repair retry",
+      "fn": 16,
+      "target": "JSRCFCB"
+    },
+    {
+      "case": "cold repair API error after effects preserves journals and permits fresh-ROM repair retry",
+      "fn": 20,
+      "target": "IDFCB"
+    },
+    {
+      "case": "cold repair API error after effects preserves journals and permits fresh-ROM repair retry",
+      "fn": 16,
+      "target": "JFCB0"
+    },
+    {
+      "case": "invalid terminal with exact before snapshot certifies abort without source writes"
+    },
+    {
+      "case": "individually valid contradictory commit and abort receipts refuse recovery"
+    },
+    {
+      "case": "contradictory bound receipts are detected even when one payload copy is damaged"
+    },
+    {
+      "case": "valid bound receipt survives damaged payload by using matching fully checked mate body"
+    },
+    {
+      "case": "second transaction cold rollback restores latest saved bytes rather than initial immutable original; explicit new sequence pin"
+    }
+  ],
+  "measurements": [
+    {
+      "mode": "inspect",
+      "fixtureCase": 0,
+      "iteration": 0,
+      "error": 0,
+      "action": 1,
+      "cycles": 21699964,
+      "secondsAt4MHz": 5.424991,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 0,
+      "iteration": 1,
+      "error": 0,
+      "action": 1,
+      "cycles": 21455279,
+      "secondsAt4MHz": 5.36381975,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 1,
+      "iteration": 0,
+      "error": 0,
+      "action": 1,
+      "cycles": 21704716,
+      "secondsAt4MHz": 5.426179,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 1,
+      "iteration": 1,
+      "error": 0,
+      "action": 1,
+      "cycles": 21460031,
+      "secondsAt4MHz": 5.36500775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 2,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 21660551,
+      "secondsAt4MHz": 5.41513775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 2,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 21415866,
+      "secondsAt4MHz": 5.3539665,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 3,
+      "iteration": 0,
+      "error": 0,
+      "action": 1,
+      "cycles": 21700000,
+      "secondsAt4MHz": 5.425,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 3,
+      "iteration": 1,
+      "error": 0,
+      "action": 1,
+      "cycles": 21455315,
+      "secondsAt4MHz": 5.36382875,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 4,
+      "iteration": 0,
+      "error": 3,
+      "action": 0,
+      "cycles": 13232952,
+      "secondsAt4MHz": 3.308238,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 30,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 4,
+      "iteration": 1,
+      "error": 3,
+      "action": 0,
+      "cycles": 6364762,
+      "secondsAt4MHz": 1.5911905,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 5,
+      "iteration": 0,
+      "error": 3,
+      "action": 0,
+      "cycles": 14127705,
+      "secondsAt4MHz": 3.53192625,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 31,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 5,
+      "iteration": 1,
+      "error": 3,
+      "action": 0,
+      "cycles": 13892049,
+      "secondsAt4MHz": 3.47301225,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 31,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 6,
+      "iteration": 0,
+      "error": 6,
+      "action": 0,
+      "cycles": 6611657,
+      "secondsAt4MHz": 1.65291425,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 15,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 6,
+      "iteration": 1,
+      "error": 6,
+      "action": 0,
+      "cycles": 3274413,
+      "secondsAt4MHz": 0.81860325,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 1,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 7,
+      "iteration": 0,
+      "error": 6,
+      "action": 0,
+      "cycles": 6833149,
+      "secondsAt4MHz": 1.70828725,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 16,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 7,
+      "iteration": 1,
+      "error": 6,
+      "action": 0,
+      "cycles": 3053431,
+      "secondsAt4MHz": 0.76335775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 8,
+      "iteration": 0,
+      "error": 6,
+      "action": 0,
+      "cycles": 8044190,
+      "secondsAt4MHz": 2.0110475,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 19,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 8,
+      "iteration": 1,
+      "error": 6,
+      "action": 0,
+      "cycles": 3825658,
+      "secondsAt4MHz": 0.9564145,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 1,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 9,
+      "iteration": 0,
+      "error": 6,
+      "action": 0,
+      "cycles": 8346888,
+      "secondsAt4MHz": 2.086722,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 20,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 9,
+      "iteration": 1,
+      "error": 6,
+      "action": 0,
+      "cycles": 3684052,
+      "secondsAt4MHz": 0.921013,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 10,
+      "iteration": 0,
+      "error": 6,
+      "action": 0,
+      "cycles": 6259574,
+      "secondsAt4MHz": 1.5648935,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 14,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 10,
+      "iteration": 1,
+      "error": 6,
+      "action": 0,
+      "cycles": 3143018,
+      "secondsAt4MHz": 0.7857545,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 1,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 11,
+      "iteration": 0,
+      "error": 3,
+      "action": 0,
+      "cycles": 629880,
+      "secondsAt4MHz": 0.15747,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 1,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 11,
+      "iteration": 1,
+      "error": 3,
+      "action": 0,
+      "cycles": 170059,
+      "secondsAt4MHz": 0.04251475,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 12,
+      "iteration": 0,
+      "error": 7,
+      "action": 0,
+      "cycles": 149177,
+      "secondsAt4MHz": 0.03729425,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 12,
+      "iteration": 1,
+      "error": 7,
+      "action": 0,
+      "cycles": 149177,
+      "secondsAt4MHz": 0.03729425,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 13,
+      "iteration": 0,
+      "error": 0,
+      "action": 1,
+      "cycles": 72211937,
+      "secondsAt4MHz": 18.05298425,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 161,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 13,
+      "iteration": 1,
+      "error": 0,
+      "action": 1,
+      "cycles": 71946148,
+      "secondsAt4MHz": 17.986537,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 161,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 14,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 25133371,
+      "secondsAt4MHz": 6.28334275,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 49,
+        "write": 10
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 14,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 15,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 32301702,
+      "secondsAt4MHz": 8.0754255,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 49,
+        "write": 24
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 15,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 16,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 32296986,
+      "secondsAt4MHz": 8.0742465,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 49,
+        "write": 24
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 16,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 17,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 21660759,
+      "secondsAt4MHz": 5.41518975,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 17,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 21660759,
+      "secondsAt4MHz": 5.41518975,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 18,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 29045040,
+      "secondsAt4MHz": 7.26126,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 47,
+        "write": 14
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 18,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 21660759,
+      "secondsAt4MHz": 5.41518975,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 19,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 16026231,
+      "secondsAt4MHz": 4.00655775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 33,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 19,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 15799054,
+      "secondsAt4MHz": 3.9497635,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 33,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 19,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 23203940,
+      "secondsAt4MHz": 5.800985,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 33,
+        "write": 14
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 19,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 16026439,
+      "secondsAt4MHz": 4.00660975,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 33,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 20,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 16023732,
+      "secondsAt4MHz": 4.005933,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 33,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 20,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 15796311,
+      "secondsAt4MHz": 3.94907775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 33,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 20,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 26078367,
+      "secondsAt4MHz": 6.51959175,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 46,
+        "write": 14
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 20,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 16023940,
+      "secondsAt4MHz": 4.005985,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 33,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 21,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 32301702,
+      "secondsAt4MHz": 8.0754255,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 49,
+        "write": 24
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 21,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 22,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 25133371,
+      "secondsAt4MHz": 6.28334275,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 49,
+        "write": 10
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 22,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 23,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 25133371,
+      "secondsAt4MHz": 6.28334275,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 49,
+        "write": 10
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 23,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 24,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 21678397,
+      "secondsAt4MHz": 5.41959925,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 24,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21678397,
+      "secondsAt4MHz": 5.41959925,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 25,
+      "iteration": 0,
+      "error": 0,
+      "action": 1,
+      "cycles": 21700101,
+      "secondsAt4MHz": 5.42502525,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 25,
+      "iteration": 1,
+      "error": 0,
+      "action": 1,
+      "cycles": 21455416,
+      "secondsAt4MHz": 5.363854,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 25,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 25133508,
+      "secondsAt4MHz": 6.283377,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 49,
+        "write": 10
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 25,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 21656671,
+      "secondsAt4MHz": 5.41416775,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 46,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 26,
+      "iteration": 0,
+      "error": 3,
+      "action": 0,
+      "cycles": 12437605,
+      "secondsAt4MHz": 3.10940125,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 29,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 26,
+      "iteration": 1,
+      "error": 3,
+      "action": 0,
+      "cycles": 5791323,
+      "secondsAt4MHz": 1.44783075,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 27,
+      "iteration": 0,
+      "error": 3,
+      "action": 0,
+      "cycles": 8000331,
+      "secondsAt4MHz": 2.00008275,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 19,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 27,
+      "iteration": 1,
+      "error": 3,
+      "action": 0,
+      "cycles": 3781799,
+      "secondsAt4MHz": 0.94544975,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 1,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 28,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 17455964,
+      "secondsAt4MHz": 4.363991,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 37,
+        "write": 0
+      }
+    },
+    {
+      "mode": "inspect",
+      "fixtureCase": 28,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 17249161,
+      "secondsAt4MHz": 4.31229025,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 37,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 28,
+      "iteration": 0,
+      "error": 0,
+      "action": 2,
+      "cycles": 24635941,
+      "secondsAt4MHz": 6.15898525,
+      "sourceRecordWrites": 13,
+      "sectors": {
+        "read": 37,
+        "write": 14
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 28,
+      "iteration": 1,
+      "error": 0,
+      "action": 2,
+      "cycles": 17460924,
+      "secondsAt4MHz": 4.365231,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 37,
+        "write": 0
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 29,
+      "iteration": 0,
+      "error": 0,
+      "action": 3,
+      "cycles": 15390612,
+      "secondsAt4MHz": 3.847653,
+      "sourceRecordWrites": 4,
+      "sectors": {
+        "read": 10,
+        "write": 15
+      }
+    },
+    {
+      "mode": "recover",
+      "fixtureCase": 29,
+      "iteration": 1,
+      "error": 0,
+      "action": 3,
+      "cycles": 8657586,
+      "secondsAt4MHz": 2.1643965,
+      "sourceRecordWrites": 0,
+      "sectors": {
+        "read": 10,
+        "write": 0
+      }
+    }
+  ]
+}

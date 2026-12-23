@@ -1,0 +1,506 @@
+[
+  {
+    "bytes": 65536,
+    "mode": "read",
+    "batchBytes": 128,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 35107280,
+    "maxCycles": 35107280,
+    "medianSecondsAt4MHz": 8.77682,
+    "sectorEntries": {
+      "read": 132,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "read",
+    "batchBytes": 128,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 35080480,
+    "maxCycles": 35080480,
+    "medianSecondsAt4MHz": 8.77012,
+    "sectorEntries": {
+      "read": 132,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "read",
+    "batchBytes": 512,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 35101904,
+    "maxCycles": 35101904,
+    "medianSecondsAt4MHz": 8.775476,
+    "sectorEntries": {
+      "read": 132,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "read",
+    "batchBytes": 512,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 35075104,
+    "maxCycles": 35075104,
+    "medianSecondsAt4MHz": 8.768776,
+    "sectorEntries": {
+      "read": 132,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "read",
+    "batchBytes": 2048,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 35100560,
+    "maxCycles": 35100560,
+    "medianSecondsAt4MHz": 8.77514,
+    "sectorEntries": {
+      "read": 132,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "read",
+    "batchBytes": 2048,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 35073760,
+    "maxCycles": 35073760,
+    "medianSecondsAt4MHz": 8.76844,
+    "sectorEntries": {
+      "read": 132,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "copy",
+    "batchBytes": 128,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 157620264,
+    "maxCycles": 157620264,
+    "medianSecondsAt4MHz": 39.405066,
+    "sectorEntries": {
+      "read": 132,
+      "write": 520
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "copy",
+    "batchBytes": 128,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 157599571,
+    "maxCycles": 157599571,
+    "medianSecondsAt4MHz": 39.39989275,
+    "sectorEntries": {
+      "read": 132,
+      "write": 520
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "copy",
+    "batchBytes": 512,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 157599528,
+    "maxCycles": 157599528,
+    "medianSecondsAt4MHz": 39.399882,
+    "sectorEntries": {
+      "read": 132,
+      "write": 520
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "copy",
+    "batchBytes": 512,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 157578835,
+    "maxCycles": 157578835,
+    "medianSecondsAt4MHz": 39.39470875,
+    "sectorEntries": {
+      "read": 132,
+      "write": 520
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "copy",
+    "batchBytes": 2048,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 157594278,
+    "maxCycles": 157594278,
+    "medianSecondsAt4MHz": 39.3985695,
+    "sectorEntries": {
+      "read": 132,
+      "write": 520
+    }
+  },
+  {
+    "bytes": 65536,
+    "mode": "copy",
+    "batchBytes": 2048,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 157573651,
+    "maxCycles": 157573651,
+    "medianSecondsAt4MHz": 39.39341275,
+    "sectorEntries": {
+      "read": 132,
+      "write": 520
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "read",
+    "batchBytes": 128,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 70246869,
+    "maxCycles": 70246869,
+    "medianSecondsAt4MHz": 17.56171725,
+    "sectorEntries": {
+      "read": 264,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "read",
+    "batchBytes": 128,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 70252642,
+    "maxCycles": 70252642,
+    "medianSecondsAt4MHz": 17.5631605,
+    "sectorEntries": {
+      "read": 264,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "read",
+    "batchBytes": 512,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 70236117,
+    "maxCycles": 70236117,
+    "medianSecondsAt4MHz": 17.55902925,
+    "sectorEntries": {
+      "read": 264,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "read",
+    "batchBytes": 512,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 70241890,
+    "maxCycles": 70241890,
+    "medianSecondsAt4MHz": 17.5604725,
+    "sectorEntries": {
+      "read": 264,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "read",
+    "batchBytes": 2048,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 70233429,
+    "maxCycles": 70233429,
+    "medianSecondsAt4MHz": 17.55835725,
+    "sectorEntries": {
+      "read": 264,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "read",
+    "batchBytes": 2048,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 70239202,
+    "maxCycles": 70239202,
+    "medianSecondsAt4MHz": 17.5598005,
+    "sectorEntries": {
+      "read": 264,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "copy",
+    "batchBytes": 128,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 316693847,
+    "maxCycles": 316693847,
+    "medianSecondsAt4MHz": 79.17346175,
+    "sectorEntries": {
+      "read": 266,
+      "write": 1040
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "copy",
+    "batchBytes": 128,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 316680374,
+    "maxCycles": 316680374,
+    "medianSecondsAt4MHz": 79.1700935,
+    "sectorEntries": {
+      "read": 266,
+      "write": 1040
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "copy",
+    "batchBytes": 512,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 316651649,
+    "maxCycles": 316651649,
+    "medianSecondsAt4MHz": 79.16291225,
+    "sectorEntries": {
+      "read": 266,
+      "write": 1040
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "copy",
+    "batchBytes": 512,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 316638242,
+    "maxCycles": 316638242,
+    "medianSecondsAt4MHz": 79.1595605,
+    "sectorEntries": {
+      "read": 266,
+      "write": 1040
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "copy",
+    "batchBytes": 2048,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 316639331,
+    "maxCycles": 316639331,
+    "medianSecondsAt4MHz": 79.15983275,
+    "sectorEntries": {
+      "read": 266,
+      "write": 1040
+    }
+  },
+  {
+    "bytes": 131072,
+    "mode": "copy",
+    "batchBytes": 2048,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 316626056,
+    "maxCycles": 316626056,
+    "medianSecondsAt4MHz": 79.156514,
+    "sectorEntries": {
+      "read": 266,
+      "write": 1040
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "read",
+    "batchBytes": 128,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 141262098,
+    "maxCycles": 141262098,
+    "medianSecondsAt4MHz": 35.3155245,
+    "sectorEntries": {
+      "read": 530,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "read",
+    "batchBytes": 128,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 141265971,
+    "maxCycles": 141265971,
+    "medianSecondsAt4MHz": 35.31649275,
+    "sectorEntries": {
+      "read": 530,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "read",
+    "batchBytes": 512,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 141240594,
+    "maxCycles": 141240594,
+    "medianSecondsAt4MHz": 35.3101485,
+    "sectorEntries": {
+      "read": 530,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "read",
+    "batchBytes": 512,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 141244467,
+    "maxCycles": 141244467,
+    "medianSecondsAt4MHz": 35.31111675,
+    "sectorEntries": {
+      "read": 530,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "read",
+    "batchBytes": 2048,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 141235218,
+    "maxCycles": 141235218,
+    "medianSecondsAt4MHz": 35.3088045,
+    "sectorEntries": {
+      "read": 530,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "read",
+    "batchBytes": 2048,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 141239091,
+    "maxCycles": 141239091,
+    "medianSecondsAt4MHz": 35.30977275,
+    "sectorEntries": {
+      "read": 530,
+      "write": 0
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "copy",
+    "batchBytes": 128,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 640452549,
+    "maxCycles": 640452549,
+    "medianSecondsAt4MHz": 160.11313725,
+    "sectorEntries": {
+      "read": 546,
+      "write": 2080
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "copy",
+    "batchBytes": 128,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 640409641,
+    "maxCycles": 640409641,
+    "medianSecondsAt4MHz": 160.10241025,
+    "sectorEntries": {
+      "read": 546,
+      "write": 2080
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "copy",
+    "batchBytes": 512,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 640367625,
+    "maxCycles": 640367625,
+    "medianSecondsAt4MHz": 160.09190625,
+    "sectorEntries": {
+      "read": 546,
+      "write": 2080
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "copy",
+    "batchBytes": 512,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 640324519,
+    "maxCycles": 640324519,
+    "medianSecondsAt4MHz": 160.08112975,
+    "sectorEntries": {
+      "read": 546,
+      "write": 2080
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "copy",
+    "batchBytes": 2048,
+    "cache": "source cold after COM load",
+    "samples": 3,
+    "minCycles": 640358545,
+    "maxCycles": 640358545,
+    "medianSecondsAt4MHz": 160.08963625,
+    "sectorEntries": {
+      "read": 546,
+      "write": 2080
+    }
+  },
+  {
+    "bytes": 262144,
+    "mode": "copy",
+    "batchBytes": 2048,
+    "cache": "after complete read pass",
+    "samples": 3,
+    "minCycles": 640280669,
+    "maxCycles": 640280669,
+    "medianSecondsAt4MHz": 160.07016725,
+    "sectorEntries": {
+      "read": 546,
+      "write": 2080
+    }
+  }
+]

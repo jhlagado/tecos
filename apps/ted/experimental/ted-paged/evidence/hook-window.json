@@ -1,0 +1,59 @@
+{
+  "scope": "Native private buffered edits; no Save, persistent index or hardware/review qualification",
+  "binaryBytes": 4575,
+  "binarySha256": "a45562711d3d86f4f78fcdc5b6008a2f8bc72b35978b68be31e82778226053c3",
+  "runnerSha256": "471c8876966d8f3d82350e5edee1f06c0c1bd5490da78c12d4472ca969fd901e",
+  "sources": {
+    "window.asm": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0",
+    "winprobe.asm": "d7295f07b67c8f84ae86ee74cc33b94ba0f244e506d66fe698f27063849617e2",
+    "spans.asm": "6a70f6d74ed2b6836ee4718b3717bea7280d3fa16a7b1d28431d7be6fe286665",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 11,
+  "rows": [
+    {
+      "case": "100-character burst remains in RAM and full unified document matches",
+      "typingCycles": 58922,
+      "secondsAt4MHz": 0.0147305,
+      "bdosCallsDuringTyping": 0
+    },
+    {
+      "case": "dirty boundary movement spills one accepted replacement privately",
+      "recordWrites": 6,
+      "sourceWrites": 0
+    },
+    {
+      "case": "window capacity rollover spills and reloads without losing accepted typing"
+    },
+    {
+      "case": "spill failure preserves accepted state and retries",
+      "fn": 34
+    },
+    {
+      "case": "spill failure preserves accepted state and retries",
+      "fn": 16
+    },
+    {
+      "case": "spill failure preserves accepted state and retries",
+      "fn": 48
+    },
+    {
+      "case": "failed source-page load keeps prior resident window and cursor; retry succeeds"
+    },
+    {
+      "case": "actual full-card spill rejection preserves accepted text, cursor and source"
+    },
+    {
+      "case": "Delete/Backspace across window edges and insertion/removal at EOF"
+    },
+    {
+      "case": "invalid text/position rejected without altering accepted cursor or data"
+    },
+    {
+      "case": "closed window refuses edits"
+    }
+  ]
+}

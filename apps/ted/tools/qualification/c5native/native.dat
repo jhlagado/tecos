@@ -1,0 +1,344 @@
+{
+  "state": "SOURCE_ONLY_UNRUN_NOT_ALLOCATED",
+  "phase": "native",
+  "runtimeAuthority": false,
+  "allocationIssued": false,
+  "packetRepository": "jhlagado/thorium",
+  "sourceBasisCommit": "6241276c8bbb509d8b093b1959c2abd616353b7d",
+  "sourceAllocation": "88c9d337",
+  "publicationBinding": "Root must publish exact product packet and bind its actual full packetCommit in the separate phase allocation.",
+  "cwd": "/workspace/scratch/c5native01/src",
+  "node": "/opt/tool/runtime/dependencies/node/bin/node",
+  "python": "/opt/tool/runtime/dependencies/python/bin/python3.12",
+  "work": "/workspace/scratch/c5native01/out",
+  "allocation": "/workspace/scratch/c5native01.alc",
+  "stdout": "/workspace/scratch/c5native01.out",
+  "stderr": "/workspace/scratch/c5native01.err",
+  "receipt": "/workspace/scratch/c5native01.rcp",
+  "guardLog": "/workspace/scratch/c5native01.gua",
+  "runtimePreflight": "/workspace/scratch/c5native01.hst",
+  "runtimeManifest": "/workspace/thorium/tools/qualification/c5native/runtime.dat",
+  "environment": {
+    "PATH": "/opt/tool/runtime/dependencies/node/bin:/usr/bin:/bin",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "TMPDIR": "/tmp"
+  },
+  "allocationKind": "C5_NATIVE01_ATOM_ALLOCATION",
+  "lock": "/workspace/.origo/heavy.lock",
+  "budget": {
+    "wholeSeconds": 120,
+    "launcherAlarmSeconds": 118,
+    "timeoutSeconds": 112,
+    "killAfterSeconds": 1,
+    "sampledMB": 600,
+    "nodeHeapMB": 450,
+    "waitSeconds": 0,
+    "jobs": 1,
+    "wholeMiB": 600,
+    "normalActorBound": 5,
+    "finalIoReserveMiB": 8
+  },
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=1s",
+    "112s",
+    "/opt/tool/runtime/dependencies/node/bin/node",
+    "/workspace/origo/tools/mem-guard.mjs",
+    "--limit",
+    "600",
+    "--heap",
+    "450",
+    "--wait",
+    "0",
+    "--lock",
+    "/workspace/.origo/heavy.lock",
+    "--name",
+    "c5native01",
+    "--log",
+    "/workspace/scratch/c5native01.gua",
+    "--",
+    "/opt/tool/runtime/dependencies/node/bin/node",
+    "/workspace/scratch/c5native01/compiler/atom/bin/atom.mjs",
+    "-t",
+    "cpm22",
+    "ted.asm",
+    "/workspace/scratch/c5native01/out/TED.COM",
+    "/workspace/scratch/c5native01/out/ted.sym",
+    "/workspace/scratch/c5native01/out/ted.lst",
+    "/workspace/scratch/c5native01/out/ted.d8.json"
+  ],
+  "launchSurface": [
+    "/usr/bin/env",
+    "-i",
+    "PATH=/opt/tool/runtime/dependencies/node/bin:/usr/bin:/bin",
+    "LANG=C.UTF-8",
+    "LC_ALL=C.UTF-8",
+    "TMPDIR=/tmp",
+    "/opt/tool/runtime/dependencies/python/bin/python3.12",
+    "-I",
+    "-S",
+    "-B",
+    "/workspace/thorium/tools/qualification/c5native/launch.py",
+    "/workspace/scratch/c5native01.alc"
+  ],
+  "members": [
+    {
+      "path": "/opt/tool/runtime/dependencies/node/bin/node",
+      "realpath": "/opt/tool/runtime/dependencies/node/bin/node",
+      "bytes": 126939688,
+      "mode": "0o755",
+      "sha256": "61ab14cd750fc24d5db53490ec5fc40f756e4b6e136b78cf7004265471d9bd1d"
+    },
+    {
+      "path": "/opt/tool/runtime/dependencies/python/bin/python3.12",
+      "realpath": "/opt/tool/runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "mode": "0o755",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/usr/bin/env",
+      "realpath": "/usr/bin/env",
+      "bytes": 56144,
+      "mode": "0o755",
+      "sha256": "eb1c64bbc9908afcdf8cb48524f17112d8dd76a249f80dee2f01da14747b3b6e"
+    },
+    {
+      "path": "/usr/bin/ps",
+      "realpath": "/usr/bin/ps",
+      "bytes": 154552,
+      "mode": "0o755",
+      "sha256": "43b8d2d049183e9ebc409c86b89150b5a4a68fa19fe1815b16bed5561921a9c3"
+    },
+    {
+      "path": "/usr/bin/timeout",
+      "realpath": "/usr/bin/timeout",
+      "bytes": 47984,
+      "mode": "0o755",
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
+    },
+    {
+      "path": "/workspace/origo/tools/mem-guard.mjs",
+      "realpath": "/workspace/origo/tools/mem-guard.mjs",
+      "bytes": 11482,
+      "mode": "0o600",
+      "sha256": "45e4edaee20eba1b2d8ec67983ed3acc06be31a64eb059e8bc4ad21257871374"
+    },
+    {
+      "path": "/workspace/thorium/ted/src/editor-symbols.json",
+      "realpath": "/workspace/thorium/ted/src/editor-symbols.json",
+      "bytes": 22424,
+      "mode": "0o600",
+      "sha256": "b22476c160018bd53235e57186b03cc2f5b1674608330a8cf400da492d10cecc"
+    },
+    {
+      "path": "/workspace/thorium/ted/test/fixtures/ted-native.json",
+      "realpath": "/workspace/thorium/ted/test/fixtures/ted-native.json",
+      "bytes": 47660,
+      "mode": "0o600",
+      "sha256": "67c304d3faa6a69a315a131f6cbcab6c21adaa014f1c22f70cd1ebc669ce6a6e"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/base.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/base.dat",
+      "bytes": 433856,
+      "mode": "0o600",
+      "sha256": "77a8d98c8cb8ab8d484202425fdd297a95c1ab6e9a0eed8d3cc036cd8fdc3bda"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/basis.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/basis.dat",
+      "bytes": 3569,
+      "mode": "0o600",
+      "sha256": "14191767f4bac0cfb765e371ac7237afa0d91e7b81425ce36ff808623c9bcb06"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/comp.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/comp.dat",
+      "bytes": 140902,
+      "mode": "0o600",
+      "sha256": "1146ba121798e8f0256d2a709c7873fb2f6a43f3f523a65a15dd94922d45852d"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/copy.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/copy.dat",
+      "bytes": 294487,
+      "mode": "0o600",
+      "sha256": "5b94f1a1162441b18baa706940d2923e95bce5d611ff33cb84283d4ba74442da"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/copy.py",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/copy.py",
+      "bytes": 8649,
+      "mode": "0o600",
+      "sha256": "0ad17f978cdf46a37dc7252438b73e12518b28c6b264e5debe0a803fd119d351"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/delta.txt",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/delta.txt",
+      "bytes": 76560,
+      "mode": "0o600",
+      "sha256": "40fac257d4571bd180703c2006f4191fd072162f3036312fcff0e183c34b15e4"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/inputs.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/inputs.dat",
+      "bytes": 7388,
+      "mode": "0o600",
+      "sha256": "a642218bdd0cd8295fa5031389e81e42b58f6f5bb21992268cd550e076e48090"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/launch.py",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/launch.py",
+      "bytes": 42468,
+      "mode": "0o600",
+      "sha256": "2e3448818691db352029d1bfad4b2648f84181f109f8cd4660e641765d3b9bdf"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/oracle.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/oracle.dat",
+      "bytes": 436392,
+      "mode": "0o600",
+      "sha256": "62cb8185219921e00cbc288f84b8008a9179cbc4af4477ae3850ef6052e46b28"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/policy.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/policy.dat",
+      "bytes": 18510,
+      "mode": "0o600",
+      "sha256": "5d211bc86cf6913b0121771a914aeb461125abc0264bd4937f257e5a3581c8b4"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/preout.py",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/preout.py",
+      "bytes": 28871,
+      "mode": "0o600",
+      "sha256": "9a54e4a380a07c425bb829868f30cabc334475c27298b8654b6b8ebc13baa123"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/readme.md",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/readme.md",
+      "bytes": 7074,
+      "mode": "0o600",
+      "sha256": "f4a77cdde145c75d40531741844c592dbf1e594e37a730ee9170d2a19377ecd4"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/runtime.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/runtime.dat",
+      "bytes": 426453,
+      "mode": "0o600",
+      "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/sched.dat",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/sched.dat",
+      "bytes": 11923,
+      "mode": "0o600",
+      "sha256": "83433aced02871cda32218043f5712cbe1eada8f390609320b90e6673db02ee4"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/c5native/tail.md",
+      "realpath": "/workspace/thorium/tools/qualification/c5native/tail.md",
+      "bytes": 2672,
+      "mode": "0o600",
+      "sha256": "d885b8b1a916c2040153a212cf683552904796cb6b573312b85fd5159da82810"
+    }
+  ],
+  "rawStreamMaximumBytes": 64000000,
+  "guardLogMaximumBytes": 65536,
+  "outerReceiptMaximumBytes": 65536,
+  "expected": {
+    "terminal": 0,
+    "retry": false,
+    "nativeExecuted": true,
+    "nativeComplete": false,
+    "productQualified": false,
+    "artifactNames": [
+      "TED.COM",
+      "ted.sym",
+      "ted.lst",
+      "ted.d8.json"
+    ],
+    "artifactMaximumBytes": 64000000,
+    "comBytes": 11925,
+    "comSha256": "6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f",
+    "rawSymSha256": "62d05ca45d0c649c033b57de43bd1dce1196e7a15af9d40dea03158f7a8c4c94",
+    "rawSymbols": 1021,
+    "ledgerAliases": 589,
+    "fixedStorage": 240,
+    "normalStdoutMaximumBytes": 8192,
+    "normalLeafStdoutMaximumBytes": 4096
+  },
+  "normalPrice": {
+    "formula": "O + 4*T + 8MiB <= 600MiB",
+    "O": "Final outer SELF after all source/runtime/tree/oracle/stream/output reads/hashes",
+    "T": "Actual specific normally waited timeout child Linux ru_maxrss converted from KiB",
+    "roles": [
+      "outer Python",
+      "GNU timeout",
+      "shared guard Node",
+      "one Atom CLI Node",
+      "one synchronous guard query"
+    ],
+    "normalOnly": "One direct raw0 wait, anchored zombie identity, ECHILD, no adopted/lost status/signals/holds",
+    "actualMeasurements": null,
+    "tailProof": "/workspace/thorium/tools/qualification/c5native/tail.md"
+  },
+  "initialRuntimePreflight": {
+    "kind": "C5_NATIVE01_ATOM_ROOT_DATA_HOST_PREFLIGHT",
+    "beforePythonStartup": true,
+    "originalOuterGuardEnvironmentAbsent": true,
+    "completeRuntimeAndMembersTreesLinksAbsences": true,
+    "privatePreparationRequired": true,
+    "note": "These are required future root-observation predicates, not observations or an issued allocation.",
+    "preparedTreeBytesModesDirectoriesVerified": true,
+    "nodeBinPsAbsent": true,
+    "nodeBinSysctlAbsent": true
+  },
+  "retention": {
+    "archiveWriter": false,
+    "rootMustRetain": [
+      "all literal source/runtime/offer/recipe/allocation/pre-start observation inputs",
+      "complete original external invocation and every response through actual terminal and capture closure",
+      "whole stdout/stderr/guard/outer receipts including first failure",
+      "complete private DATA tree/copy receipt and partial files without rerun",
+      "all four complete native artifacts; extra publisher remnants on failure; absence remains absence"
+    ],
+    "physicalFileSizeCapClaimed": false
+  },
+  "knownLimits": [
+    "No source or native execution while authoring",
+    "No old price transfer, automatic retry or queued TAS job",
+    "Unknown child ownership stays held; lock absence cannot release",
+    "Post-wait byte caps classify retained first output, not an asynchronous I/O or physical limiter"
+  ],
+  "preparedInputProjection": {
+    "destinationRoot": "/workspace/scratch/c5native01",
+    "recipePath": "/workspace/thorium/tools/qualification/c5native/copy.dat",
+    "recipeSha256": "5b94f1a1162441b18baa706940d2923e95bce5d611ff33cb84283d4ba74442da",
+    "copyReceiptPath": "/workspace/scratch/c5native01/copied.dat",
+    "expectedFiles": 717,
+    "expectedDirectories": 91,
+    "actualPreparationPerformed": false,
+    "admissionAccepted": false,
+    "actualReceiptSha256": null,
+    "rootAllocationMustBindActualAcceptedReceiptAndCommit": true
+  },
+  "searchAbsences": [
+    "/opt/tool/runtime/dependencies/node/bin/ps",
+    "/opt/tool/runtime/dependencies/node/bin/sysctl"
+  ],
+  "normalStdout": {
+    "guardName": "c5native01",
+    "guardCommand": "node atom.mjs -t cpm22 ted.asm TED.COM ted.sym ted.lst ted.d8.json",
+    "guardFrameMaximumBytes": 4096,
+    "leafMaximumBytes": 4096,
+    "leafLines": 5,
+    "startBeforeLeafRequired": false,
+    "guardEndAfterLeafRequired": true,
+    "localClockEqualsUtcLogClaimed": false,
+    "unknownOutputHeld": true
+  }
+}

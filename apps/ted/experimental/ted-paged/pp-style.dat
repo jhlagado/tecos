@@ -1,0 +1,1439 @@
+{
+  "root": ".",
+  "files": [
+    {
+      "path": "src/bdprobe.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "10eb5e461888bc6d93d394c79cd1f5c6afed639a944b50d33b4c19e1c723ede2"
+    },
+    {
+      "path": "src/crc32.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+    },
+    {
+      "path": "src/dstream.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "e11d912711fc1bed91ea42e4aaadbaf1af76ff94dc779eb76216591e623b25ba"
+    },
+    {
+      "path": "src/dguard.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "21f313abcb5e3ea954161b4da63058534f6b3879c0bdfc03f6f6a3076793de6c"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "d6fdc432775424ce34bcb7f9e53b263de697b91b851bc2dcad49d05888c66665"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "e116da3ee1221811633f0ca31608a31acea0dc73256f5a9d1eb016be3fc212d9"
+    },
+    {
+      "path": "src/crprobe.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "46c45d90a738ea5a6b16f70d6c2f1117fb96d8fa4fa3a1cd42471372fbbc10a4"
+    },
+    {
+      "path": "src/cseal.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "fb1aea12f80f3e8bffee7abac85c4237158c68d6699bd9da19d18ccf2edf8509"
+    },
+    {
+      "path": "src/csprobe.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "3f4f276a66ce3bbb55a3b26e4306fee3620e5f2292951ddd62aa2a4328e56ac4"
+    },
+    {
+      "path": "src/idcore.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7"
+    },
+    {
+      "path": "src/ribind.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "218638eb369f607ae19c12d2b7f62f7cf94dbe35e93a87acceb788711e91d3b4"
+    },
+    {
+      "path": "src/rbprobe.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "a545d15c6ac1d52ab9885547f1fa862b924df2c3a46dbbbee4d619c933fc2c64"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "df0a2fd7587c08fa4227a25cc18098888e73c29c69339a2811b3665c4269fc56"
+    },
+    {
+      "path": "src/rpprobe.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "49be3748d6909cbc7e804e2c870708c0024f210243ac09280d7a9f663013ec86"
+    },
+    {
+      "path": "src/ppart.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "9cb84834fd370c106b136ec9f2664bd71d501b984a140718d8b0412449c15f36"
+    },
+    {
+      "path": "src/ppmove.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "e664b4d0d1fc301fd74028d4c74b782630671524e3a6be1166666ced662d3d69"
+    },
+    {
+      "path": "src/ppprobe.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "de088c4e81bba9d5dc7103457cc1d7b95b73807bbcfdd59c26025c1ec4054122"
+    }
+  ],
+  "protectedRows": [
+    {
+      "path": "src/bdprobe.asm",
+      "line": 5,
+      "text": "BDOS      EQU   5",
+      "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 6,
+      "text": "STACK     EQU   $3F00",
+      "sha256": "f551df8b5cec671f45165cb339fc1f3612f0aae866d5c80bccf8101b960b25a1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 8,
+      "text": "  ORG $100",
+      "sha256": "91f07922fec7956013b43aab87662aba247baf5aaf759d5dac6780da67ef0388",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 27,
+      "text": "FN:       DB    0",
+      "sha256": "bd49d4dcc93371e70910e0faa701e618d1b881a417689e73b7800b2c6ff7d382",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 28,
+      "text": "PARAM:    DW    0",
+      "sha256": "e75e4e158dd7051272e2341342c269462c0e960e9ba2fb1747db4394cb1bd0f3",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 29,
+      "text": "RESULT:   DB    0",
+      "sha256": "db47799167a43ad82a94457befd6add2023e0ed3ab36231aeaa702506bc30df5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 30,
+      "text": "WORDRES:  DW    0",
+      "sha256": "386e13b2da8c518d295f4bf8b352f451a1bf7485488f28a01b597b8531dc6bf1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 31,
+      "text": "BCRES:    DW    0",
+      "sha256": "6083d8770d40237ac585752308d40eebf4e33a3a9a6406bc39a538223d17d515",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 32,
+      "text": "FLAGS:    DW    0",
+      "sha256": "7d185480c0e87a7ed670c374d57f8c9aaf876988c598a32ccabc73b19d285abd",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 7,
+      "text": "DPDMA     EQU   $4500",
+      "sha256": "ad2f2f66fd9d976d517707b4e73b7a663aa6722afa05d938ef096c0f78a1ed51",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 8,
+      "text": "DPOUT     EQU   $4600",
+      "sha256": "484293e6ffdf3f78d7a9d853682c0b11b1a0d37d827a44759b3eef95c18bf9e8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 224,
+      "text": "DPDRIVE:  DB    1",
+      "sha256": "cefc6880ad79d8e1c1aaa00bbd8e00b5b9ac602324ca8b9d13a6b340977d0c10",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 225,
+      "text": "DPFIRST:  DW    0",
+      "sha256": "20fd6bb7b7ee50daafdf4a7cce1ad3308c3b1e02a66e88e3fa83627bc847feef",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 226,
+      "text": "DPCOUNT:  DW    16",
+      "sha256": "ec7a46c0220843164864fa5684ac2b649c33cf587c588172a89dabd8a7096f63",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 227,
+      "text": "DPN:      DB    0",
+      "sha256": "5406c739638b187b08588c0f00a2b101d6adfa9bb0575f1e49370a11742fea8e",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 228,
+      "text": "DPERR:    DB    0",
+      "sha256": "de8407356324dc00404c36b155a557d9da5b1bed6dc2b0d6d4924a27211ded43",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 229,
+      "text": "DPBUSY:   DB    0",
+      "sha256": "dce6f795b696d11ab3414e3af246b8e917451a817c5125e9aa007e508b9ec682",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 230,
+      "text": "DPPEND:   DB    0",
+      "sha256": "eb5bc45035ba33557d56e5720b57faa22886db039c5b9694df9cad3e4bc78f65",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 231,
+      "text": "DPDEF:    DB    0",
+      "sha256": "65623414814bbdd1389c0fdd25b13c8dc1f2c287411e80f613b57012a45e014a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 232,
+      "text": "DPTOTAL:  DW    0",
+      "sha256": "7b1cf739a68260497e43987563106e8ebb5aa3b49ed604065a3937be41959e85",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 233,
+      "text": "DPEND:    DW    0",
+      "sha256": "96f146af4b2df5bdc12504ddea95f9759749c0a71d96dd93e7161c03dd4e4e6c",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 234,
+      "text": "DPSLOT:   DW    0",
+      "sha256": "c9b381639217489ba0f4caca4583a3d1865841d96f6d67ea38a4011ab251f6b0",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 235,
+      "text": "DPCOP:    DB    0",
+      "sha256": "a7b4e47b3d46f21c9ab3471e478c8a8b5a9ab818324e8708cd326dc23b9910b8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 236,
+      "text": "DPPTR:    DW    0",
+      "sha256": "c6de522fe7eb798da55e8cf1087065af0dfae777f0bec3cc924ef65aff22dd37",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dirpage.asm",
+      "line": 237,
+      "text": "DPFCB:    DS    36",
+      "sha256": "0133748dfce029382a74230aa0b39b9a526a2c6abf23b221bd38a7d169769ac1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 9,
+      "text": "CRCTAB    EQU   $7000",
+      "sha256": "67644bb552414291d8f8b4c3be951bf26e57b71d91b7e482128223a2b0081d44",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 90,
+      "text": "CRCFAST:  DB    1",
+      "sha256": "ee8243ed17847d94b1107f880a22c197a12929a1bcc672d3110f950ee5143972",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 91,
+      "text": "CRCSET:   DB    0",
+      "sha256": "0b420ab5b2e7403a7c66cbf49a04ce103a7353a6b38eccb0ab5b74f8dae84c92",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 92,
+      "text": "CRCZERO:  DB    0",
+      "sha256": "ab5ba899a2b1ee514983a6c741b03766bb17910f95de0a9cd2d9d6ac859ca401",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 93,
+      "text": "CRCPTR:   DW    0",
+      "sha256": "1bbb6e945cfa9ec314699f1d65e071456b091c15ecb57e6f729ac1e185c9c2b8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 5,
+      "text": "DSBUF     EQU   DPOUT",
+      "sha256": "56497a2b99d8215d9b80c19f35073857eabe82c1ba8123502e11f185945768d0",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 6,
+      "text": "DSHEAD    EQU   DPOUT+128",
+      "sha256": "e7ca0bfb72e5e4fe43e8dce9c7b8661080463532655e13501166d245bdfca355",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 571,
+      "text": "DSOP:     DB    0",
+      "sha256": "f46822208254fdca909decaeb846ae275e7672672d04c4c682aba6a01242e6aa",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 572,
+      "text": "DSWRITE:  DB    0",
+      "sha256": "9f714747c52472b222f21327483ec21053ae7ec0146dd052c902fd0228ff68fe",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 573,
+      "text": "DSGOOD:   DB    0",
+      "sha256": "60016ccae11b497dc06a8bc97b872d3d7a02635d3e902eaf490204371c338faf",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 574,
+      "text": "DSREADY:  DB    0",
+      "sha256": "ce266fac669b59a41febd5fc0b804b16f3e654e10b648219173184e94e1ad623",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 575,
+      "text": "DSSTATE:  DB    0",
+      "sha256": "75021ad628f322b3a27c9e091603b3fc9d735f81009f6a6eb00b55c6f2beb82f",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 576,
+      "text": "DSDPB:    DW    0",
+      "sha256": "a8678dc90854489955ba4186985742aa6679a2bcc3fa3ed9fb1d08a07c49400e",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 577,
+      "text": "DSDSM:    DW    0",
+      "sha256": "c41d5eb01838b399ba6bd587ef1d3baa7ecefd43971e1c2f884d789afb024823",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 578,
+      "text": "DSBSH:    DB    0",
+      "sha256": "e1836bb21cb3de9ba4f8f7efecf17181d2a8b95d6d6f3a6f5c870067e250601c",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 579,
+      "text": "DSNREC:   DW    0",
+      "sha256": "334823938f76e299cf50792d6a29365eeba3571ce9f2f66c81b72a0c84c73a90",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 580,
+      "text": "DSFILE:   DW    0",
+      "sha256": "876d555a901b3c317390d6ba4f024c288e8d77874611aae12b7b4670953dbdeb",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 581,
+      "text": "DSSLOT:   DW    0",
+      "sha256": "72def25230811771503af4dd2723327b7de98a49ae51490001184bb3a18f86bf",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 582,
+      "text": "DSREC:    DW    0",
+      "sha256": "3d4f630d73514d2e249311c1b96bf6714790b280bd7fa8d4a2589c362d86b521",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 583,
+      "text": "DSPTR:    DW    0",
+      "sha256": "f83a67a3f356cb89812035b78f24fa2bf6fccdf8c77b7949539534f945ee1db7",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 584,
+      "text": "DSCRC:    DS    4",
+      "sha256": "d6e2cd113ca0b2f9b4a45bcef69d9cd403f63ef93260ee13033d9b153e8a3c34",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 585,
+      "text": "DSBODY:   DS    4",
+      "sha256": "978a3efdb0b2611229bd2a74093e2bb3125a8e0de1ec54f2aa1097b7bb9b10c1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 586,
+      "text": "DSNONCE:  DS    4",
+      "sha256": "515c6b5ba00762461b9bd9547a0d32975885899240f882549408f1a00ad5306b",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 587,
+      "text": "DSSEQ:    DS    4",
+      "sha256": "6931bdd35bbf673523407a069420d6e03c87481c3a4a408eda8f1f2799b56885",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 588,
+      "text": "DSMAGIC:  DB    \"DCB1\",1",
+      "sha256": "e861678b0289107454583e2c99ededb76f7328c0c40ed0a1d6a45c5a7539c171",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 589,
+      "text": "DSNAME:   DB    \"CATALOG DAT\"",
+      "sha256": "c2a6052c273ed5364cce708717ce8930e1e574f6ca45af96069f9d357aab8eb3",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dstream.asm",
+      "line": 590,
+      "text": "DSFCB:    DS    36",
+      "sha256": "542cdb33edd545117038a5c1a809df195e85b89517dfda97d5e7af43976a9030",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 427,
+      "text": "DGACT:    DB    0",
+      "sha256": "295aa5a0904bdd02110461e2b33eff35a13083cdb2ab1e786d5606bb69ff6b8f",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 428,
+      "text": "DGOP:     DB    0",
+      "sha256": "b1f33461a0018452536213ee6030eb0a84bea947db581ff72420ada089a5e629",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 429,
+      "text": "DGOK:     DB    0",
+      "sha256": "a272d3f7f3261bd2d015ae5a4d64ebbcef4267af28e6ae2a1d0a39b8fd4499b8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 430,
+      "text": "DGUSER:   DB    0",
+      "sha256": "dd5b5743c09bebf1fdc0a1a0c5cf23ae9d051aa6b5849b6e0b14eed2f890da5e",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 431,
+      "text": "DGEX:     DB    0",
+      "sha256": "211cbd3dd577c7ce28f46e83906695f0869cbe1f2dc2b999b0bcbe073f248c4a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 432,
+      "text": "DGRC:     DB    0",
+      "sha256": "c3d5b2fa38c51255798ee8c198daa586e5133d704254d4a9f953437415a3e2f1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 433,
+      "text": "DGNEED:   DB    0",
+      "sha256": "7c0d0ae9724fcd368f171ddaf1db879503d08ea1c647d8a0ee30ce921fdab345",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 434,
+      "text": "DGSEEN:   DB    0",
+      "sha256": "28ee43b26e5515e38e0b6f62ec80d85e2b8293339f8564080faa5ac496e1898a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 435,
+      "text": "DGIDX:    DB    0",
+      "sha256": "d9ac70ffef0291c90513c0ac6584b9296efbb9106139d2a47f0a8e6c2ff9e3de",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 436,
+      "text": "DGLEFT:   DB    0",
+      "sha256": "7c05b8cadf9e84050b590998ac8fbba983e92f226d4fa95e1db50cd01e6d4b41",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 437,
+      "text": "DGSLOT:   DW    0",
+      "sha256": "b083335c581dbf3f547b1d00291eb2905db15c9e47e9dafe5d007f5fc5e79a03",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 438,
+      "text": "DGROW:    DW    0",
+      "sha256": "ffabb02341aeff09ad63395c2d54241a3133f121f81a19d84493dc5da7049448",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 439,
+      "text": "DGMPTR:   DW    0",
+      "sha256": "e2177849ba55c6dcb7980b1719988d2e23d4b00484639b2c467cfd5852690b84",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dguard.asm",
+      "line": 440,
+      "text": "DGMAP:    DS    16",
+      "sha256": "da42fba3cc9a837842ababe595c8a9cb44cb73953d13b93aa03acdd698f2f825",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 5,
+      "text": "DABITS    EQU   DPOUT",
+      "sha256": "dfc40dd67faa0c9292599a8320109edfb07541036fdaf8eb293d22765de0eb20",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 489,
+      "text": "DAOK:     DB    0",
+      "sha256": "5f0139f6be698a7837ea0b5e4c05b2f1677aa52ecbe47976865ce6abf5d3b8c1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 490,
+      "text": "DAWHY:    DB    0",
+      "sha256": "6586996e5f53fa36eafbd4d123b1b8e4049775779fb1f30c9a869ff9604fdb19",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 491,
+      "text": "DAUSER:   DB    0",
+      "sha256": "5cb0d18f87184f40918d4e0ea290c4c8b89f966ad12919cfe05bf36fbe32b526",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 492,
+      "text": "DACELLS:  DB    0",
+      "sha256": "81528ccf89a90b696d8053ad9378e43c30ce6010bebc4f1d3b649864c3703f3e",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 493,
+      "text": "DAIDX:    DB    0",
+      "sha256": "662ae4b985c7ab9cf70e146bae7ea60e6a3dd2ba6e80bab2f77593abed642cc6",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 494,
+      "text": "DABYTES:  DW    0",
+      "sha256": "ee932caf37397cc9ccaeb1d7411a4bf414fefe995308ab1b26095660332b7e21",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 495,
+      "text": "DAALV:    DW    0",
+      "sha256": "9d21288b4d7885820a514c0c1b47452347b3ccd38f9f41c67152822f769a6f72",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 496,
+      "text": "DAUSED:   DW    0",
+      "sha256": "b169fa90952e853b9188107ec456bb9164caf2761f926b94ef683052a5d5b93c",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 497,
+      "text": "DAFREE:   DW    0",
+      "sha256": "2111ecaaeaf9f0bddd196b57d8e9102a206feb361d37c4308a9aaa68e1147f9b",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 498,
+      "text": "DADFREE:  DW    0",
+      "sha256": "266211c40a3ee3132f514d192389af3e2c8660ac101cf4f7e8ebd6f38442994d",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 499,
+      "text": "DANEED:   DW    0",
+      "sha256": "8509f20c9e02cb09221be0983745b0a69ffba6e586026fb3fd16c8e04141b59a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 500,
+      "text": "DASLOT:   DW    0",
+      "sha256": "3ac54614c221fd9c5b4b5810ee9b452bb20b4a86ac9656c788ad6435785b3dc5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 501,
+      "text": "DAROW:    DW    0",
+      "sha256": "d1e4a23ef5cbaea02f509a28321697476991cc1c1311e360295b76c2bf16ab38",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 502,
+      "text": "DARPTR:   DW    0",
+      "sha256": "ba781195ea4f3a52135241b709ffd5e7a5efc34cfca86a3d5f767c7c85276f8a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dalloc.asm",
+      "line": 503,
+      "text": "DARECS:   DS    3",
+      "sha256": "cf5ab9e2e6222185f36024ec0c04f53c90779698fa1b3e45afbd7248c1fd7998",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "line": 288,
+      "text": "DCMODE:   DB    1",
+      "sha256": "0726d929fb9b94da021df2526d66eef6e694512525b376d3e5833ecb6faaee66",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "line": 289,
+      "text": "DCACT:    DB    0",
+      "sha256": "763ecb7472018c410e9a08f4eded63e354ab54e743396e1adb9a1e49ea1af125",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "line": 290,
+      "text": "DCOK:     DB    0",
+      "sha256": "db9f6591dd860ec5cc554c17df34bccfb68cb0c65ede7c49640639d2bf218c5e",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "line": 291,
+      "text": "DCSTATE:  DB    0",
+      "sha256": "628552db8880e1865e385edd8d8330a5710fca7461a68ea7bc0d74f74dc9f1a8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "line": 292,
+      "text": "DCSTEP:   DW    0",
+      "sha256": "70b84884f3ffc1ec7e68c8f713a9ce282ce41f7a9d05526169fc5fe548dfc4de",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/dcreate.asm",
+      "line": 293,
+      "text": "DCCELL:   DW    0",
+      "sha256": "09c74fc6de3bd0246e45a90736cfe1e03e3f5e4ac1c410abd90226d1b4120a35",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/crprobe.asm",
+      "line": 12,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 6,
+      "text": "SCOWNER   EQU   DPOUT+256",
+      "sha256": "1f3e36017fcbdad23226d2c0eff7663a2505dda3b2a952fb9be3c8cef0a98027",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 457,
+      "text": "SCMAGIC:  DB    \"DCS1\",1",
+      "sha256": "50389a50625412d06f0d0ce27ef9808374c66a60fc3c0f6420f185fdb9538b9b",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 458,
+      "text": "SCOP:     DB    0",
+      "sha256": "77ecc96fb797f4efae9e38c1ba0b583248d328b2d0e93ceb6c3cae919f86dc89",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 459,
+      "text": "SCACT:    DB    0",
+      "sha256": "c8d6c0b6c9f8b278ce542c5f43c0fa35af218adf8862ebc9bdfe880a2191a8a1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 460,
+      "text": "SCOK:     DB    0",
+      "sha256": "57d1737933917c9b776fed6a6e39724427099c86d54abdcc0e8be3b723ca30ea",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 461,
+      "text": "SCSTATE:  DB    0",
+      "sha256": "8a4b5fdab16b6e4393e58b1f2485393091bd758454c7aa8b8fde16b7b80b6f6e",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 462,
+      "text": "SCSEEN:   DB    0",
+      "sha256": "80f186766b30c9454c8a0ead3a9c9da57ea0408f41ef3d06d5d6187552b81683",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 463,
+      "text": "SCROWS:   DB    0",
+      "sha256": "3d2d2495a3550905ba4861a811fe1c8c44d2839f0bce15a1e2844c15bc10b1c5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/cseal.asm",
+      "line": 464,
+      "text": "SCROWPTR: DW    0",
+      "sha256": "a880de4497b602e11ebbd8c55d45ea76e7fe65a7448548fe978b2036e8d235dc",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/csprobe.asm",
+      "line": 7,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 267,
+      "text": "IDERR:    DB    0",
+      "sha256": "ec7392d181f24b11a17a4428886183c707b0ff0572c81c082fdeaf3acfe817d7",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 268,
+      "text": "IDOK:     DB    0",
+      "sha256": "8c93fc352cb19b657589dc31918ff58e0a4a5d92d0e63c1d8a2553cc32f44c21",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 269,
+      "text": "IDREADY:  DB    0",
+      "sha256": "cde1150f50d335a13a4ab3e354a17537ca6e51d9abb6f6e018e512032aef7f6a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 270,
+      "text": "IDFOUND:  DB    0",
+      "sha256": "0df28ab57bc0eef456de1502b459870dda45537032cab49ca6ddc5a237160d24",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 271,
+      "text": "IDBYTES:  DS    4",
+      "sha256": "f370b8b327f82f1c15949dd63dc6772d0b75ac03247e609921c2041c6ecf1358",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 274,
+      "text": "IDCRC:    DS    4",
+      "sha256": "d03e810b26d16b66933d9f95481c6e9fdd31402569105656f4ca1124db487942",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 275,
+      "text": "IDREC:    DS    4",
+      "sha256": "8659113403fd45e1ec72ebd0831fe091392a80c7085e03c3b319349daf919943",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 276,
+      "text": "IDLEN:    DS    4",
+      "sha256": "1b15c7f64c137ae13a98b087d73a69f487092fe9b6bd3100e2829817711b491a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 277,
+      "text": "IDUSER:   DB    0",
+      "sha256": "6363b87f54f9fc0b87db68b927b47d133c90d0f6b2a5af337a598baadbf64603",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 278,
+      "text": "IDDRIVE:  DB    1",
+      "sha256": "9a827d8dda16364fc28f79c4755508a469174dc1fe2ffa48970ef8499fbdf88f",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 279,
+      "text": "IDNAME:   DB    \"SOURCE  TXT\"",
+      "sha256": "eb39c4793428d4110522ad90653e99a75a2ef9e8013356ec4e9956bbdf05c298",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 280,
+      "text": "IDBASE:   DS    25",
+      "sha256": "57abf55d0f8ec01806b44c1f7796dce30e948b17bfffab5e12ebb8546aa48ddd",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 281,
+      "text": "IDFCB:    DS    36",
+      "sha256": "75c5d4ee69f27e7ede85bb3380b6a85d0d7febeb335446d5a33164a28e83a0d1",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 282,
+      "text": "IDBUF:    DS    128",
+      "sha256": "468c2c32e74bfb0bec51d3a1bb2205ccea87b9751821be201a9ef93ed2281c05",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 640,
+      "text": "RIFAST:   DB    1",
+      "sha256": "621772792d32655e3a15e66238c2e89239ebe297f6f9cd8ec74adbed48fd22d6",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 641,
+      "text": "RIBOK:    DB    0",
+      "sha256": "77c374b629aae43f8f5e5be40ee81d517ce57aa95eab0c768a3cdecc184a13c5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 642,
+      "text": "RIACT:    DB    0",
+      "sha256": "abd724842c1c96c2fc0c65390c18cdc8ee15b291a504b5dcdd32829fd3b53175",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 643,
+      "text": "RIUSER:   DB    0",
+      "sha256": "c29726d97ff4dadd369b181ac57ba7b915773315826377c14c6d4a8d8282cea9",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 644,
+      "text": "RIFAM:    DB    0",
+      "sha256": "3bf314573b84cc42de2079bb1c83206a6435f0dffb50e74cf1dc2b8c64d38898",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 645,
+      "text": "RIINDEX:  DB    0",
+      "sha256": "115c0bdea55338bdc1b9cd245a2e537a71a2f9ab567598c21e21452060552167",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 646,
+      "text": "RICUR:    DW    0",
+      "sha256": "beb4f63a128a6992a53cdc6cca978f39f9622b5b925618d7c00cea51576e1716",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 647,
+      "text": "RIROWPTR: DW    0",
+      "sha256": "dc237e1019c8c8944bf6e088c7277214eb6da01842baf77589375507149e17ba",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 648,
+      "text": "RISLOT:   DW    0",
+      "sha256": "16861f4a4a0c5467904e0e8688828da534780ad9e746885ce9b8459991207244",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 649,
+      "text": "RIVIRT:   DW    0",
+      "sha256": "8cfa3b90429768716fdc6f09d4546f1e52a7ea7e96a2665e938fab907f6fdc81",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 650,
+      "text": "RIFIRST:  DW    0",
+      "sha256": "51ff4dc1f245626ef8a431538ebd73c6f0aface47b8cde4824f56c3599f255fb",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 651,
+      "text": "RIENTRY:  DW    0",
+      "sha256": "61f50c6e2191f10a142909be19060de211beb65f16c9f0b208648bab491e5663",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 652,
+      "text": "RICOUNT:  DS    4",
+      "sha256": "11eea5abe14d65b47dca9808210b70d0e83db631b7835c3b40ee029ba5b72ec6",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 653,
+      "text": "RIBITS:   DS    16",
+      "sha256": "3da0d01229d94665949def5a7475a0e2ab075f0c7ec08329279763f1dbcde07b",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 654,
+      "text": "RIBCRC:   DS    4",
+      "sha256": "41c31608323fe17d86542477042f1f511a1c302acacf2ab2d0099e9ed7792de5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 655,
+      "text": "RIOLD:    DS    25",
+      "sha256": "838d6ca4a6d105f592d3cd4192ac7457912ba9cf3cc36a5796f5a8acc48288cc",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 656,
+      "text": "RINEW:    DS    25",
+      "sha256": "e188cad9cb7d2ed92c0425dbc630d1c9b0bbf37a9ce9733f44d3dfdc86bb3ec8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 657,
+      "text": "RINAMES:  DB    \"SOURCE  TXT\"",
+      "sha256": "cfd86fae0f0a72f7a65e3fde2418ee94fb3e784036a5dcf0524e2ce688ed50c3",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 658,
+      "text": "          DB    \"EXPORT  TXT\"",
+      "sha256": "4a65f05882270fcb58985a4cc4ee2fc13899818d23ea0abd6b03ca85344940c8",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ribind.asm",
+      "line": 659,
+      "text": "          DB    \"PRIOR   TXT\"",
+      "sha256": "1cef9a9a6703530aefb92c66542873d4620bb1128cf3a08bfb646cd5d7eb972c",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rbprobe.asm",
+      "line": 8,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 716,
+      "text": "RPMAGIC:  DB    \"RPI1\",1",
+      "sha256": "9329535599bcbbf9a701d32872f0b90bfb3aa92bc9352f742024d1006d1457ff",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 717,
+      "text": "RPCAT:    DB    \"CATALOG DAT\"",
+      "sha256": "00c71b9b3f3eca7b3e6b6c1db688bf683353a9525309518af4efa744a1c3a7d2",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 718,
+      "text": "RPOP:     DB    0",
+      "sha256": "900c88361537e0b0d7ce879f9a5993f5b476acc15413e91ecee23e951015bfdb",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 719,
+      "text": "RPACT:    DB    0",
+      "sha256": "5649b7e94e860fcf902dacea8991da130921d6340d29be12943afec7046417c4",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 720,
+      "text": "RPOK:     DB    0",
+      "sha256": "12969ff8f82546c7cb20b396d796513938f13706bbf294d19e70dcdd04cbf32a",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 721,
+      "text": "RPFOK:    DB    0",
+      "sha256": "4cf2f1e9687195cbe87ae26327ae032d6499c785a55f80d835e06caf5f59acc2",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 722,
+      "text": "RPSTATE:  DB    0",
+      "sha256": "c2a335fa7cf99bf354c4cabccc30a5cceffa484843d479f65b1be49194a6668d",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 724,
+      "text": "RPFIND:   DB    0",
+      "sha256": "5ec0d3767c0d942f8deabdc3fc8c63b6c741125b5ea8c68ff70743566684fbac",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 725,
+      "text": "RPSEEN:   DB    0",
+      "sha256": "bf781d7ff1060075603c57b27b637be52a7e31efbe5090b36bdb006f3da51a09",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 726,
+      "text": "RPROWS:   DB    0",
+      "sha256": "979a6f88c563787288ffe7ea607646142e12f89d899167fc6919f659143dce23",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 727,
+      "text": "RPSLOT:   DW    0",
+      "sha256": "4b14ac0e64714550b2dd97ab9c14102c6d9189fabc057d0d1cbb4fd23a42fbf3",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 728,
+      "text": "RPIDPTR:  DW    0",
+      "sha256": "e942698aed38c6ee05a4f1e4fdd8055f165ec7645981bffc5abac94d63ed0301",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 729,
+      "text": "RPLIMIT:  DS    4",
+      "sha256": "e746609e624bb7b604da2a7bf96cb12303669d0a97e52d0bc0a8c0dc52cb0c31",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 730,
+      "text": "RPINOLD:  DS    25",
+      "sha256": "993a4c4523ebae03a7bb3961b0aadc359f92171bb63de6647783dc26d8903e26",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 731,
+      "text": "RPINNEW:  DS    25",
+      "sha256": "d93779abf0cd74cdce03d4a67d96b62671d5db3b52268ca87591e4931c34dc93",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 732,
+      "text": "RPHOLD:   DS    128",
+      "sha256": "fce90244b7a31724b691dd3a91c7610a077d22896eb2916585b8caefad396e9f",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 733,
+      "text": "RPROW:    DS    32",
+      "sha256": "8e5c8f19bc16b23ab1d0ca76bddde5d79888689ac1c52d035b5f2b51c26d528b",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rpprobe.asm",
+      "line": 7,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 775,
+      "text": "PPACT:    DB    0",
+      "sha256": "4900f969854acc3f5276b6c68e1f196c9140db29f2e20bc02cc4ea23111f84db",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 783,
+      "text": "PPOK:     DB    0",
+      "sha256": "00b43b3e98d506125aac20b74cb870d50f922549280acf5a7548a4ff4660959e",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 784,
+      "text": "PPSTATE:  DB    0",
+      "sha256": "82d0e04ef6de561a95625c5415bd6271bde34ee878ff88c8c62ede5e92be7219",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 785,
+      "text": "PPFAMI:   DB    0",
+      "sha256": "8f8d3ca047d4a351c93dc8d9d90b58b6a3b436a0c3dc82ef520297260094120c",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 786,
+      "text": "PPROWS:   DB    0",
+      "sha256": "c1848c8a15351b249cfbc44ed35a84f3a2a24227b7982c7e6cf7fa7e914b0c67",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 787,
+      "text": "PPROWI:   DB    0",
+      "sha256": "8479f36269b4f650af433d9c3d428023dbb76164bf62e45ac6c7103bdd5b720e",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 788,
+      "text": "PPEXM:    DB    0",
+      "sha256": "5c40bc5a4e7d047707691402485b59a1ced79e65705f193bd51c7260d6dae5e9",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 789,
+      "text": "PPBLM:    DB    0",
+      "sha256": "ef86163291c5341a01ac8a13a315b9d734c7daaf39a2e18e8a50a9aa18eee0ee",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 790,
+      "text": "PPN:      DB    0",
+      "sha256": "62fd9eed0e128c30e8658209b3a60d44f4b62dd26924185df2b00535e9219f2c",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 791,
+      "text": "PPP:      DB    0",
+      "sha256": "aa5103c3029ddd2ccf0f97cf1576a88c1ed05ef3e05c54a3b6c3255d305db114",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 792,
+      "text": "PPSUB:    DB    0",
+      "sha256": "d6c0eb38ce72e5c6bb0c0d207ac7aa4d4d10058866e10e881a06bf2c8ffa7548",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 793,
+      "text": "PPCNT:    DS    4",
+      "sha256": "2cc4748fa7ae231c6306078aad542873d882ed745b29f6c534d302b77831d033",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 794,
+      "text": "PPSLOT:   DW    0",
+      "sha256": "03fb526fece179635ac7f03eda4c7471fb7ae24521eb71b808f01aaa6d18d9b5",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 795,
+      "text": "PPCPTR:   DW    0",
+      "sha256": "36bd5c3cee6acbcceb2f663dd609bd42a5c7ef7dcd1d275b18c64ebe7bed17c4",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 796,
+      "text": "PPRPTR:   DW    0",
+      "sha256": "a853c09ae38c51d73deb613b812c00e730873f6f51f26c763de265b3c7981356",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 797,
+      "text": "PPDEST:   DW    0",
+      "sha256": "452df11634effee0f4da162208348b92a381be742c1a8494bd4457f2fa387f53",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 798,
+      "text": "PPTAB:    DW    0",
+      "sha256": "b541200f218d3c6f741ec34bc6989e3df4aa1d456cf1342df8615d70f84e4270",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 799,
+      "text": "PPER:     DW    0",
+      "sha256": "3d51d79e08fe99b09a53d1a35ead571fb570e85a7f103a5f5476b4154d64e306",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 800,
+      "text": "PPQ:      DW    0",
+      "sha256": "6a721d2b731ed625a33dcb9d9a5dcaf607608226a6cad8f2ac2c382f5a7c374f",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 801,
+      "text": "PPRECS:   DS    4",
+      "sha256": "c809059f599e02ca6b7752147ac18fed30bbb6a1bdbc1665cde457cb1552a418",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 802,
+      "text": "PPLOG:    DS    4",
+      "sha256": "8a552322a023c55ded9d67eb8e04b8ec25566b1db58a057624c42d4c3bf1718d",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 803,
+      "text": "PPROW:    DS    32",
+      "sha256": "2ef28060724fefbc53278c4ac104b76ec17b341b8bf16f700a861062d59d79d1",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 804,
+      "text": "PPOLDT:   DS    128",
+      "sha256": "ab975ae3facf8ea7f91674cf2c3bccb1e64e4cb07980c3188d5741909d4a9a64",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 805,
+      "text": "PPNEWT:   DS    128",
+      "sha256": "81e23ef42dcaa672ada2418c3c254ab96aa9be99d9213cb63aa49a9a8627b2bc",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 806,
+      "text": "PPCAP:    DS    128",
+      "sha256": "54bca1b1778283ef4315f362d2ea766466635ecc0adbe32fead980a8276b904d",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 807,
+      "text": "PPBUF:    DS    128",
+      "sha256": "5cf5702afd966343be250406fd00ab37a9637fb23e0f76a7e387755637c2921d",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppprobe.asm",
+      "line": 10,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppmove.asm",
+      "line": 238,
+      "text": "PPNEWF:   DB    0",
+      "sha256": "4eb28c06af37b7dec3bccb428c59bdae21851f0f0291c74e9dbef7c96e12d3d3",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppmove.asm",
+      "line": 239,
+      "text": "PPFCB:    DS    36",
+      "sha256": "7462f083d48d80b4a1091f0ace846454381d6488c6b2406a1d7b88a55989cae2",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 723,
+      "text": "RPFMASK:  DB    1",
+      "sha256": "045f8207eec06235056fbc8297f6ad1feabd98f1290e2733e45e55af093ee190",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 776,
+      "text": "PPOPX:    DB    0",
+      "sha256": "0ec4220e7efa12788d835ad5cd9e22e618cfea3f512edf9d9d0f12dcb5802df6",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 777,
+      "text": "PPFLAG:   DB    0",
+      "sha256": "9751a322ce7f26807a62945fcda95c99fd5372c9a43377125d1fbab1f240e6cc",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 778,
+      "text": "PPQUICK:  DB    0",
+      "sha256": "c3d60b90c8a2396c2fe7e676a916a31881c4a30905b10794ca4bbad323b37898",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 779,
+      "text": "PPWSTATE: DB    0",
+      "sha256": "9ad6ad557a3ccb7dc6d355c7e32b3949ba50eaaaccedcdab28ffba63a3014ed1",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 780,
+      "text": "PPRENS:   DB    0",
+      "sha256": "9a11d5d7faf066bf7204fc4ff3f2637a860503455c058dba4310f5184e192236",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 781,
+      "text": "PPLAST:   DB    0",
+      "sha256": "76c29fdfa158eb908b47c31b81e0a8170ba5584e86799e4a4a4dbd21217b9460",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 782,
+      "text": "PPRRES:   DB    0",
+      "sha256": "7ae6044ebfbfccc5d738248cb77e1459cf9e55e1aa781000a43bd8407ce6fbea",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    }
+  ],
+  "exceptions": []
+}

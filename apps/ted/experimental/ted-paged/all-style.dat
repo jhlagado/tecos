@@ -1,0 +1,2262 @@
+{
+  "root": ".",
+  "files": [
+    {
+      "path": "src/cache.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7"
+    },
+    {
+      "path": "src/edit.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1"
+    },
+    {
+      "path": "src/spans.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90"
+    },
+    {
+      "path": "src/index.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1"
+    },
+    {
+      "path": "src/idcore.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7"
+    },
+    {
+      "path": "src/crc32.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+    },
+    {
+      "path": "src/orig.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241"
+    },
+    {
+      "path": "src/ovprobe.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d"
+    },
+    {
+      "path": "src/jsprobe.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31"
+    },
+    {
+      "path": "src/jio.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67"
+    },
+    {
+      "path": "src/jprep.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058"
+    },
+    {
+      "path": "src/japply.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3"
+    },
+    {
+      "path": "src/rprobe.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "b1dccb5bdffa92732606abd9fd3a8bcc2eb773b0b1d13952274a1e1deb6da737"
+    },
+    {
+      "path": "src/rcparse.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "20fddd563df479203817cce3fa97f70e96bc9a991d051ea31195d5c3bfd0ece9"
+    },
+    {
+      "path": "src/rcsource.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "266dec03747f4f547fcfecb1e15f4b1db7454381db74c49dfd192bf21bc6f1c1"
+    },
+    {
+      "path": "src/rcrepair.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "cd26155f4d97b760fcbe242003763e606d0801b6d2ce09e2e80a5d6b44ed3259"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b"
+    },
+    {
+      "path": "src/jwcold.asm",
+      "namespace": "rc",
+      "kind": "source",
+      "sha256": "f457a2d32643fea0fc201926cf47e29718c5c7170aa6db5476c257046c311a3e"
+    },
+    {
+      "path": "src/window.asm",
+      "namespace": "cold",
+      "kind": "source",
+      "sha256": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0"
+    },
+    {
+      "path": "src/allprobe.asm",
+      "namespace": "cold",
+      "kind": "source",
+      "sha256": "6108eaf27f72992b26dc0c2d850655cc868806b5e4e8a5107c9b61912cc002f0"
+    }
+  ],
+  "protectedRows": [
+    {
+      "path": "src/cache.asm",
+      "line": 16,
+      "text": "PAGESIZE  EQU   1<<PAGEBITS",
+      "sha256": "6751630519b4f494c1540a4d1785a057abb81add0b7c8d998a55e2153dea22fb",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 17,
+      "text": "RECORDS   EQU   PAGESIZE/128",
+      "sha256": "368012baa1fc561154d5bad31dc6dd43cab5be355a87ab9118b77f031a80c024",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 18,
+      "text": "CACHE0    EQU   $4000",
+      "sha256": "49b55d5f8bf69efb511f1b98b00ea5aa8edf0d70cf0c703909521c18fdffb0c4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 19,
+      "text": "CACHE1    EQU   CACHE0+PAGESIZE",
+      "sha256": "ccbd5e82033b50d4cc565ccde15fa375f5e50fc1bcb934c9fa16ddc343497c5c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 20,
+      "text": "STACK     EQU   $3F00",
+      "sha256": "f551df8b5cec671f45165cb339fc1f3612f0aae866d5c80bccf8101b960b25a1",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 22,
+      "text": "  ORG $100",
+      "sha256": "91f07922fec7956013b43aab87662aba247baf5aaf759d5dac6780da67ef0388",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 407,
+      "text": "BDOS      EQU   5",
+      "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 412,
+      "text": "OFFSET:   DS    4",
+      "sha256": "4a66181e9d15e8230383fa35c24ebbbfd616285e6b73d939a531bd620bbd801c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 413,
+      "text": "LENGTH:   DS    4",
+      "sha256": "54918f657836c994a29478d4b2de10dcf3485cab6d97681a88ca426b7d080f25",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 414,
+      "text": "HITS:     DS    4",
+      "sha256": "36a06af4adac1dc58f3ca183ad017e30ca97cd8bf0d0b67047ef134a032a9d70",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 415,
+      "text": "MISSES:   DS    4",
+      "sha256": "82c526c6d2a4fd78d496785b4eb948559b34e2ce20ae098d6c5413a332a940bd",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 416,
+      "text": "READS:    DS    4",
+      "sha256": "779b2365b237de43128a12748eda03778cf8efb03ac90dc253c4eef8074cc788",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 417,
+      "text": "RESERVE:  DS    4",
+      "sha256": "9f49e5c050ddd110b5746ea285f678e6b7f0ab20ec242a6c769ac506a6a47565",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 418,
+      "text": "ERROR:    DB    0",
+      "sha256": "bca9257ab09d00cff40db290b6a8648fd229832609ae79392f482eb2f0721be4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 419,
+      "text": "OPENED:   DB    0",
+      "sha256": "1429bd077cc654a468b218c8b85f572330fd77f56cc51375eb690ff6a4d1745b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 420,
+      "text": "VALID0:   DB    0",
+      "sha256": "84a7fbfc5f0d3ee1ebd72fbe0c30e5228eecefaa63b217c571a47002c1f2e81b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 421,
+      "text": "VALID1:   DB    0",
+      "sha256": "ae94968ad892b7e258d6f71a1039065458999ad7f876327110d8daddc6b05f3d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 422,
+      "text": "NEXT:     DB    0",
+      "sha256": "ce5961db7913523607a12821b3a7eff4b8a0da732382200937b139ef703357a5",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 423,
+      "text": "SLOT:     DB    0",
+      "sha256": "4b39dc3e8b4f5011daaa21915d5a7eaf110cba37303f07b2f7f8a6dbabc4cb81",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 424,
+      "text": "LEFT:     DB    0",
+      "sha256": "746df9c05fea1d829f479e317a21d1e5d3103e3544f7de2a45ae712a0b7cc840",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 425,
+      "text": "PGHOOK:   DW    0",
+      "sha256": "9626033593245f712e20e479d3133aa9a7769377ddb4244be87622adec4f7b98",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 426,
+      "text": "PAGEID:   DW    0",
+      "sha256": "e3add6a4b5cd3af4f71602239fd1a52d60f19bd4de4ce96964d4748f16957737",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 427,
+      "text": "TAG0:     DW    0",
+      "sha256": "9eab5f4e5333a8bfff749d62710251c6a334ae939edcb3ca64a4db7e3ab03490",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 428,
+      "text": "TAG1:     DW    0",
+      "sha256": "8c6e38120fa525241a43d3efe7e53c4a7eaf148c5944f2bcd24dad900f152c9f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 429,
+      "text": "WITHIN:   DW    0",
+      "sha256": "ed4c25a6fb019537729dc8ed856a991c610255c7c0a220c7865cb138fe1bbe2d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 430,
+      "text": "BASE:     DW    0",
+      "sha256": "91fa24a77737fc3909b21aea5b18f68db93d0c778d18fe87f897c5a8997ec47f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 431,
+      "text": "DEST:     DW    0",
+      "sha256": "5a74ec07634c10877e5d74a488a649ab7939fe0763ab3976423e79f7abd63d62",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 432,
+      "text": "CURREAD:  DS    4",
+      "sha256": "388889934469c4b2ad2b8e4a56d4ab4ff713f40a1f740c3eda87cf875ebea643",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 433,
+      "text": "FCB:      DB    0,\"SOURCE  TXT\"",
+      "sha256": "2842f9e5c10d9bf648ae9e14de086ed24003484594f9ee54b71d609590412135",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 434,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 435,
+      "text": "SCANBUF:  DS    128",
+      "sha256": "b80798e561b6f844669370fa3cf27f1e43974159b92dac731326c289d903ca35",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 438,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/edit.asm",
+      "line": 3,
+      "text": "PAGEBITS  EQU   10",
+      "sha256": "4d25179ad2c0836b1cff8a95226e6b4482805be8132ee6fb2c74f039f54c9444",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 13,
+      "text": "SPANLEN   EQU   9",
+      "sha256": "8b269793c08a5beb27d4f8de4c8b70b419300dd6bc7d0e9fffe52a1223d26210",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 14,
+      "text": "PUTBUF    EQU   $5000",
+      "sha256": "395c5898fea2c1364c3cf861ffa1cf84c315374635a21000c55956d328469113",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 15,
+      "text": "READBUF   EQU   $5400",
+      "sha256": "3a5d1144f9867e7d2e638eff119c9d4059fb985d70d48b0bce5852485455dae3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 16,
+      "text": "LOGBUF    EQU   $5480",
+      "sha256": "9e1b67ee06ea19726eec7d478e68190b5c7c5b1b7d9d3d65493c09d40062b289",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 867,
+      "text": "EDERR:    DB    0",
+      "sha256": "6776010b9a9420a5e1b370e3453f50bf1a0849700bcd8f03ab8ae201cd552413",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 868,
+      "text": "EDOPEN:   DB    0",
+      "sha256": "b48f92e76aec36cb03fe5fdd9802294e9786aff1df02b2aba791f1fe8b753deb",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 869,
+      "text": "EDDIRTY:  DB    1",
+      "sha256": "ec3b471328f46a5e4e8ced099e3228e0b002e7672c67f336d0707ae7698762ce",
+      "reason": "Saved-document proof state; native qualification is separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 870,
+      "text": "NODES:    DS    4",
+      "sha256": "db88f23c974b4167d19bd65fd302fa785a3c47c466918d6b7e00c781a71cc357",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 871,
+      "text": "NEWCOUNT: DS    4",
+      "sha256": "2d6f5f8f399f18b0fda7e2eab6feda9b79ed600950f09f4ed8088d543155ac58",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 872,
+      "text": "INSERT:   DB    0",
+      "sha256": "ea781d73412d1acacdc865d580ecb46979531a7f31637b27872a5616752d539b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 873,
+      "text": "PLACED:   DB    0",
+      "sha256": "e33f2e464b117dd05d8072b600a0312f3967c4e466b4344c7cacef06febd86e3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 874,
+      "text": "SCANLEFT: DS    4",
+      "sha256": "f0a58836c0a4d22ba2904cf9bd01296aa36521028a1bd15c9f6ff6002cfb1e8d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 875,
+      "text": "FINGER:   DB    0",
+      "sha256": "3ff01e602e13ef2f4c2680016b9ab9a3a7bf606b6709ce9a65e3fe650221f0d5",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 876,
+      "text": "LOGVALID: DB    0",
+      "sha256": "6a1f7ae7ab566b48e429c84467871cf0a39d9cb1ae8787d3f313e604ef8dbc27",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 877,
+      "text": "EDITPOS:  DS    4",
+      "sha256": "f2c33fe8cce5ef9c7f7b1539b46638006d605c31bdbca76f033b9ef1bddd58e4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 878,
+      "text": "DELETE:   DS    4",
+      "sha256": "bff8451b55d3efdc174d257e37d698e2ff944ad74b9186bab8ffee60f8e4158f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 879,
+      "text": "DOCLEN:   DS    4",
+      "sha256": "49aa358639b6e049a5ac77ad176d7b8298b1a36632c90a2a5d16a0de1f3986f4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 880,
+      "text": "NEWLEN:   DS    4",
+      "sha256": "07f2a3d97a8a51a53f355ed361ed1c74e8ca397e0ae5d00305201b920b6419ad",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 881,
+      "text": "CUTEND:   DS    4",
+      "sha256": "2c36fe265d8012c4c43cb3f6e082e1c2efb30b60de5e0cf292248dfd95a56f3c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 882,
+      "text": "TAIL:     DS    4",
+      "sha256": "faa534b3b2144294c6b0baab07f401d3fe2d7c5a9b30b72b55adfa76b2e98a0e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 883,
+      "text": "NEXTTAIL: DS    4",
+      "sha256": "79287b3aed25bdb48233529290ce589cd774005f4e3ffb1cafcb1738c71c2cb9",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 884,
+      "text": "ADDLEN:   DS    4",
+      "sha256": "9bf33267a65ab9e34a7748246af2ce2bb38e36bb19bb02170bf4bb121a173262",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 885,
+      "text": "CURPOS:   DS    4",
+      "sha256": "e69726b00a799c8c7c2e365a26a2505f84dc6c8dbcd3d71d28b168d6d0f9e7ee",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 886,
+      "text": "NODEEND:  DS    4",
+      "sha256": "3981c840aa952900a348b78fa3cb0a3034547067c3cb1fb7a37add4cc6471116",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 887,
+      "text": "PART:     DS    4",
+      "sha256": "187fc6e107920c441b7502a94b12400ab9e5c36fd587f2a6d91004da2d931095",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 888,
+      "text": "RPOS:     DS    4",
+      "sha256": "2078968b2fd0e31c42acea3b37b4b68fdafb462f12977def462e192b7b38373b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 889,
+      "text": "LOGREC:   DS    4",
+      "sha256": "8b4cf8b3e4ee72f014552eb12a829bfd60dccad99e2f8196d49b9215d7ff461f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 890,
+      "text": "LOGTAG:   DS    4",
+      "sha256": "1b9f1ad465b99f5108c9cbe0e98e5e1a7949ccca18ac7e4782199798905f84fe",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 891,
+      "text": "JOINEND:  DS    4",
+      "sha256": "d0baa0ae71ca4a2774bb1cb44a5d5bb4c07cb2458de34ce1d93f23e117bafbb1",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 892,
+      "text": "PUTLEN:   DW    0",
+      "sha256": "3631feadf9a5a3a0b0ec3991887460d17040477cda2680acc6802dc057895fdc",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 893,
+      "text": "READLEN:  DW    0",
+      "sha256": "b69bf0743d3195387576ecc30eb07551af5c40a2bea84aa720e393be3dded229",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 894,
+      "text": "RCOUNT:   DW    0",
+      "sha256": "f05090b8bb7164c6330e4ab2a63025150c89856e9a16b9d9b60c87bd2b94a3b1",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 895,
+      "text": "SCANAT:   DW    0",
+      "sha256": "61fe18ee3f6edb0e1ac3be4b16c8f600b92dadfe5e760a331a2bd932b1d6a675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 896,
+      "text": "STAGEAT:  DW    0",
+      "sha256": "85299847bfb4080ff3b44987d09e3fc8d7e4bfc12466c19aa3e734252bb0e2ed",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 897,
+      "text": "APPAT:    DW    0",
+      "sha256": "0d052444a8d6dc512b523c3a011cd6d5a21f704c296838609948a8ef17b8d56d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 898,
+      "text": "APPENDAT: DW    0",
+      "sha256": "1b2cd5e037dcfc7c5fabc40e97476236de56109845ecda56e56d9a904f7b79fe",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 899,
+      "text": "APPBYTES: DW    0",
+      "sha256": "204da914c19d96078372b3425c5eff1857204e2a2282ba2d23ced512d9dda2a2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 900,
+      "text": "READAT:   DW    0",
+      "sha256": "6b9edda9a46c1b26254a156743f7444fee2336a525ed2a3f9d66e472d1589eb3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 901,
+      "text": "READLEFT: DW    0",
+      "sha256": "ad250616d446e44cd853006faa5a23f190f8a8852af5706d65ef4a674baa1671",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 902,
+      "text": "CHUNK:    DW    0",
+      "sha256": "b1fbfc51954e4c6a215417beb13e689ab3760ea2984487839cfcb94fae9e60e2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 903,
+      "text": "SPANPTR:  DW    0",
+      "sha256": "9ad5ae61643e4fa028ced4b52b951c4fb17a32a31c3c4e70b2f999770ff7916b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 904,
+      "text": "PREV:     DW    0",
+      "sha256": "444ac5c4fbf43d0ace5cbff85c63ce17c0946eca69bf4dd7845ea3a176321130",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 905,
+      "text": "NODE:     DS    SPANLEN",
+      "sha256": "c7b02cef4a4996c1a2ef65554f9d42c9118851c7a9d615a5bcf189fe0a1b859c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 906,
+      "text": "TEMP:     DS    SPANLEN",
+      "sha256": "9720b8956ae7a28b829447c3c4d1735389b4da767d77def8b2486025a8ad08cc",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 907,
+      "text": "LIVE:     DS    128",
+      "sha256": "836c632883d27e5b7b0eb99058488c0f541c63da1f45bb15acfffc17f5123a9b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 908,
+      "text": "STAGE:    DS    128",
+      "sha256": "152e46c60086372918f8ebc5cc4c14cf69cdec6ae397df431e6c23214068a4f4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 909,
+      "text": "WORKFCB:  DB    0,\"EDIT    $$$\"",
+      "sha256": "ca8bcdad4e3af2b52dbc35fbb2af5397937b46c89365d3259c719f6ae6acd36b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 910,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 915,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 275,
+      "text": "IXACTIVE: DW    0",
+      "sha256": "9ac848fac91ac691871a342c8f4370c84f80fcbb93e687cd0d5659c7fb93d6fd",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 276,
+      "text": "IXSPARE:  DW    0",
+      "sha256": "9838c18396368b6161cca47670ef215c44035e2d9e25923a06b5541c3bff0170",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 277,
+      "text": "IXVALID:  DB    0",
+      "sha256": "ce8c99ecbbad405f8e90786c3e32ea477f771a80ece98e5bd38310a13817f48b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 278,
+      "text": "IXFIRST:  DB    0",
+      "sha256": "eab15477e6f3a144ea010773a8428a85af9738b585615e11d3b24d48e4c57a1d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 279,
+      "text": "IXOFF:    DB    0",
+      "sha256": "e492d941abf0c6e89b20554ab5d3e8146bf0084ce127bdaff320f29934006352",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 280,
+      "text": "IXSLOTS:  DB    0",
+      "sha256": "83a644e7948aec1475dcc99d27ea0a4b8cb24d16c0db9f0b44ad4556e5f0673f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 281,
+      "text": "IXRNUM:   DS    4",
+      "sha256": "628cea01b8648a8449d0565e59abfa8f401542992d22aeccb9046e9be2ec5c01",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 282,
+      "text": "IXWNUM:   DS    4",
+      "sha256": "0687728894f4ddc936f15787bdc68947d5b9ed271d331b0f52379bea6e381f6f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 283,
+      "text": "IXTAG:    DS    4",
+      "sha256": "f5a3083fe560b45405ed0c5999fe2811d547667c9e8947d91c34863bef6f5bde",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 284,
+      "text": "IXFCB1:   DB    0,\"EDIT    IXA\"",
+      "sha256": "7e8f0a6f070ceae99aaa72c58049acfdfb0002c1e37fad47021be6bcb5cbf4c2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 285,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 286,
+      "text": "IXFCB2:   DB    0,\"EDIT    IXB\"",
+      "sha256": "04a4dc9eaa213c6ecc07ec20290f1fa969854cc3485c208285457db887253719",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/index.asm",
+      "line": 287,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 267,
+      "text": "IDERR:    DB    0",
+      "sha256": "ec7392d181f24b11a17a4428886183c707b0ff0572c81c082fdeaf3acfe817d7",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 268,
+      "text": "IDOK:     DB    0",
+      "sha256": "8c93fc352cb19b657589dc31918ff58e0a4a5d92d0e63c1d8a2553cc32f44c21",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 269,
+      "text": "IDREADY:  DB    0",
+      "sha256": "cde1150f50d335a13a4ab3e354a17537ca6e51d9abb6f6e018e512032aef7f6a",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 270,
+      "text": "IDFOUND:  DB    0",
+      "sha256": "0df28ab57bc0eef456de1502b459870dda45537032cab49ca6ddc5a237160d24",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 271,
+      "text": "IDBYTES:  DS    4",
+      "sha256": "f370b8b327f82f1c15949dd63dc6772d0b75ac03247e609921c2041c6ecf1358",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 274,
+      "text": "IDCRC:    DS    4",
+      "sha256": "d03e810b26d16b66933d9f95481c6e9fdd31402569105656f4ca1124db487942",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 275,
+      "text": "IDREC:    DS    4",
+      "sha256": "8659113403fd45e1ec72ebd0831fe091392a80c7085e03c3b319349daf919943",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 276,
+      "text": "IDLEN:    DS    4",
+      "sha256": "1b15c7f64c137ae13a98b087d73a69f487092fe9b6bd3100e2829817711b491a",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 277,
+      "text": "IDUSER:   DB    0",
+      "sha256": "6363b87f54f9fc0b87db68b927b47d133c90d0f6b2a5af337a598baadbf64603",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 278,
+      "text": "IDDRIVE:  DB    1",
+      "sha256": "9a827d8dda16364fc28f79c4755508a469174dc1fe2ffa48970ef8499fbdf88f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 279,
+      "text": "IDNAME:   DB    \"SOURCE  TXT\"",
+      "sha256": "eb39c4793428d4110522ad90653e99a75a2ef9e8013356ec4e9956bbdf05c298",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 280,
+      "text": "IDBASE:   DS    25",
+      "sha256": "57abf55d0f8ec01806b44c1f7796dce30e948b17bfffab5e12ebb8546aa48ddd",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 281,
+      "text": "IDFCB:    DS    36",
+      "sha256": "75c5d4ee69f27e7ede85bb3380b6a85d0d7febeb335446d5a33164a28e83a0d1",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 282,
+      "text": "IDBUF:    DS    128",
+      "sha256": "468c2c32e74bfb0bec51d3a1bb2205ccea87b9751821be201a9ef93ed2281c05",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 14,
+      "text": "OVHINT    EQU   CACHE1+PAGESIZE",
+      "sha256": "61584362b6a6265a71e40577486b165e06a4d98b7415b0b4c6c8ca8a2249a9ec",
+      "reason": "Native original-view external hint layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 15,
+      "text": "OVHEND    EQU   OVHINT+2048",
+      "sha256": "1bd07f5e197df243d63c7e9a117154408b9a541d69f7f01ef51316b1b041fd46",
+      "reason": "Native original-view external hint layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 16,
+      "text": "  DS (PUTBUF-OVHEND)>>15",
+      "sha256": "a88c5aca9dff506897ea91fc969487d089f456ef9095f251b2d405ddd553333b",
+      "reason": "Native original-view external hint layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 635,
+      "text": "OVERR:    DB    0",
+      "sha256": "36dc1adc776ab684014d8ab7ee1dbcfdfba36e0a2370dbd100c42d2478b64505",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 636,
+      "text": "OVREADY:  DB    0",
+      "sha256": "2ef7899018840c31d695e2d81247b7830696e3c3375e15235b4c43c55aa84fbb",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 637,
+      "text": "OVWORK:   DB    1",
+      "sha256": "6e84f3ad86f8d364ea86e31a7a5ef8621a9cec1d7ff4e0349f11c776a7493c70",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 638,
+      "text": "OVUSER:   DB    0",
+      "sha256": "082027a1a9fedd8941fed5c11a699eff3e5feddc37fc4325b5f6f0e6d0ae8178",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 639,
+      "text": "OVCVALID: DB    0",
+      "sha256": "1abf5e7fbc9931ea3c1576439e52b26d8ea6f4d150548b1623193e33806759fd",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 640,
+      "text": "OVFOUND:  DB    0",
+      "sha256": "7c95931b20f196b2c64f99ca04dafc8d3032488b117c7c1b17a1ef9849264ceb",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 641,
+      "text": "OVLEFT:   DB    0",
+      "sha256": "697f3fff33e98854e0c9f796e35d780566f9045cc8d776f4b8e4f4a03002266b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 642,
+      "text": "OVFAST:   DB    1",
+      "sha256": "7dc94515393f904e71c98e0043370e7afdb1c2d84141c2d41bae9153da7b70de",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 643,
+      "text": "OVREC:    DS    4",
+      "sha256": "85cef261fd9ec45f7f26e4343cc9a3b14fc61b0b431576a3c88e4a5d7b0c33ac",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 644,
+      "text": "OVCNT:    DS    4",
+      "sha256": "db62320d266916ea29882d8eb0cd3b535fae6374a291702945976352b64b5fae",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 645,
+      "text": "OVTAIL:   DS    4",
+      "sha256": "8b355ace2060989a506026073387dd6c1fb2c951a3d5faade650ecfcd505ab53",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 646,
+      "text": "OVNEXT:   DS    4",
+      "sha256": "f22288c94de5dd527045e100d92b3f2ed92bfb82592cbd6db3356138c84992cc",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 647,
+      "text": "OVSIZE:   DS    4",
+      "sha256": "7ef051737507cf92788f36edf9025b713cfc8cf1fc20c59872d005c79edce53b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 648,
+      "text": "OVOWNER:  DS    4",
+      "sha256": "734e19ef2438ce86b8519c30f644dc491e39d45b4a315bb5d45f83404ef88b99",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 649,
+      "text": "OVAT:     DS    4",
+      "sha256": "c194f981d35bfd526b122c9c8317d40ce2d23ac0333f32fafb4e26a18336e193",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 650,
+      "text": "OVWREC:   DS    4",
+      "sha256": "12ef75cbe8ae47b7d89b2b84cef0c832e5c2778b08817cb1f899062ec8d2945d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 651,
+      "text": "OVCTAG:   DS    4",
+      "sha256": "d902bbd7fd9d68928997aa706a7339649d6685f2ef3f175d45f4b7f2cfc5f9ce",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 652,
+      "text": "OVEXPECT: DS    4",
+      "sha256": "d0d8d00423f375823f82f4b46af41d326b53c8e232a15fbc1e0161fe0277a835",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 653,
+      "text": "OVHASHED: DS    4",
+      "sha256": "f970e108875391928b34d405bf58b6ecd8b19f0ed9bc0693789fef70d28d1d07",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 654,
+      "text": "OVHVAL:   DS    4",
+      "sha256": "855ff73b3656d3b8673ad537fd43fd9cc4af4088b984ed45ede819058b91ec36",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 655,
+      "text": "OVIOPTR:  DW    0",
+      "sha256": "1c79caf47da10dcbcbd1135a5a51891a675f4131cdc67925c29c34942d17a227",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 656,
+      "text": "OVDST:    DW    0",
+      "sha256": "1db656293b5c26905ae082487101c62b28463808ce79b482d65b3dbe78159f97",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 657,
+      "text": "OVMAGIC:  DB    \"OVB1\"",
+      "sha256": "b462b04f8cac3c1600db96cb489202c42dbcb42bf2bc6dc0fe4e201a553b80d2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 658,
+      "text": "OVDFCB:   DB    1,\"EDIT    OVB\"",
+      "sha256": "9370020fa183ea99475d1546342a6e8f8ec067b9bc21f9155eaae19db6563b6c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 659,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 660,
+      "text": "OVSFCB:   DS    36",
+      "sha256": "ede2649c872aed3c5c8507b9802236874bb23a2172fbefc6a941460341a9cdaa",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 661,
+      "text": "OVBUF:    DS    128",
+      "sha256": "3c889dab6ec09bce8e8f2248faaf896344b31b13872d2cd0ecc05ada7c26b32d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 662,
+      "text": "OVPAY:    DS    128",
+      "sha256": "3049d05dd2a384f20b938977842f30f13415311399cdad541979d0a4695a9857",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 663,
+      "text": "  DS 256",
+      "sha256": "4f129347adefff2a34ccfb897c40073b26e9bd22bfab46ef184f155f68686606",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 664,
+      "text": "OVBLOOM:  DS    128",
+      "sha256": "410faa26cd8001d169ca960b52023ef5c3c1401bfd6c3e8dba9253d0082e86f4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 665,
+      "text": "OVCACHE:  DS    128",
+      "sha256": "bf4799e95450038ac445a175efdc97ca8f20bf56d3c0ca6110a7a7d7067ac4e3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/ovprobe.asm",
+      "line": 19,
+      "text": "OVFN:     DB    0",
+      "sha256": "28743bb44ddc3d980db8199cf7e805dcdc39840f365e3e21bf195797f23300e3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/ovprobe.asm",
+      "line": 20,
+      "text": "OVPARAM:  DW    0",
+      "sha256": "bef72e102b85e4e7babc7daece8be607c00de140c495e9f92d9f9dfbea3c92a7",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/ovprobe.asm",
+      "line": 21,
+      "text": "OVRES:    DB    0",
+      "sha256": "b26dd52ac66feb0db08da6fc013a34c8906168632e0debcd3b5a707349812c6d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/ovprobe.asm",
+      "line": 22,
+      "text": "OVWORD:   DW    0",
+      "sha256": "18e0c9183e685e40a4037bdde26933b79d7546c754eb9167eb7c31b57c1855a0",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/ovprobe.asm",
+      "line": 25,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jsprobe.asm",
+      "line": 11,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 5,
+      "text": "JBEFORE   EQU   $6000",
+      "sha256": "294ef65f6773c622fb4d4c5d5378ed39b0b4786d5f36dcddedd76a8917e0d343",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 6,
+      "text": "JAFTER    EQU   $6200",
+      "sha256": "2ad4d9f2601b48a2f922a1b135da6d6462c5327592fe1a0446ae6a83570c8d77",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 7,
+      "text": "JPACK     EQU   $6400",
+      "sha256": "72be35d6114d3ee91bbf777d5ea6e56c1f96228629a90f945ed4d57e8112ff13",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 8,
+      "text": "JHEAD     EQU   $6600",
+      "sha256": "2545d1cfde3b4f74631f25e2d15176b5820714f6c189528ab67ca4d150951ffa",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 9,
+      "text": "JMARK     EQU   $6800",
+      "sha256": "801fb589a290dc42bca0fee4f5bbe93cfba479ec7eda1321e7660b45c47aa041",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 10,
+      "text": "JHCRC     EQU   JHEAD+508",
+      "sha256": "2a82c529a87b2c5961ee50274903b95e8ad5f3eb92cefa889b8cbbd3d9c3e03a",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 11,
+      "text": "JPCRC     EQU   JPACK+508",
+      "sha256": "55e95ed7ff54b99ff58c5058029cc6c0e193aa1553281b98954101c844806462",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 12,
+      "text": "JMCRC     EQU   JMARK+508",
+      "sha256": "a2268b47e117a6757d42d905b379fb26d9e69f371b4d8da18c2969cf8f4c87ef",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 258,
+      "text": "JERR:     DB    0",
+      "sha256": "1430039ec7bd21f003a3628671d39b3c8a37329662f327b1dc870793b7eeaa5f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 259,
+      "text": "JWORK:    DB    1",
+      "sha256": "29472b3d47dc8e44e085e122ca0bc941eac7788e66a18ed9b3705979cda77e4e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 260,
+      "text": "JCREATED: DB    0",
+      "sha256": "9544b6096b660b922e81c4e94342582436e9272885b70dea2aa466d1b7129d60",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 261,
+      "text": "JREADY:   DB    0",
+      "sha256": "d20d034190792acd5f5358d83c88e1cd2298fb1fb10256d2c9906ef6fae2c00e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 262,
+      "text": "JNOOP:    DB    0",
+      "sha256": "32e3105c79f923266d8b73fe547ee508390b0f39d92aa67a1c862ec093b5f460",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 263,
+      "text": "JCHANGED: DB    0",
+      "sha256": "1cca7711786c65bc2da54bba538837a9df9c83a816ebbf509f10e7fa7f1085ea",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 264,
+      "text": "JDIRTY:   DB    0",
+      "sha256": "d5c2a19b4549bd35d247da9b713e110ccc8ac2654cfe59a745ef6888d2611073",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 265,
+      "text": "JCLEFT:   DB    0",
+      "sha256": "54229d0574a8fc7b0515c367521ab6d8b93c25274ba33d68bbbd2fc82ef68e75",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 266,
+      "text": "JRECS:    DB    0",
+      "sha256": "aef7edbbc394920043fd244a6b87e23434c9d568d246ed8243f3ee46e47aa71f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 267,
+      "text": "JNVALID:  DB    0",
+      "sha256": "cceb3a877e4b71889cb1d786e862269d1fc31f81370fb33994b26c2584caeaf9",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 268,
+      "text": "JNLEFT:   DB    0",
+      "sha256": "8d9f4cce2f7b6d479444a87fe36ed39d66cdb53ea4b02a52e76f951e45525042",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 269,
+      "text": "JFN:      DB    0",
+      "sha256": "b1516f75684a3ada8036109ef14d4ff94450f8479e49a695d7348f2359c08cd7",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 270,
+      "text": "JCOPY:    DB    0",
+      "sha256": "0aba0d75de4c1c934ea99c857f10b6799c44b8b37a8615118c4e534ad78aca59",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 271,
+      "text": "JPHASE:   DB    0",
+      "sha256": "e689b932742d2bcc3fbb8cdba5ea9c0d674e0af73d6601a2bddabaf7e8ff889f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 272,
+      "text": "JRESULT:  DB    0",
+      "sha256": "d77dceec4dfd7979e090a0cc7bf092703c98a5bb7570fa5946fa5e5a66c5cdc7",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 273,
+      "text": "JNONCE:   DW    $9BDF,$1357",
+      "sha256": "a46e638aef1b6aa2603311424c4a13595286549957e10eeed4c1fe4d1e5b0504",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 274,
+      "text": "JSEQ:     DW    1,0",
+      "sha256": "cbc9eb73b3a126392ea42868aeabf3fa0b5f0ab64ef6022f966738a6d71b15d2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 275,
+      "text": "JRNUM:    DS    4",
+      "sha256": "7fd67a69bab8b5f70983ca84c9837293126224f2178081f0b63c3bd6dead51b2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 276,
+      "text": "JSRCPOS:  DS    4",
+      "sha256": "88028a1e58d9160ec338093064a047a6956f14295d8145c3ab90fabba0e429ba",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 277,
+      "text": "JSRCNEXT: DS    4",
+      "sha256": "5693fd934ea71b4f0c736d0126a992599b63abd5366e7857e9fb3b31421eed63",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 278,
+      "text": "JPHYS:    DS    4",
+      "sha256": "9830c2b312439a962eb9a2c987512852cc769b821074ec69e22e516571757d12",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 279,
+      "text": "JLEN:     DS    4",
+      "sha256": "11a3d411f1618ff850ee3afcd7fbd7e289bda51f214263fccd2e34e08cc05e19",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 280,
+      "text": "JCOUNT:   DS    4",
+      "sha256": "16b11a8931304623279e09d6b013d7882e25411d2f6a20ccf2c691e49bb098bb",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 281,
+      "text": "JINDEX:   DS    4",
+      "sha256": "4ecdbdf7f86fda7ef391cb3170abeefa2c95ac72148367b4ad1126fc3552da17",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 282,
+      "text": "JAPOS:    DS    4",
+      "sha256": "4757147f4c221eb4ae1fc2ecab907a90531939490c2f3789ed5b0a2ecaaf42be",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 283,
+      "text": "JRECI:    DS    4",
+      "sha256": "038a090440fa409a723d2a01294080cfb33ecc58a211670a93ce2359479cbd5b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 284,
+      "text": "JBYTE:    DS    4",
+      "sha256": "d78b1ea57d86f25320551aaa48cee18673a1f6086e050eac2582d6a0aaf94973",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 285,
+      "text": "JNEWCRC:  DS    4",
+      "sha256": "c5d7bc9de985393554fb62708a598d353b21a6b60058513a0978a56365860c00",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 286,
+      "text": "JBODYCRC: DS    4",
+      "sha256": "1b055207b95ed7d717d073d876f61ac9a07d8d588ebf2e0b32df450386d6f995",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 287,
+      "text": "JTEMP:    DS    4",
+      "sha256": "b668b11f5ac7dd0eda5da8079eff63fe6ad5a9ddccd61dbf61380d29ab637f9d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 288,
+      "text": "JEXPECT:  DS    4",
+      "sha256": "fefe2a861de29e8dc063a12c0d0a4388272dbc5309eca7246e40beae51085934",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 289,
+      "text": "JLASTCRC: DS    4",
+      "sha256": "15c0a68e67b4fe4d9829c1146c4f68230f84da82d0ce158eb0372bd4903d2b65",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 290,
+      "text": "JLASTREC: DS    4",
+      "sha256": "0d3a69dc14454732a01f8e268ca1e45ede9cff1511f4f916e910b141364796f4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 291,
+      "text": "JFILE:    DW    0",
+      "sha256": "d557a72db66feae072a42ab25e76b31c8fef8a9c50dbc6971009ba66707f21d9",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 292,
+      "text": "JBUF:     DW    0",
+      "sha256": "7357e7e2dc3e4ea008cc9987b28ce31c31e8027748140c43038ed72c3bdcaa3c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 293,
+      "text": "JFROM:    DW    0",
+      "sha256": "23e1f63fd21eb6aa6f9d7216302ab97878cbbcbb55eea8de437a374bf71be450",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 294,
+      "text": "JTO:      DW    0",
+      "sha256": "d4c6ff7de05d09ff265aaafc010f947f1f6947e7f88416ec8838760de2c15a97",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 295,
+      "text": "JSHIFTAT: DW    0",
+      "sha256": "7be987222c1d0309d98daece3a599aa27fc63566fd8608e7d9a55e15766969d5",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 296,
+      "text": "JFCB0:    DB    1,\"EDIT    JA0\"",
+      "sha256": "dae4968d259ed1157c11c48f2f3322d5e8a22af5a7d96c975aaf2810eee77fbe",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 297,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 298,
+      "text": "JFCB1:    DB    1,\"EDIT    JA1\"",
+      "sha256": "fb95453fcfbb91f025aa084a872f6e0ca701a22b6f290ff0ebbb6b332940ab6c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 299,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jio.asm",
+      "line": 300,
+      "text": "JSRCFCB:  DS    36",
+      "sha256": "04eb0b604b122272bd53e5e99368ad0f8aa2a746a93488aa21cab055899ea3fb",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jprep.asm",
+      "line": 601,
+      "text": "JHMAGIC:  DB    \"TJH1\"",
+      "sha256": "d4a7e3c28388cb4dd2ba2a8dd746d1ca244e7a5f2dc1c7aa96c9c950a27fac58",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jprep.asm",
+      "line": 602,
+      "text": "JPMAGIC:  DB    \"TJG1\"",
+      "sha256": "b184d1b8a6c34d621da516461ff52f1a920ff6d6a3673f27fd9b559a87c3c01f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 274,
+      "text": "JPREVOK:  DB    0",
+      "sha256": "48f2b2c9f3fde7a5f12327bcbe859b63c45f92b067852106cc9e6aafbfd9c5c2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 275,
+      "text": "JPREV:    DS    4",
+      "sha256": "d5c638128b418450a33d4e8c0fd9080abd5a1af1f6f6bb2a142f9bd59ee47b49",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 276,
+      "text": "JENDREC:  DS    4",
+      "sha256": "b2e19389153495dca673321df1e2c6ebaee9fce3f06f162bc0ab486f2a27a169",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 277,
+      "text": "JALLOW:   DB    0",
+      "sha256": "4121e6249b04e62b23717bc9389692168e1650aec96c67c1755ab3338739083d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 279,
+      "text": "JNEED:    DB    0",
+      "sha256": "46b039275db8335f34c4cb722a56f8e3c24dbe7e81872eb813b82b73f9a40af0",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 619,
+      "text": "JCMAGIC:  DB    \"TJC1\"",
+      "sha256": "15b10f1266c6594f2f0424c34be7d5411327f8101d73872172ab8462192cb70b",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 620,
+      "text": "JAMAGIC:  DB    \"TJA1\"",
+      "sha256": "0a107d84d6d716c213be508dd7cc9447dc75e7a38119355bb6cc44a2ff68129e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 621,
+      "text": "JOWN:     DB    0",
+      "sha256": "4eb6531691fe4d2d34777ec158d657d480753d81fa13fb87079032d96830f079",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 622,
+      "text": "JTERM:    DB    0",
+      "sha256": "84781d63a7b72ea38e5c06ff6c57270c170410d5948b82cfea16a710b8f18ee4",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 623,
+      "text": "JPOINT:   DB    0",
+      "sha256": "fbd9a0cd727a789fc52f2d948d3effd6ed94df9c4a54425cc0d7e1a34ade4023",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 624,
+      "text": "JMKIND:   DB    0",
+      "sha256": "c0f1caa6b4e458f6576167c4ecd50162734781fc17d1fa888b3630e67f07a5b0",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 625,
+      "text": "JDEGRADE: DB    0",
+      "sha256": "58f5c17882ed11387000579436e5238a68e81682f6aa6a3e6d707ce8e61951a1",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 626,
+      "text": "JAFMODE:  DB    0",
+      "sha256": "3fc6cf090f2cb2673df8fa1adf0bdf21f8355f565ad5f318c4efedc5e1fc04d3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 627,
+      "text": "JREADPOS: DS    4",
+      "sha256": "6cbfa83cbd75f4be084cdd8863ae52698e3017d83c5bd71dde6a080b601cf937",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 628,
+      "text": "JPOPT:    DB    1",
+      "sha256": "2a6225e232903ce3ad3a0ca435926bd04a0c96f1acea48a11697a1303bf6eb4a",
+      "reason": "Saved-document proof state; native qualification is separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 629,
+      "text": "JSYNC:    DB    0",
+      "sha256": "e911a2059a1d47d77d6d8e9ce6b80c3f50d6253ca75ef09c79240fd0fc28dad9",
+      "reason": "Saved-document proof state; native qualification is separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 630,
+      "text": "JSBASE:   DS    25",
+      "sha256": "00568f7d7a36c216057121e536c6fa888845816f138b9ff6321b7e0589a818da",
+      "reason": "Saved-document proof state; native qualification is separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 631,
+      "text": "JSKIP:    DB    1",
+      "sha256": "c0aeaa575adcbf1562d751974a8d4339f9366fd7c5700972bb3e61df3703829f",
+      "reason": "Native selective replay state/layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 632,
+      "text": "JLEFT:    DB    0",
+      "sha256": "abb089ccac14722b52105890d5e24f55ab78e42510d69a03aef2a5c888cdb509",
+      "reason": "Native selective replay state/layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 633,
+      "text": "JOLDPTR:  DW    0",
+      "sha256": "4a1ab71004b8927a7c5ee0dff13df3765a9488ed6d6481ffea360ac6b2f7af40",
+      "reason": "Native selective replay state/layout"
+    },
+    {
+      "path": "src/rprobe.asm",
+      "line": 10,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 230,
+      "text": "RCREC:    DS    4",
+      "sha256": "0ac7bfc8dc60e391407134a642d8e9016d6ff8f22ffc913bdbaba0a717981196",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 231,
+      "text": "RCNEXTSR: DS    4",
+      "sha256": "08d6dfd1e88f6c133c90f7ebab393e21c94f66690a90e3af6b81779612bb86fd",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 232,
+      "text": "RCJPOS:   DS    4",
+      "sha256": "8c20f95506209c7a148c4c7be858801c42aa44611dda45d6a9482d1d22ba057c",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 233,
+      "text": "RCBECRC:  DS    4",
+      "sha256": "8a53404c56463ec810024ac99bab1a1c1ca490109dfbcf87c6bc46abbe1f793f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 234,
+      "text": "RCAFCRC:  DS    4",
+      "sha256": "d5d7f783e7e5fac258ce3fc82bc2fbcaee1df53d951145b2d14fb0a650602113",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 235,
+      "text": "RCAFADDR: DW    0",
+      "sha256": "0930a8010cd004563e315f67c5b8e20e334015c6fd594432c1e48aa8fb5ff895",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 236,
+      "text": "RCHAVE:   DB    0",
+      "sha256": "b113c991b1235472df8f6c1bf766d2686e05ebffeea2a1dd0a3ec73d0c7873b1",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 237,
+      "text": "RCLEFT:   DB    0",
+      "sha256": "bd637ea718e8d6881eb33ab0551f46ef94fba4736e944749fbe2fc8f33789b8a",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 238,
+      "text": "RCBLOCKS: DB    0",
+      "sha256": "67d44a5a01e3b9007eb91953a8fee379e11a7515d91ba337ca6d85b7023fdf52",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcsource.asm",
+      "line": 240,
+      "text": "RCMATCH:  DB    0",
+      "sha256": "8cc65abe53b086009b4342ff5642d45fbf0f8d5ba08daabc81b9e203dc2e6651",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 7,
+      "text": "JWBUF     EQU   JPACK",
+      "sha256": "87573176957ca88aa6012d87a918775dcdc46f92d4dcb7e4ab9ff7f72dfa3343",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 8,
+      "text": "JWOLD     EQU   JBEFORE",
+      "sha256": "ce97f489c63791d57f95bd85b4eab8b982a3d760000fd377b167091ea6cad6be",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 372,
+      "text": "JWMAGIC:  DB    \"WIT1\"",
+      "sha256": "4e9becdd94f818829979b0de7f8f4121143f66cedd141d0e1b01e3b8af58911d",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 373,
+      "text": "JWCOPY:   DB    0",
+      "sha256": "e7d53596d060c47c1e00d1f3fd20c6cfb902180fc265ddd12c9d380623c9be16",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 374,
+      "text": "JWEXIST:  DB    0",
+      "sha256": "94f508df97779786faa3d7d2b9dc2b8a8dfb5e928b34f0202012fe4ba76213ea",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 375,
+      "text": "JWOUT:    DB    0",
+      "sha256": "41c068986b2eb6af15edb09e4e926527bb80695dc50d134bd73fee16bc0fc727",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 376,
+      "text": "JWST0:    DB    0",
+      "sha256": "9005212739c9e81709c21c49ef76c18040fda017d57e05e33421d5f50545909e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 377,
+      "text": "JWST1:    DB    0",
+      "sha256": "b60391ae45a44862b9273867c063b44115553ccc583f3edaf4a1a30a2c1566b9",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 378,
+      "text": "JWCRC:    DS    4",
+      "sha256": "003c0673e9ede48f2053d6340dce8f7b4d445c18966a52709b371350dca65bd3",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 379,
+      "text": "JWRCRC:   DS    4",
+      "sha256": "b18dad71cb9da660dd9662341dbc15d12d2eb5c2310d0dd70fdf386cd39354c9",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 380,
+      "text": "JWFCB0:   DB    1,\"EDIT    WT0\"",
+      "sha256": "9dfe0fd7c895821fa7b54fd678c89c61a1e6eafe81a8b92cc11f0fa2c36adbf2",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 381,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 382,
+      "text": "JWFCB1:   DB    1,\"EDIT    WT1\"",
+      "sha256": "ea9c08d302082c532b8adbebc41078c7b7d2522df0add9beedef87e72d8fafcd",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 383,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcold.asm",
+      "line": 136,
+      "text": "JWGOOD:   DB    0",
+      "sha256": "911f329ea4c208d85383ac6514aacc7902d7d2fd346b6e5a055bb8710d24ae6e",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/jwcold.asm",
+      "line": 137,
+      "text": "JWTERM:   DB    0",
+      "sha256": "bd8193a77fab947b507cdedf27054da8847b060e2e469baa48014d9bd691b98f",
+      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 8,
+      "text": "RCHEAD    EQU   $6A00",
+      "sha256": "41f0daddecac49e8c32aae30f37e75f857617fdc8f25ac5a1832935e8b3b15f5",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 9,
+      "text": "RCCUR     EQU   $6C00",
+      "sha256": "b23c6c5f28ed1059f1537c960984e96eb155fb68d0426728588f796c00f01e89",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 425,
+      "text": "RCSEQ:    DW    1,0",
+      "sha256": "c8ec0e508f73d4cd68da05c15cac8e3cb7a713e1af875ead9eb707d683e47445",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 426,
+      "text": "RCNONCE:  DW    $9BDF,$1357",
+      "sha256": "dc7d1e6d2f97f01e22273a6a8d7df5f1c473adc47f0a754c152d0128ba88f282",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 427,
+      "text": "RCROOT:   DB    0",
+      "sha256": "a8ed028c457ef22a675873ce20135aad1690aeabd1cae7a0f269eba96638e273",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 428,
+      "text": "RCGOOD:   DB    0",
+      "sha256": "6c1b5b96532964a6cc38bc4bdddce7b9726d8b684f40c07758a33cda74d5860c",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 429,
+      "text": "RCFLAGS:  DB    0",
+      "sha256": "d6356e7141277dbfc5f70bf4932ed6bc9dcc38e85600b15a96c025e80bb6b384",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 430,
+      "text": "RCPICK:   DB    0",
+      "sha256": "3c2c82f255d6748d70b651071ecea62f778eaf753788028b03b59dd39f4938bd",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 431,
+      "text": "RCACTION: DB    0",
+      "sha256": "dd8ffe657c42c58f25f5b20403389f56553d6e32ccfdc90dea278e802531cccd",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 433,
+      "text": "RCBODIES: DB    0",
+      "sha256": "3a4b7a4c44cf5d5d562991319434c180ee5bcac3269c1a55a365de6e0fd0a98d",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 434,
+      "text": "RCBADMRK: DB    0",
+      "sha256": "09808f75cae694b063c3de7fa17a7907639f07e9afc6824593ec2b639fe98d2c",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 436,
+      "text": "RCOFFSET: DW    4,0",
+      "sha256": "8bcc047b88d5a903bd1e54da81249acbdb9c49e825921e026cfe8e7b7e631e43",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 438,
+      "text": "RCHAD:    DB    0",
+      "sha256": "c70402b67238e07f75db6b9565c250af042ea64b2333f0ac861b1a96ea36bdaa",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 439,
+      "text": "RCWIT:    DB    0",
+      "sha256": "31a0a428d4c54453610fd94f5a13fe966bf63d653e2f07e571f1eb8cc6d582fd",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 441,
+      "text": "RCCERT:   DB    0",
+      "sha256": "adcba1111ed137719641f71a017ec3c6b2012b3532552fa1e214641bfc3de387",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcrepair.asm",
+      "line": 127,
+      "text": "RCFIXED:  DB    0",
+      "sha256": "87291cd198d5f6d8a37473494152ba83604a058087663e41d210ea9b874dc277",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 9,
+      "text": "CRCTAB    EQU   $7000",
+      "sha256": "67644bb552414291d8f8b4c3be951bf26e57b71d91b7e482128223a2b0081d44",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 90,
+      "text": "CRCFAST:  DB    1",
+      "sha256": "ee8243ed17847d94b1107f880a22c197a12929a1bcc672d3110f950ee5143972",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 91,
+      "text": "CRCSET:   DB    0",
+      "sha256": "0b420ab5b2e7403a7c66cbf49a04ce103a7353a6b38eccb0ab5b74f8dae84c92",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 92,
+      "text": "CRCZERO:  DB    0",
+      "sha256": "ab5ba899a2b1ee514983a6c741b03766bb17910f95de0a9cd2d9d6ac859ca401",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 93,
+      "text": "CRCPTR:   DW    0",
+      "sha256": "1bbb6e945cfa9ec314699f1d65e071456b091c15ecb57e6f729ac1e185c9c2b8",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 9,
+      "text": "WBUF      EQU   $5600",
+      "sha256": "94f0be3f16a6a1abd6545776d18b57f3ebb41b5ee9927e8bcba4f154a4acc00d",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 10,
+      "text": "WSTAGE    EQU   $5A00",
+      "sha256": "e320a0c6be61fc5c8bc0594b12ec3dd151e0dab1bcef7679808c18523b0d0cd6",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 11,
+      "text": "WOUT      EQU   $5C00",
+      "sha256": "e6c4082103549d84b17eed4144abaeb02f1b9d05cbdd7068b54389e0785c2dda",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 546,
+      "text": "WOPENED:  DB    0",
+      "sha256": "7ed492dd742f16509f4488d4293ff60b067284d10bd812da38c10591471e8893",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 547,
+      "text": "WERR:     DB    0",
+      "sha256": "a3435f7a6cf1fd047b2a50d4ca6c0e7e1f1a8ff91971dba0fafb4a34509421fd",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 548,
+      "text": "WVALID:   DB    0",
+      "sha256": "d60f24df024ed8c7a13eaab2b541795ce788f9f7270141b2992b4b9d30a56cdc",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 549,
+      "text": "WDIRTY:   DB    0",
+      "sha256": "3ecf16b9e1b0999dd64853f365fb5016c980c1353f8dc6eb38f8da9deba3df14",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 550,
+      "text": "WUNSAVE:  DB    0",
+      "sha256": "10d4f0bab6192e62bd0b64234881ede62996d5dfa24fe1695576d5c0028e0c70",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 551,
+      "text": "WCHAR:    DB    0",
+      "sha256": "14308a94260506b7cfd97e8abe2ac04bbe5d3610e76b02ecee8d00d0d7efc8d6",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 552,
+      "text": "WONE:     DB    1,0,0,0",
+      "sha256": "fc702f74336651d41e187957fc7a9b37ab0b474fa6b41f9717273af08aea792a",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 553,
+      "text": "WBASE:    DS    4",
+      "sha256": "410330a5e5f2e7f8da3802d036b15f47d5d7dedc9711b59bcff58923e6315b5b",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 554,
+      "text": "WLEN:     DS    4",
+      "sha256": "ecb8cfc9381c059196cc4e9b5ba1e659079ff660b73a890269ad65e1d6283332",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 555,
+      "text": "WOLD:     DS    4",
+      "sha256": "d4c2077c99f6fb74cf17912569532378e32bb004aa4eeaa5d29e3c1b212a4579",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 556,
+      "text": "WCPOS:    DS    4",
+      "sha256": "0acbed2ae9bd95806465800616d962f0889f392c199d774b340c654d91c6bb38",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 557,
+      "text": "WREQ:     DS    4",
+      "sha256": "b67b7802b3b6ad9c878c955eb9cec79af49d34c43f00b5a8a7fbf56892e33f4d",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 558,
+      "text": "WDOC:     DS    4",
+      "sha256": "c848a0f2ac7347237d52d7f6e3f303067e147a6d3fb288f889d5fae22869eb82",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 559,
+      "text": "WDPOS:    DS    4",
+      "sha256": "eaffd81d7aa055b3ea22fc602ead83568d5a25c6a4535a2336bf5318b3a7b8dd",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 560,
+      "text": "WRP:      DS    4",
+      "sha256": "4dd9d85aa072e828f012f6820d8eb3e6c9a108c9ecf022dc9d37661a46f0813a",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 561,
+      "text": "WRAW:     DS    4",
+      "sha256": "fb8dd00b8d24108c687b3312f3812d079c1e125a1de3430b7471e78493bee4f8",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 562,
+      "text": "WEND:     DS    4",
+      "sha256": "aaaf48ded9ffc7f811ef697f1ced4285a332ab6e41fa5048b7349a127ca34953",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 563,
+      "text": "WBOUND:   DS    4",
+      "sha256": "f43ea5286d7bfc0f25d461784e46fc6b7a27a24b4fcf184db6885e05e669d4cc",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 564,
+      "text": "WSHIFT:   DS    4",
+      "sha256": "dd63f3d8df798b30b356c921b43204e3f5b3bad0c9c097118e673a2df15dca4c",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 565,
+      "text": "WNEWBASE: DS    4",
+      "sha256": "51635278f9930d2387ae388426d1c76f9edca047dee198152e38be05dfa7bf86",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 566,
+      "text": "WOFF:     DW    0",
+      "sha256": "75bf1c6c9042893cf865ed31424c7196da829b0c176bcca0d9e32ea2a2c54b92",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 567,
+      "text": "WLOADED:  DW    0",
+      "sha256": "735dbd8e4d860743d46a4787a16bd15637c1b6a83f38727c7eb88c4aa408f3a6",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 568,
+      "text": "WSTPTR:   DW    0",
+      "sha256": "e7426f21e3a3ec669d343ac52602a3629152ea18df02000733224eb3e9a5de81",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 569,
+      "text": "WREADLEN: DW    0",
+      "sha256": "1129198120aacd87bf3aa60d70e8d69c362b5bc47d06bd812a116c3973dd952c",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 570,
+      "text": "WCOUNT:   DW    0",
+      "sha256": "fce322423869ef0f85fd30c3356d947bb630307e8363c41fef68de6658d92e94",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 571,
+      "text": "WLEFT:    DW    0",
+      "sha256": "1974913a4b1e3206fea13e172de5b8bee4184b093b360cbba416838a06fd4e44",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 572,
+      "text": "WCHUNK:   DW    0",
+      "sha256": "1d86776742dbb3f514f676b610a50a7416409432afba602a92860f9cc476fe9c",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 573,
+      "text": "WOUTAT:   DW    0",
+      "sha256": "9ab14c877fb981ca864d44c7e120acb6579f23b3dd7c18afdfa7e12932ff61aa",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 574,
+      "text": "WSRCPTR:  DW    0",
+      "sha256": "47c510ce669c63054e16f7ef91b2dd75f27ccdd509c77687378459904b9b57fb",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 577,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Native paged-index data/layout"
+    },
+    {
+      "path": "src/allprobe.asm",
+      "line": 7,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Native linked-probe low-code guard"
+    }
+  ],
+  "exceptions": []
+}

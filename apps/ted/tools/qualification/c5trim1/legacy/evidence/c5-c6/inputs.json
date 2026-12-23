@@ -1,0 +1,19 @@
+{
+  "authority": "P3: KD-237; exact approval quoted in decisions.md",
+  "qualificationOnly": true,
+  "tecosCommit": "fe2097f4bad3f7578aa41b8bce8aa571c451dbc7",
+  "tasCommit": "dbee66a90816df9a5884a08754ebc2d458a38325",
+  "tedCandidateCommit": "3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689",
+  "approvedCommandFile": {
+    "path": "ted/src/editor-command.asm",
+    "sha256": "ff9df3c0f6d0f0d80ccf85155f55ce9ce9cc3f3d9d86e3937bbe38d97efaaefc"
+  },
+  "unchangedFixedTpas": [
+    46854,
+    43000,
+    41990
+  ],
+  "adoptedStudyPinsChanged": false,
+  "tecosRomSha256": "a3dd9ee9763d94efff6b7a93a2cc8f9d7300f04a3e57f5cd0a5f24868f8ed6bb",
+  "tecosArtifactAuthority": "P3: proposal 15; evidence/tas-distribution-build/workflow-baseline.json and tas-default-toolchain qualification"
+}

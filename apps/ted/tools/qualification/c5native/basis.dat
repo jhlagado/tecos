@@ -1,0 +1,79 @@
+{
+  "kind": "C5_NATIVE_SOURCE_DELTA_BASIS_UNRUN",
+  "qualifiedC5Launch": {
+    "path": "/workspace/thorium/tools/qualification/c5trim1/launch.py",
+    "bytes": 21579,
+    "sha256": "1f2744d49b583971216fb46b8844cb4a2759767b2c41c153752a02cfb2b5775d"
+  },
+  "cmpcheckLaunch": {
+    "path": "/workspace/scratch/c5native-source01/basis/launch.py",
+    "bytes": 19434,
+    "sha256": "171d3ad2802eed06678b58263ed858894d8573162bc4149a224d574e128a7bb5"
+  },
+  "functions": [
+    {
+      "function": "subreaper",
+      "literalSha256": "df30e651dc8ae656bd97885732c81e75ef77a2bce7c7b504dbb4ead852fdee47",
+      "cmpNativePrepExact": true,
+      "qualifiedC5Exact": true
+    },
+    {
+      "function": "identity",
+      "literalSha256": "32d8b8597139a2e5a8dd0697d5ecb77f8af22e2211f1fd587c585ea01c0c8c8a",
+      "cmpNativePrepExact": true,
+      "qualifiedC5Exact": true
+    },
+    {
+      "function": "own_all_children",
+      "literalSha256": "e148e2a5dd0e371289e0ff110fa9a32065739793293ea36371035e1620b0fc9a",
+      "cmpNativePrepExact": true,
+      "qualifiedC5Exact": true
+    },
+    {
+      "function": "latch",
+      "literalSha256": "8d50aabccee71809675fe8e03b125a3a9bf7c84da67aaec366754ab97897b6c0",
+      "cmpNativePrepExact": true,
+      "qualifiedC5Exact": true
+    },
+    {
+      "function": "verify_runtime",
+      "literalSha256": "693cd4d6c4a28e8e4e4cfdb328206fbde9a9d19e4d1883f5fdf6b99df1529950",
+      "cmpNativePrepExact": true,
+      "qualifiedC5Exact": false
+    }
+  ],
+  "unchangedRuntimeSha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d",
+  "readSourceAllocation": {
+    "path": "/workspace/origo/studies/p2-thorium/reviews/c5-current-native02-source-allocation.md",
+    "sha256": "c9d760146f5403a7957719f3307aaaf54aede88fa6c3ab36ae00b30265658034"
+  },
+  "controllingPlan02Sha256": "2800a72220f52b31f745839d46109f46c8ced36330c164671f9a3707f3ec71a5",
+  "independentPlanReviewSha256": "6bb3e7ea65f6106ea31ae1950f969d96f93e6811dbba68fa3d52204fa9f88590",
+  "waitOrTimerProtocolReimplemented": false,
+  "actualCopyOrNativeOrSourceImportExecuted": false,
+  "scope": "Source functions/delta identities only; future exact phase authority/result/resource/admission remain separate.",
+  "normalTailMechanism": "Original C5/cmpcheck normal O+4T+8MiB, compact64KiB receipt/fsync/summary; extra SELF record only on failed path.",
+  "deltaScope": [
+    "phase-specific source/input/output validation",
+    "explicit four-variable environment/PATH and private capture umask",
+    "strict single-link realpath members",
+    "heap450",
+    "one copy or one Atom leaf",
+    "failed SELF/interval retention; wait ownership body unchanged"
+  ],
+  "newPathResolution": "Pinned Node bin precedes /usr/bin:/bin; ps AND sysctl absent in Node bin before/after and in original pre-start observation; /usr/bin/ps remains exact sealed guard-query binary. Current DATA absence alone is not source admission.",
+  "source02Correction": {
+    "originalPacketSealSha256": "0f8cb92ae17a0d440667815c99f372124c29c14c86a37ee2a380f2ce9648a70a",
+    "preservedOriginal20Files": "/workspace/scratch/c5native-source02/before",
+    "originalFullReview": {
+      "path": "/workspace/scratch/c5native-source01-independent-review.md",
+      "sha256": "f68250774416f731dca2dee06d12ef27711eb4d7620d8125315f3210963891c6"
+    },
+    "findings": [
+      "C5N-IR1",
+      "C5N-IR2",
+      "C5N-IR3"
+    ],
+    "scope": "Complete guard+leaf stdout framing; copy startup -I-S-B and assertions; exact earlier PATH sysctl absence in both offers and pre-start/member prepost. Unrun."
+  }
+}

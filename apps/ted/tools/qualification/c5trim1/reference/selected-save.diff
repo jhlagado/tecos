@@ -1,0 +1,91 @@
+--- a/editor-save.asm
++++ b/editor-save.asm
+@@ -5 +5 @@
+-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
++;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
+@@ -11,2 +11,11 @@
+-            XOR  A
+-            LD   (SAVSTA),A
++            CALL SAVROLDO
++            LD   A,(FLAGS)
++            RLCA
++            JR   NC,SAVWORK
++            CALL SAVCOPSE
++            CALL SAVREQAB
++            JR   NC,SAVWORK
++            LD   A,' '
++            LD   (FCB+1),A
++            JR   SAVCON
++SAVWORK:
+@@ -29 +38,2 @@
+-            JR   Z,SAVCREFA
++            LD   A,STASAVCR
++            JR   Z,SAVEFAIL
+@@ -33 +43,2 @@
+-            JR   C,SAVWRIFA
++            LD   A,STASAVWR
++            JR   C,SAVEFAIL
+@@ -37 +48,2 @@
+-            JR   Z,SAVCLOFA
++            LD   A,STASAVCL
++            JR   Z,SAVEFAIL
+@@ -75,3 +87,3 @@
+-            XOR  A
+-            LD   (SAVSTA),A
+-            LD   A,(FLAGS)
++            CALL SAVROLDO
++            LD   HL,FLAGS
++            LD   A,(HL)
+@@ -79,17 +91,6 @@
+-            LD   (FLAGS),A
+-            LD   A,STASAV
+-            LD   (STATUS),A
+-            OR   A
+-            RET
+-; EditorSaveCreateFailure
+-SAVCREFA:
+-            LD   A,STASAVCR
+-            JR   SAVEFAIL
+-; EditorSaveWriteFailure
+-SAVWRIFA:
+-            LD   A,STASAVWR
+-            JR   SAVEFAIL
+-; EditorSaveCloseFailure
+-SAVCLOFA:
+-            LD   A,STASAVCL
+-            JR   SAVEFAIL
++            LD   (HL),A
++            INC  HL
++            LD   (HL),STASAV
++            CALL SESSAV
++            OR   A
++            RET
+@@ -142,7 +143,2 @@
+-            INC  A
+-            JR   Z,SAVABS
+-            SCF
+-            RET
+-; EditorSaveAbsent
+-SAVABS:
+-            XOR  A
++            ADD  A,1
++            CCF
+@@ -168 +164 @@
+-            LD   HL,128
++            EX   DE,HL
+@@ -179,8 +174,0 @@
+-            PUSH HL
+-            LD   H,B
+-            LD   L,C
+-            LD   DE,(SCRATCHC)
+-            OR   A
+-            SBC  HL,DE
+-            POP  HL
+-            JR   C,SAVSTARE
+@@ -189,0 +178,6 @@
++            LD   A,B
++            OR   A
++            JR   NZ,SAVDIR
++            BIT  7,C
++            JR   Z,SAVSTARE
++SAVDIR:

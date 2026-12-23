@@ -1,0 +1,156 @@
+{
+  "kind": "thorium-owner-file-map-v1",
+  "state": "PROSPECTIVE_NAMESPACE_MAP_NOT_AN_EXECUTED_COORDINATE_WITNESS",
+  "referenceInputsSha256": "adf92c9478321c99253877397fa635e1d374d39f72f67b82856151477e8ffa7c",
+  "referenceCurrentCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+  "currentSourceHashesMustBeReboundAfterReviewedGrammarPatch": true,
+  "maps": {
+    "tas": {
+      "ARITH.ASM": [
+        "arith.asm"
+      ],
+      "COND.ASM": [
+        "cond.asm"
+      ],
+      "DATA.ASM": [
+        "data.asm"
+      ],
+      "DEBUG.ASM": [
+        "debug.asm"
+      ],
+      "DIRS.ASM": [
+        "dirs.asm"
+      ],
+      "DRV.ASM": [
+        "drv.asm"
+      ],
+      "ENCODE.ASM": [
+        "encode.asm"
+      ],
+      "EQUS.ASM": [
+        "equs.asm"
+      ],
+      "ERR.ASM": [
+        "err.asm"
+      ],
+      "EXPR.ASM": [
+        "expr.asm"
+      ],
+      "FITS.ASM": [
+        "fits.asm"
+      ],
+      "LEX.ASM": [
+        "lex.asm"
+      ],
+      "MAIN.ASM": [
+        "main.asm"
+      ],
+      "MSG.ASM": [
+        "msg.asm"
+      ],
+      "OPERAND.ASM": [
+        "operand.asm"
+      ],
+      "OUT.ASM": [
+        "out.asm"
+      ],
+      "SRC.ASM": [
+        "src.asm"
+      ],
+      "STMT.ASM": [
+        "stmt.asm"
+      ],
+      "SYM.ASM": [
+        "sym.asm"
+      ],
+      "TABLE.ASM": [
+        "table.asm"
+      ],
+      "TAS.ASM": [
+        "tas.asm"
+      ],
+      "WIN.ASM": [
+        "win.asm"
+      ]
+    },
+    "ted": {
+      "abi.inc": [
+        "abi.inc"
+      ],
+      "editor-bdos.asm": [
+        "bdos.asm"
+      ],
+      "editor-buffer.asm": [
+        "buffer.asm"
+      ],
+      "editor-command.asm": [
+        "command.asm"
+      ],
+      "editor-data.asm": [
+        "data.asm"
+      ],
+      "editor-document.asm": [
+        "document.asm"
+      ],
+      "editor-layout.asm": [
+        "layout.asm"
+      ],
+      "editor-load.asm": [
+        "load.asm"
+      ],
+      "editor-main.asm": [
+        "main.asm"
+      ],
+      "editor-memory.asm": [
+        "memory.asm"
+      ],
+      "editor-navigation.asm": [
+        "navigate.asm"
+      ],
+      "editor-project.asm": [
+        "project.asm",
+        "prjbuild.asm",
+        "prjfiles.asm"
+      ],
+      "editor-prologue.asm": [
+        "prologue.asm"
+      ],
+      "editor-replace.asm": [
+        "replace.asm"
+      ],
+      "editor-save.asm": [
+        "save.asm"
+      ],
+      "editor-screen.asm": [
+        "screen.asm"
+      ],
+      "editor-search.asm": [
+        "search.asm"
+      ],
+      "editor-session.asm": [
+        "session.asm"
+      ],
+      "editor-start-place.asm": [
+        "startplc.asm"
+      ],
+      "editor-start-project.asm": [
+        "startprj.asm"
+      ],
+      "editor-start-promote.asm": [
+        "startpro.asm"
+      ],
+      "editor-start-session.asm": [
+        "startses.asm"
+      ],
+      "editor-start.asm": [
+        "start.asm"
+      ],
+      "editor-terminal.asm": [
+        "terminal.asm"
+      ],
+      "editor.asm": [
+        "ted.asm"
+      ]
+    }
+  }
+}

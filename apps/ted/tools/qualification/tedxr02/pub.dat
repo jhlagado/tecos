@@ -1,0 +1,1274 @@
+{
+  "kind": "TED_XR02_PUBLIC_REFERENCE_SOURCE_COMPONENT",
+  "sourceAllocation": "P3 tedpub01 / local Origo121a8d49 root reported",
+  "publicWorkflowSourceAuthored": true,
+  "predicateSourceAuthored": true,
+  "observerSourceAuthored": true,
+  "runtimeAuthority": false,
+  "subjectExecuted": false,
+  "prepared": false,
+  "actualReferencePositivePassed": false,
+  "actualLoadedComObserved": false,
+  "actualBaselineCompilerRun": false,
+  "candidateSha256": null,
+  "fixtureQualified": false,
+  "nativeComplete": false,
+  "completeImplementation": false,
+  "workerIntegrated": false,
+  "commandAuthored": false,
+  "clockBridgeImplemented": false,
+  "controlsAuthored": false,
+  "controlsRun": false,
+  "sourceMembers": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/pubobs.mjs",
+      "bytes": 13738,
+      "sha256": "79b802dc436149a7a84b0f7f44a394e98a3900f45b8f52ebc93ca2dd0f4aaebe",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/pubend.mjs",
+      "bytes": 6538,
+      "sha256": "06ead1cdeba232d3b081a49e22676cdf7bd84ccdb8dae317f5086f76b3467800",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/public.mjs",
+      "bytes": 26336,
+      "sha256": "9073f1c8725b53fafbc025388dc496e5af17ed6d1296839440a69dfb9fe390d2",
+      "mode": "0o644"
+    }
+  ],
+  "sourceSizeEnvelopes": {
+    "pubobs.mjs": 32768,
+    "pubend.mjs": 32768,
+    "public.mjs": 65536,
+    "pub.dat": 131072
+  },
+  "moduleExports": {
+    "pubend.mjs": [
+      "PUBLIC_SYMBOLS",
+      "requirePublicSymbols",
+      "publicEndCandidate",
+      "assertPublicEnd"
+    ],
+    "pubobs.mjs": [
+      "installPublicObserver"
+    ],
+    "public.mjs": [
+      "PUBLIC_INPUTS",
+      "PUBLIC_FILES",
+      "createPublicPositive"
+    ]
+  },
+  "current22Foundations": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/basis.dat",
+      "bytes": 14899,
+      "sha256": "75cff2a67e35b9f77c6d41b38106f30f095b3b2a2cfa99544c402bdc0c82cee6",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/bcap.dat",
+      "bytes": 7783,
+      "sha256": "3dd1b93e98f5af64fb89f20c2d0de90829ff59f3a2d7fc6e4a02418ae26a68ba",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/card.dat",
+      "bytes": 13663,
+      "sha256": "49ef9779051daebc48f3cb6425700b38a6cef9090b1bd863c642bbdc7db4ff4b",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+      "bytes": 21492,
+      "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/collect.mjs",
+      "bytes": 19401,
+      "sha256": "b2ba488856e3b15e84da0ee1e5bfac5bbaf24ba121b91830548ce01b9318090f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/copy.py",
+      "bytes": 25460,
+      "sha256": "a03a95d81f96ab4f542eb59c6cb2a2fec09a876d2d2450f8fb7523e721d16aec",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/files.dat",
+      "bytes": 251168,
+      "sha256": "94abf952ac9851bb7fbfe502b475c3a9d51414d701d17088635497db19ab7e72",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/leas.dat",
+      "bytes": 14090,
+      "sha256": "d90338bf11fdfa1075f6f37e38b54c447d09da8b01ab5ee45067f4a99aa75c23",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+      "bytes": 18661,
+      "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/mon.dat",
+      "bytes": 10288,
+      "sha256": "9042ed7af8296b62af86781b520d9058d0fd0511cf8dfac13014b17371909a52",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+      "bytes": 17667,
+      "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/observe.mjs",
+      "bytes": 12127,
+      "sha256": "8638cbd64392ccaf57d7d3149cb12270ff00eb82a133216df80526d81aeafc7c",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/overlay.dat",
+      "bytes": 2764,
+      "sha256": "c15e1346b6e0af552905c2e34f5b8a959bcea6b2e5d2187a6a717067b5cb5252",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/overlay.mjs",
+      "bytes": 1015,
+      "sha256": "32ba2e2604765d12234bb5053ccbd9804215ecf061da9a73a9f2bf6c4822f46c",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/pcopy.dat",
+      "bytes": 412339,
+      "sha256": "5ef1def3444234f90570f01b8d79e0d84c3a6a792d2f6b4546d0652bb06b6178",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/readme.md",
+      "bytes": 2361,
+      "sha256": "578a3fb234b8b93d932e64792f243e284657e11fc93bd235a847a3cd0a5c5ec3",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/recipe.dat",
+      "bytes": 172399,
+      "sha256": "2533725a6243ca1ff6e93ea0657a239c939014fa94c129857cc7e2b8943020ed",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/rel.dat",
+      "bytes": 8718,
+      "sha256": "7202455d0fd79fbd26d937afa06ad4b277514f80d1c5096514e3d6e2b4ce0aeb",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/runner.dat",
+      "bytes": 53395,
+      "sha256": "52ae5750403c7a19778508bbe821be1c10138c8df531f507c5d1c2ad81ba1a78",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/runtime.dat",
+      "bytes": 426453,
+      "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/source.dat",
+      "bytes": 430355,
+      "sha256": "5274dc04dd2225c301f907567189c53cbe12b575dc08d2a9a06b57a75d984012",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/specimen.dat",
+      "bytes": 49729,
+      "sha256": "651edc9f4b2b8dcf01041956d561520a764f045f043e59a39962981c24565bb2",
+      "mode": "0o644"
+    }
+  ],
+  "originalProposalFrame": {
+    "path": "/workspace/scratch/tedxr02-source07-plan/plan.md",
+    "bytes": 12195,
+    "sha256": "05028264ea3c4137f4fc052df0939f88b5e0b3e220da7ad2b8e3ad3831d02c29",
+    "mode": "0o644"
+  },
+  "originalProposalDescriptor": {
+    "path": "/workspace/scratch/tedxr02-source07-plan/plan.dat",
+    "bytes": 14599,
+    "sha256": "941eb811709aba94c378eaa7b7950d01e5dd0228d9ba534fd2e3f3438b6c7558",
+    "mode": "0o644"
+  },
+  "currentVsOriginalFrame": [
+    {
+      "name": "basis.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/basis.dat",
+        "bytes": 14899,
+        "sha256": "75cff2a67e35b9f77c6d41b38106f30f095b3b2a2cfa99544c402bdc0c82cee6",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/basis.dat",
+        "bytes": 14899,
+        "sha256": "75cff2a67e35b9f77c6d41b38106f30f095b3b2a2cfa99544c402bdc0c82cee6",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "bcap.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/bcap.dat",
+        "bytes": 7783,
+        "sha256": "3dd1b93e98f5af64fb89f20c2d0de90829ff59f3a2d7fc6e4a02418ae26a68ba",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/bcap.dat",
+        "bytes": 7783,
+        "sha256": "3dd1b93e98f5af64fb89f20c2d0de90829ff59f3a2d7fc6e4a02418ae26a68ba",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "card.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/card.dat",
+        "bytes": 10982,
+        "sha256": "50f554f739bd8c0ca2248c9320e56fcd84cba9170315c91adfb9a021d8a0b834",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/card.dat",
+        "bytes": 13663,
+        "sha256": "49ef9779051daebc48f3cb6425700b38a6cef9090b1bd863c642bbdc7db4ff4b",
+        "mode": "0o644"
+      },
+      "same": false,
+      "historicalOnlyNotCurrentSeal": true
+    },
+    {
+      "name": "cards.mjs",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+        "bytes": 21492,
+        "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+        "bytes": 21492,
+        "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "collect.mjs",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/collect.mjs",
+        "bytes": 19401,
+        "sha256": "b2ba488856e3b15e84da0ee1e5bfac5bbaf24ba121b91830548ce01b9318090f",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/collect.mjs",
+        "bytes": 19401,
+        "sha256": "b2ba488856e3b15e84da0ee1e5bfac5bbaf24ba121b91830548ce01b9318090f",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "copy.py",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/copy.py",
+        "bytes": 25460,
+        "sha256": "a03a95d81f96ab4f542eb59c6cb2a2fec09a876d2d2450f8fb7523e721d16aec",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/copy.py",
+        "bytes": 25460,
+        "sha256": "a03a95d81f96ab4f542eb59c6cb2a2fec09a876d2d2450f8fb7523e721d16aec",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "files.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/files.dat",
+        "bytes": 251168,
+        "sha256": "94abf952ac9851bb7fbfe502b475c3a9d51414d701d17088635497db19ab7e72",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/files.dat",
+        "bytes": 251168,
+        "sha256": "94abf952ac9851bb7fbfe502b475c3a9d51414d701d17088635497db19ab7e72",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "leas.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/leas.dat",
+        "bytes": 10473,
+        "sha256": "aee07257f1608033b6eef1a3a7a7b37e6799b8f32024637269ddbdcf0acc4db1",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/leas.dat",
+        "bytes": 14090,
+        "sha256": "d90338bf11fdfa1075f6f37e38b54c447d09da8b01ab5ee45067f4a99aa75c23",
+        "mode": "0o644"
+      },
+      "same": false,
+      "historicalOnlyNotCurrentSeal": true
+    },
+    {
+      "name": "lease.mjs",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+        "bytes": 17663,
+        "sha256": "585a493f3b420c73159ef8487525bdcb32717537f481e19e8ae663cc0312247e",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+        "bytes": 18661,
+        "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+        "mode": "0o644"
+      },
+      "same": false,
+      "historicalOnlyNotCurrentSeal": true
+    },
+    {
+      "name": "mon.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/mon.dat",
+        "bytes": 10288,
+        "sha256": "9042ed7af8296b62af86781b520d9058d0fd0511cf8dfac13014b17371909a52",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/mon.dat",
+        "bytes": 10288,
+        "sha256": "9042ed7af8296b62af86781b520d9058d0fd0511cf8dfac13014b17371909a52",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "monitor.mjs",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+        "bytes": 17667,
+        "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+        "bytes": 17667,
+        "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "observe.mjs",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/observe.mjs",
+        "bytes": 12127,
+        "sha256": "8638cbd64392ccaf57d7d3149cb12270ff00eb82a133216df80526d81aeafc7c",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/observe.mjs",
+        "bytes": 12127,
+        "sha256": "8638cbd64392ccaf57d7d3149cb12270ff00eb82a133216df80526d81aeafc7c",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "overlay.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/overlay.dat",
+        "bytes": 2764,
+        "sha256": "c15e1346b6e0af552905c2e34f5b8a959bcea6b2e5d2187a6a717067b5cb5252",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/overlay.dat",
+        "bytes": 2764,
+        "sha256": "c15e1346b6e0af552905c2e34f5b8a959bcea6b2e5d2187a6a717067b5cb5252",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "overlay.mjs",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/overlay.mjs",
+        "bytes": 1015,
+        "sha256": "32ba2e2604765d12234bb5053ccbd9804215ecf061da9a73a9f2bf6c4822f46c",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/overlay.mjs",
+        "bytes": 1015,
+        "sha256": "32ba2e2604765d12234bb5053ccbd9804215ecf061da9a73a9f2bf6c4822f46c",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "pcopy.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/pcopy.dat",
+        "bytes": 412339,
+        "sha256": "5ef1def3444234f90570f01b8d79e0d84c3a6a792d2f6b4546d0652bb06b6178",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/pcopy.dat",
+        "bytes": 412339,
+        "sha256": "5ef1def3444234f90570f01b8d79e0d84c3a6a792d2f6b4546d0652bb06b6178",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "readme.md",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/readme.md",
+        "bytes": 2361,
+        "sha256": "578a3fb234b8b93d932e64792f243e284657e11fc93bd235a847a3cd0a5c5ec3",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/readme.md",
+        "bytes": 2361,
+        "sha256": "578a3fb234b8b93d932e64792f243e284657e11fc93bd235a847a3cd0a5c5ec3",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "recipe.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/recipe.dat",
+        "bytes": 172399,
+        "sha256": "2533725a6243ca1ff6e93ea0657a239c939014fa94c129857cc7e2b8943020ed",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/recipe.dat",
+        "bytes": 172399,
+        "sha256": "2533725a6243ca1ff6e93ea0657a239c939014fa94c129857cc7e2b8943020ed",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "rel.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/rel.dat",
+        "bytes": 6011,
+        "sha256": "71782aad750d4ca8aacfdb9d4109499bd70fe6854692e4f68e53c92006b8a04d",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/rel.dat",
+        "bytes": 8718,
+        "sha256": "7202455d0fd79fbd26d937afa06ad4b277514f80d1c5096514e3d6e2b4ce0aeb",
+        "mode": "0o644"
+      },
+      "same": false,
+      "historicalOnlyNotCurrentSeal": true
+    },
+    {
+      "name": "runner.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/runner.dat",
+        "bytes": 53395,
+        "sha256": "52ae5750403c7a19778508bbe821be1c10138c8df531f507c5d1c2ad81ba1a78",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/runner.dat",
+        "bytes": 53395,
+        "sha256": "52ae5750403c7a19778508bbe821be1c10138c8df531f507c5d1c2ad81ba1a78",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "runtime.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/runtime.dat",
+        "bytes": 426453,
+        "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/runtime.dat",
+        "bytes": 426453,
+        "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "source.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/source.dat",
+        "bytes": 430355,
+        "sha256": "5274dc04dd2225c301f907567189c53cbe12b575dc08d2a9a06b57a75d984012",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/source.dat",
+        "bytes": 430355,
+        "sha256": "5274dc04dd2225c301f907567189c53cbe12b575dc08d2a9a06b57a75d984012",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    },
+    {
+      "name": "specimen.dat",
+      "originalProposal": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/specimen.dat",
+        "bytes": 49729,
+        "sha256": "651edc9f4b2b8dcf01041956d561520a764f045f043e59a39962981c24565bb2",
+        "mode": "0o644"
+      },
+      "current": {
+        "path": "/workspace/thorium/tools/qualification/tedxr02/specimen.dat",
+        "bytes": 49729,
+        "sha256": "651edc9f4b2b8dcf01041956d561520a764f045f043e59a39962981c24565bb2",
+        "mode": "0o644"
+      },
+      "same": true,
+      "historicalOnlyNotCurrentSeal": false
+    }
+  ],
+  "sourceAdmissions": [
+    {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedpub01.md",
+      "bytes": 4203,
+      "sha256": "21f4edb503f95efcc19833ab2c607b214e8db138fceb37e8422f4c93949bcc78",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedrel02.md",
+      "bytes": 1653,
+      "sha256": "338591d03d1afe02edf43944deb816ac5e8b0709b7bf17df03f17298919f6b90",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/origo/studies/p3-tec-os/evidence/tedpub01/review.md",
+      "bytes": 18030,
+      "sha256": "d1c0bfcae49cdd91d9bf0329ecc2a3702e29d89815b008f4c70bcfaf5a58552f",
+      "mode": "0o600"
+    }
+  ],
+  "runtimeBinding": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/runtime.dat",
+    "bytes": 426453,
+    "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d",
+    "mode": "0o644"
+  },
+  "sourceRecipe": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/recipe.dat",
+    "bytes": 172399,
+    "sha256": "2533725a6243ca1ff6e93ea0657a239c939014fa94c129857cc7e2b8943020ed",
+    "mode": "0o644"
+  },
+  "hostAndProviderPreparationStillRequired": true,
+  "providerArchive": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-model/tool-closure.tar.gz",
+    "bytes": 7792488,
+    "mode": "0o600",
+    "sha256": "4ca748f7c5e96c20b326ba7dbd645938153172314d2ed5a79dd333ae51a87f76"
+  },
+  "requiredProviderRows": [
+    {
+      "path": "machine/format/format.json",
+      "bytes": 2040,
+      "sha256": "750b89bb503ebcb48019806c653304ce7d86105549aece408386fbe53d77f116",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/host/machine.mjs",
+      "bytes": 24858,
+      "sha256": "04e66b084d6c398a127f4906d403ffe028817fbf0452cb07a8503de8cc9262d8",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js",
+      "bytes": 13557,
+      "sha256": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/bytes.mjs",
+      "bytes": 532,
+      "sha256": "a6a3f0c9d4ff5441f61bffc03264cb1bc7d4097a418bb7531491df57aad17687",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/container.mjs",
+      "bytes": 10855,
+      "sha256": "0f86a39cfee6697a18e427d55ec4f25817d4209affcca7350c7540e480510d54",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/cpmfs.mjs",
+      "bytes": 10639,
+      "sha256": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/format.mjs",
+      "bytes": 2224,
+      "sha256": "56a1192b2e169f72fd8cc218b4183cf83de1da1b384ea20becad361ce64a28b8",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    }
+  ],
+  "full924Manifest": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/files.dat",
+    "bytes": 251168,
+    "sha256": "94abf952ac9851bb7fbfe502b475c3a9d51414d701d17088635497db19ab7e72",
+    "mode": "0o644"
+  },
+  "providerDirectoryMode": 448,
+  "providerRegularMode": 384,
+  "providerBaseFiles": 924,
+  "providerBaseBytes": 52981257,
+  "providerBaseDirectories": 115,
+  "actualProviderCopied": false,
+  "compilerImportedByPublicModule": false,
+  "nativeReferenceInputs": {
+    "com": {
+      "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-trim1-readiness01/expected/TED.COM",
+      "bytes": 11925,
+      "sha256": "6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f",
+      "mode": "0o600"
+    },
+    "rawSym": {
+      "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-trim1-readiness01/expected/TED.sym",
+      "bytes": 14068,
+      "sha256": "62d05ca45d0c649c033b57de43bd1dce1196e7a15af9d40dea03158f7a8c4c94",
+      "mode": "0o600"
+    },
+    "fixtureJson": {
+      "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-trim1-readiness01/expected/ted-native.json",
+      "bytes": 47660,
+      "sha256": "67c304d3faa6a69a315a131f6cbcab6c21adaa014f1c22f70cd1ebc669ce6a6e",
+      "mode": "0o600"
+    },
+    "ledgerJson": {
+      "path": "/workspace/thorium/ted/src/editor-symbols.json",
+      "bytes": 22424,
+      "sha256": "b22476c160018bd53235e57186b03cc2f5b1674608330a8cf400da492d10cecc",
+      "mode": "0o600"
+    },
+    "sourceJson": {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/source.dat",
+      "bytes": 430355,
+      "sha256": "5274dc04dd2225c301f907567189c53cbe12b575dc08d2a9a06b57a75d984012",
+      "mode": "0o644"
+    },
+    "firmwareD8Gzip": {
+      "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-repro/native/tecos.d8.json.gz",
+      "bytes": 164202,
+      "sha256": "d01805d464b9af1057bf3043abfe3a5668a54c2ee04f3de7bde6ff6fabcf916a",
+      "mode": "0o600"
+    },
+    "rom": {
+      "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-repro/native/tecos.rom",
+      "bytes": 16384,
+      "sha256": "a3dd9ee9763d94efff6b7a93a2cc8f9d7300f04a3e57f5cd0a5f24868f8ed6bb",
+      "mode": "0o600"
+    }
+  },
+  "baselineDataContract": {
+    "orderedRawRows": 1021,
+    "rawCrlfAndFinal1APreserved": true,
+    "ledgerAliases": 589,
+    "fixedStorage": 240,
+    "fixtureAliases": 589,
+    "fixtureUnaliasedRawNames": 432,
+    "exactCurrentStoredAliasSpellingRetained": true,
+    "currentCompilerExecutionInferred": false,
+    "baselineReproductionBeforeCandidateUseStillRequired": true
+  },
+  "publicPhases": [
+    {
+      "id": "old-type",
+      "latin1": "TYPE A:KEEP.TXT\r",
+      "hex": "5459504520413a4b4545502e5458540d",
+      "bytes": 16
+    },
+    {
+      "id": "load",
+      "latin1": "TED KEEP.TXT\r",
+      "hex": "544544204b4545502e5458540d",
+      "bytes": 13
+    },
+    {
+      "id": "edit",
+      "latin1": "NEW EDITOR TEXT",
+      "hex": "4e455720454449544f522054455854",
+      "bytes": 15
+    },
+    {
+      "id": "save",
+      "latin1": "\u0013",
+      "hex": "13",
+      "bytes": 1
+    },
+    {
+      "id": "quit",
+      "latin1": "\u0011",
+      "hex": "11",
+      "bytes": 1
+    },
+    {
+      "id": "dir",
+      "latin1": "DIR A:\r",
+      "hex": "44495220413a0d",
+      "bytes": 7
+    },
+    {
+      "id": "new-type",
+      "latin1": "TYPE A:KEEP.TXT\r",
+      "hex": "5459504520413a4b4545502e5458540d",
+      "bytes": 16
+    },
+    {
+      "id": "reopen",
+      "latin1": "TED A:KEEP.TXT\r",
+      "hex": "54454420413a4b4545502e5458540d",
+      "bytes": 15
+    },
+    {
+      "id": "final-quit",
+      "latin1": "\u0011",
+      "hex": "11",
+      "bytes": 1
+    }
+  ],
+  "totalPublicKeyBytes": 85,
+  "actualLoadedImageEntriesRequired": 2,
+  "exactEnding": {
+    "proposedClassification": "UNRETURNED_CCP_CONSOLE_CONTINUATION",
+    "symbolValues": {
+      "BENTRY": 59189,
+      "CINLP": 52131,
+      "CINRX": 52141,
+      "CINWE": 52138,
+      "CMDBUF": 48437,
+      "CMDLEN": 48438,
+      "CMDTXT": 48439,
+      "CONMOD": 48324,
+      "CSTKTOP": 48758,
+      "CSTRX": 52044,
+      "CURDRV": 48773,
+      "DEFDRV": 48774,
+      "ERRMODE": 48760,
+      "FNLINE": 59426,
+      "GETCHAR": 62794,
+      "HFLAG": 48771,
+      "LINCNT": 48770,
+      "LINLOOP": 59449,
+      "LINMAX": 48769,
+      "LINPTR": 48767,
+      "MLGOT": 56754,
+      "OLDSP": 48758,
+      "PARAM": 48761,
+      "PENDING": 48765,
+      "RETWORD": 59281,
+      "RXFULL": 49125,
+      "STKTOP": 48896,
+      "STPOS": 48995,
+      "USERNO": 48779,
+      "BCONIN": 52061,
+      "BIOSBAS": 49163,
+      "CINME": 52085,
+      "CINMX": 52082,
+      "CSTGOT": 52041,
+      "CSTMX": 52020,
+      "CSTMXE": 52023,
+      "KBDELIV": 52453,
+      "KBPOLL": 52308,
+      "RAMBIOS": 48896
+    },
+    "currentPc": 52131,
+    "currentSp": 48894,
+    "currentStackReturnWord": 59452,
+    "pendingService": 10,
+    "pendingParameter": 48437,
+    "pendingEntrySp": 48756,
+    "pendingReturnPc": 56754,
+    "callsitePc": 56751,
+    "callsiteBytes": "cd0500",
+    "linloopBytes": "cd4af5",
+    "cinloopBytes": "db00db030738f9",
+    "ramBioCin": 48905,
+    "romBioCin": 49172,
+    "bioCinBytes": "c35dcb",
+    "bioCinTarget": 52061,
+    "pendingRecordEqualsLastByContentAndId": true,
+    "newRealFnlineEntryObserverRequired": true,
+    "existingMonitorHasNoFnlineFunctionEntryField": true,
+    "allEarlierCallsActuallyMatched": true,
+    "afterKeyIdleCycles": 10834,
+    "bootHasNoPriorKeyIdleClaim": true,
+    "noClockAdvanceOrInputClear": true,
+    "notFixtureLease": true,
+    "differentPredicateReviewRequired": false,
+    "frontAndQueuedAbsent": true,
+    "actualFnlineEntryNeedsNewBoundedStepObservation": false,
+    "realFnlineObservationSource": {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/pubobs.mjs",
+      "bytes": 13738,
+      "sha256": "79b802dc436149a7a84b0f7f44a394e98a3900f45b8f52ebc93ca2dd0f4aaebe",
+      "mode": "0o644"
+    },
+    "predicateDesignAdmittedBy": {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedpub01.md",
+      "bytes": 4203,
+      "sha256": "21f4edb503f95efcc19833ab2c607b214e8db138fceb37e8422f4c93949bcc78",
+      "mode": "0o600"
+    }
+  },
+  "lineState": {
+    "HFLAG": 255,
+    "STPOSMinimum": 128,
+    "CMDLEN": 0,
+    "LINCNT": 0,
+    "LINPTR": 48439,
+    "LINMAX": "equal positive CMDBUF maximum",
+    "PENDING": 0,
+    "RXFULL": 0,
+    "CONMOD": 0,
+    "user": 0,
+    "drive": 0,
+    "errorMode": 0
+  },
+  "newActualFnlineRecordSource": "pubobs pre-step at actual PC59426, same actual pending service10 id; no fictitious monitor.functionEntry field",
+  "ordinaryWarmRoute": "COMEXI then exact native ENTRY JP0, actual before/after PC/SP; no manufactured BDOS0 call",
+  "readinessInvalidation": "actual MAINLOOP, READBYTE and READBYTE-return MAINLOOP+3 clear readiness; actual REABYTLO sets post-flush readiness, no status-poll-only admission",
+  "completeSaveContract": {
+    "actualEntry": "COMSAV CALL SAVE with actual native frame",
+    "actualReturn": "real RET PC/SP to COMSAV+3 then actual JR COMCOM; native carry/status/flags retained",
+    "orderedBdos": [
+      "absent KEEP.$$$",
+      "absent KEEP.BAK",
+      "make22 KEEP.$$$",
+      "write21 exact128 NEW+OLD",
+      "close16 KEEP.$$$",
+      "rename23 KEEP to KEEP.BAK",
+      "rename23 temporary to KEEP",
+      "delete19 KEEP.BAK"
+    ],
+    "allFullCallsRetained": true,
+    "temporaryBackupAbsentAfterSaveAndFinal": true,
+    "physicalLogicalPayloadAndFullSafeTedAllocationPreserved": true,
+    "noSaveAsOrAutomaticDiscardConfirmation": true
+  },
+  "cardAccountUse": [
+    "attach",
+    "capture",
+    "cards",
+    "failureSnapshot"
+  ],
+  "protectionBeginFinishReleaseUsed": false,
+  "callbacks": {
+    "retain": "required future closed-worker synchronous sink(name, complete bytes), returns undefined only after its own complete durable/eof/hash operation; this packet implements no filesystem sink",
+    "retainedBuffersReadOnlyToCaller": true,
+    "artifactNameSetClosed": true,
+    "eachNameAttemptedAtMostOnce": true,
+    "fullAttemptReservationBeforeSink": true,
+    "failedBodiesRemainInFailureArtifactsMap": true,
+    "boundsRejectedPayloadNotSentToSink": true,
+    "noOverwriteOrRetryOfPartial": true,
+    "emit": "internal bounded complete JSONL row accumulation; no sampled/deduplicated native records",
+    "callerClosureAndRealMachineProviderSealingStillWorkerDuty": true
+  },
+  "outputRows": [
+    {
+      "name": "init.bin",
+      "maximumBytes": 3145728
+    },
+    {
+      "name": "loaded1.bin",
+      "maximumBytes": 11925
+    },
+    {
+      "name": "loaded2.bin",
+      "maximumBytes": 11925
+    },
+    {
+      "name": "pre.bin",
+      "maximumBytes": 3145728
+    },
+    {
+      "name": "saved.bin",
+      "maximumBytes": 3145728
+    },
+    {
+      "name": "quit1.bin",
+      "maximumBytes": 3145728
+    },
+    {
+      "name": "reop.bin",
+      "maximumBytes": 3145728
+    },
+    {
+      "name": "final.bin",
+      "maximumBytes": 3145728
+    },
+    {
+      "name": "console.bin",
+      "maximumBytes": 1000000
+    },
+    {
+      "name": "serial.bin",
+      "maximumBytes": 1000000
+    },
+    {
+      "name": "keys.bin",
+      "maximumBytes": 512
+    },
+    {
+      "name": "guest.dat",
+      "maximumBytes": 16000000
+    },
+    {
+      "name": "sd.dat",
+      "maximumBytes": 2000000
+    },
+    {
+      "name": "phase.dat",
+      "maximumBytes": 2000000
+    },
+    {
+      "name": "native.dat",
+      "maximumBytes": 512000
+    },
+    {
+      "name": "case.dat",
+      "maximumBytes": 16000000
+    },
+    {
+      "name": "facts.dat",
+      "maximumBytes": 128000
+    },
+    {
+      "name": "inputs.dat",
+      "maximumBytes": 2000000
+    },
+    {
+      "name": "failure.dat",
+      "maximumBytes": 65536
+    }
+  ],
+  "normalRequiredFiles": 18,
+  "failureFileOptionalOnNormal": true,
+  "maximumFilesIncludingFailure": 19,
+  "sumPerFileMaximaIncludingFailure": 59604266,
+  "guestAggregateOutputBytes": 64000000,
+  "traceBytes": 16000000,
+  "publicEventBytes": 2000000,
+  "wholeGuestCycles": 150000000,
+  "logicalSteps": 50000000,
+  "completeBdosCalls": 4096,
+  "keys": 512,
+  "committedWrites": 1024,
+  "firstFailure": {
+    "primaryExceptionRethrownIdentically": true,
+    "postStepActualEndpointLatched": true,
+    "subsequentUnderlyingStepAndQueueStopped": true,
+    "noCpuRestoreResetClockChangeOrInputClear": true,
+    "failedStreamPrefixRetained": true,
+    "actualQueuedKeyPrefixNotJustReceivedKeysRetained": true,
+    "allIncompleteAttemptsAndMissingActualCapturesRecorded": true,
+    "caseIsPendingReviewNotAcceptance": true,
+    "lateTailFailureGetsSeparateFailureRecordWithoutCaseOverwrite": true,
+    "failureSnapshotsMayFailSecondarily": true,
+    "resourceOrOutputExcessHoldsNoRetry": true,
+    "separateFailureRecordContainsCompletePrimaryError": true,
+    "completePrimaryErrorRecord": "failure.dat:firstFailure"
+  },
+  "wholeNormalFormula": "O+4*T+8MiB",
+  "wholeMiB": 600,
+  "effectiveHeapMiB": 64,
+  "maximumHeapMiB": 450,
+  "waitSeconds": 0,
+  "timeoutSeconds": 112,
+  "killAfterSeconds": 1,
+  "outerSeconds": 118,
+  "externalSeconds": 120,
+  "originalClockBridgeStillSeparate": true,
+  "fitUnknown": true,
+  "controls": [
+    {
+      "id": "PNP01",
+      "required": "initial boot prompt/no prior idle claim",
+      "run": false
+    },
+    {
+      "id": "PNP02",
+      "required": "fresh final prompt/real reception and idle",
+      "run": false
+    },
+    {
+      "id": "PNR01",
+      "required": "stale mark",
+      "run": false
+    },
+    {
+      "id": "PNR02",
+      "required": "embedded or non-line A>",
+      "run": false
+    },
+    {
+      "id": "PNR03",
+      "required": "wrong output-call PC",
+      "run": false
+    },
+    {
+      "id": "PNR04",
+      "required": "pending6 instead of10",
+      "run": false
+    },
+    {
+      "id": "PNR05",
+      "required": "wrong parameter",
+      "run": false
+    },
+    {
+      "id": "PNR06",
+      "required": "wrong caller returnPC",
+      "run": false
+    },
+    {
+      "id": "PNR07",
+      "required": "wrong caller SP/OLDSP",
+      "run": false
+    },
+    {
+      "id": "PNR08",
+      "required": "wrong current SP",
+      "run": false
+    },
+    {
+      "id": "PNR09",
+      "required": "wrong GETCHAR returnword",
+      "run": false
+    },
+    {
+      "id": "PNR10",
+      "required": "missing real FNLINE observation",
+      "run": false
+    },
+    {
+      "id": "PNR11",
+      "required": "changed BIOCIN vector",
+      "run": false
+    },
+    {
+      "id": "PNR12",
+      "required": "unmatched earlier call/warm transfer",
+      "run": false
+    },
+    {
+      "id": "PNR13",
+      "required": "pending-last-record mismatch",
+      "run": false
+    },
+    {
+      "id": "PNR14",
+      "required": "queued/unreceived key",
+      "run": false
+    },
+    {
+      "id": "PNR15",
+      "required": "wrong mode",
+      "run": false
+    },
+    {
+      "id": "PNR16",
+      "required": "wrong history/startup",
+      "run": false
+    },
+    {
+      "id": "PNR17",
+      "required": "typed buffer/count/pointer",
+      "run": false
+    },
+    {
+      "id": "PNR18",
+      "required": "missing symbol/fallback",
+      "run": false
+    },
+    {
+      "id": "PNR19",
+      "required": "short actual idle",
+      "run": false
+    },
+    {
+      "id": "PNR20",
+      "required": "unsafe CPU/NMI",
+      "run": false
+    },
+    {
+      "id": "PNR21",
+      "required": "observer first failure continuation",
+      "run": false
+    },
+    {
+      "id": "PNR22",
+      "required": "missing/changed actual load",
+      "run": false
+    },
+    {
+      "id": "PNR23",
+      "required": "incomplete real SAVE transaction",
+      "run": false
+    }
+  ],
+  "controlBodiesSeparatelyUnallocated": true,
+  "remaining": [
+    "different full source/provider/caller/retention review and root source disposition",
+    "actual Linux DATA preparation and accepted real provider/closure result",
+    "25 finite control bodies and separate reviewed actual controls allocation",
+    "bounded original-clock bridge and executable worker/outer/full-output/receipt/seal/offer source",
+    "separate complete command review and one explicit actual positive allocation",
+    "actual native baseline reproduction before candidate use; all standing qualification remains"
+  ],
+  "humanWritingGuide": {
+    "path": "/workspace/origo/method/skills/human-writing/SKILL.md",
+    "bytes": 33069,
+    "sha256": "f0b3d045db7699341a330f3fcbc3e34b7c6fddd08c906ba64eb6b30a3fe06739",
+    "mode": "0o600"
+  },
+  "commentGuide": {
+    "path": "/workspace/origo/method/skills/source-comments.md",
+    "bytes": 4018,
+    "sha256": "a11328ec3ceb7b36bb2dc7d94dcf6b38aa8b97bd412492b5bf1498b024c594d1",
+    "mode": "0o600"
+  },
+  "rootSolePublisherExecutor": true,
+  "historicalPredicateProposal": {
+    "proposedClassification": "UNRETURNED_CCP_CONSOLE_CONTINUATION",
+    "symbolValues": {
+      "BENTRY": 59189,
+      "CINLP": 52131,
+      "CINRX": 52141,
+      "CINWE": 52138,
+      "CMDBUF": 48437,
+      "CMDLEN": 48438,
+      "CMDTXT": 48439,
+      "CONMOD": 48324,
+      "CSTKTOP": 48758,
+      "CSTRX": 52044,
+      "CURDRV": 48773,
+      "DEFDRV": 48774,
+      "ERRMODE": 48760,
+      "FNLINE": 59426,
+      "GETCHAR": 62794,
+      "HFLAG": 48771,
+      "LINCNT": 48770,
+      "LINLOOP": 59449,
+      "LINMAX": 48769,
+      "LINPTR": 48767,
+      "MLGOT": 56754,
+      "OLDSP": 48758,
+      "PARAM": 48761,
+      "PENDING": 48765,
+      "RETWORD": 59281,
+      "RXFULL": 49125,
+      "STKTOP": 48896,
+      "STPOS": 48995,
+      "USERNO": 48779,
+      "BCONIN": 52061,
+      "BIOSBAS": 49163,
+      "CINME": 52085,
+      "CINMX": 52082,
+      "CSTGOT": 52041,
+      "CSTMX": 52020,
+      "CSTMXE": 52023,
+      "KBDELIV": 52453,
+      "KBPOLL": 52308,
+      "RAMBIOS": 48896
+    },
+    "currentPc": 52131,
+    "currentSp": 48894,
+    "currentStackReturnWord": 59452,
+    "pendingService": 10,
+    "pendingParameter": 48437,
+    "pendingEntrySp": 48756,
+    "pendingReturnPc": 56754,
+    "callsitePc": 56751,
+    "callsiteBytes": "cd0500",
+    "linloopBytes": "cd4af5",
+    "cinloopBytes": "db00db030738f9",
+    "ramBioCin": 48905,
+    "romBioCin": 49172,
+    "bioCinBytes": "c35dcb",
+    "bioCinTarget": 52061,
+    "pendingRecordEqualsLastByContentAndId": true,
+    "newRealFnlineEntryObserverRequired": true,
+    "existingMonitorHasNoFnlineFunctionEntryField": true,
+    "allEarlierCallsActuallyMatched": true,
+    "afterKeyIdleCycles": 10834,
+    "bootHasNoPriorKeyIdleClaim": true,
+    "noClockAdvanceOrInputClear": true,
+    "notFixtureLease": true,
+    "differentPredicateReviewRequired": true,
+    "frontAndQueuedAbsent": true
+  },
+  "predicateDesignAdmitted": true,
+  "implementedSourceAdmitted": false
+}

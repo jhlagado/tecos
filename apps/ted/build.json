@@ -1,0 +1,28 @@
+{
+  "format": "thorium-build-v1",
+  "recorded": "2026-11-01",
+  "edit": {
+    "repository": "~/projects/edit",
+    "commit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+    "clone": "upstream/edit, branch thorium"
+  },
+  "artifacts": {
+    "TAS.COM": {
+      "from": "jhlagado/tas f1e4dbcb3ae48b18b7d06dfd395d19cfa0612d8e, dist/TAS.COM",
+      "pinned": "built there; used here only to build TED",
+      "bytes": 10976,
+      "sha256": "3bd8a56974a0a9b87b028535eaed484d43d0df15729b340a95d0dfd2ef5ace61"
+    },
+    "TED.COM": {
+      "built": "tools/build-ted.sh",
+      "bytes": 13290,
+      "sha256": "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6"
+    }
+  },
+  "tecosAbi": {
+    "file": "ted/src/abi.inc",
+    "from": "Tecos ABI 6.0 definitions with TN_INFO and TN_ROW from e46fa3c (6.12)",
+    "sha256": "39d13686f71017f5577f5ab7a45be03fcecb9681a33c22c4a947d46a154c5cbd",
+    "note": "TED takes every ABI address and service number it uses by name from it; tools/build-ted.sh's TECOS_ABI builds against another"
+  }
+}

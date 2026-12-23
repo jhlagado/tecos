@@ -1,0 +1,149 @@
+{
+  "kind": "thorium-owner-job-v1",
+  "unit": "ted",
+  "side": "current",
+  "mode": "off",
+  "sourceCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+  "root": "/workspace/scratch/thorium-owner01/sources/ted-current",
+  "entry": "ted.asm",
+  "sourceFiles": [
+    {
+      "path": "abi.inc",
+      "bytes": 4777,
+      "sha256": "db235d68b927fc6a7729c4f7702a5e1f74edd25130249042b442fb2c23d965e0"
+    },
+    {
+      "path": "bdos.asm",
+      "bytes": 1008,
+      "sha256": "355f4246cf09a8678182bfefb0001124c5d2667c601a9853f0889b2ba2dd2269"
+    },
+    {
+      "path": "buffer.asm",
+      "bytes": 2443,
+      "sha256": "4d2efff014f49cf7dcef26db46565991ba62bef28a64317502d6a0b912d0a6b9"
+    },
+    {
+      "path": "command.asm",
+      "bytes": 2987,
+      "sha256": "da3e84f5568fc871f77eca06230cda7536cb10789e2a30b63f3afad384f66c85"
+    },
+    {
+      "path": "data.asm",
+      "bytes": 5193,
+      "sha256": "af7904bfd5b7da27ded69f2f4a029b931c25497689f56429c5c2ed137293bc92"
+    },
+    {
+      "path": "document.asm",
+      "bytes": 12483,
+      "sha256": "08f172e48fc51e32420370e5b368750ed643b03aa79fc903b640aaae552a7321"
+    },
+    {
+      "path": "layout.asm",
+      "bytes": 19319,
+      "sha256": "73d77af076647f34c736c3292f0f10213707c0a877897715282edfaf32be53c6"
+    },
+    {
+      "path": "load.asm",
+      "bytes": 2189,
+      "sha256": "323d545569268837c6482edeb151a9c29ef627ecfbcb14e35a0cc4e094a95ab4"
+    },
+    {
+      "path": "main.asm",
+      "bytes": 4611,
+      "sha256": "1cff9c217f080ffcc252ce42c601334f33da71a548c59850dce5898348fcdf65"
+    },
+    {
+      "path": "memory.asm",
+      "bytes": 12898,
+      "sha256": "3f267a97b6f099a748e40640f59177edac2760b13760186eaa5bd7d2f3fff3c9"
+    },
+    {
+      "path": "navigate.asm",
+      "bytes": 4769,
+      "sha256": "70f755016ff760973bc03416c112f0a289f61c115d98b4beefccec31ef31bab7"
+    },
+    {
+      "path": "prjbuild.asm",
+      "bytes": 14814,
+      "sha256": "3c14209eb0572fdb7affabdfa5a470ca80939858de7f56e6c706590ce1af5e84"
+    },
+    {
+      "path": "prjfiles.asm",
+      "bytes": 10624,
+      "sha256": "327241b215e158427641cafe9246bd6db3fa5c46e0a81c99232add09eb4e8d70"
+    },
+    {
+      "path": "project.asm",
+      "bytes": 108,
+      "sha256": "1ebac554a9c0ca9b4bb5dbbbcf1b869fcfe6545451122b4dea4e1f361ad804e4"
+    },
+    {
+      "path": "prologue.asm",
+      "bytes": 464,
+      "sha256": "bea2f114954fc03fea28405ce93fd96d41542f97b208106efa363f9b94756996"
+    },
+    {
+      "path": "replace.asm",
+      "bytes": 1288,
+      "sha256": "2fb7905ae2aadae315fc2ac4df3a2d719e5c8c49490c3c864c2329b73ec11a73"
+    },
+    {
+      "path": "save.asm",
+      "bytes": 4913,
+      "sha256": "17b948977e787a22a0ed6ff43eac2cd0fb2d128e3c68aa657d0dfbef4360c858"
+    },
+    {
+      "path": "screen.asm",
+      "bytes": 16077,
+      "sha256": "d468de21cfdf057858cdc7a52784f4e3033193f4bfb8ffb0761eb2540c34aeda"
+    },
+    {
+      "path": "search.asm",
+      "bytes": 3820,
+      "sha256": "6724cb0efd8acaa3fb54a39e2bfe36786662a08d838cf9528f8c791500f0e4f7"
+    },
+    {
+      "path": "session.asm",
+      "bytes": 1674,
+      "sha256": "90f0e6ebffe00d652769a3632bd9bf46fee938e2535abb3eec627cfe5673a9d4"
+    },
+    {
+      "path": "start.asm",
+      "bytes": 18977,
+      "sha256": "b44821f4e75afd29b83a93479fa86f1994e021328aee759a5f3b6d777418c743"
+    },
+    {
+      "path": "startplc.asm",
+      "bytes": 11147,
+      "sha256": "793cc4838f90ffc91884139c770adf86e262f99b798decc7d9c99099d5572e13"
+    },
+    {
+      "path": "startprj.asm",
+      "bytes": 18206,
+      "sha256": "a9f627c5bc2ccaad6ace77359d5c6d92a90d85d493ff31528a2b0cfab0506dcf"
+    },
+    {
+      "path": "startpro.asm",
+      "bytes": 9114,
+      "sha256": "ad1adfbe6465f13a767452b54ec02c88542e649c1e3344c3e6d3a3de62a446c7"
+    },
+    {
+      "path": "startses.asm",
+      "bytes": 6749,
+      "sha256": "cfa435dfb826dad67e2339d20922ed0a9baac6e65b8314102803633bc3ff0e89"
+    },
+    {
+      "path": "ted.asm",
+      "bytes": 605,
+      "sha256": "f9a23557c96160eb7e8c65e4259926306bd60e9c11d60d5eee7f9680ba83b276"
+    },
+    {
+      "path": "terminal.asm",
+      "bytes": 16864,
+      "sha256": "ff42987c85cf8cf15632b40adbac6f018b5890c27373ebc99d8776c0dd9dc014"
+    }
+  ],
+  "compilerSourceRoot": "/workspace/scratch/p2-compact-dependencies01/compiler",
+  "compilerRoot": "/workspace/scratch/thorium-owner01/compiler",
+  "output": "/workspace/scratch/thorium-owner01/results/ted-current-off"
+}

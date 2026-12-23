@@ -1,0 +1,370 @@
+{
+  "scope": "Fixed-size source completion witness publication and read-only cold verification; diagnostic explicit pins, not production session ownership or directory/controller/hardware qualification.",
+  "externalCrcTableBytes": 1024,
+  "binaryBytes": 15087,
+  "binarySha256": "e73eca1f24718ba9b29a8716ff5f47570f658360ff503617a79ad957c4372fb7",
+  "sources": {
+    "rprobe.asm": "b1dccb5bdffa92732606abd9fd3a8bcc2eb773b0b1d13952274a1e1deb6da737",
+    "rcparse.asm": "20fddd563df479203817cce3fa97f70e96bc9a991d051ea31195d5c3bfd0ece9",
+    "rcsource.asm": "266dec03747f4f547fcfecb1e15f4b1db7454381db74c49dfd192bf21bc6f1c1",
+    "rcrepair.asm": "cd26155f4d97b760fcbe242003763e606d0801b6d2ce09e2e80a5d6b44ed3259",
+    "jsprobe.asm": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31",
+    "jio.asm": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d2adaec570088fd71cf62ca120d920416c4b539ed0838550c4cf0f2eebc5c1e0",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "jwcold.asm": "f457a2d32643fea0fc201926cf47e29718c5c7170aa6db5476c257046c311a3e",
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "f8dbcc6354e52ea2777614bb80175d8c3b3fe2bdca38ac97e18b651c21031a0f",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "001656e89a9849e6c7a730f386c2adfca9f338930ed1cf6f464634869a786d72",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 37,
+  "rows": [
+    {
+      "case": "both deleted journals retain independently decoded current source completion/abort proof; repeat fresh-ROM recovery",
+      "abort": false,
+      "error": 0,
+      "result": 2,
+      "action": 0,
+      "cycles": 6536220,
+      "secondsAt4MHz": 1.634055,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "both deleted journals retain independently decoded current source completion/abort proof; repeat fresh-ROM recovery",
+      "abort": true,
+      "error": 0,
+      "result": 3,
+      "action": 0,
+      "cycles": 6536240,
+      "secondsAt4MHz": 1.63406,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "deletion completed before reported error remains cold-recoverable",
+      "target": "JFCB0",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 6237783,
+      "secondsAt4MHz": 1.55944575,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "deletion completed before reported error remains cold-recoverable",
+      "target": "JFCB1",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 6535083,
+      "secondsAt4MHz": 1.63377075,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "one checksum-damaged completion copy still permits exact-source verification after both journal deletions",
+      "name": "EDIT.WT0"
+    },
+    {
+      "case": "one checksum-damaged completion copy still permits exact-source verification after both journal deletions",
+      "name": "EDIT.WT1"
+    },
+    {
+      "case": "witness allocation/write/close failure after effects retains both complete journals",
+      "fn": 22,
+      "target": "JWFCB0",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 3934031,
+      "secondsAt4MHz": 0.98350775,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "witness allocation/write/close failure after effects retains both complete journals",
+      "fn": 22,
+      "target": "JWFCB1",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 4925125,
+      "secondsAt4MHz": 1.23128125,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "witness allocation/write/close failure after effects retains both complete journals",
+      "fn": 34,
+      "target": "JWFCB0",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 3965514,
+      "secondsAt4MHz": 0.9913785,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "witness allocation/write/close failure after effects retains both complete journals",
+      "fn": 34,
+      "target": "JWFCB1",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 4956687,
+      "secondsAt4MHz": 1.23917175,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "witness allocation/write/close failure after effects retains both complete journals",
+      "fn": 16,
+      "target": "JWFCB0",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 3935465,
+      "secondsAt4MHz": 0.98386625,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "witness allocation/write/close failure after effects retains both complete journals",
+      "fn": 16,
+      "target": "JWFCB1",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 4926559,
+      "secondsAt4MHz": 1.23163975,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "later source version accepts only immediate predecessor, preserves completed new copy on retry, and survives both deletions",
+      "error": 0,
+      "result": 2,
+      "action": 0,
+      "cycles": 4380196,
+      "secondsAt4MHz": 1.095049,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "foreign witness refused before creating mate or deleting journals",
+      "error": 7,
+      "result": 2,
+      "action": 0,
+      "cycles": 3752999,
+      "secondsAt4MHz": 0.93824975,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "completion witness never overwrites externally changed source; exact fresh physical CRC required"
+    },
+    {
+      "case": "compact witnesses require one actual 512-byte data-sector write per 128-byte copy",
+      "rootEvents": [
+        {
+          "copy": 0,
+          "lba": 2136,
+          "differingBytes": 512
+        },
+        {
+          "copy": 1,
+          "lba": 2140,
+          "differingBytes": 512
+        }
+      ],
+      "allocatedBeforeWitness": 16384
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "alternate",
+      "hit": true,
+      "lba": 2136,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "prefix",
+      "prefix": 0,
+      "hit": true,
+      "lba": 2136,
+      "classification": "old"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "prefix",
+      "prefix": 1,
+      "hit": true,
+      "lba": 2136,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "prefix",
+      "prefix": 73,
+      "hit": true,
+      "lba": 2136,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "prefix",
+      "prefix": 125,
+      "hit": true,
+      "lba": 2136,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "prefix",
+      "prefix": 512,
+      "hit": true,
+      "lba": 2136,
+      "classification": "new"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 0,
+      "mode": "damage",
+      "hit": true,
+      "lba": 2136,
+      "classification": "damaged"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "alternate",
+      "hit": true,
+      "lba": 2140,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "prefix",
+      "prefix": 0,
+      "hit": true,
+      "lba": 2140,
+      "classification": "old"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "prefix",
+      "prefix": 1,
+      "hit": true,
+      "lba": 2140,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "prefix",
+      "prefix": 73,
+      "hit": true,
+      "lba": 2140,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "prefix",
+      "prefix": 125,
+      "hit": true,
+      "lba": 2140,
+      "classification": "old/new mixture"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "prefix",
+      "prefix": 512,
+      "hit": true,
+      "lba": 2140,
+      "classification": "new"
+    },
+    {
+      "case": "actual witness-sector write cut never deletes either journal; two fresh-ROM source recoveries",
+      "copy": 1,
+      "mode": "damage",
+      "hit": true,
+      "lba": 2140,
+      "classification": "damaged"
+    },
+    {
+      "case": "whole completed directory-sector write removing last journal, before SD response, recovers from witnesses twice; no directory tearing claimed"
+    },
+    {
+      "case": "one absent witness copy still confirms exact completed source"
+    },
+    {
+      "case": "caller cannot adopt a completion record from another transaction sequence"
+    },
+    {
+      "case": "two valid but different sequence records after journal deletion refuse ambiguous completion"
+    },
+    {
+      "case": "actual full data area blocks witness publication but retains both journals and correct source",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 5943516,
+      "secondsAt4MHz": 1.485879,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "actual full directory refuses witness creation without deleting journals",
+      "error": 2,
+      "result": 2,
+      "action": 0,
+      "cycles": 11014082,
+      "secondsAt4MHz": 2.7535205,
+      "sourceRecordWriteAttempts": 0,
+      "journalRecordWriteAttempts": 0
+    },
+    {
+      "case": "65,537-byte completed source crosses 64 KiB and confirms exact physical padding from witnesses after both journal deletions",
+      "retire": {
+        "error": 0,
+        "result": 2,
+        "action": 0,
+        "cycles": 9964657,
+        "secondsAt4MHz": 2.49116425,
+        "sourceRecordWriteAttempts": 0,
+        "journalRecordWriteAttempts": 0
+      },
+      "cold": {
+        "error": 0,
+        "result": 0,
+        "action": 2,
+        "cycles": 49280822,
+        "secondsAt4MHz": 12.3202055,
+        "sourceRecordWriteAttempts": 0,
+        "journalRecordWriteAttempts": 0
+      }
+    }
+  ]
+}

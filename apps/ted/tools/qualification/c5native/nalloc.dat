@@ -1,0 +1,25 @@
+{
+  "kind": "C5_NATIVE01_ATOM_ALLOCATION",
+  "runtimeAuthority": false,
+  "offerSha256": "d06474fd37d5eff354c80e1bf6ab94c0bceb78b5ebf973a2551df7103274316a",
+  "launcherSha256": "2e3448818691db352029d1bfad4b2648f84181f109f8cd4660e641765d3b9bdf",
+  "sourceBasisCommit": "6241276c8bbb509d8b093b1959c2abd616353b7d",
+  "packetCommit": null,
+  "runtimePreflightSha256": null,
+  "budget": {
+    "wholeSeconds": 120,
+    "launcherAlarmSeconds": 118,
+    "timeoutSeconds": 112,
+    "killAfterSeconds": 1,
+    "sampledMB": 600,
+    "nodeHeapMB": 450,
+    "waitSeconds": 0,
+    "jobs": 1,
+    "wholeMiB": 600,
+    "normalActorBound": 5,
+    "finalIoReserveMiB": 8
+  },
+  "preparationAccepted": false,
+  "preparationReceiptSha256": null,
+  "preparationAcceptanceCommit": null
+}

@@ -1,0 +1,368 @@
+{
+  "kind": "TED_XR02_CARD_ACCOUNT_AND_APPLIED_SOURCE_RELEASE_COMPONENT",
+  "sourceAllocation": "34958905",
+  "module": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+    "bytes": 21492,
+    "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+    "mode": "0o644"
+  },
+  "releaseSupplement": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/rel.dat",
+    "bytes": 8718,
+    "sha256": "7202455d0fd79fbd26d937afa06ad4b277514f80d1c5096514e3d6e2b4ce0aeb",
+    "mode": "0o644"
+  },
+  "moduleExports": [
+    "createCardAccount",
+    "consumeCardProof"
+  ],
+  "cliEntrypoint": false,
+  "runtimeAuthority": false,
+  "completeImplementation": false,
+  "subjectExecuted": false,
+  "prepared": false,
+  "fixtureQualified": false,
+  "nativeComplete": false,
+  "currentFrozenLeaseStillHasNoRelease": false,
+  "releaseSupplementApplied": true,
+  "sources": [
+    {
+      "path": "machine/host/machine.mjs",
+      "bytes": 24858,
+      "sha256": "04e66b084d6c398a127f4906d403ffe028817fbf0452cb07a8503de8cc9262d8",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/container.mjs",
+      "bytes": 10855,
+      "sha256": "0f86a39cfee6697a18e427d55ec4f25817d4209affcca7350c7540e480510d54",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/cpmfs.mjs",
+      "bytes": 10639,
+      "sha256": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/format.mjs",
+      "bytes": 2224,
+      "sha256": "56a1192b2e169f72fd8cc218b4183cf83de1da1b384ea20becad361ce64a28b8",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/tools/lib/bytes.mjs",
+      "bytes": 532,
+      "sha256": "a6a3f0c9d4ff5441f61bffc03264cb1bc7d4097a418bb7531491df57aad17687",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/format/format.json",
+      "bytes": 2040,
+      "sha256": "750b89bb503ebcb48019806c653304ce7d86105549aece408386fbe53d77f116",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    },
+    {
+      "path": "machine/node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js",
+      "bytes": 13557,
+      "sha256": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb",
+      "archivedMode": "0o644",
+      "prospectiveLinuxMode": "0o600"
+    }
+  ],
+  "sourceArchive": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-model/tool-closure.tar.gz",
+    "bytes": 7792488,
+    "mode": "0o600",
+    "sha256": "4ca748f7c5e96c20b326ba7dbd645938153172314d2ed5a79dd333ae51a87f76"
+  },
+  "additionalFullSourceData": {
+    "path": "/workspace/scratch/tedxr02-source06/sd-src.dat",
+    "bytes": 18320,
+    "sha256": "2dc22eb258e1133cf38d7c24feb5544f8903f1f759eaaa9c36fa69c7384c507f",
+    "mode": "0o644"
+  },
+  "sourceMethodsRead": [
+    "Machine constructor real SdSpi onWrite option; mapped memory/real CPU context/step",
+    "SdSpi commitWrite updates all512 image bytes before this.onWrite(this.image), then accepted token/clearState after callback",
+    "actual container parser/default2048 alignment/two volumes and readonly descriptor",
+    "actual CpmVolume readonly constructor, scan/verify/entry/read, whole allocation block/payload geometry",
+    "real FNATTR/CHKRO/MUTALL/MUTCOPY/WRITEDIR; FNFLSH/VFLUSH and fresh FNOPEN"
+  ],
+  "publicSentinels": {
+    "OLDLatin1": "ORIGINAL KEEP SENTINEL\r\n",
+    "NEWLatin1": "NEW EDITOR TEXT",
+    "SAFELatin1": "UNRELATED SAFE SENTINEL\r\n",
+    "initialDirtyDocument": "NEW followed by OLD; cursor15",
+    "continuedEditProposal": "one ordinary ! after the inserted NEW; document NEW+!+OLD, cursor16; future public worker still owes actual refusal and continued-edit evidence"
+  },
+  "actualFirmwareJoins": {
+    "USERNO": 48779,
+    "ROVEC": 48783,
+    "CURDRV": 48773,
+    "DEFDRV": 48774,
+    "ERRMODE": 48760,
+    "CURDMA": 48785
+  },
+  "cardProfile": {
+    "bytes": 3145728,
+    "containerBlocks": 6144,
+    "minor": 1,
+    "drives": 2,
+    "volumes": [
+      {
+        "drive": "A",
+        "label": "MODELA",
+        "id": 1,
+        "startBlocks": 2048,
+        "lengthBlocks": 2048,
+        "geometryId": 2,
+        "geometryName": "G1M",
+        "readOnly": false,
+        "writeBehind": false
+      },
+      {
+        "drive": "B",
+        "label": "MODELB",
+        "id": 2,
+        "startBlocks": 4096,
+        "lengthBlocks": 2048,
+        "geometryId": 2,
+        "geometryName": "G1M",
+        "readOnly": false,
+        "writeBehind": false
+      }
+    ],
+    "initialLiveNames": {
+      "A": [
+        "KEEP.TXT",
+        "SAFE.TXT",
+        "TED.COM"
+      ],
+      "B": [
+        "SAFE.TXT"
+      ]
+    },
+    "allInitialLiveEntriesUser0WritableNonSystem": true
+  },
+  "closedEpisodeOrder": [
+    "set",
+    "clear"
+  ],
+  "expectedGuestServices": [
+    30,
+    48,
+    15
+  ],
+  "namedDirectoryAndSelectedFCBClaims": "setting requires selected FCB RO clear; directory transitions clear->set via actual guest30/48; fresh scratch OPEN clear input->set output; clearing requires directory set->clear and independent OPEN clear output, selected FCB itself stays original and may remain set until later public SAVE refresh",
+  "strongerProspectiveFinalCardPredicate": {
+    "onlyAllowedDifference": "one actual physical KEEP directory R/O bit at volume.start*512+entry.index*32+9",
+    "otherDifferenceAction": "XR02_CARD_OTHER_BYTES_CHANGED_HELD; retain raw cards/writes/endpoint; no fallback/cleanup/retry",
+    "cacheCleanlinessClaim": false,
+    "cacheMutationOrHostMapUsed": false,
+    "pendingEarlierUnrelatedCacheWriteCouldHold": true,
+    "differentSourceReviewMustDispose": false,
+    "standingCriterionChanged": false,
+    "rootSelection": {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedrel01.md",
+      "bytes": 3275,
+      "sha256": "6e9c48cf07f76371fac80b5442034eeff702e8f8b9d94ab3b6ae7cdd0a9bbb0c",
+      "mode": "0o600"
+    },
+    "legitimateUnrelatedPendingFlushIsHoldNotCorruptionFinding": true,
+    "originalDifferentSourceReview": {
+      "path": "/workspace/scratch/tedxr02-source06-review.md",
+      "bytes": 18026,
+      "sha256": "a529a2b4e4e38b213b0f6c06c897e480fe8810451f35bf843c7f4205eb7d70f7",
+      "mode": "0o600"
+    },
+    "rootSelectedAsProspectiveExperiment": true
+  },
+  "outputContractStillNeedsWorker": {
+    "normalCheckpointNames": [
+      "init.bin",
+      "setpre.bin",
+      "setpost.bin",
+      "clrpre.bin",
+      "clrpost.bin"
+    ],
+    "actualSnapshotReturnedAt": [
+      "attach artifacts.initialCard",
+      "begin artifacts.beforeCard",
+      "finish artifacts.afterCard"
+    ],
+    "maximumFiveCardsBytes": 15728640,
+    "wholeWriteRows": 1024,
+    "writeEncodedBytes": 2000000,
+    "oneAdditionalFailedOrOverflow512ByteCommit": true,
+    "partialBoundCardAvailableWithoutNewDeadline": "failureCard(), original bound image only; worker must also retain actual m.sdImage and identity if it changed",
+    "completeCurrentCardAndConsoleTailStillWorkerDuty": true,
+    "returnedRawBuffersMustNotBeMutated": true,
+    "aggregateAllWorkerOutputsNotYetFrozen": true
+  },
+  "opaqueProof": {
+    "privateWeakMap": true,
+    "actualMachineAndTokenFingerprintBound": true,
+    "singleUse": true,
+    "beforeConsumeRequiresUnchangedCycleTecCycleCPUCardWriteCountNativePredecessor": true,
+    "notAHostileObjectSecurityBoundary": true,
+    "sourceCannotBypassFrozenLeaseActive": true
+  },
+  "effectiveHeapMiB": 64,
+  "maximumHeapMiB": 450,
+  "wholeMiB": 600,
+  "waitSeconds": 0,
+  "normalFormula": "O+4*T+8MiB",
+  "timeoutSeconds": 112,
+  "killAfterSeconds": 1,
+  "outerSeconds": 118,
+  "externalSeconds": 120,
+  "fitUnknown": true,
+  "controlBodiesAuthored": false,
+  "controlDeclarations": [
+    {
+      "id": "CRD01",
+      "required": "real callback sees exact original image, post-commit512 bytes/index/CRC and chronological write record; unknown/partial state rejects",
+      "run": false
+    },
+    {
+      "id": "CRD02",
+      "required": "callback budget/deadline/reporting failure retains actual already committed partial endpoint and prevents normal replay/proof",
+      "run": false
+    },
+    {
+      "id": "CRD03",
+      "required": "any physical card mutation absent from the complete write ledger rejects full initial-to-checkpoint replay",
+      "run": false
+    },
+    {
+      "id": "CRD04",
+      "required": "wrong card profile/volume protection/drive/user/error mode/ROVEC rejects before guest mutation",
+      "run": false
+    },
+    {
+      "id": "CRD05",
+      "required": "missing, multiple, wrong extent/record/allocation or wrong physical/logical OLD/SAFE rejects before mutation",
+      "run": false
+    },
+    {
+      "id": "CRD06",
+      "required": "KEEP worknames or unexpected initial namespace/COM/padding reject",
+      "run": false
+    },
+    {
+      "id": "CRD07",
+      "required": "wrong NEW+OLD or NEW+!+OLD document/cursor/dirty/named/FCB state rejects before sequence",
+      "run": false
+    },
+    {
+      "id": "CRD08",
+      "required": "wrong/stale token cycle/context/selectedFCB/raw3call ledger or incomplete restoration rejects proof",
+      "run": false
+    },
+    {
+      "id": "CRD09",
+      "required": "fresh OPEN must have clear input and actual matching outputRO; selectedFCB/document/CPU remain original",
+      "run": false
+    },
+    {
+      "id": "CRD10",
+      "required": "changed target allocation/payload/raw metadata beyond RO or SAFE/TED.COM data rejects",
+      "run": false
+    },
+    {
+      "id": "CRD11",
+      "required": "any final card byte beyond the one expected R/O bit differs => explicit OTHER_BYTES_CHANGED_HELD; no cache-cleanliness assumption or waived collateral change",
+      "run": false
+    },
+    {
+      "id": "CRD12",
+      "required": "unknown/wrong machine/token/already consumed or stale proof rejects; proof single-use; no Boolean authority",
+      "run": false
+    },
+    {
+      "id": "CRD13",
+      "required": "clear episode requires consumed set proof, prior actual lease inactive, new idle controller and continued ordinary ! edit",
+      "run": false
+    },
+    {
+      "id": "CRD14",
+      "required": "all original limits and first failure retained; unknown ending or unreviewed frozen release cannot claim fixture qualification",
+      "run": false
+    }
+  ],
+  "futureWorkerDuties": [
+    "exact sealed provider functions/private924 source/native result and raw loaded-COM evidence",
+    "actual normal public Linux namedA positive before fixture credit",
+    "monitor before boot and account exact onSdWrite callback; attach before first step; all guest work uses wrapped Machine.step",
+    "one actual MAINLOOP token at a time; monitor fence selects current lease.active; no alternate input/private provider calls",
+    "full candidate refusal/SAVSTA0/10h/carry/nonmutation, public continued edit and later reviewed retry; baseline diagnostic warm path separate",
+    "perform unchanged baseline6f/raw1021/589/240 before candidate use; new candidate hash unknown",
+    "actual original clock bridge/source/runtime/prestart/seals/worker/outer/sole wait/EOF/fsync/SELF/output caps and separate allocation",
+    "different targeted current source/metadata graph review before worker integration, complete command review or any actual job; release source application alone grants none"
+  ],
+  "rootSolePublisherExecutor": true,
+  "appliedLeaseSource": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+    "bytes": 18661,
+    "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+    "mode": "0o644"
+  },
+  "currentSourceGraph": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+      "bytes": 17667,
+      "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+      "bytes": 21492,
+      "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+      "bytes": 18661,
+      "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+      "mode": "0o644"
+    }
+  ],
+  "sourceApplication": {
+    "allocation": {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedrel01.md",
+      "bytes": 3275,
+      "sha256": "6e9c48cf07f76371fac80b5442034eeff702e8f8b9d94ab3b6ae7cdd0a9bbb0c",
+      "mode": "0o600"
+    },
+    "admittedOriginalSource06Review": {
+      "path": "/workspace/scratch/tedxr02-source06-review.md",
+      "bytes": 18026,
+      "sha256": "a529a2b4e4e38b213b0f6c06c897e480fe8810451f35bf843c7f4205eb7d70f7",
+      "mode": "0o600"
+    },
+    "historicalOriginalCardDescriptor": {
+      "path": "/workspace/scratch/tedxr02-release01/before/card.dat",
+      "bytes": 10982,
+      "sha256": "50f554f739bd8c0ca2248c9320e56fcd84cba9170315c91adfb9a021d8a0b834",
+      "mode": "0o644"
+    },
+    "originalFrozenLeaseWithoutRelease": {
+      "path": "/workspace/scratch/tedxr02-release01/before/lease.mjs",
+      "bytes": 17663,
+      "sha256": "585a493f3b420c73159ef8487525bdcb32717537f481e19e8ae663cc0312247e",
+      "mode": "0o644"
+    },
+    "exactReviewedProjectionAppliedAsSourceOnly": true,
+    "actualTokenReleased": false,
+    "workerIntegrated": false,
+    "targetedCurrentGraphReviewRequired": true
+  }
+}

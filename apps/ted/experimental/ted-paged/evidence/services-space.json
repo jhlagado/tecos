@@ -1,0 +1,52 @@
+{
+  "scope": "Native capabilities on recorded ROM, not atomic replacement or physical-power qualification",
+  "sourceSha256": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+  "runnerSha256": "1422fea119c790e2ea5607b87c9c625c032f279046dc98054fae2ef5cd85d67d",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "binarySha256": "3bedb14a820815e619e2f903a4bde50fe2847c50ac3a85fe744e8eccbe9b4cd5",
+  "cases": 9,
+  "rows": [
+    {
+      "case": "random record read/write preserves neighboring bytes; checked close and flush commit"
+    },
+    {
+      "case": "random write grows across 64 KiB; size reports 513 records",
+      "records": 513,
+      "sizeCompletionA": 255
+    },
+    {
+      "case": "bulk count >1 and truncate 99 are unsupported and non-destructive",
+      "multi4": 255,
+      "truncate99": 255
+    },
+    {
+      "case": "FCB close is not a safe whole-file truncate operation",
+      "bytesAfter": 65536
+    },
+    {
+      "case": "rename to a verified absent destination preserves data"
+    },
+    {
+      "case": "rename does not guard an existing destination; caller must preflight and own names",
+      "returnA": 0,
+      "matchingEntries": 2
+    },
+    {
+      "case": "explicit A file binding leaves logical default B unchanged"
+    },
+    {
+      "case": "free-record count and selected default DPB match actual allocation geometry",
+      "drive": "A",
+      "expectedRecords": 8080,
+      "blockRecords": 16,
+      "blockBytes": 2048
+    },
+    {
+      "case": "free-record count and selected default DPB match actual allocation geometry",
+      "drive": "B",
+      "expectedRecords": 65376,
+      "blockRecords": 32,
+      "blockBytes": 4096
+    }
+  ]
+}

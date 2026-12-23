@@ -1,0 +1,109 @@
+{
+  "scope": "Pinned ROM raw-directory continuation across a preopened preallocated random writer, optional close/flush and drive reselect; host observes continuation then verifies a complete fresh native restart. Not a directory snapshot or intent implementation, arbitrary fault/concurrency/hardware qualification.",
+  "node": "v24.22.1",
+  "binarySha256": "3bedb14a820815e619e2f903a4bde50fe2847c50ac3a85fe744e8eccbe9b4cd5",
+  "sourceSha256": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+  "runnerSha256": "7290146a68ddb9171e16639139bd42c62795dab1c88a2ff49fc6b8293ca2ad40",
+  "runtimeHashes": {
+    "test/lib/fixtures.mjs": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
+    "host/machine.mjs": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+    "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+    "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 8,
+  "rows": [
+    {
+      "sourceDrive": 1,
+      "workDrive": 1,
+      "mode": "write",
+      "preserved": true,
+      "continuationA": 0,
+      "continuationH": 0,
+      "totalSlots": 256,
+      "firstExpectedEntry": 8,
+      "observedHex": "0044495230303030375458540000000000000000000000000000000000000000",
+      "expectedHex": "0044495230303030375458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 1,
+      "workDrive": 1,
+      "mode": "close-flush",
+      "preserved": false,
+      "continuationA": 255,
+      "continuationH": 0,
+      "totalSlots": 256,
+      "firstExpectedEntry": 8,
+      "expectedHex": "0044495230303030375458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 1,
+      "workDrive": 2,
+      "mode": "write",
+      "preserved": false,
+      "continuationA": 0,
+      "continuationH": 0,
+      "totalSlots": 256,
+      "firstExpectedEntry": 8,
+      "observedHex": "00424450524f424520434f4d0000000104000000000000000000000000000000",
+      "expectedHex": "0044495230303030375458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 1,
+      "workDrive": 2,
+      "mode": "close-flush",
+      "preserved": false,
+      "continuationA": 255,
+      "continuationH": 0,
+      "totalSlots": 256,
+      "firstExpectedEntry": 8,
+      "expectedHex": "0044495230303030375458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 2,
+      "workDrive": 1,
+      "mode": "write",
+      "preserved": false,
+      "continuationA": 0,
+      "continuationH": 0,
+      "totalSlots": 512,
+      "firstExpectedEntry": 8,
+      "observedHex": "0044495230303030305458540000000000000000000000000000000000000000",
+      "expectedHex": "0044495230303030385458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 2,
+      "workDrive": 1,
+      "mode": "close-flush",
+      "preserved": false,
+      "continuationA": 255,
+      "continuationH": 0,
+      "totalSlots": 512,
+      "firstExpectedEntry": 8,
+      "expectedHex": "0044495230303030385458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 2,
+      "workDrive": 2,
+      "mode": "write",
+      "preserved": true,
+      "continuationA": 0,
+      "continuationH": 0,
+      "totalSlots": 512,
+      "firstExpectedEntry": 8,
+      "observedHex": "0044495230303030385458540000000000000000000000000000000000000000",
+      "expectedHex": "0044495230303030385458540000000000000000000000000000000000000000"
+    },
+    {
+      "sourceDrive": 2,
+      "workDrive": 2,
+      "mode": "close-flush",
+      "preserved": false,
+      "continuationA": 255,
+      "continuationH": 0,
+      "totalSlots": 512,
+      "firstExpectedEntry": 8,
+      "expectedHex": "0044495230303030385458540000000000000000000000000000000000000000"
+    }
+  ]
+}

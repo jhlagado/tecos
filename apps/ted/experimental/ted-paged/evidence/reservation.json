@@ -1,0 +1,285 @@
+{
+  "scope": "Native allocation/zero-fill reservation only; not journal validity, Save, recovery or hardware qualification",
+  "model": "packet-layout-v1",
+  "binaryBytes": 927,
+  "binarySha256": "76b171ddc3e3c680859d28109aba1d0f9c6d9fffd3032ba1a3a7aeee5c87d4a8",
+  "sources": {
+    "resv.asm": "c6a9a70df86b981314f9a7cd653aa55737a7995170b06c0f9a919ccd08ebbf9f",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2"
+  },
+  "runnerSha256": "f446af8eed77880947979a02849b7cb9c13c68f64951b553af3e01e42cdd508f",
+  "modelSha256": "fcc60242b352bec3607e51eee1767762dd1a8ed75ce85113332695d7e75bf4f3",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 21,
+  "rows": [
+    {
+      "drive": "A",
+      "layout": "split",
+      "dirtyRecords": 1,
+      "reservedLogicalRecords": 53,
+      "allocatedRecords": 144,
+      "directoryEntries": 8,
+      "cycles": 20716911,
+      "secondsAt4MHz": 5.17922775,
+      "bdosCalls": {
+        "15": 8,
+        "16": 16,
+        "22": 8,
+        "26": 1,
+        "32": 1,
+        "33": 53,
+        "34": 53,
+        "48": 16
+      },
+      "sectors": {
+        "read": 1,
+        "write": 77
+      }
+    },
+    {
+      "drive": "A",
+      "layout": "split",
+      "dirtyRecords": 3,
+      "reservedLogicalRecords": 77,
+      "allocatedRecords": 144,
+      "directoryEntries": 8,
+      "cycles": 26660479,
+      "secondsAt4MHz": 6.66511975,
+      "bdosCalls": {
+        "15": 8,
+        "16": 16,
+        "22": 8,
+        "26": 1,
+        "32": 1,
+        "33": 77,
+        "34": 77,
+        "48": 16
+      },
+      "sectors": {
+        "read": 1,
+        "write": 101
+      }
+    },
+    {
+      "drive": "A",
+      "layout": "append",
+      "dirtyRecords": 1,
+      "reservedLogicalRecords": 53,
+      "allocatedRecords": 80,
+      "directoryEntries": 4,
+      "cycles": 16974519,
+      "secondsAt4MHz": 4.24362975,
+      "bdosCalls": {
+        "15": 4,
+        "16": 8,
+        "22": 4,
+        "26": 1,
+        "32": 1,
+        "33": 53,
+        "34": 53,
+        "48": 8
+      },
+      "sectors": {
+        "read": 1,
+        "write": 65
+      }
+    },
+    {
+      "drive": "A",
+      "layout": "append",
+      "dirtyRecords": 3,
+      "reservedLogicalRecords": 77,
+      "allocatedRecords": 112,
+      "directoryEntries": 4,
+      "cycles": 22925629,
+      "secondsAt4MHz": 5.73140725,
+      "bdosCalls": {
+        "15": 4,
+        "16": 8,
+        "22": 4,
+        "26": 1,
+        "32": 1,
+        "33": 77,
+        "34": 77,
+        "48": 8
+      },
+      "sectors": {
+        "read": 1,
+        "write": 89
+      }
+    },
+    {
+      "drive": "B",
+      "layout": "split",
+      "dirtyRecords": 1,
+      "reservedLogicalRecords": 53,
+      "allocatedRecords": 256,
+      "directoryEntries": 8,
+      "cycles": 19875537,
+      "secondsAt4MHz": 4.96888425,
+      "bdosCalls": {
+        "15": 8,
+        "16": 16,
+        "22": 8,
+        "26": 1,
+        "32": 1,
+        "33": 53,
+        "34": 53,
+        "48": 16
+      },
+      "sectors": {
+        "read": 1,
+        "write": 77
+      }
+    },
+    {
+      "drive": "B",
+      "layout": "split",
+      "dirtyRecords": 3,
+      "reservedLogicalRecords": 77,
+      "allocatedRecords": 256,
+      "directoryEntries": 8,
+      "cycles": 25826832,
+      "secondsAt4MHz": 6.456708,
+      "bdosCalls": {
+        "15": 8,
+        "16": 16,
+        "22": 8,
+        "26": 1,
+        "32": 1,
+        "33": 77,
+        "34": 77,
+        "48": 16
+      },
+      "sectors": {
+        "read": 1,
+        "write": 101
+      }
+    },
+    {
+      "drive": "B",
+      "layout": "append",
+      "dirtyRecords": 1,
+      "reservedLogicalRecords": 53,
+      "allocatedRecords": 128,
+      "directoryEntries": 4,
+      "cycles": 16538521,
+      "secondsAt4MHz": 4.13463025,
+      "bdosCalls": {
+        "15": 4,
+        "16": 8,
+        "22": 4,
+        "26": 1,
+        "32": 1,
+        "33": 53,
+        "34": 53,
+        "48": 8
+      },
+      "sectors": {
+        "read": 1,
+        "write": 65
+      }
+    },
+    {
+      "drive": "B",
+      "layout": "append",
+      "dirtyRecords": 3,
+      "reservedLogicalRecords": 77,
+      "allocatedRecords": 128,
+      "directoryEntries": 4,
+      "cycles": 22489816,
+      "secondsAt4MHz": 5.622454,
+      "bdosCalls": {
+        "15": 4,
+        "16": 8,
+        "22": 4,
+        "26": 1,
+        "32": 1,
+        "33": 77,
+        "34": 77,
+        "48": 8
+      },
+      "sectors": {
+        "read": 1,
+        "write": 89
+      }
+    },
+    {
+      "drive": "B",
+      "layout": "append",
+      "dirtyRecords": 512,
+      "reservedLogicalRecords": 6185,
+      "allocatedRecords": 6240,
+      "directoryEntries": 27,
+      "cycles": 1943060295,
+      "secondsAt4MHz": 485.76507375,
+      "bdosCalls": {
+        "15": 4,
+        "16": 8,
+        "22": 4,
+        "26": 1,
+        "32": 1,
+        "33": 6185,
+        "34": 6185,
+        "48": 8
+      },
+      "sectors": {
+        "read": 1677,
+        "write": 6267
+      }
+    }
+  ],
+  "failures": [
+    {
+      "case": "foreign",
+      "sourcePreserved": true
+    },
+    {
+      "case": "full",
+      "sourcePreserved": true
+    },
+    {
+      "case": "fullDirectory",
+      "sourcePreserved": true
+    },
+    {
+      "case": "returned-status reservation failure",
+      "fn": 15,
+      "sourcePreserved": true
+    },
+    {
+      "case": "returned-status reservation failure",
+      "fn": 22,
+      "sourcePreserved": true
+    },
+    {
+      "case": "returned-status reservation failure",
+      "fn": 34,
+      "sourcePreserved": true
+    },
+    {
+      "case": "returned-status reservation failure",
+      "fn": 16,
+      "sourcePreserved": true
+    },
+    {
+      "case": "returned-status reservation failure",
+      "fn": 48,
+      "sourcePreserved": true
+    },
+    {
+      "case": "returned-status reservation failure",
+      "fn": 33,
+      "sourcePreserved": true
+    },
+    {
+      "case": "oversize reservation refused before filesystem mutation"
+    },
+    {
+      "case": "capacity context drive mismatch refused before filesystem mutation"
+    },
+    {
+      "case": "capacity context user mismatch refused before filesystem mutation"
+    }
+  ]
+}

@@ -1,0 +1,921 @@
+[
+  {
+    "name": "compact CPU and literal semicolon",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "; Copy one byte.\n\nSTART:\n  ld a,';'       ; Literal data.\n  ret\n"
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "AF prime is register",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ex af,af'\n  ret\n"
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "identifier spelling and opcode-like label",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "MiXeD:\n  nop\n\nLD:\n  ld hl,MiXeD\n"
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "data directive case is preserved",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "TEXT:     DB    \"CPU LD A; literal\",0\nBASE      EQU   $100\n  ORG BASE\n"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "TEXT:     DB    \"CPU LD A; literal\",0",
+        "sha256": "c98fe1421d51d374af22fbe613ab7f5e8e2e4daaed655f573bffafc461e8ebd4",
+        "reason": "Finite exact declaration control only"
+      },
+      {
+        "path": "good.asm",
+        "line": 2,
+        "text": "BASE      EQU   $100",
+        "sha256": "84a0c145722c49f05c7c02389b5258fd3ec79928253f4eb30fabc8d9a42e41f1",
+        "reason": "Finite exact declaration control only"
+      },
+      {
+        "path": "good.asm",
+        "line": 3,
+        "text": "  ORG BASE",
+        "sha256": "32625a10d65ce55f44f713c1ccbf05cf61c2d195164032363b8005d3ea8eb73b",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "quoted source include exact",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "%include \"leaf.inc\"\n"
+      },
+      {
+        "path": "leaf.inc",
+        "text": "  ret\n"
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "binary incbin exact",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"body.bin\"\n"
+      },
+      {
+        "path": "body.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"body.bin\"",
+        "sha256": "b21ff62405173c392d585c7f841a289b51da5d888a78b1e834f50968791634cb",
+        "reason": "Exact finite control declaration/annotation, not product waiver"
+      }
+    ]
+  },
+  {
+    "name": "inline and attached continuation",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ld a,b         ; Copy.\n                 ; Still attached.\n"
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "uppercase opcode refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  LD a,b\n"
+      }
+    ],
+    "expectedRules": [
+      "opcode-case"
+    ]
+  },
+  {
+    "name": "uppercase register refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ld A,b\n"
+      }
+    ],
+    "expectedRules": [
+      "register-case"
+    ]
+  },
+  {
+    "name": "uppercase condition refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  jp NZ,NEXT\n"
+      }
+    ],
+    "expectedRules": [
+      "register-case"
+    ]
+  },
+  {
+    "name": "identifier-register ambiguity refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "AF:\n  ex af,af\n"
+      }
+    ],
+    "expectedRules": [
+      "ambiguous-role"
+    ]
+  },
+  {
+    "name": "single space indent refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": " ld a,b\n"
+      }
+    ],
+    "expectedRules": [
+      "indent"
+    ]
+  },
+  {
+    "name": "opcode operand double separator refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ld  a,b\n"
+      }
+    ],
+    "expectedRules": [
+      "mnemonic-gap"
+    ]
+  },
+  {
+    "name": "TAB refuses independently",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ld\ta,b\n"
+      }
+    ],
+    "expectedRules": [
+      "tab"
+    ]
+  },
+  {
+    "name": "trailing space refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  nop \n"
+      }
+    ],
+    "expectedRules": [
+      "trailing-space"
+    ]
+  },
+  {
+    "name": "combined CPU label refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "HERE: ld a,b\n"
+      }
+    ],
+    "expectedRules": [
+      "label-body"
+    ]
+  },
+  {
+    "name": "code label needs blank",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "; Header.\nHERE:\n  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "label-blank",
+      "prose-boundary"
+    ]
+  },
+  {
+    "name": "inline wrong column refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ld a,b ; Wrong.\n"
+      }
+    ],
+    "expectedRules": [
+      "inline-column"
+    ]
+  },
+  {
+    "name": "detached continuation refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "                 ; Detached.\n"
+      }
+    ],
+    "expectedRules": [
+      "continuation"
+    ]
+  },
+  {
+    "name": "wide prose refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "; word word word word word word word word word\n"
+      }
+    ],
+    "expectedRules": [
+      "width"
+    ]
+  },
+  {
+    "name": "quoted semicolon does not hide bad inline",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  DB \";\" ; Wrong column.\n"
+      }
+    ],
+    "expectedRules": [
+      "inline-column"
+    ]
+  },
+  {
+    "name": "unterminated quote refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  DB \"unfinished; still literal\n"
+      }
+    ],
+    "expectedRules": [
+      "literal"
+    ]
+  },
+  {
+    "name": "uppercase filename refuses",
+    "entries": [
+      {
+        "path": "GOOD.ASM",
+        "text": "  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "filename"
+    ]
+  },
+  {
+    "name": "long basename refuses",
+    "entries": [
+      {
+        "path": "toolongname.asm",
+        "text": "  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "filename"
+    ]
+  },
+  {
+    "name": "casefold collision refuses",
+    "entries": [
+      {
+        "path": "a/good.asm",
+        "text": "  ret\n"
+      },
+      {
+        "path": "b/GOOD.ASM",
+        "text": "  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "casefold-collision"
+    ]
+  },
+  {
+    "name": "independent namespaces permitted",
+    "entries": [
+      {
+        "path": "tas/main.asm",
+        "text": "  ret\n",
+        "namespace": "tas"
+      },
+      {
+        "path": "tdb/main.asm",
+        "text": "  ret\n",
+        "namespace": "tdb"
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "include missing refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "%include \"lost.inc\"\n"
+      }
+    ],
+    "expectedRules": [
+      "include-missing"
+    ]
+  },
+  {
+    "name": "include wrong case refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "%include \"LEAF.INC\"\n"
+      },
+      {
+        "path": "leaf.inc",
+        "text": "  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "include-name",
+      "include-missing"
+    ]
+  },
+  {
+    "name": "binary target must be named",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"missing.bin\"\n"
+      }
+    ],
+    "expectedRules": [
+      "include-missing"
+    ]
+  },
+  {
+    "name": "exact cap accepted",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "\n",
+        "repeat": 24576
+      }
+    ],
+    "expectedRules": []
+  },
+  {
+    "name": "cap plus one refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "\n",
+        "repeat": 24577
+      }
+    ],
+    "expectedRules": [
+      "file-size"
+    ]
+  },
+  {
+    "name": "exact named width exception only",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX\n"
+      }
+    ],
+    "expectedRules": [],
+    "exceptions": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX",
+        "rule": "width",
+        "reason": "Finite named structured-schema control only",
+        "sha256": "6ce8b3114f7e1df2d80537686f05b4e622d7753bfa22e72e4d446dd06ac5a392"
+      }
+    ]
+  },
+  {
+    "name": "changed exception text refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX!\n"
+      }
+    ],
+    "expectedRules": [
+      "width",
+      "unused-exception"
+    ],
+    "exceptions": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX",
+        "rule": "width",
+        "reason": "Finite named structured-schema control only",
+        "sha256": "6ce8b3114f7e1df2d80537686f05b4e622d7753bfa22e72e4d446dd06ac5a392"
+      }
+    ]
+  },
+  {
+    "name": "unused exception refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "unused-exception"
+    ],
+    "exceptions": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX",
+        "rule": "width",
+        "reason": "Finite named structured-schema control only",
+        "sha256": "6ce8b3114f7e1df2d80537686f05b4e622d7753bfa22e72e4d446dd06ac5a392"
+      }
+    ]
+  },
+  {
+    "name": "exception hash refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX\n"
+      }
+    ],
+    "expectedRules": [],
+    "expectedThrow": true,
+    "exceptions": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "; Exact protected schema XXXXXXXXXXXXXXXXXXXXXXXXX",
+        "rule": "width",
+        "reason": "Finite named structured-schema control only",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  {
+    "name": "annotation payload case remains exact",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": ";@ROUTINE in A out HL\n\nDONE:\n  ret\n"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": ";@ROUTINE in A out HL",
+        "sha256": "cba84599c24a79ef865873fcef7b7d3ed18bd9a50915b45ba526a25e3d2ef831",
+        "reason": "Exact finite control declaration/annotation, not product waiver"
+      }
+    ]
+  },
+  {
+    "name": "changed annotation contract refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": ";@ROUTINE in A out DE\n\nDONE:\n  ret\n"
+      }
+    ],
+    "expectedRules": [
+      "protected-row",
+      "protected-row-changed"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": ";@ROUTINE in A out HL",
+        "sha256": "cba84599c24a79ef865873fcef7b7d3ed18bd9a50915b45ba526a25e3d2ef831",
+        "reason": "Exact finite control declaration/annotation, not product waiver"
+      }
+    ]
+  },
+  {
+    "name": "unlisted data exception refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  DB \"new unreviewed data\",0\n"
+      }
+    ],
+    "expectedRules": [
+      "protected-row"
+    ]
+  },
+  {
+    "name": "fixed declaration columns positive",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "COUNT     EQU   16\n"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "COUNT     EQU   16",
+        "sha256": "db14a326b33b013be5c65fb0d52bd6fc45ba7f56e936f2eb8454772afa15f558",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "wrong directive column refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "COUNT EQU 16\n"
+      }
+    ],
+    "expectedRules": [
+      "declaration-columns"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "COUNT EQU 16",
+        "sha256": "ae01eec5a7fd6b165a228fe700b4b91ff743715fa926b37949c4b64fc7dbfd3b",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "wrong operand column refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "COUNT     EQU 16\n"
+      }
+    ],
+    "expectedRules": [
+      "declaration-columns"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "COUNT     EQU 16",
+        "sha256": "764945268caada1e4342b436db21547ee1e2bf679f6e4bbd2f583d7608e9653b",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "lowercase declaration directive refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "TEXT:     db    0\n"
+      }
+    ],
+    "expectedRules": [
+      "directive-case"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "TEXT:     db    0",
+        "sha256": "56b8a1fc8c9489140b460d394d56db0e21729be03f7a82dfa2f130a7e55d7027",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "declaration inline note refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "COUNT     EQU   16 ; note\n"
+      }
+    ],
+    "expectedRules": [
+      "declaration-comment"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "COUNT     EQU   16 ; note",
+        "sha256": "bd79fcb9d69aa84d10db3cecab620dec73f1df48a260ea4aed4f216942a15beb",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "long data label refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "LONGDATA0: DB    0\n"
+      }
+    ],
+    "expectedRules": [
+      "declaration-label"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "LONGDATA0: DB    0",
+        "sha256": "1825a585e238bd540a826ff8855f0ea4ca4b0ee79c631a934da233fc0fe6a3c6",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "exact named long EQU only",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "LONGCONST0 EQU 16\n"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "LONGCONST0 EQU 16",
+        "sha256": "641b64d0f3fa734ff18e2bca8875049b08e49b0a6023f4f963e017933e686a8d",
+        "reason": "Finite exact declaration control only"
+      }
+    ],
+    "exceptions": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "LONGCONST0 EQU 16",
+        "sha256": "641b64d0f3fa734ff18e2bca8875049b08e49b0a6023f4f963e017933e686a8d",
+        "reason": "Finite exact declaration control only",
+        "rule": "long-equ"
+      }
+    ]
+  },
+  {
+    "name": "unlisted long EQU refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "LONGCONST0 EQU 16\n"
+      }
+    ],
+    "expectedRules": [
+      "declaration-label",
+      "declaration-columns"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "LONGCONST0 EQU 16",
+        "sha256": "641b64d0f3fa734ff18e2bca8875049b08e49b0a6023f4f963e017933e686a8d",
+        "reason": "Finite exact declaration control only"
+      }
+    ]
+  },
+  {
+    "name": "single gap before inline refuses",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  ld (FIELDS),hl ; Note.\n"
+      }
+    ],
+    "expectedRules": [
+      "inline-gap"
+    ]
+  },
+  {
+    "name": "inline comment needs separator",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  nop            ;No gap.\n"
+      }
+    ],
+    "expectedRules": [
+      "comment-gap"
+    ]
+  },
+  {
+    "name": "INCBIN patch count expression links",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"patches.bin\",NPATCH*2\n"
+      },
+      {
+        "path": "patches.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"patches.bin\",NPATCH*2",
+        "sha256": "fdc6486bacb0ef37f5522ce736facfd6b1ad84f9ad8389ba2b7e9254d0b66fc6",
+        "reason": "Exact finite INCBIN field-shape control; count expression semantics unclaimed"
+      }
+    ]
+  },
+  {
+    "name": "INCBIN body symbolic count links",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"body.bin\",BODYLEN\n"
+      },
+      {
+        "path": "body.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"body.bin\",BODYLEN",
+        "sha256": "9e5b024f269f5b801f409b4589503c6f6644d7ff1ce5c98d25333627afd78081",
+        "reason": "Exact finite INCBIN field-shape control; count expression semantics unclaimed"
+      }
+    ]
+  },
+  {
+    "name": "INCBIN bitmap symbolic count links",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"bitmap.bin\",MAPLEN\n"
+      },
+      {
+        "path": "bitmap.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"bitmap.bin\",MAPLEN",
+        "sha256": "ba4cf0e53798f3eb8f3efdf4ece44d658df2115395608809d6c9b7a9c584164e",
+        "reason": "Exact finite INCBIN field-shape control; count expression semantics unclaimed"
+      }
+    ]
+  },
+  {
+    "name": "INCBIN empty count field rejects",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"body.bin\",\n"
+      },
+      {
+        "path": "body.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [
+      "include"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"body.bin\",",
+        "sha256": "dc2fef0af1b9c0dbce94c34b03ff9a3cb9272d34004a27ea1f8c886d0d2a0b6e",
+        "reason": "Exact finite INCBIN field-shape control; count expression semantics unclaimed"
+      }
+    ]
+  },
+  {
+    "name": "INCBIN third operand rejects",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"body.bin\",4,8\n"
+      },
+      {
+        "path": "body.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [
+      "include"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"body.bin\",4,8",
+        "sha256": "8f468db225dc88209d454146664806c66953e6e4db50a2bf669b9c0b409901c4",
+        "reason": "Exact finite INCBIN field-shape control; count expression semantics unclaimed"
+      }
+    ]
+  },
+  {
+    "name": "INCBIN missing comma rejects",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "  INCBIN \"body.bin\" 4\n"
+      },
+      {
+        "path": "body.bin",
+        "text": "ABCD",
+        "kind": "binary"
+      }
+    ],
+    "expectedRules": [
+      "include"
+    ],
+    "protectedRows": [
+      {
+        "path": "good.asm",
+        "line": 1,
+        "text": "  INCBIN \"body.bin\" 4",
+        "sha256": "ae8db53b29654eac7092c08c26b11e1ab42a119a94a8231baa242844f21ddb34",
+        "reason": "Exact finite INCBIN field-shape control; count expression semantics unclaimed"
+      }
+    ]
+  },
+  {
+    "name": "INCLUDE never admits a count",
+    "entries": [
+      {
+        "path": "good.asm",
+        "text": "%include \"leaf.inc\",4\n"
+      },
+      {
+        "path": "leaf.inc",
+        "text": "  ret\n",
+        "kind": "source"
+      }
+    ],
+    "expectedRules": [
+      "include"
+    ],
+    "protectedRows": []
+  }
+]

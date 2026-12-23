@@ -1,0 +1,86 @@
+{
+  "scope": "scratch-only feasibility probes, not qualified or adopted candidates",
+  "rows": [
+    {
+      "name": "current",
+      "bss": null,
+      "tail": null,
+      "checks": [
+        {
+          "n": 2000,
+          "code": 0,
+          "message": "T.COM written\r\n"
+        },
+        {
+          "n": 2250,
+          "code": 65280,
+          "message": "T.ASM:2234:1: out of memory\r\n"
+        },
+        {
+          "n": 2400,
+          "code": 65280,
+          "message": "T.ASM:2234:1: out of memory\r\n"
+        },
+        {
+          "n": 2500,
+          "code": 65280,
+          "message": "T.ASM:2234:1: out of memory\r\n"
+        }
+      ]
+    },
+    {
+      "name": "reclaim padding",
+      "bss": "$2D00",
+      "tail": null,
+      "checks": [
+        {
+          "n": 2000,
+          "code": 0,
+          "message": "T.COM written\r\n"
+        },
+        {
+          "n": 2250,
+          "code": 0,
+          "message": "T.COM written\r\n"
+        },
+        {
+          "n": 2400,
+          "code": 65280,
+          "message": "T.ASM:2293:1: out of memory\r\n"
+        },
+        {
+          "n": 2500,
+          "code": 65280,
+          "message": "T.ASM:2293:1: out of memory\r\n"
+        }
+      ]
+    },
+    {
+      "name": "padding and 1K tail",
+      "bss": "$2D00",
+      "tail": "1024",
+      "checks": [
+        {
+          "n": 2000,
+          "code": 0,
+          "message": "T.COM written\r\n"
+        },
+        {
+          "n": 2250,
+          "code": 0,
+          "message": "T.COM written\r\n"
+        },
+        {
+          "n": 2400,
+          "code": 65280,
+          "message": "T.ASM:2391:1: out of memory\r\n"
+        },
+        {
+          "n": 2500,
+          "code": 65280,
+          "message": "T.ASM:2391:1: out of memory\r\n"
+        }
+      ]
+    }
+  ]
+}

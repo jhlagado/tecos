@@ -1,0 +1,178 @@
+=== TED HELLO.ASM (cursor 0, top 0)
+        ORG     100H
+        LD      DE,MSG          ; The greeting.
+        LD      C,9             ; Print to the $.
+        CALL    5
+        RET
+%INCLUDE "MSG.ASM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TED  HELLO.ASM    L1 C1  ^S Save  ^Q Quit
+
+=== an error typed at the top (cursor 11, top 0)
+ LD A,256
+        ORG     100H
+        LD      DE,MSG          ; The greeting.
+        LD      C,9             ; Print to the $.
+        CALL    5
+        RET
+%INCLUDE "MSG.ASM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TED  HELLO.ASM *  L2 C1  ^S Save  ^Q Quit
+
+=== ^T B: back at the error's line and column, with TAS's message (cursor 1, top 0)
+ LD A,256
+        ORG     100H
+        LD      DE,MSG          ; The greeting.
+        LD      C,9             ; Print to the $.
+        CALL    5
+        RET
+%INCLUDE "MSG.ASM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TED  HELLO.ASM    operands are not valid  ^S Save  ^Q Quit
+
+=== the fix: a ; at the cursor makes the line a comment (cursor 2, top 0)
+ ;LD A,256
+        ORG     100H
+        LD      DE,MSG          ; The greeting.
+        LD      C,9             ; Print to the $.
+        CALL    5
+        RET
+%INCLUDE "MSG.ASM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TED  HELLO.ASM *  L1 C3  ^S Save  ^Q Quit
+
+=== ^T B: a good build, back at the place (cursor 2, top 0)
+ ;LD A,256
+        ORG     100H
+        LD      DE,MSG          ; The greeting.
+        LD      C,9             ; Print to the $.
+        CALL    5
+        RET
+%INCLUDE "MSG.ASM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TED  HELLO.ASM    L1 C3  ^S Save  ^Q Quit
+
+=== ^T R: HELLO ran, and TED waits for a key
+
+B>TAS HELLO.ASM
+HELLO.COM written
+
+B>TED
+
+B>HELLO
+Hello from TAS on TEC-OS
+
+B>TED
+Press a key
+
+=== a key: TED back (cursor 2, top 0)
+ ;LD A,256
+        ORG     100H
+        LD      DE,MSG          ; The greeting.
+        LD      C,9             ; Print to the $.
+        CALL    5
+        RET
+%INCLUDE "MSG.ASM"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TED  HELLO.ASM    L1 C3  ^S Save  ^Q Quit
+
+The same place as before ^T R: cursor 2, top 0.
+=== the files: B: then A:
+DIR
+MSG.ASM      THOR.PRJ     THOR.SES     HELLO.ASM    HELLO.DBG    HELLO.COM
+6 files, 8152K free
+B>DIR A:
+MOUNT.COM    PICO.SVC     GLCD.SVC     STARTUP.CMD  TED.COM      TAS.COM
+6 files, 984K free
+B>

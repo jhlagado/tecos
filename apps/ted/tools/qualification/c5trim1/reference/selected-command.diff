@@ -1,0 +1,9 @@
+--- a/editor-command.asm
++++ b/editor-command.asm
+@@ -25 +25,2 @@
+-; current-drive CP/M 8.3 name, or names a reserved extension.
++; CP/M 8.3 name with no drive, or names a reserved extension. The FCB's drive
++; is the project's, SESDRV, so a name typed at a prompt stays on its drive.
+@@ -32 +33 @@
+-            XOR  A
++            LD   A,(SESDRV)      ; the project's drive, 0 for the current
