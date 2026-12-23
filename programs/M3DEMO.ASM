@@ -1,6 +1,6 @@
 ; MON-3 LCD demo. Build it with
 ; TAS M3DEMO M3DEMO.MN3, then enter
-; MON3.SVC and M3DEMO.MN3. RET returns
+; MON3.SVC and M3DEMO. RET returns
 ; to Tecos.
   ORG $4000
 

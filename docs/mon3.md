@@ -9,14 +9,15 @@ byte. On the starter card try
 CD A:ASM
 TAS HELLO3 HELLO3.MN3
 MON3.SVC
-HELLO3.MN3
+HELLO3
 ```
 
 Watch the LCD and the digits. Press a key to see its code, then Esc to return
 to Tecos. The service stays for the next program. For Snake9, use
-`TAS SNAKE9 SNAKE9.MN3` and then `SNAKE9.MN3`.
+`TAS SNAKE9 SNAKE9.MN3` and then `SNAKE9`.
 
-The file can be on any drive: `B:GAME.MN3` runs it from B:. Type the `.MN3`.
+The file can be on any drive: `B:GAME` runs it from B:. A COM or SVC
+file of the same name runs first. Type `GAME.MN3` to choose this one.
 The ROM loads the program, asks [the service](../services/mon3/README.md) to
 install `RST 10h` and starts it on MON-3's stack at 0880h. A `ret` warm boots,
 which takes `RST 10h` away. `MON3?` means the service isn't loaded or another

@@ -57,9 +57,9 @@ The recovery prompt runs the same chain language without the shell.
 It supports `CD`, `CON`, `UNLOAD`, `ECHO` and `PAUSE`. Shell utility
 names use normal file lookup here.
 
-- A bare `NAME` tries `NAME.COM`, then `NAME.SVC`, then `NAME.CMD`. COM
-  searches the current drive then A: unless a drive was named, and so does
-  SVC: `tbug step` at `B:WORK>` finds `A:TBUG.SVC`. CMD is read from the named
+- A bare `NAME` tries `NAME.COM`, `NAME.SVC`, `NAME.MN3` and then
+  `NAME.CMD`. COM searches the current drive then A: unless a drive was named,
+  and so do SVC and MN3: `tbug step` at `B:WORK>` finds `A:TBUG.SVC`. CMD is read from the named
   or current drive only. A built-in wins over a file of the same name.
   A found but unloadable executable
   stops the search. `NAME.` keeps its COM-only meaning. An explicit `.COM`,
@@ -67,9 +67,9 @@ names use normal file lookup here.
   `NAME.EXT?` with FF00h before any load.
 - `NAME.MN3` is a MON-3 program, raw code for 4000h entered at its first byte.
   It is found as a COM file is, on the named drive or the current one then A:,
-  and needs its type typed. It runs under the resident `MON3.SVC`, on MON-3's
+  and a bare `NAME` finds it too. It runs under the resident `MON3.SVC`, on MON-3's
   stack at 0880h, and a `ret` returns to the prompt. Without the service the
-  reply is `MON3?`.
+  reply is `MON3?`, and no script of the same name is tried.
 - The prompt is the same with the shell and without: the drive and its
   volume, `A:SYSTEM>`, or `C:>` for a drive with none.
 - The editor and the history work at the bare prompt.
@@ -123,8 +123,8 @@ A line is split into pieces at separators, and each piece runs in turn:
 ## `.CMD` scripts
 
 Scripts are the ROM's from ABI 6.7, with the shell or without. Typed,
-`NAME.CMD` runs a script, and a bare `NAME` selects it when neither a COM nor
-an SVC of the name comes first. A ready resident service keeps its priority
+`NAME.CMD` runs a script, and a bare `NAME` selects it when no COM, SVC or MN3
+file of the name comes first. A ready resident service keeps its priority
 even after its source file is removed: `MON3` starts `MON3.SVC` when no
 `MON3.COM` exists.
 

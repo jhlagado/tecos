@@ -266,10 +266,10 @@ current rules, qualification and provenance.
 8 × 8 LEDs and the VDP in Graphics I, and `TED DEMO.ASM` reads it.
 
 An `.MN3` file is a MON-3 program: raw code for 4000h. With `MON3.SVC`
-loaded, which supplies the MON-3 `RST 10h` API, type its full name to run it
-from any drive. On ASM, `MON3.SVC` installs the service, `TAS HELLO3 HELLO3.MN3`
-then `HELLO3.MN3` builds and runs a short example, and
-`TAS SNAKE9 SNAKE9.MN3` then `SNAKE9.MN3` plays Snake9 on the 8 × 8 LEDs.
+loaded, which supplies the MON-3 `RST 10h` API, type its name to run it from
+any drive. On ASM, `MON3.SVC` installs the service, `TAS HELLO3 HELLO3.MN3`
+then `HELLO3` builds and runs a short example, and
+`TAS SNAKE9 SNAKE9.MN3` then `SNAKE9` plays Snake9 on the 8 × 8 LEDs.
 See the [MON-3 service](services/mon3/README.md)
 for its client interface.
 

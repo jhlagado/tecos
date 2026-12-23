@@ -383,9 +383,11 @@ KEYSK:
   jp SVCRUN
 
 ; A bare name with no file staged
-; (SVCRC=4) is NAME.CMD, a script: the
-; word is parsed again, since the
-; search may have moved its drive to A.
+; (SVCRC=4) is NAME.MN3, found as a COM
+; is, or else NAME.CMD, a script. The
+; word is parsed again for each, since
+; a search may have moved its drive to
+; A.
 ; A failed install is quiet only for a
 ; startup line (STFLAG nonzero) with
 ; SVCRC=1 and SVCRA=TN_ENODV: INIT found
@@ -402,6 +404,12 @@ SVCFAIL:
   ld a,(CMDFCB+9)
   cp SPACE
   jp nz,BADCMD   ; NAME.SVC: refused
+  ld hl,Mn3Type
+  call typeSet
+  call openCmd
+  jr nc,mn3Load
+  ld hl,(CMDSTRT)
+  call CMDPARSE  ; no MN3: once more
   ld hl,STFCB+9  ; CMD
   call typeSet
 
@@ -444,8 +452,8 @@ SVCF1:
   jp STARTED     ; normal newline entry
 
 ; Load a COM image. A blank type tries
-; COM, then SVC, then CMD (SVCFAIL's
-; script). Type CMD opens the script and
+; COM and SVC, then MN3 and CMD in
+; SVCFAIL. Type CMD opens the script and
 ; type MN3 runs a MON-3 program. Reject
 ; other explicit types before LOADCOM
 ; changes memory. The parser left-aligns
@@ -482,6 +490,7 @@ CMDCOM:
 ; stay above SVCFLOOR, past 4000h.
 
   call openCmd
+mn3Load:         ; carry clear: open
   ld hl,MN3ORG
   call nc,LOADLOOP
   jp c,BADCMD    ; absent or too big

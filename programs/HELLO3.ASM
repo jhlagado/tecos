@@ -1,5 +1,5 @@
 ; TAS HELLO3 HELLO3.MN3
-; Install MON3.SVC, then run HELLO3.MN3.
+; Install MON3.SVC, then run HELLO3.
 ; The left four digits count in hex.
 ; The right two show the last key.
 ; AD or Esc returns to Tecos.

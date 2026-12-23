@@ -173,7 +173,7 @@ The ROM runs these itself, with a shell selected or not.
 | `ECHO`, `PAUSE` | Script output and a key wait |
 | `D:` | Change the current drive |
 | `EXIT` | Clear the shell selection and drop the rest of the line |
-| `NAME` | Run `NAME.COM`, `NAME.SVC` or `NAME.CMD` |
+| `NAME` | Run `NAME.COM`, `NAME.SVC`, `NAME.MN3` or `NAME.CMD`, the first found |
 
 `EXIT` is recognised only while a shell is selected. It takes no
 operand, so `EXIT X` is refused as `EXIT?` and the shell stays. An
