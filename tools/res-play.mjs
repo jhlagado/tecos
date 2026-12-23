@@ -1,16 +1,48 @@
 // CAVERNS opened, run and won inside BASE.COM.
-// node tools/res-play.mjs TECOS
+// node tools/res-play.mjs TECOS [CAVERND [LOG]] or TECOS CAVERNS LOG
+// CAVERND is the version in examples/ with its descriptions in files. With
+// LOG the random numbers start from a fixed seed, so that two versions play
+// alike, and what each command prints and costs goes to that file.
 // The route is the quest that Tecos's own test plays with the compiled
 // game: every treasure, all 54 rooms and 126 points. Rooms and objects are
 // read from the running program's variables. Break and a second run follow,
 // and the listing must save as it was opened.
 import assert from 'node:assert/strict'
-import {readFileSync as read} from 'node:fs'
-import {boot,at} from './res-boot.mjs'
+import {readFileSync as read,writeFileSync as write} from 'node:fs'
+import {boot,at,listing,watchKept} from './res-boot.mjs'
 const s=JSON.parse(read('build/packed.json')),on=at('build/packed.com','build/packed.json')
-const {m,disk}=boot({'BASE.COM':read('build/packed.com')})
+const [name='CAVERNS',log]=process.argv.slice(3)
+const files=name==='CAVERNS'?{}:Object.fromEntries(['.BAS','1.TXT','2.TXT','3.TXT'].map(x=>[name+x,Buffer.from(read('examples/'+name+x,'latin1').replace(/\r?\n/g,'\r\n')+'\x1a')]))
+if(log){
+  const rows=name==='CAVERNS'?listing(name).join('\r\n')+'\r\n\x1a':files[name+'.BAS'].toString('latin1')
+  assert.equal(rows.split('880 RANDOMIZE\r').length,2)
+  files[name+'.BAS']=Buffer.from(rows.replace('880 RANDOMIZE\r','880 RANDOMIZE 7\r'),'latin1')
+}
+const {m,disk}=boot({'BASE.COM':read('build/packed.com'),...files})
+const kept=watchKept(m,s,on)
 const word=p=>m.read(p)+256*m.read(p+1),signed=p=>word(p)<<16>>16
 const map=JSON.parse(read(process.argv[2]+'/test/caverns-refined-map.json'))
+// What each command costs, by the lines that run. A room is described from
+// line 1050 to line 1070. A command is answered from line 1540, once it has
+// been typed. The strings lie from word 12 of the context to the clipboard,
+// and what a collection leaves there is in use.
+const now={reads:0,from:null,typed:0,shown:null,line:0},heap={collections:0,live:0}
+const step=m.step.bind(m),sdread=m.sym('SDREAD')
+m.step=()=>{
+  if(m.pc===sdread)now.reads++
+  else if(m.pc===s.STGDONE&&on(m,'STGDONE'))heap.collections++
+  else if(m.pc===s.RUNSTMT&&on(m,'RUNSTMT')){
+    const line=word(s.RT_CTX)
+    if(heap.collections!==heap.seen){heap.seen=heap.collections;if(heap.seen)heap.live=Math.max(heap.live,word(s.CLIP)-word(s.RT_CTX+12))}
+    if(line!==now.line){
+      if(line===1540)now.typed=m.cycles
+      if(line===1050&&!now.from)now.from=[m.cycles,now.reads]
+      if(line===1070&&now.from){now.shown={cycles:m.cycles-now.from[0],reads:now.reads-now.from[1]};now.from=null}
+      now.line=line
+    }
+  }
+  return step()
+}
 // The editor alone waits in edKey.
 const waits=()=>on(m,'EDKEY')
 const until=(what,done,limit=400e6)=>{
@@ -28,11 +60,12 @@ const send=(k,what,done)=>{
   else m.enqueueInput(k,'matrix')
   return until(what,done)
 }
-m.type('BASE CAVERNS\r')
+m.type('BASE '+name+'\r')
 until('editor',waits)
 const report={opened:word(s.WIN)-word(s.MEMTOP)+word(s.TEXTEND)-word(s.WIN)+2,spareEditing:word(s.MEMTOP)-word(s.CLIP)}
 const start=m.cycles
-const run=()=>{const out=send('\x12','first question',asks);assert.match(out,/darkened room/)}
+const events=[]
+const run=()=>{const out=send('\x12','first question',asks);assert.match(out,/darkened room/);events.push({command:'run',room:1,text:out,shown:now.shown})}
 run()
 report.toFirstQuestion=Number(((m.cycles-start)/4e6).toFixed(2))
 // A variable's cell by its name, in the dictionary below the program.
@@ -44,14 +77,18 @@ function cell(name,kind){
 const integer=name=>signed(cell(name,1)),room=()=>integer('RM'),turns=()=>integer('TU')
 const obj=i=>{const b=word(cell('OB',4));assert.equal(m.read(b),1);return signed(b+4+2*i)}
 // Cells, frames and arrays grow up from the interpreter to word 10 of the
-// context, and strings have the rest, up to the clipboard.
+// context, and strings have the rest, up to the clipboard. The editor lies
+// between if it waits in memory.
 let data=0,strings=Infinity
-const look=()=>{const top=word(s.RT_CTX+10);data=Math.max(data,top-s.RUNFOOT);strings=Math.min(strings,word(s.CLIP)-top)}
+const look=()=>{const top=word(s.RT_CTX+10);data=Math.max(data,top-s.RUNFOOT-(kept.kept?s.SWAPLEN:0));strings=Math.min(strings,word(s.CLIP)-top)}
 const visited=new Set([1]),squash=t=>t.replace(/\s+/g,'')
 let last=''
 function command(cmd){
   const before=room()
+  now.shown=null
+  const reads=now.reads
   last=send(cmd+'\r',cmd,asks)
+  events.push({command:cmd,room:room(),text:last,reply:m.cycles-now.typed,reads:now.reads-reads,shown:now.shown})
   assert.doesNotMatch(last,/Another adventure|ERROR IN|killed|smashes your skull/i,cmd)
   if(room()!==before)assert(squash(last).includes(squash(map.descriptions[room()])),cmd+' room '+room())
   visited.add(room());look()
@@ -83,7 +120,8 @@ assert.match(command('use key'),/quest is complete/)
 assert.equal(integer('SC'),126)
 assert.equal(visited.size,54)
 assert.match(command('score'),/126/)
-Object.assign(report,{score:126,rooms:visited.size,turns:turns(),data,stringRoom:strings})
+Object.assign(report,{score:126,rooms:visited.size,turns:turns(),data,stringRoom:strings,collections:heap.collections,stringsInUse:heap.live,
+  runs:kept.kept?'from memory':'with a load'})
 // Quit ends the program. Then break a second run at its question.
 send('quit\r','another',asks)
 send('n\r','end',waits)
@@ -93,5 +131,6 @@ assert.match(send('break','break',waits),/Break in 1530/)
 send(' ','editor',waits)
 send('\x13COPY.BAS\r','save',()=>disk.list().some(f=>f.name==='COPY.BAS')&&waits())
 const text=n=>Buffer.from(disk.read(n)).toString('latin1').split('\x1a')[0].split(/\r\n|\r|\n/).join('\n').trimEnd()
-assert.equal(text('COPY.BAS'),text('CAVERNS.BAS'))
+assert.equal(text('COPY.BAS'),text(name+'.BAS'))
+if(log)write(log,JSON.stringify({name,report,events}))
 console.log(JSON.stringify(report))
