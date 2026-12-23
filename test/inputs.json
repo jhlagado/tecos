@@ -14,22 +14,22 @@
     "TED.COM": {
       "env": "TED_COM",
       "default": "../ted/dist/TED.COM",
-      "source": "jhlagado/ted 62321c1, dist/TED.COM",
+      "source": "jhlagado/ted 6d8a8df, dist/TED.COM",
       "repo": "jhlagado/ted",
-      "commit": "62321c16a21633bbdedb0fc2d5328c3a1b34196b",
+      "commit": "6d8a8dfa6d3896e5343e02d1bdb87242dabdd682",
       "path": "dist/TED.COM",
-      "bytes": 13303,
-      "sha256": "20863dd820940a652be522a8f196f82068009ff6d2b8e92b82ad982d029dafb4"
+      "bytes": 13311,
+      "sha256": "2bba19ac4ecaa808aa88c2a00dfbe656c435efa1356ca6c6e52d77848cebb46a"
     },
     "TED ted.sym": {
       "env": "TED_SYM",
       "default": "../ted/dist/ted.sym",
-      "source": "jhlagado/ted 62321c1, dist/ted.sym",
+      "source": "jhlagado/ted 6d8a8df, dist/ted.sym",
       "repo": "jhlagado/ted",
-      "commit": "62321c16a21633bbdedb0fc2d5328c3a1b34196b",
+      "commit": "6d8a8dfa6d3896e5343e02d1bdb87242dabdd682",
       "path": "dist/ted.sym",
-      "bytes": 9236,
-      "sha256": "b5b5accad2aac46893d7f5fff3c92847e8510dce4f3814eb05b1cafc397dc744"
+      "bytes": 9250,
+      "sha256": "c6b20d06b3b9ebc47f97e1763e7f784e4cf9202519d5908bdefa7ca1986d792c"
     },
     "BASEC.COM": {
       "env": "BASEC_COM",
