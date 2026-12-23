@@ -236,8 +236,6 @@ fdNum:
   ret nz
   bit 4,c
   call nz,negDE
-
-.word:
   ex de,hl
   jp fdWord
 

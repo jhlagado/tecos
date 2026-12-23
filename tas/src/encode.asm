@@ -480,7 +480,6 @@ disp:
   ld de,(PTR)    ; DE is where the
                  ; displacement byte
                  ; lands.
-
   ld c,FK_DISP
   call opVal
   jr nz,fwd1
@@ -598,7 +597,6 @@ adv1:
 ; be LOW or HIGH. Advances the cursor.
 
 relFld:
-
   ld c,FK_REL
   call opVal
   jr nz,fwd1

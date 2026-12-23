@@ -105,11 +105,12 @@ VFREE     EQU   PRIVT+2
 
 PFREE     EQU   VFREE+2
 
-; The forward symbol.
-
 ; The free list of short entries.
 
 PFREES    EQU   PFREE+2
+
+; The forward symbol.
+
 FSYM      EQU   PFREES+2
 
 ; The operation's forms.

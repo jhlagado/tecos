@@ -52,13 +52,10 @@ wordNo:
   ld b,a
   call tabMatch
   jr nz,.next
-
-.hit:
   ld a,c         ; The word's number.
 
 .none:
-  pop hl         ; HL was never changed
-                 ; for the caller.
+  pop hl         ; HL is past the word.
   ret
 
 ; doIf handles %IF: one known
