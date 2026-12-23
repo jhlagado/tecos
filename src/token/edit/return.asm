@@ -84,6 +84,7 @@ edReset:
   ld hl,EdVars
   ld b,EDSIZE
   call edZero
+  ld (Running),a ; a refused Run set it
   ld a,255
   ld (WantCol),a
   jp pFresh

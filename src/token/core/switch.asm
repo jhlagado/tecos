@@ -23,8 +23,9 @@ EditPart: DB    0,EditRec,EditCnt
 LdDrive:  DB    0
           DB    "BASE    COM"
 ; Only a reset lets Tecos read a card that
-; has been out, even the same one.
-LdMsg:    DB    13,10
+; has been out, even the same one. The
+; program may have left attributes set.
+LdMsg:    DB    27,"[0m",13,10
           DB    "Cannot load "
           DB    "BASE.COM",13,10
           DB    "Program kept. Key "
@@ -44,7 +45,13 @@ goKept:
 goRest:
   ld bc,RestLen
   ldir
+; A load ends with the DMA address in the
+; part. Machine code may expect the
+; default one.
 goPart:
+  ld de,$80
+  ld c,26
+  call 5
   jp partGo
 
 ; Load the interpreter and run. If the
@@ -121,7 +128,9 @@ swByte:
 
 ; Load the part whose entry is at HL, or
 ; ask for a key until it loads. Esc leaves
-; for the shell instead. The
+; for the shell instead, but not the one
+; that begins an arrow or a function key,
+; which counts as any other key. The
 ; program, its names and the clipboard
 ; stay in memory all the while. A load may
 ; stop part way, so all that this uses is
@@ -138,7 +147,15 @@ ldAgain:
   call 5
   call edKey
   cp 27
+  jr nz,ldRetry
+  call edMore
+  inc a
   jp z,0
+ldDrain:
+  call edMore
+  inc a
+  jr nz,ldDrain
+ldRetry:
   pop hl
   jr ldPart
 

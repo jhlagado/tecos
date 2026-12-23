@@ -1,15 +1,3 @@
-edMore:
-  ld b,0
-edPoll:
-  push bc
-  call rawPoll
-  pop bc
-  or a
-  ret nz
-  djnz edPoll
-  dec a
-  ret
-
 edEsc:
   call edMore
   cp '['

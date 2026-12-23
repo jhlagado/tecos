@@ -5,6 +5,20 @@ edKey:
   jr z,edKey
   ret
 
+; The next byte of an escape sequence, or
+; 255 if none follows.
+edMore:
+  ld b,0
+edPoll:
+  push bc
+  call rawPoll
+  pop bc
+  or a
+  ret nz
+  djnz edPoll
+  dec a
+  ret
+
 ; Bounded console input. BDOS 10 can
 ; warm boot on ^C, losing the program.
 ; Consume Return even at full length.
