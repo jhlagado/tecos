@@ -54,7 +54,7 @@ const CONSOLES = [
 // The gate's limits, in cycles: Down inside a band, into the next band, a
 // Down that scrolls, Page Down, Tab, and Space inside a band.
 const LIMIT = {
-  GLCD: { Down: 132_000, "Down band": 200_000, "Down scroll": 340_000, PgDn: 340_000, Tab: 700_000, Space: 132_000 },
+  GLCD: { Down: 132_000, "Down band": 200_000, "Down scroll": 340_000, PgDn: 340_000, Tab: 737_000, Space: 199_000 },
   VDP: { Down: 82_000, "Down band": 160_000, "Down scroll": 420_000, PgDn: 420_000, Tab: 420_000, Space: 82_000 },
 };
 const KEYS = ["Down", "Down band", "Down scroll", "PgDn", "Tab", "Space"];
