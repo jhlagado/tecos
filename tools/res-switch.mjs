@@ -2,7 +2,7 @@
 // missing, changed or unreadable BASE.COM, a retry, and what must outlive a
 // run. After every failure the document saves byte for byte and the clipboard
 // is whole. Nothing may write over the part that waits.
-// node tools/res-switch.mjs TECOS [shape|grow|run|return|again|save|ends|drive|card] [CASE]
+// node tools/res-switch.mjs TECOS [shape|grow|run|return|dma|again|save|ends|drive|card] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,cursorRow,watchIndex,watchKept} from './res-boot.mjs'
@@ -123,7 +123,7 @@ function finish(t,what,want,both) {
 }
 
 // The interpreter cannot be used. The editor is still there and says so.
-if(part('run')){
+if(part('run')&&!pick){
   const t=session(pad(rows,LOADED))
   const refused={
     'run missing':()=>t.put(null),
@@ -137,6 +137,7 @@ if(part('run')){
     if(what==='run unreadable')t.mend()
     t.key(' ');t.edit(what+' page')
     assert.equal(t.word(s.FAULTNO),0)
+    assert.equal(t.m.read(s.RUNNING),0,what+' leaves a run going')
     t.same(what);done()
   }
   t.put('good')
@@ -202,7 +203,8 @@ if(part('run'))for(const [what,lines,want,count,safe] of [
     t.failed=true
     t.key(' ');t.says(what+' again',retry)
     t.failed=false
-    t.mend();t.key(' ')
+    // An arrow is a key like any other, and none of it reaches the program.
+    t.mend();t.m.enqueueKey(3)
   }
   finish(t,what,lines===maths?/ROOT 3/:/SUM 10/);done()
 }
@@ -287,17 +289,48 @@ if(part('card')){
   t.m.runUntil(()=>t.m.ready(),200e6,'reset')
   assert.deepEqual(t.disk.verify(),[],what);done()
 }
-// Esc gives up instead, and the shell answers.
+// An arrow or a function key asks the card again. Esc by itself gives up, and
+// the shell answers with the attributes of the program gone.
 if(part('card')){
-  const t=session(pad(rows,BARE)),what='Esc at the message'
+  const t=session(pad([rows[0],'15 PRINT CHR$(27);"[7m"',...rows.slice(1)],BARE)),what='Esc at the message'
   t.key('\x12');t.says(what+' question',/\? $/)
   t.put(null)
   t.key('9\r');t.says(what,retry)
   t.failed=true
+  assert.match(t.text(),/\x1b\[0m\s*Cannot load/,what+' attributes')
+  for(const [key,code] of [['up',[3]],['left',[5]],['page down',[4,2]],['End',[6,2]],['F1',[20,2]]]){
+    const mark=t.m.output.length
+    t.m.enqueueKey(...code)
+    t.until(()=>on(t.m,'RAWPOLL')&&retry.test(t.m.text(mark)),what+' '+key)
+  }
   t.key('\x1b')
   t.m.runUntil(()=>{t.failed&&=t.m.pc!==0;if(t.m.pending?.length)t.m.pumpInput();return t.m.ready()},400e6,what)
   assert.match(t.m.command('CD A:BASIC'),/A:BASIC>$/,what)
   assert.deepEqual(t.disk.verify(),[],what);done()
+}
+// Machine code looks for a file before any file statement has run, and does
+// not set the DMA address. Tecos must put the entry in the default record and
+// not in the interpreter that the card has just loaded. A program that was
+// opened after a large one loads once and then runs from memory.
+if(part('dma'))for(const what of ['loaded','loaded, then kept']){
+  if(pick&&pick!==what)continue
+  const look=['10 DIM F%(18):DEF CALL BD=5','20 FOR I%=0 TO 5:READ F%(I%):NEXT:INPUT A','30 CALL BD,C=17,DE=F%():A%=129+32*REG("A")',
+    '40 FOR J%=A% TO A%+6:PRINT CHR$(PEEK(J%));:NEXT','50 INPUT B:PRINT "ROOT";SQR(B)','60 DATA 16896,21313,8261,8224,17184,19791']
+  const small=what!=='loaded',t=session(pad(small?rows:look,LOADED),{files:{'LOOK.BAS':Buffer.from(look.join('\r')+'\x1a')}})
+  if(small){t.key('\x0f');t.edit(what);t.key('LOOK.BAS\r');t.edit(what+' open');t.lines=look}
+  // The interpreter, but for what a run writes there before each use.
+  const own=[[s.RSTTAB,15],[s.BYTENUM,2],[s.XCCELL,2],[s.MVBASE,32]]
+  const whole=()=>{for(let a=s.RUNORG;a<s.RUNEND;a++)if(!own.some(([p,n])=>a>=p&&a<p+n))assert.equal(t.m.read(a),base[partAt.run-256+a-s.RUNORG],what+' interpreter at '+a.toString(16))}
+  for(const turn of small?[1,2]:[1]){
+    t.key('\x12');t.says(what+' question',/\? $/)
+    whole()
+    t.key('1\r');t.says(what+' entry',/1\s+BASE +\? $/)
+    whole()
+    t.key('9\r');assert.match(t.edit(what+' end'),/ROOT 3/,what)
+    t.key(' ');t.edit(what+' page')
+    assert.deepEqual([t.runs.loaded,t.runs.kept],[1,turn-1],what)
+  }
+  t.same(what);done()
 }
 // The interpreter that waited in memory starts afresh. The first run leaves
 // a trap set, a function half done, output on a file or a Break, and the
@@ -310,7 +343,7 @@ if(part('again')){
     ['break in a function',['10 INPUT A:IF A=2 THEN 60','20 DEF FNA(X)=FNB(X)+1','30 DEF FNB(X)=X+1','40 X=FNA(X):GOTO 40','60 ON ERROR GOTO 80','70 PRINT 1/0','80 PRINT "TRAP";ERL'],/Break in 40/,/TRAP 70/],
     ['file',['10 INPUT A:IF A=2 THEN 40','20 OPEN 1,"O.DAT","W"','30 PRINT#1,"X":GOTO 30','40 PRINT "SCREEN"'],/Break in 30/,/SCREEN/]
   ]
-  for(const [name,lines,first,second] of cases)for(const size of [0,LOADED])for(const spoil of [false,true]){
+  for(const [name,lines,first,second] of cases)for(const [size,spoil] of [[0,false],[0,true],[LOADED,false]]){
     const what=name+(size?', loaded':', kept')+(spoil?', spoilt':'')
     if(pick&&pick!==what)continue
     const t=session(pad(lines,size))
@@ -326,7 +359,7 @@ if(part('again')){
     }
     assert.match(t.edit(what),first,what)
     t.key(' ');t.edit(what+' page')
-    if(spoil)for(let a=s.RUNWORK;a<s.RUNFOOT;a++)if(!size)t.m.write(a,0xa5)
+    if(spoil)for(let a=s.RUNWORK;a<s.RUNFOOT;a++)t.m.write(a,0xa5)
     t.key('\x12');t.says(what+' second question',/\? $/)
     t.key('2\r');assert.match(t.edit(what+' second'),second,what)
     t.key(' ');t.edit(what+' second page')
