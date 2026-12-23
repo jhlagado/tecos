@@ -6,7 +6,7 @@ import {dirname,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {ROOT,boot,starterOn,volume} from '../test/lib/fixtures.mjs';
-import {pinnedBytes} from './lib/pins.mjs';
+import {basecBytes} from './lib/basec.mjs';
 const buildPath=process.argv[2]??ROOT+'/test/basec-layout.json';
 const br=JSON.parse(fs.readFileSync(buildPath));
 const compilerDir=process.argv[3]??(process.argv[2]?dirname(buildPath):null);
@@ -49,7 +49,7 @@ for(let i=3;i+4<runtime-256;i++){
 // BASIC holds CAVERNS.BAS: the audit compiles it there.
 const image=starterOn('BASIC');
 for(const name of ['BASEC.COM','BASEC.RTL']){
- const bytes=compilerDir?fs.readFileSync(resolve(compilerDir,name)):pinnedBytes(ROOT,name);
+ const bytes=compilerDir?fs.readFileSync(resolve(compilerDir,name)):basecBytes(ROOT,name);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),name.endsWith('.COM')?f.compilerSha256:f.librarySha256);
  volume(image,'A').write(name,bytes);
 }

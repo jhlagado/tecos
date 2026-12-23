@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {ROOT,boot,starterOn,volume} from './lib/fixtures.mjs';
 import {parseContainer} from '../tools/lib/container.mjs';
-import {check,pinned} from './lib/inputs.mjs';
+import {BASEC as basec} from './lib/basec.mjs';
 const read=p=>readFileSync(resolve(ROOT,p));
 const json=p=>JSON.parse(read(p));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -33,7 +33,6 @@ const element=(m,n,i)=>{const b=word(m,basic.symbols[basic.stateSymbols?.[n+'()'
 let compiled;
 function compileBasic(){
   assert.equal(sha(read('programs/CAVERNS.BAS')),basic.sourceSha256,'regenerate BASIC debug fixture after source edits');
-  const basec=pinned('BASEC.COM');check(basec);
   assert.equal(sha(readFileSync(basec.path)),basic.compilerSha256);
   const image=card(),m=boot(image,{tms:true,matrix:true,width:80});
   assert.match(keys(m,'basec caverns'),/COM written/,'compiles on the starter card');

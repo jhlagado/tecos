@@ -13,7 +13,8 @@ import { resolve } from "node:path";
 import { makeSvc, packSvc } from "../tools/lib/svc.mjs";
 import { GLCD_SVC, VDP_SVC, PUT_COM, ROOT, abi5Declarations, asPinned, beforeLcdApi, TEST_CLOCK, putBytes, romFor, startupFile, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
 import { SHELL_COM } from "./lib/transient.mjs";
-import { TIMES_COM, check, pinned } from "./lib/inputs.mjs";
+import { TIMES_COM, check } from "./lib/inputs.mjs";
+import { BASEC, RTL } from "./lib/basec.mjs";
 import { cacheState } from "./lib/cache-pending.mjs";
 import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
 import { MON3, MON3_CEILING, PROMPT, bin, bytesAt, card, cardMon3, code, execFile, figures, find, KEYAD, ks53Census, line, machine, mon3Svc, mon3Text, mon3Variant as libVariant, romMutant, runFor, runTo, services, svcMutant, warmTarget, word, installMon3 } from "./lib/mon3.mjs";
@@ -1033,8 +1034,6 @@ async function recursion(svc) {
 }
 test("KG61 recursion", () => recursion());
 
-const BASEC = pinned("BASEC.COM");
-const RTL = pinned("BASEC.RTL");
 
 test("KG61 basec and 0038h after", { skip: BASEC.skip || RTL.skip, timeout: 900_000 }, async () => {
   check(BASEC);

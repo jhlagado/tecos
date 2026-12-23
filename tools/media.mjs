@@ -13,6 +13,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { displayFiles } from "./lib/starter.mjs";
 import { cmdrProgram } from "./lib/cmdr.mjs";
+import { basecBytes } from "./lib/basec.mjs";
 import { tasProgram } from "./lib/tas.mjs";
 import { tedProgram } from "./lib/ted.mjs";
 import { mon3Service } from "./lib/mon3.mjs";
@@ -243,8 +244,8 @@ async function main() {
   });
   const tas = tasProgram(ROOT);
   const ted = (await tedProgram(ROOT)).bytes;
-  const basec = pinnedBytes("BASEC.COM");
-  const rtl = pinnedBytes("BASEC.RTL");
+  const basec = basecBytes(ROOT, "BASEC.COM");
+  const rtl = basecBytes(ROOT, "BASEC.RTL");
   const run = await tasAssembler();
   const program = (name) => assembleDistributionCom(ROOT, run, name);
   const files = [];
@@ -277,11 +278,11 @@ async function main() {
   files.push({ name: "BASEC.COM", description: "BASEC, the BASIC compiler: BASEC NAME, NAME.BAS to NAME.COM", bytes: basec });
   files.push({ name: "BASE.COM", description: "BASE NAME opens the token editor. Ctrl-F finds and Ctrl-T replaces text. Ctrl-R runs it and Ctrl-B saves and compiles it", bytes: pinnedBytes("BASE.COM") });
   files.push({ name: "BASEC.RTL", description: "BASEC links the routines each program needs from this library", bytes: rtl });
-  // The pinned Bounce, as CP/M text.
-  const bounce = Buffer.from(pinnedBytes("BOUNCE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
+  // Bounce, as CP/M text.
+  const bounce = Buffer.from(basecBytes(ROOT, "BOUNCE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the VDP: BASEC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
-  // The pinned Game of Life, as CP/M text.
-  const life = Buffer.from(pinnedBytes("LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
+  // The Game of Life, as CP/M text.
+  const life = Buffer.from(basecBytes(ROOT, "LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "LIFE.BAS", description: "Conway's Game of Life on the VDP, 32 x 24 cells, four to a tile: BASEC LIFE, then LIFE, or BASE LIFE and Ctrl-R to interpret it; R starts a new field, Q quits", bytes: life });
   // LIFE.ASM, the same Life in Z80 assembly, as source: TAS LIFE builds it.
   files.push({ name: "LIFE.ASM", description: "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits", bytes: text("LIFE.ASM") });

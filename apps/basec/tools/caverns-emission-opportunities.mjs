@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-const path=process.argv[2]??'../tec-os/programs/CAVBASIC.COM';
-const fixture=JSON.parse(fs.readFileSync(process.argv[3]??'../tec-os/test/caverns-basic.json'));
+const path=process.argv[2]??'../../programs/CAVBASIC.COM';
+const fixture=JSON.parse(fs.readFileSync(process.argv[3]??'../../test/caverns-basic.json'));
 const b=fs.readFileSync(path),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 assert.equal(sha(b),fixture.comSha256,'qualified game identity');
 assert.equal(sha(fs.readFileSync(new URL('../oracle/BAZC.COM',import.meta.url))),fixture.compilerSha256,'matching compiler');

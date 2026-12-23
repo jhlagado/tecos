@@ -16,7 +16,7 @@ const save=(name,value)=>{
 }
 const crlf=t=>Buffer.from(t.replace(/\r?\n/g,'\r\n')+'\x1a','latin1')
 const texts=Object.fromEntries([1,2,3].map(n=>['CAVERND'+n+'.TXT',crlf(read('examples/CAVERND'+n+'.TXT','latin1'))]))
-const source={CAVERNS:listing('CAVERNS').join('\n')+'\n',CAVERND:read('examples/CAVERND.BAS','latin1')}
+const source={CAVERNS:listing('CAVERNS').join('\n')+'\n',CAVERND:read('build/CAVERND.BAS','latin1')}
 const seeded=name=>crlf(source[name].replace('\n880 RANDOMIZE\n','\n880 RANDOMIZE 7\n'))
 const seconds=c=>Number((c/4e6).toFixed(3))
 const log=name=>JSON.parse(read(out+'/'+name+'.json'))

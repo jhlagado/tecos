@@ -1,6 +1,6 @@
 // CAVERNS opened, run and won inside BASE.COM.
 // node tools/res-play.mjs TECOS [CAVERND [LOG]] or TECOS CAVERNS LOG
-// CAVERND is the version in examples/ with its descriptions in files. With
+// CAVERND is the version tools/caverns-text.mjs writes to build/, with its descriptions in files. With
 // LOG the random numbers start from a fixed seed, so that two versions play
 // alike, and what each command prints and costs goes to that file.
 // The route is the quest that Tecos's own test plays with the compiled
@@ -12,7 +12,7 @@ import {readFileSync as read,writeFileSync as write} from 'node:fs'
 import {boot,at,listing,watchKept} from './res-boot.mjs'
 const s=JSON.parse(read('build/packed.json')),on=at('build/packed.com','build/packed.json')
 const [name='CAVERNS',log]=process.argv.slice(3)
-const files=name==='CAVERNS'?{}:Object.fromEntries(['.BAS','1.TXT','2.TXT','3.TXT'].map(x=>[name+x,Buffer.from(read('examples/'+name+x,'latin1').replace(/\r?\n/g,'\r\n')+'\x1a')]))
+const files=name==='CAVERNS'?{}:Object.fromEntries(['.BAS','1.TXT','2.TXT','3.TXT'].map(x=>[name+x,Buffer.from(read((x==='.BAS'?'build/':'examples/')+name+x,'latin1').replace(/\r?\n/g,'\r\n')+'\x1a')]))
 if(log){
   const rows=name==='CAVERNS'?listing(name).join('\r\n')+'\r\n\x1a':files[name+'.BAS'].toString('latin1')
   assert.equal(rows.split('880 RANDOMIZE\r').length,2)

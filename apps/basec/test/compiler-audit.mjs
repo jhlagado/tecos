@@ -4,7 +4,7 @@ import { readFileSync as read } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
-const root = resolve(process.argv[2] ?? '../tecos')
+const root = resolve(process.argv[2] ?? '../..')
 const { Machine, symbolsFromD8 } = await import(root + '/host/machine.mjs')
 const { parseContainer, findVolume, volumePayload } = await import(
   root + '/tools/lib/container.mjs'

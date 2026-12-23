@@ -93,10 +93,9 @@ the browser that version expects.
 
 Run `npm run inputs` to fetch the files pinned in `test/inputs.json`.
 Assembly, media and tests check an explicit override first, then
-`.inputs/NAME`, then the sibling path in the manifest. For BASIC the
-overrides are `BASE_COM`, `BASEC_COM` and `BASEC_RTL`. The three tools
-come from `../basec/dist/` when using a sibling checkout. The BOUNCE and
-LIFE sources keep their original pins. If a private repository is
+`.inputs/NAME`, then the sibling path in the manifest. `BASE.COM` is the one
+BASIC file still pinned. `BASEC.COM`, `BASEC.RTL` and the BOUNCE and LIFE
+listings come from [apps/basec](apps/basec/README.md). If a private repository is
 unavailable, place the matching files in `.inputs/`. A selected file
 must match its pin.
 Input setup fetches the pinned local binary when a legacy sibling is stale.
@@ -104,11 +103,11 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. For a BASEC update run
+by repository, commit, path, size and SHA-256. For a BASE update run
 
 ```sh
-npm run pin -- <commit> BASEC.COM BASEC.RTL
-npm run inputs -- --refresh BASEC.COM BASEC.RTL
+npm run pin -- <commit> BASE.COM
+npm run inputs -- --refresh BASE.COM
 npm run media
 ```
 

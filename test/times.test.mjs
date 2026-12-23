@@ -7,7 +7,7 @@
 // RST 1 while it compiles and gives the held JP back before it exits, TIMES runs, and the
 // VDP is still the console. A failed compile's return code stops a chained
 // line, and a compile onto a read-only drive fails through BASEC's own exit.
-// Emulator evidence. BASEC.COM and BASEC.RTL are pinned inputs (test/inputs.json).
+// Emulator evidence. BASEC.COM and BASEC.RTL come from apps/basec/dist.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,10 +17,9 @@ import { resolve } from "node:path";
 import { ROOT, boot, standardCard, volume } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
-import { TIMES_COM, check, pinned } from "./lib/inputs.mjs";
+import { TIMES_COM, check } from "./lib/inputs.mjs";
+import { BASEC, RTL } from "./lib/basec.mjs";
 
-const BASEC = pinned("BASEC.COM");
-const RTL = pinned("BASEC.RTL");
 const SOURCE = readFileSync(resolve(ROOT, "programs/TIMES.BAS"), "utf8");
 const LIMIT = 400_000_000;
 // A number prints with a space each side, as in Microsoft BASIC, and TAB(4)

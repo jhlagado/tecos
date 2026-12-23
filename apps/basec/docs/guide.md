@@ -310,11 +310,11 @@ FILE I/O, press a key to return to your existing document.
 
 To create a fresh image, first follow the build instructions below.
 Use the Tecos d554dba checkout with its revision 48 media built.
-From the BASEC repository root run
+From apps/basec run
 
 ```sh
-node test/card.mjs ../tecos build/basec.img
-node ../tecos/tools/tecvol.mjs verify build/basec.img
+node test/card.mjs ../.. build/basec.img
+node ../../tools/tecvol.mjs verify build/basec.img
 ```
 
 The card check compares the baseline editor and the compiler with their
@@ -324,23 +324,22 @@ It tests replacement and a full WORK volume on separate copies.
 The channel checks run the same programs with Ctrl-R and Ctrl-B,
 remove the development tools before starting the generated COM and
 compare the files after reboot. To run only these checks, use
-`node test/card.mjs ../tecos --channels`.
+`node test/card.mjs ../.. --channels`.
 The full check builds the saved TIMES listing with BASEC and runs the COM. Omit the
 image path to run just the checks. Use a new path to keep any previous
 card and saved work intact.
 
 ## Build and test
 
-Use Node 20 or later with the TAS and Tecos checkouts and their
-dependencies installed. Run these commands from the BASEC repository root.
-The assembler comes from the TAS revision used for this build.
+Use Node 20 or later with the dependencies of Tecos installed and its
+media built. Run these commands from apps/basec.
+The build takes its assembler, an older TAS than apps/tas has, from the
+history of this repository, so it needs a full clone.
 
 ```sh
-mkdir -p build
-git -C ../tas show f3c4001f2610017dacbac2b2cd5093ccf3e75a9b:dist/TAS.COM > build/TAS.COM
 npm run build
-node test/base.mjs ../tecos
-node test/maths.mjs ../tecos
+node test/base.mjs ../..
+node test/maths.mjs ../..
 ```
 
 The build assembles the baseline editor, the compiler and the token
@@ -348,7 +347,7 @@ program twice, regenerates the library and checks the outputs against
 dist/ and test/baseline/. Keep the checkout’s symbolic links intact.
 The build writes the token program as build/packed.com, and
 build/BASE.COM is the baseline editor that the next two commands test.
-`node tools/res-test.mjs ../tecos ../tas build/TAS.COM` checks the token
+`node tools/res-test.mjs ../.. build/tas build/TAS.COM` checks the token
 program, and tools/res-all.mjs with the same arguments runs every check
 of it in turn. Among them, res-switch covers runs from memory and from
 the card, with BASE.COM missing, changed or unreadable, res-card tests the

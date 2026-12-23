@@ -3,9 +3,10 @@
 // description of a room from its file each time it shows one. A file is read
 // from its start, so each holds 18 rooms and fits one block of the card.
 // node tools/caverns-text.mjs CAVERNS.BAS [--check]
-// --check compares the files in examples/ and writes nothing.
+// CAVERND.BAS goes to build/ and the text files are in examples/, which
+// --check compares and does not write.
 import assert from 'node:assert/strict'
-import {readFileSync as read,writeFileSync as write} from 'node:fs'
+import {mkdirSync,readFileSync as read,writeFileSync as write} from 'node:fs'
 const ROOMS=54,EACH=18,[source,check]=process.argv.slice(2)
 const lines=new Map(read(source,'latin1').trimEnd().split(/\r?\n/).map(l=>[parseInt(l),l]))
 // The first DATA lines hold a count and that many strings for each room.
@@ -41,7 +42,9 @@ const listing=[...lines].sort((a,b)=>a[0]-b[0]).map(([,l])=>l).join('\n')+'\n'
 const text=n=>rooms.slice(n*EACH-EACH,n*EACH).map(r=>[r.length,...r.map(t=>'"'+t)].join('\r\n')+'\r\n').join('')
 const files=[1,2,3].map(n=>['CAVERND'+n+'.TXT',text(n)])
 for(const [,t] of files){assert(t.length<4096);for(const l of t.split('\r\n'))assert(l.length<=80,l)}
-for(const [name,want] of [['CAVERND.BAS',listing],...files]){
+mkdirSync('build',{recursive:true})
+write('build/CAVERND.BAS',listing,'latin1')
+for(const [name,want] of files){
   const path='examples/'+name
   if(check)assert.equal(read(path,'latin1'),want,path)
   else write(path,want,'latin1')

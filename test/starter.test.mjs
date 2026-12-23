@@ -26,13 +26,10 @@ import { cmdrProgram } from "../tools/lib/cmdr.mjs";
 import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { CARD_TAS as TAS, TED } from "./lib/apps.mjs";
+import { BASEC, BOUNCE, LIFE, RTL } from "./lib/basec.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 
-const BASEC = pinned("BASEC.COM");
-const RTL = pinned("BASEC.RTL");
 const BASE = pinned("BASE.COM");
-const BOUNCE = pinned("BOUNCE.BAS");
-const LIFE = pinned("LIFE.BAS");
 const PAGE_SKIP = BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
@@ -112,7 +109,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
     BASIC: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
   };
-  // BAZ 3fd4237's BOUNCE.BAS as it is: the font through ROM 17, and no call
+  // BOUNCE.BAS as it is: the font through ROM 17, and no call
   // to the retired ROM 4 or ROM 15.
   const bounce = Buffer.from(volume(card, "BASIC").read("BOUNCE.BAS", { text: true })).toString("latin1");
   assert.match(bounce, /DEF CALL gl = ROM 17\b/, "the glyph service");
@@ -272,7 +269,7 @@ function speakerOf(m) {
   return speaker;
 }
 
-// BAZ 3fd4237's BOUNCE.BAS as the pinned BASEC compiles it.
+// BOUNCE.BAS as the card's BASEC compiles it.
 const BOUNCE_COM = { bytes: 14080, sha256: "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e" };
 
 // BOUNCE.BAS, BASEC's CALL demonstration, on a card as the Viewer runs it: the
@@ -296,7 +293,7 @@ function bounceRound(card) {
   assert.match(m.text(mark), /COM written\r\n/);
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
   assert.equal(com.length, BOUNCE_COM.bytes, "BOUNCE.COM's length");
-  assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the pinned BASEC compiles it");
+  assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the card's BASEC compiles it");
   const speaker = speakerOf(m);
   m.enqueueInput("bounce\r", "matrix");
   m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
