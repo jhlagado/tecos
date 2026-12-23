@@ -155,7 +155,7 @@ svDo:
   ld de,(Len)
   add hl,de      ; the text's end
   ld b,0
-  rst subBC
+  sbc hl,bc      ; CY is clear
   ld de,Links
   ld a,c
   or a
@@ -484,7 +484,7 @@ roleAt:
 
 recAt:
   ld hl,(Full)
-  rst subBC
+  sbc hl,bc      ; CY is clear
   ld hl,Links
   ret z          ; the part record
   ld h,b

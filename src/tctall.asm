@@ -219,12 +219,12 @@ draw:
   call nc,stale  ; a note: every band
   rst panLd     ; HL cursor, BC top
   call z,stale   ; no files: a note
-  rst subBC
+  sbc hl,bc      ; CY is clear
   ld a,l
   ld (NewR),a    ; the cursor's row
   ld l,(ix+PLTOP)
   ld h,(ix+PLTOP+1)
-  rst subBC
+  sbc hl,bc      ; CY is clear
   call nz,stale  ; the top moved
   ld (ix+PLTOP),c
   ld (ix+PLTOP+1),b
@@ -540,7 +540,8 @@ orient:
   ldir           ; B is zero
   pop bc         ; C: right's length
   ld hl,Scr+80
-  rst subBC      ; right-aligned
+  or a
+  sbc hl,bc      ; right-aligned
   jr volRAt
 
 ; Marker A, drive and trimmed label of

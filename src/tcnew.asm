@@ -314,7 +314,8 @@ listed:
 inCnt:
   ld c,(ix+PCNT)
   ld b,(ix+PCNT+1)
-  rst subBC
+  or a
+  sbc hl,bc
   add hl,bc
   ret
 

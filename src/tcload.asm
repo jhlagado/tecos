@@ -296,7 +296,7 @@ file:
   ld hl,(BDOS+1)
   ld de,(TxtEnd)
   rst subDE      ; the room left
-  rst subBC      ; B is zero
+  sbc hl,bc      ; B is zero
   jp c,.room
   ld a,c
   or a

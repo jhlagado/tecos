@@ -534,7 +534,7 @@ renew:
   ret z          ; unread
   rst panLd     ; A: 0 for no files
   ld (OldC),hl
-  rst subBC
+  sbc hl,bc      ; CY is clear
   ld (Off),hl    ; the cursor's row
   add hl,bc
   ld de,WsEnd
@@ -635,7 +635,8 @@ look:
 take:
   ld hl,(Todo)
   ld bc,(Room)
-  rst subBC
+  or a
+  sbc hl,bc
   jr nc,.part
   add hl,bc      ; the rest
   ld b,h

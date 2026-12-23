@@ -120,7 +120,7 @@ findAt:
   ld a,(FndStr)
   ld c,a
   ld b,0
-  rst subBC
+  sbc hl,bc      ; CY is clear
   ld (FndEnd),hl ; last possible match
   call subBuf
   jr c,.miss     ; text shorter

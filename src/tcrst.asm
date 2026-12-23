@@ -2,13 +2,15 @@
 ; tc.asm. A program has RST 1 to RST 5
 ; from the warm boot that starts it to
 ; the one that ends it, and the start
-; copies these 38 bytes to 0008h. Every
-; return to Commander is a new start.
-; An RST takes one byte where a call
-; takes three. The slots are 8 bytes,
-; and what is left of one holds code
-; that is called here, in the image,
-; or runs on into the next slot's.
+; copies RST 1 and then RST 3 to RST 5
+; from here. RST 2 is MON3's, and not a
+; byte of 0010h to 0017h is written.
+; Every return to Commander is a new
+; start. An RST takes one byte where a
+; call takes three. The slots are 8
+; bytes, and what is left of one holds
+; code that is called here, in the
+; image.
 
 VecTab:
 
@@ -18,22 +20,8 @@ VecTab:
   or a
   ret
 
-; Z when record BC is the last, (Recs).
-; Keeps A.
-
-last:
-  ld hl,(Recs)
-
-; HL less BC. Keeps A.
-
-  or a
-  sbc hl,bc
-  ret
-
-; HL less the gap's end, left in DE.
-
-subTail:
-  ld de,(Tail)
+VECLEN    EQU   $-VecTab
+Vec3Tab:
 
 ; HL less DE. Keeps A.
 
@@ -66,4 +54,20 @@ stale:
   ldir
   ret
 
-VECLEN    EQU   $-VecTab
+VEC3LEN   EQU   $-Vec3Tab
+
+; Z when record BC is the last, (Recs).
+; Keeps A.
+
+last:
+  ld hl,(Recs)
+  or a
+  sbc hl,bc
+  ret
+
+; HL less the gap's end, left in DE.
+
+subTail:
+  ld de,(Tail)
+  rst subDE
+  ret

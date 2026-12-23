@@ -69,7 +69,7 @@ span:
   ld hl,(Buf)
   add hl,de
   ld bc,(Gap)
-  rst subBC
+  sbc hl,bc      ; CY is clear
   jr c,.at       ; the cursor's line
   ld bc,(Tail)
   add hl,bc      ; past the gap
@@ -129,7 +129,7 @@ clipOut:
 
 .byte:
   ld bc,(Gap)
-  rst subBC
+  sbc hl,bc      ; CY is clear
   add hl,bc
   jr z,.end
   ld a,(hl)
@@ -155,7 +155,7 @@ clipOut:
 
 .end:
   ld bc,(SelOff)
-  rst subBC
+  sbc hl,bc      ; CY is clear
   add hl,bc
   jr z,.eof      ; no bytes: no line
   dec hl
@@ -448,13 +448,15 @@ selMark:
 
 .ord:
   pop bc         ; HL first, DE last
-  rst subBC
+  or a
+  sbc hl,bc
   jr z,.in
   jr nc,.out     ; before the first
 
 .in:
   ex de,hl
-  rst subBC
+  or a
+  sbc hl,bc
   jr c,.out      ; after the last
   pop de
   ld hl,19

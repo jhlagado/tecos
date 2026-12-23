@@ -235,7 +235,7 @@ edRoom:
   ld hl,(Tail)
   call subGap    ; the gap's size
   ld b,0
-  rst subBC      ; less what is needed
+  sbc hl,bc      ; less what is needed
   ret nc
   ld hl,FullMsg
 
@@ -542,7 +542,8 @@ toCol:
 
 .col:
   ld bc,(Lim)
-  rst subBC
+  or a
+  sbc hl,bc
   add hl,bc
   ret z          ; the text's end
   ld a,(hl)

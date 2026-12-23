@@ -46,10 +46,10 @@ CAP       EQU   512
 ESIZE     EQU   14
 
 ; Commander's restart vectors, the
-; slots of tcrst.asm.
+; slots of tcrst.asm. RST 2 at 0010h is
+; MON3's and Commander leaves it alone.
 
 isTerm    EQU   $08
-subBC     EQU   $10
 subDE     EQU   $18
 panLd     EQU   $20
 name11    EQU   $28
@@ -169,7 +169,10 @@ start:
   ld hl,VecTab   ; the vectors
   ld de,isTerm
   ld bc,VECLEN
-  ldir
+  ldir           ; the first
+  ld e,subDE     ; past RST 2
+  ld c,VEC3LEN
+  ldir           ; the other three
   call wsRoom    ; HL: the room left
   ld de,MemMsg
   jr nc,.fits    ; tables fit
@@ -1004,7 +1007,8 @@ panTo:
   ld c,(ix+PTOP)
   ld b,(ix+PTOP+1)
   push hl
-  rst subBC
+  or a
+  sbc hl,bc
   call past
   pop hl
   jr nc,panFix
@@ -1026,7 +1030,8 @@ panFix:
   ld l,(ix+PCNT)
   ld h,(ix+PCNT+1)
   call less4     ; the highest top
-  rst subBC
+  or a
+  sbc hl,bc
   jr nc,.low     ; BC is no higher
   add hl,bc
   ld b,h
@@ -1036,7 +1041,8 @@ panFix:
   pop hl
   ld d,h
   ld e,l         ; DE: the cursor
-  rst subBC
+  or a
+  sbc hl,bc
   jr c,.up       ; above the top
   call past
   jr nc,.store   ; on the screen
