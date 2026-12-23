@@ -8,8 +8,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, TC, bytes, ctrl, inEditor, launch, press, quit, rows, state, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
-import { service } from "./lib/fixtures.mjs";
+import { KEY, TC, bytes, ctrl, inEditor, launch, press, quit, screen, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { boot, service } from "./lib/fixtures.mjs";
 
 // Fill 0008h to 002Fh with RST 0, then end.
 const wipe = (...end) => Uint8Array.from([0x21, 0x08, 0x00, 0x11, 0x09, 0x00, 0x01, 0x27, 0x00, 0x36, 0xc7, 0xed, 0xb0, ...end]);
@@ -53,7 +53,7 @@ function watch(m) {
   return t;
 }
 
-const name = (m) => rows(m).find((r) => r.startsWith(">"))?.slice(1, 13).trim();
+const name = (m) => state(m, m.read(tcSym("ACTIVE"))).cursor;
 
 /** The panel's keys, which pass through all four. */
 function keys(m, label) {
@@ -69,11 +69,11 @@ function keys(m, label) {
   assert.equal(name(m), first, `${label}: Up`);
 }
 
-test("the vectors are right at the start and after each way back into Commander", async () => {
-  const m = tcMachine(tcCard([
+for (const [display, o] of [["LCD", {}], ["VDP at 40", { tms: true, width: 40 }]]) test(`${display}: the vectors are right at the start and after each way back into Commander`, async () => {
+  const m = boot(tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } },
     { geometry: "G1M", label: "WORK", mount: "B", files: { "B1.TXT": bytes(128), "B2.TXT": bytes(256), "NOTE.TXT": textFile("one\ntwo\nthree\n"), "WIPE.COM": wipe(0xc9), "WIPE0.COM": wipe(0xc3, 0, 0), "RES.SVC": await service("res"), "WIPES.CMD": script } },
-  ]));
+  ]), { matrix: true, ...o });
   // The warm boot entry at 0000h, the debugger's RST 6 and the interrupt
   // vector are not a program's to write.
   const others = () => [slots(m, 0, 3), slots(m, 0x30, 8), slots(m, 0x38, 8)];
@@ -116,9 +116,9 @@ test("the vectors are right at the start and after each way back into Commander"
   press(m, KEY.ENTER, undefined, waiting);
   ctrl(m, "s");
   assert.ok(inEditor(m));
-  assert.match(rows(m)[3], /^Saved/);
+  assert.ok(screen(m).some((l) => l.includes("Saved")), screen(m).join("|"));
   press(m, KEY.ESC, undefined, waiting);
-  assert.ok(!inEditor(m), rows(m).join("|"));
+  assert.ok(!inEditor(m), screen(m).join("|"));
   press(m, ...KEY.INFO, waiting);
   press(m, KEY.ESC, undefined, waiting);
   press(m, KEY.ONE, KEY.FN, waiting);
