@@ -145,7 +145,7 @@ ldAgain:
   ld de,LdMsg
   ld c,9
   call 5
-  call edKey
+  call edFresh
   cp 27
   jr nz,ldRetry
   call edMore

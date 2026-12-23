@@ -472,15 +472,11 @@ pCall5:
   pop hl
   ret
 
-; Discard the keys already waiting, so
-; none dismisses a message unseen. Then
-; read the key that does and drain an
-; escape sequence to its final byte.
+; Read the key that dismisses a message
+; and drain an escape sequence to its
+; final byte.
 pDismiss:
-  call rawPoll
-  or a
-  jr nz,pDismiss
-  call edKey
+  call edFresh
   cp 27
   ret nz
 pDrain:

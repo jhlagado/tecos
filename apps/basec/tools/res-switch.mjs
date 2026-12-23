@@ -2,7 +2,7 @@
 // missing, changed or unreadable BASE.COM, a retry, and what must outlive a
 // run. After every failure the document saves byte for byte and the clipboard
 // is whole. Nothing may write over the part that waits.
-// node tools/res-switch.mjs TECOS [shape|grow|run|return|dma|room|again|save|ends|drive|card] [CASE]
+// node tools/res-switch.mjs TECOS [shape|grow|run|return|waiting|dma|room|again|save|ends|drive|card] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,cursorRow,watchIndex,watchKept} from './res-boot.mjs'
@@ -80,8 +80,9 @@ function session(lines,start={}) {
     text:()=>m.text(t.from),
     // Wait for the editor to want a key, and for the program to.
     edit(what){t.until(()=>on(m,'EDKEY')&&m.cpu.cpu.sp>=s.EDSTKTOP-24&&m.cpu.cpu.sp<=s.EDSTKTOP&&m.read(s.EDITORG+5)===5,what);return t.text()},
-    // A wait for a key after some text.
-    says(what,want){t.until(()=>on(m,'RAWPOLL')&&want.test(t.text()),what);return t.text()},
+    // A wait for a key after some text. The message of a failed load first
+    // discards the keys that are waiting.
+    says(what,want){t.until(()=>on(m,want===retry?'EDKEY':'RAWPOLL')&&want.test(t.text()),what);return t.text()},
     clip:()=>Buffer.from(Array.from({length:word(s.CLIP)-word(s.BASE)},(_,i)=>m.read(word(s.BASE)+i))).toString('latin1'),
     // Save under another name and compare the whole listing.
     same(what){
@@ -227,6 +228,40 @@ if(part('return'))for(const what of ['return missing','return changed','return u
   assert.equal(cursorRow(t.m,s),'40 PRINT 1/0',what)
   t.same(what);done()
 }
+// An Esc that Tecos took before the message was whole does not answer it. Tecos
+// looks at the matrix keyboard for each character of the message and keeps one
+// key, so a key that is still down when the load fails is taken, and so is one
+// that is tapped while the message prints. One that is let go during the load
+// is never seen.
+if(part('waiting'))for(const what of ['Esc still down after the load','Esc during the message','Esc let go during the load']){
+  if(pick&&pick!==what)continue
+  const t=session(pad(rows,LOADED)),esc=down=>t.m.tec1g.applyMatrixKey(1,4,down),kept=()=>t.m.read(t.m.sym('PENDING'))
+  t.key('\x12');t.says(what+' question',/\? $/)
+  t.fail(6);t.key('9\r')
+  t.reach('GOCARD',what)
+  // Return is up. Its release is not seen once Tecos keeps another key.
+  assert(t.m.pending.every(k=>k.up),what);t.m.pending=[]
+  assert.equal(kept(),0,what)
+  if(!/during the message/.test(what))esc(true)
+  t.reach('LDAGAIN',what)
+  assert.equal(kept(),0,what+' in the load')
+  if(/let go/.test(what))esc(false)
+  if(/during the message/.test(what)){
+    t.m.runUntil(()=>/Program kept/.test(t.text()),400e6,what)
+    assert(!on(t.m,'RAWPOLL'));esc(true)
+  }
+  if(!/let go/.test(what)){t.m.runUntil(()=>kept(),400e6,what+' kept');esc(false)}
+  t.says(what,retry)
+  if(/let go/.test(what))assert.equal(kept(),0,what)
+  t.failed=true
+  const from=t.m.cycles
+  t.m.runUntil(()=>{assert.notEqual(t.m.pc,0,what+' leaves for the shell');return t.m.cycles-from>4e6},8e6,what)
+  t.failed=false
+  t.mend();t.key(' ')
+  assert.match(t.edit(what+' mended'),/DIVISION BY ZERO ERROR IN 40/,what)
+  t.key(' ');t.edit(what+' page')
+  t.same(what);done()
+}
 // Each way a run ends, and the row the page comes back to.
 if(part('ends')){
   const ends=[
@@ -301,7 +336,7 @@ if(part('card')){
   for(const [key,code] of [['up',[3]],['left',[5]],['page down',[4,2]],['End',[6,2]],['F1',[20,2]]]){
     const mark=t.m.output.length
     t.m.enqueueKey(...code)
-    t.until(()=>on(t.m,'RAWPOLL')&&retry.test(t.m.text(mark)),what+' '+key)
+    t.until(()=>on(t.m,'EDKEY')&&retry.test(t.m.text(mark)),what+' '+key)
   }
   t.key('\x1b')
   t.m.runUntil(()=>{t.failed&&=t.m.pc!==0;if(t.m.pending?.length)t.m.pumpInput();return t.m.ready()},400e6,what)

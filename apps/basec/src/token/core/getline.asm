@@ -1,3 +1,11 @@
+; Discard the keys already waiting, so
+; none answers a message unseen. Then
+; wait for one.
+edFresh:
+  call rawPoll
+  or a
+  jr nz,edFresh
+
 ; Wait for a key.
 edKey:
   call rawPoll
