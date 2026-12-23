@@ -278,6 +278,12 @@ fdAdd:
   jr .head
 
 .style:
+  ld a,(TSUB)    ; The addend is a
+                 ; signed word. One
+  rrca           ; whose sign is not its
+                 ; operator's
+  xor d          ; is past that range.
+  jp m,fdExpr
   ld a,(THEX)
   dec a
   jr nz,.head

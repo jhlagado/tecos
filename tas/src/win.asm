@@ -36,20 +36,23 @@ slide:
   ld a,(DRVMODE)
   or a
   jp nz,erFull
-  call lenOf     ; The window's bytes
-                 ; less the tail may go.
+  call lenOf     ; The window's bytes.
 
-  ld de,0-WINTAIL
-  add hl,de      ; Carry set means bytes
-                 ; above the tail.
-  jr c,.cut
-  ld de,WINTAIL-MINTAIL
-  add hl,de      ; Now less the short
-                 ; tail instead.
-  jp nc,erFull   ; No carry: the image
-                 ; is under even that.
+; Keep the short tail unless the long
+; one leaves at least a page to send.
+
+  ld a,h
+  cp HIGH(WINTAIL)+1
+  ld d,HIGH(WINTAIL)
+  jr nc,.cut
+  ld d,HIGH(MINTAIL)
 
 .cut:
+  sub d          ; Less the tail's
+                 ; pages.
+  jp c,erFull    ; The image is under
+                 ; even the short tail.
+  ld h,a
   ld a,l         ; Whole records only.
   and $80
   ld l,a
