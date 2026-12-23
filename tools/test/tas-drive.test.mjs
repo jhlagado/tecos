@@ -17,6 +17,8 @@ const replaceOnce = (text, from, to) => {
   return text.replace(from, to);
 };
 let src = readFileSync(join(root, "tools/tas.mjs"), "utf8");
+const runtime = "@jhlagado/debug80-runtime/z80/runtime";
+src = replaceOnce(src, runtime, import.meta.resolve(runtime));
 src = replaceOnce(src, 'const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");',
   `const ROOT = ${JSON.stringify(root)};`);
 src = replaceOnce(src, 'const setFcb = (mem, at, name) => {\n  const [base, type] = (name ?? "").split(".");\n  mem[at] = 0;',

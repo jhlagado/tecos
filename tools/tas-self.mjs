@@ -5,11 +5,10 @@
 
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { createZ80Runtime } from "@jhlagado/debug80-runtime/z80/runtime";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CORE = resolve(ROOT, "node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js");
-const { createZ80Runtime } = await import(pathToFileURL(CORE));
 
 const BDOS = 0xb806;
 const RECORD = 128;

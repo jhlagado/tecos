@@ -2,7 +2,6 @@
 // Run after building the candidate TAS, with the heavy-job slot available.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
@@ -14,13 +13,11 @@ import { symList } from "./tbg-names.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const candidate = resolve(process.env.TAS_HEX_COM ?? join(ROOT, "build/tas/TAS.COM"));
-const baselineCommit = "1d093a088535ff1e30e7659e9a5ed116edbd338f";
+const shipped = join(ROOT, "tools/test/baseline/shipped.com");
 const baselineSha256 = "e648a1d0eb5d725105a29bd42e2a035c9b5802a7e7b86e09bb599bb42216db9c";
 
 function shippedBaseline() {
-  const bytes = process.env.TAS_BASELINE_COM
-    ? readFileSync(resolve(process.env.TAS_BASELINE_COM))
-    : execFileSync("git", ["-C", ROOT, "show", `${baselineCommit}:dist/TAS.COM`]);
+  const bytes = readFileSync(resolve(process.env.TAS_BASELINE_COM ?? shipped));
   assert.equal(bytes.length, 10343, "shipped TAS byte length");
   assert.equal(createHash("sha256").update(bytes).digest("hex"), baselineSha256, "shipped TAS identity");
   return bytes;

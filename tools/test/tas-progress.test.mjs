@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -10,6 +10,9 @@ import { symList } from './tbg-names.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const strip = text => text.replace(/[|/\\-]\x08/g, '').replace(/ \x08/g, '');
+// TAS.COM from before the progress mark, kept apart from the candidate build.
+const still = readFileSync(join(root, 'tools/test/baseline/still.com'));
+assert.equal(createHash('sha256').update(still).digest('hex'), '8373f19c1562a706ff6724895f96996614e494cf2f1a37a02b658a4b92322773');
 const long = '; a comment\n'.repeat(3500);
 
 async function compare(source, out, initialFiles = {}, options = {}) {
@@ -17,8 +20,7 @@ async function compare(source, out, initialFiles = {}, options = {}) {
   try {
     writeFileSync(join(dir, 'T.ASM'), source);
     const baseline = join(dir, 'OLD.COM');
-    // Freeze the pre-animation image, independently of the candidate build.
-    writeFileSync(baseline, execFileSync('git', ['show', 'bad5195f0cfccdc613aceee9996fa09d22416ee4:dist/TAS.COM'], { cwd: root }));
+    writeFileSync(baseline, still);
     // The baseline still names TED's files THOR.*; give each its own names, then compare as TED.*.
     const thor = files => Object.fromEntries(Object.entries(files).map(([n, b]) => [n.replace(/^TED\./, 'THOR.'), b]));
     const old = await assemble({ dir, root: 'T.ASM', out, initialFiles: thor(initialFiles), com: baseline, ...options });
@@ -74,8 +76,10 @@ test('console BDOS may clobber main registers and IX/IY', async () => {
     const source = readFileSync(join(root, 'tools/tas.mjs'), 'utf8');
     const rootLine = 'const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");';
     const returnLine = 'cpu.a = result;';
-    assert.ok(source.includes(rootLine) && source.includes(returnLine));
+    const runtime = '@jhlagado/debug80-runtime/z80/runtime';
+    assert.ok(source.includes(rootLine) && source.includes(returnLine) && source.includes(runtime));
     writeFileSync(join(dir, 'host.mjs'), source.replace(rootLine, `const ROOT = ${JSON.stringify(root)};`)
+      .replace(runtime, import.meta.resolve(runtime))
       .replace(returnLine, `if (cpu.c === 6) {
         cpu.b = 0xa1; cpu.c = 0xb2; cpu.d = 0xc3; cpu.e = 0xd4;
         cpu.ix = 0x1234; cpu.iy = 0x5678;
