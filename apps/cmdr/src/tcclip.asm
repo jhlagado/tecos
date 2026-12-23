@@ -1,0 +1,474 @@
+; The editor's line selection and its
+; clipboard, included by tc.asm. Shift
+; with Up or Down selects whole lines
+; from the line it began on to the
+; cursor's. The clipboard is TC.CLP
+; on the edited file's drive, in the
+; form LIVE keeps: lines ending CR LF,
+; then 1Ah.
+
+; Shift with Up or Down: keep the
+; selection or begin one here, then
+; move.
+
+selUp:
+  call selKeep
+  jp up
+
+selDown:
+  call selKeep
+  jp down
+
+selKeep:
+  ld hl,SelOn
+  ld (hl),1
+  inc hl
+  ld a,(hl)      ; SelWas
+  or a
+  ret nz         ; its first line stands
+  call curOff
+  ld (SelOff),hl
+  ret
+
+; HL = the cursor's line's start as an
+; offset into the text.
+
+curOff:
+  call gapSt
+
+; HL as an offset into the text, DE its
+; start. Z: at the start, CY: before.
+
+subBuf:
+  ld de,(Buf)
+  rst subDE
+  ret
+
+; The lines selected before this key,
+; or the cursor's line. The gap moves
+; to their end. HL: their start.
+
+span:
+  call curOff
+  ex de,hl       ; DE: the cursor's
+  ld hl,(SelOff)
+  ld a,(SelWas)
+  or a
+  jr nz,.two
+  ld h,d
+  ld l,e         ; one line
+
+.two:
+  rst subDE
+  add hl,de
+  jr c,.lo       ; HL first, DE last
+  ex de,hl
+
+.lo:
+  push hl
+  ld hl,(Buf)
+  add hl,de
+  ld bc,(Gap)
+  sbc hl,bc      ; CY is clear
+  jr c,.at       ; the cursor's line
+  ld bc,(Tail)
+  add hl,bc      ; past the gap
+  call goto
+
+.at:
+  call nextLn    ; HL: the line after
+  call goto
+  pop de
+  ld hl,(Buf)
+  add hl,de
+  ret
+
+; Ctrl-Y, and Backspace on a selection:
+; delete the lines.
+
+delSpan:
+  call mayCut
+  ret c          ; viewing
+  call span
+
+cutAt:
+  call subGap
+  add hl,de
+  ret z          ; no bytes to cut
+  ld (Gap),hl    ; into the gap
+  ex de,hl
+  ld hl,(Top)
+  rst subDE
+  jr c,.done
+  ld (Top),de    ; the top row went too
+
+.done:
+  jp changed
+
+; Ctrl-C copies the lines to TC.CLP
+; with clipOut. Ctrl-X deletes them
+; once it is written.
+
+clipCut:
+  call mayCut
+  ret c
+  call clipOut
+  ret c
+  jr cutAt
+
+; The lines to TC.CLP. NC: HL their
+; start. CY: not written, and said.
+
+clipOut:
+  call span
+  ld (SelOff),hl
+  call clipNew
+  jr c,clipSay   ; none made
+  ld hl,(SelOff)
+  ld de,DEFDMA   ; DE: the record's next
+
+.byte:
+  ld bc,(Gap)
+  sbc hl,bc      ; CY is clear
+  add hl,bc
+  jr z,.end
+  ld a,(hl)
+  inc hl
+  cp LF
+  jr nz,.put
+  ld a,(Eol)
+  dec a
+  ld a,LF
+  jr nz,.put     ; its CR went before
+  call clipEnd
+  jr .sent
+
+.put:
+  call clipPut
+
+.sent:
+  jr nc,.byte
+  jr clipErr
+
+; A last line with no line end gets
+; one, then 1Ah to the record's end.
+
+.end:
+  ld bc,(SelOff)
+  sbc hl,bc      ; CY is clear
+  add hl,bc
+  jr z,.eof      ; no bytes: no line
+  dec hl
+  ld a,(hl)
+  cp LF
+  jr z,.eof
+  call clipEnd
+  jr c,clipErr
+
+.eof:
+  ld a,$1A
+  call clipPut
+  jr c,clipErr
+  ld a,e
+  cp LOW(DEFDMA)
+  jr nz,.eof     ; not a whole record
+  call seal
+  jr c,clipErr
+  call clipSwap
+  jr c,clipDrop  ; the old one stays
+  ld hl,ClipTx
+  ld (Msg),hl
+  ld hl,(SelOff)
+  or a
+  ret
+
+; Remove what was made and say so.
+
+clipErr:
+  call seal
+
+clipDrop:
+  ld hl,ClpTmp
+  call dstDel
+
+clipSay:
+  ld hl,ClipNo
+  jp msgNo
+
+; The written TC.$$$ takes TC.CLP's
+; name once any old one is gone. CY:
+; the old one cannot go. A rename
+; that fails leaves the lines in
+; TC.$$$, or past one extent under
+; both names, and says so to the
+; caller's caller.
+
+clipSwap:
+  ld hl,ClpName
+  call noFile
+  ret c
+  ld hl,ClpTmp
+  call dstFcb
+  ld hl,ClpName
+  call renTo
+  ret nc
+  pop hl         ; not to clipOut: the
+  jr clipSay     ; lines stay in TC.$$$
+
+; A character typed with lines selected
+; replaces them with a line holding it.
+
+typeOver:
+  push af
+  call mayCut
+  jr c,.no       ; viewing
+  call span      ; HL: their start
+  push hl
+  ex de,hl
+  ld hl,(Tail)
+  rst subDE      ; the gap without them
+  ld a,(Eol)
+  inc a
+  ld e,a         ; it and a line end
+  ld d,0
+  rst subDE
+  pop hl
+  jr c,.full
+  call cutAt
+  ld a,(Eol)
+  ld hl,(Tail)
+  dec hl
+  ld (hl),LF     ; after the cursor
+  dec a
+  jr z,.end
+  dec hl
+  ld (hl),CR
+
+.end:
+  ld (Tail),hl
+  pop af
+  jp put
+
+.full:
+  ld hl,FullMsg
+  ld (Msg),hl
+
+.no:
+  pop af
+  ret
+
+; CR and LF, or byte A, to the record at
+; DE, written when it fills. Keeps HL.
+; CY: the write failed.
+
+clipEnd:
+  ld a,CR
+  call clipPut
+  ret c
+  ld a,LF
+
+clipPut:
+  ld (de),a
+  inc e
+  jr z,.rec
+  or a
+  ret
+
+.rec:
+  push hl
+  call dstWr
+  pop hl
+  ld de,DEFDMA
+  or a
+  ret z
+  scf
+  ret
+
+; A new TC.$$$ for the lines, the DMA
+; at 0080h. Any old TC.CLP stays until
+; it is written. CY: none made.
+
+clipNew:
+  ld a,(Dd)
+  call softA
+  ret c          ; protected
+  ld a,1
+  ld (Clip),a    ; the panels read again
+  call dmaDef
+  ld hl,ClpTmp
+  call noFile
+  ret c          ; it cannot go
+  ld hl,ClpTmp
+  ld c,22
+  jp nameDo      ; CY: none made
+
+; Ctrl-V pastes TC.CLP's lines above
+; the cursor's line with the text's own
+; line ends. Too much, or a byte that
+; is not text, pastes nothing.
+
+clipIn:
+  call mayCut
+  ret c
+  call gapSt
+  call goto
+  ld hl,(Gap)
+  ld (SelOff),hl ; to take it back
+  call dmaDef
+  ld hl,ClpName
+  ld a,(Dd)
+  call open
+  ld hl,ClipNone
+  jp c,.say
+
+.rec:
+  call fcbRd
+  or a
+  jr z,.got
+  dec a
+  jr z,.done     ; no more records
+  ld hl,ClipNone ; a read failed
+  jr .undo
+
+.got:
+  ld hl,DEFDMA
+
+.byte:
+  ld a,(hl)
+  cp $1A
+  jr z,.done
+  cp CR
+  jr z,.next     ; its LF brings both
+  cp LF
+  jr nz,.char
+  ld a,(Eol)
+  dec a
+  ld a,CR
+  call nz,.emit
+  ld a,LF
+  jr .out
+
+.char:
+  cp TAB
+  jr z,.out
+  cp SPACE
+  jr c,.bad
+  cp DELCH
+  jr nc,.bad
+
+.out:
+  call .emit
+
+.next:
+  inc l
+  jr nz,.byte
+  jr .rec
+
+; A last line with no line end gets
+; the text's.
+
+.done:
+  ld hl,(Gap)
+  ld de,(SelOff)
+  rst subDE
+  ret z          ; nothing pasted
+  add hl,de
+  dec hl
+  ld a,(hl)
+  cp LF
+  jp z,changed
+  ld a,(Eol)
+  dec a
+  ld a,CR
+  call nz,.emit
+  ld a,LF
+  call .emit
+  jp changed
+
+; Byte A into the text. With no room
+; the paste is taken back from here.
+
+.emit:
+  push hl
+  ld b,a
+  ld hl,(Gap)
+  call subTail
+  add hl,de
+  jr nc,.full
+  ld (hl),b
+  inc hl
+  ld (Gap),hl
+  pop hl
+  ret
+
+.full:
+  pop hl         ; the byte's place
+  pop hl         ; and .emit's caller
+  ld hl,FullMsg
+  jr .undo
+
+.bad:
+  ld hl,ClipBad
+
+.undo:
+  ld de,(SelOff)
+  ld (Gap),de
+
+.say:
+  jp setMsg
+
+; A * in the last cell of Scr's row when
+; the line at HL is selected.
+
+selMark:
+  ld a,(SelOn)
+  or a
+  ret z
+  ex de,hl       ; DE: the line
+  ld hl,(Gap)
+  rst subDE
+  ex de,hl
+  jr nc,.off     ; before the gap
+  call subTail
+  ld de,(Gap)
+  add hl,de      ; as with no gap
+
+.off:
+  call subBuf
+  push hl        ; the line's offset
+  call curOff
+  ex de,hl
+  ld hl,(SelOff)
+  rst subDE
+  add hl,de
+  jr c,.ord
+  ex de,hl
+
+.ord:
+  pop bc         ; HL first, DE last
+  or a
+  sbc hl,bc
+  jr z,.in
+  ret nc         ; before the first
+
+.in:
+  ex de,hl
+  or a
+  sbc hl,bc
+  ret c          ; after the last
+  ld hl,(EdCols)
+  ld h,0
+  ld de,Scr-1
+  add hl,de
+  ld (hl),'*'
+  ret
+
+ClpName:  DB    "TC      CLP"
+ClpTmp:   DB    "TC      $$$"
+ClipTx:   DB    "Copied to TC.CL"
+  DB 'P'+80h
+ClipNo:   DB    "Clipboard not save"
+  DB 'd'+80h
+ClipNone: DB    "No clipboar",'d'+80h
+ClipBad:  DB    "Clipboard not tex"
+  DB 't'+80h
