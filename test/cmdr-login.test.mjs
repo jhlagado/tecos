@@ -90,6 +90,67 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     assert.equal(listed, 40, "every file listed after the mount");
   });
 
+  /** F7 to SPARE on B:, with each read refused from the mount's login on: all of them, or only a login's. */
+  const unread = (m, all) => {
+    key(m, ...KEY.DRIVE);
+    key(m, KEY.RIGHT, KEY.CTRL);
+    key(m, KEY.ENTER);
+    let inside = false, armed = false, mounts = 0;
+    const at = tcSym("MOUNT"), service = tcSym("SVCIX"), login = m.sym("LOGIN"), step = m.step.bind(m);
+    m.step = () => {
+      if (m.pc === at) inside = ++mounts > 0;
+      if (inside && m.pc === login) armed = true;
+      if (!all && m.pc === service) armed = false;
+      return step();
+    };
+    const bad = failReads(m, () => armed);
+    key(m, KEY.ENTER);
+    bad.heal();
+    m.step = step;
+    assert.ok(bad.failed > 0, "reads failed");
+    assert.equal(mounts, 1, "mounted once");
+  };
+  const label = (m) => String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(tcSym("PAN0") + tcSym("PLBL") + i))).trim();
+
+  test(`${display}: a volume F7 mounts and cannot read is the panel's, with Read error, and reads on the next try`, () => {
+    const m = full(o), before = { SPARE: filesOf(m.sdImage, "SPARE"), WORK: filesOf(m.sdImage, "WORK") };
+    unread(m, false);
+    assert.ok(shows(m, "Read error"), screen(m).join("|"));
+    assert.equal(label(m), "SPARE", "the panel is the new volume's");
+    assert.deepEqual(names(m, 0), []);
+    key(m, KEY.TAB);
+    key(m, KEY.TAB);
+    assert.equal(names(m, 0).length, 40, "read by the next key that shows it");
+    key(m, KEY.TAB);
+    copyNew(m, "SPARE", before.SPARE);
+    same(m, "WORK", before.WORK);
+  });
+
+  test(`${display}: F7 with every read refused from the mount on says Not mapped, a copy there is refused and F7 again shows the volume`, () => {
+    const m = full(o), before = { SPARE: filesOf(m.sdImage, "SPARE"), WORK: filesOf(m.sdImage, "WORK") };
+    unread(m, true);
+    assert.ok(shows(m, "Not mapped"), screen(m).join("|"));
+    assert.equal(label(m), "WORK", "the panel keeps its volume");
+    key(m, KEY.TAB);
+    to(m, "NEW.DAT");
+    hit(m, KEY.COPY);
+    assert.ok(shows(m, "Changed"), screen(m).join("|"));
+    for (const v of ["SPARE", "WORK"]) {
+      same(m, v, before[v]);
+      assert.deepEqual(Object.keys(filesOf(m.sdImage, v)), Object.keys(before[v]), `${v}: nothing copied`);
+    }
+    key(m, KEY.ESC);
+    key(m, KEY.TAB);
+    key(m, ...KEY.DRIVE);
+    key(m, KEY.RIGHT, KEY.CTRL);
+    key(m, KEY.ENTER);
+    assert.equal(label(m), "SPARE");
+    assert.equal(names(m, 0).length, 40, "every file listed");
+    key(m, KEY.TAB);
+    copyNew(m, "SPARE", before.SPARE);
+    same(m, "WORK", before.WORK);
+  });
+
   test(`${display}: a copy on one volume whose reads fail up to its note, then a copy to that volume`, () => {
     const m = boot(tcCard([A({ "NEW.DAT": NEW }), B({ "BIG.DAT": data(7, 60000), ...old(40) })]), { matrix: true, ...o });
     launch(m, "CMDR B: B:");
