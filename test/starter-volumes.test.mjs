@@ -6,7 +6,7 @@
 // SAMPLE on SYSTEM and ASM and TAS then SNAKE9.MN3 on ASM. LIVE
 // HELLO, BASEC BOUNCE and BASEC CAVERNS have their
 // own tests (test/starter.test.mjs, test/caverns.test.mjs). Emulator
-// evidence; external programs are pinned in test/inputs.json.
+// evidence; external files are pinned in test/inputs.json.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -14,12 +14,12 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ROOT, boot, starterOn, volume } from "./lib/fixtures.mjs";
-import { BASEC, BOUNCE, LIFE, RTL } from "./lib/basec.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+import { BASE, BASEC, BOUNCE, LIFE, RTL } from "./lib/basec.mjs";
+import { check } from "./lib/inputs.mjs";
 import { lcdRows, runFor } from "./lib/mon3.mjs";
 import { parseContainer } from "../tools/lib/container.mjs";
 
-const PINS = [BASEC, RTL, pinned("BASE.COM"), BOUNCE, LIFE];
+const PINS = [BASEC, RTL, BASE, BOUNCE, LIFE];
 const skip = PINS.find((p) => p.skip)?.skip ?? false;
 
 const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];

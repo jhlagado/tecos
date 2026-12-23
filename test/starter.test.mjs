@@ -26,10 +26,9 @@ import { cmdrProgram } from "../tools/lib/cmdr.mjs";
 import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { CARD_TAS as TAS, TED } from "./lib/apps.mjs";
-import { BASEC, BOUNCE, LIFE, RTL } from "./lib/basec.mjs";
+import { BASE, BASEC, BOUNCE, LIFE, RTL } from "./lib/basec.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 
-const BASE = pinned("BASE.COM");
 const PAGE_SKIP = BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");

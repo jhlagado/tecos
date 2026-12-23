@@ -9,6 +9,7 @@ const file = (name) => {
   return { path: basecPath(ROOT, name), skip: false };
 };
 
+export const BASE = file("BASE.COM");
 export const BASEC = file("BASEC.COM");
 export const RTL = file("BASEC.RTL");
 export const BOUNCE = file("BOUNCE.BAS");

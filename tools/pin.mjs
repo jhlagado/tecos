@@ -12,8 +12,8 @@
 // replaces the local copies in .inputs/. Sizes and hashes the tests derive from
 // these files still need their own update.
 //
-// Example, after a new BASEC build:
-//   node tools/pin.mjs <basec commit> BASE.COM
+// Example, after a new LIVE help file:
+//   node tools/pin.mjs <tecos-live commit> LIVE.HLP
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

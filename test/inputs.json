@@ -11,16 +11,6 @@
       "bytes": 11173,
       "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
     },
-    "BASE.COM": {
-      "env": "BASE_COM",
-      "default": "../basec/dist/BASE.COM",
-      "source": "jhlagado/basec 176008f, dist/BASE.COM",
-      "repo": "jhlagado/basec",
-      "commit": "176008fd5ef98816bb9448d56a93ae40e96a287f",
-      "path": "dist/BASE.COM",
-      "bytes": 24561,
-      "sha256": "a897765d07296fabb806b15b6b2ad9f65d50946b1bea471e2be4f1b2b5c2dc75"
-    },
     "MON3.BIN": {
       "env": "MON3_BIN",
       "default": "../debug80-tec1g-mon3/roms/tec1g/mon-3/mon3.bin",
