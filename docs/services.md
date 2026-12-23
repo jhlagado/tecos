@@ -111,8 +111,7 @@ removed with `GLCD.SVC` resident and not set aside by `CON LCD`.
 
 ## Execution: enter on install
 
-A service can carry a resident application, such as `MON3.SVC`'s `MON3>`
-monitor (`docs/mon3.md`), behind an
+A service can carry a resident application behind an
 *execution entry*. Three operations stay apart: `INIT` installs and registers,
 the execution entry runs the application, and `REMOVE` removes it. Only a
 service whose image starts with an *execution record* whose state has bit 1 is
@@ -122,8 +121,8 @@ entered. A registry record is never an entry.
 the file it was installed from, which its `INIT` copies into its record. The
 command's own file name is compared with that name in each installed
 service's ready record that has bit 1. The header's name and any registry
-record's name play no part, and nor does the drive: `B:MON3.SVC` enters a
-`MON3` installed from A: and reads nothing.
+record's name play no part, and nor does the drive: `B:APP.SVC` enters an
+`APP` installed from A: and reads nothing.
 
 1. **One match** is entered. No file is opened, so the file need not still be
    on the card.
@@ -449,7 +448,7 @@ record.
 
 **At a warm boot, by the service's own request.** A service that should leave
 when its application ends sets its execution record's state bit 2, `EXRMV`,
-before its exit; `MON3.SVC`'s `EXIT` is the case it serves. Once each warm
+before its exit. Once each warm
 boot, after the disks are reset and before the first prompt, the CCP looks at
 the lowest resident alone, `SVCHEAD`'s page: if its image starts with an
 execution record whose state has bit 2, the CCP clears the bit and removes the

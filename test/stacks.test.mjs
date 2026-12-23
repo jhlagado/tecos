@@ -22,7 +22,8 @@ import { Machine } from "./lib/machine.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, service, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
 import { run, watch } from "./lib/census.mjs";
-import { ks53Census, mon3Svc } from "./lib/mon3.mjs";
+import { ks53Census } from "./lib/mon3.mjs";
+import { mon3Service } from "../tools/lib/mon3.mjs";
 import { flushRun } from "./lib/coalesce.mjs";
 import { SHELL_COM, withTransient } from "./lib/transient.mjs";
 
@@ -245,7 +246,7 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
     // Enter-on-install: install and entry, re-entry, a never-ready install
     // removed, and UNLOAD; and MON3.SVC resident, then unloaded.
     ks53: await ks53Census(),
-    mon3: await deepPaths([["MON3.SVC\r", /MON3>$/], "EXIT\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r", "UNLOAD\r"], {}, { files: { "MON3.SVC": (await mon3Svc()).file } }),
+    mon3: await deepPaths(["MON3.SVC\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r", "UNLOAD\r"], {}, { files: { "MON3.SVC": await mon3Service(ROOT) } }),
     // Dirty work before each public entry, on both logged drives. Accepting
     // writes cross an extent; refused attempts retain their actual position.
     flushWriting: flushRun("writing"),

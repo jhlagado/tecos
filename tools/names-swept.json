@@ -1,8 +1,3 @@
 [
-  "services/mon3.asm",
-  "services/mon3api.asm",
-  "services/mon3io.asm",
-  "services/mon3hex.asm",
-  "services/mon3gfx.asm",
   "src/cpm/ccpterm.asm"
 ]

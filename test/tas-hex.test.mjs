@@ -1,20 +1,68 @@
-// Emulator evidence: pinned TAS on Tecos, then relocated MON3.
+// Emulator evidence: pinned TAS on Tecos, then relocated MON3.SVC's loader.
 // Host parsing is an independent oracle, never a HEX producer or loader.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createContainer } from "../tools/lib/container.mjs";
-import { standardCard, volume } from "./lib/fixtures.mjs";
+import { mon3Service } from "../tools/lib/mon3.mjs";
+import { ABI, ROOT, standardCard, volume } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
-import { card, machine, line, word, bytesAt } from "./lib/mon3.mjs";
-import { goTo, mon3Build, ok, toMon3 } from "./lib/mon3s2.mjs";
+import { card, machine, word, bytesAt } from "./lib/mon3.mjs";
 
 const TAS = pinned("TAS.COM");
+const MON3_NAME = Buffer.from("MON3    ");
 const sha = b => createHash("sha256").update(b).digest("hex");
 const LONG = { maxCycles: 4_000_000_000 };
 const PIC = "ORG $2000\nLD A,$5A\nJR FINISH\nORG $2010\nFINISH: RET\n";
+
+let mon3Bytes;
+const mon3File = async () => (mon3Bytes ??= await mon3Service(ROOT));
+
+function writeMem(m, address, bytes) {
+  Array.from(bytes).forEach((byte, index) => m.write(address + index, byte));
+}
+
+function callSvc(m, address, input = {}) {
+  const cpu = m.cpu.cpu;
+  const { sp } = cpu;
+  const end = 0x300;
+  const stack = 0x380;
+  writeMem(m, stack, [end & 255, end >> 8]);
+  Object.assign(cpu, { pc: address, sp: stack }, input);
+  m.runUntil(() => m.pc === end, 50_000_000, "service routine return");
+  assert.equal(cpu.sp, stack + 2);
+  cpu.sp = sp;
+  return { a: cpu.a, carry: Boolean(cpu.flags.C), hl: (cpu.h << 8) | cpu.l, de: (cpu.d << 8) | cpu.e };
+}
+
+function findMon3(m) {
+  writeMem(m, 0x310, MON3_NAME);
+  const r = callSvc(m, ABI.TEC_SVC ?? ABI.ABICALL, { b: 1, c: ABI.TN_FIND, d: 3, e: 16 });
+  assert.equal(r.carry, false, "MON3 registry entry found");
+  return r.hl;
+}
+
+function loadHex(m, table, command, base) {
+  const original = m.step.bind(m);
+  let programSteps = 0;
+  let result;
+  m.step = () => {
+    if (m.pc >= base && m.pc <= base + 0x10) programSteps++;
+    return original();
+  };
+  try {
+    writeMem(m, 0x310, Buffer.from(command + "\0"));
+    const ceiling = word(m, 6);
+    result = callSvc(m, table + 3, {
+      h: 3, l: 16, d: 0x00, e: 0x80,
+      b: ceiling >> 8, c: ceiling & 255,
+    });
+  } finally { m.step = original; }
+  assert.equal(programSteps, 0, "Load does not execute the loaded program");
+  return result;
+}
 
 function parse(raw) {
   const end = Buffer.from(":00000001FF\r\n", "ascii");
@@ -47,24 +95,23 @@ function parse(raw) {
 
 async function target(source, stem, constrained, initialFiles = {}) {
   check(TAS);
-  const svc = await mon3Build();
+  const svc = await mon3File();
   let image = constrained ? createContainer([
     { geometry: "G1M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
     { geometry: "G1M", label: "PROJECTS", mount: "C" },
     { geometry: "G1M", label: "GAMES" }, { geometry: "G1M", label: "SPARE" },
   ], { drives: 4 }) : standardCard();
-  card({ "TAS.COM": readFileSync(TAS.path), "MON3.SVC": svc.file }, image);
+  card({ "TAS.COM": readFileSync(TAS.path), "MON3.SVC": svc }, image);
   for (const [name, bytes] of Object.entries(initialFiles)) volume(image, "A").write(name, bytes);
   volume(image, "A").write(`${stem}.ASM`, Buffer.from(source, "ascii"), { text: true });
   // The shell's STARTUP.CMD gets withDisplay's CON VDP 80 line, which loads VDP.SVC.
   if (constrained) image = withTransient(image);
   const m = machine(image, { tms: constrained, matrix: constrained });
   if (constrained) {
-    assert.ok(line(m, "MON3.SVC").mon3);
-    assert.equal(line(m, "GO 0").mon3, false); // leaves with MON3.SVC installed
+    m.command("MON3.SVC");
     assert.notEqual(word(m, m.sym("VDVEC")), 0, "VDP.SVC is CRT's driver");
-    assert.equal(word(m, 6), 0xa000, "VDP.SVC and MON3 remain resident, SHELL.COM in no page"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap; 9800h since KD-488, the BIOS's console state 119 bytes smaller putting this card's stub a page higher; 9B00h with the five-page shell (ABI 6.7); A000h with SHELL.COM
+    assert.equal(word(m, 6), 0xa700, "VDP.SVC and 12-page MON3.SVC remain resident, SHELL.COM in no page");
   }
   return { m, image, svc };
 }
@@ -97,34 +144,22 @@ function compile(m, command) {
   } finally { m.step = original; }
 }
 
-function loadOnly(m, command, base) {
-  const original = m.step.bind(m);
-  let programSteps = 0, result;
-  m.step = () => {
-    if (m.pc >= base && m.pc <= base + 0x10) programSteps++;
-    return original();
-  };
-  try { result = line(m, command); } finally { m.step = original; }
-  assert.equal(programSteps, 0, "LOAD does not execute the loaded program");
-  return result;
-}
-
 for (const constrained of [false, true]) test(`pinned TAS HEX runs in MON3 at original and overridden bases${constrained ? " with SHELL.COM, and VDP.SVC resident" : ""}`, { skip: TAS.skip, timeout: 900_000 }, async () => {
   const { m, image } = await target(PIC, "PIC", constrained);
   assert.match(compile(m, "TAS PIC PIC.HEX"), /PIC\.HEX written/);
   const raw = Buffer.from(volume(image, "A").read("PIC.HEX")), hex = parse(raw);
   assert.deepEqual([...hex.map], [[0x2000, 0x3e], [0x2001, 0x5a], [0x2002, 0x18], [0x2003, 0x0c], [0x2010, 0xc9]]);
   assert.equal(sha(hex.bytes), "668d2bc3634cd2822249c4e9eeebc1a0d39193ab832b2516b1e575ff3b634376");
-  assert.ok(line(m, "MON3.SVC").mon3);
+  if (!constrained) m.command("MON3.SVC");
+  const table = findMon3(m);
   for (const base of [0x2000, 0x5000]) {
     m.write(base + 4, 0xa5); // A gap canary, not a loader or program patch.
-    assert.ok(ok(loadOnly(m, `LOAD PIC.HEX${base === 0x2000 ? "" : " 5000"}`, base)));
+    const r = loadHex(m, table, `PIC.HEX${base === 0x2000 ? "" : " 5000"}`, base);
+    assert.deepEqual([r.carry, r.a, r.hl, r.de], [false, 0, base, base + 0x11]);
     assert.deepEqual([...bytesAt(m, base, 4)], [0x3e, 0x5a, 0x18, 0x0c]);
     assert.equal(m.read(base + 4), 0xa5);
-    goTo(m, "GO", base);
-    m.runUntil(() => m.pc === base + 0x10, 5_000_000, "position-independent relative branch to RET");
-    assert.equal(m.cpu.cpu.a, 0x5a);
-    toMon3(m);
+    const run = callSvc(m, base);
+    assert.equal(run.a, 0x5a);
   }
   assert.deepEqual(m.violations, []);
 });
@@ -139,10 +174,11 @@ test("pinned TAS HEX preserves 1024 gaps on the real OS with resident services",
   assert.match(compile(m, "TAS MANY MANY.HEX"), /MANY\.HEX written/);
   const hex = parse(Buffer.from(volume(image, "A").read("MANY.HEX")));
   assert.deepEqual([...hex.map], Array.from({ length: 1024 }, (_, i) => [0x2001 + 2 * i, (17 * i + 3) & 255]));
-  assert.ok(line(m, "MON3.SVC").mon3);
+  const table = findMon3(m);
   m.write(0x4fff, 0xa5); // The leading DS1 hole lies before the lowest data.
   for (let i = 0; i < 2047; i++) m.write(0x5000 + i, 0xa5);
-  assert.ok(ok(line(m, "LOAD MANY.HEX 5000")));
+  const r = loadHex(m, table, "MANY.HEX 5000", 0x5000);
+  assert.deepEqual([r.carry, r.a, r.hl, r.de], [false, 0, 0x5000, 0x57ff]);
   assert.equal(m.read(0x4fff), 0xa5, "the leading reserved byte is untouched");
   for (let i = 0; i < 2047; i++) assert.equal(m.read(0x5000 + i), i % 2 ? 0xa5 : (17 * (i / 2) + 3) & 255);
   assert.deepEqual(m.violations, []);

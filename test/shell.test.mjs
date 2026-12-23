@@ -7,10 +7,12 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { makeSvc } from "../tools/lib/svc.mjs";
+import { mon3Service } from "../tools/lib/mon3.mjs";
 import { ABI, GLCD_SVC, MARKS, PUT_COM, ROOT, VDP_SVC, marked, romFor, service, volume } from "./lib/fixtures.mjs";
-import { MON3_CEILING, execFile, mon3Svc, mon3Variant } from "./lib/mon3.mjs";
+import { execFile } from "./lib/mon3.mjs";
 import { LINEP, at, cardVariant, chain, code, count, execSvc, find, hellos, owners, romMutant, shellCard, shellMachine, word } from "./lib/shell.mjs";
 import { setDisplayLine } from "../host/card.mjs";
 import { toLatin1 } from "../tools/lib/bytes.mjs";
@@ -18,9 +20,9 @@ import { toLatin1 } from "../tools/lib/bytes.mjs";
 import { lineMax } from "./lib/line.mjs";
 import { SHELL_COM, transient } from "./lib/transient.mjs";
 
-const MON3 = await mon3Svc();
+const EXEC = await execSvc();
+const MON3 = await mon3Service(ROOT);
 const P = /\r\n\d*[A-P](:\S*)?>$/; // the CCP's or SHELL.COM's
-const M3 = /MON3>$/;
 const lowest = (m) => m.read(m.sym("SVCHEAD")) << 8;
 
 /** A bare card: no STARTUP.CMD, FILES on A:. */
@@ -38,7 +40,7 @@ test("SH16 version fields", () => {
   assert.equal(ABI.TN_COUNT, 32);
   const { rom } = romFor();
   assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 12], "TNA 6.12 has a RAM entry");
-  for (const f of [MON3.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
+  for (const f of [EXEC.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
   assert.match(readFileSync(resolve(ROOT, "tools/build.mjs"), "utf8"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });
 
@@ -216,27 +218,25 @@ test("SH6 mutant: without SVCRUN's first EXFIND the file is read again", async (
   assert.ok(n() > 0, "the mutant opens the file again, where one copy is in");
 });
 
-// --- MON3.SVC and the card -------------------------------------------------
+// --- Execution record, MON3.SVC and the card -------------------------------
 
-test("SH14 mon3 record", () => {
-  const f = MON3.file;
+test("SH14 exec record and MON3.SVC size", () => {
+  const f = EXEC.file;
   assert.deepEqual([...f.subarray(25, 29)], [0x45, 0x58, 1, 2], "version 1, bit 1 set in the file");
-  const extra = f[8] | (f[9] << 8);
-  assert.ok(Math.ceil((MON3.image + extra) / 256) <= MON3_CEILING.pages, `within ${MON3_CEILING.pages} pages`);
+  const size = (MON3[6] | (MON3[7] << 8)) + (MON3[8] | (MON3[9] << 8));
+  assert.ok(Math.ceil(size / 256) <= 12, "MON3.SVC within 12 pages");
 });
 
-test("SH14 mon3 enter and again", () => {
-  const m = shellMachine(shellCard({ "MON3.SVC": MON3.file }, { startup: [] }));
+test("SH14 exec enter and again", () => {
+  const m = shellMachine(shellCard({ "X.SVC": EXEC.file }, { startup: [] }));
   const page = () => lowest(m);
-  assert.match(at(m, "MON3.SVC", { re: M3 }), /MON3>$/);
+  assert.match(at(m, "X.SVC"), /EXEC X/);
   const p = page();
   assert.equal(m.read(p + 25 + 3), 3, "INIT set bit 0 alone: ready and bit 1");
-  at(m, "GO 0"); // leaves it installed: EXIT would remove it
   const n = opens(m);
-  assert.match(at(m, "MON3.SVC", { re: M3 }), /MON3>$/, "typed again: entered");
+  assert.match(at(m, "X.SVC"), /EXEC X/, "typed again: entered");
   assert.equal(n(), 0, "without a file read");
   assert.equal(owners(m).length, 1);
-  at(m, "EXIT");
   at(m, "UNLOAD");
   assert.deepEqual(owners(m), []);
 });
@@ -296,11 +296,18 @@ test("SH14 card pieces", () => {
   }
 });
 
-test("SH14 mutant: MON3.SVC with today's INIT loses bit 1, so a second copy installs", async () => {
-  const mut = await mon3Variant([["  set 0,(hl)     ; ready, bit 1 kept", "  ld (hl),1      ; ready"]]);
-  const m = shellMachine(shellCard({ "MON3.SVC": mut.file }, { startup: [] }));
-  assert.doesNotMatch(at(m, "MON3.SVC"), /MON3>/, "installed, not entered");
-  at(m, "MON3.SVC");
+test("SH14 mutant: an INIT that loses bit 1 lets a second copy install", async () => {
+  const src = readFileSync(resolve(ROOT, "test/programs/svcexec.asm"), "utf8");
+  const before = "        SET     0,(HL)          ; ready, bit 1 kept";
+  assert.equal(src.split(before).length - 1, 1);
+  const dir = resolve(ROOT, "build/svc-variants");
+  mkdirSync(dir, { recursive: true });
+  const path = resolve(dir, "nobit1.asm");
+  writeFileSync(path, src.replace('%INCLUDE "../../src/abi.inc"', `%INCLUDE "${resolve(ROOT, "src/abi.inc")}"`).replace(before, "        LD      (HL),1          ; ready"));
+  const mut = await makeSvc(path, { defs: { V_NRDY: 0, V_NODEV: 0, V_KEEP: 0, FLAGS: 1, RECVER: 1, ENTER: 1, HDRNAME: '"X       "' }, work: resolve(ROOT, "build/svc") });
+  const m = shellMachine(shellCard({ "X.SVC": mut.file }, { startup: [] }));
+  assert.doesNotMatch(at(m, "X.SVC"), /EXEC X/, "installed, not entered");
+  at(m, "X.SVC");
   assert.equal(owners(m).length, 2);
 });
 

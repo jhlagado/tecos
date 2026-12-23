@@ -5,7 +5,6 @@ import { checkInterfaces, DHLEN, FORMAT, fixupsOf, includedFiles, packSvc } from
 
 export const VDP_SOURCE = 'services/vdp.asm';
 export const GLCD_SOURCE = 'services/glcd.asm';
-export const MON3_SOURCE = 'services/mon3.asm';
 
 // Each symbol of an assembly at ORIGIN, page-relative: a label, and a
 // constant that moves with the origin, as an EQU naming an address in the
@@ -54,9 +53,6 @@ export const assembleVdp = (root, run) => assembleService(root, run, VDP_SOURCE,
 
 /** GLCD.SVC, the GLCD's console, by the same two flat assemblies. */
 export const assembleGlcd = (root, run) => assembleService(root, run, GLCD_SOURCE, 'GLCD.SVC');
-
-/** MON3.SVC, the MON-3 session service, by the same two flat assemblies. */
-export const assembleMon3 = (root, run) => assembleService(root, run, MON3_SOURCE, 'MON3.SVC');
 
 export async function assembleDistributionCom(root, run, name) {
   assert.ok(name === 'MOUNT.COM' || name === 'DEMO.COM', 'unsupported TAS distribution program');

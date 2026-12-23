@@ -88,5 +88,5 @@ The loader still rejects wildcards.
 
 TBUG integration and additional legacy restart handlers remain pending.
 
-The compatibility routines and loader were adapted from the older session
-service, `services/mon3.asm` and the files it includes, under the [GPL-3.0 license](../../LICENSE).
+The compatibility routines and loader were adapted from Tecos's earlier MON3
+session service under the [GPL-3.0 license](../../LICENSE).
