@@ -37,8 +37,8 @@ spelling remains in capitals. TAS's sources are in `tas/src/`.
 
 ## Messages
 
-The error and status texts in `msg.asm` are coded as byte pairs. Each message
-keeps its plain text in quotes in the comment above its `DB` line. Edit that
-text, then run `node tools/msgs.mjs`, which rewrites the pair table and every
-`DB` line to match. The build runs `node tools/msgs.mjs --check` and stops if
-`msg.asm` is stale.
+The error and status texts in `msg.asm` are coded with a dictionary of 32
+repeated strings. Each message keeps its plain text in quotes in the comment
+above its `DB` line. Edit that text, then run `node tools/msgs.mjs`, which
+rewrites the dictionary and every `DB` line to match. The build runs
+`node tools/msgs.mjs --check` and stops if `msg.asm` is stale.

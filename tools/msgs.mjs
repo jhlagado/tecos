@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Writes the coded text of tas/src/msg.asm from the plain text kept in
 // its comments. Each message's text is in quotes in the comment above its
-// DB line, wrapped at spaces over as many comment lines as it needs. Codes below 32 never occur in a message, so each stands
-// for a pair of codes, either of which may be another pair: the pair seen
-// most often is taken first, while one is seen three times or more, up to
-// 32. MsgPair holds the pairs and Msgs the messages, bit 7 on the last
-// byte of each.
+// DB line, wrapped at spaces over as many comment lines as it needs. Codes
+// below 32 never occur in a message, so each stands for one of the 32
+// strings in PARTS. A part can hold shorter parts. MsgDict holds the parts
+// and Msgs the messages, bit 7 on the last byte of each. Every string is
+// coded in the fewest bytes its parts allow.
+//
+// PARTS came from a search over every string the messages repeat. Any 32
+// strings give correct messages, so it needs a new search only when the
+// texts change enough to matter.
 //
 //   node tools/msgs.mjs          rewrites tas/src/msg.asm
 //   node tools/msgs.mjs --check  exit 1 if it is not as written
@@ -15,7 +19,17 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../tas/src/msg.asm");
-const MAXPAIRS = 32;
+
+const PARTS = [
+  "expected ", " instruction or ", "directive", "invalid ",
+  " out of range", "defined", "not ", "expression",
+  "private label ", " global label", " label", "symbol",
+  "before ", "include", "e too long", " too deep",
+  " failed", "out of ", " too ", "known",
+  "read", "PUT.", "re", "te",
+  "in", "an", "on", "al",
+  "le", "or", "t ", "d ",
+];
 
 /** Where each message's text starts and ends: in the comments after
  * Msgs:, from a line that opens with a quote to the line that closes it. */
@@ -39,50 +53,33 @@ function texts(lines) {
   return spans(lines).map(([i, j]) => lines.slice(i, j + 1).map((l) => l.slice(2)).join(" ").slice(1, -1));
 }
 
-/** The pairs and each message's codes. */
-function code(messages) {
-  let seqs = messages.map((m) => [...m].map((c) => c.charCodeAt(0)));
-  const pairs = [];
-  while (pairs.length < MAXPAIRS) {
-    const count = new Map();
-    for (const s of seqs) {
-      for (let i = 0; i + 1 < s.length; i += 1) {
-        const k = s[i] * 4096 + s[i + 1];
-        count.set(k, (count.get(k) || 0) + 1);
-        if (s[i] === s[i + 1] && s[i + 2] === s[i]) i += 1;
-      }
-    }
-    let best = null;
-    let seen = 0;
-    for (const [k, c] of count) if (c > seen) { seen = c; best = k; }
-    if (seen < 3) break;
-    const a = Math.floor(best / 4096);
-    const b = best % 4096;
-    const t = 1000 + pairs.length;
-    pairs.push([a, b]);
-    seqs = seqs.map((s) => {
-      const o = [];
-      for (let i = 0; i < s.length; i += 1) {
-        if (i + 1 < s.length && s[i] === a && s[i + 1] === b) { o.push(t); i += 1; } else o.push(s[i]);
-      }
-      return o;
+/** TEXT in the fewest codes, from the parts shorter than LIMIT. */
+function code(text, limit = Infinity) {
+  const best = [];
+  best[text.length] = { cost: 0 };
+  for (let i = text.length - 1; i >= 0; i -= 1) {
+    best[i] = { cost: best[i + 1].cost + 1, v: text.charCodeAt(i), next: i + 1 };
+    PARTS.forEach((part, v) => {
+      const next = i + part.length;
+      if (part.length < limit && text.startsWith(part, i) && best[next].cost + 1 < best[i].cost) best[i] = { cost: best[next].cost + 1, v, next };
     });
   }
-  const byte = (v) => (v >= 1000 ? v - 1000 : v);
-  return { pairs: pairs.map(([a, b]) => [byte(a), byte(b)]), seqs: seqs.map((s) => s.map(byte)) };
+  const out = [];
+  for (let i = 0; i < text.length; i = best[i].next) out.push(best[i].v);
+  return out;
 }
 
 const hex = (v) => "$" + v.toString(16).toUpperCase().padStart(2, "0");
 const plain = (v) => v >= 32 && v < 127 && v !== 34 && v !== 92;
 
 /** DB operands for BYTES: plain characters as strings, codes in hex, and
- * bit 7 on the last when END. */
-function operands(bytes, end) {
+ * bit 7 on the last. */
+function operands(bytes) {
   const parts = [];
   let run = "";
   const last = bytes.length - 1;
   bytes.forEach((v, i) => {
-    if (end && i === last) {
+    if (i === last) {
       if (run) parts.push(`"${run}"`);
       run = "";
       parts.push(plain(v) && v !== 39 ? `'${String.fromCharCode(v)}'+$80` : `${hex(v)}+$80`);
@@ -93,36 +90,31 @@ function operands(bytes, end) {
       parts.push(hex(v));
     }
   });
-  if (run) parts.push(`"${run}"`);
   return "  DB " + parts.join(",");
 }
 
-/** The pair a code stands for, spelt out. */
-function spell(pairs, v) {
-  return v < 32 ? spell(pairs, pairs[v][0]) + spell(pairs, pairs[v][1]) : String.fromCharCode(v);
-}
-
-/** Pair line for code N: its two codes, and what it stands for when that fits. */
-function pairLine(pairs, n) {
-  const line = operands(pairs[n], false);
-  let note = `; ${hex(n)}`;
-  const word = `${note}: "${spell(pairs, n)}"`;
-  if (17 + word.length <= 40) note = word;
-  return line.padEnd(17) + note;
+/** Part line for code N, with its text beside it when that fits. */
+function partLine(n) {
+  const line = operands(code(PARTS[n], PARTS[n].length));
+  const note = `; ${hex(n)}`;
+  const word = `${note}: "${PARTS[n]}"`;
+  const at = line.length <= 15 ? 17 : line.length <= 18 ? 20 : line.length + 2;
+  if (at + word.length <= 40) return line.padEnd(at) + word;
+  return [`; ${hex(n)}: "${PARTS[n]}"`, line].join("\n");
 }
 
 export function write(source) {
   const lines = source.split("\n");
-  const { pairs, seqs } = code(texts(lines));
+  const seqs = texts(lines).map((t) => code(t));
   const ends = new Map(spans(lines).map(([, j], m) => [j, m]));
   const out = [];
   for (let i = 0; i < lines.length; i += 1) {
     out.push(lines[i]);
-    if (lines[i] === "MsgPair:") {
-      pairs.forEach((_, n) => out.push(pairLine(pairs, n)));
-      while (i + 1 < lines.length && lines[i + 1].startsWith("  DB ")) i += 1;
+    if (lines[i] === "MsgDict:") {
+      PARTS.forEach((_, n) => out.push(partLine(n)));
+      while (i + 1 < lines.length && /^( {2}DB |; \$)/.test(lines[i + 1])) i += 1;
     } else if (ends.has(i)) {
-      out.push("", operands(seqs[ends.get(i)], true), "");
+      out.push("", operands(seqs[ends.get(i)]), "");
       while (i + 1 < lines.length && (lines[i + 1] === "" || lines[i + 1].startsWith("  DB "))) i += 1;
     }
   }

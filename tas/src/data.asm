@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3100
+BSS0      EQU   $3000
 
 ; The class table: a page.
 
