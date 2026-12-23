@@ -310,9 +310,17 @@ test("KE-482: a volume left out of a short list is never replaced: its drive is 
   press(m, KEY.DOWN);
   press(m, KEY.DOWN); // ABCDEFGHIJK
   failing = false;
+  // The drives each function 37 names: the mount's reset, then the panel's before it reads.
+  const resets = [], bdos = m.read(6) | (m.read(7) << 8), step = m.step.bind(m);
+  m.step = () => {
+    const c = m.cpu.cpu;
+    if (m.pc === bdos && c.c === 37) resets.push((c.d << 8) | c.e);
+    return step();
+  };
   const t = measure(m, () => enter(m));
+  m.step = step;
   cost("Enter past a short list: C: probed, default restored, D: mounted and scanned", t);
-  assert.equal(t.bdos[37], 1, "only the mounted drive reset");
+  assert.deepEqual(resets, [8, 8], "only the mounted drive reset");
   assert.deepEqual(mapping(m), [1, 2, 16, 3], "LATE kept on C:, the new volume on D:");
   assert.deepEqual(rows(m)[0], row(">", "LONG.TXT", 512));
   press(m, KEY.TAB);
