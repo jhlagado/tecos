@@ -15,8 +15,8 @@
     },
     "TED.COM": {
       "built": "tools/build-ted.sh",
-      "bytes": 13279,
-      "sha256": "05c0d709ec20ec197974d3fb7eb797fe27ba85abc56fad48d5109e6eb35531f5"
+      "bytes": 13305,
+      "sha256": "52ee175d2cc3490ff9fb163eac8a99b86801e9a8b80c9408d01f7dd4c5b22f3b"
     }
   },
   "tecosAbi": {

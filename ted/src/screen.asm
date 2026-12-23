@@ -821,9 +821,10 @@ staPosN:
   ld a,(CurScrRo)
   ld e,a
   ld d,0
-  add hl,de
-  inc hl
+  inc de         ; One-based row.
   xor a
+  add hl,de
+  adc a,0        ; Include line 65536.
   call staDec24
   ld a,' '
   rst $10

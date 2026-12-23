@@ -67,6 +67,20 @@ const cut = (s, from, to) => s.slice(0, from) + s.slice(to);
 const lineAt = (s, k) => s.split("\n").slice(0, k - 1).join("\n").length + (k > 1 ? 1 : 0);
 
 const cases = [
+  ...["65535", "65536", "65537", "9999999999"].map(number => [
+    "go-to-" + number, t => { t.press(GOTO, number + "\r"); return t.at(); },
+    x => x.line === 41 && x.col === 1,
+  ]),
+  ["go-overflow-invalid", t => { t.press(D, GOTO, "65536x\r"); return t.at(); }, x => x.line === 2],
+  ...[["start", "", ""], ["inside", R, ""], ["after-lf", D, "\n"]].map(([id, move, prefix]) => [
+    "outdent-" + id, t => {
+      if (move) t.press(move);
+      t.press(STAB);
+      const at = t.at();
+      if (at.col === 1) t.press("x");
+      return { at, file: t.save() };
+    }, x => x.at.col === 1 && x.at.line === prefix.length + 1 && x.file === prefix + "xabc\n", prefix + "  abc\n",
+  ]),
   ["delete-line", (t) => { t.press(D, D, R, R, DELLINE); const at = t.at(); return { at, file: t.save() }; },
     (x) => x.file === body.replace("line 3\n", "") && x.at.line === 3 && x.at.col === 1],
   ["delete-the-last-line", (t) => { t.press(n(D, 39), DELLINE); return { file: t.save() }; }, (x) => x.file === body.replace("line 40\n", "")],

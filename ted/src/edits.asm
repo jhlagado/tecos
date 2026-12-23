@@ -141,14 +141,15 @@ edGoto:
   ld hl,Dma
   ld de,EdLpro
   call litInp
-  jr c,.goNo     ; ESC
+  jp c,.goNo     ; ESC
   ld hl,Dma
   ld b,(hl)
   inc hl
   ld de,0
   ld a,b
   or a
-  jr z,.goNo
+  jp z,.goNo
+  ld c,0         ; No overflow yet.
 
 ; EditorGotoDigit
 
@@ -163,16 +164,32 @@ edGoto:
   ld h,d
   ld l,e
   add hl,hl
+  jr c,.max
   add hl,hl
+  jr c,.max
   add hl,de
-  add hl,hl      ; ten times
+  jr c,.max
+  add hl,hl      ; Ten times.
+  jr c,.max
   ld e,a
   ld d,0
   add hl,de
   ex de,hl
+  jr nc,.digit
+
+; Keep checking the remaining digits.
+; 65535 LFs can start line 65536.
+
+.max:
+  ld de,$FFFF    ; Last zero-based line.
+  ld c,1
+
+.digit:
   pop hl
   inc hl
   djnz .go1
+  dec c
+  jr z,.go2
   ld a,d
   or e
   jr z,.go2
@@ -531,10 +548,13 @@ edBlk:
 
   rst $28
   ld de,(EdL1)
+  jr c,.clamp    ; Below offset zero.
   push hl
   rst $28
   pop hl
   jr nc,.blkd3
+
+.clamp:
   ex de,hl       ; not before the line
 
 ; EditorBlockCursor
