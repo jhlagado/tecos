@@ -1,0 +1,11 @@
+{
+  "format": "thorium-build-v1",
+  "recorded": "2026-11-01",
+  "artifacts": {
+    "TAS.COM": {
+      "built": "tools/build-tas.sh",
+      "bytes": 11835,
+      "sha256": "ff70bcf343b5479ca079db7c5f39676e716f51dffb6293a18e7bf7512aeb6150"
+    }
+  }
+}

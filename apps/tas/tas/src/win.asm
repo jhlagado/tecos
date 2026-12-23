@@ -1,0 +1,638 @@
+; The sliding image window. While the
+; arena has room no record moves. When
+; the heap meets the image, every whole
+; record below a kept tail goes to the
+; work file, the tail moves down, and
+; addresses move with DELTA. A field
+; below the window is patched in the
+; file, through the free memory above
+; the cursor: at a label the line's room
+; check has left a page there. Records
+; go by random write, since a far patch
+; moves the file's position. A driver
+; keeps the arena-full error.
+
+; Kept below the cursor at a slide.
+
+WINTAIL   EQU   4096
+
+; Kept instead when the arena is full.
+; Far fields are patched in the file,
+; so a short tail costs only speed.
+
+MINTAIL   EQU   256
+
+; slide sends the image's old records to
+; the file. It reports an error if the
+; tail is all there is, which means
+; symbols and pending entries fill the
+; arena. Keeps HL.
+
+slide:
+  push hl
+
+; Nothing here applies to a driver.
+
+  ld a,(DRVMODE)
+  or a
+  jp nz,erFull
+  call lenOf     ; The window's bytes.
+
+; Keep the short tail unless the long
+; one leaves at least a page to send.
+
+  ld a,h
+  cp HIGH(WINTAIL)+1
+  ld d,HIGH(WINTAIL)
+  jr nc,.cut
+  ld d,HIGH(MINTAIL)
+
+.cut:
+  sub d          ; Less the tail's
+                 ; pages.
+  jp c,erFull    ; The image is under
+                 ; even the short tail.
+  ld h,a
+  ld a,l         ; Whole records only.
+  and $80
+  ld l,a
+  or h
+  jp z,erFull    ; Less than a record:
+                 ; nothing can go.
+  push hl
+  ld hl,(WRECN)  ; WRECN is zero until
+  ld a,h         ; the first slide
+  or l           ; opens the file.
+  call z,wOpen
+  pop bc         ; BC is the bytes to
+                 ; send.
+  push bc        ; Preserve the byte
+                 ; count for the rest
+                 ; of the slide.
+
+; They join the image's sum as
+; they leave.
+
+  ld de,IMAGE
+  call sumImg
+  ex de,hl       ; HL is their end.
+  call wSpan
+  ld hl,(PTR)    ; DE starts the tail.
+  or a           ; Bytes from there to
+                 ; the cursor.
+  sbc hl,de
+  ld b,h
+  ld c,l         ; BC is the tail's
+                 ; length.
+  inc bc         ; A pending entry can
+                 ; slide with a field
+                 ; open.
+  inc bc         ; Its two zeros at the
+                 ; cursor move as well.
+  ex de,hl       ; HL is the tail's
+                 ; start again.
+
+; To the window's first byte.
+
+  ld de,IMAGE
+  ldir           ; Move the tail to the
+                 ; window's start.
+  dec de         ; DE stopped past the
+                 ; field's two bytes.
+  dec de
+  ld (PTR),de    ; That is the new
+                 ; cursor.
+  pop de         ; The bytes that left.
+
+; The window's old address.
+
+  call orgOf     ; Plus what left, it
+                 ; must stay below
+                 ; 10000h.
+  add hl,de      ; Carry: the window
+                 ; would pass 10000h.
+  jp c,erFull
+  ld hl,(DELTA)  ; Memory less address
+                 ; falls by the bytes
+                 ; moved.
+  or a
+  sbc hl,de      ; DE is still the bytes
+                 ; that left.
+  ld (DELTA),hl
+  call wWrap     ; The cursor must not
+                 ; have passed FFFFh.
+  pop hl
+  ret
+
+; orgOf gives HL the window's first
+; address: IMAGE less DELTA. Changes
+; BC.
+
+orgOf:
+  ld hl,IMAGE
+  ld bc,(DELTA)
+  or a
+  sbc hl,bc      ; HL is that address.
+  ret
+
+; lenOf gives HL the window's length:
+; PTR less IMAGE. Changes DE.
+
+lenOf:
+  ld hl,(PTR)
+  ld de,IMAGE
+  or a
+  sbc hl,de
+  ret
+
+; wWrap rejects a cursor that has passed
+; FFFFh, which then lies below the
+; window.
+
+wWrap:
+  call here      ; DE is the cursor's
+                 ; address.
+  call orgOf     ; The window's first
+                 ; address.
+  ex de,hl       ; HL is the cursor, DE
+                 ; the window's start.
+  or a           ; The subtraction above
+                 ; can leave a carry.
+  sbc hl,de      ; A cursor below the
+                 ; window has wrapped.
+  ret nc         ; No carry: at or above
+                 ; the window.
+  jp erFull
+
+; wOpen makes the work file on the first
+; slide and records its first address.
+
+wOpen:
+  call orgOf     ; The file's first byte
+  ld (WBASE),hl  ; has this address.
+  jp outMk
+
+; dma sets the DMA address to DE, into
+; wBdos.
+
+dma:
+  ld c,FBDMA
+
+; wBdos calls the BDOS keeping IX and
+; IY, which the parser has in use.
+
+wBdos:
+  push ix
+  push iy
+  call BDOS      ; Registers go through
+                 ; the BDOS.
+  pop iy
+  pop ix
+  ret            ; A has the BDOS's
+                 ; answer.
+
+; bdosOk calls the BDOS, and fails on a
+; disk error, FFh. A the answer plus 1.
+
+bdosOk:
+  call BDOS
+
+; okDisk checks such an answer in A.
+
+okDisk:
+  inc a
+  jp z,erDisk
+  ret
+
+; wRw reads or writes one record by
+; number, for BDOS function C, HL the
+; record and DE the buffer address. A
+; nonzero BDOS status ends the build
+; with a disk error. Keeps DE.
+
+wRw:
+  push de
+  push bc        ; C is needed after the
+                 ; DMA call.
+
+; The record number for a random read
+; or write.
+
+  ld (TMPFCB+33),hl
+  call dma       ; DE is the record's
+                 ; place.
+  pop bc         ; Function C.
+  ld de,TMPFCB
+  call wBdos     ; Function C on the
+                 ; work file.
+  pop de
+
+; okStat checks a record's status in A:
+; anything but zero is a disk error.
+
+okStat:
+  or a           ; A BDOS status of zero
+                 ; means it worked.
+  ret z
+  jp erDisk
+
+; wSpan writes the records from the
+; image's start up to HL as the file's
+; next. Returns DE at their end.
+
+wSpan:
+  ld de,IMAGE
+
+.rec:
+  push hl
+  or a
+  sbc hl,de
+  pop hl
+  ret z          ; All gone.
+  push hl
+  ld hl,(WRECN)  ; The next record
+                 ; number.
+  ld c,FBRANW    ; Written at its place,
+                 ; not after the last.
+  call wRw       ; Keeps DE.
+  ld hl,(WRECN)
+  inc hl         ; One more has gone.
+  ld (WRECN),hl
+  ld hl,RECLEN
+  add hl,de
+  ex de,hl
+  pop hl
+  jr .rec
+
+; pendH turns a field's memory place
+; into an address, which a slide cannot
+; change, and queues the reference.
+; Keeps HL and A.
+
+pendH:
+  push hl
+  ex de,hl       ; HL is the field.
+  ld de,(DELTA)
+  or a
+  sbc hl,de      ; Memory less DELTA is
+                 ; its address.
+  ex de,hl       ; DE is the address.
+  pop hl
+  jp pendV       ; pendV takes the
+                 ; address as it would a
+                 ; field.
+
+; patchH patches a field with an address
+; at IX+PADDR, in the window or in
+; the file.
+
+patchH:
+  ld l,(ix+PADDR)
+
+; HL is the field's address.
+
+  ld h,(ix+PADDR+1)
+  ld de,(WRECN)  ; Records written so
+                 ; far.
+  ld a,d         ; None is the usual
+                 ; case.
+  or e
+  jr z,.near     ; Nothing has gone: the
+                 ; field is in memory.
+  push hl        ; Kept to rejoin the
+                 ; near path.
+  ld bc,(WBASE)  ; The offset in the
+                 ; file gives the
+                 ; record.
+  or a
+  sbc hl,bc      ; HL is the offset from
+                 ; the file's start.
+  ld a,l         ; Its low seven bits
+                 ; are the place inside.
+  and RECLEN-1
+
+; wFar needs this if the field is far.
+
+  ld (WFAROFF),a
+  call recOf
+  ld (WFARREC),hl
+  or a           ; A record already
+                 ; written means the
+                 ; file.
+  sbc hl,de      ; Carry: below the
+                 ; records written.
+  pop hl
+  jr c,wFar      ; Carry: the field is
+                 ; in the file.
+
+.near:
+  ld de,(DELTA)  ; In memory after all.
+  add hl,de      ; Memory is address
+                 ; plus DELTA.
+
+  jp patch
+
+; wFar patches a field in the file. A
+; relative field this far away is out of
+; range. The field's record comes in
+; above the cursor, where patch can
+; change it as usual.
+
+wFar:
+
+; patch could not check this
+; one properly.
+
+  ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
+  cp FK_REL      ; Past the tail, so out
+                 ; of JR's reach too.
+  jr nz,.read
+  call atPlace   ; Point at the
+                 ; reference.
+  jp erFar
+
+.read:
+  call wRecRd    ; The field's record,
+                 ; above the cursor.
+
+; The field's place in the record
+; just read.
+
+  ld a,(WFAROFF)
+  ld l,a
+  ld h,0
+  add hl,de      ; DE is that memory.
+  push hl
+  call patch     ; Now the field holds
+                 ; its value.
+  pop hl         ; The sum had zeros
+  call sumAt     ; here: add new bytes.
+
+; A word has a second byte, possibly
+; in the next record.
+
+  ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
+  cp FK_WORD
+  ld c,0         ; 1 if word crosses.
+  jr nz,.wr
+  ld a,(WFAROFF)
+  cp RECLEN-1
+  jr nz,.w2
+  inc c
+  jr .wr
+
+.w2:
+  inc hl
+  call sumAt
+
+.wr:
+  push bc        ; Keep cross flag.
+  call wRecWr    ; The record goes back.
+  pop bc
+  dec c          ; Word crossing into
+  ret nz         ; the next record?
+
+; Finish a word across two
+; records, with its high byte just past
+; the record in memory. The next record
+; is in the file, or is the
+; window's first.
+
+  ld hl,(PTR)
+  ld de,RECLEN
+  add hl,de      ; Just past the record
+                 ; that was read.
+  ld a,(hl)      ; The word's high byte
+                 ; landed here.
+  push af        ; It is kept over the
+                 ; next read.
+  ld hl,(WFARREC)
+  inc hl
+
+; The next record's number.
+
+  ld (WFARREC),hl
+  ld de,(WRECN)  ; The next record:
+                 ; written yet?
+  or a
+  sbc hl,de      ; Carry: it is in the
+                 ; file.
+  jr c,wcFile
+
+; The high byte is the window's first,
+; still in memory.
+
+  pop af
+
+; The window starts with that record.
+
+  ld hl,IMAGE
+  ld (hl),a      ; The high byte is the
+                 ; record's first byte.
+  ret
+
+; wcFile: the high byte goes into the
+; next record, in the file.
+
+wcFile:
+  call wRecRd
+  pop af         ; The high byte again.
+  ld (de),a      ; The record's first
+                 ; byte.
+  ex de,hl       ; It joins the sum too.
+  call sumAt
+
+; wRecWr writes record WFARREC from the
+; free memory above the cursor. wRecRd
+; reads it there. Each returns DE at it.
+
+wRecWr:
+  ld c,FBRANW
+
+; LD DE,nn: passes over wRecRd's load.
+
+  DB $11
+
+wRecRd:
+  ld c,FBRAND    ; Read by number.
+  ld hl,(WFARREC)
+  ld de,(PTR)
+  jp wRw
+
+; Divide a byte offset by 128. The
+; ninth record bit comes from carry.
+
+recOf:
+  add hl,hl
+  ld l,h
+  ld a,0
+  rla
+  ld h,a
+  ret
+
+; fullFil continues a DS or gap of BC
+; bytes that would pass the room left:
+; fill what fits, slide, and go on. Ends
+; the statement.
+
+fullFil:
+  ld a,b
+  or c
+  jr z,.done
+
+.loop:
+
+; The heap's low end.
+
+  ld hl,(HEAPLO)
+  dec h          ; Two pages' margin
+                 ; below it is kept.
+  dec h
+  ld de,(PTR)    ; Less the cursor.
+  or a
+  sbc hl,de
+  jr c,.slide    ; No room at all: slide
+                 ; first.
+  jr z,.slide    ; Exactly none: the
+                 ; same.
+  push hl        ; Do all BC bytes fit?
+  or a
+  sbc hl,bc
+  pop hl         ; HL is still the room.
+  jr c,.fill     ; Less room than bytes:
+                 ; fill the room.
+  ld h,b         ; All of them: the
+                 ; count is BC.
+  ld l,c
+
+.fill:
+  push bc        ; Both counts are kept
+                 ; over the fill.
+  push hl
+  ld b,h         ; BC is this part's
+                 ; count.
+  ld c,l
+  ld hl,(PTR)
+  ld a,(FILLB)   ; The fill byte, from
+                 ; fill.
+  ld (hl),a      ; First byte, then LDIR
+                 ; copies it along.
+  ld d,h
+  ld e,l
+  inc de         ; DE one past HL for
+                 ; LDIR's ripple.
+  dec bc         ; The first byte is
+                 ; done already.
+  ld a,b
+  or c
+  jr z,.one
+  ldir           ; Copies the first byte
+                 ; along.
+
+.one:
+  ld (PTR),de    ; The cursor moves past
+                 ; this part.
+  pop de         ; This part.
+  pop hl         ; All of the count.
+  or a           ; Bytes left to do.
+  sbc hl,de      ; HL is what remains.
+  ld b,h
+  ld c,l
+  ld a,b
+  or c           ; Zero: the whole count
+                 ; is done.
+  jr z,.done
+
+.slide:
+  push bc
+  call slide     ; Slide to make room
+                 ; for the rest.
+  pop bc
+  jr .loop
+
+.done:
+  ld hl,(SRCP)   ; fill kept the source
+                 ; here.
+  jp stmtEnd
+
+; outHook runs at the end of the source.
+; With records written, the address
+; check in output needs a DELTA that
+; goes with the window's start at the
+; file's start.
+
+outHook:
+  ld hl,(WRECN)  ; Records written?
+  ld a,h
+  or l
+  jp z,output    ; None: the whole image
+                 ; is in memory.
+  call wWrap     ; Check the final
+                 ; cursor as well.
+  ld hl,IMAGE
+  ld de,(WBASE)
+  or a           ; DE is the file's
+                 ; first address.
+  sbc hl,de      ; Now IMAGE less
+                 ; DELTA is that
+                 ; address.
+  ld (DELTA),hl
+  jp output
+
+; outTail writes the last records and
+; goes on to the close. Zeros fill
+; the last.
+
+outTail:
+
+; Pad in place up to a record boundary.
+
+  ld hl,(PTR)
+
+.pad:
+  ld a,l
+  sub LOW(IMAGE)
+  and RECLEN-1
+  jr z,.go
+  ld (hl),0
+  inc hl
+  jr .pad
+
+.go:
+  call wSpan     ; HL is the end.
+  jp outClose
+
+; errExit ends a failed build: no work
+; file stays behind.
+
+errExit:
+  ld de,TMPFCB   ; Each work file, if it
+                 ; got a name.
+  call .del
+  ld de,DBGFCB
+  call .del
+  ld de,SPLFCB
+  call .del
+  ld de,HXFCB
+  call .del
+  ld de,$FF00    ; The code an & piece
+                 ; tests. It goes first.
+  ld c,FBCODE
+  call BDOS
+  call errRec    ; With room freed, the
+                 ; line for TED.
+  jp 0           ; The build has failed:
+                 ; back to the CCP.
+
+.del:
+  inc de         ; Offset 1 is the
+                 ; name's first byte.
+  ld a,(de)
+  dec de
+  or a           ; Zero: this file was
+                 ; never begun.
+  ret z
+  ld c,FBDEL
+  jp BDOS

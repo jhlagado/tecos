@@ -1,0 +1,17 @@
+{
+  "name": "tas",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TAS, a one-pass Z80 assembler for Tecos on the TEC-1G",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tools/build-tas.sh",
+    "test": "node --test --test-concurrency=1 tools/test/*.test.mjs"
+  },
+  "dependencies": {
+    "@jhlagado/debug80-runtime": "0.2.0"
+  }
+}

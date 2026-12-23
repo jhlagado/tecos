@@ -1,0 +1,388 @@
+; Operands: each is parsed once into a
+; record addressed by IX. The record
+; holds the operand kind, register code,
+; value and value kind.
+
+; oper parses one operand into IX's
+; record, HL at it. A bracket starts
+; memory, a port or an index. A register
+; or condition word is recognised next,
+; before any symbol, so these names
+; cannot be used alone as symbols in
+; an operand.
+
+oper:
+  xor a
+  ld (ix+OVK),a
+  call skipB     ; HL at its first byte.
+  cp '('         ; Brackets have their
+                 ; own parser.
+  jr z,opParen
+  call word      ; Z and A the word's
+                 ; value if it is one.
+  jr nz,.expr    ; No register word: an
+                 ; expression.
+  call setWord   ; Fills in kind and
+                 ; code.
+
+; AF alone can take an apostrophe.
+
+  cp K_AF
+  ret nz         ; Nothing else to do
+                 ; for other kinds.
+  ld a,(hl)
+  cp $27         ; The apostrophe of
+                 ; AF'.
+  ret nz         ; No apostrophe: plain
+                 ; AF.
+  inc hl
+
+; The alternate pair is a kind of
+; its own.
+
+  ld (ix+OKND),K_AFP
+  ret
+
+.expr:
+  call exprSp    ; The value, in C:DE.
+  ld a,K_NUM     ; A number, not a
+                 ; bracket.
+  jr setVal
+
+; opParen parses a bracketed operand, HL
+; at the bracket: a register inside it,
+; or an expression. A closing bracket
+; must follow.
+
+opParen:
+  inc hl
+  call skipB     ; The first byte
+                 ; inside.
+  call word      ; HL, BC, DE, SP, C, IX
+                 ; or IY in brackets.
+  jr nz,.mem     ; NZ: not a word, so an
+                 ; expression.
+  call indir     ; Sets the record, or
+                 ; rejects the word.
+  jp closeP      ; It must close.
+
+.mem:
+  call exprSp    ; The value, in C:DE.
+  ld a,K_MEM     ; A memory address or
+                 ; port, checked
+                 ; by fits.
+  call setVal    ; The record now holds
+                 ; the value.
+  jp closeP      ; It must close.
+
+; Save the field until the selected
+; form gives its kind and offset.
+; EXX keeps the parsed value and HL.
+
+exprSp:
+  call expr
+  exx
+  call capPtr
+  ex de,hl
+  ld hl,SPS
+  ldir
+  exx
+  ret
+
+capPtr:
+  push ix
+  pop hl
+  ld bc,OCAP
+  add hl,bc
+  ld bc,CAPLEN
+  ret
+
+; setVal stores kind A and the value
+; C:DE with its kind B in IX's record,
+; and for a forward value the symbol and
+; its column.
+
+setVal:
+  ld (ix+OKND),a
+
+; The value goes in the record.
+
+  ld (ix+OVAL),e
+  ld (ix+OVAL+1),d
+
+; Its top byte.
+
+  ld (ix+OEXT),c
+  ld (ix+OVK),b  ; Store the value kind
+                 ; from B.
+  bit 7,b        ; Only a forward value
+                 ; needs the rest.
+  ret z
+  ld de,(FSYM)   ; The symbol the field
+                 ; waits on.
+  ld (ix+OSYM),e
+  ld (ix+OSYM+1),d
+  ld a,(FCOL)    ; Where that symbol
+                 ; stands on its line.
+  ld (ix+OCOL),a
+  ret
+
+; indir sets IX's record for a register
+; word in brackets. Takes A the word's
+; value, HL after it. (A), (NC) and the
+; like are refused: no instruction
+; takes them.
+
+indir:
+  cp W_C
+  ld e,K_MC
+  jr z,.kind
+  sub W_BC       ; BC, DE, HL and SP
+  cp 4           ; have codes 0 to 3.
+  jr nc,.index
+  cp 2
+  jr z,.hl
+  jr c,.pair     ; BC and DE.
+  dec a          ; SP follows DE.
+
+.pair:
+  add a,K_MBC
+  ld e,a
+  jr .kind
+
+.index:
+  cp W_IX-W_BC
+  ld e,$DD
+  jr z,.idx
+  cp W_IY-W_BC
+  ld e,$FD
+  jp nz,erForm
+
+.idx:
+  ld (ix+OIXP),e
+  call .hl       ; Indexed memory has
+                 ; the same code as HL.
+  call skipB     ; A sign or a bracket
+                 ; comes next.
+  cp ')'
+  jr z,.bare     ; (IX) has no
+                 ; displacement.
+  cp '-'
+  jr z,.signed
+  cp '+'
+  jp nz,erExpr
+  inc hl         ; Drop the index +.
+
+.signed:
+  call exprSp    ; The value, in C:DE.
+  ld a,K_R8      ; Still a byte operand.
+  jr setVal      ; The record now holds
+                 ; the value.
+
+.bare:
+
+; JP (IX) requires this bare form.
+
+  ld (ix+OBARE),1
+  ld de,0        ; Bare index means
+  ld c,d         ; zero displacement.
+  ld b,d
+  ld a,K_R8
+  jr setVal
+
+.hl:
+
+; (HL) is a byte operand.
+
+  ld (ix+OKND),K_R8
+
+; Its code is 6.
+
+  ld (ix+OCODE),6
+  ret
+
+.kind:
+
+; E is the bracket's operand kind.
+
+  ld (ix+OKND),e
+  ret
+
+; setWord sets IX's record from a word's
+; value: the kind in the high half, the
+; code in the low half. Bit 3 of the low
+; half marks an index pair, and bit 2 of
+; it says IY. Returns the kind in A.
+
+setWord:
+  ld b,a
+  and $0F        ; The low half is the
+                 ; code.
+  ld e,a
+  bit 3,e
+  jr z,.simple   ; Clear: register or
+                 ; condition.
+
+; IX and IY act as HL, code 2.
+
+  ld (ix+OCODE),2
+  bit 2,e        ; Bit 2 picks IX or IY.
+  ld a,$DD
+  jr z,.ix
+  ld a,$FD       ; IY.
+
+.ix:
+
+; DDh or FDh, for the bytes.
+
+  ld (ix+OIXP),a
+  jr .kind       ; Then the kind.
+
+.simple:
+
+; The code, as it is.
+
+  ld (ix+OCODE),e
+
+.kind:
+  ld a,b
+  rrca           ; Four rotates put the
+                 ; kind in the low half.
+  rrca
+  rrca
+  rrca
+  and $0F        ; The high half,
+                 ; shifted down.
+  ld (ix+OKND),a
+  ret
+
+; word reads a register or condition
+; word at HL. Returns Z, A its value and
+; HL past it, or NZ and HL unchanged. A
+; word has one to three characters, so
+; names of four or more leave at the
+; check on the fourth without any
+; table search.
+
+word:
+  ld d,HIGH(CLS)
+  ld e,(hl)      ; The first byte.
+  ld a,(de)      ; Its class: 0 for no
+                 ; name character.
+  cp 'A'         ; Letters and
+                 ; underscore sort from
+                 ; 'A' up.
+  ret c          ; NZ: no word starts
+                 ; this way.
+  ld b,a         ; B and C hold the
+                 ; first two characters.
+  inc hl
+  ld e,(hl)      ; The second byte.
+  ld a,(de)
+  ld c,a
+  or a
+  jr z,.one      ; Z: one character.
+  inc hl
+  ld e,(hl)
+  ld a,(de)      ; Its class: 0 for no
+                 ; name character.
+  or a
+  jr z,.two      ; Z: two characters.
+  push hl        ; Three characters:
+                 ; only an index half.
+  inc hl
+  ld e,(hl)      ; The fourth byte.
+  ld d,a
+
+; HL addresses the fourth byte's class.
+; D holds the third character.
+
+  ld h,HIGH(CLS)
+  ld l,e
+  ld a,(hl)
+  or a
+  pop hl         ; HL back at the third.
+  jr nz,.no2     ; NZ: too long for any
+                 ; word.
+  ld a,b         ; IXH, IXL, IYH and IYL
+                 ; are refused words.
+  cp 'I'         ; Must start I.
+  jr nz,.no2     ; Any other name goes
+                 ; on as a symbol.
+  ld a,c
+  and $FE        ; X and Y differ only
+                 ; in bit 0.
+  cp 'X'         ; 'X' and 'Y' after
+                 ; dropping bit 0.
+  jr nz,.no2
+  ld a,d
+  cp 'H'         ; The third letter may
+                 ; be H.
+  jr z,.half
+  cp 'L'         ; Or it may be L.
+  jr nz,.no2
+
+.half:
+  inc hl         ; HL past the word.
+  ld a,K_BAD*16  ; K_BAD fits no class.
+  cp a           ; Z tells the caller a
+                 ; word was found.
+  ret
+
+.two:
+  push hl        ; HL past the word.
+  ld hl,Word2
+  ld e,WORD2CNT  ; E counts the entries.
+
+.next2:
+  ld a,(hl)
+  inc hl
+  cp b
+  jr nz,.skip
+  ld a,(hl)      ; The second must match
+                 ; too.
+  cp c
+  jr z,.found2
+
+.skip:
+  inc hl         ; Past the second and
+                 ; its value.
+  inc hl
+  dec e
+  jr nz,.next2
+  pop hl
+
+.no2:
+  dec hl         ; Back to the word's
+                 ; start.
+
+.no1:
+  dec hl
+  or 1           ; NZ tells the caller
+                 ; no word is here.
+  ret
+
+.one:
+  push hl
+  ld hl,Word1
+  ld a,b
+  ld b,WORD1CNT
+
+.next1:
+  cp (hl)
+  inc hl         ; Z is kept.
+  jr z,.found
+  inc hl
+  djnz .next1
+  pop hl
+  jr .no1
+
+.found2:
+  inc hl
+
+.found:
+  ld a,(hl)      ; The word's value.
+  pop hl         ; HL past the word.
+  cp a           ; Z tells the caller a
+                 ; word was found.
+  ret

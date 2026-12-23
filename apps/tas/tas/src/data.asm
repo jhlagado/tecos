@@ -1,0 +1,570 @@
+; The fixed workspace, after the code.
+; Nothing here is in the COM. Pages are
+; aligned where the code uses a page's
+; high byte alone.
+
+; A page past the code:
+; the root checks it.
+
+BSS0      EQU   $3000
+
+; The class table: a page.
+
+CLS       EQU   BSS0
+
+; The hash index: a page.
+
+HASHT     EQU   CLS+256
+
+; The source window.
+
+WBUF      EQU   HASHT+256
+
+; Its end.
+
+WTOP      EQU   WBUF+WNSIZE
+
+; The window end's page.
+
+WTOPH     EQU   HIGH(WTOP)
+
+; A line from this page refills.
+
+WNLIMH    EQU   WTOPH-WNKEEP
+
+; Variables, from the sentinels' two
+; bytes. NAMBUF ends the page.
+
+; The output cursor, in memory.
+
+PTR       EQU   WTOP+2
+
+; Memory less address.
+
+DELTA     EQU   PTR+2
+
+; The heap's low end.
+
+HEAPLO    EQU   DELTA+2
+
+; The stack's floor.
+
+STKLIM    EQU   HEAPLO+2
+
+; This line's start.
+
+LINEP     EQU   STKLIM+2
+
+; Where an error points.
+
+ERRP      EQU   LINEP+2
+
+; The operation's place.
+
+MNPOS     EQU   ERRP+2
+
+; The source, kept.
+
+SRCP      EQU   MNPOS+2
+
+; The current frame.
+
+CURF      EQU   SRCP+2
+
+; Eight bytes in include-frame order.
+; Save the resume record and offset,
+; file name, line and condition base.
+
+RECS      EQU   CURF+2
+RESOFF    EQU   RECS+2
+CURNAME   EQU   RESOFF+1
+LINENO    EQU   CURNAME+2
+IFBASE    EQU   LINENO+2
+
+; The files.
+
+NAMEL     EQU   IFBASE+1
+
+; The window's data end.
+
+WEND      EQU   NAMEL+2
+
+; The private list.
+
+PRIVH     EQU   WEND+2
+
+; Its tail.
+
+PRIVT     EQU   PRIVH+2
+
+; Free private blocks.
+
+VFREE     EQU   PRIVT+2
+
+; Free pending blocks.
+
+PFREE     EQU   VFREE+2
+
+; The free list of short entries.
+
+PFREES    EQU   PFREE+2
+
+; The forward symbol.
+
+FSYM      EQU   PFREES+2
+
+; The operation's forms.
+
+FORMP     EQU   FSYM+2
+
+; A definition's value.
+
+DEFV      EQU   FORMP+2
+
+; An undefined symbol to name.
+
+UNDEFR    EQU   DEFV+2
+
+; A driver's marks.
+
+MARKS     EQU   UNDEFR+2
+
+; The driver's image bytes, then end.
+
+DRVN      EQU   MARKS+2
+
+; A forward addend.
+
+FADD      EQU   DRVN+2
+
+; Its column: follows FADD.
+
+FCOL      EQU   FADD+1
+
+; The window holds the file's end.
+
+EOFF      EQU   FCOL+1
+
+; Includes open.
+
+DEPTH     EQU   EOFF+1
+
+; A global label has been seen.
+
+SCOPE     EQU   DEPTH+1
+
+; FFh for a driver.
+
+DRVMODE   EQU   SCOPE+1
+
+; The name's length.
+
+NAMLEN    EQU   DRVMODE+1
+
+; Its hash.
+
+HASHV     EQU   NAMLEN+1
+
+; The name read is private.
+
+PRIVF     EQU   HASHV+1
+
+; A hash bucket.
+
+BUCKET    EQU   PRIVF+1
+
+; The index prefix.
+
+IXP       EQU   BUCKET+2
+
+; The first code.
+
+K1        EQU   IXP+1
+
+; The second code.
+
+K2        EQU   K1+1
+
+; The form's first byte.
+
+FORM1     EQU   K2+1
+
+; Its second.
+
+FORM2     EQU   FORM1+1
+
+; A fill byte.
+
+FILLB     EQU   FORM2+1
+
+; A string's mode.
+
+SMODE     EQU   FILLB+1
+
+; An operator's level.
+
+OPLV      EQU   SMODE+1
+
+; Its number.
+
+OPID      EQU   OPLV+1
+
+; A definition's top byte.
+
+DEFX      EQU   OPID+1
+
+; Its kind.
+
+DEFK      EQU   DEFX+1
+
+; The opcode a shared form list's forms
+; add, or 0.
+
+OPDL      EQU   DEFK+1
+
+; The error.
+
+ERRNO     EQU   OPDL+1
+
+; Where an error's line is kept.
+
+ERRTP     EQU   ERRNO+1
+
+; The left operand's sign.
+
+LSIGN     EQU   ERRTP+2
+
+; XOR of the operand signs.
+
+XSIGN     EQU   LSIGN+1
+
+; The left value, then its kind; the
+; right value, and the result, then its
+; kind: each kind beside its value, so
+; both move as two words.
+
+VL        EQU   XSIGN+1
+KL        EQU   VL+3
+VR        EQU   KL+1
+KR        EQU   VR+3
+
+; A sum or remainder.
+
+VA        EQU   KR+1
+
+; A quotient.
+
+VQ        EQU   VA+3
+
+; The first operand.
+
+OP1       EQU   VQ+3
+
+; The second.
+
+OP2       EQU   OP1+OPSIZE
+
+; Image-window and debug-writer
+; variables follow.
+
+VARSEND   EQU   OP2+OPSIZE
+
+; The window: records written.
+
+WRECN     EQU   VARSEND
+
+; The file's first address.
+
+WBASE     EQU   WRECN+2
+
+; A far field's place in its record.
+
+WFAROFF   EQU   WBASE+2
+
+; Its record.
+
+WFARREC   EQU   WFAROFF+1
+
+; Conditions: bit 0, has had its %ELSE.
+
+IFMASK    EQU   WFARREC+2
+
+; Conditions open.
+
+IFLEVEL   EQU   IFMASK+2
+
+; Depth within skipped text.
+
+IFSKIP    EQU   IFLEVEL+1
+
+; The debug buffer's next byte.
+
+DBGP      EQU   IFSKIP+1
+
+; The image's sum so far.
+
+DBGSUM    EQU   DBGP+2
+
+; The image's end.
+
+DBGENDA   EQU   DBGSUM+2
+
+; The merge's result.
+
+MHEAD     EQU   DBGENDA+2
+
+; Files met so far.
+
+NPARTS    EQU   MHEAD+2
+
+; Labels waiting for their class, HEX
+; state, spinner and TBG scalars share
+; the rest of this page before NAMBUF.
+
+WAITC     EQU   NPARTS+1
+WAITN     EQU   WAITC+1
+HEXMODE   EQU   WAITN+2*WAIT_MAX
+HXREADY   EQU   HEXMODE+1
+HXHEAD    EQU   HXREADY+1
+HXTAIL    EQU   HXHEAD+2
+HXADDR    EQU   HXTAIL+2
+HXLEFT    EQU   HXADDR+2
+HXPOS     EQU   HXLEFT+2
+HXOFF     EQU   HXPOS+2
+HXSUM     EQU   HXOFF+1
+SPINTICK  EQU   HXSUM+1
+SPINON    EQU   SPINTICK+1
+TBGC      EQU   SPINON+1
+
+; An index entry, 16 bytes, as the spool
+; takes it: the statement's first
+; address,
+
+STA       EQU   TBGC+1
+
+; where the next line's records start,
+
+LSTART    EQU   STA+2
+
+; where the scope's privates start,
+
+PBASE     EQU   LSTART+3
+
+; the statements so far,
+
+STNUM     EQU   PBASE+2
+
+; File, preceding label count and
+; four reserved bytes.
+
+IDXF      EQU   STNUM+2
+NLAB      EQU   IDXF+1
+
+; The statements' bytes so far.
+
+TPOS      EQU   IDXF+7
+
+; Where the last index entry's did.
+
+LCHK      EQU   TPOS+3
+
+; Statements since that entry.
+
+SINCE     EQU   LCHK+3
+
+; Index entries so far.
+
+NCHK      EQU   SINCE+1
+
+; The next global's number.
+
+GNUM      EQU   NCHK+2
+
+; The next private's, in its scope.
+
+PNUM      EQU   GNUM+2
+
+; The next file's number.
+
+FILEN     EQU   PNUM+2
+
+; Each open file's number.
+
+FSTK      EQU   FILEN+1
+
+; The statement's kind.
+
+STKIND    EQU   FSTK+MAXDEEP
+
+; The next byte of its fields.
+
+FLDP      EQU   STKIND+1
+
+; And of its head.
+
+HDP       EQU   FLDP+2
+
+; A name, up to the page's end.
+
+NAMBUF    EQU   WTOP+$F8
+
+; An included file's name.
+
+INCFCB    EQU   NAMBUF+8
+
+; The output's name.
+
+OUTFCB    EQU   INCFCB+12
+
+; The work file.
+
+TMPFCB    EQU   OUTFCB+12
+
+; The include stack.
+
+FRAMES    EQU   TMPFCB+36
+
+; The include stack's size.
+
+FRAMEB    EQU   MAXDEEP*FRAMESZ
+
+; The debug work file.
+
+DBGFCB    EQU   FRAMES+FRAMEB
+
+; The sort runs after the last source
+; line and before HEX, so its bins lie
+; over the idle source window.
+
+SBINS     EQU   WBUF
+
+; The HEX writer runs after the last
+; source line, so its buffers lie over
+; the idle source window.
+
+HXIN      EQU   WBUF
+HXOUT     EQU   HXIN+128
+
+; The HEX work FCB stays outside WBUF so
+; errExit sees zero before hxWrite runs.
+
+HXFCB     EQU   DBGFCB+36
+
+; The statement's head.
+
+HDBUF     EQU   HXFCB+36
+
+; The record it defines, or 0.
+
+DEFR      EQU   HDBUF+9
+
+; That name as spelt.
+
+DEFSP     EQU   DEFR+2
+
+; Bit 0: the line has a statement.
+
+LINEF     EQU   DEFSP+2
+
+; The line's first byte past blanks.
+
+LINEB     EQU   LINEF+1
+
+; FFh after a blank line.
+
+LBLANK    EQU   LINEB+2
+
+; The column of the code that a comment
+; must pass to go on, FFh for none.
+
+UNDER     EQU   LBLANK+1
+
+; The name getName read, as spelt.
+
+NAMEAT    EQU   UNDER+1
+
+; FFh: the line is kept whole.
+
+PCTL      EQU   NAMEAT+2
+
+; The sort's key in a record.
+
+MKOFF     EQU   PCTL+1
+
+; The spool buffer's next byte.
+
+SPLP      EQU   MKOFF+1
+
+; A parsed field. The instruction
+; operands each keep one such block.
+
+SPS       EQU   SPLP+2
+SPE       EQU   SPS+2
+TSYM      EQU   SPE+2
+TREF      EQU   TSYM+2
+TADD      EQU   TREF+2
+THEX      EQU   TADD+2
+NDIG      EQU   THEX+1
+TFORM     EQU   NDIG+1
+TSUB      EQU   TFORM+1
+
+; Offset and kind depend on encoding.
+
+FLDOFF    EQU   SPS+CAPLEN
+FKIND     EQU   FLDOFF+1
+
+; The name record at a scope boundary.
+
+NMBUF     EQU   FKIND+1
+
+; An include's path.
+
+PATHS     EQU   NMBUF+16
+
+; The depth before it.
+
+DEP0      EQU   PATHS+2
+
+; The program file's records so far.
+
+DBRECS    EQU   DEP0+1
+
+; The section starts follow the sort
+; bins in the idle source window.
+
+SECF      EQU   SBINS+SBINCNT*2
+
+; The spool's units copied.
+
+SPTAG     EQU   DBRECS+2
+
+; The statement's fields.
+
+FLDBUF    EQU   SPTAG+1
+
+; At most four bytes per source byte:
+; %1 separated by % becomes eight bits
+; plus its prefix and a spaced operator.
+; Allow two more for a long count.
+
+FLDLIM    EQU   FLDBUF+512
+SPLFCB    EQU   FLDLIM+2
+
+; Spooling starts after initialisation.
+; Its record reuses the first 128 bytes
+; of the one-time entry code. It must
+; start a page: SPLP is tested by byte.
+
+SPLBUF    EQU   $0100
+
+; The image starts here.
+
+IMAGE     EQU   SPLFCB+36
+
+; Memory less address, at 0100h.
+
+IMGD100   EQU   IMAGE-$0100
+
+; What start-up clears.
+
+BSSLEN    EQU   IMAGE-BSS0

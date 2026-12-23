@@ -1,0 +1,74 @@
+C01 three pieces	3e 01 04 c9
+C02 no blanks	3e 01 04 c9
+C03 label then pieces	10 fe c9
+C04 bare operation first	c9 00
+C05 bare operation in a later piece	3e 01 c9 00
+C06 ret z in a piece	3e 01 c8 00
+C07 strings and characters with colons and escapes	61 3a 5c 3a 00
+C08 a backslash in a comment does nothing	3e 3a 00
+C09 equ first then a piece	3e 05
+C10 label equ then a piece	3e 05
+C11 org in a later piece, a gap	00 00 00 00 00
+C12 ds gap in a later piece	00 00 00 00
+C13 ds with a fill in a later piece	00 ff ff 00
+C14 private label first	00 3d 20 fd
+C15 forward reference in a piece	00 c3 05 01 00 c9
+C16 af prime then a backslash	08 d9 c9
+C17 af prime, blank, backslash	08 d9
+C18 dw then db	34 12 05
+C19 cstr pstr istr	61 62 00 01 63 e4
+C20 align in a later piece	00 00 00 00 00
+C21 escaped apostrophe character	3e 27 00
+C22 escaped backslash character	3e 5c 00
+C23 escaped quote in a string	61 22 5c 00
+C24 semicolon character and string	3b 3b 3a 00
+C25 dollar in a later piece	00 01 01 18 fe
+C26 tabs around the backslash	00 00
+C27 jp (hl)	e9 00
+C28 index register	dd 36 01 02 00
+C29 port forms	ed 79 ed 78
+C30 im, rst, ei	ed 56 ff fb
+C31 call cc	c4 04 01 c9 c9
+C32 forward reference to a chained line's label	c3 03 01 00 c3 03 01
+C33 di then a load	f3 31 00 00
+C34 ldir then ret	ed b0 c9
+C35 ds zero count with a fill	00 00
+C36 org dollar	00 00
+R01 empty piece	ERR T.ASM:1:8: expected a label, instruction or directive
+R02 trailing backslash	ERR T.ASM:1:10: expected a label, instruction or directive
+R03 a label in a later piece	ERR T.ASM:1:8: unknown instruction or directive
+R04 an equate in a later piece	ERR T.ASM:1:8: unknown instruction or directive
+R05 a % word in a later piece	ERR T.ASM:1:8: expected a label, instruction or directive
+R06 %IF line chained	ERR T.ASM:1:5: unexpected text
+R07 %ENDIF chained	ERR T.ASM:3:1: unexpected text
+R08 active %ELSE chained	ERR T.ASM:3:1: unexpected text
+R09 %INCLUDE chained	ERR T.ASM:1:1: invalid %INCLUDE
+R10 private name in a later piece	ERR T.ASM:1:10: expected a label, instruction or directive
+R11 bad operand in a later piece	ERR T.ASM:1:8: operands are not valid
+R12 unknown operation in a later piece	ERR T.ASM:1:8: unknown instruction or directive
+R13 undefined symbol in a later piece	ERR T.ASM:1:11: undefined symbol NOWHERE
+R14 relative range in a later piece	ERR T.ASM:1:11: relative jump out of range
+R15 text after the last piece	ERR T.ASM:1:8: operands are not valid
+R16 %ELSE ending a skip, chained	ERR T.ASM:3:1: unexpected text
+R17 %ENDIF ending a skip, chained	ERR T.ASM:3:1: unexpected text
+R18 a backslash first on a line	ERR T.ASM:1:1: expected a label, instruction or directive
+R19 a double backslash	ERR T.ASM:1:7: expected a label, instruction or directive
+R20 a backslash then a comment	ERR T.ASM:1:8: expected a label, instruction or directive
+R21 EQU alone in a piece	ERR T.ASM:1:8: unknown instruction or directive
+R22 org backward in a piece	ERR T.ASM:1:12: ORG goes backward
+C37 db 256 takes its low byte, as on a line of its own	00 00
+R24 align 0 in a piece	ERR T.ASM:1:14: value out of range
+R25 a symbol as a piece	ERR T.ASM:2:8: unknown instruction or directive
+R26 a label then only a backslash	ERR T.ASM:1:4: expected a label, instruction or directive
+R27 a name, then a backslash	ERR T.ASM:1:1: unknown instruction or directive
+K01 skipped branch passes a chained line	00
+K02 skipped branch passes a % word after a backslash	76
+K03 chained lines in both branches	00 00
+L01 a colon ends a label, as main: RET:	00
+L02 Ret : with blanks	00
+L03 NOP: alone	
+L04 RETN referenced	c3 03 01 c9
+L05 LOOP with a blank	10 fe
+L06 private label .ret	00 c9
+L07 ret : nop, label RET and nop as main	00
+L08 a colon after an operand is unexpected text, as main	ERR T.ASM:1:7: unexpected text

@@ -1,0 +1,557 @@
+; Source files. A window of whole
+; records is parsed in place. A line
+; starts with at least a page of the
+; file after it, or the file's end. The
+; window ends with a line feed and an
+; end-of-file mark, so a comment's
+; search needs no count. Each frame of
+; the include stack keeps its file's
+; place as a record and an offset.
+
+; openSrc opens the file whose FCB is at
+; CURF and fills the window. A file that
+; cannot be opened is an error. Returns
+; HL at the file's first byte.
+
+openSrc:
+  ld de,(CURF)
+  ld c,FBOPEN
+  call BDOS      ; Open returns FFh if
+                 ; the file is not
+                 ; there.
+  inc a
+  jp z,erFile
+  ld hl,0        ; The record count
+                 ; identifies the
+                 ; resume point.
+  ld (RECS),hl   ; The file's first
+                 ; record will be read
+                 ; next.
+
+; fillNew fills the window from the
+; current record, and returns HL at
+; its first byte.
+
+fillNew:
+  xor a
+  ld (EOFF),a    ; EOFF says the window
+                 ; holds the file's end.
+  ld de,WBUF
+  call fillW     ; Starting at the
+                 ; window's first byte.
+  ld hl,WBUF     ; The first line is the
+                 ; window's first byte.
+  ret
+
+; fillW reads whole records into the
+; window at DE while they fit, then
+; writes the sentinels after them. Sets
+; WEND, and EOFF if the file ran out.
+
+fillW:
+
+; A record fits if it can start by here.
+
+  ld hl,WTOP-RECLEN
+  or a
+  sbc hl,de
+  jr c,.end      ; No more room: mark
+                 ; the end here.
+  push de        ; The next record's
+                 ; place is the DMA
+                 ; address.
+  call dma       ; DE is already the DMA
+                 ; address.
+  ld de,(CURF)
+  ld c,FBREAD    ; Sequential, from the
+                 ; frame's FCB.
+  call BDOS
+  pop de
+  dec a          ; 1 is the end of the
+                 ; file. Any other
+                 ; non-zero is a read
+                 ; error.
+  jr z,.eof
+  inc a
+  jp nz,erRead
+  call spinStep  ; One tick per source
+                 ; record read.
+  ld hl,(RECS)   ; RECS counts records
+                 ; read from this file.
+  inc hl
+  ld (RECS),hl
+  ld hl,RECLEN
+  add hl,de      ; Advance past the
+                 ; record just read.
+  ex de,hl
+  jr fillW
+
+.eof:
+  ld a,1
+  ld (EOFF),a    ; EOFF records that
+                 ; the file has ended.
+
+.end:
+  ex de,hl       ; The sentinels follow
+                 ; the data.
+  ld (WEND),hl   ; Two bytes past the
+                 ; window's top are
+                 ; theirs.
+  ld (hl),LF
+  inc hl
+  ld (hl),EOFCH  ; The end-of-text byte,
+                 ; one past the line
+                 ; feed.
+  ret
+
+; refill slides the window, HL at a
+; line's start in its last part: what
+; remains moves to the start and more is
+; read. Returns HL at the same line.
+; Once the file has run out there is
+; nothing to do. A line that passed the
+; sentinel is too long.
+
+refill:
+  ld a,(EOFF)
+  or a           ; Reading can stop once
+                 ; the file has ended.
+  ret nz
+  ex de,hl
+  ld hl,(WEND)   ; What remains is WEND
+                 ; less the line.
+  or a
+  sbc hl,de      ; HL is the bytes to
+                 ; keep.
+  jp c,erLine    ; Past WEND: the line
+                 ; ate the sentinel.
+  ld b,h
+  ld c,l
+  ex de,hl
+  ld de,WBUF     ; Moved to the window's
+                 ; very start.
+  ld a,b
+  or c           ; Nothing to move if
+                 ; the line is at WEND.
+  jr z,.none
+  ldir           ; Slide what remains
+                 ; down.
+
+.none:
+  call fillW     ; DE is now just after
+                 ; it.
+  ld hl,WBUF     ; Same line, new
+                 ; address.
+  ret
+
+; incName reads a quoted file name into
+; INCFCB, HL after the opening quote,
+; and leaves HL after the closing one.
+; BC returns the basename in source. A
+; directory is dropped: the name after
+; the last slash is the one used, on the
+; current drive. Letters, digits and
+; _ only.
+
+incName:
+  ld d,h
+  ld e,l
+
+.slash:
+  ld a,(hl)      ; Scan to the closing
+                 ; quote.
+  cp '"'         ; DE follows the
+                 ; character after each
+                 ; slash.
+  jr z,.base     ; Stop at the closing
+                 ; quote.
+  cp ' '
+  jr c,.base     ; Or stop at the line's
+                 ; end.
+  inc hl
+  cp '/'         ; A slash: the name
+                 ; restarts after it.
+  jr nz,.slash
+  ld d,h
+  ld e,l
+  jr .slash
+
+.base:
+  push de        ; Keep the spelling.
+  ex de,hl       ; HL at the name, past
+                 ; any directory.
+
+; The name and type start blank.
+
+  ld de,INCFCB+1
+  ld b,11
+  push de
+  ld a,' '       ; Eleven blanks into
+                 ; the FCB's name.
+
+.clr:
+  ld (de),a
+  inc de
+  djnz .clr
+  pop de         ; DE back at the name's
+                 ; first byte.
+  ld b,8         ; Up to eight
+                 ; characters of name.
+  call .part
+  cp '.'         ; A period introduces
+                 ; the type.
+  jr nz,.close   ; No period: the type
+                 ; stays blank.
+  inc hl         ; HL moves to the name
+                 ; itself.
+  ld de,INCFCB+9
+  ld b,3         ; Up to three of type.
+  call .part
+
+.close:
+  cp '"'
+  jp nz,erIncl   ; Anything else in the
+                 ; name is an error.
+  inc hl
+
+; A name is needed.
+
+  ld a,(INCFCB+1)
+  cp ' '         ; Blank first
+                 ; character: no name.
+  jp z,erIncl
+  pop bc
+  ret
+
+.part:
+  push de        ; DE waits while the
+                 ; class is read.
+
+; Class of this byte.
+
+  ld d,HIGH(CLS)
+  ld e,(hl)
+  ld a,(de)
+  pop de
+  or a           ; A non-name byte ends
+                 ; this part.
+  jr z,.stop
+  inc b          ; A ninth character is
+                 ; an error.
+  dec b
+  jp z,erIncl
+  ld (de),a      ; Stored folded to
+                 ; upper case.
+  inc de
+  inc hl
+  dec b          ; One less room.
+  jr .part
+
+.stop:
+  ld a,(hl)      ; What stopped it is
+                 ; for the caller to
+                 ; see.
+  ret
+
+; newName records a file at HL's 11
+; bytes: state open, at the head of the
+; file list. Returns HL at the record.
+; Error messages and pending references
+; use it.
+
+newName:
+  push hl
+  ld bc,NAMESZ   ; File records stay for
+                 ; the whole build.
+  call alloc
+  ld de,(NAMEL)
+  ld (hl),e      ; Link at the head of
+                 ; the file list.
+  inc hl
+  ld (hl),d
+  inc hl
+  ld (hl),1      ; State 1: this file is
+                 ; open.
+  inc hl
+  ld a,(NPARTS)  ; Count distinct files.
+  inc a          ; The root counts too.
+                 ; Zero here means 256
+                 ; distinct files.
+  jp z,erInc2
+  ld (NPARTS),a
+  ex de,hl       ; DE at the record's
+                 ; name.
+  pop hl
+  ld bc,11
+  ldir           ; DE ends just past the
+                 ; name.
+
+; Back from the name's end to
+; the record.
+
+  ld hl,0-NAMESZ
+  add hl,de
+  ld (NAMEL),hl  ; NAMEL holds the new
+                 ; head.
+  ret
+
+; pushFile starts the file named in
+; INCFCB, HL at the next line of the
+; current one. A file assembled already
+; is skipped, one still open is a cycle.
+; Otherwise the current file's place
+; goes in its frame and the new file
+; starts in the next. Returns HL at the
+; next line to read, in whichever file
+; that is.
+
+pushFile:
+  ld (SRCP),hl   ; The line to go on
+                 ; from, if nothing
+                 ; happens.
+  ld hl,(NAMEL)  ; Each file seen so
+                 ; far.
+
+.walk:
+  ld a,h
+  or l           ; End of the list: this
+                 ; file is new.
+  jr z,.new
+  push hl        ; Compare this record's
+                 ; name with the new
+                 ; one.
+  ld de,NNAME
+  add hl,de      ; HL at this record's
+                 ; name.
+  ld de,INCFCB+1
+  ld b,11        ; Eleven bytes of name
+                 ; and type.
+
+.cmp:
+  ld a,(de)
+  cp (hl)
+  jr nz,.diff    ; Any difference: not
+                 ; this file.
+  inc hl
+  inc de
+  djnz .cmp
+  pop hl         ; The same file: look
+                 ; at its state.
+  inc hl
+  inc hl
+  ld a,(hl)      ; State 1 is open, 2
+                 ; finished.
+  dec a
+  jp z,erCyc     ; Still open: it is
+                 ; including itself.
+  ld hl,(SRCP)
+  ret            ; Finished: skipped, as
+                 ; each file goes once.
+
+.diff:
+  pop hl
+  call nextHL    ; The next record along
+  jr .walk       ; the list.
+
+.new:
+  ld a,(DEPTH)   ; The root and eight
+                 ; more.
+  cp MAXDEEP-1   ; MAXDEEP-1 includes
+                 ; under the root.
+  jp nc,erInc2
+  inc a
+  ld (DEPTH),a   ; One level deeper.
+  ld hl,(WEND)   ; The window's end.
+  ld de,(SRCP)   ; The place to resume.
+  or a
+  sbc hl,de      ; Bytes in the window
+                 ; past that place.
+
+; Round them up to whole records.
+
+  ld de,RECLEN-1
+  add hl,de
+  add hl,hl      ; Bit 7 moves into H: H
+                 ; is the record count.
+  ld l,h
+  ld h,0         ; H had the count; the
+                 ; rest is cleared.
+  ex de,hl
+  ld hl,(RECS)
+  or a
+  sbc hl,de      ; Re-read these records
+  ld (RECS),hl   ; after the include.
+  ld hl,WEND
+  ld a,(SRCP)
+  sub (hl)       ; Whole records vanish
+  and RECLEN-1   ; modulo 128.
+  ld (RESOFF),a
+  ld hl,(CURF)
+  ld de,FRECS
+  add hl,de
+  ex de,hl
+  ld hl,RECS
+  ld bc,FRAMESZ-FRECS
+  ldir           ; DE is now the next
+                 ; frame's FCB.
+
+; The new file's base is what is
+; open now.
+
+  ld a,(IFLEVEL)
+  ld (IFBASE),a
+  ld (CURF),de
+  ld hl,FRAMES   ; Includes are on the
+                 ; root file's drive.
+  ldi            ; One byte: the drive.
+  ld hl,INCFCB+1
+  ld bc,11       ; The FCB's name and
+                 ; type.
+  ldir
+  call clr24     ; Clear the rest of the
+                 ; FCB.
+  ld hl,INCFCB+1
+  call newName   ; Record this file
+                 ; for once-only checks.
+  push hl        ; It becomes current
+                 ; once it has opened.
+  call openSrc   ; An error there names
+                 ; the %INCLUDE line.
+  ex (sp),hl
+
+; The current file record supplies
+; messages and pending references.
+
+  ld (CURNAME),hl
+  ld hl,0
+
+; A new file starts at line 0.
+
+  ld (LINENO),hl
+  pop hl         ; HL is the included
+                 ; file's first line.
+  ret
+
+; fileEnd ends a file. The root's end
+; finishes the build. Otherwise the
+; parent's frame comes back: its window
+; is read again from the record holding
+; its next line, and assembly goes
+; on there.
+
+fileEnd:
+  ld hl,(CURNAME)
+  inc hl         ; HL at the record's
+                 ; state.
+  inc hl
+  ld (hl),2      ; State 2: finished.
+  ld a,(DEPTH)
+  or a           ; The root has no
+                 ; parent frame.
+  jp z,finish
+  dec a
+  ld (DEPTH),a   ; One include fewer.
+  ld hl,(CURF)
+  ld de,0-FRAMESZ
+  add hl,de      ; Back to the parent's
+                 ; frame.
+  ld (CURF),hl   ; The frame stays
+                 ; current for the next
+                 ; file.
+  ld de,33       ; Random record field
+  add hl,de      ; of the parent's FCB.
+  push hl
+  inc hl         ; To FRECS, 36.
+  inc hl
+  inc hl
+  ld de,RECS
+  ld bc,FRAMESZ-FRECS
+  ldir           ; Restore the complete
+                 ; resume position.
+  pop de
+  ld hl,RECS
+  ldi            ; First record to read
+  ldi            ; again, low word.
+  xor a
+  ld (de),a      ; High byte is zero.
+  ld de,WBUF     ; The random read lands
+                 ; in the window.
+  call dma       ; It places the file.
+  ld de,(CURF)
+  ld c,FBRAND
+  call BDOS
+  call fillNew   ; Fill the window from
+                 ; the resume record.
+  ld a,(RESOFF)  ; WBUF starts a page.
+  ld l,a
+  jp newLine     ; HL is the parent's
+                 ; next line.
+
+; spinStep turns the mark on the first
+; source record and each eighth after.
+; It preserves the main registers and
+; IX/IY even across console BDOS calls.
+; No clock, interrupt or RST is needed.
+
+spinStep:
+  push af        ; The caller's flags.
+  push bc        ; BDOS may change the
+                 ; main registers.
+  push de
+  push hl
+  ld hl,SPINTICK
+  inc (hl)       ; Eight-bit wrap keeps
+                 ; the same cadence.
+  ld a,(hl)
+  and 7          ; Only one in eight
+  dec a          ; records prints.
+  jr nz,.done
+  ld a,(hl)
+  rrca           ; Record eighths select
+                 ; the next mark.
+  rrca
+  rrca
+  and 3
+  ld e,a
+  ld d,0
+  ld hl,SPINMARK
+  add hl,de      ; The mark's address.
+  ld e,(hl)
+  call spinBs
+  ld a,1
+  ld (SPINON),a  ; spinClr now owns a
+                 ; visible character.
+
+.done:
+  jp popRet      ; The registers back.
+
+; spinClr erases only a shown mark.
+; Call before messages, and before
+; error enables the diagnostic recorder.
+; All main registers may change.
+
+spinClr:
+  ld a,(SPINON)
+  or a           ; Usage/open failures
+                 ; may have no mark.
+  ret z
+  xor a
+  ld (SPINON),a
+  ld e,' '       ; Erase and return the
+                 ; cursor to its place.
+
+; spinBs prints E then backspace.
+
+spinBs:
+  call spinChar
+  ld e,8
+
+; spinChar bypasses prCh and TED.ERR.
+; wBdos preserves IX and IY. Function 6
+; avoids console echo and flow control.
+
+spinChar:
+  ld c,6         ; Direct console.
+  jp wBdos
+
+SPINMARK: DB    124,47,45,92
