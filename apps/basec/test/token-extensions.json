@@ -1,0 +1,21 @@
+{
+  "CC": "ELSE",
+  "CD": "INKEY$",
+  "CE": "INP",
+  "CF": "OUT",
+  "D1": "STRING$",
+  "D2": "CLS",
+  "D3": "ERR",
+  "D4": "ERL",
+  "D5": "RESUME",
+  "D6": "RANDOMIZE",
+  "D7": "RANDOM",
+  "D8": "CALL",
+  "D9": "REG",
+  "DA": "ROM",
+  "DB": "VARPTR",
+  "DC": "XOR",
+  "DD": "MOD",
+  "DE": "HEX$",
+  "DF": "SWAP"
+}

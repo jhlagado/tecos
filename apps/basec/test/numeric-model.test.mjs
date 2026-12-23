@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {quantize,experiment} from '../tools/numeric-model.mjs';
+const equal=(q,n,d=1n)=>assert.equal(q.n*d,n*q.d);
+equal(quantize(16777217n,1n,32),16777217n);
+equal(quantize(16777217n,1n,24,'even'),16777216n);
+equal(quantize((1n<<32n)+1n,1n<<32n,32),(1n<<31n)+1n,1n<<31n);
+equal(quantize((1n<<32n)+1n,1n<<32n,32,'even'),1n);
+equal(quantize(-5n,4n,32),-5n,4n);
+equal(quantize(0n,1n,32),0n);
+assert.equal(experiment().historicalOracleExecuted,0);
+assert.throws(()=>quantize(1n,0n,32));
+console.log('numeric storage model: 8 assertions passed; 0 historical/native executions');

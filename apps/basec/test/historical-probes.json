@@ -1,0 +1,70 @@
+[
+  {
+    "id": "input",
+    "source": "10 INPUT A:PRINT A\n",
+    "inputHex": "320a"
+  },
+  {
+    "id": "retry",
+    "source": "10 INPUT A:PRINT A\n",
+    "inputHex": "580a320a"
+  },
+  {
+    "id": "reference-functions",
+    "source": "10 PRINT RND(-1):PRINT COS(1):PRINT SIN(1):PRINT TAN(1):PRINT ATN(1)\n"
+  },
+  {
+    "id": "empty-field",
+    "source": "10 INPUT A,B:PRINT A;B\n",
+    "inputHex": "2c320a"
+  },
+  {
+    "id": "blank-input-aborts",
+    "source": "10 A=8:B=9:INPUT A,B:PRINT A;B\n",
+    "inputHex": "0a"
+  },
+  {
+    "id": "missing-field",
+    "source": "10 INPUT A,B:PRINT A;B\n",
+    "inputHex": "310a320a"
+  },
+  {
+    "id": "digitless-dot",
+    "source": "10 INPUT A:PRINT A\n",
+    "inputHex": "2e0a"
+  },
+  {
+    "id": "digitless-sign",
+    "source": "10 INPUT A:PRINT A\n",
+    "inputHex": "2b0a"
+  },
+  {
+    "id": "digitless-DATA",
+    "source": "10 DATA E2,-.,,2:READ A,B,C,D:PRINT A;B;C;D\n"
+  },
+  {
+    "id": "space-scanner",
+    "source": "10 PRINT VAL(\"1 2\");VAL(\"- 1.2\");VAL(\"1E+\");VAL(\"1e2\")\n"
+  },
+  {
+    "id": "unreachable-fault",
+    "source": "10 END:GOTO999\n"
+  },
+  {
+    "id": "prefix-fault",
+    "source": "10 PRINT \"A\"; )\n"
+  },
+  {
+    "id": "partial-redo-abort",
+    "source": "10 A=8:B=9:INPUT A,B:PRINT A;B\n",
+    "inputHex": "312c580a0a"
+  },
+  {
+    "id": "goto-no-digits",
+    "source": "10 GOTO )\n"
+  },
+  {
+    "id": "gosub-no-digits",
+    "source": "10 GOSUB )\n"
+  }
+]

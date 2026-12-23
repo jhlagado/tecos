@@ -1,0 +1,65 @@
+3
+"You are in the legendary treasure room of the black elves of Svartalfheim.
+"Every red-blooded Viking dreams of entering this sacred room! A doorway leads
+"west.
+1
+"You stand before a doorway. A passage leads south to a cavern.
+3
+"You are deep in a dark cavern. A passage leads north to an oak doorway. A
+"draught comes from a corridor to the east. A long tunnel stretches south into
+"darkness.
+2
+"You are in a corridor. A faint breeze stirs the stale air. A passage leads west
+"to a dark cavern and a doorway to the south opens into a torture chamber.
+4
+"This was once a torture chamber. Instruments of inhuman agony, coagulated blood
+"on the walls and mangled bones on the floor make me think some would-be
+"adventurers croaked it here! A corridor leads north. A cavern near the cave
+"entrance lies east.
+2
+"You stand in a long tunnel bored through the rock. It runs north to a cavern
+"and south to a large round chamber.
+2
+"You are in a small silent side cave. Its only passage leads west to a large
+"round chamber.
+5
+"You are in a large round room. The walls are painted a mystical dark purple. A
+"big chalk star marks the centre of the floor. This is a hidden chamber of the
+"infamous monks of Loki. Norse folk believe them to be gods. A long tunnel leads
+"north. A passage leads south to a river ledge. A passage west leads towards bat
+"caves. A small side cave opens east.
+2
+"You stand on a narrow ledge high above a subterranean river. To the east is a
+"balcony overlooking a huge cavern. A passage leads north to a round chamber.
+4
+"You are on a balcony overlooking a huge cavern converted into a temple to Loki.
+"Loki, the god of fire, came to Svartalfheim after Odin banished him. Here he
+"waits for the 'End Of All Things'. A sturdy stone rail borders the balcony
+"above the temple floor. A passage leads west to a river ledge.
+3
+"You are in a dark cavern where passages meet. A draught stirs the air. A round
+"chamber lies east and a bat colony lies south. A forked stone pillar marks a
+"passage west.
+2
+"You are beside a forked stone pillar in a dark cavern. A junction lies east and
+"a passage leads west to a pale limestone chamber.
+2
+"Water drips from the roof of this low passage. It leads north to a pale
+"limestone chamber and east to another chamber.
+2
+"The pale limestone walls of a dark cavern catch the light. A passage leads east
+"to a forked stone pillar and a low dripping passage turns south.
+4
+"You are in the heart of a giant bat colony. Hundreds of bats hang from the
+"ceiling. Centuries of droppings cover the floor. Careful where you step!
+"Incidentally, the smell is indescribable. A junction lies north and a passage
+"leads west to another chamber.
+2
+"You are deep in a dark cavern. Passages lead east towards roosting bats and
+"west into a low dripping passage.
+2
+"You are in the temple. On the wall is a giant statue of Loki carved out of the
+"living rock itself! A balcony stands high overhead.
+2
+"You are deep in a dark cavern below the temple. A narrow shaft opens to the
+"north. A passage leads east towards the sound of an underground river.

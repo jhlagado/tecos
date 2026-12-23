@@ -1,0 +1,38 @@
+{
+  "name": "basec",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs ../tas build/TAS.COM && node tools/build-rtl.mjs build/BASEC.RTL build/rtl.inc && node tools/compiler.mjs ../tas build/TAS.COM && node tools/token-build.mjs ../tecos ../tas build/TAS.COM && node test/layout.mjs",
+    "test:editor": "node test/base.mjs ../tecos --editor",
+    "test:card": "node test/card.mjs ../tecos",
+    "check": "node tools/check-spec.mjs",
+    "model": "node tools/model.mjs",
+    "test": "node test/debug-map.test.mjs && node test/spec.test.mjs && node test/numeric-model.test.mjs && node test/numeric-contract.test.mjs && node test/template-provenance.test.mjs && node test/corpus-evidence.test.mjs && node test/numeric-binding.test.mjs && node test/numeric-provenance.test.mjs && node test/numeric-artifact.test.mjs && node test/arithmetic-binding.test.mjs && node test/expression-artifact.test.mjs && node test/floor-binding.test.mjs && node test/int-artifact.test.mjs && node test/declaration-columns.test.mjs && node test/logic-binding.test.mjs && node test/range-pipeline.test.mjs",
+    "model:numerics": "node tools/numeric-model.mjs",
+    "study:f32": "node tools/f32-study.mjs",
+    "model:formats": "node tools/basic-number-formats.mjs",
+    "build:native": "node tools/build-native.mjs",
+    "test:native": "node tools/qualify-native-slice.mjs",
+    "check:asm": "node tools/check-assembly-style.mjs",
+    "test:editor-line": "node tools/qualify-editor-line.mjs",
+    "test:f32-adapter": "node tools/qualify-f32-adapter.mjs",
+    "test:decimal": "node tools/qualify-decimal.mjs",
+    "test:decimal-wide": "node tools/qualify-decimal-wide.mjs",
+    "test:formatter": "node tools/qualify-formatter.mjs",
+    "test:numeric-join": "node tools/qualify-numeric-join.mjs",
+    "test:integer": "node tools/qualify-integer.mjs",
+    "test:literal-bridge": "node tools/qualify-literal-bridge.mjs",
+    "prepare:numeric-binding": "node tools/prepare-numeric-binding.mjs",
+    "test:numeric-binding": "node tools/qualify-numeric-binding.mjs",
+    "test:unary": "node tools/qualify-unary.mjs",
+    "test:expression": "node tools/qualify-expression.mjs",
+    "prepare:arithmetic-binding": "node tools/prepare-arithmetic-binding.mjs",
+    "test:arithmetic-binding": "node tools/qualify-arithmetic-binding.mjs",
+    "prepare:floor-binding": "node tools/prepare-floor-binding.mjs",
+    "test:logic-compare": "node tools/qualify-logic-compare.mjs"
+  }
+}

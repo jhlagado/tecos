@@ -1,0 +1,28 @@
+{
+  "kind": "native-optional-control-runtime-template",
+  "pins": {
+    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
+    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
+    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
+    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
+  },
+  "sourceSha256": "9702cfb3a4498379cd739a523c4c5ac7874e17843d78a69372ef6dad61da7b5a",
+  "consoleTemplateSha256": "1e5e717031e0ce58603df264c121b95e585d939cb04168567741e4102afa54ed",
+  "transferTemplateSha256": "da803adeb109a4c5d616b65d63fc4beb81493ea9f951474e4953a465bdc8a4d3",
+  "addressSource": "CTLINK EQU $422\nRT_CTX EQU $256\nCTERROR EQU $28E\nRT_FAIL EQU $20F\n",
+  "addresses": {
+    "entry": 1058,
+    "push": 1136,
+    "ret": 1211,
+    "end": 1481,
+    "base": 1420,
+    "limit": 1422,
+    "next": 1424
+  },
+  "templateBytes": 423,
+  "instructionBytes": 362,
+  "staticBytes": 61,
+  "templateSha256": "0008c44535842acf390e2cfe5e5af85e931600cecafa6480816f1147de237339",
+  "reproducibleNativeBuilds": true,
+  "scope": "Native TAS module packaging; not BASIC compilation acceptance."
+}

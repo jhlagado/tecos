@@ -1,0 +1,429 @@
+{
+  "pins": {
+    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
+    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
+    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
+    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
+  },
+  "sourceManifestSha256": "166c7d791261410f8eb1926e8cb45449af9bc0d5b1aaa8d9bb2b854315a01968",
+  "sourceHashes": {
+    "src/runtime/f32/f037.asm": "21fdf84687e4e5664d7a80f8594caaf1ecd6e3a5f49b6a36ab75d6a92c4d0824",
+    "src/runtime/f32/f039.asm": "35db3a65f889e4630a65e2078961027a249e4e501a1b31f307745e47113243f2",
+    "src/runtime/f32/f03a.asm": "1430f7e5465c0d45bbad96a6df036b54cac48b3c42c1b83dcbc2f9a6d3ad8595",
+    "src/runtime/f32/f03b.asm": "6695682ebc87c54db662ec693321513d7f97a5859bcac509bd7401760bbbf31a",
+    "src/runtime/f32/f03c.asm": "bf0dda40b37a9250a3013896a14736afc79c91f77a3d616ce973ee2d7e2fc227",
+    "src/runtime/f32/f03d.asm": "b17ece41499ad7cb62f2553d48a9d86a895f0c560a360c8f2d83b9355c39c76e",
+    "src/runtime/f32/f32load.asm": "4bae78c9ee9b06413afd0512ac283de0109b4bccbf0a2e7545a53467c09a9af2",
+    "src/runtime/f32/f32una.asm": "9e760a2f10bb29458ba3b0337b27a89dfa6c7d92ba189e8922d55f7997b1df2a",
+    "src/runtime/f32/f32oper.asm": "2ef7304c83f506404bda1b42ea8697ccd5046e27c0a92937cda6b53990a8618e"
+  },
+  "canonicalBindings": {
+    "loader": 1024,
+    "unary": 1280,
+    "core": 4096,
+    "binary": 5120,
+    "work": 24576,
+    "quantity": 112,
+    "division": 128,
+    "overflow": 144
+  },
+  "nativeBuilds": 30,
+  "groups": [
+    {
+      "name": "loader",
+      "prefix": "AL",
+      "canonicalBase": 1024,
+      "bytes": 34,
+      "classes": [
+        "quantity"
+      ],
+      "exports": {
+        "F32LOAD": 0,
+        "F32CAN": 9
+      },
+      "sha256": "ae281ee7e8caeddc79714cb6f589e412cfa12f6efaf83d7ed99298909ebd14e2",
+      "canonicalBytesHex": "4e2346235e235660697ae67f87cb7b28013cb72806feffca7000c9110000210000c9",
+      "fixups": [
+        {
+          "offset": 24,
+          "kind": 0,
+          "class": "quantity"
+        }
+      ],
+      "fixupBytes": 2,
+      "validations": [
+        {
+          "bases": {
+            "loader": 1843,
+            "unary": 2551,
+            "core": 7137,
+            "binary": 8357,
+            "work": 25797,
+            "quantity": 167,
+            "division": 179,
+            "overflow": 193
+          },
+          "sha256": "6b0a9c09fa3346aef38cf2ebfb3a31207ad7cab0169758c1aeb5bd46a9266062",
+          "fixtureSha256": "c39c166dd539780df098218843abc809da93b12a4b73090057f04a97991d4332"
+        },
+        {
+          "bases": {
+            "loader": 6145,
+            "unary": 6915,
+            "core": 13321,
+            "binary": 14841,
+            "work": 40745,
+            "quantity": 67,
+            "division": 83,
+            "overflow": 99
+          },
+          "sha256": "a7626d6d13414040e8e760f921d83db85a9e766fda8e5518caa81085b7706b76",
+          "fixtureSha256": "e073a1e715f5b1deaa958e61cf6744346887973e18721963810ed67d48bc9e78"
+        },
+        {
+          "bases": {
+            "loader": 769,
+            "unary": 995,
+            "core": 2297,
+            "binary": 3221,
+            "work": 20729,
+            "quantity": 37,
+            "division": 53,
+            "overflow": 69
+          },
+          "sha256": "f4adea5ef3dd3aa003d0d1a522116833bdef31ae961e5899a972e434127e3b9f",
+          "fixtureSha256": "67d9480f854242dea007e12972f620661125d2f5203ef142677ff78643059782"
+        }
+      ]
+    },
+    {
+      "name": "unary",
+      "prefix": "AU",
+      "canonicalBase": 1280,
+      "bytes": 65,
+      "classes": [
+        "loader",
+        "quantity"
+      ],
+      "exports": {
+        "F32UNA": 0
+      },
+      "sha256": "afe02acaa0de295810703be368ab51adf4f98e1c92fa8dd404c59cb311b0dae5",
+      "canonicalBytesHex": "fe03d27000e5f5cd0004f1b728183d28217ab3b4b5281d4211803f210000cb782812cbfa180e7ab3b4b528087aee80571802cbbac17d02037c02037b02037a02c9",
+      "fixups": [
+        {
+          "offset": 3,
+          "kind": 1,
+          "class": "quantity"
+        },
+        {
+          "offset": 8,
+          "kind": 0,
+          "class": "loader"
+        }
+      ],
+      "fixupBytes": 3,
+      "validations": [
+        {
+          "bases": {
+            "loader": 1843,
+            "unary": 2551,
+            "core": 7137,
+            "binary": 8357,
+            "work": 25797,
+            "quantity": 167,
+            "division": 179,
+            "overflow": 193
+          },
+          "sha256": "9250459b6c8140eabe653f0d95ea2984bcd253dcc18f0a37352332a9de5b0154",
+          "fixtureSha256": "553c3b1967742e32fb57b6254d9dc0bb89bb078d3f8a5296b5e8526aea4e0caa"
+        },
+        {
+          "bases": {
+            "loader": 6145,
+            "unary": 6915,
+            "core": 13321,
+            "binary": 14841,
+            "work": 40745,
+            "quantity": 67,
+            "division": 83,
+            "overflow": 99
+          },
+          "sha256": "0cb7a10292733fc3f9be95362a632d84381c2a081105ca0927b6b1cf5947527f",
+          "fixtureSha256": "23ac8dc9971864c2f2c56503ddcd3532f550b4bb62f14b1ccefa62c254543008"
+        },
+        {
+          "bases": {
+            "loader": 769,
+            "unary": 995,
+            "core": 2297,
+            "binary": 3221,
+            "work": 20729,
+            "quantity": 37,
+            "division": 53,
+            "overflow": 69
+          },
+          "sha256": "985e5c9af42c6eda40a349bafef81f707a79a2d4eb9bcf07b3da4dfb7cdbe57c",
+          "fixtureSha256": "61534358834f882d45b75472e3675ff151cebef23ca977a13ca712d520620c6c"
+        }
+      ]
+    },
+    {
+      "name": "core",
+      "prefix": "AC",
+      "canonicalBase": 4096,
+      "bytes": 742,
+      "classes": [
+        "core",
+        "work",
+        "division",
+        "overflow"
+      ],
+      "exports": {
+        "FP_UNPK": 0,
+        "FP_PACK": 80,
+        "FADD": 211,
+        "FSUB": 466,
+        "FMUL": 475,
+        "FDIV": 607
+      },
+      "sha256": "413b2b8ca79d57d3b3db6dcf2bd0ce93e56c22edb02f5f42d883e866f90a733c",
+      "canonicalBytesHex": "fd210460d9cd2310fd77057ae680fd7707d9fd210060cd2310fd77087ae680fd770ac97b177a8f4728197bf6801ffd77037c1ffd77027d1ffd77013e001ffd770078c9fd7700fd7701fd7702fd7703c9fd6e00fd6601fd5e02fd56037ab3b4b528680600cb7a20090429cb13cb12f26810cb7d281c7de67f2004cb4428132420101c200d14200a1680fd340d2003fd340efd7e0dfd6e0e9030012dc60130012c477db7faca10202078feff281bb7200a7aa3a43c2014575f673ccb22cb3fcb1afdb60c6c635a57c937c9af5f676ffdb60c57c97ae67f4fd97ae67f4fd97dd995d97cd99cd97bd99bd979d999d9300cd5e5d9e3ebc1e3ebc5d9e1d1d97b877a8fd9c84f7b877a8f4791fe1ad04f7ad9aae68057d97ae6805779d9cbfb010000fe08380ef579b04ff1456c631e00d60818eeb7280fcb3bcb1ccb1dcb183002cbc13d20f179b72802cbc0cb7ad9cbfb20277dd985d96f7cd98cd9677bd98bd95f3042cb1bcb1ccb1dd9cb183002cbc0d904783c202fc39000d9af9047d97dd99dd96f7cd99cd9677bd99bd95fb4b5d9b0d9283acb7b200dd9cb20d9ed6acb130520f11829d978d9fe8038162004cb4528102c200d24200a1c20071e8004783c28b4cbbbcb383002cbfb78b257c9110000626ac9d97aee8057d9c3d310cd0010fd7e0afdae0bfd770cfd7e09b728674ffd7e08b72860060081300104d67f300105fd770dfd700e7bf6804febaf676fd9d5e5cbfb06187db720096c635f78d6084718f3afb7cb45d9280219891fcb1ccb1dd9cb1bcb1ccb1d10eafd77037cb52802cbc3fd7300e1d1d9fd7501fd7402cd5010d0c39000fd7e0ce680571e00636bc9cd0010fd7e09b7ca8000fd7e0afdae0bfd770cfd7e08fd96096f9f6711830019fd750dfd740efd6e02fd6603fd5e06fd5607d9d5e5fd6e00fd6601fd5e04fd5605d93e1bb7d9ed52d9ed523005d919d9ed5a3fd9cb11cb10d9cb11cb10d929d9ed6a3d20e07cb5d9b4b52802cbc1fd7100fd7001e1d1d9fd710278e607fd7703cd5010d0c39000",
+      "fixups": [
+        {
+          "offset": 2,
+          "kind": 1,
+          "class": "work"
+        },
+        {
+          "offset": 6,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 20,
+          "kind": 1,
+          "class": "work"
+        },
+        {
+          "offset": 23,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 111,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 164,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 373,
+          "kind": 3,
+          "class": "overflow"
+        },
+        {
+          "offset": 473,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 476,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 590,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 594,
+          "kind": 3,
+          "class": "overflow"
+        },
+        {
+          "offset": 608,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 615,
+          "kind": 2,
+          "class": "division"
+        },
+        {
+          "offset": 736,
+          "kind": 0,
+          "class": "core"
+        },
+        {
+          "offset": 740,
+          "kind": 3,
+          "class": "overflow"
+        }
+      ],
+      "fixupBytes": 31,
+      "validations": [
+        {
+          "bases": {
+            "loader": 1843,
+            "unary": 2551,
+            "core": 7137,
+            "binary": 8357,
+            "work": 25797,
+            "quantity": 167,
+            "division": 179,
+            "overflow": 193
+          },
+          "sha256": "954362c51a70f7df9f2c890e080f83b15539885aee0b9ea14b8cbf0c0364ab0b",
+          "fixtureSha256": "860c05a3cf63cf3e798e61ecd0b5066224faf5dcf4ce918992788700897bad7a"
+        },
+        {
+          "bases": {
+            "loader": 6145,
+            "unary": 6915,
+            "core": 13321,
+            "binary": 14841,
+            "work": 40745,
+            "quantity": 67,
+            "division": 83,
+            "overflow": 99
+          },
+          "sha256": "1115484b1081b59fcd54ba628e6bd21ceb7314c6dc48971937ef504395c86fa4",
+          "fixtureSha256": "9f7dfca9f803ea43d6dee7ef4f385c00b5af9e3e758ea2317c979a910b079da8"
+        },
+        {
+          "bases": {
+            "loader": 769,
+            "unary": 995,
+            "core": 2297,
+            "binary": 3221,
+            "work": 20729,
+            "quantity": 37,
+            "division": 53,
+            "overflow": 69
+          },
+          "sha256": "ea4ff41b4e711ea94398941bfa48cb5de4ba57f6c963b94eb3d6e345ef8d519e",
+          "fixtureSha256": "dfe142999e4207230410801ae767399a1470bde4fc0666725f054f1b029a4f1d"
+        }
+      ]
+    },
+    {
+      "name": "binary",
+      "prefix": "AB",
+      "canonicalBase": 5120,
+      "bytes": 75,
+      "classes": [
+        "loader",
+        "core",
+        "quantity"
+      ],
+      "exports": {
+        "F32BIN": 0
+      },
+      "sha256": "e4bbbcbf5c36a978a9386d5036555a76516b843799afec74f2e15c79f5915aeb",
+      "canonicalBytesHex": "fe04d27000fde5d9c5d5e5d9e5f5d5cd0004d9e1cd0004d9f1b7280b3d280d3d280fcd5f12180dcdd3101808cdd2111803cddb11cd0904c17d02037c02037b02037a02d9e1d1c1d9fde1c9",
+      "fixups": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "class": "quantity"
+        },
+        {
+          "offset": 16,
+          "kind": 0,
+          "class": "loader"
+        },
+        {
+          "offset": 21,
+          "kind": 0,
+          "class": "loader"
+        },
+        {
+          "offset": 35,
+          "kind": 1,
+          "class": "core"
+        },
+        {
+          "offset": 40,
+          "kind": 1,
+          "class": "core"
+        },
+        {
+          "offset": 45,
+          "kind": 1,
+          "class": "core"
+        },
+        {
+          "offset": 50,
+          "kind": 1,
+          "class": "core"
+        },
+        {
+          "offset": 53,
+          "kind": 0,
+          "class": "loader"
+        }
+      ],
+      "fixupBytes": 9,
+      "validations": [
+        {
+          "bases": {
+            "loader": 1843,
+            "unary": 2551,
+            "core": 7137,
+            "binary": 8357,
+            "work": 25797,
+            "quantity": 167,
+            "division": 179,
+            "overflow": 193
+          },
+          "sha256": "6961ee671b444cf11dbabd7a53ce567514c5ac538ff43c96d9e8be5bf9dacec7",
+          "fixtureSha256": "007baa2f2d19beb2de6f5e03d4e4842bede1d957cdcfcf04baaf866f4f9d5d35"
+        },
+        {
+          "bases": {
+            "loader": 6145,
+            "unary": 6915,
+            "core": 13321,
+            "binary": 14841,
+            "work": 40745,
+            "quantity": 67,
+            "division": 83,
+            "overflow": 99
+          },
+          "sha256": "10dddf910568b46b90d2290bf0e3f915c116322d1cf02559fa0da42ce70b7e3c",
+          "fixtureSha256": "b56e6fbf01913e68bafb17e8d96a5a58cc1db506d69f77c3f30b18c122272ba5"
+        },
+        {
+          "bases": {
+            "loader": 769,
+            "unary": 995,
+            "core": 2297,
+            "binary": 3221,
+            "work": 20729,
+            "quantity": 37,
+            "division": 53,
+            "overflow": 69
+          },
+          "sha256": "aad807d68be706f243b44a8fb632452c07d7011a3d09119479c8733fc885523b",
+          "fixtureSha256": "14b61c16a02548dd13bb1ca7146e207526122a9be32d6716558e14ea7f8da156"
+        }
+      ]
+    }
+  ],
+  "payloadSha256": "b8d7b7bd732a74b832f7604895c71d38b3e84b8722bc4521e5d61aab73632c5a",
+  "coreWorkspaceBytes": 24,
+  "profiles": {
+    "unaryCodeBytes": 99,
+    "binaryCodeBytes": 851,
+    "binaryPlusUnaryCodeBytes": 916,
+    "fullPriorCoreCodeBytes": 947,
+    "unusedCoreCodeBytesOmitted": 205
+  },
+  "scope": "Native TAS-derived sparse binding and complete byte identity at three independent origin/binding layouts. No native compiler emitter or BASIC expression integration claim."
+}

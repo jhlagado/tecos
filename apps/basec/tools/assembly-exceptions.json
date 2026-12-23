@@ -1,0 +1,23 @@
+{
+  "src/compiler/data.asm": {
+    "reason": "Existing literal/receipt data preserved exactly; fixed declaration columns may exceed40. Exact data-only exceptions; no instruction exceptions.",
+    "lines": [
+      "UseMsg:   DB    \"Usage: BAZC [d:]name\",13,10,\"$\"",
+      "MemMsg:   DB    \"TPA too small\",13,10,\"$\"",
+      "ExistMsg: DB    \"Output is read-only\",13,10,\"$\"",
+      "IoMsg:    DB    \"File I/O failed\",13,10,\"$\"",
+      "ChngMsg:  DB    \"Source changed\",13,10,\"$\"",
+      "CapMsg:   DB    \"Capacity exceeded\",13,10,\"$\"",
+      "BadMsg:   DB    \"Invalid source byte\",13,10,\"$\"",
+      "SliceMsg: DB    \"Not implemented\",13,10,\"$\"",
+      "  DW COMEND,STKBASE,STKTOP,0,start,LINEBUF,OUTBUF,SRCBUF,CodeEnd,WORKBASE"
+    ],
+    "headers": {}
+  },
+  "src/runtime/control.asm": {
+    "reason": "Existing literal/receipt data preserved exactly; fixed declaration columns may exceed40. Exact data-only exceptions; no instruction exceptions.",
+    "lines": [
+      "CTOOM:    DB    \"?OUT OF MEMORY ERROR IN \""
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+2
+"You are in a darkened room inside a small bark hut. A door leads north to a
+"forest clearing.
+2
+"You are in a forest clearing before a small windowless bark hut. The door to
+"the south is locked. A forest lies west and a field of clovers opens east.
+3
+"You are deep in a dark forest. In the distance a mighty river glints through
+"the trees. A path leads east to the clearing by the hut and west towards a
+"river cliff.
+2
+"You stand in a field of four-leafed clovers. The clearing by the hut lies west
+"and the slopes of Mount Ymir rise to the east.
+2
+"The forest opens onto a cliff above a wide glacial river. A foot-beaten path
+"leads south to the riverbank. A forest path leads east.
+2
+"You stand at the rocky edge of the mighty river Gioll. A path forks east and
+"west while another climbs north to a cliff.
+3
+"You stand on the slippery rim of an enormous crater. Clouds of water vapour
+"rise high into the air as the Gioll pours into it. West is a fatal drop. A safe
+"path leads east.
+2
+"The path ends here. You are on a rocky outcrop fifteen feet above the river. A
+"tiny string bridge spans the water to the south-east.
+3
+"You are on the lower slopes of Mount Ymir. The forest stretches far away to the
+"west. Arctic winds blow fiercely. It is very cold! A path leads west to a field
+"of clovers and another descends south towards the bridge.
+2
+"You stand on a rocky precipice high above the Gioll. Mount Ymir rises to the
+"north. A flimsy string bridge spans the river to the south.
+2
+"You are halfway across a creaking bridge. It sways violently above the river!
+"Hold tight and follow it either north or south.
+3
+"You stand on the southern bank of the mighty river. A string bridge leads
+"north. An oak forest lies west and a path follows the bank east to a cliff
+"face.
+2
+"You stand on a rock in a mighty oak forest. Thousands of poisonous mushrooms
+"surround you. A path leads east to a bridge landing and south to a clearing.
+3
+"You are in a forest clearing. An ancient basalt rock formation towers above
+"you. A VERY interesting cave opens to the south... A path leads north into the
+"oak forest.
+2
+"You are on a shelf against a cliff face overlooking the river. A path leads
+"west to a string bridge landing.
+3
+"You are just inside a cave. Sunlight pours in, lighting paths east and south. I
+"don't mind saying I'm a bit scared! North leads outside. You will need a light
+"to venture deeper.
+2
+"This passage appears to be a dead end. An earlier explorer scratched a message
+"on the wall: 'Find the Sacred Key of Thialfi'. The cave entrance lies west.
+2
+"You are in a dark cavern. Daylight filters in from a cave entrance to the
+"north. A passage leads west into what appears to be an old torture chamber.

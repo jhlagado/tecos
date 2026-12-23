@@ -1,0 +1,122 @@
+; The integer printer. PIPE.ASM's PRINT
+; computes a proven word, or a sum
+; within 24 bits, in HL or C:HL and
+; calls it, so a program that prints
+; only those has no slots, f32
+; conversion or 1,044-byte decimal
+; formatter group.
+
+; Copy the integer printer to POS when
+; a PRINT uses it, its address in
+; NOUTIPR and its one fixup moved by
+; its distance from the compiler's own
+; copy. Main registers change; IX and
+; IY survive.
+
+ipEmit:
+  ld a,(MODIPR)  ; selected?
+  or a           ; selected?
+  ret z          ; no
+  ld hl,(POS)    ; its address
+  ld (NOUTIPR),hl   ; for the calls
+  ld de,NIpr     ; our own copy
+  or a           ; carry clear
+  sbc hl,de      ; the distance
+  ld (NDELTAS),hl   ; class 0
+  push ix        ; kept
+  push iy        ; kept
+  ld hl,NIpr     ; the bytes
+  ld bc,NIPLEN   ; all of them
+  ld ix,NIp_Fix  ; one fixup
+  ld iy,NDELTAS  ; its delta
+  call nmStream  ; copied
+  pop iy         ; back
+  pop ix         ; back
+  ret            ; done
+
+; The integer printer, as a program
+; holds it: HL's value, or from 4 on
+; C:HL's in 24 bits, shown as PRINT
+; shows a number, a space or its sign,
+; its digits and a space, at HL for B
+; bytes, for RT_PRINT. The digits come
+; from C:HL / 10 by 24 shifts, one at a
+; time from the right. Its one fixup is
+; the LD DE of its buffer's end. AF,
+; BC, DE and HL change.
+
+NIpr:
+  ld a,h         ; HL's sign
+  rla            ; into carry
+  sbc a,a        ; 00h or FFh
+  ld c,a         ; C:HL
+  ld de,NIpEnd   ; the trailing space
+  push de        ; for the count
+  ld a,' '       ; no sign
+  bit 7,c        ; negative?
+  jr z,.ippos    ; no
+  xor a          ; zero
+  sub l          ; C:HL = -C:HL
+  ld l,a         ; the low byte
+  ld a,0         ; zero
+  sbc a,h        ; the middle
+  ld h,a         ; byte
+  ld a,0         ; zero
+  sbc a,c        ; the high
+  ld c,a         ; byte
+  ld a,'-'       ; its sign
+
+.ippos:
+  push af        ; the sign
+
+.ipdig:
+  ld b,24        ; the bits
+  xor a          ; no remainder
+
+.ipdiv:
+  add hl,hl      ; a bit up
+  rl c           ; through C
+  rla            ; into A
+  cp 10          ; a ten?
+  jr c,.ipnx     ; no
+  sub 10         ; taken off
+  inc l          ; a quotient bit
+
+.ipnx:
+  djnz .ipdiv    ; all 24
+  add a,'0'      ; the digit
+  dec de         ; its place
+  ld (de),a      ; stored
+  ld a,h         ; more of C:HL?
+  or l           ; more of C:HL?
+  or c           ; more of C:HL?
+  jr nz,.ipdig   ; the next digit
+  pop af         ; the sign
+  dec de         ; its place
+  ld (de),a      ; stored
+  pop hl         ; the space's place
+  ld a,l         ; less the start
+  sub e          ; and one more
+  inc a          ; is the count
+  ld b,a         ; in B
+  ex de,hl       ; HL = the text
+  ret            ; done
+
+          DB    0,0,0,0,0,0,0,0
+NIpEnd:   DB    32
+NIPLEN    EQU   $-NIpr
+
+; Its fixup: class 0 at offset 5.
+
+NIp_Fix:  DB    5,0
+
+; STR$(V%), an integer scalar, as one
+; value: LD HL,(V%), CALL the printer,
+; DEC B for no trailing space, then LD
+; DE,slot and CALL ST_MAKE, as STR$
+; through the formatter makes it.
+; Entered by JP from xpAtom with HL at
+; the token. Any other form, or a DEF
+; body, which may not make strings, is
+; status 6, and the parser takes STR$
+; as a function.
