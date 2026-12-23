@@ -41,7 +41,9 @@ function open(ted, body) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("TED.COM", ted);
-  a.write("T.TXT", Buffer.from(body, "latin1"), { text: true });
+  // Raw fixtures need exact LF offsets and lengths on the card.
+  if (Buffer.isBuffer(body)) a.write("T.TXT", body);
+  else a.write("T.TXT", Buffer.from(body, "latin1"), { text: true });
   if (withShell) withShell(image);
   const m = boot(image, { tms: true, width: 80, matrix: true, ramFill: RAMFILL });
   m.runUntil(() => m.waitingForInput() && m.screen().some((l) => /A(:[^>]*)?>/.test(l)), LIMIT, "the prompt");
@@ -87,14 +89,14 @@ const cases = [
     const wrapped = /Wrapped/.test(t.status());
     t.press(GOTO, ESC);
     return { found, wrapped, cycles, at: t.at(), saved: t.save() === split.replace("ABC", "ABZZC") };
-  }, x => x.found && x.wrapped && x.at.line === 16 && x.at.col === 28 && x.saved, split],
+  }, x => x.found && x.wrapped && x.at.line === 16 && x.at.col === 28 && x.saved, Buffer.from(split)],
   ["go-zero", t => { t.press(D, GOTO, "0\r"); return t.at(); }, x => x.line === 1],
   ["go-last-possible-line", t => {
     t.press(GOTO, "65535\r");
     const before = t.at();
     t.press(GOTO, "65536\r");
     return { before, last: t.at() };
-  }, x => x.before.line === 65535 && x.last.line === 65536 && x.last.col === 1, "\n".repeat(65535)],
+  }, x => x.before.line === 65535 && x.last.line === 65536 && x.last.col === 1, Buffer.alloc(65535, 10)],
   ...["65535", "65536", "65537", "9999999999"].map(number => [
     "go-to-" + number, t => { t.press(GOTO, number + "\r"); return t.at(); },
     x => x.line === 41 && x.col === 1,
