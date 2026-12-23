@@ -54,12 +54,12 @@
     "BASE.COM": {
       "env": "BASE_COM",
       "default": "../basec/dist/BASE.COM",
-      "source": "jhlagado/basec e49b02e, dist/BASE.COM",
+      "source": "jhlagado/basec 176008f, dist/BASE.COM",
       "repo": "jhlagado/basec",
-      "commit": "e49b02e9150b27c1779f4692bb72daf8bb1b6e66",
+      "commit": "176008fd5ef98816bb9448d56a93ae40e96a287f",
       "path": "dist/BASE.COM",
-      "bytes": 25262,
-      "sha256": "7fc4d515044701b258afa6f07c89208641f819831c5b1430c52a2ad554b31f31"
+      "bytes": 24561,
+      "sha256": "a897765d07296fabb806b15b6b2ad9f65d50946b1bea471e2be4f1b2b5c2dc75"
     },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
@@ -384,12 +384,12 @@
     "CMDR.COM": {
       "env": "CMDR_COM",
       "default": "../tecos-cmdr/dist/CMDR.COM",
-      "source": "jhlagado/tecos-cmdr b9fa32d, dist/CMDR.COM",
+      "source": "jhlagado/tecos-cmdr 07301c4, dist/CMDR.COM",
       "repo": "jhlagado/tecos-cmdr",
-      "commit": "b9fa32d993f5ea6879fd3b88a65c82c39b6859a9",
+      "commit": "07301c48dd5291439ff69c739dbfa99e079ae8f5",
       "path": "dist/CMDR.COM",
-      "bytes": 12068,
-      "sha256": "7084b8a5a27765e91cb1e40f4f98eadebc3e0d9ae25e9e902722971a2895c980"
+      "bytes": 12075,
+      "sha256": "7828125abcba57e19cb848f734457213b35749e1143018387a5d07e4577db6b1"
     }
   }
 }
