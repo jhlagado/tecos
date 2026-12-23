@@ -4,10 +4,7 @@ TED, the editor for Tecos on the TEC-1G: edit, build and run programs on the
 machine itself, from the CCP. It is Edit with a line argument, a remembered
 root file and keys that build it with `TAS`, run it and come back.
 
-The assembler, TAS, is in its own repository,
-[jhlagado/tas](https://github.com/jhlagado/tas), and the TBG debugger in
-[jhlagado/tbg](https://github.com/jhlagado/tbg). This repository was Thorium,
-which held both; the name is retired.
+The assembler, TAS, is in [apps/tas](../tas/README.md).
 
 ## TED
 
@@ -105,13 +102,17 @@ ABI 6.12 adds direct cursor positioning. Earlier versions keep byte output.
 
 ## TAS and TBG
 
-TAS builds TED and is the `.ASM` tool on the card. It lives in
-[jhlagado/tas](https://github.com/jhlagado/tas), with its language and its
-`.TBG` symbol file format. This repository keeps a pinned copy,
+TAS builds TED and is the `.ASM` tool on the card. It is in
+[apps/tas](../tas/README.md), with its language and its
+`.TBG` symbol file format. This folder keeps the older TAS that TED builds with,
 `dist/TAS.COM`, and the host runner `tools/tas.mjs`, to build TED. TBG reads
 the `.TBG` files TAS writes. TDB, the earlier console debugger, is retired.
 
 ## Build
+
+`npm run media` at the top of the repository builds TED from `src/` and puts
+it on the starter card. The steps below build it here for work on TED. Run
+them in this folder.
 
 The compact lowercase sources build the same TED bytes as before, apart from
 the reviewed SAVE repair (Origo P2 `mainident01`), TED's language table (Origo
@@ -127,17 +128,17 @@ Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 records, runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M
 BDOS served from a folder.
 
-1. `tools/build-ted.sh` copies the 30 local source/include files in `ted/src/`
+1. `tools/build-ted.sh` copies the 30 local source/include files in `src/`
    into a fresh, retained private `build/ted-src.*` stage and builds `ted.asm`
    there. It produces `build/ted/TED.COM` and `build/ted/ted.sym` from `TAS`'s
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
    [build.json](build.json) pin is derivation provenance; this build never resets,
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
-   staged copy. `ted/test/fixtures/` is Edit-derived and kept as the
-   historical baseline. `ted/test/saveos.mjs` runs TED's SAVE
-   cases on Tecos, `ted/test/langos.mjs` its function keys, the remembered root
+   staged copy. `test/fixtures/` is Edit-derived and kept as the
+   historical baseline. `test/saveos.mjs` runs TED's SAVE
+   cases on Tecos, `test/langos.mjs` its function keys, the remembered root
    and that `^T` is retired, with a stand-in `TAS.COM` for one case, and
-   `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
+   `test/loados.mjs` where its loader ends a file and places a bad byte.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source. `npm run build` runs it.
 
@@ -148,11 +149,10 @@ A reading guide explains TED's file order, call paths and label prefixes:
 
 | Path | Holds |
 | --- | --- |
-| `ted/src/` | The editor: 30 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
+| `src/` | The editor: 30 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `test/` |
 | `tools/` | The build |
-| `dist/` | `TED.COM`, built here, and the pinned `TAS.COM` that builds it |
+| `dist/` | The pinned `TAS.COM` that builds TED, and `TED.COM` and `ted.sym` once built |
 | `docs/` | TED's reading guide, the source style and design notes |
-| `experimental/ted-paged/` | The disk-backed successor in progress |
 | `upstream/` | Edit's clone, provenance only (not tracked); the build uses none |
 
 Current CP/M source payload basenames are lowercase 8.3 on the host. Runtime CP/M

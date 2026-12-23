@@ -3,7 +3,7 @@
 import subprocess,re,json,hashlib,sys
 import os
 S=os.path.dirname(os.path.abspath(__file__))
-NEW=("ted/src/edits.asm","ted/src/sel.asm","ted/src/rowmove.asm")
+NEW=("src/edits.asm","src/sel.asm","src/rowmove.asm")
 def dedupe(m):
     cache={}
     def line(p,n):
@@ -38,5 +38,5 @@ for i in range(30):
         if f and f.group(1)!="[]": print("faults",f.group(1)[:800])
         if e: print("errors",e[:3])
         print("\n".join(l for l in t.splitlines() if "tas.mjs" in l or "build.json" in l)[-400:]); break
-    f="ted/src/"+m.group(1).lower(); n=int(m.group(2)); L=open(f).read().split("\n"); print("jp:",f,n,L[n-1].strip())
+    f="src/"+m.group(1).lower(); n=int(m.group(2)); L=open(f).read().split("\n"); print("jp:",f,n,L[n-1].strip())
     assert L[n-1].startswith("  jr "); L[n-1]="  jp "+L[n-1][5:]; open(f,"w").write("\n".join(L)); pin([f])

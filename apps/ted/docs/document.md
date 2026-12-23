@@ -9,7 +9,7 @@ was then retired.
 
 ## How it keeps the document
 
-`ted/src/pdoc.asm` gives the document calls (`docReaBy`, `docReaSp`,
+`src/pdoc.asm` gives the document calls (`docReaBy`, `docReaSp`,
 `docReaRa`, `docMatLi`, `docSpl` and the rest) over a piece table:
 
 - The file stays as it is, open for reading. Records come in four at a time
@@ -89,7 +89,7 @@ gap-buffer TED 84.3 s: each key redraws the line, which grows as it is
 typed.
 
 Each key on its own, in guest milliseconds at 40 columns, from
-`ted/test/feelos.mjs` on a source file of 640 lines, 19 KB; the median, and
+`test/feelos.mjs` on a source file of 640 lines, 19 KB; the median, and
 the slowest in brackets. The gap-buffer TED is beside it, and the piece
 table before rows were moved (`444cf3e`):
 
@@ -107,23 +107,23 @@ table before rows were moved (`444cf3e`):
 The slowest Down is the one that reads the next four records from the card.
 An edit that adds or takes away a line moves the rows below it with one
 line insert or delete on Tecos's console, `ESC [ L` or `ESC [ M`, and
-renders only the rows that changed (`ted/src/rowmove.asm`); Enter on the
+renders only the rows that changed (`src/rowmove.asm`); Enter on the
 bottom row scrolls the picture a line the same way. A page repaints all
 23 text rows, which is the cost of rendering them.
 
 ## Tests
 
 `loados` opens a 64,000-byte file whole and refuses one past 65,535 bytes.
-`ted/test/drawos.mjs` runs 407 keys of edits in mid-screen, on the bottom
+`test/drawos.mjs` runs 407 keys of edits in mid-screen, on the bottom
 and top rows and at the end of the file on a reference TED and on the one
 built, and every screen must be the reference's; the reference is a COM or
-a git revision, as `node ted/test/drawos.mjs 444cf3e dist/TED.COM`.
-`ted/test/bigos.mjs` edits a 36 KB file at its top and near its end, saves,
+a git revision, as `node test/drawos.mjs 444cf3e dist/TED.COM`.
+`test/bigos.mjs` edits a 36 KB file at its top and near its end, saves,
 checks the file byte for byte, edits and saves again with no `$$$` or `BAK`
 left, and types 600 bytes in one place. `CASE=big-edit-save` or
 `CASE=big-typing` runs one case.
 
 ```sh
 tools/build-ted.sh
-TECOS=../tecos node ted/test/bigos.mjs dist/TED.COM
+TECOS=../tecos node test/bigos.mjs dist/TED.COM
 ```

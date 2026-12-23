@@ -13,6 +13,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { displayFiles } from "./lib/starter.mjs";
 import { cmdrProgram } from "./lib/cmdr.mjs";
+import { tasProgram } from "./lib/tas.mjs";
+import { tedProgram } from "./lib/ted.mjs";
 import { mon3Service } from "./lib/mon3.mjs";
 import { buildRecipe, saveImage } from "./tecvol.mjs";
 import { pinnedBytes as readPinnedBytes } from "./lib/pins.mjs";
@@ -239,8 +241,8 @@ async function main() {
     }
     return { profile, dir, rom, mapBytes, censusBytes, census, sha256, mapDocument: memoryMap(census, map.symbols) };
   });
-  const tas = pinnedBytes("LIVE TAS.COM");
-  const ted = pinnedBytes("TED.COM");
+  const tas = tasProgram(ROOT);
+  const ted = (await tedProgram(ROOT)).bytes;
   const basec = pinnedBytes("BASEC.COM");
   const rtl = pinnedBytes("BASEC.RTL");
   const run = await tasAssembler();

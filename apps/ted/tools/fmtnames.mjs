@@ -17,7 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = join(ROOT, "ted/src");
+const SRC = join(ROOT, "src");
 const list = JSON.parse(readFileSync(resolve(ROOT, process.argv[2] ?? "tools/fmtdata/names.json"), "utf8"));
 const swept = new Set(list.swept), published = new Set(list.published.map((n) => n.toLowerCase()));
 

@@ -17,8 +17,8 @@ The SAVE repair is qualified in emulation only. These source states matter:
 `c6c8374a…` adds the `&` stop. `build.json` and `dist/TED.COM` record the
 current image; `tools/build-ted.sh` builds it with `TAS` and fails on any
 other bytes. It is evidenced in emulation only, on
-TEC-OS: `ted/test/saveos.mjs` passes 7 cases, `ted/test/loados.mjs` 20, and
-`ted/test/langos.mjs` 15 with a stand-in `BAZA.COM` and one more that records
+TEC-OS: `test/saveos.mjs` passes 7 cases, `test/loados.mjs` 20, and
+`test/langos.mjs` 15 with a stand-in `BAZA.COM` and one more that records
 a real BAZA. With Baza `ae6a00d`'s `dist/` that one builds and runs under
 `^T R`. `150a19bd…` fails `loados.mjs`'s first six `00h` cases with a bare
 `EDIT error 03` and passes its three `^Z` cases; its 11 edge cases were added
@@ -75,18 +75,18 @@ resident or document code saved now shrinks the file by one byte and raises
 before any record, if `StaEnd`, the end of the start-up's variables, passes
 the first shadow-state byte `TrmSha`, if the workspace's end `WOREND` passes
 `TEXTBASE`, if the image's length is not `IMGEND` less `CODEBASE`, or if a
-source in `ted/src` holds a `DS` fill other than an RST slot's
+source in `src` holds a `DS` fill other than an RST slot's
 `DS rstImg+N-$`.
 The remembered root of December 2026 took `TED.PRJ`, `ARGS`, BASIC's row
 and F5's skip of a current build out of TED. The start-up no longer reads
 `TED.PRJ`, so its 1,025-byte room after the overlay went with it, and the
-check above reads `StaEnd` where it read `StPlim`. `ted/test/langos.mjs`
+check above reads `StaEnd` where it read `StPlim`. `test/langos.mjs`
 now covers `.ASM` and text only, with the root's prompt, a stand-in
 `TAS.COM` for the diagnostic's control bytes and no `BAZC` option.
-`ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
+`test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
 as the historical baseline only.
 
-The source folders are `tas/src/`, `ted/src/` and `tdb/src/`. The 71 assembly
+The source folders are `tas/src/`, `src/` and `tdb/src/`. The 71 assembly
 and include files use lowercase 8.3 names. `source83.tsv` records their origins
 and current identities, including the renamed demo project descriptor.
 
@@ -125,7 +125,7 @@ identities. They do not assert that current source equals the original bytes.
 
 ## Display rows
 
-Run `TECOS=/path/to/tecos node ted/test/rowos.mjs dist/TED.COM` with a
+Run `TECOS=/path/to/tecos node test/rowos.mjs dist/TED.COM` with a
 built Tecos checkout. The test counts calls to `TN_ROW` and checks cursor
 position, editing room, saving and reopening after a power cycle. It runs
 on the 80, 40 and 32-column VDP, the GLCD and the LCD. A sixth case

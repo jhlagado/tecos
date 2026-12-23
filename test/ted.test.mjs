@@ -1,8 +1,8 @@
 // TED, the editor of the other study's tools, on Tecos: it edits, saves and
 // reopens a file at every console's size, opens at a line, and runs the round
 // of F9, ^T D and F5 with TAS, under the shell, A:SHELL.COM. Emulator
-// evidence. TED.COM, its symbol file and TAS.COM are pinned inputs
-// (test/inputs.json). CURSOR, LENGTH and TEXCAP are TED's own words, read by
+// evidence. TED is built from apps/ted, with its symbol file, and TAS.COM is a
+// pinned input (test/inputs.json). CURSOR, LENGTH and TEXCAP are TED's own words, read by
 // label from the symbol file of the same TED build, since its workspace moves
 // with each build.
 
@@ -14,18 +14,17 @@ import assert from "node:assert/strict";
 import { ROOT, TEST_CLOCK, boot, fnPress, romFor, standardCard, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
 import { displayFiles } from "../tools/lib/starter.mjs";
 import { createContainer, parseContainer } from "../tools/lib/container.mjs";
-import { address, check, pinned, together } from "./lib/inputs.mjs";
+import { TED, tedAddress } from "./lib/apps.mjs";
+import { check, pinned } from "./lib/inputs.mjs";
 import { reloads, transient, withTransient } from "./lib/transient.mjs";
 import { Machine } from "./lib/machine.mjs";
 import { cacheState } from "./lib/cache-pending.mjs";
 import { publicContext } from "./lib/public-caller.mjs";
 
-const SYM = pinned("TED ted.sym");
-const TED = together(pinned("TED.COM"), SYM);
 const TAS = pinned("TAS.COM");
-const CURSOR = address(SYM, "CURSOR"); // the cursor's offset in the text
-const LENGTH = address(SYM, "LENGTH"); // the document's length
-const TEXCAP = address(SYM, "TEXCAP"); // the room for edits in RAM
+const CURSOR = tedAddress("CURSOR"); // the cursor's offset in the text
+const LENGTH = tedAddress("LENGTH"); // the document's length
+const TEXCAP = tedAddress("TEXCAP"); // the room for edits in RAM
 const NOTES = "hello\nsecond line\n";
 const EDITED = "hello\nYsecond line\n";
 // Line 2 fails: 256 doesn't fit A. A ';' typed at the error's column makes it a comment.
@@ -423,7 +422,7 @@ function tedCost(selected) {
   // so they come from its symbol file. The input request returns 8 bytes into
   // the read loop, after its call to TED's BDOS wrapper at 010Bh, which the
   // two byte checks below hold; the wrapper's own return is 112h.
-  const readLoop = address(SYM, "REABYTLO"), inputReturn = readLoop + 8, wrapperReturn = 0x112, cursor = address(SYM, "CURSOR"), length = address(SYM, "LENGTH");
+  const readLoop = tedAddress("REABYTLO"), inputReturn = readLoop + 8, wrapperReturn = 0x112, cursor = tedAddress("CURSOR"), length = tedAddress("LENGTH");
   assert.deepEqual(editor.slice(0xb, 0x17), Uint8Array.from([0xdd, 0xe5, 0xfd, 0xe5, 0xcd, 5, 0, 0xfd, 0xe1, 0xdd, 0xe1, 0xc9]));
   assert.deepEqual(editor.slice(readLoop - 0x100, readLoop - 0x100 + 12), Uint8Array.from([0x11, 0xff, 0, 0x0e, 6, 0xcd, 0x0b, 1, 0xb7, 0x28, 0xf5, 0xc9]));
   const owner = () => {

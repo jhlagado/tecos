@@ -12,8 +12,8 @@
 // replaces the local copies in .inputs/. Sizes and hashes the tests derive from
 // these files still need their own update.
 //
-// Example, after a new TED build:
-//   node tools/pin.mjs <ted commit> TED.COM "TED ted.sym"
+// Example, after a new BASEC build:
+//   node tools/pin.mjs <basec commit> BASEC.COM BASEC.RTL
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

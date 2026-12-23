@@ -92,6 +92,9 @@ const OLDER_PINS = {
   "EDIT.COM": { env: "EDIT_COM", default: "../edit/dist/EDIT.COM", sha256: "2c9e7d0ec588019b9184ca89543e5a644fafda864bb940445375edb50bbb0fe6" },
 };
 
+/** Whether tree DIR pins NAME; a tree with apps/ted builds TED itself. */
+const pins = (dir, name) => Boolean(JSON.parse(readFileSync(resolve(dir, "test/inputs.json"), "utf8")).inputs[name]);
+
 /**
  * A pinned file the shipped card holds, as tree DIR pins it: from its env, else
  * beside this repository, else from PINS_DIR by its hash, where a model keeps
@@ -113,7 +116,7 @@ export const tedCom = (dir) => shipped("TED.COM", dir);
 /** DIR's release set, dist/ and the starter card, by its own tools/media.mjs: an older tree's takes EDIT.COM, a newer one's TED.COM. */
 export const media = (dir) => {
   const older = existsSync(resolve(dir, "tools/lib/edit.mjs"));
-  return node(dir, ["tools/media.mjs"], { env: older ? { EDIT_COM: editCom(dir), TAS_COM: tasCom(dir) } : { TED_COM: tedCom(dir), TAS_COM: tasCom(dir) } });
+  return node(dir, ["tools/media.mjs"], { env: older ? { EDIT_COM: editCom(dir), TAS_COM: tasCom(dir) } : { ...(pins(dir, "TED.COM") && { TED_COM: tedCom(dir) }), TAS_COM: tasCom(dir) } });
 };
 
 /** DIR's ROM for PROFILE: image, census and symbols. A tree with one image, build/tecos, has it for every name. */

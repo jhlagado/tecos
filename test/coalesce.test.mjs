@@ -739,7 +739,7 @@ test("AC3 later public input repairs the private CPMOVE omission", { timeout: 30
 
 // The starter card's commands, as the Viewer runs them: the VDP at 40
 // columns and the matrix keyboard.
-const PINS = ["BASEC.COM", "BASEC.RTL", "BOUNCE.BAS", "TAS.COM", "TED.COM"].map(pinned);
+const PINS = ["BASEC.COM", "BASEC.RTL", "BOUNCE.BAS", "TAS.COM"].map(pinned);
 // A prompt, with or without the shell's volume label.
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
 const CARD_SKIP = PINS.some((p) => p.skip);

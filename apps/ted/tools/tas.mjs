@@ -19,10 +19,10 @@
 
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CORE = resolve(ROOT, "node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js");
+const CORE = "@jhlagado/debug80-runtime/z80/runtime";
 const BDOS = 0xb806;
 const RECORD = 128;
 const LIMIT = 4_000_000_000;
@@ -82,7 +82,7 @@ function rewrite(text, map, dir, incbin) {
 
 export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.COM"), incbin = false,
   initialFiles = {}, readOnly = [], failWrite = () => false, failRead = () => false }) {
-  const { createZ80Runtime } = await import(pathToFileURL(CORE).href);
+  const { createZ80Runtime } = await import(CORE);
   const names = readdirSync(dir).filter((n) => statSync(join(dir, n)).isFile() && /\.(asm|inc|bin)$/i.test(n));
   const map = cpmNames(names);
   const files = new Map();

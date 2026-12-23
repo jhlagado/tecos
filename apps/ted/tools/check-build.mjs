@@ -6,7 +6,7 @@
 // shadow state, STAEND <= TRMSHA, the workspace by the
 // text, WOREND <= TEXTBASE, and the image must end where the map says,
 // IMGEND - CODEBASE bytes. The image holds no DS fill: a variable is placed
-// by EQU past the image, and the only DS in ted/src aligns an RST slot in
+// by EQU past the image, and the only DS in src aligns an RST slot in
 // the start-up's copy of them, DS rstImg+N-$.
 //
 //   node tools/check-build.mjs [TAS|TED] [--record]
@@ -61,7 +61,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const row = (build.artifacts[`${name}.COM`] ??= { built: `tools/build-${name.toLowerCase()}.sh`, bytes: 0, sha256: "" });
   const files = [`build/${name.toLowerCase()}/${name}.COM`, `dist/${name}.COM`].map((n) => [n, readFileSync(resolve(ROOT, n))]);
   // A partition past its limits is never recorded.
-  const src = resolve(ROOT, "ted/src");
+  const src = resolve(ROOT, "src");
   const sources = () => readdirSync(src).filter((f) => f.endsWith(".asm")).sort().map((f) => [f, readFileSync(resolve(src, f), "latin1")]);
   const broken = name.startsWith("TED") ? [...limits(readFileSync(resolve(ROOT, `build/${name.toLowerCase()}/${name.toLowerCase()}.sym`), "latin1"), files[0][1].length), ...fills(sources())] : [];
   for (const f of broken) console.error(f);

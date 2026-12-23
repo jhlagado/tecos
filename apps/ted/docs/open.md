@@ -5,14 +5,14 @@ What TED has still to do, for its own sake, beside the roadmap in
 
 ## Names sweep (standing)
 
-Every source in `ted/src` is to follow Names (Origo MD-16; `docs/source-style.md`).
+Every source in `src` is to follow Names (Origo MD-16; `docs/source-style.md`).
 A file is done when it is listed in `tools/fmtdata/names.json` under
 `swept`, after which `tools/fmtnames.mjs`, run by the build, keeps it there.
 
 Done: the case of every name, in all 30 sources, all listed as swept. Code
 labels are camel case, data labels and workspace variables Pascal case,
 constants capitals, with the word breaks taken from Edit's names
-(`ted/src/editor-symbols.json`) and the routine comments. `TED.COM` built to
+(`src/editor-symbols.json`) and the routine comments. `TED.COM` built to
 the same bytes and the same symbol map before and after; TAS writes the map's
 names in capitals, so Tecos's tests, which read it, see no change.
 

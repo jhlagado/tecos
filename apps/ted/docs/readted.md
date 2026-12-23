@@ -1,56 +1,56 @@
 # Reading TED
 
-Start with [ted.asm](../ted/src/ted.asm) to see the assembly include order.
-For the editor's behaviour, begin at `entry` in [main.asm](../ted/src/main.asm)
+Start with [ted.asm](../src/ted.asm) to see the assembly include order.
+For the editor's behaviour, begin at `entry` in [main.asm](../src/main.asm)
 and follow a key through the command loop. The route below separates text
 changes, presentation and file handling so that each routine's role is easier
 to recognise.
 
-1. Read [memory.asm](../ted/src/memory.asm), then
-   [prologue.asm](../ted/src/prologue.asm). They define the memory partition,
+1. Read [memory.asm](../src/memory.asm), then
+   [prologue.asm](../src/prologue.asm). They define the memory partition,
    entry jump and patchable `Config` block. The stack takes its top from the
    BDOS address and the text arena ends below it. Keep
-   [abi.inc](../ted/src/abi.inc) and [bdos.asm](../ted/src/bdos.asm) nearby for
+   [abi.inc](../src/abi.inc) and [bdos.asm](../src/bdos.asm) nearby for
    Tecos service definitions and CP/M calls. `callBdos` preserves IX and IY.
-2. Read `entry`, `run` and `mainLoop` in [main.asm](../ted/src/main.asm), then
-   [session.asm](../ted/src/session.asm). `sesExe` accepts one semantic command,
+2. Read `entry`, `run` and `mainLoop` in [main.asm](../src/main.asm), then
+   [session.asm](../src/session.asm). `sesExe` accepts one semantic command,
    dispatches it through `sesDis` and records what changed. Console input,
    rendering and file operations sit outside that command boundary.
-3. Read [pdoc.asm](../ted/src/pdoc.asm) before
-   [buffer.asm](../ted/src/buffer.asm) and [navigate.asm](../ted/src/navigate.asm).
+3. Read [pdoc.asm](../src/pdoc.asm) before
+   [buffer.asm](../src/buffer.asm) and [navigate.asm](../src/navigate.asm).
    The document uses logical offsets over a piece table, the file on the card
    and the added text in RAM ([document.md](document.md)). `docSpl` validates and
    applies a splice, while the buffer routines add cursor and editor-state
    policy. Navigation uses document reads and layout information to find the
-   next position. Follow [search.asm](../ted/src/search.asm) and
-   [replace.asm](../ted/src/replace.asm) next for matching and replacement
+   next position. Follow [search.asm](../src/search.asm) and
+   [replace.asm](../src/replace.asm) next for matching and replacement
    through the same document interface.
-4. Read [layout.asm](../ted/src/layout.asm), [screen.asm](../ted/src/screen.asm)
-   and [terminal.asm](../ted/src/terminal.asm) together. Layout maintains row
+4. Read [layout.asm](../src/layout.asm), [screen.asm](../src/screen.asm)
+   and [terminal.asm](../src/terminal.asm) together. Layout maintains row
    information and reports the affected area. `present` turns that information
    into screen updates, then calls `trmFlu`. The terminal layer compares wanted
    and shown screen contents before sending output. `render` forces a repaint
    by resetting layout and screen state.
-5. Read [command.asm](../ted/src/command.asm), [load.asm](../ted/src/load.asm)
-   and [save.asm](../ted/src/save.asm) for filename parsing and file contents.
+5. Read [command.asm](../src/command.asm), [load.asm](../src/load.asm)
+   and [save.asm](../src/save.asm) for filename parsing and file contents.
    Loading feeds the document interface. It runs only at the start, so
-   [ted.asm](../ted/src/ted.asm) includes it in the startup overlay. A file
+   [ted.asm](../src/ted.asm) includes it in the startup overlay. A file
    ends at `^Z` or at `00h` padding in its last record (`loaNul`), and a bad
    byte's line and column go to `LoaWhr`, which `runError` prints. Saving
    uses temporary and backup names, so read its error branches alongside the
-   rename sequence. [data.asm](../ted/src/data.asm) holds resident strings and
+   rename sequence. [data.asm](../src/data.asm) holds resident strings and
    tables, including status text, the language table `LanTab` and the build
    templates. Workspace addresses are in `memory.asm`.
-6. Return to `staRtup` in [start.asm](../ted/src/start.asm), then read
-   [startprj.asm](../ted/src/startprj.asm),
-   [startses.asm](../ted/src/startses.asm) and
-   [startplc.asm](../ted/src/startplc.asm). They cover the session's files and
+6. Return to `staRtup` in [start.asm](../src/start.asm), then read
+   [startprj.asm](../src/startprj.asm),
+   [startses.asm](../src/startses.asm) and
+   [startplc.asm](../src/startplc.asm). They cover the session's files and
    the names `TED.ERR` gives, saved session and build-result reads, and file
    choice and position. This startup code occupies the future shadow
    screens and is overwritten by the first draw.
-7. Finish with [project.asm](../ted/src/project.asm), which includes the
-   resident [prjbuild.asm](../ted/src/prjbuild.asm) and
-   [prjfiles.asm](../ted/src/prjfiles.asm). Follow `comBld` and `bldGo` to see
+7. Finish with [project.asm](../src/project.asm), which includes the
+   resident [prjbuild.asm](../src/prjbuild.asm) and
+   [prjfiles.asm](../src/prjfiles.asm). Follow `comBld` and `bldGo` to see
    how a build key saves the buffer, records the pending build and chains the
    next program. `bldSel` chooses the source, and `lanFnd` looks up its type
    in `LanTab`, a row for each language with its build line and, for an

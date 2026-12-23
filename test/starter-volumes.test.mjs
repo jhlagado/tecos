@@ -18,7 +18,7 @@ import { check, pinned } from "./lib/inputs.mjs";
 import { lcdRows, runFor } from "./lib/mon3.mjs";
 import { parseContainer } from "../tools/lib/container.mjs";
 
-const PINS = ["TED.COM", "LIVE TAS.COM", "BASEC.COM", "BASEC.RTL", "BASE.COM", "BOUNCE.BAS", "LIFE.BAS"].map(pinned);
+const PINS = ["BASEC.COM", "BASEC.RTL", "BASE.COM", "BOUNCE.BAS", "LIFE.BAS"].map(pinned);
 const skip = PINS.find((p) => p.skip)?.skip ?? false;
 
 const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];

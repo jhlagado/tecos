@@ -21,7 +21,7 @@ node tools/fmtcheck.mjs tools/fmtdata/ted.dat
 node tools/fmtnames.mjs tools/fmtdata/names.json
 mkdir -p build dist
 STAGE=$(mktemp -d "$ROOT/build/ted-src.XXXXXX")
-cp ted/src/*.asm ted/src/*.inc "$STAGE/"
+cp src/*.asm src/*.inc "$STAGE/"
 # Override only the private stage, never local or upstream ABI source.
 if [ -n "${TECOS_ABI:-}" ]; then cp "$TECOS_ABI" "$STAGE/abi.inc"; fi
 mkdir -p "build/$LOWER"

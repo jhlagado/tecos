@@ -25,16 +25,15 @@ import { format } from "../tools/lib/format.mjs";
 import { cmdrProgram } from "../tools/lib/cmdr.mjs";
 import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
+import { CARD_TAS as TAS, TED } from "./lib/apps.mjs";
 import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
 
-const TED = pinned("TED.COM");
-const TAS = pinned("LIVE TAS.COM");
 const BASEC = pinned("BASEC.COM");
 const RTL = pinned("BASEC.RTL");
 const BASE = pinned("BASE.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
 const LIFE = pinned("LIFE.BAS");
-const PAGE_SKIP = TED.skip || TAS.skip || BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
+const PAGE_SKIP = BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -68,8 +67,6 @@ function starter() {
 }
 
 test("each A: volume holds the core set and its theme's files, each by its hash, the LCD's console being the ROM's, VDP.SVC the VDP's and GLCD.SVC the GLCD's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
-  check(TED);
-  check(TAS);
   check(BASEC);
   check(RTL);
   check(BASE);
@@ -664,7 +661,6 @@ test("on the card at 40 columns, TED BOUNCE.BAS scrolls sideways along its longe
 // takes a typed line at the top, saves and quits: the card's SAMPLE.ASM is
 // then that line and the old file after it.
 test("on SYSTEM, TED SAMPLE.ASM opens the file in place, and a line typed at the top is saved before the old text", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  check(TED);
   const card = starter().on("SYSTEM");
   const before = Buffer.from(volume(card, "A").read("SAMPLE.ASM")).toString("latin1").split("\x1a", 1)[0];
   const m = boot(card, VIEWER);

@@ -104,24 +104,26 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. For a TED update run
+by repository, commit, path, size and SHA-256. For a BASEC update run
 
 ```sh
-npm run pin -- <commit> TED.COM "TED ted.sym"
-npm run inputs -- --refresh TED.COM "TED ted.sym"
+npm run pin -- <commit> BASEC.COM BASEC.RTL
+npm run inputs -- --refresh BASEC.COM BASEC.RTL
 npm run media
 ```
 
 The tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
-TAS assembles the main ROM, the diagnostics, VDP.SVC, GLCD.SVC,
-SHELL.COM, DEMO.COM, MON3.SVC from
-[services/mon3](services/mon3/README.md), CMDR.COM from
-[apps/cmdr](apps/cmdr/README.md) and the tests' programs and services. TAS
-runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
-`.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
-binary on the card.
+TAS assembles the main ROM, the diagnostics, VDP.SVC, GLCD.SVC, SHELL.COM,
+DEMO.COM, MON3.SVC from [services/mon3](services/mon3/README.md), CMDR.COM
+from [apps/cmdr](apps/cmdr/README.md) and the tests' programs and services.
+TED, from [apps/ted](apps/ted/README.md), builds with its own pinned TAS.
+The card's TAS.COM is the one in [apps/tas](apps/tas/README.md), which
+builds itself with nothing else from Tecos. The ROM's TAS is an older one.
+It runs on the host from TAS's runner (jhlagado/tas), selected from
+`TECOS_TAS_HOST`, then `.inputs/tas-host`. The starter holds HELLO3 as
+source; TAS builds its binary on the card.
 
 The stage models, `tools/ks30-model.mjs` to `tools/ks36a-model.mjs`,
 `tools/ks38b-model.mjs`, `tools/ccp-model.mjs`, `tools/ccp-call-model.mjs` and

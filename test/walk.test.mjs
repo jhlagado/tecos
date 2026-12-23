@@ -2,18 +2,18 @@
 // the shipped TED and TAS, on the VDP and matrix keyboard. TED opens X.ASM and ^Q leaves it; TAS
 // assembles it. A source that fails leaves TAS's message on the screen, and its
 // FF00h skips the & piece, so the stale X.COM can't run; one that assembles runs
-// X. Emulator evidence. TAS.COM and TED.COM are pinned inputs
-// (test/inputs.json).
+// X. Emulator evidence. TED is built from apps/ted. TAS.COM is
+// a pinned input (test/inputs.json).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { boot, standardCard, volume } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
+import { TED } from "./lib/apps.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 
 const TAS = pinned("TAS.COM");
-const TED = pinned("TED.COM");
 export const LINE = "ted x.asm!tas x &x";
 export const GOOD = 'ORG $100\nLD DE,MSG\nLD C,9\nCALL 5\nRET\nMSG: DB "X RAN",13,10,"$"\n';
 export const BAD = GOOD.replace("CALL 5", "CALL NOWHERE");

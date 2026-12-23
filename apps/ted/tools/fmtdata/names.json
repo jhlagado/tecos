@@ -1,5 +1,5 @@
 {
-  "note": "Origo MD-16 Names. A source listed in swept is held to Names by tools/fmtnames.mjs; the sweep is open until every source in ted/src is listed (docs/open.md). Published names are Tecos's, from abi.inc, and keep their letters.",
+  "note": "Origo MD-16 Names. A source listed in swept is held to Names by tools/fmtnames.mjs; the sweep is open until every source in src is listed (docs/open.md). Published names are Tecos's, from abi.inc, and keep their letters.",
   "swept": [
     "abi.inc",
     "bdos.asm",
