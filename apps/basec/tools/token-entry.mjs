@@ -12,7 +12,7 @@ const { symbols } = await import(resolve(tas,'tools/dbg-sym.mjs'))
 const { createZ80Runtime } = await import(resolve(tecos,'node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js'))
 const read = name => readFileSync(new URL('../'+name,import.meta.url))
 const sha = data => createHash('sha256').update(data).digest('hex')
-assert.equal(sha(readFileSync(com)),'d9343acb15d7b90e63702386b25e5c301e3f0a210f741b4dc2948a118e575097')
+assert.equal(sha(readFileSync(com)),'ff70bcf343b5479ca079db7c5f39676e716f51dffb6293a18e7bf7512aeb6150')
 const original = read('src/base/bzexec.asm').toString('latin1')
 // In zero and one, short lengths include 255. The escape (00 or 01)
 // precedes a big-endian distance from its low byte to the next row.

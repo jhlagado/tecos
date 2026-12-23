@@ -3,8 +3,8 @@
 Run `npm test` for the host checks. After [building](../docs/guide.md#build-and-test),
 use `node test/base.mjs ../..` for interpreter and editor checks
 and `node test/maths.mjs ../..` for numerical comparisons.
-The [development card](../docs/guide.md#development-card) checks the
-editor and native compiler together on a pinned version of Tecos.
+`node tools/res-card.mjs ../..` checks the editor and native compiler
+together on the [starter card](../docs/guide.md#starter-card).
 
 ## Historical corpus status
 

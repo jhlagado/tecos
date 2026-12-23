@@ -286,13 +286,11 @@ returns to the shell and writes the COM beside the source. For
 example, `BASEC B:TRIAL` builds B:TRIAL.COM. Use Ctrl-B inside BASE
 to return to the editor with the source location of an error.
 
-## Development card
+## Starter card
 
-The development card replaces the older BASIC tools on the Tecos
-revision 48 starter with BASEC.COM, BASEC.RTL and the
-[baseline](../test/baseline/) BASE.COM, the editor before the token
-program. To try the current editor, copy dist/BASE.COM over it.
-Start a fresh copy of the development card on the VDP console and type
+The BASIC volume of the Tecos starter card holds BASE.COM, BASEC.COM and
+BASEC.RTL from dist/, with the TIMES, LIFE, BOUNCE and CAVERNS listings.
+Start a fresh copy of the card on the VDP console and type
 
 ```
 CD A:BASIC
@@ -308,33 +306,29 @@ Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
 the game. `BASE CAVERNS` opens the adventure. If Open reports
 FILE I/O, press a key to return to your existing document.
 
-To create a fresh image, first follow the build instructions below.
-Use the Tecos d554dba checkout with its revision 48 media built.
-From apps/basec run
+To create a fresh image, run these commands from the top of the
+repository. The card is dist/starter.img there. A program in
+apps/basec/dist that differs from the size and hash in build.json stops
+the build.
 
 ```sh
-node test/card.mjs ../.. build/basec.img
-node ../../tools/tecvol.mjs verify build/basec.img
+npm run build
+npm run media
 ```
 
-The card check compares the baseline editor and the compiler with their
-saved files,
-boots a disposable copy and checks saved files after a cold start.
-It tests replacement and a full WORK volume on separate copies.
-The channel checks run the same programs with Ctrl-R and Ctrl-B,
-remove the development tools before starting the generated COM and
-compare the files after reboot. To run only these checks, use
-`node test/card.mjs ../.. --channels`.
-The full check builds the saved TIMES listing with BASEC and runs the COM. Omit the
-image path to run just the checks. Use a new path to keep any previous
-card and saved work intact.
+From apps/basec, `node tools/res-card.mjs ../..` checks the three
+programs on a copy of that card, with a cold start between saving and
+reopening. test/card.mjs is older. It checks the
+[baseline](../test/baseline/) editor, the one before the token program,
+and accepts only starter revision 48. Give it the path of a checkout of
+Tecos d554dba with its media built.
 
 ## Build and test
 
 Use Node 20 or later with the dependencies of Tecos installed and its
 media built. Run these commands from apps/basec.
-The build takes its assembler, an older TAS than apps/tas has, from the
-history of this repository, so it needs a full clone.
+The build takes its assembler from [apps/tas](../../tas/README.md): the tools
+there and the TAS.COM in its dist folder.
 
 ```sh
 npm run build
@@ -347,7 +341,7 @@ program twice, regenerates the library and checks the outputs against
 dist/ and test/baseline/. Keep the checkout’s symbolic links intact.
 The build writes the token program as build/packed.com, and
 build/BASE.COM is the baseline editor that the next two commands test.
-`node tools/res-test.mjs ../.. build/tas build/TAS.COM` checks the token
+`node tools/res-test.mjs ../.. ../tas ../tas/dist/TAS.COM` checks the token
 program, and tools/res-all.mjs with the same arguments runs every check
 of it in turn. Among them, res-switch covers runs from memory and from
 the card, with BASE.COM missing, changed or unreadable, res-card tests the

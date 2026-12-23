@@ -8,7 +8,7 @@ source to a standalone Z80 program.
 ## Edit and run
 
 Copy the [three product files](dist/README.md) to one Tecos drive and type `BASE`.
-On the [BASEC development card](docs/guide.md#development-card),
+On the [starter card](docs/guide.md#starter-card),
 type `CD A:BASIC` first. Enter these lines in the editor.
 
 ```basic
