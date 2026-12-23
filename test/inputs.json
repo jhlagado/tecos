@@ -14,22 +14,22 @@
     "TED.COM": {
       "env": "TED_COM",
       "default": "../ted/dist/TED.COM",
-      "source": "jhlagado/ted 7867891, dist/TED.COM",
+      "source": "jhlagado/ted 62321c1, dist/TED.COM",
       "repo": "jhlagado/ted",
-      "commit": "7867891767c6677fe1da6e7716c0037bd7ac073c",
+      "commit": "62321c16a21633bbdedb0fc2d5328c3a1b34196b",
       "path": "dist/TED.COM",
-      "bytes": 13189,
-      "sha256": "5f78c076c460ff5ea81a57d37e5ef1e6097bd8ad139f7eb60c3d49de876f3cad"
+      "bytes": 13303,
+      "sha256": "20863dd820940a652be522a8f196f82068009ff6d2b8e92b82ad982d029dafb4"
     },
     "TED ted.sym": {
       "env": "TED_SYM",
       "default": "../ted/dist/ted.sym",
-      "source": "jhlagado/ted 7867891, dist/ted.sym",
+      "source": "jhlagado/ted 62321c1, dist/ted.sym",
       "repo": "jhlagado/ted",
-      "commit": "7867891767c6677fe1da6e7716c0037bd7ac073c",
+      "commit": "62321c16a21633bbdedb0fc2d5328c3a1b34196b",
       "path": "dist/ted.sym",
-      "bytes": 9223,
-      "sha256": "89cfb4a2a87b9312a3b4a975e451f91f8175cf1acc875cdc8e2c573ccb71ea1e"
+      "bytes": 9236,
+      "sha256": "b5b5accad2aac46893d7f5fff3c92847e8510dce4f3814eb05b1cafc397dc744"
     },
     "BASEC.COM": {
       "env": "BASEC_COM",
@@ -384,12 +384,12 @@
     "CMDR.COM": {
       "env": "CMDR_COM",
       "default": "../tecos-cmdr/dist/CMDR.COM",
-      "source": "jhlagado/tecos-cmdr 8a25de2, dist/CMDR.COM",
+      "source": "jhlagado/tecos-cmdr 40a322c, dist/CMDR.COM",
       "repo": "jhlagado/tecos-cmdr",
-      "commit": "8a25de26561345de6ae8ef28c6bc223fb01d9df1",
+      "commit": "40a322c1b120c08a38f0b275750b1c6fe5e72afb",
       "path": "dist/CMDR.COM",
-      "bytes": 12276,
-      "sha256": "888674f724d3b4788ef457ad946c34d7cbdc2b40c4dd757e8d7e7ebfd1493b1c"
+      "bytes": 12209,
+      "sha256": "b8111ac1487ea9f632085c38ce154c6d469458f6c1f459c070a669592bea3892"
     }
   }
 }
