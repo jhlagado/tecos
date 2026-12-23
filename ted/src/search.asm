@@ -235,6 +235,10 @@ seaRep:
 
   ld hl,(Cursor)
   inc hl
+  ld a,h
+  or l
+  jr nz,seaCheQu
+  dec hl         ; FFFFh must wrap too.
 
 ; EditorSearchCheckQuery
 
@@ -242,13 +246,27 @@ seaCheQu:
 
   ld a,(QueLen)
   or a
-  jr z,seaNoQue
-  ld c,a
+  jp z,seaNoQue
 
 ; EditorSearchStart
 
 seaSta:
 
+; Seed the count from the row at
+; the first candidate. LitNew is free
+; after input. A cache miss or failed
+; read leaves layout to ensVie.
+
+  push hl
+  call layFinLi
+  ld c,a
+  ld b,0
+  sbc a,a        ; FF on a miss.
+  ld (LitNew),a
+  ld hl,(LayTopLi)
+  add hl,bc
+  ld (ScratchC),hl
+  pop hl
   ld a,STAFOU
   ld (Status),a
   ld de,(Length)
@@ -271,7 +289,10 @@ seaNor:
   rst $28
   pop hl
   jr c,.staRe
+  xor a
+  ld (LitNew),a
   sbc hl,hl
+  ld (ScratchC),hl
   ld a,STAWRA
   ld (Status),a
 
@@ -295,7 +316,7 @@ seaLoo:
   ld hl,(ScratchA)
   ld a,h
   or l
-  jr z,seaNotFo
+  jp z,seaNotFo
   ex de,hl       ; At most these.
   ld hl,(ScratchB)
   ld a,(QueBuf)
@@ -329,6 +350,7 @@ seaLoo:
   ld c,a
   call repMatAt
   jr nz,seaAdv
+  call seaView
 
 ; EditorSearchFound
 
@@ -340,6 +362,43 @@ seaFou:
   res 2,(hl)
   ld a,(Status)
   or a
+  ret
+
+; Keep a visible match in place. A
+; distant one goes on the last row,
+; or the first when above Top. Pass
+; its known line to edTop to avoid
+; reading the file again for layout.
+
+seaView:
+  ld a,(LitNew)
+  or a
+  ret nz
+  ld hl,(ScratchC)
+  ld de,(LayTopLi)
+  rst $28
+  ld c,0
+  jr c,.move
+  ld a,(TexRows)
+  ld c,a
+  ld a,h
+  or a
+  jr nz,.below
+  ld a,l
+  cp c
+  ret c
+
+.below:
+  dec c
+
+.move:
+  ld hl,(ScratchB)
+  push hl
+  call navLinSt
+  ld de,(ScratchC)
+  call edTop
+  pop hl
+  ld (ScratchB),hl
   ret
 
 ; EditorSearchNoQuery
@@ -412,12 +471,12 @@ seaPrv:
   ld hl,(ScratchA)
   ld a,h
   or l
-  jr z,seaNotFo
+  jp z,seaNotFo
   dec hl
   ld (ScratchA),hl
   ld hl,(ScratchB)
   call repMatAt
-  jr z,seaFou
+  jp z,seaFou
   ld hl,(ScratchB)
   jr .pr1
 

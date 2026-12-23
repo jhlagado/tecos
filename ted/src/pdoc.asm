@@ -672,22 +672,45 @@ docSeek:
 
 .seeAl:
   pop af
+  or a           ; CPIR preserves carry.
+  push hl
   ld d,b
-  ld e,c         ; The count searched.
+  ld e,c
   cpir
   ex de,hl
-  jr z,.seeHi
-  or a           ; None: BC is 0, HL
-  sbc hl,bc      ; the count.
-  ret
+  pop de         ; Span start.
+  push af
+  or a
+  sbc hl,bc      ; Bytes inspected.
+  push hl
+  ld b,h
+  ld c,l
+  ex de,hl
 
-.seeHi:
-  scf            ; Those before it.
-  sbc hl,bc
+; Count LFs while the page is here.
+; The query byte cannot be an LF.
+
+  ld de,(ScratchC)
+  ld a,10
+
+.lines:
+  cpir
+  jr nz,.done
+  inc de
+  jp pe,.lines
+
+.done:
+  ld (ScratchC),de
+  pop hl
+  pop af
+  ret nz         ; CPIR kept NC.
+  dec hl
   scf
   ret
 
 .seeFa:
+  ld a,1         ; Count unknown.
+  ld (LitNew),a
   pop af
   ld hl,0
   scf

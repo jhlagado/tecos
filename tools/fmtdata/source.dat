@@ -126,7 +126,7 @@
       "path": "ted/src/search.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "38b53f5f72bd54afc6d2352939e17f84ea52264348be0895965ea0c0e291e4a1"
+      "sha256": "b35c07780bb6563b399f87b2652b5c628f9d6640430e5b92026eff91596d75a6"
     },
     {
       "path": "ted/src/session.asm",
@@ -180,7 +180,7 @@
       "path": "ted/src/pdoc.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "f62f986a1f18bf247e0b4c25936e85f514cf5008c8298c2832e18b9108584a8d"
+      "sha256": "eb734cedf4d4a307cef9338d52aa3a9eaac7d07385ed883482f8804e17dc8211"
     },
     {
       "path": "ted/src/rowmove.asm",
@@ -1898,28 +1898,28 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 700,
+      "line": 723,
       "text": ";@ROUTINE in HL,DE,C out A,carry,zero clobbers sign,parity,halfCarry,B,DE,HL",
       "sha256": "c5a955a154681bdf6a3c5ee0002ad4753f75fc6d4febc7be0bb371f8ed8e6974",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 760,
+      "line": 783,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX",
       "sha256": "7c81819425575362fd2415ad831aaa8cb625ac738ca4df8349c7b835572767e2",
       "reason": "Register contract checked against the piece-table implementation"
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 979,
+      "line": 1002,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "8d0d09a6b272e9c4bc9976bad7bc9650077fbcc95c134de47e16a3c950be3af5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1248,
+      "line": 1271,
       "text": ";@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE,HL",
       "sha256": "e3e24eeded06a2c9213f2cfcda45791cc55ce90cc0eff11624dae295db5bcf46",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -2143,7 +2143,7 @@
     },
     {
       "path": "ted/src/search.asm",
-      "line": 377,
+      "line": 436,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
@@ -5061,7 +5061,7 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 700,
+      "line": 723,
       "text": ";@ROUTINE in HL,DE,C out A,carry,zero clobbers sign,parity,halfCarry,B,DE,HL",
       "sha256": "c5a955a154681bdf6a3c5ee0002ad4753f75fc6d4febc7be0bb371f8ed8e6974",
       "reason": "exact original machine annotation",
@@ -5069,7 +5069,7 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 760,
+      "line": 783,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX",
       "sha256": "7c81819425575362fd2415ad831aaa8cb625ac738ca4df8349c7b835572767e2",
       "reason": "Register contract checked against the piece-table implementation",
@@ -5077,7 +5077,7 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 979,
+      "line": 1002,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "8d0d09a6b272e9c4bc9976bad7bc9650077fbcc95c134de47e16a3c950be3af5",
       "reason": "exact original machine annotation",
@@ -5085,7 +5085,7 @@
     },
     {
       "path": "ted/src/pdoc.asm",
-      "line": 1248,
+      "line": 1271,
       "text": ";@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE,HL",
       "sha256": "e3e24eeded06a2c9213f2cfcda45791cc55ce90cc0eff11624dae295db5bcf46",
       "reason": "exact original machine annotation",
@@ -5349,7 +5349,7 @@
     },
     {
       "path": "ted/src/search.asm",
-      "line": 377,
+      "line": 436,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
