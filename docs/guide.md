@@ -67,14 +67,14 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 33,678 bytes for the
+With the top of memory at B600h, a fresh editor has 33,651 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 30,520 bytes for
+there is no single runnable limit. A large program has 30,483 bytes for
 itself, its names, the clipboard and all of those. If the variables do not
 fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
@@ -82,7 +82,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 17,005 bytes together. Run then
+names and the clipboard take no more than 16,968 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 4,100 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -94,8 +94,9 @@ remaining memory is then free for data. Your program and the clipboard
 stay in memory throughout. A program that has just been opened or cut down to size
 loads once more before it runs from memory.
 
-Run saves a larger program first if it has changed, under its own name,
-and the title shows `Save:` with the name. An untitled program asks for
+Run saves a changed program first if the editor will not be in memory
+during the run, which is so for every larger program. It uses the
+program's own name and the title shows `Save:` with the name. An untitled program asks for
 one, and Return alone goes back to the editor. If the save fails, the
 program does not run. A card pulled out during the run then loses no work.
 A smaller program is not saved by Run.
@@ -110,7 +111,7 @@ Cannot load BASE.COM
 
 Press a key to go on editing. The editor comes back even if the card fails
 part way through the load, as long as the program, its names and the
-clipboard take no more than about 22,147 bytes. For a larger program, or
+clipboard take no more than about 22,120 bytes. For a larger program, or
 when the run is over, the message can go on:
 
 ```
@@ -119,11 +120,47 @@ A removed card needs a reset
 Esc or reset loses the program
 ```
 
+Arrow and function keys count as any other key. Only Escape by itself leaves.
 A key can succeed if the card has stayed in and the fault has passed.
 Tecos prepares a card only when it starts, so a card that has been out
 cannot be read again before a reset, even if it is the same one. The
 program can only be saved once the editor is back and the card can be
 written. Save before you take a card out.
+
+### Memory a program must leave alone
+
+`POKE` and machine code can write anywhere. BASE does not check the address,
+and it cannot tell that a part of itself has been changed. In this version,
+with the top of memory at B600h, a running program finds
+
+| Addresses | What is there |
+| --- | --- |
+| 0100h to 3EECh | BASE's own code, the interpreter, its work area and stack |
+| 3EEDh to 63D8h | The editor, waiting for the end of the run, when both are in memory |
+| Above that | Variables, then control frames and arrays, then free memory, then strings |
+| Up to B5FFh | The clipboard, the names and the program |
+
+A write over the waiting editor does no harm until the run ends. Then the
+editor may fail and the program can be lost. A larger program has no editor
+in memory and its variables start at 3EEDh. A program can't choose between
+the two and these addresses change with each version, so don't write to a
+fixed address outside page zero.
+
+Use an array for memory of your own. `DIM M%(99)` sets aside 200 bytes and
+`VARPTR(M%(0))` is the address of the first. An array stays where it is for
+the whole run. To see where free memory is, take the address just past the
+last element of the array you dimensioned last. `FRE(0)` bytes are free from
+there.
+
+```basic
+10 DIM M%(99)
+20 P=VARPTR(M%(99))+2
+30 IF P<0 THEN P=P+65536
+40 PRINT P;FRE(0)
+```
+
+BASIC takes that memory for the next array or string, so anything a program
+puts there can be overwritten.
 
 Each run starts and ends on the drive and in the user area where BASE was
 started, whatever the program selects while it runs.

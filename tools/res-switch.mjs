@@ -2,7 +2,7 @@
 // missing, changed or unreadable BASE.COM, a retry, and what must outlive a
 // run. After every failure the document saves byte for byte and the clipboard
 // is whole. Nothing may write over the part that waits.
-// node tools/res-switch.mjs TECOS [shape|grow|run|return|dma|again|save|ends|drive|card] [CASE]
+// node tools/res-switch.mjs TECOS [shape|grow|run|return|dma|room|again|save|ends|drive|card] [CASE]
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,cursorRow,watchIndex,watchKept} from './res-boot.mjs'
@@ -331,6 +331,23 @@ if(part('dma'))for(const what of ['loaded','loaded, then kept']){
     assert.deepEqual([t.runs.loaded,t.runs.kept],[1,turn-1],what)
   }
   t.same(what);done()
+}
+// What the guide says of memory: the addresses of BASE in each shape, and how
+// a program finds the free memory.
+if(part('room')){
+  const guide=read('docs/guide.md','utf8'),hex=n=>n.toString(16).toUpperCase().padStart(4,'0')+'h'
+  const editor=[s.KEEPAT,s.KEEPAT+s.SWAPLEN-1]
+  for(const want of ['0100h to '+hex(editor[0]-1),editor.map(hex).join(' to '),'variables start at '+hex(s.RUNFOOT),(s.KEEPTOP-0xb600)*-1])
+    assert(guide.replace(/(\d),(\d)/g,'$1$2').includes(want),'the guide has '+want)
+  const lines=guide.match(/10 DIM M%\(99\)\n[^`]*/)[0].trim().split('\n')
+  for(const size of [0,LOADED]){
+    const t=session(pad([...lines,'50 INPUT A'],size)),what=size?'room, loaded':'room, kept'
+    t.key('\x12');t.says(what,/\? $/)
+    const [at,free]=t.text().match(/(\d+)\s+(\d+)\s+\? $/).slice(1).map(Number)
+    assert.equal(t.word(s.VARBASE),size?s.RUNFOOT:editor[1]+1,what)
+    assert.equal(at,t.word(s.RT_CTX+10),what);assert.equal(free,t.word(s.RT_CTX+12)-at,what)
+    t.key('1\r');t.edit(what+' end');t.key(' ');t.edit(what+' page');done()
+  }
 }
 // The interpreter that waited in memory starts afresh. The first run leaves
 // a trap set, a function half done, output on a file or a Break, and the

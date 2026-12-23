@@ -70,6 +70,9 @@ run-time error, the error exit asks Tecos whether the display is claimed
 and, if it is, gives it back before printing the message, so the message is
 seen. An error that `ON ERROR` traps changes nothing.
 
+In BASE the routine must not write over BASE itself, which can include an
+editor that waits in memory. The guide has [the addresses](guide.md#memory-a-program-must-leave-alone).
+
 ## Results: REG
 
 ```basic

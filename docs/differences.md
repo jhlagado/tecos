@@ -137,7 +137,8 @@ does.
 - `PEEK(a)` and `POKE a,v` read and write Z80 memory. The address may be
   -32768 to 65535, as in Level II, so `PEEK(-1)` reads FFFFh; the
   reference takes 0 to 65535 only. A `POKE` can overwrite the program,
-  its variables or Tecos, as on the reference.
+  its variables, BASE itself or Tecos, as on the reference. The guide has
+  [the addresses to leave alone](guide.md#memory-a-program-must-leave-alone).
 - `TAB(n)`, `SPC(n)` and `POS(x)` behave as in the reference. A
   semicolon is implied after `TAB(` and `SPC(`. `POS` ignores its
   argument.
