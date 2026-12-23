@@ -190,6 +190,16 @@ savReqAb:
   ccf
   ret
 
+; Stage BC bytes from ScratchA.
+; DE returns at the start of Dma.
+
+savStage:
+  ld hl,(ScratchA)
+  ld de,Dma
+  call docReaRa
+  ld de,Dma
+  ret
+
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveWriteContent
 
@@ -209,30 +219,17 @@ savWriRg:
 
 .recLo:
   ld hl,(ScratchB)
-  ld a,h
-  or l
-  ret z
   ld de,128
-  sbc hl,de
+  rst $28
   jr c,.shoCo
-  ex de,hl
-  jr .couRe
-
-; EditorSaveShortCount
-
-.shoCo:
-  add hl,de
+  ld (ScratchB),hl
 
 ; EditorSaveCountReady
 
 .couRe:
-  ld (ScratchC),hl
   ld hl,(ScratchA)
   call docReaSp
   ret c
-  ld a,(ScratchC)
-  cp 128
-  jr nz,.staRe
   ld a,b
   or a
   jr nz,.dir
@@ -244,14 +241,13 @@ savWriRg:
   jr .recRe
 
 ; EditorSaveStageRecord
+; A split record overwrites all of
+; Dma. Only the short tail needs ^Z.
 
 .staRe:
-  call savZfl
-  ld hl,(ScratchA)
-  ld bc,(ScratchC)
-  call docReaRa
+  ld bc,128
+  call savStage
   ret c
-  ld de,Dma
 
 ; EditorSaveRecordReady
 
@@ -260,17 +256,24 @@ savWriRg:
   call savWriRe
   ret c
   ld hl,(ScratchA)
-  ld de,(ScratchC)
+  ld de,128
   add hl,de
   ld (ScratchA),hl
-  ld hl,(ScratchB)
-
-; Both values are offsets below Length,
-; so the add left carry clear.
-
-  sbc hl,de
-  ld (ScratchB),hl
   jr .recLo
+
+; EditorSaveShortCount
+
+.shoCo:
+  add hl,de
+  ld a,l
+  or a
+  ret z
+  push hl
+  call savZfl
+  pop bc
+  call savStage
+  ret c
+  call setDma
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveWriteRecord

@@ -392,14 +392,25 @@ seaView:
   dec c
 
 .move:
-  ld hl,(ScratchB)
+  ld hl,(Top)
   push hl
+  ld hl,(ScratchB)
   call navLinSt
   ld de,(ScratchC)
   call edTop
   pop hl
-  ld (ScratchB),hl
-  ret
+  ld a,(LitNew)
+  or a
+  ret z
+
+; A failed read on the way back may
+; have hidden an LF. Start again
+; from the old Top with cold rows.
+
+  ld (Top),hl
+  xor a
+  ld (LayFla),a
+  jp layRes
 
 ; EditorSearchNoQuery
 

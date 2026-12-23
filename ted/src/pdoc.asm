@@ -433,6 +433,8 @@ pdLoad:
   xor a          ; No span kept.
   ld (PdLn),a
   ld (PdLn+1),a
+  inc a          ; Discard search count.
+  ld (LitNew),a
   scf
   ret
 
@@ -709,8 +711,6 @@ docSeek:
   ret
 
 .seeFa:
-  ld a,1         ; Count unknown.
-  ld (LitNew),a
   pop af
   ld hl,0
   scf
