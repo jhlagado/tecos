@@ -1,0 +1,64 @@
+3
+"You stand in an old musty crypt where hundreds of Loki's devotees were laid to
+"rest. The air reeks of decay. Four stones in the eastern wall name its keeper.
+"A gate leads south to the temple.
+3
+"You are in a tiny cell. A passage leads west to a crypt. A ventilation shaft
+"pierces the eastern wall. A service hatch lies to the north with its latch on
+"the drain side.
+2
+"You are deep in a dark cavern beside a ventilation shaft. The shaft leads west
+"to a cell and a passage leads south into a lower cavern.
+3
+"You stand on a ledge high above a subterranean river. Water pours through a
+"hole in the roof to the north. A path leads north to the waterfall and south to
+"a river bend. A cavern lies west. East is a sheer drop.
+2
+"Somehow you have found your way into the drains of this entire cavern network!
+"A straight drain leads west to a freezing conduit and east towards a junction.
+2
+"You are in a straight drain. It leads west towards a conduit and east to a
+"junction.
+3
+"You stand at a drain junction. A winding passage leads north towards a
+"pearl-white chamber. A branch runs east. A drain leads west towards a conduit.
+"The cell's service hatch lies south with its latch on this side.
+2
+"You are in a blind branch of the cavern drains. The only way out is west
+"towards a junction.
+3
+"You stand beside an enormous waterfall fed by the river Gioll on the surface.
+"Stone steps climb north beside the falling water. A ledge lies south. There is
+"no safe footing to the east.
+2
+"Your light catches pearl-white walls in a dark cavern. Stone steps lie west. A
+"winding passage leads south to a drain junction below.
+2
+"You stand at the top of a stone staircase. Steps descend south towards the roar
+"of the waterfall. A pearl-white chamber lies east.
+3
+"You stand on a narrow crumbling ledge at a bend in the river. Across the water
+"to the east is a magic castle. Don't ask me why it is magic... I just know it
+"is! A path leads north to another ledge.
+2
+"You stand on a mighty golden drawbridge above the river. Beyond it is a magic
+"castle! A river ledge lies west and the courtyard lies east.
+4
+"You are in the courtyard of a magic castle. WOW! This castle is really
+"something! On the wall is inscribed 'hzb tzozi'. A drawbridge lies west and a
+"doorway leads east to a store-room. An escape tunnel leads south to a
+"riverbank.
+2
+"You are in the store-room of this really super castle. A doorway leads west
+"into the courtyard.
+3
+"You are on the eastern bank of an underground river. A small tunnel leads north
+"through the cliff face into a castle. A wooden bridge crosses the river to the
+"west.
+2
+"A small wooden bridge crosses an underground river to the east. A narrow
+"service path leads north towards a conduit.
+3
+"You are in a conduit draining into the river. The water comes up to your knees
+"and is freezing cold. A narrow service path leads south to a wooden bridge.
+"Drains continue east into the cavern network.
