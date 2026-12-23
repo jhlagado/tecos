@@ -106,22 +106,14 @@ open:
   ld de,Fcb
   call mkFcb
   ld c,15        ; open
-  call fcbDo
-  ret nc         ; open
-  ld a,h
-  or a           ; H: a disk error
-  scf
-  ret
+  jp fcbDo
 
 ; The open file's records in HL. CY: a
 ; disk error. NZ: 512 or more.
 
 count:
   ld c,35        ; records
-  call fcbDo
-  ld a,h
-  or a
-  scf
+  call fcbDo     ; A: FFh
   ret nz         ; a disk error
   ld hl,(Fcb+33)
   ld a,(Fcb+35)
@@ -166,8 +158,6 @@ file:
   jr z,.gone
 
 .disk:
-  ld a,(ix+PDRV)
-  call reset     ; log in again next
   ld a,NREAD
   jr .no
 

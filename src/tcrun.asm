@@ -328,18 +328,8 @@ assoc:
   ld hl,ExtName
   ld a,(ExeDrv)
   call open
-  jr nc,.read
-  jr z,.no       ; no TC.EXT
+  ret c          ; none, or unread
 
-.disk:
-  ld a,(ExeDrv)
-  call reset     ; log in again next
-
-.no:
-  scf
-  ret
-
-.read:
   ld hl,WsEnd
   ld b,EXTCAP/128
 
@@ -378,7 +368,7 @@ assoc:
   call dmaDef
   pop af
   inc a
-  jr z,.disk     ; FFh: a disk error
+  jr z,.no       ; FFh: a disk error
   ld hl,WsEnd
 
 .line:
@@ -438,6 +428,10 @@ assoc:
   cp LF
   jr nz,.skip
   jr .line
+
+.no:
+  scf
+  ret
 
 ; The line's screen: the text so far
 ; on rows 1 and 2 with a _ after it.

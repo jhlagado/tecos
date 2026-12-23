@@ -276,8 +276,7 @@ clipPut:
 
 .rec:
   push hl
-  ld c,21
-  call dstDo
+  call dstWr
   pop hl
   ld de,DEFDMA
   or a

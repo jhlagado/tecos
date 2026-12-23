@@ -400,14 +400,14 @@ sayDE:
   jp BDOS        ; returns to the caller
 
 ; The next record of Fcb's file, or
-; function C on Fcb.
+; function C on Fcb, as diskDo.
 
 fcbRd:
   ld c,20
 
 fcbDo:
   ld de,Fcb
-  jr dosCall
+  jp diskDo
 
 ; TC's user again, then the DMA to
 ; 0080h, or to DE from dmaSet.
@@ -662,8 +662,6 @@ scan:
   xor a
   ld (ix+PCNT),a
   ld (ix+PCNT+1),a  ; nothing kept
-  ld a,(ix+PDRV)
-  call reset     ; log in again next
   ld a,2         ; failed
 
 .state:

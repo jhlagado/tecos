@@ -39,6 +39,9 @@ infoKey:
   ld c,(hl)      ; CDE: its records
   ld hl,Sum
   call add24
+  ld a,d
+  or e
+  jr z,.whole    ; none, or 65,536
   ld a,(Desc+12)
   rra
   sbc a,a

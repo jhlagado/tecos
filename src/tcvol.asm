@@ -112,7 +112,13 @@ volKey:
   ld a,NMAP
   jr c,.note     ; the drive kept
 
+; The ROM logs the BDOS's current drive
+; in again after its mount and keeps no
+; error from that.
+
 .new:
+  ld a,(Tgt)
+  call reset     ; log in again next
   ld a,(Tgt)
 
 .put:

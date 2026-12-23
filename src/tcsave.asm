@@ -187,8 +187,7 @@ svDo:
   ex de,hl
   call dmaSet    ; DMA at record BC
   call march
-  ld c,21
-  call dstDo
+  call dstWr
   pop bc
   inc bc
   or a
@@ -278,7 +277,7 @@ svDo:
   call srcOpen
   ret c
   call count
-  call c,srcErr
+  ld a,NREAD
   ret c
   ld de,(Recs)
   rst subDE
@@ -609,9 +608,7 @@ mkTmp:
   ld c,22
   call nameDo
   ret nc         ; made
-  ld a,h
-  or a           ; H: a disk error
-  ld a,NDIRF
+  ld a,NDIRF     ; NZ: a disk error
   scf
   ret z          ; no free entry
   ld a,NWRIT

@@ -158,6 +158,27 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     key(m, KEY.ESC);
   });
 
+  test(`${display}: a file with no records fits, alone and with another`, () => {
+    const m = start([
+      { geometry: "G8M", label: "SYSTEM", mount: "A", files: { "EMPTY.DAT": new Uint8Array(0), "ONE.DAT": new Uint8Array(128) } },
+      { geometry: "G8M", label: "WORK", mount: "B", files: {} },
+    ], undefined, false);
+    const b = line("Free B:", sizeTx(SIZE.G8M - DIRS.G8M));
+    const at = (name) => {
+      while (state(m, 0).cursor !== name) key(m, KEY.DOWN);
+    };
+    at("EMPTY.DAT");
+    key(m, ...KEY.INFO);
+    assert.deepEqual(box(m).slice(1), [b, line("EMPTY.DAT", "0"), "Fits"]);
+    key(m, KEY.ESC);
+    key(m, KEY.SPACE);
+    at("ONE.DAT");
+    key(m, KEY.SPACE);
+    key(m, ...KEY.INFO);
+    assert.deepEqual(box(m).slice(1), [b, line("2 files", "128"), "Fits"]);
+    key(m, KEY.ESC);
+  });
+
   test(`${display}: both panels on one volume, and 512 files marked in time`, () => {
     const many = Object.fromEntries(Array.from({ length: 510 }, (_, i) => [`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(128)]));
     const m = start([

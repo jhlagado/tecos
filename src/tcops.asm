@@ -369,9 +369,7 @@ delOne:
   call dstDel    ; CY: A the error
   jr nc,.flush   ; deleted
   ld b,a
-  or a
   ld a,NGONE
-  scf
   ret z          ; no such file
   ld a,b
   cp 3           ; a read-only file
@@ -583,9 +581,9 @@ rename:
   ld a,(Sd)
   ld hl,Tmp
   call open
-  jr c,.rd
+  jr c,.fail
   call count
-  jr c,.rd
+  jr c,.fail
   ld de,(Recs)
   rst subDE
   jr nz,.fail    ; not every record
@@ -600,13 +598,9 @@ rename:
   ld a,NRENAM
   ret            ; NC
 
-; A disk error resets the drive. Old
-; and New name what is left. Both
+; Old and New name what is left. Both
 ; found is Split name, which the same
 ; R can finish.
-
-.rd:
-  call nz,srcErr
 
 .fail:
   ld a,$20       ; Old, Nm

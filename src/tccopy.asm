@@ -345,17 +345,6 @@ srcOpen:
   ret nc
   ld a,NGONE
   ret z          ; no such file
-
-srcErr:
-  ld a,(Sd)
-  call reset     ; log in again next
-  ld a,NREAD
-  scf
-  ret
-
-dstErr:
-  ld a,(Dd)
-  call reset
   ld a,NREAD
   ret
 
@@ -424,16 +413,19 @@ make:
   call io        ; to NAME.$$$
   jr nc,.chunk
   call wrNote
-  jr .shut
-
-.rd:
-  call rdNote
-
-.shut:
   push af
   call seal      ; what it can
   pop af         ; CY
   ret
+
+; The source may be on that drive too:
+; its reset comes after the close.
+
+.rd:
+  push af
+  call seal
+  pop af
+  jp rdNote
 
 .seal:
   call seal
@@ -659,7 +651,8 @@ take:
 
 ; Function E, 20 reading the source or
 ; 21 writing NAME.$$$, for BC records
-; from WsEnd. CY: A its result.
+; from WsEnd. CY: A its result, with no
+; drive reset, for rdNote after a read.
 
 io:
   ld hl,WsEnd
@@ -698,14 +691,19 @@ io:
   ret            ; NC from or
 
 ; Source read result A: 1 the end
-; early, else a disk error. Keeps CY.
+; early, else a disk error, its drive
+; reset. Keeps CY.
 
 rdNote:
   dec a
   ld a,NGONE
   scf
   ret z
-  jp srcErr
+  ld a,(Sd)
+  call reset     ; log in again next
+  ld a,NREAD
+  scf
+  ret
 
 ; NAME.$$$'s next record to 0080h. A:
 ; its result.
@@ -718,6 +716,41 @@ next:
 ; Function C on Dst.
 
 dstDo:
+  ld de,Dst
+
+; Function C on FCB DE. CY: A is FFh.
+; CY and NZ: a disk error, H, which may
+; have stopped a login part way. The
+; BDOS then keeps the drive logged in
+; with used blocks free, so it is reset
+; here to log in again. Every call that
+; can log a drive in comes this way or
+; resets the drive itself.
+
+diskDo:
+  push de
+  call dosCall
+  pop de
+  ret nc
+  inc h
+  dec h          ; keeps CY
+  ret z          ; none, or no error
+  push hl
+  push af
+  ld a,(de)
+  dec a          ; the FCB's drive
+  call reset
+  pop af
+  pop hl
+  ret
+
+; Write the record at the DMA to Dst.
+; Its make logged the drive in. A reset
+; before the close would lose the
+; blocks its entry does not name yet.
+
+dstWr:
+  ld c,21
   ld de,Dst
   jp dosCall
 
@@ -738,28 +771,17 @@ renTo:
 ; Function C on Dst, a delete or a
 ; rename. CY: A the BDOS's error, 0
 ; for no such file and 3 a read-only
-; file. Either of those, or any other,
-; after flushing what was written.
-; Any other may have stopped a login
-; part way, so the drive is reset to
-; log in again.
+; file. Any but 0 comes with NZ, after
+; flushing what was written.
 
 dirDo:
   call dstDo
-  ret nc         ; done
   ld a,h         ; H: the error
-  or a
-  scf
+  ret nc         ; done
   ret z          ; no such file
   push af
   call flush     ; entries changed
   pop af
-  cp 3
-  scf
-  ret z          ; a read-only file
-  push af
-  call dstErr
-  pop af         ; CY kept
   ret
 
 ; Open the source again, not a file
@@ -792,10 +814,8 @@ srcNm:
 
 noFile:
   call dstDel
-  ret nc
-  or a
-  ret z          ; NC: no such file
-  scf
+  ret nz         ; done, or an error
+  or a           ; NC: no such file
   ret
 
 ; Function C on Dd for name HL alone:
@@ -839,7 +859,8 @@ sizeAt:
   call count
   ld (Recs),hl
   pop hl
-  jp c,srcErr
+  ld a,NREAD
+  ret c
   ld de,Fcb+33
   ld b,3
   call same
@@ -891,11 +912,9 @@ seek:
   ret
 
 .ff:
-  ld a,h
-  or a           ; H: a disk error
-  ret z
-  call dstErr    ; log in again next
-  scf
+  ld a,NREAD
+  ret nz         ; a disk error
+  ccf            ; Z, NC: none
   ret
 
 ; Dst on the other drive with name HL
