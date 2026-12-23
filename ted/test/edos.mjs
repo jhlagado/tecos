@@ -71,7 +71,17 @@ const lineAt = (s, k) => s.split("\n").slice(0, k - 1).join("\n").length + (k > 
 // ABCDEFGH begins at 507. Insert at 509, then scan back through
 // file page 1, page 0, the inserted piece and the original prefix.
 const split = ("x".repeat(31) + "\n").repeat(15) + "a".repeat(27) + "ABCDEFGH\n" + lines(200);
+// A full query straddles 512 and finishes exactly at EOF. The first
+// candidate matches all but its last byte.
+const query = "a".repeat(63) + "b";
+const full = "a".repeat(64) + "x".repeat(415) + "\n" + query;
 const cases = [
+  ["full-query-at-eof", t => {
+    t.press(FIND, query + "\r");
+    const found = /Found/.test(t.status());
+    t.press(GOTO, ESC);
+    return { found, at: t.at() };
+  }, x => x.found && x.at.line === 2 && x.at.col === 1, Buffer.from(full)],
   ["replace-all-bytes", t => {
     t.press(FIND, "abc\r", "\x12", "new\r");
     return { file: t.save() };

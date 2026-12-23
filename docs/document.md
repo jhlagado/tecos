@@ -62,19 +62,27 @@ TED clears memory from the end of the image to `TEXTBASE` before use.
 
 ## Speed
 
-Guest seconds at 4 MHz on Tecos with the shell:
+Guest seconds at 4 MHz on Tecos ABI 6.12 with the 80-column VDP.
+The speedos test uses 63,992 bytes of LF text, 1,333 lines, converted
+to CRLF on the card.
 
-| Step | 36 KB, 750 lines | 48 KB, 1,000 lines |
-| --- | ---: | ---: |
-| Open | 12.2 | 15.2 |
-| A key typed | 0.05 | 0.05 |
-| ^F to a match near the end | 34.2 | 45.8 |
-| Save | 23.3 | 30.7 |
+| Step | Seconds |
+| --- | ---: |
+| Open | 12.26 |
+| A key typed near the end | 0.04 |
+| ^F to a match near the end | 9.79 |
+| ^F with a prefix common to many lines | 12.25 |
+| Save after edits near both ends | 19.64 |
 
-The open checks every byte. The find is one match test per position, then
-the cursor's walk to the match, which searches each span for line ends with
-`CPIR`. Save writes one card sector per 128-byte record, as Tecos writes
-today.
+Forward search counts line feeds while each page is in memory. For a
+distant match, TED uses that count to place the cursor on screen without
+reading the intervening pages again. If a read fails, TED discards the
+count and lets the usual screen layout find the row.
+
+Save writes each full 128-byte record straight from a span when possible.
+If it crosses a page or piece boundary, TED assembles it in the DMA buffer.
+Only a short final record needs ^Z padding. Reading the original file and
+writing the temporary file account for most of the time.
 
 Typing 600 bytes into one line of a 19 KB file takes 89.0 s, and took the
 gap-buffer TED 84.3 s: each key redraws the line, which grows as it is

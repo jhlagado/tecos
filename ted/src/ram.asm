@@ -346,23 +346,11 @@ DocRanTa  EQU   DocRanOf+2
 
 DocRanCo  EQU   DocRanTa+2
 
-; EditorDocumentMatchOffset
-
-DocMatOf  EQU   DocRanCo+2
-
-; EditorDocumentMatchInput
-
-DocMatIn  EQU   DocMatOf+2
-
-; EditorDocumentMatchCount
-
-DocMatCo  EQU   DocMatIn+2
-
 ; Arena-relative gap bounds: [GapStart,
 ; GapEnd) is unused storage.
 ; EditorDocumentGapStart
 
-DocGapSt  EQU   DocMatCo+1
+DocGapSt  EQU   DocRanCo+2
 
 ; EditorDocumentGapEnd
 

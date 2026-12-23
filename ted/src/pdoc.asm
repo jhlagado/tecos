@@ -725,55 +725,61 @@ docSeek:
 
 docMatLi:
   push bc
-  ld (DocMatOf),hl
-  ld (DocMatIn),de
-  ld a,c
-  ld (DocMatCo),a
 
 ; EditorDocumentMatchSpan
 
 .matSp:
-  ld hl,(DocMatOf)
+  push hl        ; Logical start.
+  push de        ; Query pointer.
+  push bc        ; C still to match.
   call docReaSp
-  jr c,.matNo
-  ld de,(DocMatIn)
+  ld a,c
+  inc b
+  dec b          ; Keep read carry.
+  jr z,.short
+  xor a          ; B=0 allows 256,
+                 ; more than any query.
+
+.short:
+  pop bc
+  pop de
+  jr c,.matNo    ; EOF gives BC=0
+                 ; from docReaSp, A=0.
+  ld b,a
+  push af        ; Length if exhausted.
 
 ; EditorDocumentMatchLoop
 
 .matLo:
   ld a,(de)
   cp (hl)
-  jr nz,.matNo
-  inc hl
+  jr nz,.matYe   ; Keep NZ on failure.
   inc de
-  ld a,(DocMatCo)
-  dec a
-  ld (DocMatCo),a
-  jr z,.matYe
-  push hl
-  ld hl,(DocMatOf)
   inc hl
-  ld (DocMatOf),hl
+  dec c
+  jr z,.matYe    ; Whole query matched.
+  djnz .matLo
+  pop af
   pop hl
-  dec bc
-  ld a,b
-  or c
-  jr nz,.matLo
-  ld (DocMatIn),de
+  add a,l        ; Next logical start.
+  ld l,a
+  jr nc,.matSp
+  inc h
   jr .matSp
-
-; EditorDocumentMatchYes
-
-.matYe:
-  xor a
-  pop bc
-  ret
 
 ; EditorDocumentMatchNo
 
 .matNo:
-  ld a,1
-  or a
+  inc a          ; EOF is a mismatch.
+  jr .exit
+
+; EditorDocumentMatchYes
+
+.matYe:
+  pop hl         ; Discard span length.
+
+.exit:
+  pop hl
   pop bc
   ret
 
