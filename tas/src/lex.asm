@@ -18,6 +18,14 @@ skipB:
   inc hl
   jr skipB
 
+; getPriv reads the private name after
+; the period at HL.
+
+getPriv:
+  inc hl
+  call nameQ     ; A name must follow.
+  ld a,1
+
 ; getNmA is getName with PRIVF set to A.
 
 getNmA:
@@ -84,6 +92,20 @@ getName:
   ld (NAMLEN),a
   ret
 
+; skipNm moves HL to the first byte that
+; is not a name's. Changes A and DE.
+
+skipNm:
+  ld d,HIGH(CLS)
+
+.run:
+  ld e,(hl)
+  ld a,(de)
+  or a
+  ret z
+  inc hl
+  jr .run
+
 ; Read a number including any prefix
 ; or suffix. The converted digits must
 ; end exactly at the suffix or end of
@@ -93,17 +115,8 @@ number:
   ld b,h
   ld c,l
   inc hl
-  ld d,HIGH(CLS)
-
-.run:
-  ld e,(hl)
-  ld a,(de)
-  or a
-  jr z,.end
-  inc hl
-  jr .run
-
-.end:
+  call skipNm    ; To the end of its
+                 ; digits.
   push hl
   ld a,(bc)
   cp '$'
@@ -252,7 +265,7 @@ charLit:
   jr nz,badStr
   ld a,3         ; Character style.
   ld (THEX),a
-  jp capNum
+  jr capNum
 
 ; escape decodes the selector at HL,
 ; just after a backslash, into A,
@@ -381,10 +394,7 @@ string:
   jr nc,badStr
   cp '\\'        ; A backslash starts an
                  ; escape.
-  jr nz,.put
-  call escape
-
-.put:
+  call z,escape
   ld (de),a      ; Bytes go straight
                  ; into the image.
   inc de

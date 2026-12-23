@@ -97,13 +97,9 @@ PRIVH     EQU   WEND+2
 
 PRIVT     EQU   PRIVH+2
 
-; Privates undefined.
-
-PUNDEF    EQU   PRIVT+2
-
 ; Free private blocks.
 
-VFREE     EQU   PUNDEF+2
+VFREE     EQU   PRIVT+2
 
 ; Free pending blocks.
 
@@ -477,8 +473,8 @@ LINEB     EQU   LINEF+1
 
 LBLANK    EQU   LINEB+2
 
-; The least column of a comment that
-; goes on, FFh for none.
+; The column of the code that a comment
+; must pass to go on, FFh for none.
 
 UNDER     EQU   LBLANK+1
 
@@ -555,7 +551,8 @@ SPLFCB    EQU   FLDLIM+2
 
 ; Spooling starts after initialisation.
 ; Its record reuses the first 128 bytes
-; of the one-time entry code.
+; of the one-time entry code. It must
+; start a page: SPLP is tested by byte.
 
 SPLBUF    EQU   $0100
 

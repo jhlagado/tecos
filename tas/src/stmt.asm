@@ -5,37 +5,15 @@
 ; the parser.
 
 ; newLine starts a line with HL at its
-; first byte. It slides the source
-; window if the line starts too near the
-; window's end, keeps the line's start
-; for error columns, counts the line and
-; checks the room.
+; first byte and checks the room.
 
 newLine:
-  ld a,h
-  cp WNLIMH      ; Does this line start
-                 ; on the last page?
-
-; Yes: the window moves on, a
-; page ahead.
-
-  call nc,refill
-  ld (LINEP),hl  ; Columns are measured
-                 ; from this address.
-  ld (ERRP),hl   ; An error now points
-                 ; at the line's start.
-
-; LINENO counts every source line.
-
-  ld de,(LINENO)
-  inc de
-  ld (LINENO),de
-
+  call lineIn
   call roomQ     ; Room for the line's
                  ; bytes, before it is
                  ; read.
 
-; stmt reads the statement on this line.
+; This reads the statement on this line.
 ; It reads the first name and checks
 ; whether it is a label, an instruction,
 ; a directive or the name of an equate,
@@ -43,7 +21,6 @@ newLine:
 ; handles that. A blank line goes
 ; straight on.
 
-stmt:
   call skipB
   call tsLine0   ; A line for the TBG.
   ld (ERRP),hl   ; Errors in this
@@ -70,21 +47,14 @@ stmt:
                  ; _.
   jp c,erBeg     ; Nothing else starts a
                  ; statement.
-  xor a          ; A of zero marks a
-                 ; global name.
+  xor a          ; A global name.
+  call getNmA
   jr .name
 
 .priv:
-  inc hl         ; Past the period.
-  call nameQ     ; A name must follow
-                 ; it.
-  ld a,1         ; A of one marks a
-                 ; private name.
+  call getPriv
 
 .name:
-  call getNmA    ; PRIVF from A, which
-                 ; selects the symbol
-                 ; table, and the name.
   call tsName    ; The name, folded,
                  ; into NAMBUF.
   call skipB     ; What follows the
@@ -334,6 +304,26 @@ long:
   add hl,de      ; DE is still LINEP.
   ld (ERRP),hl
   jp erLine
+
+; lineIn takes HL at a line's first
+; byte. It slides the source window if
+; the line starts too near its end,
+; keeps the line's start for error
+; columns and counts the line. Changes
+; A, BC and DE.
+
+lineIn:
+  ld a,h
+  cp WNLIMH      ; Does this line start
+                 ; on the last page?
+  call nc,refill
+  ld (LINEP),hl  ; Columns are measured
+                 ; from here.
+  ld (ERRP),hl   ; An error points here.
+  ld de,(LINENO)
+  inc de
+  ld (LINENO),de
+  ret
 
 ; roomQ maintains a ROOM-page margin
 ; between the image and heap, at least
@@ -611,11 +601,7 @@ nameQ:
 percent:
   inc hl         ; Past the %.
   call nameQ     ; A word must follow.
-  call getName   ; NAMBUF holds the
-                 ; directive's word.
-  ld de,PpWords  ; Find the directive's
-                 ; word.
-  call wordNo
+  call wordNo    ; The word's number.
   cp 4           ; Number 4 is %INCLUDE.
   jp nz,pctOth
   call skipB     ; The file's name comes

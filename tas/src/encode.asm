@@ -185,61 +185,39 @@ badForm:
 ; operands' prefixes, at least one not
 ; zero. IX with IY, or an index register
 ; beside plain HL or (HL), is an error.
-; Changes A and HL.
+; Changes A, C and HL.
 
 ixPair:
-  ld a,b         ; The first operand's
+  ld hl,OP1
+  ld a,b
+  or a
+  jr z,.plain    ; The first has no
                  ; prefix.
+  ld hl,OP2
+  ld a,c
   or a
-  jr z,.other    ; None: only the second
-                 ; has one.
-  ld a,c         ; The second operand's
-                 ; prefix.
-  or a
-  jr z,.other    ; None: only the first
-                 ; has one.
-  cp b           ; Two prefixes must be
-                 ; the same register.
-  jr nz,badForm  ; IX beside IY.
-  ret            ; The same prefix twice
-                 ; is allowed.
+  jr z,.plain    ; The second has none.
+  cp b           ; Two must be the same.
+  ret z
+  jr badForm
 
-.other:
-  ld a,b         ; Which operand has no
-                 ; prefix?
-  or a
-  ld hl,OP2      ; The first has one:
-                 ; the second is plain.
-  jr nz,.chk
-  ld hl,OP1      ; The first has none:
-                 ; it is the plain one.
-
-.chk:
+.plain:
   ld a,(hl)      ; The plain operand's
                  ; kind.
   inc hl         ; HL at its code.
-  cp K_R8
-  jr nz,.rr      ; Not a byte operand:
-                 ; it may be a pair.
-  ld a,(hl)      ; The register's code.
-  cp 6           ; Code 6 is (HL).
-  jr z,badForm   ; (HL) cannot stand
-                 ; beside an index
-                 ; register.
-  ret            ; Any other byte
-                 ; register is allowed.
-
-.rr:
-  cp K_RR
-  ret nz         ; Kinds other than
-                 ; pairs are allowed.
-  ld a,(hl)      ; The pair's code.
-  cp 2           ; Code 2 is HL.
-  jr z,badForm   ; HL cannot stand
-                 ; beside an index
-                 ; register.
-  ret            ; Any other pair is
+  ld c,6         ; As a byte, (HL) is 6.
+  dec a          ; K_R8 is 1.
+  jr z,.code
+  dec a          ; K_RR is 2.
+  ret nz         ; Other kinds are
                  ; allowed.
+  ld c,2         ; As a pair, HL is 2.
+
+.code:
+  ld a,(hl)
+  cp c
+  ret nz
+  jr badForm
 
 ; haltQ returns carry if both operands
 ; are (HL) or the indexed form of it,
@@ -503,26 +481,19 @@ disp:
                  ; displacement byte
                  ; lands.
 
-; Bit 7 of the kind: a forward value.
-
+  ld c,FK_DISP
   call opVal
-  jr nz,.fwd
+  jr nz,fwd1
   ld a,l
   rlca           ; Bit 7 of the low byte
                  ; goes to carry.
   sbc a,a        ; A is that bit
-                 ; repeated: 00h or FFh.
+                 ; repeated.
   cp h           ; A signed byte's high
                  ; byte is just that.
-  jp nz,erRng    ; It does not fit a
-                 ; signed byte.
+  jp nz,erRng
   ld a,l
-  ld c,FK_DISP
   jr emit1
-
-.fwd:
-  ld a,FK_DISP
-  jr fwd1
 
 ; isIdx gives NZ when operand IX is the
 ; indexed one: a byte operand with a
@@ -565,92 +536,49 @@ immed:
   jr z,.word     ; A word field too.
 
 ; C_N and C_PN are left: byte fields.
+; fits has checked a known one's range.
 
-  bit 7,(ix+OVK)
-  jr nz,.bfwd    ; A forward value waits
-                 ; in a pending entry.
-
-; fits has checked the byte range.
-
-  ld a,(ix+OVAL)
   ld c,FK_BYTE
-  jr emit1
-
-.bfwd:
+  call opVal
+  ld a,l
+  jr z,emit1
   xor a          ; A zero waits in the
                  ; field.
-  ld (de),a
-  ld a,FK_BYTE   ; The field's kind
-                 ; unless LOW or HIGH.
-  call pendT     ; It joins the symbol's
-                 ; pending chain.
-  jr adv1        ; The cursor passes the
-                 ; byte.
+  jr emit1
 
 .word:
-
-; Bit 7 of the kind: a forward value.
-
   call opVal
-  jr nz,.wfwd
+  jr z,.val
+  ld hl,0        ; Zeros wait in a
+                 ; forward field.
+
+.val:
   ld a,l
   ld (de),a
   inc de
   ld a,h
   ld (de),a
-  dec de         ; DE back at the field
-                 ; for a driver's mark.
-  ld a,FK_WORD   ; The kind of field,
-                 ; for a driver's rule.
-  ld b,(ix+OVK)  ; B is the value's
-                 ; kind.
-  call markF     ; A driver may mark
-                 ; this word.
-  jr .adv2       ; The cursor passes the
-                 ; word.
-
-.wfwd:
-  xor a          ; Two zeros wait in the
-                 ; field.
-  ld (de),a
-  inc de
-  ld (de),a
   dec de         ; DE back at the field.
-  ld a,FK_WORD   ; The field's kind
-                 ; unless LOW or HIGH.
-  call pendT     ; It joins the symbol's
-                 ; pending chain.
-
-.adv2:
+  ld c,FK_WORD
+  call opRef
   call adv1
   jr adv1
 
-; fwd1 queues a forward byte field A
-; that forbids LOW or HIGH, writes 0
-; and advances.
+; fwd1 emits a forward byte field of
+; kind C that forbids LOW or HIGH.
 
 fwd1:
-  ld c,a
   ld a,(ix+OVK)
   and VK_LOW+VK_HI
-  jp nz,erKnow   ; A forward LOW or HIGH
-                 ; cannot wait here.
-  xor a          ; A zero waits in the
-                 ; field.
-  ld (de),a
-  ld a,c
-  call pendOp    ; It joins the symbol's
-                 ; pending chain.
-  jr adv1
+  jp nz,erKnow   ; It cannot wait here.
 
-; emit1 stores A at DE, marks field
-; kind C for a driver and advances.
+; A is 0, which waits in the field.
+; emit1 stores A at DE for operand IX,
+; settles field kind C and advances.
 
 emit1:
   ld (de),a
-  ld a,c
-  ld b,(ix+OVK)
-  call markF
+  call opRef
 
 ; adv1 moves the cursor past a
 ; one-byte field.
@@ -659,7 +587,7 @@ adv1:
   ld hl,(PTR)    ; The cursor is read
                  ; afresh: a slide moves
                  ; it.
-  inc hl         ; It passes the byte.
+  inc hl
   ld (PTR),hl
   ret
 
@@ -671,10 +599,9 @@ adv1:
 
 relFld:
 
-; Bit 7 of the kind: a forward target.
-
+  ld c,FK_REL
   call opVal
-  jr nz,.fwd
+  jr nz,fwd1
   push de        ; The field waits.
   push hl        ; The target waits.
   call here      ; DE is the field's own
@@ -696,24 +623,26 @@ relFld:
   jp nz,erFar    ; The target is out of
                  ; range.
   ld a,l
-  ld c,FK_REL
   jr emit1
 
-.fwd:
-  ld a,FK_REL
-  jr fwd1
+; opRef marks the field at DE for a
+; driver, or queues operand IX's
+; reference. Takes C the field's kind;
+; LOW(F) or HIGH(F) replaces it.
 
-; pendT queues a pending reference for a
-; field of operand IX. Takes A the
-; field's kind if plain and DE the
-; field; LOW(F) or HIGH(F) replaces
-; the kind.
-
-pendT:
-  ld c,a
+opRef:
   ld b,(ix+OVK)
+  bit 7,b
+  jp z,markF
   call pendK
-  jr pendOp0
+  ld l,(ix+OSYM)
+
+; HL is the symbol the field waits on.
+
+  ld h,(ix+OSYM+1)
+  ld c,(ix+OVAL)    ; The addend.
+  ld b,(ix+OCOL)    ; The column.
+  jp pendH
 
 ; pendK checks B's addend kind for a
 ; driver and maps LOW or HIGH into the
@@ -739,35 +668,3 @@ pendK:
 .plain:
   ld a,c
   ret
-
-; pendOp queues a reference with A the
-; field kind, DE the field, IX the
-; operand. Driver mode requires an
-; absolute addend. Goes on to pendH.
-
-pendOp:
-  push af        ; The field's kind
-                 ; waits.
-  ld a,(ix+OVK)
-  and 3          ; The addend's kind, in
-                 ; the low two bits.
-  call absQ      ; Refused in a driver
-                 ; unless absolute.
-  pop af
-
-pendOp0:
-  ld l,(ix+OSYM)
-
-; HL is the symbol the field waits on.
-
-  ld h,(ix+OSYM+1)
-
-; C is the addend, for the patch.
-
-  ld c,(ix+OVAL)
-
-; B is the column, for an error at
-; the patch.
-
-  ld b,(ix+OCOL)
-  jp pendH       ; pendH queues it.

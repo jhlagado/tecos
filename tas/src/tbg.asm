@@ -137,24 +137,30 @@ splClr:
   ld de,SPLFCB+12   ; Past the name.
   jp clr24
 
-; splPut adds A to the spool. Keeps all
-; registers but A and the flags.
+; splWord adds the word HL to the spool,
+; splPut A. Both keep all registers but
+; A and the flags. SPLBUF starts a page,
+; so bit 7 of the place marks it full.
+
+splWord:
+  ld a,l
+  call splPut
+  ld a,h
 
 splPut:
   push hl
   ld hl,(SPLP)
   ld (hl),a
-  inc hl
+  inc l          ; Minus: 128 bytes
+                 ; held.
   ld (SPLP),hl
-  ld a,l         ; 128 bytes held?
-  cp LOW(SPLBUF+128)
   pop hl
-  ret nz
+  ret p
   push hl
   push de
   push bc
-  ld hl,SPLBUF
-  ld (SPLP),hl
+  xor a          ; Back to the start.
+  ld (SPLP),a
   call splWr
   pop bc
   pop de
@@ -167,10 +173,7 @@ splPut:
 splWr:
   ld c,FBWRITE
   call splIO
-  or a           ; Non-zero: the disk is
-                 ; full.
-  jp nz,erDisk
-  ret
+  jp okStat      ; The disk may be full.
 
 splIO:
   push bc
@@ -400,8 +403,6 @@ tsNext:
   call here      ; The address it starts
                  ; at.
   ld (STA),de
-  ld hl,0        ; No name defined yet.
-  ld (DEFR),hl
   ld hl,FLDBUF
   ld (FLDP),hl
   pop de
@@ -562,18 +563,18 @@ tsEnd0:
   push hl        ; Its bytes.
   call tsChk
   ld a,(STKIND)
-  ld b,a
-  ld hl,(DEFR)
-  ld a,h
-  or l
+  ld c,a         ; C is the kind.
+  ld de,(DEFR)   ; DE is the record.
+  ld a,d
+  or e
+  ld a,c
   jr z,.nodef
-  set 5,b
+  or $20         ; It defines a name.
 
 .nodef:
-  ld a,b
   call hdByte
   pop hl
-  ld a,(STKIND)  ; A label's record
+  ld a,c         ; A label's record
                  ; places nothing.
   cp 11
   jr nz,.count
@@ -581,7 +582,7 @@ tsEnd0:
 
 .count:
   call hdCount
-  ld hl,(DEFR)
+  ex de,hl
   ld a,h
   or l
   jr z,.emit
@@ -613,15 +614,11 @@ tsEnd0:
 .label:
   ld a,'L'       ; Address and name ID.
   call splPut
-  ld de,(STA)
-  ld a,e
-  call splPut
-  ld a,d
-  call splPut
-  ld a,l
-  call splPut
-  ld a,h
-  call splPut
+  ex de,hl
+  ld hl,(STA)
+  call splWord
+  ex de,hl
+  call splWord
   ld hl,(NLAB)
   inc hl
   ld (NLAB),hl
@@ -678,19 +675,15 @@ tsChk:
   jp spl16
 
 ; fileNo gives A the number of the file
-; being read.
+; being read, and HL its place in FSTK,
+; which lies within a page.
 
 fileNo:
-  push hl
-  push de
   ld a,(DEPTH)
-  ld e,a
-  ld d,0
-  ld hl,FSTK
-  add hl,de
+  add a,LOW(FSTK)
+  ld l,a
+  ld h,HIGH(FSTK)
   ld a,(hl)
-  pop de
-  pop hl
   ret
 
 ; maskOf gives A the case of the B
@@ -822,7 +815,7 @@ tsLineE:
   ld a,(PCTL)    ; A line kept whole is
                  ; written.
   or a
-  jp nz,.out
+  jr nz,.out
   ld a,(hl)
   cp ';'
   jr z,.cmt
@@ -846,7 +839,6 @@ tsLineE:
                  ; text's.
   or a
   sbc hl,de
-  add hl,de
   jr z,.out
   ld a,(LBLANK)  ; A run of blanks is
                  ; one.
@@ -862,7 +854,10 @@ tsLineE:
 .code:
   xor a
   ld (LBLANK),a
-  jr .out
+
+.out:
+  pop hl
+  ret
 
 .cmt:
   xor a
@@ -870,49 +865,34 @@ tsLineE:
   ld a,(LINEF)
   and 1
   jr z,.line
-  push hl        ; A trailing comment:
+  ld hl,(LINEB)  ; A trailing comment:
                  ; one right of the
                  ; code's start goes on
                  ; it.
-  ld hl,(LINEB)
   call colOf
-  inc a
   ld (UNDER),a
-  pop hl
   ld c,$FF
   ld a,15
-  call tsCmt
-  jr .out
+  pop hl
+  jr tsCmt
 
 .line:
-  call colOf     ; A comment line: does
-                 ; it go on the one
+  call colOf     ; Does this comment
+                 ; line go on the one
                  ; before?
-  ld c,0
-  or a
-  jr z,.place
   ld b,a
   ld a,(UNDER)
-  cp $FF
-  jr z,.place
-  ld e,a
-  ld a,b
-  cp e
-  jr c,.place
-  inc c
-  jr .write
-
-.place:
+  cp b           ; Carry: it is right of
+                 ; the code.
+  ld c,1
+  jr c,.write
+  dec c
   ld a,$FF
   ld (UNDER),a
 
 .write:
   ld a,14
-  call tsCmt
-
-.out:
   pop hl
-  ret
 
 ; tsCmt writes a comment record of kind
 ; A, with a place byte C unless FFh, its
@@ -1054,22 +1034,15 @@ tsIncQ:
   cp b
   ret z
 
-; tsInc writes the include's record once
-; its file is open. Keeps HL.
+; The file is open: number it.
 
-tsInc:
   push hl
+  call fileNo    ; Its place in FSTK.
   ld a,(FILEN)
+  ld (hl),a
   ld (FLDBUF),a
-  ld b,a
   inc a
   ld (FILEN),a
-  ld a,(DEPTH)
-  ld e,a
-  ld d,0
-  ld hl,FSTK
-  add hl,de
-  ld (hl),b
   call tsIncR
   pop hl
   ret

@@ -592,17 +592,9 @@ C_BIT     EQU   26
 
 C_RST     EQU   27
 
-; IM 0.
+; An interrupt mode.
 
-C_IM0     EQU   28
-
-; IM 1.
-
-C_IM1     EQU   29
-
-; IM 2.
-
-C_IM2     EQU   30
+C_IM      EQU   28
 
 ; The symbol file's record: CP/M's
 ; own buffer.
@@ -625,9 +617,11 @@ DEPLEN    EQU   9
 
 HASHMSK   EQU   127
 
-; The operand words.
+; The operand words, of one letter and
+; of two.
 
-WORDCNT   EQU   23
+WORD1CNT  EQU   12
+WORD2CNT  EQU   11
 
 ; Program file field forms.
 

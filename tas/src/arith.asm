@@ -410,7 +410,7 @@ signV:
   ret p
   ld hl,VR       ; Negate the result in
                  ; place.
-  jp neg3
+  jr neg3
 
 ; opDiv gives the quotient, signed by
 ; both operands.

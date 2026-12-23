@@ -63,7 +63,7 @@ alloc:
   inc a          ; roomQ holds the rest
                  ; back.
   cp h
-  jp nc,FULLAL   ; The window's hook
+  jp nc,slide    ; The window's hook
                  ; keeps HL, so alloc
                  ; returns.
   ret
@@ -181,13 +181,6 @@ lookP:
 .link:
   ld (PRIVH),hl  ; This block is the new
                  ; head.
-
-; The record stays undefined until
-; define stores its value.
-
-  ld de,(PUNDEF)
-  inc de
-  ld (PUNDEF),de
 
 ; recFill sets flags C, an empty chain
 ; and the name from NAMBUF in record HL.
@@ -322,9 +315,7 @@ nameCmp:
 ; value DE, top byte C, and patches
 ; every field waiting on it. B is the
 ; kind, with bit 7 set for a label.
-; Defining a name twice is an error. A
-; private definition decrements
-; PUNDEF, the undefined-private count.
+; Defining a name twice is an error.
 
 define:
   ld (DEFV),de   ; patch reads these for
@@ -345,19 +336,6 @@ define:
   bit 7,a
   jp nz,erDup    ; A symbol has one
                  ; definition.
-  bit 3,a        ; Bit 3 of a new record
-                 ; marks a private.
-  jr z,.global
-
-; PUNDEF counts a scope's
-; undefined privates.
-
-  ld de,(PUNDEF)
-  dec de
-  ld (PUNDEF),de
-
-.global:
-
 ; From here bit 3 will mean a label.
 
   and ~FLPRIV&255
@@ -503,6 +481,7 @@ patch:
                  ; the field's kind.
   ld a,(ix+PKIND)
   and $7F        ; Less the short mark.
+  ld c,a
   jp markF       ; markF does nothing
                  ; unless in a driver.
 
@@ -689,11 +668,9 @@ pendV:
 ; free pool.
 
 closeSc:
-  ld hl,(PUNDEF)
-  ld a,h
-  or l           ; Any undefined in this
+  call privUnd   ; Any undefined in this
                  ; scope?
-  jp nz,erPriv
+  jp nc,erPriv
   call tsScope   ; Its privates go to
                  ; the spool.
   ld hl,(PRIVH)
@@ -718,6 +695,23 @@ closeSc:
                  ; now.
   ret
 
+; privUnd looks for an undefined name in
+; the private scope. NC with HL at the
+; newest one, or carry if there is none.
+
+privUnd:
+  ld hl,PRIVH
+
+.next:
+  call nextHL
+  scf
+  ret z
+  call recFlag
+  add a,a        ; Bit 7, defined, goes
+                 ; to carry.
+  jr c,.next
+  ret
+
 ; nextHL follows a link word at HL into
 ; HL and sets Z when it is zero.
 
@@ -736,23 +730,10 @@ nextHL:
 ; otherwise the output is written.
 
 finish:
-  ld hl,(PUNDEF)
-  ld a,h
-  or l           ; Any private undefined
+  call privUnd   ; Any private undefined
                  ; at the end?
-  jr z,.global
-  ld hl,(PRIVH)
-
-.pw:
-  call recFlag   ; PUNDEF says there is
-                 ; one: find it.
-  bit 7,a
-  jr z,erUndef   ; Report this one at
-                 ; its first reference.
-  call nextHL    ; On along the list.
-  jr .pw
-
-.global:
+  jr nc,erUndef  ; Report it at its
+                 ; first reference.
   ld hl,0        ; No undefined record
                  ; found yet.
 

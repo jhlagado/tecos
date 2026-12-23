@@ -176,34 +176,24 @@ hxWrite:
   ld a,(HXSUM)
   neg
   call hxByte
-  ld a,13
-  call dbgPut
-  ld a,10
-  call dbgPut
+  ld hl,$0A0D    ; CR, then LF.
+  call dbgWord
   pop bc
   call .adv
   jp .next
 
 .eof:
   ld hl,HXEOF
+  ld b,13
 
 .text:
   ld a,(hl)
-  or a
-  jr z,.pad
   call dbgPut
   inc hl
-  jr .text
-
-.pad:
-  ld a,(DBGP)
-  cp LOW(HXOUT)
-  jr z,.close
-  ld a,$1A
-  call dbgPut
-  jr .pad
-
-.close:
+  djnz .text
+  ld a,$1A       ; ^Z to the record's
+                 ; end.
+  call dbgPadA
   call closeTmp
   ld c,FBCLOSE
   call hxBdos
@@ -268,9 +258,7 @@ hxGet:
   ld de,HXFCB
   ld c,FBRAND
   call BDOS
-  or a
-  jp nz,erDisk
-
+  call okStat
   pop af
 
 .cached:
@@ -313,4 +301,4 @@ hexDigit:
   ret
 
 HXWORK:   DB    "$$H"
-HXEOF:    DB    ":00000001FF",13,10,0
+HXEOF:    DB    ":00000001FF",13,10

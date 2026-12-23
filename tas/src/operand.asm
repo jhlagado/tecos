@@ -280,15 +280,14 @@ word:
   ld e,(hl)      ; The second byte.
   ld a,(de)
   ld c,a
-  or a           ; C is 0 for a
-                 ; one-character name.
-  jr z,.look     ; Z: one character.
+  or a
+  jr z,.one      ; Z: one character.
   inc hl
   ld e,(hl)
   ld a,(de)      ; Its class: 0 for no
                  ; name character.
   or a
-  jr z,.look     ; Z: two characters.
+  jr z,.two      ; Z: two characters.
   push hl        ; Three characters:
                  ; only an index half.
   inc hl
@@ -330,59 +329,59 @@ word:
                  ; word was found.
   ret
 
-.no2:
-  dec hl         ; HL was left at the
-                 ; third character.
-  dec hl
-  or 1           ; NZ tells the caller
-                 ; no word is here.
-  ret
+.two:
+  push hl        ; HL past the word.
+  ld hl,Word2
+  ld e,WORD2CNT  ; E counts the entries.
 
-.look:
-  push hl        ; Compare against each
-                 ; word in WordTab.
-  ld hl,WordTab  ; The first entry.
-  ld e,WORDCNT   ; E counts down the
-                 ; entries.
-
-.next:
+.next2:
   ld a,(hl)
-  inc hl         ; Second character
-                 ; next.
-  cp b           ; Three bytes an entry:
-                 ; two characters,
-                 ; value.
+  inc hl
+  cp b
   jr nz,.skip
-  ld a,(hl)
-  cp c           ; The second must match
+  ld a,(hl)      ; The second must match
                  ; too.
-  jr z,.found
+  cp c
+  jr z,.found2
 
 .skip:
   inc hl         ; Past the second and
                  ; its value.
   inc hl
   dec e
-  jr nz,.next    ; Every entry of the
-                 ; table is tried.
-  pop hl         ; Not a word: HL goes
-                 ; back to its start.
-  dec hl         ; One byte back for one
-                 ; character.
-  ld a,c
-  or a
-  jr z,.nw
-  dec hl         ; Two back for two.
+  jr nz,.next2
+  pop hl
 
-.nw:
+.no2:
+  dec hl         ; Back to the word's
+                 ; start.
+
+.no1:
+  dec hl
   or 1           ; NZ tells the caller
                  ; no word is here.
   ret
 
-.found:
+.one:
+  push hl
+  ld hl,Word1
+  ld a,b
+  ld b,WORD1CNT
+
+.next1:
+  cp (hl)
+  inc hl         ; Z is kept.
+  jr z,.found
   inc hl
-  ld a,(hl)      ; The value goes in the
-                 ; record.
+  djnz .next1
+  pop hl
+  jr .no1
+
+.found2:
+  inc hl
+
+.found:
+  ld a,(hl)      ; The word's value.
   pop hl         ; HL past the word.
   cp a           ; Z tells the caller a
                  ; word was found.

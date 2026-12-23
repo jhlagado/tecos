@@ -7,19 +7,17 @@
 ; are written after the image.
 
 ; markF applies the relocation rules to
-; one field. Takes A the field's kind, B
+; one field. Takes C the field's kind, B
 ; its value's kind, DE the field in
 ; memory. Outside a driver it does
 ; nothing. In one it lists a byte to
 ; relocate, or rejects the value.
 
 markF:
-  ld c,a         ; C holds the field
-                 ; kind.
   ld a,(DRVMODE)
   or a
   ret z
-  ld a,c         ; The field kind again.
+  ld a,c         ; The field kind.
   ld hl,MARKT-1  ; MARKT is indexed from
                  ; field kind 1.
   add a,l        ; Add it to the table's
@@ -140,11 +138,8 @@ drvFin:
   sbc hl,de      ; DELTA must be its
                  ; value for 0100h.
   jp nz,erBase
-  ld hl,(PTR)
-  ld de,IMAGE    ; IMAGE: nothing has
-                 ; slid in a driver.
-  or a
-  sbc hl,de
+  call lenOf     ; Nothing has slid in a
+                 ; driver.
   ld (DRVN),hl   ; Everything so far is
                  ; the image, until
                  ; DEPS.

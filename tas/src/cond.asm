@@ -32,11 +32,13 @@ PpWords:
   ISTR "INCLUDE"
   DB 0
 
-; wordNo finds NAMBUF among the bit-7
-; terminated words at DE. Returns A its
-; number from 1, or 0. Keeps HL.
+; wordNo reads the word at HL. Returns A
+; its number in PpWords from 1, or 0,
+; and HL past it.
 
 wordNo:
+  call getName
+  ld de,PpWords
   push hl
   ld c,0         ; Numbered from 1.
 
@@ -156,23 +158,11 @@ skip:
   ld (IFSKIP),a
 
 .line:
-  ld a,h         ; A line late in the
-                 ; window moves it on.
-  cp WNLIMH      ; The same test as
-                 ; newLine's.
-  push bc        ; C survives refill on
-                 ; the stack.
-  call nc,refill
+  push bc        ; C is kept over
+                 ; lineIn.
+  call lineIn
   pop bc
-  ld (LINEP),hl
   call tsVerb    ; Kept as it is.
-
-; Lines still count, for later errors.
-
-  ld de,(LINENO)
-  inc de         ; LINENO counts this
-                 ; skipped line.
-  ld (LINENO),de
   call skipB
   ld (ERRP),hl   ; Errors point at this
                  ; line's first word.
@@ -185,8 +175,6 @@ skip:
                  ; or ends this branch.
   inc hl
   push bc
-  call getName   ; Its word, for wordNo.
-  ld de,PpWords
   call wordNo    ; The word's number, or
                  ; 0.
   pop bc
@@ -204,7 +192,7 @@ skip:
   ld a,(IFSKIP)  ; At depth 0 %ENDIF
                  ; ends the skip.
   or a
-  jr z,.endif
+  jr z,closeIf
   dec a          ; A nested %ENDIF.
   ld (IFSKIP),a
   jr .pass
@@ -234,9 +222,6 @@ skip:
   ld (IFMASK),a
   jp oneEnd      ; The next line runs as
                  ; ordinary source.
-
-.endif:
-  jr closeIf
 
 .pass:
   push bc

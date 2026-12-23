@@ -31,17 +31,6 @@ tsOff:
   pop af
   ret
 
-; tsItB writes a DB item's field, a
-; byte; tsItW a DW item's, a word. Both
-; keep BC, DE and HL.
-
-tsItB:
-  ld a,3
-  jr tsItem
-
-tsItW:
-  ld a,1
-
 ; tsItem writes a DB or DW item's field,
 ; of kind A. Keeps all registers.
 
@@ -374,7 +363,7 @@ fdExpr:
 .next:
   call skipB
   or a
-  jp z,.done
+  jr z,.done
   ld b,h
   ld c,l
   inc hl
@@ -435,17 +424,7 @@ fdExpr:
   jr .plain
 
 .name:
-  ld d,HIGH(CLS)
-
-.run:
-  ld e,(hl)
-  ld a,(de)
-  or a
-  jr z,.end
-  inc hl
-  jr .run
-
-.end:
+  call skipNm
   call fnQ
   ld d,$DF       ; Uppercase functions.
   jr z,.copy
@@ -464,7 +443,7 @@ fdExpr:
   ld a,b
   cp h
   jr nz,.copy
-  jp .next
+  jr .next
 
 .done:
   pop de         ; Reserved count.
@@ -938,9 +917,8 @@ binClr:
 ; closes it.
 
 splEnd:
-  ld hl,(SPLP)
-  ld a,l
-  cp LOW(SPLBUF)
+  ld a,(SPLP)
+  or a
   call nz,splWr
   ld de,SPLFCB
   ld c,FBCLOSE
@@ -956,8 +934,8 @@ splCopy:
   ld de,SPLFCB
   ld c,FBOPEN
   call bdosOk
-  ld hl,SPLBUF+128  ; Nothing read yet.
-  ld (SPLP),hl
+  ld a,128       ; Nothing read yet.
+  ld (SPLP),a
   ld hl,(PBASE)
   ld de,(NCHK)
   add hl,de
@@ -999,9 +977,8 @@ splCopy:
 splGet:
   push hl
   ld hl,(SPLP)
-  ld a,l
-  cp LOW(SPLBUF+128)
-  jr nz,.have
+  bit 7,l        ; Set at the end.
+  jr z,.have
   push de
   push bc
   ld c,FBREAD

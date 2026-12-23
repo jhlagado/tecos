@@ -74,28 +74,9 @@ slide:
 ; they leave.
 
   ld de,IMAGE
-  push bc
   call sumImg
-  pop bc
-
-; Write from the window's start.
-
-  ld de,IMAGE
-
-.rec:
-  call wRec      ; wRec keeps BC and DE.
-  ld hl,RECLEN
-  add hl,de      ; DE moves up a record.
-  ex de,hl
-  ld hl,0-RECLEN
-  add hl,bc      ; BC comes down a
-                 ; record.
-  ld b,h
-  ld c,l
-  ld a,b
-  or c           ; Done when no bytes
-                 ; remain.
-  jr nz,.rec
+  ex de,hl       ; HL is their end.
+  call wSpan
   ld hl,(PTR)    ; DE starts the tail.
   or a           ; Bytes from there to
                  ; the cursor.
@@ -142,11 +123,6 @@ slide:
                  ; have passed FFFFh.
   pop hl
   ret
-
-; alloc's way out: slide keeps the block
-; in HL.
-
-FULLAL    EQU   slide
 
 ; orgOf gives HL the window's first
 ; address: IMAGE less DELTA. Changes
@@ -220,6 +196,10 @@ wBdos:
 
 bdosOk:
   call BDOS
+
+; okDisk checks such an answer in A.
+
+okDisk:
   inc a
   jp z,erDisk
   ret
@@ -246,27 +226,43 @@ wRw:
   call wBdos     ; Function C on the
                  ; work file.
   pop de
+
+; okStat checks a record's status in A:
+; anything but zero is a disk error.
+
+okStat:
   or a           ; A BDOS status of zero
                  ; means it worked.
   ret z
   jp erDisk
 
-; wRec writes the record at DE as the
-; file's next. Keeps BC and DE.
+; wSpan writes the records from the
+; image's start up to HL as the file's
+; next. Returns DE at their end.
 
-wRec:
-  push bc
+wSpan:
+  ld de,IMAGE
+
+.rec:
+  push hl
+  or a
+  sbc hl,de
+  pop hl
+  ret z          ; All gone.
+  push hl
   ld hl,(WRECN)  ; The next record
                  ; number.
   ld c,FBRANW    ; Written at its place,
                  ; not after the last.
-  call wRw
+  call wRw       ; Keeps DE.
   ld hl,(WRECN)
-  inc hl         ; One more record has
-                 ; gone.
+  inc hl         ; One more has gone.
   ld (WRECN),hl
-  pop bc
-  ret
+  ld hl,RECLEN
+  add hl,de
+  ex de,hl
+  pop hl
+  jr .rec
 
 ; pendH turns a field's memory place
 ; into an address, which a slide cannot
@@ -393,21 +389,17 @@ wFar:
 
 .wr:
   push bc        ; Keep cross flag.
-  ld hl,(WFARREC)
-  ld de,(PTR)    ; Write the record
-  ld c,FBRANW    ; back from memory.
-  call wRw
+  call wRecWr    ; The record goes back.
   pop bc
   dec c          ; Word crossing into
   ret nz         ; the next record?
 
-; wCross finishes a word across two
+; Finish a word across two
 ; records, with its high byte just past
 ; the record in memory. The next record
 ; is in the file, or is the
 ; window's first.
 
-wCross:
   ld hl,(PTR)
   ld de,RECLEN
   add hl,de      ; Just past the record
@@ -429,10 +421,9 @@ wCross:
                  ; file.
   jr c,wcFile
 
-; wcBase: the high byte is the window's
-; first, still in memory.
+; The high byte is the window's first,
+; still in memory.
 
-wcBase:
   pop af
 
 ; The window starts with that record.
@@ -452,12 +443,22 @@ wcFile:
                  ; byte.
   ex de,hl       ; It joins the sum too.
   call sumAt
-  ex de,hl
 
-; Then write it back.
+; wRecWr writes record WFARREC from the
+; free memory above the cursor. wRecRd
+; reads it there. Each returns DE at it.
 
-  ld hl,(WFARREC)
+wRecWr:
   ld c,FBRANW
+
+; LD DE,nn: passes over wRecRd's load.
+
+  DB $11
+
+wRecRd:
+  ld c,FBRAND    ; Read by number.
+  ld hl,(WFARREC)
+  ld de,(PTR)
   jp wRw
 
 ; Divide a byte offset by 128. The
@@ -470,18 +471,6 @@ recOf:
   rla
   ld h,a
   ret
-
-; wRecRd reads record WFARREC to the
-; cursor. Returns DE at it.
-
-wRecRd:
-  ld hl,(WFARREC)
-  ld de,(PTR)    ; Reads into the free
-                 ; memory above the
-                 ; cursor.
-  ld c,FBRAND    ; Function 33: read by
-                 ; number.
-  jp wRw
 
 ; fullFil continues a DS or gap of BC
 ; bytes that would pass the room left:
@@ -612,24 +601,8 @@ outTail:
   jr .pad
 
 .go:
-  ld (PTR),hl
-
-; Records from the window's start.
-
-  ld de,IMAGE
-
-.rec:
-  ld hl,(PTR)
-  or a
-  sbc hl,de
-  jp z,outClose  ; All gone: go and
-                 ; close the file.
-  call wRec      ; wRec keeps DE.
-  ld hl,RECLEN
-  add hl,de      ; On to the next 128
-                 ; bytes.
-  ex de,hl
-  jr .rec
+  call wSpan     ; HL is the end.
+  jp outClose
 
 ; errExit ends a failed build: no work
 ; file stays behind.

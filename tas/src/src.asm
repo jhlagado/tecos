@@ -67,12 +67,12 @@ fillW:
                  ; frame's FCB.
   call BDOS
   pop de
-  cp 1           ; 1 is the end of the
+  dec a          ; 1 is the end of the
                  ; file. Any other
                  ; non-zero is a read
-                 ; error, not an end.
+                 ; error.
   jr z,.eof
-  or a
+  inc a
   jp nz,erRead
   call spinStep  ; One tick per source
                  ; record read.
@@ -461,8 +461,9 @@ fileEnd:
   ld de,33       ; Random record field
   add hl,de      ; of the parent's FCB.
   push hl
-  ld de,FRECS-33
-  add hl,de
+  inc hl         ; To FRECS, 36.
+  inc hl
+  inc hl
   ld de,RECS
   ld bc,FRAMESZ-FRECS
   ldir           ; Restore the complete

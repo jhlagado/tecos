@@ -85,18 +85,14 @@ newWork:
                  ; would block the make.
   call tMake     ; A fresh, empty work
                  ; file.
-  inc a          ; FFh: no directory
+  jp okDisk      ; FFh: no directory
                  ; entry free.
-  jp z,erDisk
-  ret
 
 ; Close the current work file.
 
 closeTmp:
   call tbd0
-  inc a
-  jp z,erDisk
-  ret
+  jp okDisk
 
 ; outClose closes the work file and
 ; clears TED.ERR, then moves the old
@@ -397,10 +393,6 @@ tRen:
 tbd0:
   ld c,FBCLOSE
 
-; tbd calls the BDOS on the work
-; file's FCB.
-
-tbd:
   ld de,TMPFCB
   jp wBdos       ; From a slide, IX and
                  ; IY are in use.

@@ -167,19 +167,11 @@ MNLI:
 
   DB $64,$00,$03
   ISTR "M"       ; IM.
-  DB 3           ; 3 forms.
+  DB 1           ; 1 form.
 
-; IM 0
+; IM m
 
-  DB $1C,$80,$46
-
-; IM 1
-
-  DB $1D,$80,$56
-
-; IM 2
-
-  DB $1E,$80,$5E
+  DB $5C,$80,$46
   ISTR "N"       ; IN.
   DB 2           ; 2 forms.
 
@@ -559,98 +551,35 @@ ClsTab:
   DB K_I,$FF     ; C_I
   DB K_R,$FF     ; C_R
 
-; Operand words, likeliest first: two
-; characters, 0 if one, and the value
-; that oper takes apart, kind in the
-; high half.
+; Operand words, likeliest first: one
+; letter, then its value, which oper
+; takes apart, kind in the high half.
 
-WordTab:
+Word1:
+  DB 'A',K_R8*16+7
+  DB 'B',K_R8*16+0
+  DB 'C',W_C
+  DB 'D',K_R8*16+2
+  DB 'E',K_R8*16+3
+  DB 'H',K_R8*16+4
+  DB 'L',K_R8*16+5
+  DB 'Z',K_CC*16+1
+  DB 'I',K_I*16
+  DB 'R',K_R*16
+  DB 'M',K_CC*16+7
+  DB 'P',K_CC*16+6
 
-; The word A.
+; The words of two letters.
 
-  DB 'A',0,K_R8*16+7
-
-; The word HL.
-
+Word2:
   DB 'H','L',W_HL
-
-; The word DE.
-
   DB 'D','E',W_DE
-
-; The word B.
-
-  DB 'B',0,K_R8*16+0
-  DB 'C',0,W_C   ; The word C.
-
-; The word BC.
-
   DB 'B','C',W_BC
-
-; The word D.
-
-  DB 'D',0,K_R8*16+2
-
-; The word E.
-
-  DB 'E',0,K_R8*16+3
-
-; The word H.
-
-  DB 'H',0,K_R8*16+4
-
-; The word L.
-
-  DB 'L',0,K_R8*16+5
-
-; The word NZ.
-
   DB 'N','Z',$50
-
-; The word Z.
-
-  DB 'Z',0,K_CC*16+1
-
-; The word NC.
-
   DB 'N','C',$52
-
-; The word IX.
-
   DB 'I','X',W_IX
-
-; The word IY.
-
   DB 'I','Y',W_IY
-
-; The word SP.
-
   DB 'S','P',W_SP
-
-; The word AF.
-
   DB 'A','F',K_AF*16
-
-; The word I.
-
-  DB 'I',0,K_I*16
-
-; The word R.
-
-  DB 'R',0,K_R*16
-
-; The word M.
-
-  DB 'M',0,K_CC*16+7
-
-; The word P.
-
-  DB 'P',0,K_CC*16+6
-
-; The word PO.
-
   DB 'P','O',$54
-
-; The word PE.
-
   DB 'P','E',$55

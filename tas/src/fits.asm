@@ -336,19 +336,18 @@ fitRst:
   rrca
   ret
 
-; fitIm accepts the one value each IM
-; form takes, C_IM0 to C_IM2: A arrives
-; as the class number less C_HL.
+; fitIm accepts a mode, 0 to 2. Its code
+; is 0, 2 or 3.
 
 fitIm:
-  sub C_IM0-C_HL    ; The mode, 0 to 2.
-  ld e,a
   call knownN
-  ret c          ; Carry came back: this
-                 ; form cannot apply.
-  sub e          ; Fits, and nothing to
-  ret z          ; place.
-  jr fitNo
+  ret c          ; Not a known byte.
+  cp 3
+  jr nc,fitNo
+  or a
+  ret z
+  inc a
+  ret
 
 ; Test offsets in order from C_HL.
 
@@ -366,6 +365,4 @@ FitTab:
   DB fitNn-fitHl
   DB fitBit-fitHl
   DB fitRst-fitHl
-  DB fitIm-fitHl
-  DB fitIm-fitHl
   DB fitIm-fitHl

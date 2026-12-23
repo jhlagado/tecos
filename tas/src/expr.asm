@@ -372,6 +372,68 @@ unKind:
                  ; will refuse if used.
   ret
 
+; bracket reads an expression in
+; brackets, HL at the opening one.
+
+bracket:
+  call capText
+  inc hl         ; HL moves inside the
+                 ; bracket.
+  call eval0
+
+; closeP requires a closing bracket,
+; then passes it.
+
+closeP:
+  call skipB
+  cp ')'
+  jp nz,erExpr   ; A missing bracket
+                 ; fails here.
+  inc hl
+  ret
+
+; privVal reads a private name, HL at
+; its period.
+
+privVal:
+  call getPriv
+  jr symVal
+
+; dollar reads $ alone, the cursor, or a
+; hexadecimal number.
+
+dollar:
+  inc hl         ; Past the $.
+
+; Is a name's character next?
+
+  ld d,HIGH(CLS)
+  ld e,(hl)
+  ld a,(de)
+  or a
+  jr nz,prefixed    ; A name byte: $ is
+                    ; a hex prefix.
+  call capText
+  call here      ; $ is relocatable.
+
+; B of VK_REL, C of 0.
+
+  ld bc,VK_REL*256
+  ret
+
+; binary reads a number after %.
+
+binary:
+  inc hl
+  ld a,(hl)
+  and $FE
+  cp '0'
+  jp nz,erExpr
+
+prefixed:
+  dec hl         ; Include the prefix.
+  jp number
+
 ; primary reads one value, A its first
 ; byte: brackets, here or hexadecimal,
 ; binary, a character, a private name, a
@@ -383,20 +445,20 @@ primary:
   cp '('         ; Each form has a
                  ; branch of its own
                  ; below.
-  jp z,.paren    ; Brackets, then the
+  jr z,bracket   ; Brackets, then the
                  ; literals by first
                  ; byte.
   cp '$'
-  jp z,.dollar
+  jr z,dollar
   cp '%'
-  jp z,.binary   ; Binary, with a
+  jr z,binary    ; Binary, with a
                  ; leading %.
   cp $27         ; The apostrophe, as a
                  ; number.
   jp z,charLit
   cp '.'         ; A period: a private
                  ; name, with its dot.
-  jp z,.priv
+  jr z,privVal
 
 ; Class 0 cannot start a value.
 
@@ -413,7 +475,87 @@ primary:
   ld bc,(NAMEAT)
   call fnQ       ; LOW or HIGH with a
                  ; following bracket.
-  jp nz,symVal
+  jr z,fnVal
+
+; symVal returns the value of the name
+; in NAMBUF. A defined symbol gives its
+; value, kind and sign; an undefined one
+; becomes the expression's forward
+; symbol, of which there can be only
+; one. Keeps HL.
+
+symVal:
+  push hl
+  call lookup    ; Makes the record at
+                 ; first mention.
+  ld (TSYM),hl   ; Keep this lookup.
+  ld de,(NAMEAT)
+  ld (TREF),de
+  push af
+  call capName
+  pop af
+  bit 7,a        ; Bit 7 of the flags:
+                 ; defined.
+  jr z,.fwd
+  ld c,a         ; Keep the flags for
+                 ; the sign below.
+  inc hl
+  inc hl
+  ld e,(hl)      ; The value word, low
+                 ; then high.
+  inc hl
+  ld d,(hl)
+  rrca           ; Kind is in bits 4 and
+                 ; 5 of the flags.
+  rrca
+  rrca
+  rrca
+  and 3
+  ld b,a         ; B takes the two kind
+                 ; bits.
+  ld a,c         ; The sign last, for
+                 ; the Z flag it leaves.
+  and FLNEG      ; A negative equate
+                 ; gets a top byte of
+                 ; FFh.
+  ld c,0
+  pop hl         ; POP keeps Z for the
+                 ; conditional return.
+  ret z
+  dec c          ; C goes from 0 to FFh.
+  ret
+
+.fwd:
+  ld a,(FSYM+1)  ; Two forward symbols
+                 ; can never combine.
+  or a
+  jp nz,erFwd
+  ld (FSYM),hl   ; Record the forward
+                 ; symbol for this
+                 ; expression.
+  ld hl,(ERRP)   ; The column travels to
+                 ; the pending entry.
+  ld de,(LINEP)
+  or a
+  sbc hl,de      ; HL is the offset
+                 ; within the line.
+  inc l
+  ld a,l         ; The column, from one,
+                 ; in a byte.
+  ld (FCOL),a
+  ld de,0        ; The value so far is
+                 ; an addend of zero.
+
+; B of VK_FWD, C of 0.
+
+  ld bc,VK_FWD*256
+  pop hl
+  ret
+
+; fnVal reads LOW or HIGH of a bracket,
+; HL after the word.
+
+fnVal:
   ld a,(NAMLEN)
   ld b,VK_LOW
   cp 3
@@ -505,142 +647,10 @@ primary:
   ld c,a
   ret
 
-.paren:
-  call capText
-  inc hl         ; HL moves inside the
-                 ; bracket.
-  call eval0
-  jr closeP
-
-.priv:
-  inc hl         ; HL moves to the name
-                 ; itself.
-  call nameQ     ; The name after the
-                 ; period must start
-                 ; well.
-  ld a,1         ; A private name.
-  call getNmA
-  jr symVal
-
-.dollar:
-  inc hl         ; Past the $.
-
-; Is a name's character next?
-
-  ld d,HIGH(CLS)
-  ld e,(hl)
-  ld a,(de)
-  or a
-  jr nz,.hex     ; A name byte: $ is a
-                 ; hex prefix.
-  call capText
-  call here      ; $ is relocatable.
-
-; B of VK_REL, C of 0.
-
-  ld bc,VK_REL*256
-  ret
-
-.binary:
-  inc hl
-  ld a,(hl)
-  and $FE
-  cp '0'
-  jp nz,erExpr
-
-.hex:
-  dec hl         ; Include the prefix.
-  jp number
-
-; closeP requires a closing bracket,
-; then passes it.
-
-closeP:
-  call skipB
-  cp ')'
-  jp nz,erExpr   ; A missing bracket
-                 ; fails here.
-  inc hl
-  ret
 TXTLOW:   DB    "LOW"
 
 TxtHigh:
   DB "HIGH"
-
-; symVal returns the value of the name
-; in NAMBUF. A defined symbol gives its
-; value, kind and sign; an undefined one
-; becomes the expression's forward
-; symbol, of which there can be only
-; one. Keeps HL.
-
-symVal:
-  push hl
-  call lookup    ; Makes the record at
-                 ; first mention.
-  ld (TSYM),hl   ; Keep this lookup.
-  ld de,(NAMEAT)
-  ld (TREF),de
-  push af
-  call capName
-  pop af
-  bit 7,a        ; Bit 7 of the flags:
-                 ; defined.
-  jr z,.fwd
-  ld c,a         ; Keep the flags for
-                 ; the sign below.
-  inc hl
-  inc hl
-  ld e,(hl)      ; The value word, low
-                 ; then high.
-  inc hl
-  ld d,(hl)
-  rrca           ; Kind is in bits 4 and
-                 ; 5 of the flags.
-  rrca
-  rrca
-  rrca
-  and 3
-  ld b,a         ; B takes the two kind
-                 ; bits.
-  ld a,c         ; The sign last, for
-                 ; the Z flag it leaves.
-  and FLNEG      ; A negative equate
-                 ; gets a top byte of
-                 ; FFh.
-  ld c,0
-  pop hl         ; POP keeps Z for the
-                 ; conditional return.
-  ret z
-  dec c          ; C goes from 0 to FFh.
-  ret
-
-.fwd:
-  ld a,(FSYM+1)  ; Two forward symbols
-                 ; can never combine.
-  or a
-  jp nz,erFwd
-  ld (FSYM),hl   ; Record the forward
-                 ; symbol for this
-                 ; expression.
-  ld hl,(ERRP)   ; The column travels to
-                 ; the pending entry.
-  ld de,(LINEP)
-  or a
-  sbc hl,de      ; HL is the offset
-                 ; within the line.
-  inc l
-  ld a,l         ; The column, from one,
-                 ; in a byte.
-  ld (FCOL),a
-  ld de,0        ; The value so far is
-                 ; an addend of zero.
-
-; B of VK_FWD, C of 0.
-
-  ld bc,VK_FWD*256
-  pop hl
-  ret
 
 ; here returns DE, the address of the
 ; cursor: memory less DELTA. Keeps

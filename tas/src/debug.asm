@@ -83,8 +83,7 @@ dbgFlush:
   pop de
   ld c,FBWRITE
   call wBdos
-  or a
-  jp nz,erDisk
+  call okStat
   pop bc         ; The caller's
                  ; registers are
                  ; unchanged.
@@ -176,24 +175,27 @@ sumAt:
   pop hl
   ret
 
-; dbgPad fills the current record
-; with zeros. Returns the next record
-; number in HL.
+; dbgPad fills the current record with
+; zeros, dbgPadA with A. Returns the
+; TBG's next record number in HL.
+; Changes A and C.
 
 dbgPad:
-  ld a,(DBGP)    ; The buffer's start
-                 ; shows it empty.
-  cp DBGBUF&255
-  jr nz,.pad
-  ld hl,(DBRECS)
-  ret
+  xor a
 
-.pad:
-  xor a          ; A zero byte.
-  call dbgPut    ; dbgPut writes the
-                 ; record when it fills.
-  jr dbgPad      ; Until the buffer is
-                 ; empty again.
+dbgPadA:
+  ld c,a
+
+.next:
+  ld hl,(DBRECS)
+  ld a,(DBGP)    ; Both buffers start at
+                 ; a page's middle.
+  cp LOW(DBGBUF)
+  ret z          ; Empty: done.
+  ld a,c
+  call dbgPut    ; Writes the record
+                 ; when it fills.
+  jr .next
 
 ; dbgShip renames the work file to
 ; NAME.TBG once the output is in place.

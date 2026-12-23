@@ -9,8 +9,8 @@
 DIRTAB:   DW    erUnk   ; 0, EQU with no
                         ; name.
   DW doOrg
-  DW doDb
-  DW doDw        ; 3, DW.
+  DW doData      ; 2, DB.
+  DW doData      ; 3, DW.
   DW doDs        ; 4, DS.
   DW doAlign     ; 5, ALIGN.
   DW alone       ; 6, CSTR.
@@ -105,21 +105,6 @@ doDs:
   jr fillD       ; Emit BC copies of the
                  ; low byte.
 
-; gap reserves BC bytes of zeros.
-
-gap:
-  call hxGap
-  xor a          ; Zero is the gap's
-                 ; byte.
-
-; fillD emits BC copies of A at the
-; cursor, then ends the statement.
-
-fillD:
-  ld (FILLB),a
-  ld (SRCP),hl
-  jp fullFil
-
 ; doAlign pads with zeros up to the next
 ; multiple of the boundary. A boundary
 ; must be positive and a driver's must
@@ -138,84 +123,46 @@ doAlign:
   call absQ      ; A kind is refused in
                  ; a driver.
   push hl
-  push de
+  ld (VR),de
   call here      ; The cursor's address,
                  ; in DE.
-  pop bc         ; BC is the boundary.
-  push bc
-  call modu16    ; HL becomes the cursor
-                 ; modulo the boundary.
-  pop bc         ; BC is the boundary
-                 ; again.
-  ld a,h
-  or l
-  jr z,.none     ; Already on a
-                 ; boundary: no padding
-                 ; at all.
-  ex de,hl       ; The padding is the
-                 ; boundary less
-                 ; remainder.
-  ld h,b
-  ld l,c
-  or a
-  sbc hl,de      ; Boundary less
+  ld (VL),de
+  xor a          ; Both are positive in
+                 ; 24 bits.
+  ld (VL+2),a
+  ld (VR+2),a
+  call divide    ; VA is cursor modulo
+                 ; boundary.
+  ld bc,(VA)
+  ld a,b
+  or c
+  jr z,.none     ; On a boundary: no
+                 ; padding.
+  ld hl,(VR)
+  sbc hl,bc      ; Boundary less
                  ; remainder.
   ld b,h
-  ld c,l         ; BC is the padding.
+  ld c,l
 
 .none:
-  ld a,h         ; Zero here only when
-                 ; no padding is needed.
-  or l
-  pop hl         ; HL returns to the
-                 ; source text.
-  jp z,stmtEnd   ; No padding: nothing
-                 ; is emitted.
-  xor a          ; The padding is
-                 ; zeros, and is
-                 ; emitted.
-  call hxGap     ; HEX reserves this
-                 ; implicit padding.
-  jr fillD
+  pop hl         ; On to gap with the
+                 ; padding, perhaps
+                 ; none.
 
-; modu16 sets HL to DE modulo BC, both
-; unsigned, by restoring division.
-; Sixteen rounds shift DE's bits into
-; HL. Changes A and DE; keeps BC.
+; gap reserves BC bytes of zeros.
 
-modu16:
-  ld a,16
-  ld hl,0        ; The remainder starts
-                 ; empty.
+gap:
+  call hxGap
+  xor a          ; Zero is the gap's
+                 ; byte.
 
-.loop:
-  ex de,hl       ; Next dividend bit
-                 ; moves into the
-                 ; remainder.
-  add hl,hl
-  ex de,hl       ; The bit goes out
-                 ; through carry.
-  adc hl,hl      ; Into the remainder.
-  jr c,.sub      ; A remainder past 16
-                 ; bits must exceed BC.
-  or a
-  sbc hl,bc      ; Try subtracting the
-                 ; divisor.
-  jr nc,.next
-  add hl,bc      ; It did not fit: the
-                 ; divisor goes back.
-  jr .next       ; The next round.
+; fillD emits BC copies of A at the
+; cursor, then ends the statement.
 
-.sub:
-  or a
-  sbc hl,bc      ; Subtract: the bit
-                 ; past 16 said it fits.
-
-.next:
-  dec a
-  jr nz,.loop    ; Sixteen rounds of the
-                 ; division.
-  ret
+fillD:
+  ld (FILLB),a
+  ld (SRCP),hl
+  jp fullFil
 
 ; con0 reads a directive's constant: DE
 ; its value, B its kind. conAbs refuses
@@ -246,151 +193,90 @@ absQ:
                  ; kind passes.
   jp erRel       ; Refused in a driver.
 
-; doDb emits a list of bytes and
-; strings. A forward value leaves a zero
-; and a pending reference; a known one
-; gives its low byte. $ moves item
-; by item.
+; doData emits a list of bytes and
+; strings for DB, or of little-endian
+; words for DW: STKIND is 1 or 2. A
+; forward value leaves zeros and a
+; pending reference; a DB value gives
+; its low byte. $ moves item by item.
 
-doDb:
-
-.item:
+doData:
   call roomQ     ; A long line needs
                  ; room item by item.
-  call skipB     ; Each item starts
-                 ; here.
+  call tsOff     ; The item's offset.
+  call skipB
   cp '"'         ; A double quote starts
                  ; a string item.
   jr nz,.value
-  call tsOff
-  xor a          ; Mode 0 is a plain
-                 ; string with no
-                 ; ending.
-  call string
-  call tsStr     ; string emits and
-                 ; leaves HL after the
-                 ; quote.
+  ld a,(STKIND)
+  dec a          ; DW has no strings:
+                 ; expr refuses it.
+  jr nz,.value
+  call string    ; A is 0: a plain
+                 ; string.
+  call tsStr
   jr .more
 
 .value:
-  call waitData  ; Each value occupies
-                 ; one byte.
-  call expr      ; A value item.
-  call tsOff
+  call waitData  ; Waiting labels are
+                 ; data.
+  call expr
   push hl        ; HL is kept while the
                  ; field is made.
-  bit 7,b        ; Bit 7 of the kind: a
-                 ; forward reference.
-  jr nz,.fwd
-  ld a,e
-  ld de,(PTR)    ; The cursor, for the
-                 ; byte.
-  ld (de),a      ; Its low byte goes
-                 ; out, whatever the
-                 ; range.
-  ld a,FK_TRNC
-  call markF     ; Only a non-absolute
-                 ; value takes a mark.
-  jr .next
-
-.fwd:
-  ld de,(PTR)    ; The field waits for
-                 ; the symbol with a
-                 ; zero.
-  xor a
-  ld (de),a      ; Zero until the symbol
-                 ; is defined.
-  ld a,FK_TRNC
-  call pendData
-
-.next:
-  call adv1      ; The cursor passes the
-                 ; byte.
-  call tsItB
-  pop hl         ; The source pointer
-                 ; again.
-
-.more:
-  call skipB     ; The next byte after
-                 ; the item.
-  cp ','         ; A comma means another
-                 ; item must follow.
-  jp nz,stmtEnd  ; No comma: the
-                 ; statement ends.
-  inc hl
-  jr .item
-
-; doDw emits a list of words,
-; little-endian. No strings; a forward
-; value leaves two zero bytes and a
-; pending reference.
-
-doDw:
-  call waitData  ; The waiting labels
-                 ; are data.
-  call roomQ     ; A long line needs
-                 ; room item by item.
-  call expr      ; Each value of the
-                 ; list in turn.
-  call tsOff
-  push hl
-  bit 7,b        ; Bit 7 of the kind: a
-                 ; forward reference.
+  bit 7,b        ; A forward value
+                 ; leaves zeros.
   jr z,.put
-  ld de,0        ; The field waits for
-                 ; the symbol with
-                 ; zeros.
+  ld de,0
 
 .put:
   ld hl,(PTR)
-  ld (hl),e      ; Words are
-                 ; little-endian in the
-                 ; image.
+  push hl        ; The field's start.
+  ld (hl),e      ; Low byte first.
   inc hl
-  ld (hl),d      ; Then high byte.
+  ld c,FK_TRNC
+  ld a,(STKIND)
+  dec a
+  jr z,.size
+  ld (hl),d      ; A word's high byte.
   inc hl
-  ld de,(PTR)    ; The field's start,
-                 ; for a driver's mark.
+  ld c,FK_WORD
+
+.size:
   ld (PTR),hl    ; The cursor moves past
-                 ; both.
-  ld a,FK_WORD
-  bit 7,b
-  jr nz,.fwd
-  call markF     ; Only a non-absolute
-                 ; value takes a mark.
-  jr .next
-
-.fwd:
-  call pendData
-
-.next:
-  call tsItW
+                 ; the field.
+  pop de
+  call dataRef
+  ld a,(STKIND)  ; DB's field is kind 3,
+                 ; DW's is 1.
+  add a,a
+  neg
+  add a,5
+  call tsItem
   pop hl
-  call skipB     ; What follows this
-                 ; value?
-  cp ','
-  jp nz,stmtEnd  ; No comma: the
-                 ; statement ends.
+
+.more:
+  call skipB
+  cp ','         ; A comma means another
+                 ; item.
+  jp nz,stmtEnd
   inc hl
-  jr doDw        ; The comma is passed:
-                 ; the next word
-                 ; follows.
+  jr doData
 
-; pendData queues a pending reference
-; for a data item. Takes A the field's
-; kind if plain, DE the field, B the
-; value's kind, and FSYM, FADD and FCOL
-; from expr.
+; dataRef marks a data field for a
+; driver, or queues its reference. Takes
+; C the field's kind if plain, DE the
+; field, B the value's kind, and FSYM,
+; FADD and FCOL from expr.
 
-pendData:
-  ld c,a
+dataRef:
+  bit 7,b
+  jp z,markF
   call pendK
   ld hl,(FSYM)   ; The symbol the field
                  ; waits on.
-  ld bc,(FADD)   ; Addend into C and
-                 ; column into B
-                 ; together.
-  jp pendH       ; Queues the reference.
+  ld bc,(FADD)   ; Addend into C, column
+                 ; into B.
+  jp pendH
 
 ; CSTR, PSTR and ISTR take one string
 ; on a statement, each with its own
