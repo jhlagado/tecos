@@ -166,7 +166,7 @@ In ROM too:
   as `MON3.SVC`'s does; typed again, it enters the copy that is
   in (`docs/services.md`). `UNLOAD` removes the lowest. A `.DRV` name is no
   longer a service: `NAME.DRV` produces `NAME.DRV?` before loading any COM.
-  A bare name tries COM, then SVC, then CMD, with or without the shell; a
+  A bare name tries COM, SVC, MN3 and then CMD, with or without the shell; a
   script's own lines open no other script. A ROM or shell built-in keeps
   precedence, so a script named `TYPE.CMD` is run only by its full name.
   Explicit extensions select only their stated type.

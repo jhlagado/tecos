@@ -29,8 +29,8 @@ B:GAME
 
 An `.MN3` file is raw code for `4000h`, entered at its first byte. The ROM
 finds it by its bare name when no COM or SVC file has that name, or by
-`NAME.MN3`. It loads it from any drive, calls Activate below and starts it with a MON-3 stack
-at `0880h`. When the program returns or warm boots, Tecos clears `RST 10h` and
+`NAME.MN3`. It loads it from any drive, calls Activate below and starts it
+with a MON-3 stack at `0880h`. When the program returns or warm boots, Tecos clears `RST 10h` and
 keeps MON3 installed for the next run. Programs that need other legacy restart
 handlers may require further support.
 
