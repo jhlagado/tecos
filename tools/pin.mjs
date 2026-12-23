@@ -13,7 +13,7 @@
 // these files still need their own update.
 //
 // Example, after a new BASEC build:
-//   node tools/pin.mjs <basec commit> BASEC.COM BASEC.RTL
+//   node tools/pin.mjs <basec commit> BASE.COM
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
