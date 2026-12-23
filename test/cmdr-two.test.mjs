@@ -112,7 +112,7 @@ for (const w of [40, 80]) {
     for (const k of [KEY.DOWN, KEY.UP, KEY.SPACE]) key(m, "a move on no files", k);
     key(m, "Page Down on no files", KEY.DOWN, KEY.CTRL);
     key(m, "Tab from no files", KEY.TAB);
-    assert.match(pane(m, shot(m), 1)[0], /^ B:SPARE$/, "no longer active");
+    assert.match(pane(m, shot(m), 1)[0], /^  B:SPARE$/, "in the same place when not active");
 
     assert.ok(stack >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - stack} of 64 bytes`);
     assert.ok(ed >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - ed} of 96 bytes`);

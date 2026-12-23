@@ -5,7 +5,8 @@
 // After any other key 20 x 4 cells at its left panel's top hold the LCD's
 // cells as plain characters, over the panel as last drawn or alone in the
 // editor, and the terminal's cursor is the editor's when the editor shows
-// one and is past the last cell otherwise, where the ROM shows none. The LCD of the terminal machine
+// one and is past the last cell otherwise, where the ROM shows none. In Find's
+// field it is past the end of the field's row. The LCD of the terminal machine
 // is never touched, and both stacks stay within their bounds with CONOUT on
 // them. A command run from
 // the command line leaves its output on the screen, and Commander's return
@@ -82,7 +83,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
-      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols] : [c.row, c.col], `${label}: the cursor`);
+      assert.deepEqual(at, c.mode === "off" ? [text ? 3 : lines - 1, cols] : [c.row, c.col], `${label}: the cursor`);
     };
     const both = (label, f) => {
       f(lcd);
@@ -236,9 +237,9 @@ test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrow
 });
 
 // The gate's figures: Tab to B:, Down, then a second Down that moves only
-// the marker, timed from the key to the next wait. The LCD's is within 1 %
-// of 56,217 and the GLCD keeps at least 16,000 bytes of text.
-const LIMIT = { lcd: [55_655, 56_779], glcd: [0, 130_000], vdp: [0, 75_000] };
+// the marker, timed from the key to the next wait. The LCD's is at most 1 %
+// over 45,722 and the GLCD keeps at least 16,000 bytes of text.
+const LIMIT = { lcd: [0, 46_179], glcd: [0, 130_000], vdp: [0, 75_000] };
 
 test("a Down that moves the marker costs at most the gate's limit on each console", () => {
   const figures = tcCard([

@@ -7,7 +7,7 @@
 // picker show their four rows at the top, Help all of its panel's rows, and
 // the panel returns whole when they close, so the partial redraw leaves no stale row. Cycles from a
 // key to the next key wait meet the gate's limits on the GLCD and the VDP,
-// and on the LCD stay within 1 % of main 4a2ed92's own, built and run here.
+// and on the LCD take at most 1 % more than main 4a2ed92's own, built and run here.
 // Both stacks stay within their areas.
 // Emulator evidence.
 
@@ -216,7 +216,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     if (what === "LCD") {
       const want = lcdReference();
       for (const k of Object.keys(want)) {
-        assert.ok(Math.abs(fig[k] - want[k]) <= want[k] / 100, `the LCD's ${k}: ${fig[k]} against ${REF}'s ${want[k]}`);
+        assert.ok(fig[k] <= want[k] * 1.01, `the LCD's ${k}: ${fig[k]} against ${REF}'s ${want[k]}`);
       }
     } else {
       const limit = LIMIT[what.slice(0, 4).trim()];
@@ -251,7 +251,7 @@ for (const [what, opts] of CONSOLES.slice(1, 3)) {
 
 test("CMDR.COM within the gate's size, and the figures", () => {
   const bytes = TC.bytes.length;
-  assert.ok(bytes <= 12_229, `CMDR.COM ${bytes} bytes`);
+  assert.ok(bytes <= 12_221, `CMDR.COM ${bytes} bytes`);
   const cell = (c) => (c === undefined ? "-" : `${c} ${(c / CLOCK * 1000).toFixed(1)}ms`);
   const out = [`CMDR.COM ${bytes} bytes, workspace to ${TC.symbols.WSEND.toString(16)}h`, ["console", "rows", ...KEYS, "text", "stacks"].join(" | ")];
   for (const [what, h, fig, text, sp, ed] of table) out.push([what, h, ...KEYS.map((k) => cell(fig[k])), text, `${sp} ${ed}`].join(" | "));

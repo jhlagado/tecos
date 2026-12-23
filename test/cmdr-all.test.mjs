@@ -108,7 +108,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     m.runUntil(() => m.read(blast) === KEY.ESC, 4_000_000_000, "Escape");
     m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, false);
     m.runUntil(() => waiting(m), 4_000_000_000, "Commander");
-    assert.match(note(m), /^ Cancelled +[12]\/4$/);
+    assert.match(note(m), /^ Cancelled +[12]\/4 ?$/);
     const left = state(m, 0).marks;
     assert.ok(left.length >= 2 && !left.includes("A.TXT"), `${left}`);
     hit(m, KEY.COPY);

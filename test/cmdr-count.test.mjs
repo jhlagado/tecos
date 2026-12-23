@@ -88,6 +88,7 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
   test(`${display}: 512 after the longest label fills the 20 cells and has no closing bracket`, () => {
     const m = start(display, { label: "ABCDEFGHIJK" });
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK0") + i, 0xff);
+    m.write(tcSym("PAN0") + tcSym("PBND"), 0xff); // every row again
     press(m, KEY.DOWN, undefined, waiting);
     if (pair) assert.deepEqual(volumes(m), ["  A:ABCDEFGHIJK (512", "  B:WORK"], "beside the other panel's");
     else assert.deepEqual(volumes(m), ["  A:ABCDEFGHIJK (512"], "no room for the other");

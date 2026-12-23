@@ -1206,8 +1206,25 @@ sizeOf:
 ; CHL in decimal, its last digit in the
 ; cell before DE, which ends at the
 ; first. C and HL end 0. Changes A, B.
+; Below 256, as the last two or three
+; digits always are, the tens are
+; counted off, which is quicker.
 
 putNum:
+  ld a,c
+  or h
+  jr nz,.long
+  ld a,l
+  ld l,$FF
+
+.ten:
+  inc l
+  sub 10
+  jr nc,.ten
+  add a,10+'0'
+  jr .digit
+
+.long:
   xor a          ; the remainder
   ld b,24
 
@@ -1223,6 +1240,8 @@ putNum:
 .next:
   djnz .bit
   add a,'0'
+
+.digit:
   dec de
   ld (de),a
   ld a,h

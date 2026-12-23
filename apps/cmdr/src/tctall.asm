@@ -71,6 +71,18 @@ goPan:
   ret nz
   jp stale       ; one panel's place
 
+; Before each wait for a key: no block.
+; The LCD's goes only if it is on.
+
+rest:
+  rst isTerm
+  jr nz,noMark
+  ld hl,Calls
+  bit 3,(hl)
+  ret z
+  res 3,(hl)
+  jr noMark
+
 ; Work under way: one block flashes in
 ; the last cell of a terminal's bottom
 ; row, which nothing else uses. On the
@@ -96,10 +108,9 @@ march:
   ld e,3         ; CONST shows it
   jr nz,mark
 
-; No block, before each wait for a key.
-; A space written there leaves the
-; terminal's cursor past the edge, where
-; the ROM shows none.
+; No block. A space written there leaves
+; the terminal's cursor past the edge,
+; where the ROM shows none.
 
 noMark:
   ld e,9         ; CONOUT

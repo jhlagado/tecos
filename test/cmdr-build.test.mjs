@@ -10,6 +10,6 @@ import { ROOT } from "./lib/fixtures.mjs";
 // program must be meant: update the hash with it.
 test("CMDR.COM builds to the shipped bytes", async () => {
   const { bytes } = await cmdrProgram(ROOT);
-  assert.equal(bytes.length, 12229);
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), "22e61a77a22406b2468efdf17747782d400905105a1aa350cca35839f7593316");
+  assert.equal(bytes.length, 12221);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), "3d261cfa0c6c1952555aecc486c9eb7c5a4e2bd8497ac80f5071c91412b182e2");
 });
