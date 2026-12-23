@@ -79,7 +79,7 @@ KINFO     EQU   KHELP+8
 KQUIT     EQU   KHELP+9
 KNONE     EQU   $FF
 
-; Notes, ten bytes each in Notes. A
+; Notes, texts in the table Notes. A
 ; panel's state picks one of the first
 ; three for an empty panel. Shown 2
 ; and up shows one on the bottom row.
@@ -1233,22 +1233,11 @@ putNum:
   jr nz,putNum
   ret
 
-; Ten bytes of note A to DE.
+; Note A to DE, whose cells are blank.
 
 note:
-  ld l,a
-  ld h,0
-  ld b,h
-  ld c,l
-  add hl,hl
-  add hl,hl
-  add hl,bc
-  add hl,hl      ; ten bytes each
-  ld bc,Notes
-  add hl,bc
-  ld bc,10
-  ldir
-  ret
+  ld hl,Notes
+  jp textA
 
 ; (Src)'s NAME.EXT to DE.
 
@@ -1450,17 +1439,17 @@ MoveTab:  DB    KUP
   DW noKey
 
 Sig:      DB    "TNA"
-Notes:    DB    "Reading   "
-  DB "No files  "
-  DB "Read error"
-  DB "Unchanged "
-  DB "Cancelled "
-  DB "Not saved "
-  DB "No room   "
-  DB "Not text  "
-  DB "Changed   "
-  DB "No drive  "
-  DB "Not mapped"
+Notes:    DB    "Readin",'g'+80h
+  DB "No file",'s'+80h
+  DB "Read erro",'r'+80h
+  DB "Unchange",'d'+80h
+  DB "Cancelle",'d'+80h
+  DB "Not save",'d'+80h
+  DB "No roo",'m'+80h
+  DB "Not tex",'t'+80h
+  DB "Change",'d'+80h
+  DB "No driv",'e'+80h
+  DB "Not mappe",'d'+80h
 
 %INCLUDE "tccopy.asm"
 

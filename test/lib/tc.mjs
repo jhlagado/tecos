@@ -384,8 +384,13 @@ export function protect(m, d) {
   settle(m);
 }
 
-/** Note K's text in M's image. */
-const notes = (m, k) => String.fromCharCode(...Array.from({ length: 10 }, (_, i) => m.read(tcSym("NOTES") + 10 * k + i))).trim();
+/** Note K's text in M's image: each ends at the byte with bit 7 set. */
+const notes = (m, k) => {
+  let at = tcSym("NOTES"), out = "";
+  for (; k; k -= 1) while (m.read(at++) < 0x80);
+  do out += String.fromCharCode(m.read(at) & 0x7f); while (m.read(at++) < 0x80);
+  return out;
+};
 
 /** A row of the bottom line: a note, then any batch count at the right. */
 export const noteRow = (text, count = "") => ` ${text.padEnd(10)}`.padEnd(20 - count.length) + count;

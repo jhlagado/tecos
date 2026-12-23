@@ -22,15 +22,23 @@
 ; on row 2, and Split name says the
 ; rename stopped part way.
 
-  DB "Many marksSame file "
-  DB "Read-only Exists    "
-  DB "Dir full  Disk full "
-  DB "Write failBad copy  "
-  DB "Split nameSaved     "
-  DB "Copied    Moved     "
-  DB "Deleted   Renamed   "
-  DB "Bad name  Too big   "
-  DB "Panel full"
+  DB "Many mark",'s'+80h
+  DB "Same fil",'e'+80h
+  DB "Read-onl",'y'+80h
+  DB "Exist",'s'+80h
+  DB "Dir ful",'l'+80h
+  DB "Disk ful",'l'+80h
+  DB "Write fai",'l'+80h
+  DB "Bad cop",'y'+80h
+  DB "Split nam",'e'+80h
+  DB "Save",'d'+80h
+  DB "Copie",'d'+80h
+  DB "Move",'d'+80h
+  DB "Delete",'d'+80h
+  DB "Rename",'d'+80h
+  DB "Bad nam",'e'+80h
+  DB "Too bi",'g'+80h
+  DB "Panel ful",'l'+80h
 
 NMANY     EQU   11
 NSAMEF    EQU   12
