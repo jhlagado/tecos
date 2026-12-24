@@ -4,7 +4,7 @@
 ; program never writes in the record.
 ioRecord:
   push bc
-  ld de,Record
+  ld de,(RecAt)
   call ioDma
   pop bc
   call ioFile
@@ -17,10 +17,19 @@ ioDma:
   ld c,26
   jp ioCall
 ioFile:
-  ld de,FileFCB
+  ld de,(FcbAt)
   jp ioCall
+
+; Open the file with the extension at HL,
+; or with ioFind the one that the control
+; block names. Z if there is none.
+ioSeek:
+  call ioTemp
 ioFind:
-  ld hl,FileFCB+12
+  ld hl,(ExtAt)
+  inc hl
+  inc hl
+  inc hl
   ld b,24
   call edZero
   ld c,15
@@ -30,10 +39,9 @@ ioFind:
 ioRead:
   call ioFind
   jp z,ioError
-  ld a,128
-  ld (Offset),a
-  xor a
-  ld (Writing),a
+  ld hl,128      ; no record yet
+ioState:
+  ld (Offset),hl ; and Writing
   ret
 
 ; Write a sibling .~B1 file. Reserve
@@ -41,31 +49,26 @@ ioRead:
 ; new one has been renamed successfully.
 
 ioWrite:
-  ld hl,FileFCB+9
+  ld hl,(ExtAt)
   ld de,DestExt
   ld bc,3
   ldir
   ld hl,Backup
-  call ioTemp
-  call ioFind
+  call ioSeek
   jp nz,ioError
   ld hl,Temp
-  call ioTemp
-  call ioFind
+  call ioSeek
   jp nz,ioError
   ld c,22
   call ioFile
   inc a
   jp z,ioError
-  xor a
-  ld (Offset),a
-  inc a
-  ld (Writing),a
-  ret
+  ld hl,256      ; writing, from 0
+  jr ioState
 ioTarget:
   ld hl,DestExt
 ioTemp:
-  ld de,FileFCB+9
+  ld de,(ExtAt)
 ioExt:
   ld bc,3
   ldir
@@ -73,10 +76,17 @@ ioExt:
 
 ; Rename the file, giving it the
 ; extension at HL. NZ if it is done.
+; ioBackTo renames the one with the
+; extension at HL to the name asked for.
+ioBackTo:
+  call ioTemp
+  ld hl,DestExt
 ioRename:
   push hl
-  ld hl,FileFCB
-  ld de,FileFCB+16
+  ld hl,16
+  ld de,(FcbAt)
+  add hl,de
+  ex de,hl
   ld bc,9
   ldir
   pop hl
@@ -94,30 +104,25 @@ ioCommit:
   ld c,16
   call ioFile
   inc a
-  jp z,ioAbortE
-  call ioTarget
-  call ioFind
+  jr z,ioFailed
+  ld hl,DestExt
+  call ioSeek
   jr z,ioMove
   ld hl,Backup
   call ioRename
-  jp z,ioAbortE
+  jr z,ioFailed
 ioMove:
   ld hl,Temp
-  call ioTemp
-  ld hl,DestExt
-  call ioRename
+  call ioBackTo
   jr z,ioUndo
   xor a
   ld (Writing),a
   ld hl,Backup
-  call ioTemp
-  ld c,19
-  jp ioFile
+  jp ioErase
 ioUndo:
   ld hl,Backup
-  call ioTemp
-  ld hl,DestExt
-  call ioRename
+  call ioBackTo
+ioFailed:
   jp ioAbortE
 
 ioGet:
@@ -137,14 +142,14 @@ ioHave:
   cp 26
   ret nz
   ld hl,Offset
-  dec (hl)        ; sticky text EOF
+  dec (hl)       ; sticky text EOF
   ret
 ioAddr:
   ld l,a
   ld h,0
   inc a
   ld (Offset),a
-  ld de,Record
+  ld de,(RecAt)
   add hl,de
   ret
 ioPut:
@@ -159,6 +164,6 @@ ioPut:
   ld c,21
   call ioRecord
   or a
-  jp nz,ioAbortE
+  jr nz,ioFailed
   ld (Offset),a
   ret

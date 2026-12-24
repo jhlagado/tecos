@@ -19,7 +19,7 @@ rtMsg:
 
 ; A file error, unless it came from the
 ; close at the end of the run.
-ioError:
+fileErr:
   ld a,(Running)
   dec a
   jp nz,runGone

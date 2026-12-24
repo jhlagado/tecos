@@ -5,14 +5,16 @@ export const parts=[
   {name:'edit',folder:'edit',root:'part.asm',sees:['core']},
   {name:'boot',folder:'edit',root:'boot.asm',sees:['core','edit']}
 ]
-// The jumps after the four-byte stamp of the interpreter and of the editor,
-// in order. The core reaches a part only through them. The last is the
-// editor's alone.
-export const jumps=['ioCall','getRead','getLong','getBreak','partGo','noRun']
+// After the four-byte stamp of the interpreter and of the editor come the
+// words that the file code reads and then the jumps, in order. The core
+// reaches a part only through them. The last jump is the editor's alone.
+export const words=['FcbAt','ExtAt','RecAt']
+export const jumps=['ioCall','getRead','getLong','getBreak','partGo','ioError','noRun']
+export const jumpsAt=4+2*words.length
 // The interpreter's work area and stack, as in runwork.inc and runvars.asm:
 // a record, the variables, the value stack, the maths scratch, the control
 // block, more scratch and the stack.
-const VARS=137,RUNWORK=128+VARS+160+73+36+52+768
+const VARS=131,RUNWORK=128+VARS+160+73+36+52+768
 const records=n=>Math.ceil(n/128)
 
 // The file. A part starts on a card sector, of four records, which spares the
@@ -25,9 +27,6 @@ export function file(size){
   if(edit>=16384)throw Error('the interpreter part passes the first extent')
   return {core:0,run,edit,boot:edit+size.edit}
 }
-// The labels that both the editor and the interpreter have: those of the file
-// code in src/token/files, which is assembled in each, and its error exit.
-export const twice=['ioError']
 // Memory. The editor part and the interpreter part share one address. The
 // cold start runs in the editor's work area. While there is room, the part
 // that is not in use waits above the interpreter's stack, from KeepAt, and the
@@ -37,7 +36,8 @@ export function place(size){
   const RunWork=RunOrg+size.run,RunFoot=RunWork+RUNWORK,KeepAt=RunFoot
   if(size.run<size.edit)throw Error('the editor part is longer than the interpreter part')
   return {RunOrg,EditOrg,RunWork,RunVars:RunWork+128,VarsLen:VARS,RunIdle:RunWork+128+VARS,EditWork:EditOrg+size.edit,RunFoot,KeepAt,KeepTop:KeepAt+size.run,
-    ...Object.fromEntries(jumps.map((n,i)=>[n,RunOrg+4+3*i])),
+    ...Object.fromEntries(words.map((n,i)=>[n,RunOrg+4+2*i])),
+    ...Object.fromEntries(jumps.map((n,i)=>[n,RunOrg+jumpsAt+3*i])),
     RunRec:at.run/128,RunCnt:records(size.run),EditRec:at.edit/128,
     EditCnt:records(size.edit),EditMem:256+at.edit,EditLen:size.edit+(size.boot??0),
     RunMem:256+at.run,RunLen:size.run,

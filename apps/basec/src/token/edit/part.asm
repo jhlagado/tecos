@@ -7,15 +7,20 @@
 %include "VARS.INC"
 
   ORG EditOrg
-; The stamp, then the table of jumps, in
-; the order of the names in token-parts,
-; which the build compares with these.
+; The stamp, the words for the file code
+; and the table of jumps, in the order of
+; the names in token-parts, which the
+; build compares with these.
           DS    4
+          DW    FileFCB
+          DW    FileFCB+9
+          DW    Record
   jp 5           ; ioCall
   jp edKey       ; getRead
   jp pLong       ; getLong
   jp edShow      ; getBreak
   jp edBack      ; partGo
+  jp edIoErr     ; ioError
   jp edNoRun     ; noRun
 
 %include "EDITOR.ASM"
@@ -35,4 +40,3 @@
 %include "STORAGE.ASM"
 %include "ACTIONS.ASM"
 %include "KEYS.ASM"
-%include "FILEIO.ASM"

@@ -192,9 +192,9 @@ keys(' ')
 // Inject a failed BDOS rename during implicit close at END.
 keys('\x0fCLOSE.BAS\r')
 const before=[draft(),word(s.CLIP),word(s.MEMTOP),m.read(s.NSLOTS)]
-press('\x12','RUN.IORENAME',30e6,'implicit close')
+press('\x12','IORENAME',30e6,'implicit close')
 m.runUntil(()=>m.read(m.pc)===0xcd&&m.cpu.cpu.c===23,20000,'rename call')
-assert.equal(word(m.pc+1),s['RUN.IOFILE'])
+assert.equal(word(m.pc+1),s.IOFILE)
 m.cpu.cpu.a=255
 m.cpu.cpu.pc+=3
 m.runUntil(()=>on(m,'EDERROR'),30e6,'rename error')

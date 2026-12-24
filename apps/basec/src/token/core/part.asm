@@ -10,6 +10,7 @@
 %include "SWITCH.ASM"
 %include "SHARED.ASM"
 %include "GETLINE.ASM"
+%include "FILEIO.ASM"
 CoreEnd:
 
 %include "LAYOUT.INC"

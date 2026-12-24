@@ -14,7 +14,7 @@ edBack:
   cp RanOff
   jr z,edDone
   cp BadClose
-  jr z,ioError
+  jr z,edIoErr
   inc a
   ld de,BreakMsg
   jr z,edAtRow
@@ -62,7 +62,7 @@ edPause:
   jr z,edPause
   jp edShow
 
-ioError:
+edIoErr:
   ld de,IoMsg
   jp edError
 

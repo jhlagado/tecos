@@ -1,6 +1,6 @@
 // The build must refuse a call from one part of BASE.COM into another
 // that is not on the list, a listed name that nothing uses, a table of
-// jumps out of order and an interpreter too long for its extent.
+// jumps out of order, a wrong word before it, a label that hides one and an interpreter too long for its extent.
 // node tools/res-parts.mjs TAS TAS.COM
 import assert from 'node:assert/strict'
 import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
@@ -17,7 +17,9 @@ const planted=[
   ['core/shared.asm','  call expr\n',/core EXPR is in run/],
   ['run/part.asm',[/(  jp runCall.*\n)(  jp getMore.*\n)/,'$2$1'],/run table of jumps/],
   ['run/part.asm',[/  jp brStop.*\n/,''],/run table of jumps/],
-  ['edit/part.asm',[/  jp edNoRun.*\n/,''],/edit table of jumps/]
+  ['edit/part.asm',[/  jp edNoRun.*\n/,''],/edit table of jumps/],
+  ['run/part.asm',[/(DW +)Record\n/,'$1FileFCB\n'],/run words/],
+  ['core/records.asm','FcbAt:\n  ret\n',/core has its own FcbAt/]
 ]
 for(const [file,text,want] of planted){
   const dir=mkdtempSync(join(tmpdir(),'parts-'))

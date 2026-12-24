@@ -40,6 +40,15 @@ LoadTop:  DS    57
 ; set while a program holds the display.
 RT_COL:   DB    0,0
 
+; The open disk file. A write goes to
+; its .~B1 file and is on while Writing
+; is 1. DiskChan is a program's channel.
+; All are 0 when either part starts.
+DestExt:  DS    3
+Offset:   DB    0
+Writing:  DB    0
+DiskChan: DB    0
+
 ; What a run leaves for the editor: the
 ; line and the code of its end.
 FaultNo:  DW    0

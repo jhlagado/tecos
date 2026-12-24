@@ -8,14 +8,14 @@
 import {cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {resolve,join} from 'node:path'
-import {parts,place,crossings,jumps} from './token-parts.mjs'
+import {parts,place,crossings,jumps,jumpsAt,words} from './token-parts.mjs'
 const {assemble}=await import(resolve(process.argv[2],'tools/tas.mjs'))
 const {symbols}=await import(resolve(process.argv[2],'tools/dbg-sym.mjs'))
 
-// The jumps after a part's stamp, one for each name in token-parts.mjs in
-// that order. The interpreter has no use for the last.
+// The jumps after a part's stamp and its words, one for each name in
+// token-parts.mjs in that order. The interpreter has no use for the last.
 function jumpTable(p,text){
-  const lines=text.split('\n'),first=lines.findIndex(l=>/^ +DS +4$/.test(l))+1
+  const lines=text.split('\n'),first=lines.findIndex(l=>/^ +DS +4$/.test(l))+1+words.length
   const want=p.name==='run'?jumps.slice(0,-1):jumps,table=[]
   for(let i=first;/^  jp /.test(lines[i]);i++)table.push(lines[i].match(/^  jp (\w+) *; (\w+)$/)??[])
   assert.deepEqual(table.map(m=>m[2]),want,p.name+' table of jumps')
@@ -27,7 +27,6 @@ for(const p of parts){
   mkdirSync(p.at)
   cpSync(p.folder,p.at,{recursive:true})
   for(const f of ['layout.inc','default.inc','runwork.inc'])cpSync(f,join(p.at,f))
-  if(p.name==='run'||p.name==='edit')cpSync('files',p.at,{recursive:true})
   const read=name=>readFileSync(join(p.at,name.toLowerCase()),'latin1')
   const expand=t=>t.replace(/^%include "([^"]+)"/gim,(_,n)=>n==='BIND.INC'?'':expand(read(n)))
   const text=code(expand(read(p.root)))
@@ -36,6 +35,8 @@ for(const p of parts){
   if(p.name==='run'||p.name==='edit')p.table=jumpTable(p,read(p.root))
   p.names=[...new Set(text.toUpperCase().match(/\b[A-Z_]\w*/g))].filter(n=>!p.local.has(n))
 }
+// A label of a part would hide a word or a jump of the same name.
+for(const p of parts)for(const n of [...words,...jumps])assert(!p.local.has(n.toUpperCase()),p.name+' has its own '+n)
 // Bind each name to its owner and check that the two may meet.
 const faults=[],used=new Set()
 for(const p of parts){
@@ -79,9 +80,14 @@ for(let pass=0;pass<8;pass++){
   if(settled){
     // The assembled table is that many jumps, three bytes each.
     for(const p of parts.filter(p=>p.table))p.table.forEach((to,i)=>{
-      const at=4+3*i,target=/^\d+$/.test(to)?Number(to):p.s[to.toUpperCase()]
+      const at=jumpsAt+3*i,target=/^\d+$/.test(to)?Number(to):p.s[to.toUpperCase()]
       assert(p.bytes[at]===0xC3&&p.bytes.readUInt16LE(at+1)===target,p.name+' jump '+jumps[i])
     })
+    // Then the words: the control block, the extension in it and the record.
+    for(const p of parts.filter(p=>p.table)){
+      const block=p.s.FILEFCB
+      assert.deepEqual(words.map((_,i)=>p.bytes.readUInt16LE(4+2*i)),[block,block+9,p.s.RECORD],p.name+' words')
+    }
     writeFileSync('out',JSON.stringify(parts.map(p=>({name:p.name,labels:[...p.labels],s:p.s,bytes:p.bytes.toString('base64')}))))
     writeFileSync('origins',JSON.stringify(origins))
     process.exit(0)

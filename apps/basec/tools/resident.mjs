@@ -1,11 +1,11 @@
 // Assemble BASE.COM, the token program, from src/token.
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {cpSync,mkdtempSync,readdirSync,readFileSync,rmSync} from 'node:fs'
+import {cpSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import assert from 'node:assert/strict'
-import {file,twice} from './token-parts.mjs'
+import {file} from './token-parts.mjs'
 
 export function resident() {
   const dir=mkdtempSync(join(tmpdir(),'token-'))
@@ -18,25 +18,18 @@ export function resident() {
     const bytes=Buffer.alloc(at.boot+sizes.boot)
     for(const p of parts)p.bytes.copy(bytes,at[p.name])
     // The labels of every part. A label in two parts would give the tests
-    // the wrong address, so those of the file code take the name of the part,
-    // as EDIT.IOFILE and RUN.IOFILE. $FILE has the place in the file, plus 256, of each label that
-    // does not run where CP/M loads it.
+    // the wrong address. $FILE has the place in the file, plus 256, of each
+    // label that does not run where CP/M loads it.
     const s={},$FILE={}
     const org={core:256,run:origins.RunOrg,edit:origins.EditOrg,boot:origins.EditWork}
-    const both=new Set(twice.map(k=>k.toUpperCase()))
-    for(const f of readdirSync(join(dir,'files')))
-      for(const [,k] of readFileSync(join(dir,'files',f),'latin1').matchAll(/^(\w+):/gm))both.add(k.toUpperCase())
     for(const p of parts)for(const k of p.labels){
-      if(both.has(k)){assert(p.name==='run'||p.name==='edit',k+' is in '+p.name);continue}
       const other=parts.find(q=>q!==p&&q.labels.includes(k))
       assert(!other,'the label '+k+' is in '+p.name+' and '+other?.name)
     }
-    for(const p of parts)for(const [name,v] of Object.entries(p.s)){
-      if(both.has(name)&&!p.labels.includes(name))continue
-      const k=both.has(name)?p.name.toUpperCase()+'.'+name:name
+    for(const p of parts)for(const [k,v] of Object.entries(p.s)){
       if(k in s)continue
       s[k]=v
-      if(p.name!=='core'&&p.labels.includes(name))$FILE[k]=256+at[p.name]+v-org[p.name]
+      if(p.name!=='core'&&p.labels.includes(k))$FILE[k]=256+at[p.name]+v-org[p.name]
     }
     for(const [k,v] of Object.entries(origins))s[k.toUpperCase()]=v
     // Each part starts with the same stamp of the whole file.

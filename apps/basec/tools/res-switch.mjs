@@ -79,7 +79,7 @@ function session(lines,start={}) {
     key(k){t.from=m.output.length;m.enqueueInput(k,'matrix')},
     text:()=>m.text(t.from),
     // Wait for the editor to want a key, and for the program to.
-    edit(what){t.until(()=>on(m,'EDKEY')&&m.cpu.cpu.sp>=s.EDSTKTOP-24&&m.cpu.cpu.sp<=s.EDSTKTOP&&m.read(s.EDITORG+5)===5,what);return t.text()},
+    edit(what){t.until(()=>on(m,'EDKEY')&&m.cpu.cpu.sp>=s.EDSTKTOP-24&&m.cpu.cpu.sp<=s.EDSTKTOP&&m.read(s.IOCALL+1)===5,what);return t.text()},
     // A wait for a key after some text. The message of a failed load first
     // discards the keys that are waiting.
     says(what,want){t.until(()=>on(m,want===retry?'EDKEY':'RAWPOLL')&&want.test(t.text()),what);return t.text()},
@@ -200,7 +200,7 @@ if(part('run'))for(const [what,lines,want,count,safe] of [
     t.key('\x12')
   }else{
     t.says(what,retry)
-    assert.notEqual(t.m.read(s.EDITORG+5),5,'the editor is overwritten')
+    assert.notEqual(t.m.read(s.IOCALL+1),5,'the editor is overwritten')
     t.failed=true
     t.key(' ');t.says(what+' again',retry)
     t.failed=false

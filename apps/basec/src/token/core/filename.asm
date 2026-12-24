@@ -5,19 +5,19 @@
 ioName:
   push hl
   push bc
-  ld hl,FileFCB
+  ld hl,(FcbAt)
   ld (hl),0
-  inc hl
   ld b,11
 ioPad:
-  ld (hl),32
   inc hl
+  ld (hl),32
   djnz ioPad
   pop bc
   pop hl
+  ld de,(FcbAt)
   ld a,b
   or a
-  jp z,ioError
+  jr z,ioBadNm
   cp 2
   jr c,ioBase
   inc hl
@@ -29,34 +29,40 @@ ioPad:
   call upper
   sub 'A'
   cp 16
-  jp nc,ioError
+  jr nc,ioBadNm
   inc a
-  ld (FileFCB),a
+  ld (de),a
   inc hl
   inc hl
   dec b
   dec b
-  jp z,ioError
+  jr z,ioBadNm
 ioBase:
-  ld de,FileFCB+1
+  inc de
   ld c,8
   call ioPart
   ret z
   inc hl
   dec b
-  jp z,ioError
-  ld de,FileFCB+9
+  jr z,ioBadNm
+  ld de,(ExtAt)
   ld c,3
   call ioPart
-  jp nz,ioError
-  ld a,(FileFCB+9)
+  jr nz,ioBadNm
+  ld hl,(ExtAt)
+  ld a,(hl)
   cp '~'
-  jp z,ioError
-  ret
+  ret nz
+ioBadNm:
+  jp ioError
+
+; Copy a name of up to C characters from
+; HL to DE. Z at the end of the B bytes,
+; NZ at a full stop.
 ioPart:
   ld a,(hl)
   cp '.'
-  jp z,ioError
+  jr z,ioBadNm
 ioLetter:
   ld a,(hl)
   cp '.'
@@ -69,13 +75,13 @@ ioLetter:
   cp '-'
   jr z,ioValid
   cp '0'
-  jp c,ioError
+  jr c,ioBadNm
   cp '9'+1
   jr c,ioValid
   cp 'A'
-  jp c,ioError
+  jr c,ioBadNm
   cp 'Z'+1
-  jp nc,ioError
+  jr nc,ioBadNm
 ioValid:
   ld (de),a
   inc de
