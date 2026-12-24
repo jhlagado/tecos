@@ -17,7 +17,7 @@ import { extensions } from './sources.mjs'
 // compiler.mjs takes the same modules from here and adds those of BASEC, then
 // writes its own library over this one.
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {readFileSync,realpathSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {encodeFixups} from './numeric-binding-format.mjs';
@@ -106,7 +106,7 @@ text+=directory(dir);
 // build tools still read, so TAS spends no symbol space on it.
 const srcDir=new URL('../src/compiler/',import.meta.url),used=readdirSync(srcDir).filter(f=>f.endsWith('.asm')&&!extensions.includes(f)).map(f=>readFileSync(new URL(f,srcDir),'latin1')).join('\n');
 text=text.replace(/^([A-Z][A-Z0-9_]*) EQU /gm,(line,name)=>new RegExp('\\b'+name+'\\b').test(used)?line:'; '+line);
-if(process.argv[1]===fileURLToPath(import.meta.url)){
+if(realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
  const [libraryOut,includeOut=new URL('../src/generated/rtl.inc',import.meta.url)]=process.argv.slice(2);
  assert.ok(libraryOut,'usage: build-rtl.mjs BASEC.RTL [rtl.inc]');
  writeFileSync(libraryOut,records);writeFileSync(includeOut,text);
