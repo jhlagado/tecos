@@ -52,7 +52,7 @@ waSeek:
   call waCall
   pop de
   ld a,$C3       ; JP line
-  call emitW
+  rst $28
   pop hl
 
 waItem:

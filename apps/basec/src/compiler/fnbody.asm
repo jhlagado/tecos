@@ -103,7 +103,7 @@ fbTags:
   rst $18        ; PUSH HL: LD DE,end
   DB 2,$E5,$11
   ld de,(NOUTAPP)
-  rst $10
+  call wordOut
 
 ; LD BC,5, then until HL is DE: LD
 ; (HL),2 and ADD HL,BC.
@@ -156,7 +156,7 @@ fbStore:
   call fTAddr    ; DE = its payload
   dec de         ; its tag
   ld a,$32       ; LD (tag),A
-  call emitW
+  rst $28
   pop bc
   inc b
   jr fbTag

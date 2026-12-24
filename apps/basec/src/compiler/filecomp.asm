@@ -89,7 +89,7 @@ fcString:
   call f32Emit
   xor a
   call fTAddr
-  rst $28
+  call ldHlw
   pop hl
   ret
 

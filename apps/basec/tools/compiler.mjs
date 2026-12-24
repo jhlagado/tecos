@@ -10,11 +10,19 @@ import { join, resolve } from 'node:path'
 const [tas, com] = process.argv.slice(2)
 const { assemble } = await import(resolve(tas, 'tools/tas.mjs'))
 const receipt = JSON.parse(readFileSync('src/compiler/compiler-build.json'))
-// Where the workspace starts. The code and its receipt must end below it.
-const BSS = 0x7500
+// The workspace starts where the image ends, so the first build only finds
+// that address and the next ones use it.
+let bss = 0x8000
 function patch(text, from, to) {
   assert.equal(text.split(from).length, 2, 'one place for ' + from)
   return text.replace(from, () => to)
+}
+// RST 5 is emitW and RST 2 is rgOp, the two that the code calls most of those
+// that had no short call. The routines that held them are called.
+function shortCalls(text) {
+  const spell = [[/^  rst \$28\b/gm, '  call ldHlw'], [/^  rst \$10\b/gm, '  call wordOut'],
+    [/^  call emitW\b/gm, '  rst $28'], [/^  call rgOp\b/gm, '  rst $10']]
+  return spell.reduce((all, [from, to]) => all.replace(from, to), text)
 }
 const dir = mkdtempSync(join(tmpdir(), 'basec-'))
 function checked(path, hash) {
@@ -26,9 +34,11 @@ try {
   const { symbols } = await import(resolve(tas, 'tools/dbg-sym.mjs'))
   await channels(dir, assemble, com, symbols)
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
-    let text = checked(compilerSource(name), hash)
+    let text = shortCalls(checked(compilerSource(name), hash))
     if (name === 'data.asm') {
       text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
+      text = patch(text, '  DW    wordOut\n', '  DW    rgOp\n')
+      text = patch(text, '  DW    ldHlw\n', '  DW    emitW\n')
     }
     if (name === 'generated/keywords.inc') {
       // KEY(, CHANGE and YIELD, as the interpreter has them.
@@ -125,18 +135,15 @@ try {
     writeFileSync(join(dir, name), readFileSync('src/compiler/' + name))
   }
   const root = 'bazc.asm'
-  const entry = checked(compilerSource(root), receipt.sourceSha256)
-    .replace('$5F00', '$' + BSS.toString(16)).replace('  call cmdLine', '  call bcStart')
+  const entry = shortCalls(checked(compilerSource(root), receipt.sourceSha256))
+    .replace('  call cmdLine', '  call bcStart')
     .replace('  call lClose', '  call bcVerify\n  call lClose')
-  writeFileSync(
-    join(dir, root),
-    entry.replace(
+    .replace(
       '%include "DATA.ASM"',
       '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "WATCH.INC"\n%include "WATCHGEN.ASM"\n%include "FNBODY.ASM"\n%include "DATA.ASM"',
-    ),
-    'latin1',
-  )
+    )
   const build = async () => {
+    writeFileSync(join(dir, root), patch(entry, '$5F00', '$' + bss.toString(16)), 'latin1')
     const result = await assemble({ dir, root, out: 'BASEC.COM', com })
     assert.equal(
       result.code,
@@ -144,11 +151,12 @@ try {
       result.console.replace(/.\x08/g, '').slice(-400),
     )
     const { BSSBASE, STKBASE, COMEND } = Object.fromEntries(symbols(result.dbg))
-    console.log({ BSSBASE, STKBASE, COMEND, free: 0xb600 - COMEND })
-    return result.bytes
+    return { image: Buffer.from(result.bytes), BSSBASE, STKBASE, COMEND, free: 0xb600 - COMEND }
   }
-  const image = await build()
-  const contents = Buffer.from(image).toString('latin1')
+  bss = 256 + (await build()).image.length
+  const { image, ...map } = await build()
+  console.log(map)
+  const contents = image.toString('latin1')
   for (const value of ['Usage: BASEC ', 'BASEC   RTL', ' BASEC.RTL not', ' BASEC.RTL does']) {
     assert(contents.includes(value), 'missing compiler string ' + value)
   }
@@ -156,8 +164,8 @@ try {
   assert(!contents.includes('BAZC    RTL'))
   assert.equal(createHash('sha256').update(readFileSync('dist/BASEC.RTL')).digest('hex'),
     receipt.librarySha256, 'runtime library does not match the compiler sources')
-  assert(image.length + 256 <= BSS)
-  assert.deepEqual(await build(), image)
+  assert.equal(image.length + 256, bss)
+  assert.deepEqual(await build(), { image, ...map })
   const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
   file.set(image)
   mkdirSync('build', { recursive: true })
