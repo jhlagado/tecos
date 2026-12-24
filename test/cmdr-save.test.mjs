@@ -121,6 +121,42 @@ test("Ctrl-S keeps the editor open and a second save uses the new record count",
   assert.deepEqual(filesOf(image)["NOTE.TXT"], saved(`xy${old}`));
 });
 
+for (const end of ["last", "first"]) {
+  test(`a mismatch in the ${end} file record leaves the original intact`, () => {
+    const old = textFile("0123456789".repeat(64));
+    const image = card({ "NOTE.TXT": old });
+    const m = tcMachine(image);
+    launch(m);
+    press(m, KEY.TAB);
+    pick(m, "NOTE.TXT");
+    f4(m);
+    type(m, "x");
+
+    const records = saved("x" + "0123456789".repeat(64)).length / 128;
+    const target = end === "last" ? 1 : records;
+    const step = m.step.bind(m), same = tcSym("SAME"), stage = tcSym("STAGE");
+    let compared = 0;
+    m.step = () => {
+      if (m.pc === same && m.read(stage) === 4 && m.cpu.cpu.b === 128 && ++compared === target) {
+        m.write(0x80, m.read(0x80) ^ 1);
+      }
+      return step();
+    };
+    try {
+      type(m, "\x13", 2_000_000_000);
+    } finally {
+      m.step = step;
+    }
+    assert.equal(compared, target);
+    assert.match(rows(m)[0], /verify/i);
+    const files = filesOf(image, "B");
+    assert.deepEqual(files["NOTE.TXT"], Buffer.from(old));
+    assert.equal(files["NOTE.BAK"], undefined);
+    assert.equal(files["NOTE.$$$"], undefined);
+    intact(image);
+  });
+}
+
 /** Reset M and run to the prompt. */
 function reset(m) {
   m.reset();

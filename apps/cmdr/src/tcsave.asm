@@ -201,21 +201,35 @@ svDo:
   ld a,NWRIT
   ret c
 
-; Each record of NAME.$$$ against the
-; text, then its end of file.
+; Check the exact size, then compare from the
+; end so the newest disk sectors are read first.
 
   ld hl,Stage
   inc (hl)       ; 4: verifying
   call tmpOpn
   ret c
-  ld bc,0
+  ld c,35
+  call dstDo
+  jr nz,.bad
+  ld a,(Dst+35)
+  or a
+  jr nz,.bad
+  ld bc,(Dst+33)
+  call last
+  jr nz,.bad
 
 .cmp:
+  ld a,b
+  or c
+  jr z,.ren
+  dec bc
+  ld (Dst+33),bc
   push bc
-  call next      ; A: its result
+  call dmaDef
+  call march
+  ld c,33
+  call dstDo
   pop bc
-  call last      ; keeps A
-  jr z,.end
   or a
   jr nz,.bad
   push bc
@@ -224,13 +238,7 @@ svDo:
   ld b,128
   call same
   pop bc
-  jr nz,.bad
-  inc bc
-  jr .cmp
-
-.end:
-  dec a          ; 1: the end
-  jr z,.ren
+  jr z,.cmp
 
 .bad:
   jp badCpy
