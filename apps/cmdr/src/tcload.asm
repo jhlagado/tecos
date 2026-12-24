@@ -112,11 +112,23 @@ open:
 ; disk error. NZ: 512 or more.
 
 count:
+  ld de,Fcb
+
+; The same for another FCB at DE.
+
+countAt:
   ld c,35        ; records
-  call fcbDo     ; A: FFh
+  call diskDo    ; A: FFh, DE kept
   ret nz         ; a disk error
-  ld hl,(Fcb+33)
-  ld a,(Fcb+35)
+  ld hl,33
+  add hl,de
+  ld c,(hl)
+  inc hl
+  ld b,(hl)
+  inc hl
+  ld a,(hl)
+  ld h,b
+  ld l,c
   or a
   ret nz         ; 8 MB or more
   ld a,h
@@ -490,6 +502,13 @@ same:
   inc de
   djnz same
   ret
+
+; Compare a file record with the DMA.
+
+sameRec:
+  ld de,DEFDMA
+  ld b,128
+  jr same
 
 ; Reset drive A through function 37.
 

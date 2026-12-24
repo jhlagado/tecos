@@ -461,9 +461,7 @@ make:
   pop hl
   or a
   jr nz,.bad
-  ld de,DEFDMA
-  ld b,128
-  call same      ; HL moves on 128
+  call sameRec   ; HL moves on 128
   jr nz,.bad
   pop bc
   dec bc
@@ -709,9 +707,16 @@ rdNote:
 ; its result.
 
 next:
+  ld c,20
+
+; Read NAME.$$$ to 0080h using C,
+; sequentially or at its random record.
+
+readTmp:
+  push bc
   call dmaDef
   call march
-  ld c,20
+  pop bc
 
 ; Function C on Dst.
 
@@ -825,7 +830,7 @@ nameDo:
   push bc
   call dstFcb
   pop bc
-  jp dstDo
+  jr dstDo
 
 ; Open NAME.$$$. CY: A NBAD.
 

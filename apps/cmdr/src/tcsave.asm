@@ -128,44 +128,42 @@ svDo:
 ; text's whole ones, then any part one
 ; with its 1Ah and padding, at Links.
 
+  ld hl,Stage
   ld a,1
-  ld (Stage),a   ; making
-  ld (Wrote),a
-  ld (Own),a     ; this edit's
+  ld (hl),a      ; making
+  inc hl
+  ld (hl),a      ; Own, this edit's
+  inc hl
+  ld (hl),a      ; Wrote
   call mkTmp
   ret c
   ld hl,(Len)
   ld a,l
   and $7F
   ld c,a         ; C: the part's bytes
-  add hl,hl
-  ld l,h
-  ld a,0
-  rla
-  ld h,a         ; the whole records
+  call textRecs  ; the whole records
   ld (Full),hl
   ld (Recs),hl
   ld a,(Mode)
   and $80        ; the old file's 1Ah
   or c
+  ld b,0
   jr z,.write    ; no part record
   inc hl
   ld (Recs),hl
   ld hl,WsEnd
   ld de,(Len)
   add hl,de      ; the text's end
-  ld b,0
   sbc hl,bc      ; CY is clear
   ld de,Links
-  ld a,c
-  or a
+  ld a,128
+  sub c          ; the padding bytes
+  inc c
+  dec c
   jr z,.pad
   ldir           ; the text's part
 
 .pad:
-  ld b,a
-  ld a,128
-  sub b
   ld b,a         ; B: the rest
   ld a,EOF
 
@@ -177,7 +175,6 @@ svDo:
 .write:
   ld hl,Stage
   inc (hl)       ; 2: writing
-  ld bc,0
 
 .wr:
   call last
@@ -208,13 +205,11 @@ svDo:
   inc (hl)       ; 4: verifying
   call tmpOpn
   ret c
-  ld c,35
-  call dstDo
+  ld de,Dst
+  call countAt
   jr nz,.bad
-  ld a,(Dst+35)
-  or a
-  jr nz,.bad
-  ld bc,(Dst+33)
+  ld b,h
+  ld c,l
   call last
   jr nz,.bad
 
@@ -225,18 +220,14 @@ svDo:
   dec bc
   ld (Dst+33),bc
   push bc
-  call dmaDef
-  call march
   ld c,33
-  call dstDo
+  call readTmp
   pop bc
   or a
   jr nz,.bad
   push bc
   call recAt
-  ld de,DEFDMA
-  ld b,128
-  call same
+  call sameRec
   pop bc
   jr z,.cmp
 
@@ -303,12 +294,11 @@ svDo:
   ret c
 
 .size:
-  call .put
-  ld a,NSAVED    ; NC
-  ret
 
 ; The records into the entry at (Ent)
-; for the next save. Keeps flags.
+; for the next save. A: Saved, flags
+; kept.
+
 
 .put:
   ld hl,(Ent)
@@ -317,7 +307,8 @@ svDo:
   inc hl
   ld (hl),d
   inc hl
-  ld (hl),0
+  ld (hl),d      ; below 256 records
+  ld a,NSAVED
   ret
 
 ; Save the editor's text over IX's
@@ -489,18 +480,14 @@ roleAt:
 ; at Links.
 
 recAt:
-  ld hl,(Full)
-  sbc hl,bc      ; CY is clear
+  ld a,(Full)
+  cp c           ; text uses <256 records
   ld hl,Links
   ret z          ; the part record
-  ld h,b
-  ld l,c
-  xor a
+  ld h,c         ; text uses <256 records
+  ld l,0
   srl h
-  rr l
-  rra
-  ld h,l
-  ld l,a         ; BC times 128
+  rr l           ; BC times 128
   ld de,WsEnd
   add hl,de
   ret
@@ -567,28 +554,24 @@ alt:
 ; The same for name BC.
 
 altOf:
-  push hl
+  push de        ; the temporary type
   ex de,hl
-  push hl
   ld h,b
   ld l,c
   ld bc,8
-  ldir           ; HL: BC's type
+  ldir           ; HL: original type
   ex (sp),hl
+  push de        ; destination type
   ld c,3
   ldir
   pop de
   pop hl
-  ld bc,8
-  add hl,bc      ; its type
-  push hl
   ld b,3
   call same
-  pop hl
   ret nz
-  inc hl
-  inc hl
-  ld (hl),'0'
+  dec de
+  ld a,'0'
+  ld (de),a
   ret
 
 ; (Room): the records from WsEnd to
@@ -597,15 +580,21 @@ altOf:
 
 roomy:
   call wsRoom
-  add hl,hl
-  ld l,h
-  ld h,0
-  rl h           ; in records
+  call textRecs
   ld (Room),hl
   ld de,-NEED
   add hl,de
   ccf
   ld a,NROOM
+  ret
+
+; Divide text capacity by 128. The
+; TPA above WsEnd is below 32 KiB.
+
+textRecs:
+  add hl,hl
+  ld l,h
+  ld h,0
   ret
 
 ; Make NAME.$$$ on Dd. CY: A its note.
