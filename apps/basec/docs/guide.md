@@ -60,6 +60,7 @@ Run reports it as an unfinished line. The executor checks statement
 syntax. Files are ASCII text. Saving preserves case, spacing and
 comments and uses CR LF and CP/M text EOF. A variable name keeps its
 first two characters and its type suffix, so `COUNT%` becomes `CO%`.
+The name after FN keeps its first two as well.
 Passing a string backed by source text to CALL or VARPTR makes a
 writable copy. The program, its names, the clipboard, variables, frames,
 arrays and strings share the available memory. Open keeps the old

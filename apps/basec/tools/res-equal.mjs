@@ -13,6 +13,9 @@
 // text, the names and the type table must match, and nothing past the
 // expander's buffers may change. A row must fit wherever it fitted in the
 // old build. Three workers share the rows.
+// The fixture differs from that build in 34 results. The name after FN is
+// now whole, so it takes no keyword from inside it. It shortens to two
+// characters and later names move.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
@@ -243,7 +246,7 @@ if(!isMainThread){
   compare(digest(now),JSON.parse(readFileSync(FIXTURE)))
   for(const k of Object.keys(now))count+=now[k].length
   console.log('gaps '+tight.map((_,i)=>now['tight'+i][1]).join(' '))
-  console.log(count+' results match the build at a21667b')
+  console.log(count+' results match the build at a21667b, with whole FN names')
   // The longest canonical text: each ? is six characters, and the last
   // item may start just before the limit of 510.
   const e=await codec(root,'build/packed.com','build/packed.json'),{m,s}=e
