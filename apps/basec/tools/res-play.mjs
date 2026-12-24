@@ -1,8 +1,8 @@
 // CAVERNS opened, run and won inside BASE.COM.
 // node tools/res-play.mjs TECOS [CAVERND [LOG]] or TECOS CAVERNS LOG
 // CAVERND is the version tools/caverns-text.mjs writes to build/, with its descriptions in files. With
-// LOG the random numbers start from a fixed seed, so that two versions play
-// alike, and what each command prints and costs goes to that file.
+// LOG, and always for CAVERND, the random numbers start from a fixed seed, so
+// that two versions play alike. With LOG what each command prints and costs goes to that file.
 // The route is the quest that Tecos's own test plays with the compiled
 // game: every treasure, all 54 rooms and 126 points. Rooms and objects are
 // read from the running program's variables. Break and a second run follow,
@@ -13,7 +13,7 @@ import {boot,at,listing,watchKept} from './res-boot.mjs'
 const s=JSON.parse(read('build/packed.json')),on=at('build/packed.com','build/packed.json')
 const [name='CAVERNS',log]=process.argv.slice(3)
 const files=name==='CAVERNS'?{}:Object.fromEntries(['.BAS','1.TXT','2.TXT','3.TXT'].map(x=>[name+x,Buffer.from(read((x==='.BAS'?'build/':'examples/')+name+x,'latin1').replace(/\r?\n/g,'\r\n')+'\x1a')]))
-if(log){
+if(log||name!=='CAVERNS'){
   const rows=name==='CAVERNS'?listing(name).join('\r\n')+'\r\n\x1a':files[name+'.BAS'].toString('latin1')
   assert.equal(rows.split('880 RANDOMIZE\r').length,2)
   files[name+'.BAS']=Buffer.from(rows.replace('880 RANDOMIZE\r','880 RANDOMIZE 7\r'),'latin1')
