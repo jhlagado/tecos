@@ -1,14 +1,51 @@
-// ON CHANGE, YIELD and KEY in build/packed.com, on the emulated machine.
-// node tools/res-watch.mjs TECOS [SHARE/SHARES]
+// ON CHANGE, YIELD and KEY on the emulated machine, in build/packed.com or
+// compiled by build/BASEC.COM. Both must give the same results.
+// node tools/res-watch.mjs TECOS [SHARE/SHARES] [compiled]
 // The cases do not depend on each other. 0/3, 1/3 and 2/3 can run at once.
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
 import {boot,at,watchKept} from './res-boot.mjs'
 const base=read('build/packed.com'),s=JSON.parse(read('build/packed.json')),on=at('build/packed.com','build/packed.json')
 
+const compiled=process.argv[4]==='compiled'
+const compiler=compiled&&{'BASEC.COM':read('build/BASEC.COM'),'BASEC.RTL':read('build/BASEC.RTL')}
+// Compile and run SOURCE. DRIVE sees the machine at the start of each line.
+// CODE is that of the interpreter for the same error, from its text. FOREVER
+// is the cycles to run a program that does not end.
+const texts={2:/SYNTAX ERROR IN (\d+)/,5:/ILLEGAL QUANTITY ERROR IN (\d+)/,9:/BAD SUBSCRIPT ERROR IN (\d+)/}
+function native(source,{drive,serial,limit=400e6,forever}={}){
+  const {m,disk}=boot({...compiler,'TEST.BAS':Buffer.from(source.trim().replaceAll('\n','\r\n')+'\x1a')})
+  const word=p=>m.read(p)+256*m.read(p+1),seen={low:65535,cycles:0}
+  const result=text=>{
+    const code=Object.keys(texts).find(k=>texts[k].test(text))
+    return {text:code?'':text,seen,code:Number(code??0),line:code?Number(text.match(texts[code])[1]):0,disk,m}
+  }
+  const said=m.command('BASEC TEST',{maxCycles:3000e6})
+  if(!/COM written/.test(said))return result(said)
+  seen.size=disk.read('TEST.COM').length
+  if(serial)m.command('CON TTY')
+  m.enqueueInput('TEST\r',serial?'serial':'matrix')
+  const pump=()=>{if(m.pending?.length)m.pumpInput()}
+  m.runUntil(()=>{pump();return m.pc===0x103&&m.read(0x103)===0x21},limit,'the program')
+  // Each line starts with LD HL,line and LD (context),HL.
+  assert.equal(m.read(0x106),0x22)
+  const context=word(0x107),from=m.output.length,start=m.cycles
+  const line=()=>{
+    if(m.read(m.pc)!==0x22||word(m.pc+1)!==context)return false
+    seen.low=Math.min(seen.low,word(context+6)||65535)
+    seen.high=Math.max(seen.high??0,word(context+6))
+    drive?.(m,m.cpu.cpu.h*256+m.cpu.cpu.l,word)
+    return true
+  }
+  m.runUntil(()=>{pump();line();return forever?m.cycles-start>forever:m.ready()},limit,'run')
+  seen.cycles=m.cycles-start
+  seen.frames=seen.high?seen.high+7-seen.low:0
+  return result(m.text(from).replace(/\x1b\[[\d;]*[A-Za-z]/g,'').replace(/\s+\d*[A-P](:\S*)?>$/,'').trim().replace(/\s+/g,' '))
+}
 // Run the rows of SOURCE and return what they print. DRIVE sees the machine
 // at each statement, with the number of its line.
-export function run(source,{drive,serial,limit=400e6}={}){
+export const run=compiled?native:interpret
+function interpret(source,{drive,serial,limit=400e6}={}){
   const {m,disk}=boot({'BASE.COM':base,'TEST.BAS':Buffer.from(source.trim().replaceAll('\n','\r\n')+'\x1a')})
   if(serial)m.command('CON TTY')
   watchKept(m,s,on)
@@ -99,7 +136,13 @@ same('A list in a loop and a statement run again',`
 20 T=T+1:FOR I=0 TO 3:ON CHANGE P(I) GOSUB 100:NEXT:YIELD:IF T<3 THEN 20
 30 I=9:P(9)=1:YIELD:P(0)=1:P(2)=1:YIELD:PRINT "END":END
 100 PRINT "P";:RETURN`,'PPEND')
-same('A routine that never settles, stopped by Ctrl-C',`
+// A compiled loop has no test of Ctrl-C, whatever is in it. Its frames must
+// stay as they are for as long as it runs.
+if(compiled)same('A routine that never settles',`
+10 ON CHANGE X GOSUB 100
+20 YIELD:PRINT "NEVER":END
+100 X=X+1:RETURN`,'',{forever:40e6,after:r=>assert.equal(r.seen.frames,7)})
+else same('A routine that never settles, stopped by Ctrl-C',`
 10 ON CHANGE X GOSUB 100
 20 YIELD:PRINT "NEVER":END
 100 X=X+1:RETURN`,'',{drive:(()=>{let n=0;return m=>{if(++n===3000){m.tec1g.applyMatrixKey(0,1,true);m.tec1g.applyMatrixKey(4,6,true)}}})(),after:r=>{
@@ -123,10 +166,28 @@ same('IF, ELSE and a colon after YIELD',`
 30 IF X=1 THEN PRINT "NO" ELSE X=1:YIELD:PRINT "Z"
 40 FOR I=1 TO 2:X=I*2:YIELD:NEXT:PRINT "E":END
 100 PRINT "C";X;:RETURN`,'C 0 C 1 Z C 2 C 4 E')
+same('The line after a call, and errors in a routine',`
+10 ON ERROR GOTO 200:ON CHANGE X GOSUB 100
+20 YIELD:PRINT 1/0
+30 ON ERROR GOTO 200:X=5:YIELD:PRINT "E":END
+100 IF X=5 THEN X=6:Z=1/0
+110 RETURN
+200 PRINT ERR;ERL;:IF ERL=20 THEN RESUME 30
+210 RESUME 110`,'11 20 11 100 E')
+same('Routines that never return fill the memory',`
+10 ON ERROR GOTO 200:DIM B%(FRE(0)/2-200):ON CHANGE X GOSUB 100
+20 YIELD
+100 X=X+1:YIELD
+200 PRINT ERR;ERL;X>10:END`,'7 100 -1')
+same('Subscripts of an item are worked out once',`
+10 DIM P(9),Q%(3,3),R$(4):I=1:C$="AB"
+20 ON CHANGE P(I*2+1),Q%(I,LEN(C$)),R$(ASC(C$)-62) GOSUB 100:YIELD
+30 I=3:P(3)=1:YIELD:Q%(1,2)=1:YIELD:R$(3)="X"+C$:YIELD:P(7)=1:Q%(3,2)=1:YIELD:PRINT "E":END
+100 PRINT P(3);Q%(1,2);R$(3);",";:RETURN`,'0 0 , 1 0 , 1 1 , 1 1 XAB,E')
 same('No list at all','10 YIELD:YIELD:PRINT 1','1')
 for(const [row,want] of [
   ['ON CHANGE X GOTO 10',2],['ON CHANGE GOSUB 10',2],['ON CHANGE 3 GOSUB 10',2],
-  ['ON CHANGE X',2],['CHANGE X',2],['YIELD 5',2],['X=1 YIELD',2],['IF 1 THEN X=1 YIELD',2],['YIELD YIELD',2],['PRINT KEY("@")',5],['PRINT KEY("*")',5],
+  ['ON CHANGE X',2],['CHANGE X',2],['YIELD 5',2],['X=1 YIELD',2],['IF 1 THEN X=1 YIELD',2],['YIELD YIELD',2],['GOSUB 10 YIELD',2],['ON 1 GOSUB 10 YIELD',2],['FOR I=1 TO 2 YIELD:NEXT',2],['PRINT KEY("@")',5],['PRINT KEY("*")',5],
   ['PRINT KEY("")',5],['PRINT KEY(64)',5],['PRINT KEY(-1)',5],
   ['ON CHANGE P(11) GOSUB 10',9]
 ])same(row,'10 '+row,'',{after:r=>assert.deepEqual([r.code,r.line],[want,10])})
@@ -154,7 +215,7 @@ const press=(m,k,down)=>m.tec1g.applyMatrixKey(k>>3,k&7,down)
   const codes=[0,1,2,3,4,5,6,7,8,9,63]
   let turn=0
   same('KEY by number',`
-10 REM next key
+10 N=0
 20 FOR I=0 TO 63:IF KEY(I) THEN PRINT I;
 30 NEXT:T=T+1:IF T<${codes.length} THEN 10`,codes.join(' '),{limit:2000e6,drive:(m,no)=>{
     if(no!==10)return
@@ -172,13 +233,13 @@ const press=(m,k,down)=>m.tec1g.applyMatrixKey(k>>3,k&7,down)
 100 IF F THEN N=N+1:PRINT "FN-A";
 110 RETURN`,'FN-AFN-AE 2',{drive:(m,no)=>{
     if(no!==20)return
-    const t=n++
+    const t=n;n+=compiled?4:1
     if(t===20){press(m,2,true);press(m,36,true)}
     if(t===60){press(m,36,false);press(m,2,false)}
-    if(t===90)press(m,36,true)
+    if(t===88)press(m,36,true)
     if(t===120)press(m,36,false)
-    if(t===150){press(m,36,true);press(m,2,true)}
-    if(t===190){press(m,2,false);press(m,36,false)}
+    if(t===152){press(m,36,true);press(m,2,true)}
+    if(t===192){press(m,2,false);press(m,36,false)}
   }})
 }
 same('Two ordinary keys together','10 PRINT KEY("A");KEY("D");KEY(0)','-1 -1 0',{drive:m=>{press(m,36,true);press(m,39,true)}})
@@ -203,6 +264,10 @@ same('YIELD after a colon, THEN and ELSE',`
 100 PRINT "C";X;:RETURN
 200 X=4:RETURN`,'C 1 AC 2 C 3 C 4 E')
 same('KEY in expressions','10 K=5:K=K+1.5+KEY(9):PRINT K;NOT KEY(1);KEY(K+.5)+2','6.5 -1 2')
+same('KEY of every kind of argument',`
+10 DEF FNK(X)=KEY(X+1)+KEY(X):DIM B$(2),P%(2):A$="D":B$(1)="xd":P%(2)=39:X=39.7
+20 PRINT KEY(A$);KEY(B$(1));KEY(MID$(B$(1),2));KEY(CHR$(68)+"A");KEY(P%(2));KEY(X);FNK(38);CHR$(66+KEY(A$));
+30 IF KEY("A") OR NOT KEY(A$) THEN PRINT "NO" ELSE PRINT KEY(39)*2`,'-1 0 -1 -1 -1 -1 -1 A-2',{drive:m=>press(m,39,true)})
 same('The names KEY, KEY$ and KEYS','10 KEY=2:KEY$="K":KEYS=3:PRINT KEY;KEY$','3 K')
 {
   // CATCH: D held moves the ship in steps to its limit, one call for both
@@ -210,11 +275,11 @@ same('The names KEY, KEY$ and KEYS','10 KEY=2:KEY$="K":KEYS=3:PRINT KEY;KEY$','3
   const at=[];let pass=0
   same('CATCH',read('examples/CATCH.BAS','latin1').replaceAll('\r',''),/^.*THANKS FOR PLAYING\. SCORE \d+$/,{limit:1500e6,drive:(m,no)=>{
     if(no===755)at.push(pass)
-    if(no!==560||m.read(m.cpu.cpu.h*256+m.cpu.cpu.l)!==0x81)return
+    if(no!==560||!compiled&&m.read(m.cpu.cpu.h*256+m.cpu.cpu.l)!==0x81)return
     if(++pass===5)press(m,39,true)
     if(pass===40)press(m,39,false)
     if(pass===45)press(m,52,true)
-  },after:()=>assert.deepEqual([at.length/2,at[0]],[19,0],'calls at '+at)})
+  },after:()=>assert.deepEqual([compiled?at.length:at.length/2,at[0]],[19,0],'calls at '+at)})
 }
 same('KEY on a serial console','10 PRINT KEY("A")','0',{serial:true,drive:m=>press(m,36,true)})
 if(failed.length){console.log('Failed: '+failed.join(', '));process.exit(1)}

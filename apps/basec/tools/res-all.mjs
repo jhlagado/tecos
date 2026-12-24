@@ -8,7 +8,7 @@ const runs=[
   ['depth'],['parts',tas,com],['test',tecos,tas,com],['editor',tecos,tas,com],['equal',tecos],['stack',tecos],
   ['switch',tecos],['files',tecos],['errors',tecos,'texts'],['errors',tecos,'full'],['maths',tecos],
   ['bind',tecos,'200'],['capacity',tecos],['games',tecos],['play',tecos],['play',tecos,'CAVERND'],['card',tecos],
-  ['qualify',tecos],['watch',tecos],['seam',tecos]
+  ['qualify',tecos],['watch',tecos],['watch',tecos,'0/1','compiled'],['seam',tecos]
 ]
 const failed=[]
 for(const [name,...args] of runs){

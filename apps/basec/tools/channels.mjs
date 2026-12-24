@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { encodeFixups } from './numeric-binding-format.mjs'
+import { watchModules } from './watch.mjs'
 
 const read = (name) => readFileSync(name, 'latin1')
 const put = (dir, name, text) => writeFileSync(join(dir, name), text, 'latin1')
@@ -178,6 +179,13 @@ export async function channels(dir, assemble, com, symbols) {
       bytes.length + '\n'
   }
   put(dir, 'channel.inc', text)
+  await watchModules({
+    put: (name, text) => put(dir, name, text),
+    build,
+    bind,
+    table,
+    context: s.CONTEXT,
+  })
   console.log(
     'channel modules',
     modules.map(([n, b, f]) => [n, b.length, f.length]),

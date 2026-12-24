@@ -23,34 +23,7 @@
 ; text and moves both descriptors
 ; together.
 
-; HL at a link: go to the link of the
-; record that it names, or stay there
-; with Z if there is none. DE changes.
-
-wNext:
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  dec hl
-  ld a,d
-  or e
-  ret z
-  ld hl,4
-  add hl,de      ; past the header
-  ret
-
-; Compare B bytes at DE and HL. Z if
-; they are the same.
-
-wSame:
-  ld a,(de)
-  cp (hl)
-  ret nz
-  inc hl
-  inc de
-  djnz wSame
-  ret
-
+%include "WATCHREC.ASM"
 ; ON CHANGE list GOSUB line, HL at
 ; CHANGE. An item that this list has
 ; already is left alone, so the
@@ -62,74 +35,7 @@ xOnChg:
 ocItem:
   call target
   push hl
-  ld hl,Watches
-ocSeek:
-  call wNext
-  jr z,ocNew
-  push hl
-  inc hl
-  inc hl
-  ld de,WGroup   ; then Rdadr, the cell
-  ld b,4
-  call wSame
-  pop hl
-  jr nz,ocSeek
-  jr ocNext
-
-; A string's copy is made first. If
-; there is no room for the record after
-; it, no record is left without its
-; copy.
-ocNew:
-  push hl        ; the last link
-  ld a,(RdKind)
-  call elSize    ; C = the size
-  push bc
-  ld a,c
-  cp 3
-  jr nz,ocRecord
-  ld hl,0
-  ld (RdVal),hl
-  ex de,hl       ; one element
-  ld hl,RdVal
-  call ocBlock
-; The last link is zero, as the cell of
-; a new array is, so this DIM joins the
-; record to the chain.
-ocRecord:
-  pop bc
-  pop hl
-  push hl
-  push bc
-  ld de,10       ; eleven bytes
-  ld c,1
-  call ocBlock
-  pop bc
-  pop hl
-  call wNext
-  inc hl
-  inc hl
-  ex de,hl
-  ld hl,WGroup
-  push bc
-  ld bc,4
-  ldir
-  pop bc
-  ld a,c
-  or 128
-  ld (de),a
-  cp 3+128
-  jr nz,ocNext
-  inc de
-  ld hl,(RdVal)
-  inc hl         ; past the header
-  inc hl
-  inc hl
-  inc hl
-  ex de,hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
+%include "WATCHADD.ASM"
 ocNext:
   pop hl         ; the source
   ld a,(hl)
@@ -161,81 +67,7 @@ ocBlock:
 xYield:
   dec hl
   push hl        ; YIELD itself
-  ld hl,0
-  ld (WGroup),hl ; no list chosen
-  ld hl,Watches
-ywNext:
-  call wNext
-  jr z,ywEnd
-  push hl
-  inc hl
-  inc hl
-  ld c,(hl)
-  inc hl
-  ld b,(hl)      ; BC = its list
-  inc hl
-  push bc
-  ex de,hl
-  ld hl,(WGroup)
-  ld a,h
-  or l
-  jr z,ywTest
-  sbc hl,bc      ; OR cleared carry
-  jr nz,ywSkip   ; not the one chosen
-ywTest:
-  ex de,hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE = the cell
-  inc hl
-  ld a,(hl)
-  res 7,(hl)
-  inc hl         ; HL = the copy
-  ld c,a
-  res 7,c        ; its size, which is
-  ld b,c         ; odd for a string
-  rla            ; C: never compared
-  bit 0,c
-  jr z,ywOld
-  ld a,(hl)      ; where the copy is
-  inc hl
-  ld h,(hl)
-  ld l,a
-ywOld:
-  push hl
-  push de
-  jr c,ywNew     ; never compared
-  bit 0,c
-  jr z,ywByte
-  ld a,(de)      ; the lengths
-  ld b,a
-  cp (hl)
-  jr nz,ywNew
-  or a
-  jr z,ywTold
-  call ywText    ; then the text
-  call ywText
-ywByte:
-  call wSame
-ywTold:
-  jr z,ywKeep
-ywNew:
-  pop hl         ; the cell
-  pop de         ; its copy
-  ld b,0
-  ldir
-  pop bc
-  ld (WGroup),bc
-  jr ywBack
-ywKeep:
-  pop de
-  pop hl
-ywSkip:
-  pop bc
-ywBack:
-  pop hl
-  jr ywNext
-
+%include "WATCHCMP.ASM"
 ywEnd:
   ld hl,(WGroup)
   ld a,h
@@ -246,7 +78,7 @@ ywEnd:
   rst $28
 ywCall:
   ex (sp),hl     ; back to YIELD
-  call subFrame
+  call yldFrame
   pop hl         ; the list
 ywFind:
   ld a,(hl)
@@ -283,50 +115,11 @@ prHeld:
   call topTag
   dec a          ; a string?
   jr nz,khNum
-  ld a,(de)
-  or a
-  jr z,khBad     ; empty
-  call ywText
-  ld a,(hl)
-  call upper
-  sub '@'        ; 2 has its key
-  jr z,khBad
-  add a,2        ; > gives 0, ? gives 1
-  cp 2
-  jr nc,khPlain
-  sub 16         ; as . and /
-khPlain:
-  add a,'>'-29
-  cp 15
-  jr nc,khCode
-  cp 3           ; a space
-  ld a,13
-  jr z,khCode
-khBad:
-  jp QHOOK
+%include "KEYTEXT.ASM"
 khNum:
   call chkByte
   ld a,(de)
-khCode:
-  cp 64
-  jr nc,khBad
-  ld c,$FE       ; row 0, active low
-khRow:
-  sub 8
-  jr c,khRead
-  rlc c
-  jr khRow
-khRead:
-  add a,9        ; the bit, from 1
-  ld b,a
-  ld a,c
-  in a,($FE)
-  cpl
-khBit:
-  rrca
-  djnz khBit
-  sbc a,a        ; FF if down
-  ld c,a
+%include "KEYBIT.ASM"
   ld a,(Console)
   or a
   jr z,khPut     ; serial: none

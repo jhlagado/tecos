@@ -1,5 +1,6 @@
 import { compilerSource } from './sources.mjs'
 import { channels } from './channels.mjs'
+import { classRows, modRows } from './watch.mjs'
 // Build in scratch so the standalone compiler stays reproducible.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -9,6 +10,12 @@ import { join, resolve } from 'node:path'
 const [tas, com] = process.argv.slice(2)
 const { assemble } = await import(resolve(tas, 'tools/tas.mjs'))
 const receipt = JSON.parse(readFileSync('src/compiler/compiler-build.json'))
+// Where the workspace starts. The code and its receipt must end below it.
+const BSS = 0x7500
+function patch(text, from, to) {
+  assert.equal(text.split(from).length, 2, 'one place for ' + from)
+  return text.replace(from, () => to)
+}
 const dir = mkdtempSync(join(tmpdir(), 'basec-'))
 function checked(path, hash) {
   const data = readFileSync(path)
@@ -24,21 +31,48 @@ try {
       text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
     }
     if (name === 'generated/keywords.inc') {
-      // BASE has ON CHANGE, KEY and YIELD and the compiler does not yet. As
-      // names the first two would compile to another program, so they share
-      // SWAP's token, which is refused. YIELD alone is refused as a name.
+      // KEY(, CHANGE and YIELD, as the interpreter has them.
       const lists = text.match(/^  DW \w+$/gm)
       assert.equal(lists.length, 26)
       lists[10] = '  DW KWL_K'
+      lists[24] = '  DW KWL_Y'
       let n = 0
-      text = text.replace(/^  DW \w+$/gm, () => lists[n++])
-        .replace('KWL_C:\n', 'KWL_C:\n  DB $DF,"HANG",$C5\n') +
-        '\nKWL_K:\n  DB $DF,"EY",$A8\n  DB 0\n'
+      text = patch(text.replace(/^  DW \w+$/gm, () => lists[n++]),
+        'KWL_C:\n', 'KWL_C:\n  DB $E1,"HANG",$C5\n') +
+        '\nKWL_K:\n  DB $E0,"EY",$A8\n  DB 0\nKWL_Y:\n  DB $E2,"IEL",$C4\n  DB 0\n'
+    }
+    if (name === 'lex.asm') {
+      text = patch(text, '  jr lxPut       ; HL is past the word', '  jp waCrunch')
+    }
+    if (name === 'strexpr.asm') {
+      text = patch(text, '  DB 7,$C2,$DB,$B8,$B9,$CE,$D1,222', '  DB 8,$C2,$DB,$B8,$B9,$CE,$D1,222,$E0')
+    }
+    if (name === 'rgtype.asm') {
+      text = patch(text, '  DB 2,$B9,$B8', '  DB 3,$B9,$B8,$E0')
+    }
+    if (name === 'f32elem.asm') {
+      // A number is a checked byte, and so is STRING$'s second argument.
+      text = patch(text, '  cp $D1         ; STRING$: the first', '  cp $E0         ; KEY\n  jr z,.bak\n  cp $D1')
+      text = patch(text, '  ld a,c         ; a number?', '\n.bak:\n  ld a,c')
+    }
+    if (name === 'stremit.asm') {
+      text = patch(text, '  jp z,fsVar\n', '  jp z,fsVar\n  cp $E0         ; KEY\n  jp z,waKey\n')
+    }
+    if (name === 'transfer.asm') {
+      // What follows GOSUB's line is skipped, but not a YIELD with no colon.
+      text = patch(text, '  cp 34          ; a quote\n', '  cp $E2         ; YIELD\n  jp z,synErr\n  cp 34\n')
+    }
+    if (name === 'iflow.asm') {
+      text = patch(text, '  jp z,tryOnErr\n', '  jp z,tryOnErr\n  cp $E1         ; CHANGE\n  jp z,waOnChg\n')
+    }
+    if (name === 'data.asm') {
+      text = patch(text, "  DW 0           ; the table's end\n", modRows + "  DW 0           ; the table's end\n")
+      text = patch(text, '  DW NOUTWRD,CB_WRD\n', '  DW NOUTWRD,CB_WRD\n' + classRows)
     }
     if (name === 'scan.asm') {
       text = text.replace(
         'StTab:\n',
-        'StTab:\n  DB $9F\n  DW fcOpen\n  DB $A0\n  DW fcClose\n  DB $98\n  DW fcPrint\n  DB $84\n  DW fcInput\n',
+        'StTab:\n  DB $9F\n  DW fcOpen\n  DB $A0\n  DW fcClose\n  DB $98\n  DW fcPrint\n  DB $84\n  DW fcInput\n  DB $E2\n  DW waYld\n  DB $E0\n  DW synErr\n  DB $E1\n  DW synErr\n',
       ).replace('  DW tryGet', '  DW fcGet').replace(
         'nextStmt:\n',
         'nextStmt:\n  call fcEnd\n',
@@ -52,6 +86,8 @@ try {
       )
     }
     if (name === 'errors.asm') {
+      // YIELD after a whole statement needs its colon.
+      text = patch(text, 'slice:\n', 'slice:\n  cp $E2         ; YIELD\n  jp z,synErr\n')
       text = text.slice(0, text.indexOf('errPre:')) +
         'errPre:\n  ret\ntedrec:\n  ret\n%include "BRIDGE.ASM"\n'
       text = text.replace('error:\n  call errPre', 'error:\n  call bcWhy')
@@ -66,15 +102,16 @@ try {
     join(dir, 'bridge.asm'),
     readFileSync('src/compiler/bridge.asm'),
   )
+  writeFileSync(join(dir, 'watchgen.asm'), readFileSync('src/compiler/watchgen.asm'))
   const root = 'bazc.asm'
   const entry = checked(compilerSource(root), receipt.sourceSha256)
-    .replace('$5F00', '$7100').replace('  call cmdLine', '  call bcStart')
+    .replace('$5F00', '$' + BSS.toString(16)).replace('  call cmdLine', '  call bcStart')
     .replace('  call lClose', '  call bcVerify\n  call lClose')
   writeFileSync(
     join(dir, root),
     entry.replace(
       '%include "DATA.ASM"',
-      '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "DATA.ASM"',
+      '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "WATCH.INC"\n%include "WATCHGEN.ASM"\n%include "DATA.ASM"',
     ),
     'latin1',
   )
@@ -98,7 +135,7 @@ try {
   assert(!contents.includes('BAZC    RTL'))
   assert.equal(createHash('sha256').update(readFileSync('dist/BASEC.RTL')).digest('hex'),
     receipt.librarySha256, 'runtime library does not match the compiler sources')
-  assert(image.length + 256 <= 0x7100)
+  assert(image.length + 256 <= BSS)
   assert.deepEqual(await build(), image)
   const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
   file.set(image)

@@ -72,7 +72,15 @@ reserve:
   ld (ix+4),h
   ret
 
+; HL is where the routine returns to. A
+; YIELD there needs its colon, but YIELD
+; enters below with its own address.
+
 subFrame:
+  ld a,(hl)
+  cp $E2
+  jp z,synErr
+yldFrame:
   ld (BodyAt),hl
   ld ix,(head)
   xor a
@@ -132,6 +140,9 @@ forBody:
   jp stmtTest
 
 xfPush:
+  ld a,(hl)
+  cp $E2         ; YIELD with no colon
+  jp z,synErr
   ld (BodyAt),hl
   ld a,d
   or e

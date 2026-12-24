@@ -74,7 +74,7 @@ Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 30,059 bytes for
+there is no single runnable limit. A large program has 30,047 bytes for
 itself, its names, the clipboard and all of those. If the variables do not
 fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
@@ -82,7 +82,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 16,130 bytes together. Run then
+names and the clipboard take no more than 16,106 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 4,100 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -135,14 +135,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 4094h | BASE's own code, the interpreter, its work area and stack |
-| 4095h to 658Eh | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 40A0h | BASE's own code, the interpreter, its work area and stack |
+| 40A1h to 659Ah | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 4095h. A program can't choose between
+in memory and its variables start at 40A1h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
@@ -226,8 +226,11 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   `WAIT p,m,f` reads port p until the byte XOR f ANDed with m is
   nonzero. The optional flip mask f defaults to zero.
 * `ON CHANGE`, `YIELD` and `KEY` are for programs that react to what
-  changes. See [changes and keys](#changes-and-keys). The compiler does not
-  have them yet and refuses a program that uses them.
+  changes. See [changes and keys](#changes-and-keys). They act the same in
+  the interpreter and in a compiled program.
+* The compiler refuses two things in DEF FN that the interpreter takes: a
+  function name that contains a keyword, such as FNINT or FNKEY, and a body
+  that makes a string, such as `LEN(CHR$(X))` or `KEY(CHR$(X))`.
 * Decimal input accepts at most nine significant digits, including
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and
@@ -264,13 +267,17 @@ the first time.
   the order their statements ran. After each call YIELD looks at them all
   again, and it goes on when nothing differs.
 * A routine may change what it watches, to keep X in range for instance. If
-  the value never settles, YIELD never ends. Ctrl-C stops it.
+  the value never settles, YIELD never ends. Ctrl-C stops it in the
+  interpreter. A compiled program does not look for Ctrl-C in any loop.
 * An item is a number, a string or one element of an array. `P(I)` is the
   element that I chooses when ON CHANGE runs. DIM the array first. The
   statement can run again, and an item its list has already is not added
   twice.
 * Each item takes 15 bytes of the free memory, or 22 for a string, and the
   text of a string as it was stays in memory until the next YIELD.
+* In a compiled program the first ON CHANGE or YIELD adds about 300 bytes to
+  one that has an array, or 1,800 to one that has none. The first KEY adds
+  about 130.
 * POKE or machine code that writes into the text of a string is not seen.
   Watch a number too, and add 1 to it after such a write.
 
