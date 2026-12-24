@@ -11,12 +11,15 @@ fcUse:
   ld (MODCH),a
   jp outArg      ; channel in A
 
-; Copy the file modules a program needs.
-; They follow the transfer module, so
-; RTDELTA is the delta of them all. Main
-; and index registers change.
+; Copy the module for Ctrl-C and the
+; file modules a program needs. They
+; follow the transfer module, so RTDELTA
+; is the delta of them all. Main and
+; index registers change.
 
 fcMods:
+  ld hl,RL_BK
+  call fcMod
   ld a,(MODCH)
   or a
   ret z
@@ -165,3 +168,46 @@ fcEnd:
   ld (FcActive),a
   ld de,FioReset
   jp fcCall
+
+; A program with the transfer module
+; looks for Ctrl-C as each line starts:
+; change the word of RST 1's JP in the
+; console's bytes at HL. Main registers
+; change.
+
+bkHook:
+  ld a,(MODGO)
+  or a
+  ret z
+  ld de,RSTWORD
+  add hl,de
+  ld de,BkLine
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  ret
+
+; A line that is already compiled is the
+; target of a jump, so this may be a
+; loop, and Ctrl-C needs the transfer
+; module. Pass 1 decides. A changes, and
+; carry stays clear.
+
+bkLoop:
+  ld a,(PASS)
+  dec a
+  jp z,setGo
+  ret
+
+; The end of WAIT, with flip in A and
+; the mask and port on the stack: LD
+; D,A, POP AF, LD E,A and POP BC, then
+; CALL bkWait.
+
+bkWaits:
+  rst $18
+  DB 5,$57,$F1,$5F,$C1,$CD
+  call setGo
+  ld de,BkWait
+  call rtWord
+  jp nextStmt

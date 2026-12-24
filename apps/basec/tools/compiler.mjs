@@ -79,7 +79,7 @@ try {
     put,
     bind,
     rtl: Object.fromEntries([...checked(compilerSource('generated/rtl.inc'), receipt.includeSourceHashes['generated/rtl.inc'])
-      .matchAll(/^(\w+) EQU \$([A-F0-9]+)/gm)].map(([, k, v]) => [k, parseInt(v, 16)])),
+      .matchAll(/^(?:; )?(\w+) EQU \$([A-F0-9]+)/gm)].map(([, k, v]) => [k, parseInt(v, 16)])),
     async build(text) {
       put('module.asm', text)
       const result = await assemble({ dir, root: 'module.asm', out: 'MOD.BIN', com })
@@ -87,10 +87,11 @@ try {
       return { data: Buffer.from(result.bytes), s: Object.fromEntries(symbols(result.dbg)) }
     },
   }
-  const files = await channels({ ...tools, standard: Object.fromEntries(standard.map(([id, , bytes]) => [id, bytes])) })
+  const files = await channels({ ...tools, standard: Object.fromEntries(standard.map(([id, , ...parts]) => [id, parts])) })
   const watch = await watchModules({ ...tools, context: files.context })
   const library = pack([
-    ...standard.filter(([id]) => id !== 'WD').map(([id, ...rest]) => files.lists[id] ? [id, ...rest, files.lists[id]] : [id, ...rest]),
+    ...standard.filter(([id]) => id !== 'WD').map(([id, what, ...parts]) =>
+      [id, what, ...(files.changed[id] ?? parts), ...(files.lists[id] ? [files.lists[id]] : [])]),
     ...files.modules, ...watch.modules,
   ])
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
@@ -173,7 +174,12 @@ try {
       // What follows GOSUB's line is skipped, but not a YIELD with no colon.
       text = patch(text, '  cp 34          ; a quote\n', '  cp $E2         ; YIELD\n  jp z,synErr\n  cp 34\n')
     }
+    if (name === 'level2.asm') {
+      text = cut(text, 'waitLoop:\n', '; Compile SWAP a,b')
+      text = patch(text, '; Compile SWAP a,b', 'waitLoop:\n  jp bkWaits\n\n; Compile SWAP a,b')
+    }
     if (name === 'iflow.asm') {
+      text = patch(text, '  jr nc,onDFound\n', '  call nc,bkLoop\n  jr nc,onDFound\n')
       text = cut(text, 'tryIf:\n', '; pIf continues here with the false')
       text = patch(text, '  jp z,tryOnErr\n', '  jp z,tryOnErr\n  cp $E1         ; CHANGE\n  jp z,waOnChg\n')
     }
@@ -196,6 +202,9 @@ try {
     }
     if (name === 'emit.asm') {
       text = patch(text, '  call nc,rtCopy\n  ld a,(MODCTRL)\n', '  call nc,rtCopy\n  call fcMods\n  ld a,(MODCTRL)\n')
+      // A line starts LD HL,line and RST 1, which looks for Ctrl-C.
+      text = patch(text, '  ld a,$22       ; LD (context),HL\n  ld de,RT_CTX\n  call emitRt\n', '  ld a,$CF       ; RST 1\n  rst $08\n')
+      text = patch(text, '  call rtCopy    ; console relocated\n', '  push hl\n  push bc\n  call bkHook\n  pop bc\n  pop hl\n  call rtCopy\n')
     }
     if (name === 'errors.asm') {
       // YIELD after a whole statement needs its colon.

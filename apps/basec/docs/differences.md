@@ -185,7 +185,7 @@ comparison they came from. None is in the reference.
   than `*` and `/`, and `MOD` less than `\`, both more than `+` and `-`.
   A zero divisor is DIVISION BY ZERO.
 - `WAIT port, mask` and `WAIT port, mask, flip` read the port until the
-  byte, exclusive-ORed with flip, has a bit of mask set. Nothing breaks
+  byte, exclusive-ORed with flip, has a bit of mask set. Ctrl-C breaks
   into the wait.
 - `SWAP a, b` exchanges two variables or array elements of one kind.
 - `XOR`, `MOD`, `HEX$` and `SWAP` are keywords, so a name that contains

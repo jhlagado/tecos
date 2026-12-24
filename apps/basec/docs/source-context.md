@@ -1,5 +1,13 @@
 # Native source context
 
+A BASEC program starts each line with `LD HL,line` and `RST 1`, four bytes.
+RST 1 stores the line in runtime context bytes 0 and 1. In a program with the
+transfer module it also counts lines and looks for Ctrl-C at every 16th, which
+`src/compiler/breakrt.asm` does. NEXT and WAIT count too. A line costs 79 cycles
+and the store alone was 26. A program with no transfer module has no loop, and
+its RST 1 only stores the line. `tools/compiler.mjs` makes these changes to the
+standalone compiler, which the rest of this page describes.
+
 At the start of each line, generated code records its BASIC line in runtime
 context bytes 0 and 1: `LD HL,line` and `LD (RT_CTX),HL`, six bytes and 26
 cycles. Later statements on the line record nothing. Only the line names an

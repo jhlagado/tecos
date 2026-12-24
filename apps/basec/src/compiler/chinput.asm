@@ -39,7 +39,7 @@ chMark:
 chGet:
   ld a,(Route)
   or a
-  jp z,5
+  jp z,bkKey
   push af
   call ioByte
   pop bc         ; B = the route
@@ -144,12 +144,13 @@ chSkip:
   jr c,chSkip
   jr chKey
 chReadK:
-  ld a,$FF
-  call chEcho
+  push hl
+  push bc
+  call bkKey     ; Ctrl-C stops there
+  pop bc
+  pop hl
   or a
   jr z,chReadK
-  cp 3
-  jp z,FAIL      ; abort the writer
   ret
 chEcho:
   push hl

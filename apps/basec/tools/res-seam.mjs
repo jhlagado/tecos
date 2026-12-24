@@ -39,9 +39,11 @@ function openNative(text){
   assert.match(m.command('BASEC TEST',{maxCycles:6000e6}),/COM written/)
   m.enqueueInput('TEST\r','matrix')
   m.runUntil(()=>{if(m.pending?.length)m.pumpInput();return m.pc===0x103&&m.read(0x103)===0x21},900e6,'the program')
-  // Each line starts with LD HL,line and LD (context),HL.
-  assert.equal(m.read(0x106),0x22)
-  const context=word(0x107)
+  // Each line starts with LD HL,line and RST 1, whose routine starts with
+  // LD (context),HL.
+  assert.equal(m.read(0x106),0xcf)
+  assert.equal(m.read(word(9)),0x22)
+  const context=word(word(9)+1)
   // A line that is only a REM has no code. The next line stands for it.
   const real={510:500,982:980}
   const line=want=>{

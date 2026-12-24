@@ -177,7 +177,7 @@ asFree:
 ; WAIT p,m or WAIT p,m,f: read port p
 ; until its byte, exclusive-ORed with f,
 ; or zero, and ANDed with m, is not
-; zero. Nothing breaks into the wait.
+; zero. Ctrl-C breaks into the wait.
 
 xWait:
   call byteArg   ; A = the port

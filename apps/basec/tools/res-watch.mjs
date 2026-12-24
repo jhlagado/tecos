@@ -10,10 +10,9 @@ const base=read('build/packed.com'),s=JSON.parse(read('build/packed.json')),on=a
 const compiled=process.argv[4]==='compiled'
 const compiler=compiled&&{'BASEC.COM':read('build/BASEC.COM'),'BASEC.RTL':read('build/BASEC.RTL')}
 // Compile and run SOURCE. DRIVE sees the machine at the start of each line.
-// CODE is that of the interpreter for the same error, from its text. FOREVER
-// is the cycles to run a program that does not end.
-const texts={13:/TYPE MISMATCH ERROR IN (\d+)/,2:/SYNTAX ERROR IN (\d+)/,5:/ILLEGAL QUANTITY ERROR IN (\d+)/,9:/BAD SUBSCRIPT ERROR IN (\d+)/}
-function native(source,{drive,serial,limit=400e6,forever}={}){
+// CODE is that of the interpreter for the same error, from its text.
+const texts={13:/TYPE MISMATCH ERROR IN (\d+)/,2:/SYNTAX ERROR IN (\d+)/,5:/ILLEGAL QUANTITY ERROR IN (\d+)/,9:/BAD SUBSCRIPT ERROR IN (\d+)/,255:/Break in (\d+)/}
+function native(source,{drive,serial,limit=400e6}={}){
   const {m,disk}=boot({...compiler,'TEST.BAS':Buffer.from(source.trim().replaceAll('\n','\r\n')+'\x1a')})
   const word=p=>m.read(p)+256*m.read(p+1),seen={low:65535,cycles:0}
   const result=text=>{
@@ -27,9 +26,11 @@ function native(source,{drive,serial,limit=400e6,forever}={}){
   m.enqueueInput('TEST\r',serial?'serial':'matrix')
   const pump=()=>{if(m.pending?.length)m.pumpInput()}
   m.runUntil(()=>{pump();return m.pc===0x103&&m.read(0x103)===0x21},limit,'the program')
-  // Each line starts with LD HL,line and LD (context),HL.
-  assert.equal(m.read(0x106),0x22)
-  const context=word(0x107),from=m.output.length,start=m.cycles
+  // Each line starts with LD HL,line and RST 1, whose routine starts with
+  // LD (context),HL.
+  assert.equal(m.read(0x106),0xcf)
+  assert.equal(m.read(word(9)),0x22)
+  const context=word(word(9)+1),from=m.output.length,start=m.cycles
   const line=()=>{
     if(m.read(m.pc)!==0x22||word(m.pc+1)!==context)return false
     seen.low=Math.min(seen.low,word(context+6)||65535)
@@ -37,7 +38,7 @@ function native(source,{drive,serial,limit=400e6,forever}={}){
     drive?.(m,m.cpu.cpu.h*256+m.cpu.cpu.l,word)
     return true
   }
-  m.runUntil(()=>{pump();line();return forever?m.cycles-start>forever:m.ready()},limit,'run')
+  m.runUntil(()=>{pump();line();return m.ready()},limit,'run')
   seen.cycles=m.cycles-start
   seen.frames=seen.high?seen.high+7-seen.low:0
   return result(m.text(from).replace(/\x1b\[[\d;]*[A-Za-z]/g,'').replace(/\s+\d*[A-P](:\S*)?>$/,'').trim().replace(/\s+/g,' '))
@@ -136,18 +137,12 @@ same('A list in a loop and a statement run again',`
 20 T=T+1:FOR I=0 TO 3:ON CHANGE P(I) GOSUB 100:NEXT:YIELD:IF T<3 THEN 20
 30 I=9:P(9)=1:YIELD:P(0)=1:P(2)=1:YIELD:PRINT "END":END
 100 PRINT "P";:RETURN`,'PPEND')
-// A compiled loop has no test of Ctrl-C, whatever is in it. Its frames must
-// stay as they are for as long as it runs.
-if(compiled)same('A routine that never settles',`
-10 ON CHANGE X GOSUB 100
-20 YIELD:PRINT "NEVER":END
-100 X=X+1:RETURN`,'',{forever:40e6,after:r=>assert.equal(r.seen.frames,7)})
-else same('A routine that never settles, stopped by Ctrl-C',`
+same('A routine that never settles, stopped by Ctrl-C',`
 10 ON CHANGE X GOSUB 100
 20 YIELD:PRINT "NEVER":END
 100 X=X+1:RETURN`,'',{drive:(()=>{let n=0;return m=>{if(++n===3000){m.tec1g.applyMatrixKey(0,1,true);m.tec1g.applyMatrixKey(4,6,true)}}})(),after:r=>{
   assert.equal(r.code,s.BROKEN)
-  assert(r.seen.frames<=5,'the frames grew to '+r.seen.frames)
+  assert(r.seen.frames<=(compiled?7:5),'the frames grew to '+r.seen.frames)
 }})
 same('Leaving a routine by GOTO',`
 10 ON CHANGE X GOSUB 100
