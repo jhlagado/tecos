@@ -68,14 +68,14 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 33,622 bytes for the
+With the top of memory at B600h, a fresh editor has 33,768 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 29,997 bytes for
+there is no single runnable limit. A large program has 30,329 bytes for
 itself, its names, the clipboard and all of those. If the variables do not
 fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
@@ -83,9 +83,9 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 16,006 bytes together. Run then
+names and the clipboard take no more than 17,102 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
-data of such a program shares what the two leave, from about 4,100 bytes at
+data of such a program shares what the two leave, from about 3,900 bytes at
 that size to about 21,000 for a small program. A program that needs more
 reports OUT OF MEMORY.
 
@@ -112,7 +112,7 @@ Cannot load BASE.COM
 
 Press a key to go on editing. The editor comes back even if the card fails
 part way through the load, as long as the program, its names and the
-clipboard take no more than about 22,120 bytes. For a larger program, or
+clipboard take no more than about 22,490 bytes. For a larger program, or
 when the run is over, the message can go on:
 
 ```
@@ -136,14 +136,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 40D2h | BASE's own code, the interpreter, its work area and stack |
-| 40D3h to 65D5h | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 3F86h | BASE's own code, the interpreter, its work area and stack |
+| 3F87h to 6263h | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 40D3h. A program can't choose between
+in memory and its variables start at 3F87h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
@@ -242,8 +242,8 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   Whole powers of exact powers of two also use repeated squaring for
   exponents beyond 64. Large trig arguments lose accuracy above about
   6,400 radians.
-* Each DEF reserves 18 token bytes for its body. A running program has a
-  CPU stack of 768 bytes, as a compiled one has. That allows about 20
+* Each DEF takes 18 bytes more than its text. A running program has a
+  CPU stack of 768 bytes, as a compiled one has. That allows about 25
   function calls inside one another, or about 90 brackets or signs. An
   expression has 32 value slots. Exhausting either raises OUT OF MEMORY.
 
