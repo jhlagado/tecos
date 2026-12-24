@@ -1,6 +1,11 @@
-; The transfer module and console have
-; one relocation delta. Append the file
-; service only for programs using it.
+; Files and TTY: in a compiled program.
+; This is a module of BASEC.RTL. It
+; follows the console and transfer
+; modules, which start at one address
+; with it, so the three have one
+; relocation delta. The compiler changes
+; words of the console and transfer
+; modules to jump here.
 
 ; HL points at a string descriptor.
 chText:
@@ -19,7 +24,7 @@ chOpen:
   ld hl,DiskChan
   cp (hl)
   jp z,ioError
-  ld hl,Serial
+  inc hl         ; Serial
   cp (hl)
   jp z,ioError
   ret
@@ -84,7 +89,7 @@ chClose:
   ld (hl),0
   ret
 chDisk:
-  ld hl,DiskChan
+  dec hl         ; DiskChan
   cp (hl)
   jp nz,ioError
 chFinish:
@@ -165,93 +170,6 @@ chTrap:
   pop hl
   jp rgCheck
 
-; Console INPUT with a pending write.
-; BDOS 10 can warm boot on Ctrl-C and
-; strand the pending file. Use direct
-; input until the writer closes. DE
-; points at the 80-byte line buffer.
-
-chLine:
-  ld a,(Writing)
-  or a
-  jp z,BSAFE
-  ex de,hl
-  inc hl         ; length field
-  push hl
-  inc hl         ; next character
-  ld b,0
-chKey:
-  call chReadK
-chGot:
-  cp 13
-  jr z,chDone
-  cp 10
-  jr z,chDone
-  cp 8
-  jr z,chBack
-  cp 127
-  jr z,chBack
-  cp 27
-  jr z,chEsc
-  cp 9
-  jr z,chAdd
-  cp 32
-  jr c,chKey
-  cp 127
-  jr nc,chKey
-chAdd:
-  ld (hl),a
-  inc hl
-  inc b
-  call chEcho
-  ld a,b
-  cp 80
-  jr c,chKey
-chDone:
-  pop hl
-  ld (hl),b
-  ld a,13
-  jr chEcho
-chBack:
-  ld a,b
-  or a
-  jr z,chKey
-  dec hl
-  dec b
-  ld a,8
-  call chEcho
-  ld a,32
-  call chEcho
-  ld a,8
-  call chEcho
-  jr chKey
-chEsc:
-  call chReadK
-  cp '['
-  jr nz,chGot
-chSkip:
-  call chReadK
-  cp 64
-  jr c,chSkip
-  jr chKey
-chReadK:
-  ld a,$FF
-  call chEcho
-  or a
-  jr z,chReadK
-  cp 3
-  jp z,FAIL      ; abort the writer
-  ret
-chEcho:
-  push hl
-  push bc
-  ld e,a
-  ld c,6
-  call BCALL
-  pop bc
-  pop hl
-  ret
-
 chFail:
   call ioAbort
   jp RSTSWAP
@@ -293,6 +211,8 @@ FileFCB:  DS    36
 Record:   DS    128
 Offset:   DB    0
 Writing:  DB    0
+; Serial must follow DiskChan.
+
 DiskChan: DB    0
 Serial:   DB    0
 NewChan:  DB    0

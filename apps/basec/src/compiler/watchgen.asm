@@ -1,6 +1,6 @@
 ; ON CHANGE, YIELD and KEY. Their two
 ; runtime modules are WATCHRT.ASM and
-; KEYRT.ASM, held in BASEC.COM and
+; KEYRT.ASM, held in BASEC.RTL and
 ; selected by bits 1 and 2 of MODWAT.
 
 ; Select ON CHANGE's module and those it

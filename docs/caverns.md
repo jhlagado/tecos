@@ -104,9 +104,9 @@ compiler and RTL hashes, byte count and native compiler symbol addresses.
 
 The compiler and runtime are those of `apps/basec/dist`, which
 `apps/basec/build.json` records. BASEC.COM SHA-256:
-`64abfa9e5c4ec3ba3759d0551365a58f89ee4f0693d4c5cd4f6ccd5820e9ee41`.
+`eb96a8c295a51f29173384aa1b8113ff1fe0d37fe446026438bec170abac0a66`.
 BASEC.RTL SHA-256:
-`7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b`.
+`4ef4d5c635072b626be981cec743d829763e83add4f0a72248b3b9f6ea44435c`.
 The structural rewrite itself required no compiler/runtime change. A subsequent
 compact source-location optimisation reduces the COM by 1,408 bytes on disk;
 see [compiler integration evidence](caverns-compact-emission.md). Shared print

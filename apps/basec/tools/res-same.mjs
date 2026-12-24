@@ -49,12 +49,13 @@ const check=(name,body)=>{
   try{body()}catch(x){failed.push(name);console.log('FAIL '+name+': '+x.message.slice(0,1500))}
 }
 
-// Every program is compiled on one machine for each compiler.
+// Every program is compiled on one machine for each compiler. The mark that
+// turns with the records read from the card is not compared.
 const built=each(function compile(compiler,texts){
   const names=texts.map((_,i)=>'T'+i),files=Object.fromEntries(texts.map((text,i)=>[names[i]+'.BAS',listing(text)]))
   const {m,disk}=boot({...compiler,...files})
   return names.map(name=>{
-    const said=m.command('BASEC '+name,{maxCycles:9000e6}).replace(/\x1b\[[\d;]*[A-Za-z]/g,'')
+    const said=m.command('BASEC '+name,{maxCycles:9000e6}).replace(/\x1b\[[\d;]*[A-Za-z]/g,'').replace(/[-/|\\]\x08/g,'')
     const com=disk.list().some(f=>f.name===name+'.COM')?Buffer.from(disk.read(name+'.COM')).toString('latin1'):null
     if(com)m.command('ERA '+name+'.COM')
     return {said,com}
@@ -88,6 +89,8 @@ const cases=[
   ['The end of a file',['OPEN 1,'+D+',"R":INPUT#1,A$:INPUT#1,A$']],
   ['Keys while a file is written',['OPEN 1,'+D+',"W":PRINT#1,"START":INPUT A$,X:PRINT#1,A$;X:PRINT "GOT ";A$;X'],'\x1bHX\x08I,4\r'],
   ['Redo from the keys while a file is written',['OPEN 1,'+D+',"W":INPUT X:PRINT#1,X:CLOSE 1:INPUT X:PRINT X'],'P\r5\rQ\r6\r'],
+  ['Ctrl-C while a file is written',['OPEN 1,'+D+',"W":PRINT#1,"PARTIAL":INPUT A$'],'\x03'],
+  ['A full disk at the end',['ON ERROR GOTO 30:OPEN 1,'+D+',"W":PRINT#1,"DONE":PRINT "OK"','END','PRINT "TRAPPED"'],'full'],
   ['GET from the keys with a file open',['OPEN 1,'+D+',"W"','PRINT "? ";','GET A$:IF A$="" THEN 30','PRINT#1,A$:PRINT "KEY ";A$'],'K'],
   ['A trapped error keeps the file',['OPEN 1,'+D+',"W":ON ERROR GOTO 30','OPEN 1,"TTY:"','PRINT ERR;ERL:PRINT#1,19:CLOSE 1:OPEN 1,'+D+',"R":INPUT#1,N%:PRINT N%']],
   ['An error undoes a write',['OPEN 1,'+D+',"W":PRINT#1,"PARTIAL"','PRINT "X";:PRINT 1/0']],
@@ -102,9 +105,17 @@ const cases=[
 ].filter((_,i)=>i%shares===share)
 function withFiles(compiler,rows,keys,serial){
   const source=listing(rows.map((r,i)=>(10*i+10)+' '+r).join('\n'))
-  const {m,disk}=boot({...compiler,'TEST.BAS':source,'SCORE.DAT':Buffer.from('OLD\r\n\x1a')})
+  let {m,disk}=boot({...compiler,'TEST.BAS':source,'SCORE.DAT':Buffer.from('OLD\r\n\x1a')})
   assert.match(m.command('BASEC TEST',{maxCycles:3000e6}),/COM written/)
   const size=disk.read('TEST.COM').length
+  // Tecos counts the free blocks when it starts, so a full disk needs a start.
+  if(keys==='full'){
+    const only={'TEST.COM':Buffer.from(disk.read('TEST.COM')),'SCORE.DAT':Buffer.from('OLD\r\n\x1a')}
+    const room=boot(only).disk.freeBytes();
+    ({m,disk}=boot({...only,'FILL.DAT':new Uint8Array(room)}))
+    assert.equal(disk.freeBytes(),0)
+    keys=''
+  }
   if(serial){m.command('CON TTY');m.command('CON VDP 40')}
   const from=m.output.length,port=m.serialText().length
   m.type('TEST\r')
@@ -116,7 +127,8 @@ function withFiles(compiler,rows,keys,serial){
   }
   // Each key goes in once the program has shown its question.
   if(keys)m.runUntil(()=>/\? $/.test(m.text(from))||m.ready(),400e6,'the question')
-  if(keys)m.type(keys)
+  if(keys==='\x03')m.enqueueKey(38,1)
+  else if(keys)m.type(keys)
   m.runUntil(()=>{if(m.pending?.length)m.pumpInput();return m.ready()},2000e6,'the end')
   const left=disk.list().map(f=>f.name).filter(n=>n!=='TEST.COM').sort()
   return {size,text:m.text(from),port:m.serialText().slice(port),left,data:Buffer.from(disk.read('SCORE.DAT')).toString('latin1')}

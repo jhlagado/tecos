@@ -1,45 +1,80 @@
-; Select the channel variants before
-; linking. The directory rows are six
-; bytes, with bit 15 on an in-memory
-; template and absolute fixup pointers.
+; OPEN, CLOSE and the statements with a
+; channel. Their runtime is two modules
+; of BASEC.RTL: RL_CH, and RL_CI for a
+; program that has INPUT or GET too.
+
+; Select the file module, with channel A
+; compiled. Main registers change.
 
 fcUse:
   call setGo
-  push hl
-  ld hl,FiCON
-  ld de,RL_CON
-  ld bc,12
-  ldir
-  ld hl,FiIN
-  ld de,RL_IN
-  ld c,12
-  ldir
-  pop hl
+  ld (MODCH),a
   jp outArg      ; channel in A
 
-; HL at fixup pointer, DE = tagged
-; data address. Same result as libGet.
+; Copy the file modules a program needs.
+; They follow the transfer module, so
+; RTDELTA is the delta of them all. Main
+; and index registers change.
 
-fcImage:
-  res 7,d
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
-  push bc
-  pop ix
-  inc hl
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
+fcMods:
+  ld a,(MODCH)
+  or a
+  ret z
+  ld hl,RL_CH
+  call fcMod
+  ld a,(MODIN)
+  or a           ; INPUT or GET?
+  ret z
+  ld hl,RL_CI
+fcMod:
+  call libGet
+  ret c          ; pass 1 has counted
+  jp rtCopy
+
+; Change the module that libLoad has at
+; Send to call the file modules, before
+; it is relocated. DE is past its last
+; byte, which is the count of changes. A
+; change is a value and then an offset,
+; both words, and the first is the last
+; in memory. Bit 15 of an offset adds
+; RTDELTA to the value. Main registers
+; change.
+
+fcPatch:
   ex de,hl
-  ld a,(PASS)
-  cp 2
-  ret z          ; pass two, NC
-  ld hl,(POS)
+  dec hl
+  ld a,(hl)
+  or a           ; nothing to change?
+  ret z
+  ld b,a
+fcNext:
+  push bc
+  dec hl
+  ld d,(hl)
+  dec hl
+  ld e,(hl)      ; DE = the offset
+  dec hl
+  ld b,(hl)
+  dec hl
+  ld c,(hl)      ; BC = the value
+  push hl
+  bit 7,d
+  jr z,fcPut
+  res 7,d
+  ld hl,(RTDELTA)
   add hl,bc
-  jp c,capacity
-  ld (POS),hl
-  scf
+  ld b,h
+  ld c,l
+fcPut:
+  ld hl,(Send)
+  add hl,de
+  ld (hl),c
+  inc hl
+  ld (hl),b
+  pop hl
+  pop bc
+  djnz fcNext
   ret
 
 fcCall:

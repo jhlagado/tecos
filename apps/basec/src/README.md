@@ -50,7 +50,10 @@ Ctrl-B saves the source and starts the compiler. [bridge.asm](compiler/bridge.as
 handles both editor and shell invocations. [compiler.mjs](../tools/compiler.mjs)
 checks the [original inputs](compiler/compiler-build.json) and assembles
 the integrated compiler in a temporary directory. [channels.mjs](../tools/channels.mjs)
-reuses the editor's file routines when building channel support.
+and [watch.mjs](../tools/watch.mjs) build the modules of BASEC.RTL for files,
+`ON CHANGE` and `KEY`. The file modules reuse the editor's file routines and
+the library's own console, error and `INPUT` modules, with a list of words to
+change in those for a program that opens files.
 The editor links to the compiler's copy of [upper.asm](compiler/upper.asm).
 
 See the [build instructions](../docs/guide.md#build-and-test).

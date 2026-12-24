@@ -1,6 +1,7 @@
 import { compilerSource } from './sources.mjs'
-import { channels } from './channels.mjs'
-import { classRows, modRows } from './watch.mjs'
+import { bind, channels } from './channels.mjs'
+import { classRows, modRows, watchModules } from './watch.mjs'
+import { directory, hex, modules as standard, pack } from './build-rtl.mjs'
 // Build in scratch so the standalone compiler stays reproducible.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -34,7 +35,7 @@ const zero = {
   'lex.asm': { KToken: 1 }
 }
 // The same for the extension files, which have no data for them.
-const more = { MODWAT: 1, NOUTWAT: 2, NOUTKEY: 2, FcActive: 1, FbOn: 1, BcSum: 2 }
+const more = { MODCH: 1, MODWAT: 1, NOUTWAT: 2, NOUTKEY: 2, FcActive: 1, FbOn: 1, BcSum: 2 }
 function workspace(from) {
   const sizes = Object.assign({}, ...Object.values(zero), more)
   return Object.entries(sizes).map(([name, size]) => {
@@ -67,9 +68,40 @@ function checked(path, hash) {
 }
 try {
   const { symbols } = await import(resolve(tas, 'tools/dbg-sym.mjs'))
-  await channels(dir, assemble, com, symbols)
+
+  // BASEC.RTL: the modules of the standalone library, which the receipt holds
+  // by hash, less the one that nothing selects, then those of files, ON CHANGE
+  // and KEY.
+  assert.equal(createHash('sha256').update(pack(standard).records).digest('hex'),
+    receipt.librarySha256, 'the runtime library does not match the compiler sources')
+  const put = (name, text) => writeFileSync(join(dir, name), text, 'latin1')
+  const tools = {
+    put,
+    bind,
+    rtl: Object.fromEntries([...checked(compilerSource('generated/rtl.inc'), receipt.includeSourceHashes['generated/rtl.inc'])
+      .matchAll(/^(\w+) EQU \$([A-F0-9]+)/gm)].map(([, k, v]) => [k, parseInt(v, 16)])),
+    async build(text) {
+      put('module.asm', text)
+      const result = await assemble({ dir, root: 'module.asm', out: 'MOD.BIN', com })
+      assert.equal(result.code, 0, result.console.replace(/.\x08/g, '').slice(-400))
+      return { data: Buffer.from(result.bytes), s: Object.fromEntries(symbols(result.dbg)) }
+    },
+  }
+  const files = await channels({ ...tools, standard: Object.fromEntries(standard.map(([id, , bytes]) => [id, bytes])) })
+  const watch = await watchModules({ ...tools, context: files.context })
+  const library = pack([
+    ...standard.filter(([id]) => id !== 'WD').map(([id, ...rest]) => files.lists[id] ? [id, ...rest, files.lists[id]] : [id, ...rest]),
+    ...files.modules, ...watch.modules,
+  ])
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
     let text = shortCalls(checked(compilerSource(name), hash))
+    if (name === 'generated/rtl.inc') {
+      // The directory of this library, and the entries of its new modules.
+      const id = text.match(/^RL_ID .*$/m)[0], equates = Object.entries({ ...files.entries, ...watch.addresses })
+      text = patch(text, id, 'RL_ID     EQU   ' + hex(library.identity))
+      text = text.slice(0, text.indexOf('RL_CON:')) + directory(library.dir) +
+        equates.map(([label, value]) => label + ' EQU ' + hex(value) + '\n').join('')
+    }
     if (zero[name]) text = takeZeros(text, zero[name])
     if (name === 'work.asm') {
       text = patch(text, 'STKBASE   EQU   RGPOOL+32', workspace('RGPOOL+32'))
@@ -159,10 +191,11 @@ try {
     }
     if (name === 'libio.asm') {
       text = text.replace('BAZC    RTL', 'BASEC   RTL').replaceAll('BAZC.RTL', 'BASEC.RTL')
-      text = text.replace(
-        '  ld (LIBPOS),de',
-        '  bit 7,d\n  jp nz,fcImage\n  ld (LIBPOS),de',
-      )
+      // A program that opens files has changes to some modules.
+      text = patch(text, 'libDone:\n', 'libDone:\n  ld a,(MODCH)\n  or a\n  call nz,fcPatch\n')
+    }
+    if (name === 'emit.asm') {
+      text = patch(text, '  call nc,rtCopy\n  ld a,(MODCTRL)\n', '  call nc,rtCopy\n  call fcMods\n  ld a,(MODCTRL)\n')
     }
     if (name === 'errors.asm') {
       // YIELD after a whole statement needs its colon.
@@ -185,7 +218,7 @@ try {
     join(dir, 'bridge.asm'),
     readFileSync('src/compiler/bridge.asm'),
   )
-  for (const name of ['watchgen.asm', 'fnbody.asm']) {
+  for (const name of ['filecomp.asm', 'watchgen.asm', 'fnbody.asm']) {
     writeFileSync(join(dir, name), readFileSync('src/compiler/' + name))
   }
   const root = 'bazc.asm'
@@ -195,7 +228,7 @@ try {
     .replace('  call lClose', '  call bcVerify\n  call lClose')
     .replace(
       '%include "DATA.ASM"',
-      '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "WATCH.INC"\n%include "WATCHGEN.ASM"\n%include "FNBODY.ASM"\n%include "DATA.ASM"',
+      '%include "FILECOMP.ASM"\n%include "WATCHGEN.ASM"\n%include "FNBODY.ASM"\n%include "DATA.ASM"',
     )
   let names
   const build = async () => {
@@ -219,16 +252,16 @@ try {
   }
   assert(!contents.includes('BAZC.RTL'))
   assert(!contents.includes('BAZC    RTL'))
-  assert.equal(createHash('sha256').update(readFileSync('dist/BASEC.RTL')).digest('hex'),
-    receipt.librarySha256, 'runtime library does not match the compiler sources')
   assert.equal(image.length + 256, bss)
   assert.deepEqual(await build(), { image, ...map })
   const file = Buffer.alloc(Math.ceil(image.length / 128) * 128)
   file.set(image)
   mkdirSync('build', { recursive: true })
   writeFileSync('build/BASEC.COM', file)
+  writeFileSync('build/BASEC.RTL', library.records)
   writeFileSync('build/basec.json', JSON.stringify(names))
-  console.log({ image: image.length, file: file.length })
+  console.log({ image: image.length, file: file.length, library: library.logicalBytes, libraryFile: library.records.length })
+  console.log(library.dir.map(d => d.id + ' ' + d.bytes + '+' + (d.total - d.bytes)).join(', '))
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

@@ -2,7 +2,9 @@
 
 Run `npm run build` after [preparing TAS](../docs/guide.md#build-and-test).
 The editor build uses `build.mjs`, runtime packaging uses `build-rtl.mjs`
-and the native compiler uses `compiler.mjs` with `channels.mjs`.
+and the native compiler uses `compiler.mjs` with `channels.mjs` and `watch.mjs`.
+`compiler.mjs` also writes BASEC.RTL, with the modules it adds, over the one that
+`build-rtl.mjs` wrote. `res-same.mjs` compares what two compilers write.
 See [test](../test/) for the card and emulator checks.
 
 ## Reference tools
