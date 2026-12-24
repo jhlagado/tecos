@@ -2,7 +2,7 @@
 // back. The host controller and the native interpreter share its RAM.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {compiler} from './token-compiler.mjs'
+import {compiler,library} from './token-compiler.mjs'
 import {native} from './token-native.mjs'
 import {Arena,install,base,ceiling} from './token-arena.mjs'
 import {Editor} from './token-editor.mjs'
@@ -32,7 +32,7 @@ export class Session extends Editor {
   build() {
     this.flush()
     const file=Buffer.concat([...this.doc.save()])
-    const {m,disk}=boot({'BASEC.COM':compiler(),'PACK.BAS':file})
+    const {m,disk}=boot({'BASEC.COM':compiler(),'BASEC.RTL':library,'PACK.BAS':file})
     const p=released, word=a=>m.read(a)+256*m.read(a+1)
     const wait=()=>m.pc===p.EDKEY && m.cpu.cpu.sp<=p.BZSTKTOP && m.cpu.cpu.sp>=p.BZSTACK
     m.type('BASE PACK\r')

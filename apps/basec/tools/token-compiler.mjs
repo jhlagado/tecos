@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process'
 
 export function orderCompiler(patch) {
   // Apply after receipt verification, just like the channel extension.
-  patch('tools/compiler.mjs','    let text = checked(compilerSource(name), hash)',String.raw`    let text = checked(compilerSource(name), hash)
+  patch('tools/compiler.mjs','    let text = shortCalls(checked(compilerSource(name), hash))',String.raw`    let text = shortCalls(checked(compilerSource(name), hash))
     if (name === 'lines.asm') {
       text = text.replace(/  jr c,lMissing[^\n]*\n/, '')
       assert(!text.includes('jr c,lMissing'))
@@ -22,12 +22,14 @@ export function orderCompiler(patch) {
     }`)
 }
 
+// The compiler, and the library it was built with.
 let file
+export let library
 export function compiler() {
   if(file) return file
   const dir=mkdtempSync(join(tmpdir(),'packed-compiler-'))
   try {
-    for(const folder of ['src','tools','dist']) cpSync(folder,join(dir,folder),{recursive:true})
+    for(const folder of ['src','tools','dist','test']) cpSync(folder,join(dir,folder),{recursive:true})
     orderCompiler((name,from,to)=>{
       const path=join(dir,name)
       const text=readFileSync(path,'utf8')
@@ -36,6 +38,7 @@ export function compiler() {
     })
     execFileSync(process.execPath,['tools/compiler.mjs',...process.argv.slice(3,5).map(p=>resolve(p))],{cwd:dir})
     file=readFileSync(join(dir,'build/BASEC.COM'))
+    library=readFileSync(join(dir,'build/BASEC.RTL'))
     return file
   } finally {rmSync(dir,{recursive:true,force:true})}
 }

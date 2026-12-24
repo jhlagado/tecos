@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {boot,cursorRow,at,watchIndex,watchKept} from './res-boot.mjs'
 
-import {compiler} from './token-compiler.mjs'
+import {compiler,library} from './token-compiler.mjs'
 const s=JSON.parse(readFileSync('build/packed.json')),on=at('build/packed.com','build/packed.json')
 const base=readFileSync('build/packed.com')
 const remaining=0xb600-s.FOOT-2-12
@@ -32,7 +32,7 @@ const {m,disk}=boot({'BASE.COM':base,
   'JOIN.BAS':Buffer.from('10 AB1234="\r"\x1a'),
   'MANY.BAS':Buffer.from(Array.from({length:60},(_,i)=>(i+1)+' PRINT '+i).join('\r')+'\x1a'),
   'FAIL.BAS':Buffer.from('5 DEFINT A-C\r10 AB=78\r20 Y=2\r'+ 'x'.repeat(256)+'\x1a'),
-  'BASEC.COM':compiler(),'BAD.BAS':Buffer.from('90 REM TEST\r\r20 LIST\x1a'),
+  'BASEC.COM':compiler(),'BASEC.RTL':library,'BAD.BAS':Buffer.from('90 REM TEST\r\r20 LIST\x1a'),
   'TYPES.BAS':Buffer.from('10 DEFINT A-C\r20 A=1.5:PRINT A\x1a'),
   'LABEL.BAS':Buffer.from('100 PRINT "A";:GOTO 32768 :END\r0 PRINT "C":END\r32768 PRINT "B";:GOTO 0\x1a'),
   'NAMES.BAS':Buffer.from('10 AB=7:XY=99\r20 DEF FNAB1(XY1)=XY1+AB\r30 PRINT FNAB2(3);XY;AB\x1a'),
@@ -320,7 +320,7 @@ console.log('Native editor, error recovery, Run, compiler return and draft rescu
 
 // A separate shell compile is possible even when the listing cannot
 // enter the resident editor. Compare the native compiler's output.
-const caverns=boot({'BASEC.COM':compiler()})
+const caverns=boot({'BASEC.COM':compiler(),'BASEC.RTL':library})
 assert.match(caverns.m.command('BASEC CAVERNS',{maxCycles:800e6}),/COM written/i)
 const game=Buffer.from(caverns.disk.read('CAVERNS.COM'))
 const fixture=JSON.parse(readFileSync(process.argv[2]+'/test/caverns-basic.json'))
