@@ -3,10 +3,6 @@
 ; KEYRT.ASM, held in BASEC.COM and
 ; selected by bits 1 and 2 of MODWAT.
 
-MODWAT:   DB    0
-NOUTWAT:  DW    0
-NOUTKEY:  DW    0
-
 ; Select ON CHANGE's module and those it
 ; uses. HL survives.
 

@@ -104,7 +104,7 @@ compiler and RTL hashes, byte count and native compiler symbol addresses.
 
 The compiler and runtime are those of `apps/basec/dist`, which
 `apps/basec/build.json` records. BASEC.COM SHA-256:
-`38e5fc43fea0d78dc3cfb64534a80711ad6a44a825bc35187a9bc0b82214015f`.
+`64abfa9e5c4ec3ba3759d0551365a58f89ee4f0693d4c5cd4f6ccd5820e9ee41`.
 BASEC.RTL SHA-256:
 `7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b`.
 The structural rewrite itself required no compiler/runtime change. A subsequent

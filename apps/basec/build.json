@@ -9,8 +9,8 @@
     },
     "BASEC.COM": {
       "built": "npm run build",
-      "bytes": 29568,
-      "sha256": "38e5fc43fea0d78dc3cfb64534a80711ad6a44a825bc35187a9bc0b82214015f"
+      "bytes": 29056,
+      "sha256": "64abfa9e5c4ec3ba3759d0551365a58f89ee4f0693d4c5cd4f6ccd5820e9ee41"
     },
     "BASEC.RTL": {
       "built": "npm run build",

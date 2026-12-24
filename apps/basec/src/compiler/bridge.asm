@@ -228,8 +228,13 @@ bcReturn:
 
 BcNames:  DB    "BASE    BASEC   "
           DB    "BAZC    BAZ     "
-BcSum:    DW    0
+
+; The end of the reply, or 0 for none.
+; It is in the image, as an exit before
+; the workspace is cleared reads it.
+; BcDrive and BcBase are the image's
+; last bytes, and BcName follows them.
+; The reply runs on into NUMWORK, which
+; no exit uses.
+
 BcEnd:    DW    0
-BcDrive:  DB    "A:"
-BcBase:   DB    "BASE"
-BcName:   DS    106

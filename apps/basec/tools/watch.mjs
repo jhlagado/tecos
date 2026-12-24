@@ -52,10 +52,10 @@ export const modRows = `  DW MODWAT      ; ON CHANGE and YIELD
 
 ; Itself, console, control and arrays.
 
-  DB 4,27,12,14,16
+  DB 4,26,12,14,16
   DW MODWAT      ; KEY
   DB 2
   DW NOUTKEY,FiKey
-  DB 2,28,1      ; itself, quantity
+  DB 2,27,1      ; itself, quantity
 `
 export const classRows = `  DW NOUTWAT,${WATCH}\n  DW NOUTKEY,${KEY}\n`

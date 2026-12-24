@@ -84,8 +84,6 @@ fbSlot:
 ; are words again when it returns. FbOn
 ; is 1 once a body has done this.
 
-FbOn:     DB    0
-
 ; Tag for fTags in a body: 1 for a live
 ; string temporary and 2 for the rest of
 ; the places used so far. Main registers

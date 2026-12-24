@@ -130,4 +130,3 @@ fcEnd:
   ld (FcActive),a
   ld de,FioReset
   jp fcCall
-FcActive: DB    0

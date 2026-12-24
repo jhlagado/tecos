@@ -24,6 +24,41 @@ function shortCalls(text) {
     [/^  call emitW\b/gm, '  rst $28'], [/^  call rgOp\b/gm, '  rst $10']]
   return spell.reduce((all, [from, to]) => all.replace(from, to), text)
 }
+// Variables that start at zero, by file and size. The standalone sources hold
+// them as data. Here they join the cleared workspace, out of the image.
+const zero = {
+  'numbind.asm': { NmNext: 2, NmKind: 1 },
+  'numlit.asm': { NlSp: 2, NlIx: 2, NlValue: 4 },
+  'expr.asm': { XpInput: 2, XpLeft: 1, XpWant: 1, XpDepth: 1, XpCount: 2, XpOp: 1, XpPrior: 1, XpRel: 1 },
+  'symbols.asm': { SBase: 2, Send: 2, SLimit: 2, Slo: 2, Shi: 2, Smid: 2, Srec: 8 },
+  'lex.asm': { KToken: 1 }
+}
+// The same for the extension files, which have no data for them.
+const more = { MODWAT: 1, NOUTWAT: 2, NOUTKEY: 2, FcActive: 1, FbOn: 1, BcSum: 2 }
+function workspace(from) {
+  const sizes = Object.assign({}, ...Object.values(zero), more)
+  return Object.entries(sizes).map(([name, size]) => {
+    const line = name + ' EQU ' + from + '\n'
+    from = name + '+' + size
+    return line
+  }).join('') + 'STKBASE EQU ' + from
+}
+function takeZeros(text, sizes) {
+  for (const [name, size] of Object.entries(sizes)) {
+    const data = size > 2 ? 'DS +' + size : (size === 2 ? 'DW' : 'DB') + ' +0'
+    const found = text.match(new RegExp('^' + name + ':\\s+' + data + '\\b.*\\n?', 'm'))
+    assert(found, 'the data of ' + name)
+    text = patch(text, found[0], '')
+  }
+  return text
+}
+// Remove what lies between two places, each of which stays.
+function cut(text, from, to) {
+  const start = text.indexOf(from), end = text.indexOf(to, start)
+  assert(start >= 0 && end > start, 'no part from ' + from + ' to ' + to)
+  assert.equal(text.indexOf(from, start + 1), -1, 'one place for ' + from)
+  return text.slice(0, start) + text.slice(end)
+}
 const dir = mkdtempSync(join(tmpdir(), 'basec-'))
 function checked(path, hash) {
   const data = readFileSync(path)
@@ -35,7 +70,22 @@ try {
   await channels(dir, assemble, com, symbols)
   for (const [name, hash] of Object.entries(receipt.includeSourceHashes)) {
     let text = shortCalls(checked(compilerSource(name), hash))
+    if (zero[name]) text = takeZeros(text, zero[name])
+    if (name === 'work.asm') {
+      text = patch(text, 'STKBASE   EQU   RGPOOL+32', workspace('RGPOOL+32'))
+      text = patch(text, 'MODWORD   EQU   NOUTRND+2\nNOUTWRD   EQU   MODWORD+1\n', '')
+      text = patch(text, 'NOUTWRD+2', 'NOUTRND+2')
+      text = patch(text, 'ERRQT     EQU   ERRLEN+1\nLASTCR    EQU   ERRQT+1\n', 'LASTCR    EQU   ERRLEN+1\n')
+    }
+    if (name === 'numbody.asm') text = cut(text, '; Division by zero. Nothing assembled', '; A literal too large for f32.')
     if (name === 'data.asm') {
+      // No TED.ERR, and no statement that needs integer values as a module.
+      text = cut(text, 'ErpTail:  DB', '; ModTab lists the optional')
+      text = cut(text, '  DW MODWORD     ; integer', "  DW 0           ; the table's end")
+      text = patch(text, '  DW NOUTWRD,CB_WRD\n', classRows)
+      // The reply to the editor is a command line. BcName, the first of the
+      // workspace, follows it.
+      text = patch(text, '; Ensure the executable fits below', 'BcDrive:  DB    "A:"\nBcBase:   DB    "BASE"\n\n; Ensure the executable fits below')
       text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
       text = patch(text, '  DW    wordOut\n', '  DW    rgOp\n')
       text = patch(text, '  DW    ldHlw\n', '  DW    emitW\n')
@@ -92,17 +142,17 @@ try {
       text = patch(text, '  cp 34          ; a quote\n', '  cp $E2         ; YIELD\n  jp z,synErr\n  cp 34\n')
     }
     if (name === 'iflow.asm') {
+      text = cut(text, 'tryIf:\n', '; pIf continues here with the false')
       text = patch(text, '  jp z,tryOnErr\n', '  jp z,tryOnErr\n  cp $E1         ; CHANGE\n  jp z,waOnChg\n')
     }
     if (name === 'data.asm') {
       text = patch(text, "  DW 0           ; the table's end\n", modRows + "  DW 0           ; the table's end\n")
-      text = patch(text, '  DW NOUTWRD,CB_WRD\n', '  DW NOUTWRD,CB_WRD\n' + classRows)
     }
     if (name === 'scan.asm') {
       text = text.replace(
         'StTab:\n',
         'StTab:\n  DB $9F\n  DW fcOpen\n  DB $A0\n  DW fcClose\n  DB $98\n  DW fcPrint\n  DB $84\n  DW fcInput\n  DB $E2\n  DW waYld\n  DB $E0\n  DW synErr\n  DB $E1\n  DW synErr\n',
-      ).replace('  DW tryGet', '  DW fcGet').replace(
+      ).replace('  DW tryGet', '  DW fcGet').replace('  DW tryIf', '  DW pIf').replace(
         'nextStmt:\n',
         'nextStmt:\n  call fcEnd\n',
       )
@@ -118,7 +168,11 @@ try {
       // YIELD after a whole statement needs its colon.
       text = patch(text, 'slice:\n', 'slice:\n  cp $E2         ; YIELD\n  jp z,synErr\n')
       text = text.slice(0, text.indexOf('errPre:')) +
-        'errPre:\n  ret\ntedrec:\n  ret\n%include "BRIDGE.ASM"\n'
+        '%include "BRIDGE.ASM"\n'
+      text = cut(text, "  ld hl,MemMsg   ; TED.ERR's record,", '  ld de,$FF00    ; failure return code\n  jp finishX')
+      text = patch(text, "cError:\n  call errPre    ; TED.ERR's place\n", 'cError:\n')
+      text = patch(text, '  ld a,(ERRQT)\n  or a           ; only kept?\n  ld c,2         ; console output\n  call z,5\n',
+        '  ld c,2         ; console output\n  call 5\n')
       text = text.replace('error:\n  call errPre', 'error:\n  call bcWhy')
         .replace('  call tedDo', '  ; no session file').replace(
           '  jp 0\n',
@@ -136,12 +190,14 @@ try {
   }
   const root = 'bazc.asm'
   const entry = shortCalls(checked(compilerSource(root), receipt.sourceSha256))
+    .replace('NUMWORK   EQU   BSSBASE\n', 'BcName    EQU   BSSBASE\nNUMWORK   EQU   BcName+26\n')
     .replace('  call cmdLine', '  call bcStart')
     .replace('  call lClose', '  call bcVerify\n  call lClose')
     .replace(
       '%include "DATA.ASM"',
       '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "WATCH.INC"\n%include "WATCHGEN.ASM"\n%include "FNBODY.ASM"\n%include "DATA.ASM"',
     )
+  let names
   const build = async () => {
     writeFileSync(join(dir, root), patch(entry, '$5F00', '$' + bss.toString(16)), 'latin1')
     const result = await assemble({ dir, root, out: 'BASEC.COM', com })
@@ -150,7 +206,8 @@ try {
       0,
       result.console.replace(/.\x08/g, '').slice(-400),
     )
-    const { BSSBASE, STKBASE, COMEND } = Object.fromEntries(symbols(result.dbg))
+    names = Object.fromEntries(symbols(result.dbg))
+    const { BSSBASE, STKBASE, COMEND } = names
     return { image: Buffer.from(result.bytes), BSSBASE, STKBASE, COMEND, free: 0xb600 - COMEND }
   }
   bss = 256 + (await build()).image.length
@@ -170,6 +227,7 @@ try {
   file.set(image)
   mkdirSync('build', { recursive: true })
   writeFileSync('build/BASEC.COM', file)
+  writeFileSync('build/basec.json', JSON.stringify(names))
   console.log({ image: image.length, file: file.length })
 } finally {
   rmSync(dir, { recursive: true, force: true })

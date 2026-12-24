@@ -1,20 +1,19 @@
 {
   "source": "jhlagado/basec 74da77f, TAS symbols for BASEC.COM and generated RTL equates",
-  "compilerSha256": "38e5fc43fea0d78dc3cfb64534a80711ad6a44a825bc35187a9bc0b82214015f",
+  "compilerSha256": "64abfa9e5c4ec3ba3759d0551365a58f89ee4f0693d4c5cd4f6ccd5820e9ee41",
   "librarySha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
-  "addresses": { "imageEnd": 32278, "symbolBaseWord": 20628, "symbolEndWord": 20630 },
+  "addresses": { "imageEnd": 31691, "symbolBaseWord": 31405, "symbolEndWord": 31407 },
   "templateAddresses": { "start": 388, "setSource": 606 },
-  "numericAddresses": { "selectionWord": 31370 },
-  "arithmeticAddresses": { "selectionWord": 31344 },
+  "numericAddresses": { "selectionWord": 30736 },
+  "arithmeticAddresses": { "selectionWord": 30710 },
   "integerAddresses": {
-    "arraySelection": 31491,
-    "valSelection": 31513,
-    "stringSelection": 31504,
-    "dataSelection": 31518,
-    "inputSelection": 31564,
-    "fnSelection": 31527,
-    "mfSelection": 31545,
-    "rndSelection": 31638,
-    "wordSelection": 31641
+    "arraySelection": 30857,
+    "valSelection": 30879,
+    "stringSelection": 30870,
+    "dataSelection": 30884,
+    "inputSelection": 30930,
+    "fnSelection": 30893,
+    "mfSelection": 30911,
+    "rndSelection": 31003
   }
 }
