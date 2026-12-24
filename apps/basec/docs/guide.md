@@ -299,6 +299,9 @@ reserved. No name can contain CHANGE or YIELD, and no array's name can end
 in KEY. Write `KEY(` without a space, as with `TAB(`, or it is an array.
 
 [CATCH.BAS](../examples/CATCH.BAS) is BOUNCE.BAS with these statements.
+[SEAM.BAS](../examples/SEAM.BAS) is a larger game for the VDP. Its score,
+lives, gems, air and messages each change in several places, and lines 455
+to 475 say once which routine shows each of them.
 
 ## Compile a program
 
