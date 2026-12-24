@@ -47,11 +47,11 @@ shortRow:
 runStmt:
   ld a,(hl)      ; its first token
   or a           ; the line's end
-  jp z,lineEnd
+  jr z,lineEnd
   cp BZVAR+6     ; LET, implied
   jp c,xLetV
   cp ':'         ; an empty statement
-  jp z,runNext
+  jr z,runNext
   inc hl         ; past its token
   cp $80         ; not a statement's?
   jp c,lowStmt
@@ -77,35 +77,46 @@ runStmt:
 ; Statements outside the jump table.
 
 runHigh:
-  cp $D7         ; RANDOM
-  jp z,xrAnd
-  cp $D6         ; RANDOMIZE
-  jp z,xRandZ
-  cp $CC         ; ELSE ends a THEN
-  jp z,nextLine
-  cp $CB         ; GO
-  jp z,xGo
-  cp $D2         ; CLS
-  jp z,xcls
-  cp $CF         ; OUT
-  jp z,xOut
-  cp $D5         ; RESUME
-  jp z,xGoto
-  cp $D8         ; CALL
-  jp z,xCall
-  cp $9F
-  jp z,xOpen
-  cp $A0
-  jp z,xClose
-  cp $A1         ; GET
-  jp z,xGet
-  cp $DF         ; SWAP
-  jp z,xSwap
-  cp $E2         ; YIELD
-  jp z,xYield
+  call pickTok
+  DB    14
+  DB    $CF,$D8,$D2,$CB ; OUT CALL CLS GO
+  DB    $A1,$9F,$A0     ; GET OPEN CLOSE
+  DB    $DF,$E2,$D5     ; SWAP YIELD RESUME
+  DB    $D7,$D6         ; RANDOM RANDOMIZE
+  DB    $CC,0           ; ELSE ends a THEN
+  DW    noStmt,nextLine
+  DW    xRandZ,xrAnd
+  DW    xGoto,xYield,xSwap
+  DW    xClose,xOpen,xGet
+  DW    xGo,xcls,xCall,xOut
+
+noStmt:
   cp $A4
   jp c,notImpl
   jp synErr      ; anything else
+
+; Go to the routine for token A. After
+; the call come the count of tokens,
+; the tokens with 0 last, then their
+; routines in reverse: first the one
+; for any other token. A, DE and HL
+; are kept for it.
+
+pickTok:
+  ex (sp),hl     ; HL = the table
+  ld c,(hl)
+  ld b,0
+  inc hl
+  cpir           ; BC = those left
+  add hl,bc      ; past the tokens
+  add hl,bc      ; and a word for each
+  add hl,bc
+  ld c,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,c         ; HL = the routine
+  ex (sp),hl     ; HL as it was
+  ret            ; into the routine
 
 ; Past a colon to the next statement.
 
@@ -151,12 +162,9 @@ stmtTest:
 ; GO, then TO: as GOTO.
 
 xGo:
-  ld a,(hl)      ; after GO
-  cp $A4         ; TO
-  jp nz,synErr   ; nothing else
-  inc hl         ; past TO
-
-  jp xGoto
+  ld a,$A4       ; TO
+  call expect
+  jr xGoto
 lowStmt:
   cp 16
   jr z,goSymbol
@@ -578,10 +586,8 @@ xfKind:
   rst $18        ; HL = its cell
   ld (ForCell),hl
   pop hl
-  ld a,(hl)
-  cp $B2         ; =
-  jp nz,synErr
-  inc hl
+  ld a,$B2       ; =
+  call expect
   rst $08        ; DE = the start
   call numTop    ; an f32
   push hl
@@ -600,10 +606,8 @@ xfStI:
 xfStD:
   pop hl
   rst $20
-  ld a,(hl)
-  cp $A4         ; TO
-  jp nz,synErr
-  inc hl
+  ld a,$A4       ; TO
+  call expect
   rst $08        ; DE = the limit
   call numTop    ; an f32
   push hl
@@ -689,7 +693,7 @@ xOn:
   cp 16
   jr z,onGoto
   cp 17
-  jp nz,synErr
+  jr nz,synErr
   call onPick    ; HL line, DE after
   ld a,h
   or l           ; none chosen?

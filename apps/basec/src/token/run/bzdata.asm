@@ -326,7 +326,7 @@ diqsk:
   cp ','         ; the next item?
   jr z,diqOk
   cp 32          ; a space?
-  jp nz,dtSyn
+  jr nz,dtSyn
   inc hl
   dec c          ; one fewer
   jr diqsk
@@ -467,10 +467,8 @@ xInput:
   jr nz,xInNoPr
   call litText
   ld (InPrm),de
-  ld a,(hl)
-  cp ';'         ; required after it
-  jp nz,synErr
-  inc hl
+  ld a,';'       ; required after it
+  call expect
 
 xInNoPr:
   ld (InList),hl
@@ -562,21 +560,8 @@ inStore:
   ex de,hl       ; HL = the item
   ld de,(Rdadr)  ; the target
   ld a,(RdKind)
-  cp 1           ; an integer?
-  jr z,isInt
-  ld bc,4        ; an f32's bytes
-  or a           ; an f32?
-  jr z,isCopy
-  dec c          ; a descriptor's 3
-
-isCopy:
-  ldir           ; stored
-  jr isDone
-
-isInt:
-  call F32I16    ; floored, stored
-
-isDone:
+  call elSize    ; C = the size
+  call putValue  ; stored
   jp noVals
 
 ; A blank line: on past the targets to
@@ -589,12 +574,7 @@ inSkip:
   ld hl,(InList)
 
 inSLoop:
-  ld a,(hl)
-  or a           ; the line's end?
-  jp z,stmtEnd
-  cp ':'         ; the statement's?
-  jp z,stmtEnd
-  cp $CC         ; ELSE?
+  call atEnd
   jp z,stmtEnd
   call tokSkip   ; past a token
   jr inSLoop

@@ -8,10 +8,7 @@ xSwap:
   push de
   ld a,(RdKind)
   push af
-  ld a,(hl)
-  cp ','
-  jp nz,synErr
-  inc hl
+  call comma
   call target
   pop bc         ; B = the first's kind
   ld a,(RdKind)

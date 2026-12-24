@@ -21,7 +21,7 @@ lklink:
   ld hl,(Win)
 collect:
   call lkheader
-  jp z,walkEnd
+  jr z,walkEnd
   ld a,d
   inc a          ; raw row is FFFF
   jr nz,token
@@ -39,7 +39,7 @@ rawLoop:
   cp 9
   jr z,rawLoop
   ld a,1         ; unfinished line
-  jp fault
+  jr fault
 
 token:
   ld a,(hl)

@@ -96,7 +96,7 @@ opPeek:
   jr nc,opTHigh
   push hl
   call iRel
-  jp c,synErr
+  jr c,synErr
   ld a,l
   pop hl
   sub l
@@ -315,28 +315,20 @@ primary:
 prNoMf:
   cp $CE         ; INP
   jp z,prInp
-  cp $D9         ; REG
-  jp z,prReg
-  cp $D1         ; STRING$
-  jp z,prStg
-  cp $CD         ; INKEY$
-  jp z,prKey
-  cp $B8
-  jp z,prFre
-  cp $B9
-  jp z,prPos
-  cp $A5
+  cp $A5         ; FN
   jp z,prFn
-  cp $DE         ; HEX$
-  jp z,prHex
-  cp $DB         ; VARPTR
-  jp z,prvPtr
-  cp $D3         ; ERR
-  jp z,prErr
-  cp $D4         ; ERL
-  jp z,prErl
-  cp $E0         ; KEY(
-  jp z,prHeld
+  call pickTok
+  DB    11
+  DB    $E0,$CD,$D9     ; KEY( INKEY$ REG
+  DB    $D1,$DE,$DB     ; STRING$ HEX$ VARPTR
+  DB    $B8,$B9,$D3     ; FRE POS ERR
+  DB    $D4,0           ; ERL
+  DW    noFunc,prErl
+  DW    prErr,prPos,prFre
+  DW    prvPtr,prHex,prStg
+  DW    prReg,prKey,prHeld
+
+noFunc:
   cp $80         ; another keyword
   jp nc,notImpl
   jp synErr      ; nothing else
@@ -670,7 +662,7 @@ prPlus:
   inc hl         ; past +
   ld c,125
   call exprN
-  jp numWord     ; a number
+  jr numWord     ; a number
 
 ; NOT and its operand, below the
 ; relations, so NOT A=B is NOT (A=B).
@@ -831,7 +823,7 @@ prsFn:
   pop bc
   ld a,b
   cp $C8         ; LEFT$ to MID$
-  jp nc,prSub
+  jr nc,prSub
   call close     ; one argument
   ld a,b
   cp $C3         ; LEN

@@ -20,10 +20,8 @@
 xdCall:
   inc hl         ; past CALL
   call clName    ; ClCell = its cell
-  ld a,(hl)      ; what follows
-  cp $B2         ; =
-  jp nz,synErr
-  inc hl
+  ld a,$B2       ; =
+  call expect
   ld a,(hl)
   cp $DA         ; ROM?
   jr z,xdRom     ; yes
@@ -146,22 +144,16 @@ xCall:
 xcLoop:
   call atEnd     ; A = the next
   jr z,xcDo
-  cp ','
-  jp nz,synErr
-  inc hl
-  ld a,(hl)      ; its token
-  cp 9           ; a register
-  jp nz,synErr
-  inc hl         ; past it
+  call comma
+  ld a,9         ; a register
+  call expect
   ld a,(hl)
   inc hl
   ld b,a
   and $7F
   ld (ClrOff),a
-  ld a,(hl)
-  cp $B2
-  jp nz,synErr
-  inc hl
+  ld a,$B2       ; =
+  call expect
   bit 7,b
   jr z,xcByte
   call clAddr    ; an address form?
@@ -235,10 +227,8 @@ clName:
 ; SYNTAX. AF, DE and HL change.
 
 clNum:
-  ld a,(hl)
-  cp 11
-  jp nz,synErr
-  inc hl
+  ld a,11
+  call expect
   ld a,(hl)
   inc hl
   ret
@@ -420,10 +410,8 @@ clunDef:
 prReg:
   inc hl         ; past REG
   call openP
-  ld a,(hl)      ; its token
-  cp BZSTR       ; a string's text
-  jp nz,synErr
-  inc hl
+  ld a,BZSTR     ; a string's text
+  call expect
   ld a,(hl)      ; its length
   ld c,a         ; C = the length
   dec a          ; one or two

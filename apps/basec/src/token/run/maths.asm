@@ -96,7 +96,7 @@ MFOUT:
   ld hl,MVBASE+4*VR
   ld de,(MFDST)
 
-  jp copy4
+  jr copy4
 
 MFJP:
   jp (hl)

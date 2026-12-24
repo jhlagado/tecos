@@ -85,7 +85,7 @@ yldFrame:
   ld ix,(head)
   xor a
   ld bc,-5
-  jp reserve
+  jr reserve
 
 popSub:
   ld ix,(head)

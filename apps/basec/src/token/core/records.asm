@@ -118,12 +118,12 @@ ioMove:
   xor a
   ld (Writing),a
   ld hl,Backup
-  jp ioErase
+  jr ioErase
 ioUndo:
   ld hl,Backup
   call ioBackTo
 ioFailed:
-  jp ioAbortE
+  jr ioAbortE
 
 ioGet:
   ld a,(Offset)

@@ -75,7 +75,7 @@ xrAnd:
 xEnd:
   call atEnd     ; the statement's end?
   jp nz,synErr
-  jp RT_EXIT     ; status 0
+  jr RT_EXIT     ; status 0
 
 ; Z when HL is at the statement's end:
 ; the line's, a colon or ELSE. Only AF

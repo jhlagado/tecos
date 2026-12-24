@@ -159,20 +159,9 @@ F32DEC:
   ld a,c
   and 3
   ld (DOPT),a
-  xor a
-  ld (DSIGN),a
-  ld (DFRACT),a
-  ld (DSIGS),a
-  ld hl,0
-  ld (DPOWER),hl
   ld hl,DNUM
-  ld b,20
-dzLoop:
-  ld (hl),a
-  inc hl
-  ld (hl),a
-  inc hl
-  djnz dzLoop
+  ld b,49        ; as far as DSIGS
+  call edZero
   ld a,1
   ld (DDEN),a
   call DPEEK
@@ -515,11 +504,7 @@ F32FMT:
   ld (FNUM+2),de
   ld hl,FNUM+4
   ld b,40
-  xor a
-FZINIT:
-  ld (hl),a
-  inc hl
-  djnz FZINIT
+  call edZero
   inc a
   ld (FDEN),a
   ld a,c
@@ -703,7 +688,7 @@ FPOSPUT:
   jr nz,FPOS
   ld a,b
   or a
-  jp z,FFINISH
+  jr z,FFINISH
   ld a,'.'
   ld (de),a
   inc de

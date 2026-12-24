@@ -95,7 +95,7 @@ tkLoop:
   call pObserve
   ld a,(hl)
   cp 'A'         ; a letter or above
-  jp nc,tkHigh
+  jr nc,tkHigh
   cp '0'         ; digits to @
   jr nc,tkMid
   cp 32          ; a space
@@ -341,7 +341,7 @@ tkDEnd:
   ld (de),a
   inc de
   ld a,c
-  jp tkRef
+  jr tkRef
 
 ; FN, then its name as kind 6.
 

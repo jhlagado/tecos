@@ -19,7 +19,7 @@ edSaved:
   call pSaved
   call ioTarget
   ld hl,FileFCB
-  jp docSet
+  jr docSet
 
 edName:
   call pNote

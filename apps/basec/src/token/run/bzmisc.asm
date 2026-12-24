@@ -225,9 +225,8 @@ xOnErr:
   ld a,(hl)
   cp 16
   jr z,armLine
-  cp $89
-  jp nz,synErr
-  inc hl
+  ld a,$89
+  call expect
   push hl
   ld hl,0        ; disarm
   jr armDone
