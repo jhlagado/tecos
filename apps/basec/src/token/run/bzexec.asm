@@ -77,9 +77,11 @@ runStmt:
 ; Statements outside the jump table.
 
 runHigh:
+  cp $D8         ; CALL
+  jp z,xCall
   call pickTok
-  DB    14
-  DB    $CF,$D8,$D2,$CB ; OUT CALL CLS GO
+  DB    13
+  DB    $CF,$D2,$CB     ; OUT CLS GO
   DB    $A1,$9F,$A0     ; GET OPEN CLOSE
   DB    $DF,$E2,$D5     ; SWAP YIELD RESUME
   DB    $D7,$D6         ; RANDOM RANDOMIZE
@@ -88,7 +90,7 @@ runHigh:
   DW    xRandZ,xrAnd
   DW    xGoto,xYield,xSwap
   DW    xClose,xOpen,xGet
-  DW    xGo,xcls,xCall,xOut
+  DW    xGo,xcls,xOut
 
 noStmt:
   cp $A4
@@ -586,8 +588,10 @@ xfKind:
   rst $18        ; HL = its cell
   ld (ForCell),hl
   pop hl
-  ld a,$B2       ; =
-  call expect
+  ld a,(hl)
+  cp $B2         ; =
+  jp nz,synErr
+  inc hl
   rst $08        ; DE = the start
   call numTop    ; an f32
   push hl
@@ -606,8 +610,10 @@ xfStI:
 xfStD:
   pop hl
   rst $20
-  ld a,$A4       ; TO
-  call expect
+  ld a,(hl)
+  cp $A4         ; TO
+  jp nz,synErr
+  inc hl
   rst $08        ; DE = the limit
   call numTop    ; an f32
   push hl

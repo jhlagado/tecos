@@ -144,16 +144,22 @@ xCall:
 xcLoop:
   call atEnd     ; A = the next
   jr z,xcDo
-  call comma
-  ld a,9         ; a register
-  call expect
+  cp ','
+  jp nz,synErr
+  inc hl
+  ld a,(hl)      ; its token
+  cp 9           ; a register
+  jp nz,synErr
+  inc hl         ; past it
   ld a,(hl)
   inc hl
   ld b,a
   and $7F
   ld (ClrOff),a
-  ld a,$B2       ; =
-  call expect
+  ld a,(hl)
+  cp $B2         ; =
+  jp nz,synErr
+  inc hl
   bit 7,b
   jr z,xcByte
   call clAddr    ; an address form?
