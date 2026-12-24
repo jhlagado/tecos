@@ -144,7 +144,7 @@ assert.match(m.command('BASEC TRIAL.BAS /INVALID'),/Usage: BASEC/)
 // Use the same TIMES.COM reference as Tecos test/lib/inputs.mjs.
 assert.match(m.command('BASEC TRIAL'),/COM written/)
 assert.equal(sha(volume(saved,'BASIC').read('TRIAL.COM')),
-  'a03a1bee5767f42281dc3636245b377c12265c22c4ed140f9f823ac2b1b5e61d')
+  '9878953a2caec329bee0ce0ad274ef32d88d30dbe8efccab2182a3a98be1f5ab')
 times('TRIAL')
 console.log('BASEC shell round trip passed')
 

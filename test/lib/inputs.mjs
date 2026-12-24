@@ -19,7 +19,7 @@ export { digest };
 
 // TIMES.COM as the pinned BASEC.COM and BASEC.RTL compile programs/TIMES.BAS.
 // It moves with them, since it carries BASEC's runtime.
-export const TIMES_COM = "a03a1bee5767f42281dc3636245b377c12265c22c4ed140f9f823ac2b1b5e61d";
+export const TIMES_COM = "9878953a2caec329bee0ce0ad274ef32d88d30dbe8efccab2182a3a98be1f5ab";
 
 /**
  * The pinned input `name`: { path, skip, problem }. Pass `skip` to test()

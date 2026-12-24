@@ -66,7 +66,7 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run, editor
   build(m, /COM WRITTEN/)
   assert.equal(
     sha(work.read('TIMES.COM')),
-    'a03a1bee5767f42281dc3636245b377c12265c22c4ed140f9f823ac2b1b5e61d',
+    '9878953a2caec329bee0ce0ad274ef32d88d30dbe8efccab2182a3a98be1f5ab',
   )
   quit(m)
   console.log('Native return, correction, changed source and TIMES passed')

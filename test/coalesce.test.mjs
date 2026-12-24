@@ -837,7 +837,7 @@ function onStarter(command, { logged = "B" } = {}) {
   } else {
     assert.match(text, /COM written\r\n/); assert.equal(file.length, 14080);
     // BOUNCE.BAS from BAZ 3fd4237, its font through ROM 17.
-    assert.equal(sha(file), "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e", "the complete pinned compiler result");
+    assert.equal(sha(file), "003e4b875508e77054f43a470570f3435f775e39f7f5391109eda9eef245590e", "the complete pinned compiler result");
   }
   for (const c of t.commits) {
     assert.ok(c.published.length <= file.length);

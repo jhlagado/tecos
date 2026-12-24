@@ -30,10 +30,10 @@ export async function starter(tecos,binary,pins) {
   const tools = ['BAZ.COM','BAZC.COM','BAZC.RTL','BASE.COM','BASEC.COM','BASEC.RTL']
   const library = local('../dist/BASEC.RTL')
   assert.deepEqual(library,local('../build/BASEC.RTL'))
-  assert.equal(sha(library),'4ef4d5c635072b626be981cec743d829763e83add4f0a72248b3b9f6ea44435c')
+  assert.equal(sha(library),'5e3b6319cf6511b7a7a02abcf5c2f2c73ea839a6dd91141c077188748d7cce4c')
   const compiler = local('../dist/BASEC.COM')
   assert.deepEqual(compiler,local('../build/BASEC.COM'))
-  assert.equal(sha(compiler),'eb96a8c295a51f29173384aa1b8113ff1fe0d37fe446026438bec170abac0a66')
+  assert.equal(sha(compiler),'1bddde5e4b82e0222820b23297cfffa7cb54d244828f4cea25c2e90e66a04e28')
   recipe.components = recipe.components.filter(c => !tools.includes(c.name))
   const expected = new Uint8Array(starter)
   for (const {name} of volume(expected,'BASIC').list())

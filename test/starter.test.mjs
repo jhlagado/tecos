@@ -269,7 +269,7 @@ function speakerOf(m) {
 }
 
 // BOUNCE.BAS as the card's BASEC compiles it.
-const BOUNCE_COM = { bytes: 14080, sha256: "fb0b3d9784f28f12037e90eb72f7164a35125bdb63e43292d84499aeb4394d9e" };
+const BOUNCE_COM = { bytes: 14080, sha256: "003e4b875508e77054f43a470570f3435f775e39f7f5391109eda9eef245590e" };
 
 // BOUNCE.BAS, BASEC's CALL demonstration, on a card as the Viewer runs it: the
 // VDP at 40 columns and the matrix keyboard. What it checks follows
