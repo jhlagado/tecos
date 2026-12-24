@@ -121,14 +121,6 @@ tdLetter:
   inc hl         ; past it
   ret
 
-; A syntax error found while loading,
-; in the line being read: its message
-; as BAZC and the runtime give it,
-; ?SYNTAX ERROR IN and the line number.
-; Never returns.
-
-MsgSyn    EQU   LoadTop
-
 ; CALL: its name next, then registers
 ; until the statement ends. Only F
 ; changes.

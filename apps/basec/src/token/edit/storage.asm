@@ -5,6 +5,7 @@
 ; new names below the old ones. A failed
 ; Open restores the previous dictionary.
 ; Old rows remain in place until the end.
+edLoad:
 pLoad:
   call ioRead
   ld hl,LoadTop
@@ -136,7 +137,7 @@ pRevert:
   ld hl,PkState
   ld de,LoadTop
 pState:
-  ld bc,57
+  ld bc,StLen
   ldir
   ret
 
@@ -145,6 +146,7 @@ pState:
 pSave:
   ld a,1
   jr pStream
+bcHash:
 pHash:
   xor a
 pStream:
@@ -386,7 +388,7 @@ pLetGo:
   call pLower
   ld (Clip),hl
   ld (LResv),hl
-  ld (PkState+53),hl
+  ld (PkState+34),hl
   xor a
   ld (PkIndexV),a
   ret

@@ -11,7 +11,7 @@ pkInit:
   ld hl,(Win)
   push hl
   ld hl,LoadTop
-  ld b,57
+  ld b,StLen
   call edZero
   pop hl
   ld (Win),hl
@@ -119,7 +119,7 @@ pkSize:
 pkShort:
   ld (hl),e
   ld (PkStart),hl
-  ld hl,(PkSave+53)
+  ld hl,(PkSave+34)
   ld (LResv),hl
   or a
   ret

@@ -43,72 +43,34 @@ rawLoop:
 
 token:
   ld a,(hl)
-  inc hl
   or a
   jr z,skipRow
-  cp 32
-  jr c,operand
-  cp $83         ; DATA
-  jr z,lkCount
-  cp $8F         ; REM owns the rest
-  jr z,skipRow
-  cp $96         ; DEF workspace
-  jr nz,token
-  ld de,18
-  jr lkAdv
+  cp 13
+  jr z,lkRef
+  and $FE        ; 10 and 11 hex
+  cp 16
+  jr z,lkRef
+  call tokSkip   ; REM stops at the end
+  jr token
 
 skipRow:
   ld hl,(after)
   jr collect
 
-operand:
-  cp 8
-  jr c,oneByte   ; name
-  jr z,twoBytes
-  cp 9           ; CALL register
-  jr z,oneByte
-  cp 10          ; literal
-  jr z,lkCount
-  cp 11          ; small integer
-  jr z,oneByte
-  cp 12          ; decimal
-  jr z,decimal
-  cp 14          ; cached decimal
-  jr z,decimal
-  cp 18          ; type declaration
-  jr z,lkCount
+; 0D, 10 and 11 hex are references. Past
+; the BASIC number is the address field.
 
-; 0D, 10 and 11 hex are references.
-
+lkRef:
   inc hl
-  inc hl         ; past BASIC number
+  inc hl
+  inc hl
   ld de,(pending)
   ld (pending),hl
   ld (hl),e
   inc hl
   ld (hl),d
   inc hl
-  jp token
-
-decimal:
-  ld de,4        ; decimal value cache
-  ld c,(hl)
-  ld b,0
-  add hl,bc
-  inc hl
-  jr lkAdv
-lkCount:
-  ld e,(hl)
-  ld d,0
-  inc hl
-lkAdv:
-  add hl,de
-  jp token
-twoBytes:
-  inc hl
-oneByte:
-  inc hl
-  jp token
+  jr token
 
 ; Index definitions one high byte at
 ; a time. Skip gaps between pages.

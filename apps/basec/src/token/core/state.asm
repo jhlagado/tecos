@@ -34,7 +34,7 @@ DocName:  DB    "Untitled$"
 
 ; The scanner's names and types. See
 ; LAYOUT.INC for the fields.
-LoadTop:  DS    57
+LoadTop:  DS    36
 
 ; The output column, then a flag that is
 ; set while a program holds the display.

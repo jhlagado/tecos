@@ -1,5 +1,3 @@
-edShow:
-  jp pBack
 edPos:
   push af
   ld de,DecBuf

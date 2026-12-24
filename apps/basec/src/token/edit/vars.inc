@@ -5,7 +5,7 @@
 ; The cold start runs over Draft.
 Draft     EQU   EditWork
 PkState   EQU   Draft+256
-PkLine    EQU   PkState+57
+PkLine    EQU   PkState+36
 PkSrc     EQU   PkLine+256
 PkCanon   EQU   PkSrc+256
 ; The page: top row and row lengths,
@@ -16,10 +16,7 @@ PkCanon   EQU   PkSrc+256
 PkTop     EQU   PkCanon+704
 PkLens    EQU   PkTop+2
 EdVars    EQU   PkLens+47
-; Between LastNo and NStart. Include
-; type state in scanner transactions.
-PkTypes   EQU   LoadTop+41
-EDSIZE    EQU   141
+EDSIZE    EQU   129
 PkSP      EQU   EdVars+0
 PkBody    EQU   EdVars+2
 PkEndIn   EQU   EdVars+4
@@ -32,9 +29,16 @@ PkDest    EQU   EdVars+15
 PkNest    EQU   EdVars+16
 PkBack    EQU   EdVars+17
 PkSave    EQU   EdVars+20
-PkPass    EQU   EdVars+77
-PkIndexV  EQU   EdVars+79
-PkLimit   EQU   EdVars+80
+; What the scanner writes before it reads.
+NStart    EQU   EdVars+56
+CvOut     EQU   EdVars+58
+LenPl     EQU   EdVars+60
+FKind     EQU   EdVars+62
+CallMd    EQU   EdVars+63
+CallNm    EQU   EdVars+64
+PkPass    EQU   EdVars+65
+PkIndexV  EQU   EdVars+67
+PkLimit   EQU   EdVars+68
 
 ; The variables are zero after a load.
 
@@ -43,56 +47,56 @@ PkLimit   EQU   EdVars+80
 ; is 0 if the row kept its spelling.
 
 Respelt   EQU   EdVars+18
-Unswept   EQU   EdVars+78
-current   EQU   EdVars+82
-after     EQU   EdVars+84
-pending   EQU   EdVars+86
-pageNo    EQU   EdVars+88
-nextPage  EQU   EdVars+89
-NavKey    EQU   EdVars+90
-RowOn     EQU   EdVars+91
-Stale     EQU   EdVars+92
-Some      EQU   EdVars+93
-From      EQU   EdVars+94
-KeyArg    EQU   EdVars+95
-Low       EQU   EdVars+96
-High      EQU   EdVars+98
-Anchor    EQU   EdVars+100
-Target    EQU   EdVars+102
-Len       EQU   EdVars+104
-GoCol     EQU   EdVars+105
-Changed   EQU   EdVars+106
-LowBack   EQU   EdVars+107
-Near      EQU   EdVars+109
-Rebind    EQU   EdVars+111
-Staging   EQU   EdVars+112
-RetSP     EQU   EdVars+113
-RetPC     EQU   EdVars+115
-Loading   EQU   EdVars+117
-WriteOut  EQU   EdVars+118
-WasCR     EQU   EdVars+119
-Sum       EQU   EdVars+120
-NewTail   EQU   EdVars+122
-ClipAt    EQU   EdVars+124
-Replace   EQU   EdVars+126
-FindLen   EQU   EdVars+127
-HitRow    EQU   EdVars+128
-HitAt     EQU   EdVars+130
-FromCol   EQU   EdVars+131
-Wrapped   EQU   EdVars+132
-Width     EQU   EdVars+133
-Height    EQU   EdVars+134
-Row       EQU   EdVars+135
-Column    EQU   EdVars+136
-PageX     EQU   EdVars+137
+Unswept   EQU   EdVars+66
+current   EQU   EdVars+70
+after     EQU   EdVars+72
+pending   EQU   EdVars+74
+pageNo    EQU   EdVars+76
+nextPage  EQU   EdVars+77
+NavKey    EQU   EdVars+78
+RowOn     EQU   EdVars+79
+Stale     EQU   EdVars+80
+Some      EQU   EdVars+81
+From      EQU   EdVars+82
+KeyArg    EQU   EdVars+83
+Low       EQU   EdVars+84
+High      EQU   EdVars+86
+Anchor    EQU   EdVars+88
+Target    EQU   EdVars+90
+Len       EQU   EdVars+92
+GoCol     EQU   EdVars+93
+Changed   EQU   EdVars+94
+LowBack   EQU   EdVars+95
+Near      EQU   EdVars+97
+Rebind    EQU   EdVars+99
+Staging   EQU   EdVars+100
+RetSP     EQU   EdVars+101
+RetPC     EQU   EdVars+103
+Loading   EQU   EdVars+105
+WriteOut  EQU   EdVars+106
+WasCR     EQU   EdVars+107
+Sum       EQU   EdVars+108
+NewTail   EQU   EdVars+110
+ClipAt    EQU   EdVars+112
+Replace   EQU   EdVars+114
+FindLen   EQU   EdVars+115
+HitRow    EQU   EdVars+116
+HitAt     EQU   EdVars+118
+FromCol   EQU   EdVars+119
+Wrapped   EQU   EdVars+120
+Width     EQU   EdVars+121
+Height    EQU   EdVars+122
+Row       EQU   EdVars+123
+Column    EQU   EdVars+124
+PageX     EQU   EdVars+125
 ; Digits and the end of a sequence.
-DecBuf    EQU   EdVars+141
+DecBuf    EQU   EdVars+129
 EdStack   EQU   DecBuf+9
 EdStkTop  EQU   EdStack+512
 
 ; The free gap starts here.
 Foot      EQU   EdStkTop
-Stage     EQU   EdVars+138
+Stage     EQU   EdVars+126
 ; The command tail waits at the foot of
 ; the stack until the cold start is done.
 BcArgs    EQU   EdStack

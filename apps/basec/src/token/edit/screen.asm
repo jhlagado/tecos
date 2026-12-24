@@ -1136,6 +1136,7 @@ pClear:
 ; the title right and leave the page as
 ; it is. A fresh document, or a cursor
 ; off the page, needs the page.
+edShow:
 pBack:
   ld sp,EdStkTop
   call pHeadOn

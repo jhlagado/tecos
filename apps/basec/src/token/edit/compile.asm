@@ -89,8 +89,6 @@ bcBit:
 ; Match the compiler's CRC over the
 ; CRLF file including the first ^Z.
 
-bcHash:
-  jp pHash
 bcByte:
   xor h
   ld h,a

@@ -6,8 +6,6 @@ edOpen:
   call edName
   call edLoad
   jp edShow
-edLoad:
-  jp pLoad
 edSave:
   ld de,SaveMsg
   call edName
@@ -22,10 +20,6 @@ edSaved:
   call ioTarget
   ld hl,FileFCB
   jp docSet
-edClean:
-  xor a
-  ld (Dirty),a
-  ret
 
 edName:
   call pNote
@@ -92,7 +86,9 @@ docBase:
 docEnd:
   ld a,'$'
   ld (de),a
-  jp edClean
+  xor a
+  ld (Dirty),a
+  ret
 docPart:
   ld a,(hl)
   inc hl
