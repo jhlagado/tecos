@@ -74,7 +74,7 @@ Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 30,047 bytes for
+there is no single runnable limit. A large program has 29,997 bytes for
 itself, its names, the clipboard and all of those. If the variables do not
 fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
@@ -82,7 +82,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 16,106 bytes together. Run then
+names and the clipboard take no more than 16,006 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 4,100 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -135,14 +135,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 40A0h | BASE's own code, the interpreter, its work area and stack |
-| 40A1h to 659Ah | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 40D2h | BASE's own code, the interpreter, its work area and stack |
+| 40D3h to 65CCh | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 40A1h. A program can't choose between
+in memory and its variables start at 40D3h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
@@ -219,7 +219,8 @@ integer variables and $ for strings. The language includes SQR,
 powers, trigonometry, string functions, arrays and sequential I/O.
 See [native calls](call.md) for DEF CALL, CALL and REG.
 
-* SWAP is unavailable. The interpreter has no TED session or error file.
+* `SWAP A,B` exchanges two variables or array elements of one kind.
+* The interpreter has no TED session or error file.
   BASIC programs can use ON ERROR GOTO, ERR, ERL and RESUME with a line
   number. Bare RESUME and RESUME NEXT raise SYNTAX.
 * PEEK and POKE use memory. INP, OUT and WAIT use Z80 I/O ports.
@@ -228,9 +229,9 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
 * `ON CHANGE`, `YIELD` and `KEY` are for programs that react to what
   changes. See [changes and keys](#changes-and-keys). They act the same in
   the interpreter and in a compiled program.
-* The compiler refuses two things in DEF FN that the interpreter takes: a
-  function name that contains a keyword, such as FNINT or FNKEY, and a body
-  that makes a string, such as `LEN(CHR$(X))` or `KEY(CHR$(X))`.
+* A function's name can contain a keyword, as FNINT does. Its body can make
+  strings, as in `DEF FNL(X)=LEN(STR$(X))`, but its argument and its result
+  are numbers. A later DEF of the same name replaces the earlier one.
 * Decimal input accepts at most nine significant digits, including
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and

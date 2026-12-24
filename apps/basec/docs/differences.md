@@ -60,12 +60,10 @@ PRINT comma moves to the next 16-column zone, where the reference uses
 ## D6: DEF FN (BZ-31)
 
 `DEF FN` takes the reference's form: one numeric argument and a numeric
-result. Two limits apply. A function body may not build a new string,
-by joining strings or with `CHR$`, `LEFT$`, `RIGHT$`, `MID$` or `STR$`;
-such a body is refused while compiling as not yet implemented. Reading
-strings, as in `LEN(A$)`, is allowed. A program may define each name
-once; a second `DEF` of the same name is refused the same way, where
-the reference lets a later `DEF` replace the earlier one when it runs.
+result. The body may read strings and make new ones, as in
+`LEN(A$+STR$(X))`. A later `DEF` of the same name replaces the earlier
+one when it runs. The letters and digits after `FN` are a name even
+where they spell a keyword, so `FNINT` and `FNTO` are functions.
 A function that calls itself is OUT OF MEMORY at once, where the
 reference fails only when its stack fills, and a chain of calls between
 different functions is OUT OF MEMORY once it would leave less than 160

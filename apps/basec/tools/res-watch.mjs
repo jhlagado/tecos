@@ -12,7 +12,7 @@ const compiler=compiled&&{'BASEC.COM':read('build/BASEC.COM'),'BASEC.RTL':read('
 // Compile and run SOURCE. DRIVE sees the machine at the start of each line.
 // CODE is that of the interpreter for the same error, from its text. FOREVER
 // is the cycles to run a program that does not end.
-const texts={2:/SYNTAX ERROR IN (\d+)/,5:/ILLEGAL QUANTITY ERROR IN (\d+)/,9:/BAD SUBSCRIPT ERROR IN (\d+)/}
+const texts={13:/TYPE MISMATCH ERROR IN (\d+)/,2:/SYNTAX ERROR IN (\d+)/,5:/ILLEGAL QUANTITY ERROR IN (\d+)/,9:/BAD SUBSCRIPT ERROR IN (\d+)/}
 function native(source,{drive,serial,limit=400e6,forever}={}){
   const {m,disk}=boot({...compiler,'TEST.BAS':Buffer.from(source.trim().replaceAll('\n','\r\n')+'\x1a')})
   const word=p=>m.read(p)+256*m.read(p+1),seen={low:65535,cycles:0}

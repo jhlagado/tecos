@@ -5,12 +5,12 @@
     "BASE.COM": {
       "built": "npm run build",
       "bytes": 25077,
-      "sha256": "d0d862687769e82cdac4730b98a2acb3411d831f24442fe10b8ff461918635e8"
+      "sha256": "da9b94d09b80c07ac0216d6139ca87f418cb2a350a78e9593e8c01576c05b8bb"
     },
     "BASEC.COM": {
       "built": "npm run build",
-      "bytes": 29440,
-      "sha256": "d2c3c7d9be3a044dcc08221aaafc42eee778b96037a1ed6173eb53d5ce1f3e14"
+      "bytes": 29568,
+      "sha256": "022aa328c99be95ce74fa101da8e2a40f9d388fa4fc11a8daa102fa77314190e"
     },
     "BASEC.RTL": {
       "built": "npm run build",

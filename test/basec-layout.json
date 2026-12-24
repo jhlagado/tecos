@@ -1,8 +1,8 @@
 {
   "source": "jhlagado/basec 74da77f, TAS symbols for BASEC.COM and generated RTL equates",
-  "compilerSha256": "d2c3c7d9be3a044dcc08221aaafc42eee778b96037a1ed6173eb53d5ce1f3e14",
+  "compilerSha256": "022aa328c99be95ce74fa101da8e2a40f9d388fa4fc11a8daa102fa77314190e",
   "librarySha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b",
-  "addresses": { "imageEnd": 32278, "symbolBaseWord": 20631, "symbolEndWord": 20633 },
+  "addresses": { "imageEnd": 32278, "symbolBaseWord": 20640, "symbolEndWord": 20642 },
   "templateAddresses": { "start": 388, "setSource": 606 },
   "numericAddresses": { "selectionWord": 31370 },
   "arithmeticAddresses": { "selectionWord": 31344 },

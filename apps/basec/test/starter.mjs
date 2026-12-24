@@ -33,7 +33,7 @@ export async function starter(tecos,binary,pins) {
   assert.equal(sha(library),'7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b')
   const compiler = local('../dist/BASEC.COM')
   assert.deepEqual(compiler,local('../build/BASEC.COM'))
-  assert.equal(sha(compiler),'d2c3c7d9be3a044dcc08221aaafc42eee778b96037a1ed6173eb53d5ce1f3e14')
+  assert.equal(sha(compiler),'022aa328c99be95ce74fa101da8e2a40f9d388fa4fc11a8daa102fa77314190e')
   recipe.components = recipe.components.filter(c => !tools.includes(c.name))
   const expected = new Uint8Array(starter)
   for (const {name} of volume(expected,'BASIC').list())

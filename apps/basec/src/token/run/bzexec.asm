@@ -100,7 +100,7 @@ runHigh:
   cp $A1         ; GET
   jp z,xGet
   cp $DF         ; SWAP
-  jp z,notImpl
+  jp z,xSwap
   cp $E2         ; YIELD
   jp z,xYield
   cp $A4

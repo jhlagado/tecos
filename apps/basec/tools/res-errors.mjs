@@ -11,7 +11,7 @@ const cases={
   1:'NEXT',2:'A=)',3:'RETURN',4:'READ A',5:'A=SQR(-1)',6:'A=1E38*1E9',7:'DIM A(9000)',
   9:'DIM A(3):A(4)=1',10:'DIM A(3):DIM A(3)',11:'A=1/0',13:'A$=1',
   15:'A$=STRING$(200,"A"):A$=A$+A$',18:'A=FNA(1)',52:'PRINT#3,1',
-  data:'READ A',subs:'GOSUB 100',swap:'SWAP A,B',call:'CALL ZZ',type:'A=ASC("")',
+  data:'READ A',subs:'GOSUB 100',list:'LIST',call:'CALL ZZ',type:'A=ASC("")',
   within:'DEF FNB(X)=X/0:A=FNB(2)',overflow:'A%=40000',power:'A=(-2)^0.5',chr:'A$=CHR$(256)'
 }
 const sources=[]

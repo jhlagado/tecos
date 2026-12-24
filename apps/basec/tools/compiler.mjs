@@ -42,7 +42,7 @@ try {
         '\nKWL_K:\n  DB $E0,"EY",$A8\n  DB 0\nKWL_Y:\n  DB $E2,"IEL",$C4\n  DB 0\n'
     }
     if (name === 'lex.asm') {
-      text = patch(text, '  jr lxPut       ; HL is past the word', '  jp waCrunch')
+      text = patch(text, '  jr lxPut       ; HL is past the word', '  jp fbCrunch')
     }
     if (name === 'strexpr.asm') {
       text = patch(text, '  DB 7,$C2,$DB,$B8,$B9,$CE,$D1,222', '  DB 8,$C2,$DB,$B8,$B9,$CE,$D1,222,$E0')
@@ -55,7 +55,16 @@ try {
       text = patch(text, '  cp $D1         ; STRING$: the first', '  cp $E0         ; KEY\n  jr z,.bak\n  cp $D1')
       text = patch(text, '  ld a,c         ; a number?', '\n.bak:\n  ld a,c')
     }
+    if (name === 'fncomp.asm') {
+      // The end of each DEF has a key of its own, so a name can be defined
+      // again, as in the interpreter.
+      text = patch(text, '  ld (FNKEY),de\n  ld a,4\n  ld (FNKEYNS),a\n  call fCell     ; DE = its cell\n  ld (FNCELL),de\n',
+        '  call fCell     ; DE = its cell\n  ld (FNCELL),de\n  ld de,(INSTMT)\n  inc de\n  ld (INSTMT),de\n  call sKey\n')
+      text = patch(text, '  push af        ; parser status\n', '  push af        ; parser status\n  call fbLeave\n')
+    }
     if (name === 'stremit.asm') {
+      text = patch(text, '  jp nz,slice\n  inc a          ; a string was made\n', '  jp nz,fbTags\n  inc a\n')
+      text = patch(text, '  call fsNArg    ; into Tp\n  pop de         ; LD HL,cell\n', '  call fsNArg    ; into Tp\n  call fbCall\n  pop de         ; LD HL,cell\n')
       text = patch(text, '  jp z,fsVar\n', '  jp z,fsVar\n  cp $E0         ; KEY\n  jp z,waKey\n')
     }
     if (name === 'transfer.asm') {
@@ -102,7 +111,9 @@ try {
     join(dir, 'bridge.asm'),
     readFileSync('src/compiler/bridge.asm'),
   )
-  writeFileSync(join(dir, 'watchgen.asm'), readFileSync('src/compiler/watchgen.asm'))
+  for (const name of ['watchgen.asm', 'fnbody.asm']) {
+    writeFileSync(join(dir, name), readFileSync('src/compiler/' + name))
+  }
   const root = 'bazc.asm'
   const entry = checked(compilerSource(root), receipt.sourceSha256)
     .replace('$5F00', '$' + BSS.toString(16)).replace('  call cmdLine', '  call bcStart')
@@ -111,7 +122,7 @@ try {
     join(dir, root),
     entry.replace(
       '%include "DATA.ASM"',
-      '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "WATCH.INC"\n%include "WATCHGEN.ASM"\n%include "DATA.ASM"',
+      '%include "CHANNEL.INC"\n%include "FILECOMP.ASM"\n%include "WATCH.INC"\n%include "WATCHGEN.ASM"\n%include "FNBODY.ASM"\n%include "DATA.ASM"',
     ),
     'latin1',
   )

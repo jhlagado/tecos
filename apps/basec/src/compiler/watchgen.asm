@@ -7,19 +7,6 @@ MODWAT:   DB    0
 NOUTWAT:  DW    0
 NOUTKEY:  DW    0
 
-; Crunch's last step for a keyword. KEY(
-; has the bracket in its spelling, as
-; TAB( has. Write the bracket again for
-; the parser of a function's arguments.
-
-waCrunch:
-  cp $E0         ; KEY(
-  jp nz,lxPut
-  ld (de),a
-  inc de
-  ld a,'('
-  jp lxPut
-
 ; Select ON CHANGE's module and those it
 ; uses. HL survives.
 
