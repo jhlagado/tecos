@@ -126,7 +126,10 @@ forBody:
   ld (RT_CTX+8),hl
   ld l,(ix+1)
   ld h,(ix+2)
-  rst $28
+  ld a,(hl)
+  cp $E2         ; back to a YIELD
+  jp z,runStmt
+  jp stmtTest
 
 xfPush:
   ld (BodyAt),hl

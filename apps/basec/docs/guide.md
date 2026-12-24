@@ -74,7 +74,7 @@ Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 30,074 bytes for
+there is no single runnable limit. A large program has 30,059 bytes for
 itself, its names, the clipboard and all of those. If the variables do not
 fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
@@ -82,7 +82,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 16,160 bytes together. Run then
+names and the clipboard take no more than 16,130 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 4,100 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -135,14 +135,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 4085h | BASE's own code, the interpreter, its work area and stack |
-| 4086h to 657Fh | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 4094h | BASE's own code, the interpreter, its work area and stack |
+| 4095h to 658Eh | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 4086h. A program can't choose between
+in memory and its variables start at 4095h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
@@ -277,10 +277,11 @@ the first time.
 `KEY(x)` is -1 while a key is held and 0 while it is not. It sees the matrix
 keyboard only, so it is 0 on a serial console. `KEY("A")` takes a letter of
 either case, a digit, a space or one of `, - . / : ; =`, and it means the
-key, whatever Shift does. A number from 0 to 63 is a key by its place, eight
-to a row: 0 is Shift, 1 Ctrl, 2 Fn, 3 up, 4 down, 5 left and 6 right.
-`KEY(1) AND KEY("S")` is Ctrl with S. To act once for each press, keep the
-result in a variable and watch it:
+key, whatever Shift does. `KEY("?")` is the same key as `KEY("/")`, and
+`KEY(">")` the same as `KEY(".")`. A number from 0 to 63 is a key by its
+place, eight to a row: 0 is Shift, 1 Ctrl, 2 Fn, 3 up, 4 down, 5 left and 6
+right. `KEY(1) AND KEY("S")` is Ctrl with S. To act once for each press,
+keep the result in a variable and watch it:
 
 ```basic
 10 ON CHANGE F GOSUB 100

@@ -273,7 +273,8 @@ ywText:
 ; either case, a digit, a space or one
 ; of , - . / : ; and =. Their keys are
 ; in the order of ASCII, 29 below it,
-; but for the space bar. On a serial
+; but for the space bar. ? and > are the
+; keys of / and . again. On a serial
 ; console no key is down.
 
 prHeld:
@@ -288,7 +289,14 @@ prHeld:
   call ywText
   ld a,(hl)
   call upper
-  sub 29
+  sub '@'        ; 2 has its key
+  jr z,khBad
+  add a,2        ; > gives 0, ? gives 1
+  cp 2
+  jr nc,khPlain
+  sub 16         ; as . and /
+khPlain:
+  add a,'>'-29
   cp 15
   jr nc,khCode
   cp 3           ; a space

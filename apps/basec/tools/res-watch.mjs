@@ -126,7 +126,7 @@ same('IF, ELSE and a colon after YIELD',`
 same('No list at all','10 YIELD:YIELD:PRINT 1','1')
 for(const [row,want] of [
   ['ON CHANGE X GOTO 10',2],['ON CHANGE GOSUB 10',2],['ON CHANGE 3 GOSUB 10',2],
-  ['ON CHANGE X',2],['CHANGE X',2],['YIELD 5',2],['PRINT KEY("*")',5],
+  ['ON CHANGE X',2],['CHANGE X',2],['YIELD 5',2],['X=1 YIELD',2],['IF 1 THEN X=1 YIELD',2],['YIELD YIELD',2],['PRINT KEY("@")',5],['PRINT KEY("*")',5],
   ['PRINT KEY("")',5],['PRINT KEY(64)',5],['PRINT KEY(-1)',5],
   ['ON CHANGE P(11) GOSUB 10',9]
 ])same(row,'10 '+row,'',{after:r=>assert.deepEqual([r.code,r.line],[want,10])})
@@ -182,6 +182,26 @@ const press=(m,k,down)=>m.tec1g.applyMatrixKey(k>>3,k&7,down)
   }})
 }
 same('Two ordinary keys together','10 PRINT KEY("A");KEY("D");KEY(0)','-1 -1 0',{drive:m=>{press(m,36,true);press(m,39,true)}})
+{
+  // ? and > are the keys of / and . whatever Shift does.
+  const pairs=[['/','?'],['.','>']],row=c=>getMatrixCombosForAscii(c.charCodeAt(0)).find(o=>o.modifier===undefined)
+  for(const [plain,shifted] of pairs)for(const shift of [false,true]){
+    const o=row(plain),up=pairs.flat().map(c=>(c===plain||c===shifted)?'-1':'0').join(' ')
+    same('KEY of '+shifted+(shift?' with':' without')+' Shift','10 PRINT KEY("/");KEY("?");KEY(".");KEY(">");KEY(0)',up+(shift?' -1':' 0'),
+      {drive:m=>{press(m,o.row*8+o.col,true);press(m,0,shift)}})
+  }
+}
+same('YIELD after a colon, THEN and ELSE',`
+10 ON CHANGE X GOSUB 100
+20 X=1:YIELD:PRINT "A";
+30 IF X=1 THEN X=2:YIELD ELSE PRINT "NO"
+40 IF X=1 THEN PRINT "NO" ELSE YIELD
+50 X=3
+60 YIELD
+70 IF X=3 THEN YIELD
+80 GOSUB 200:YIELD:PRINT "E":END
+100 PRINT "C";X;:RETURN
+200 X=4:RETURN`,'C 1 AC 2 C 3 C 4 E')
 same('KEY in expressions','10 K=5:K=K+1.5+KEY(9):PRINT K;NOT KEY(1);KEY(K+.5)+2','6.5 -1 2')
 same('The names KEY, KEY$ and KEYS','10 KEY=2:KEY$="K":KEYS=3:PRINT KEY;KEY$','3 K')
 {

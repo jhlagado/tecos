@@ -139,14 +139,13 @@ rstEnd:
 
 stmtEnd:
   ld a,(hl)      ; what follows
+stmtTest:
   or a           ; the line ends
   jr z,lineEnd
   cp ':'         ; or a colon
   jr z,runNext
   cp $CC         ; ELSE: THEN's end
   jr z,nextLine
-  cp $E2         ; back to a YIELD
-  jp z,runStmt
   jp synErr      ; anything else
 
 ; GO, then TO: as GOTO.
