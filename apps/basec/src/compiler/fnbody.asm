@@ -35,9 +35,9 @@ fbName:
   jp lxMain
 
 ; Read FN's name at HL as nameKey does.
-; Carry is set unless ( follows the name,
-; so one with a suffix is refused, and
-; DEFSTR and DEFINT mean nothing here.
+; Carry is set unless ( follows the
+; name, so one with a suffix is refused
+; and DEFSTR and DEFINT mean nothing.
 
 fbFnKey:
   push hl
@@ -53,10 +53,9 @@ fbFnSkip:
   ret nz
   jp nameKey
 
-; DE = the payload of slot A in the
-; arena, five bytes to a slot and one for
-; its tag. There can be 255 slots. AF and
-; HL change.
+; DE = the payload of slot A, after its
+; tag. A slot is five bytes and there
+; can be 255. AF and HL change.
 
 fbSlot:
   ld l,a

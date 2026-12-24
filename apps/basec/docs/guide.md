@@ -136,7 +136,7 @@ with the top of memory at B600h, a running program finds
 | Addresses | What is there |
 | --- | --- |
 | 0100h to 40D2h | BASE's own code, the interpreter, its work area and stack |
-| 40D3h to 65CCh | The editor, waiting for the end of the run, when both are in memory |
+| 40D3h to 65D5h | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
@@ -231,7 +231,8 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   the interpreter and in a compiled program.
 * A function's name can contain a keyword, as FNINT does. Its body can make
   strings, as in `DEF FNL(X)=LEN(STR$(X))`, but its argument and its result
-  are numbers, so the name takes no `$` or `%`. A later DEF of the same name replaces the earlier one.
+  are numbers, so the name takes no `$` or `%`. A later DEF of the same name
+  replaces the earlier one.
 * Decimal input accepts at most nine significant digits, including
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and
