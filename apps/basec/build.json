@@ -4,13 +4,13 @@
   "artifacts": {
     "BASE.COM": {
       "built": "npm run build",
-      "bytes": 25077,
-      "sha256": "da9b94d09b80c07ac0216d6139ca87f418cb2a350a78e9593e8c01576c05b8bb"
+      "bytes": 25086,
+      "sha256": "f68f38d6171486385899f44b455f86379a1cc795a0103dec8461d9794c08e6dd"
     },
     "BASEC.COM": {
       "built": "npm run build",
       "bytes": 29568,
-      "sha256": "022aa328c99be95ce74fa101da8e2a40f9d388fa4fc11a8daa102fa77314190e"
+      "sha256": "38e5fc43fea0d78dc3cfb64534a80711ad6a44a825bc35187a9bc0b82214015f"
     },
     "BASEC.RTL": {
       "built": "npm run build",

@@ -34,6 +34,44 @@ fbName:
   dec hl         ; past the name
   jp lxMain
 
+; Read FN's name at HL as nameKey does.
+; Carry is set unless ( follows the name,
+; so one with a suffix is refused, and
+; DEFSTR and DEFINT mean nothing here.
+
+fbFnKey:
+  push hl
+
+fbFnSkip:
+  call nameChr
+  inc hl
+  call isNChar
+  jr c,fbFnSkip
+  pop hl
+  cp '('
+  scf
+  ret nz
+  jp nameKey
+
+; DE = the payload of slot A in the
+; arena, five bytes to a slot and one for
+; its tag. There can be 255 slots. AF and
+; HL change.
+
+fbSlot:
+  ld l,a
+  ld h,0
+  ld e,l
+  ld d,h
+  add hl,hl
+  add hl,hl
+  add hl,de      ; 5k
+  ld de,(NOUTEVL)
+  add hl,de
+  inc hl         ; past the tag
+  ex de,hl
+  ret
+
 ; A body's slots lie past those of its
 ; callers, whose strings must live on
 ; through a collection. So a body that

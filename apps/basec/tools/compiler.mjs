@@ -56,11 +56,21 @@ try {
       text = patch(text, '  ld a,c         ; a number?', '\n.bak:\n  ld a,c')
     }
     if (name === 'fncomp.asm') {
+      text = patch(text, '  call nameKs    ; A = the kind\n  cp 2           ; a string name?\n  jp nc,synErr\n',
+        '  call fbFnKey\n  jp c,synErr\n')
       // The end of each DEF has a key of its own, so a name can be defined
       // again, as in the interpreter.
       text = patch(text, '  ld (FNKEY),de\n  ld a,4\n  ld (FNKEYNS),a\n  call fCell     ; DE = its cell\n  ld (FNCELL),de\n',
         '  call fCell     ; DE = its cell\n  ld (FNCELL),de\n  ld de,(INSTMT)\n  inc de\n  ld (INSTMT),de\n  call sKey\n')
       text = patch(text, '  push af        ; parser status\n', '  push af        ; parser status\n  call fbLeave\n')
+    }
+    if (name === 'f32let.asm') {
+      // A slot past the 50th is more than 256 bytes into the arena.
+      text = patch(text, '  ld l,a         ; 5k + 1\n  add a,a\n  add a,a\n  add a,l\n  inc a\n  ld hl,(NOUTEVL)   ; the arena\n  call rgIdx     ; Tk\n  ex de,hl       ; into DE\n  ret\n', '  jp fbSlot\n')
+    }
+    if (name === 'exprcomp.asm') {
+      text = patch(text, '  call nameKey   ; the function\'s name\n  jr c,xpAFnBad\n  cp 2           ; numeric only\n  jr nc,xpAFnBad\n  ld a,(hl)\n  cp \'(\'         ; its argument\n  jr nz,xpAFnBad\n',
+        '  call fbFnKey   ; the function\'s name\n  jr c,xpAFnBad\n')
     }
     if (name === 'stremit.asm') {
       text = patch(text, '  jp nz,slice\n  inc a          ; a string was made\n', '  jp nz,fbTags\n  inc a\n')

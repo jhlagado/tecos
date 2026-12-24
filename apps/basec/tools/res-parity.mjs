@@ -33,6 +33,12 @@ const cases=[
 20 DEF fnor(X)=X+6:DEF FNYIELD(X)=INT(X/2):DEF FNP0S(X)=X
 30 PRINT FNINT(1);FNTO(4);FN REM (2);FNDATA(2);FNKEY(2);1 OR FNOR(2);FNYIELD(9):REM FNTO(
 40 READ A$:PRINT A$;"FNINT":DATA FNINT(1)`,'2 8 5 6 7 9 4 FNINT(1)FNINT'],
+['Keywords later in a function name',`
+10 DEF FNTOM(X)=X+1:DEF FNPRINT(X)=X*3:DEF FNSTR(X)=LEN(STR$(X)):PRINT FNTOM(3);FNPRINT(2);FNST(100);
+20 DEF FNTON(X)=X+9:DEF FNAND(X)=X-1:DEF FNXORB(X)=X*X:PRINT FNTO(4);FNAND(9)AND 12;FNXORB(3)`,'4 6 4 13 8 9'],
+['Default kinds and function names',`
+10 DEFSTR A:DEFINT B:DEF FNA(X)=X+.5:DEF FNB(X)=X+.25:PRINT FNA(1);FNB(1)`,'1.5 1.25'],
+...['%','$'].flatMap(k=>[['DEF FNA'+k,'10 DEF FNA'+k+'(X)=X',2],['FNA'+k+' in PRINT','10 PRINT FNA'+k+'(1)',2]]),
 ['A name defined again',`
 10 DEF FNA(X)=1:PRINT FNA(1);:DEF FNA(X)=X*2:PRINT FNA(4);
 20 FOR I=1 TO 2:ON I GOSUB 40,50:PRINT FNA(3);:NEXT:END
@@ -94,6 +100,16 @@ for(const spare of [250,263,276,289,302,315])cases.push(['Text that moves, with 
 55 IF K$(2)<K$(1)+STR$(FNA(I)) THEN PRINT "LESS";I
 60 IF LEN(K$(2)+STR$(FNA(I)+.123457)+RIGHT$(K$(1)+STR$(FNB(I)),2))<13 THEN PRINT "SHORT";I
 70 NEXT:PRINT "E";K$(1)`,'EK 60'])
+// Each function has temporaries of its own, five bytes each. These programs use
+// more than 256 bytes of them.
+const letter=i=>String.fromCharCode(65+i)
+for(const count of [8,12,20]){
+  const list=[...Array(count).keys()],defs=body=>list.map(i=>(10+i)+' DEF FN'+letter(i)+'(X)='+body(i)).join('\n')
+  cases.push([count+' functions of numbers',defs(i=>`X*1.5+(X*2.5+(X*3.5+(X*4.5+X*${i})))`)+'\n100 A=1:B=2\n'+
+    list.map(i=>`${110+i} PRINT A*2+(B*2+(A*B+FN${letter(i)}(2)));`).join('\n'),list.map(i=>32+2*i).join(' ')])
+  cases.push([count+' functions of strings',defs(i=>`LEN("Q"+(STR$(X)+("A"+STR$(${i}))))`)+'\n100 A$="a"+STR$(1)\n'+
+    list.map(i=>`${110+i} C$=(A$+"b")+("("+STR$(FN${letter(i)}(2))):IF LEFT$(C$,6)="a 1b( " THEN PRINT RIGHT$(C$,1);`).join('\n'),list.map(i=>i<10?6:7).join('')])
+}
 cases.forEach(([name,source,want],i)=>{
   if(i%shares!==share)return
   try{

@@ -67,7 +67,7 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 33,631 bytes for the
+With the top of memory at B600h, a fresh editor has 33,622 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
@@ -231,7 +231,7 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   the interpreter and in a compiled program.
 * A function's name can contain a keyword, as FNINT does. Its body can make
   strings, as in `DEF FNL(X)=LEN(STR$(X))`, but its argument and its result
-  are numbers. A later DEF of the same name replaces the earlier one.
+  are numbers, so the name takes no `$` or `%`. A later DEF of the same name replaces the earlier one.
 * Decimal input accepts at most nine significant digits, including
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and

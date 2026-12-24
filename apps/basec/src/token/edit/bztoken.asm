@@ -363,7 +363,9 @@ tkFnUp:
 ; Only two characters count, spaces in
 ; it are skipped, and it ends at a
 ; keyword, as crunch and NAMEKEY have
-; it. Then $ or %, and ( for an array.
+; it, except that FN's holds all its
+; letters. Then $ or %, and ( for an
+; array.
 
 tkName:
   ld (PkName),hl
@@ -393,6 +395,11 @@ tkNUp:
   push de        ; the key
   push af
   push hl        ; kWord moves it
+  ld c,a         ; the letter
+  ld a,(FKind)
+  cp 6           ; FN's name is whole
+  jr z,tkNoKw
+  ld a,c
   call kWord     ; one begins?
   jr c,tkNoKw
   pop hl         ; at the keyword
