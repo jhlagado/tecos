@@ -103,7 +103,7 @@ chkAdr:
 
 xPoke:
   rst $08        ; DE = the address
-  rst $10        ; a number
+  call numTop    ; a number
   push hl        ; the source
   call chkAdr    ; HL = the address
   rst $20        ; its slot freed

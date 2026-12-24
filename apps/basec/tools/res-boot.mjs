@@ -116,9 +116,9 @@ export function watchKept(m,s,on){
     return step()
   }
   // A run writes nothing in the interpreter but the restart vectors, which it
-  // swaps, two words and the cells of the maths, all written before each use. So the part is good
-  // for the next run, however this one ends.
-  const own=[[s.RSTTAB,15],[s.BYTENUM,2],[s.XCCELL,2],[s.MVBASE,32]]
+  // swaps, and two words, both written before each use. So the part is good for
+  // the next run, however this one ends.
+  const own=[[s.RSTTAB,15],[s.BYTENUM,2],[s.XCCELL,2]]
   const image=readFileSync('build/packed.com'),from=128*image[s.RUNPART-256+1]
   hardware.memWrite=(a,v)=>{
     if(seen.mode==='run'&&a>=s.RUNORG&&a<s.RUNEND&&!own.some(([p,n])=>a>=p&&a<p+n))

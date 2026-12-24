@@ -1,9 +1,8 @@
-; Point RST 1 to 5 at the calls made
-; most while the program runs, as BAZC
-; points them at a compiled program's:
-; RST 1 expr, RST 2 numTop, RST 3
-; varCell, RST 4 dropSlot and RST 5 the
-; jump to stmtEnd. The runtime gives
+; RST 1 to 5 are the calls made most
+; while the program runs: RST 1 expr,
+; RST 2 MFRUN, RST 3 varCell, RST 4
+; dropSlot and RST 5 the jump to
+; stmtEnd. The runtime gives
 ; them back at every exit and around
 ; each BDOS call, as for a compiled
 ; program. The tokeniser leaves the
@@ -43,7 +42,7 @@ xRandZ:
   call atEnd
   jr z,xrAnd
   rst $08        ; DE = the seed
-  rst $10        ; a number
+  call numTop    ; a number
   push hl
   ex de,hl       ; HL = it
   push hl

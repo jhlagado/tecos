@@ -354,7 +354,7 @@ if(part('dma'))for(const what of ['loaded','loaded, then kept']){
   const small=what!=='loaded',t=session(pad(small?rows:look,LOADED),{files:{'LOOK.BAS':Buffer.from(look.join('\r')+'\x1a')}})
   if(small){t.key('\x0f');t.edit(what);t.key('LOOK.BAS\r');t.edit(what+' open');t.lines=look}
   // The interpreter, but for what a run writes there before each use.
-  const own=[[s.RSTTAB,15],[s.BYTENUM,2],[s.XCCELL,2],[s.MVBASE,32]]
+  const own=[[s.RSTTAB,15],[s.BYTENUM,2],[s.XCCELL,2]]
   const whole=()=>{for(let a=s.RUNORG;a<s.RUNEND;a++)if(!own.some(([p,n])=>a>=p&&a<p+n))assert.equal(t.m.read(a),base[partAt.run-256+a-s.RUNORG],what+' interpreter at '+a.toString(16))}
   for(const turn of small?[1,2]:[1]){
     t.key('\x12');t.says(what+' question',/\? $/)

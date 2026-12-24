@@ -583,7 +583,7 @@ xfKind:
   jp nz,synErr
   inc hl
   rst $08        ; DE = the start
-  rst $10        ; an f32
+  call numTop    ; an f32
   push hl
   ld hl,(ForCell)
   ex de,hl       ; DE cell, HL start
@@ -605,7 +605,7 @@ xfStD:
   jp nz,synErr
   inc hl
   rst $08        ; DE = the limit
-  rst $10        ; an f32
+  call numTop    ; an f32
   push hl
   ex de,hl
   ld de,limitF
@@ -619,7 +619,7 @@ xfStD:
   jp nz,xfPush
   inc hl
   rst $08        ; DE = the step
-  rst $10        ; an f32
+  call numTop    ; an f32
 
 ; DE points at the step value.
 

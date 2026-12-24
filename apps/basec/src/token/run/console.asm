@@ -124,7 +124,7 @@ rtByte:
   ret
 RstTab:
   jp expr
-  jp numTop
+  jp MFRUN
   jp varCell
   jp dropSlot
   jp rstEnd

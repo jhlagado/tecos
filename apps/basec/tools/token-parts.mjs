@@ -14,7 +14,7 @@ export const jumpsAt=4+2*words.length
 // The interpreter's work area and stack, as in runwork.inc and runvars.asm:
 // a record, the variables, the value stack, the maths scratch, the control
 // block, more scratch and the stack.
-const VARS=131,RUNWORK=128+VARS+160+73+36+52+768
+const VARS=127,RUNWORK=128+VARS+160+73+36+52+768
 const records=n=>Math.ceil(n/128)
 
 // The file. A part starts on a card sector, of four records, which spares the

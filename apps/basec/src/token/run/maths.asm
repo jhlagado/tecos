@@ -9,8 +9,8 @@
 ; The maths routines follow the loader
 ; and share these cell numbers.
 
-; The work is done in 4-byte f32 cells
-; from MVBASE: eight work cells, then
+; The work is done in 4-byte f32 cells:
+; eight work cells from MVBASE and then
 ; the constants. The argument goes into
 ; VX and the result comes out of VR.
 ; Most sequences are scripts of 3-byte
@@ -140,7 +140,12 @@ mfStep:
   ld a,(hl)      ; source cell
   inc hl
   push hl        ; the next step
-  call MVADDR
+  call MVADDR    ; A is kept
+  cp KONE        ; a work cell?
+  jr c,mfSource
+  ld de,MVSKIP   ; on to the constants
+  add hl,de
+mfSource:
   push hl        ; the source
   ld a,c
   and 7
@@ -200,7 +205,7 @@ MFTST:
   or 1           ; else 1
   ret
 
-; HL = the address of cell A. DE
+; HL = the address of work cell A. DE
 ; changes.
 
 MVADDR:
@@ -445,16 +450,16 @@ MADD1:
 ; exponent of 0, is 0.
 
 mfExp:
-  call MFRUN     ; VB = x - MAXEXP
+  rst $10        ; VB = x - MAXEXP
           DB    mMov+VB,VX
           DB    mEnd+mSub+VB,KMAXEXP
   dec a          ; above it?
   jp z,MFOVF
-  call MFRUN     ; VB = x - MINEXP
+  rst $10        ; VB = x - MINEXP
           DB    mMov+VB,VX
           DB    mEnd+mSub+VB,KMINEXP
   jp m,MFZERO    ; below it
-  call MFRUN     ; VA = n, VZ = r
+  rst $10        ; VA = n, VZ = r
           DB    mMov+VA,VX
           DB    mMul+VA,KLOG2E
           DB    mAdd+VA,KHALF
@@ -541,7 +546,7 @@ FLOG:
   ld de,-127     ; unbias
   add hl,de      ; e
   ld (MN),hl
-  call MFRUN     ; VB = m - sqrt2
+  rst $10        ; VB = m - sqrt2
           DB    mMov+VB,VX
           DB    mEnd+mSub+VB,KSQRT2
   dec a          ; above it?
@@ -553,7 +558,7 @@ FLOG:
   ld (MN),hl
 
 MLOGM:
-  call MFRUN     ; VS = s, VZ = s^2
+  rst $10        ; VS = s, VZ = s^2
           DB    mMov+VA,VX
           DB    mSub+VA,KONE
           DB    mMov+VB,VA
@@ -576,7 +581,7 @@ MLOGM:
   ld hl,MN       ; e as integer
   ld de,MVBASE+4*VB
   call I16F32    ; VB = e
-  call MFRUN     ; VR = s*P + e*ln2
+  rst $10        ; VR = s*P + e*ln2
           DB    mMul+VR,VS
           DB    mMov+VC,VB
           DB    mMul+VC,KLN2LO
@@ -600,19 +605,19 @@ FATN:
   and $80        ; the sign
   ld (MSIGN),a
   res 7,(hl)     ; |x|
-  call MFRUN     ; VB = x - 1
+  rst $10        ; VB = x - 1
           DB    mMov+VB,VX
           DB    mEnd+mSub+VB,KONE
   dec a          ; above 1?
   push af
   call z,MFRECIP ; x = 1/x
-  call MFRUN     ; VB = x - tan15
+  rst $10        ; VB = x - tan15
           DB    mMov+VB,VX
           DB    mEnd+mSub+VB,KTAN15
   dec a          ; above it?
   push af
   jr nz,MATN3
-  call MFRUN     ; reduce by pi/6
+  rst $10        ; reduce by pi/6
           DB    mMov+VA,VX
           DB    mMul+VA,KSQRT3
           DB    mSub+VA,KONE
@@ -635,20 +640,20 @@ MATN3:
           DB    $CD,$CC,$4C,$3E
           DB    $AB,$AA,$AA,$BE
           DB    $00,$00,$80,$3F
-  call MFRUN     ; VR = VR * x
+  rst $10        ; VR = VR * x
           DB    mEnd+mMul+VR,VX
 
 ; Undo the reductions, innermost first.
 
   pop af
   jr nz,MATN4
-  call MFRUN     ; + pi/6
+  rst $10        ; + pi/6
           DB    mEnd+mAdd+VR,KPI6
 
 MATN4:
   pop af
   jr nz,MFSIGNR
-  call MFRUN     ; pi/2 - VR
+  rst $10        ; pi/2 - VR
           DB    mMov+VB,KPI2
           DB    mSub+VB,VR
           DB    mEnd+mMov+VR,VB
@@ -657,7 +662,7 @@ MATN4:
 ; VX = 1/VX.
 
 MFRECIP:
-  call MFRUN
+  rst $10
           DB    mMov+VB,KONE
           DB    mDiv+VB,VX
           DB    mEnd+mMov+VX,VB
@@ -671,20 +676,20 @@ FTAN:
   call MTRED     ; VX = r, A = q
   push af        ; the quadrant
   call MTSINR    ; VR = sin r
-  call MFRUN     ; VY = sin r
+  rst $10        ; VY = sin r
           DB    mEnd+mMov+VY,VR
   call MTCOS     ; VR = cos r
   pop af
   rra            ; even?
   jr c,MTODD
-  call MFRUN     ; sin r / cos r
+  rst $10        ; sin r / cos r
           DB    mMov+VB,VY
           DB    mDiv+VB,VR
           DB    mEnd+mMov+VR,VB
   ret
 
 MTODD:
-  call MFRUN     ; cos r / sin r
+  rst $10        ; cos r / sin r
           DB    mEnd+mDiv+VR,VY
   jr MFNEG
 
@@ -753,7 +758,7 @@ MTRED:
 ; a negative k.
 
 MTRLOOP:
-  call MFRUN     ; VC = r, VS = k mod 4
+  rst $10        ; VC = r, VS = k mod 4
           DB    mMov+VA,VX
           DB    mMul+VA,KTWOOPI
           DB    mAdd+VA,KHALF
@@ -787,12 +792,12 @@ MTRLOOP:
 ; the series always sees a small r and
 ; results stay bounded.
 
-  call MFRUN     ; x = r
+  rst $10        ; x = r
           DB    mMov+VX,VC
           DB    mEnd+mMov+VB,VC
   ld hl,MVBASE+4*VB+3
   res 7,(hl)     ; |r|
-  call MFRUN     ; |r| - 0.786
+  rst $10        ; |r| - 0.786
           DB    mEnd+mSub+VB,KPI4M
   dec a          ; above pi/4?
   jr nz,MTRDONE
@@ -817,7 +822,7 @@ MTSINR:
           DB    $89,$88,$08,$3C
           DB    $AB,$AA,$2A,$BE
           DB    $00,$00,$80,$3F
-  call MFRUN     ; VR = VR * r
+  rst $10        ; VR = VR * r
           DB    mEnd+mMul+VR,VX
   ret
 
@@ -838,7 +843,7 @@ MTCOS:
 ; VZ = VX * VX.
 
 MFSQUX:
-  call MFRUN
+  rst $10
           DB    mMov+VZ,VX
           DB    mEnd+mMul+VZ,VX
   ret
@@ -857,7 +862,7 @@ MFSQUX:
 FPOW:
   xor a          ; positive so far
   ld (MSIGN),a
-  call MFRUN     ; VB = INT(y) - y
+  rst $10        ; VB = INT(y) - y
           DB    mMov+VB,VY
           DB    mFlr+VB,0
           DB    mEnd+mSub+VB,VY
@@ -875,11 +880,11 @@ FPOW:
   or h
   or l
   jr z,MPWWHOLE
-  call MFRUN     ; VB = y
+  rst $10        ; VB = y
           DB    mEnd+mMov+VB,VY
   ld hl,MVBASE+4*VB+3
   res 7,(hl)     ; |y|
-  call MFRUN     ; |y| - 64
+  rst $10        ; |y| - 64
           DB    mEnd+mSub+VB,K64
   dec a
   jr z,MPWLRG    ; above 64
@@ -893,7 +898,7 @@ MPWWHOLE:
   res 7,(hl)     ; |y|
 
 MPWPOS:
-  call MFRUN     ; VR = 1
+  rst $10        ; VR = 1
           DB    mEnd+mMov+VR,KONE
 
 ; Square and multiply on y as f32: each
@@ -909,7 +914,7 @@ MPWPOS:
   ret z
 
 MPWLOOP:
-  call MFRUN     ; VB = the low bit
+  rst $10        ; VB = the low bit
           DB    mMov+VA,VY
           DB    mMul+VA,KHALF
           DB    mFlr+VA,0
@@ -917,14 +922,14 @@ MPWLOOP:
           DB    mMul+VB,KTWO
           DB    mEnd+mSub+VB,VY
   jr z,MPWEVEN
-  call MFRUN     ; VR = VR * x
+  rst $10        ; VR = VR * x
           DB    mEnd+mMul+VR,VX
 
 MPWEVEN:
-  call MFRUN     ; y halved
+  rst $10        ; y halved
           DB    mEnd+mMov+VY,VA
   ret z          ; no bits left
-  call MFRUN     ; x = x * x
+  rst $10        ; x = x * x
           DB    mEnd+mMul+VX,VX
   jr MPWLOOP
 
@@ -937,7 +942,7 @@ MPWLRG:
   ld a,VX
   call MFTST
   jp p,MPWLOG
-  call MFRUN     ; VB = INT(y/2)*2 - y
+  rst $10        ; VB = INT(y/2)*2 - y
           DB    mMov+VB,VY
           DB    mMul+VB,KHALF
           DB    mFlr+VB,0
@@ -974,7 +979,7 @@ MFZERO:
 
 MPWGO:
   call FLOG      ; VR = log x
-  call MFRUN     ; VX = y * log x
+  rst $10        ; VX = y * log x
           DB    mMul+VR,VY
           DB    mEnd+mMov+VX,VR
   call mfExp     ; e^that
@@ -986,13 +991,13 @@ MFDIV0    EQU   DHOOK
 MFTAB:    DW    FSQR,MFIQ,FLOG,mfExp
           DW    FCOS,FSIN,FTAN,FATN
 
-; The cells: eight work values, then
-; the constants in cell-number order,
+; The constants in cell-number order,
 ; KONE to K64. KLN2HI, KP1 and KP2
 ; have short mantissas, so a product
 ; with a small whole number is exact.
 
-MVBASE:   DS    32
+MVCONST:
+MVSKIP    EQU   MVCONST-32-MVBASE
           DB    $00,$00,$80,$3F
           DB    $00,$00,$00,$3F
           DB    $00,$00,$00,$40

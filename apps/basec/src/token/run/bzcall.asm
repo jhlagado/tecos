@@ -33,7 +33,7 @@ xdCall:
 ; An address.
 
   rst $08        ; DE = the value
-  rst $10        ; a number
+  call numTop    ; a number
   push hl        ; the source
   call chkAdr    ; HL = the address
   push hl
@@ -144,14 +144,9 @@ xCall:
   ld (CLnAdr),a  ; no addresses yet
 
 xcLoop:
-  ld a,(hl)      ; the next
-  or a           ; the line's end?
+  call atEnd     ; A = the next
   jr z,xcDo
-  cp ':'         ; the statement's?
-  jr z,xcDo      ; yes
-  cp $CC         ; ELSE?
-  jr z,xcDo      ; yes
-  cp ','         ; A already has it
+  cp ','
   jp nz,synErr
   inc hl
   ld a,(hl)      ; its token
@@ -176,7 +171,7 @@ xcLoop:
 ; does it.
 
   rst $08        ; DE = the value
-  rst $10        ; a number
+  call numTop    ; a number
   push hl        ; the source
   ld h,d
   ld l,e         ; in place
@@ -225,27 +220,15 @@ XcCell:   DW    0
   ld hl,(ClSrc)  ; the source
   rst $28        ; and on
 
-; Read the call name at HL, marker 07h
-; and its slot: ClCell its cell. A
-; string name or a bracket after it is
-; SYNTAX. Return HL after it. Main
-; registers change.
+; Read the call name at HL: ClCell its
+; cell. A bracket after it is SYNTAX.
+; Return HL after it. AF and DE change.
 
 clName:
-  ld a,(hl)      ; its marker
-  cp BZVAR+6     ; a call name
-  jp nz,synErr
-  inc hl         ; past it
-  ld a,(hl)      ; its slot
-  inc hl
-  push hl        ; the source
-  rst $18        ; HL = its cell
-  ld (ClCell),hl
-  pop hl         ; the source
-  ld a,(hl)
-  cp '('         ; not an array
-  jp z,synErr
-  ret            ; with HL after
+  call nameAt    ; DE = its cell
+  ld (ClCell),de
+  jp z,synErr    ; not an array
+  ret
 
 ; A whole number, 0 to 255, at HL: A,
 ; and HL after it. Anything else is

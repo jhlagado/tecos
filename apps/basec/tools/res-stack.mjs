@@ -2,10 +2,12 @@
 // signs to the longest row, each with the deepest work of an operand at
 // the bottom. Either the value or OUT OF MEMORY, and never a byte below
 // the reserve that nested keeps.
-// node tools/res-stack.mjs TECOS [OUT.json]
+// node tools/res-stack.mjs TECOS [OUT.json|- [operands|integer|rows|calls]]
 import assert from 'node:assert/strict'
 import {readFileSync as read,writeFileSync} from 'node:fs'
 import {boot,at} from './res-boot.mjs'
+const only=process.argv[4],part=n=>!only||only===n
+assert(!only||['operands','integer','rows','calls'].includes(only))
 const com='build/packed.com',map='build/packed.json'
 const s=JSON.parse(read(map)),on=at(com,map)
 const size=s.BZSTKTOP-s.BZSTACK,spare=48
@@ -52,7 +54,7 @@ const operands={
   collect:'FRE(S$+S$)',fn:'FNA(FNA(2))',subscripts:'B(A(1),A(2))',key:'LEN(INKEY$)',
   value:'VAL("1.25E3"+S$)',hex:'LEN(HEX$(255)+STRING$(20,65))',random:'RND(1)'
 }
-for(const [name,x] of Object.entries(operands)){
+if(part('operands'))for(const [name,x] of Object.entries(operands)){
   // Bracket depths on both sides of the last one that fits.
   const edge=Math.floor((s.BZSTKTOP-s.EXFLOOR-20)/6)
   trapped(name,[...Array(12)].map((_,i)=>wrap('(',edge-7+i,x)))
@@ -69,7 +71,7 @@ const integer={
   'POKE':x=>'POKE V,'+x,'OUT port':x=>'OUT '+x+',0','OUT value':x=>'OUT 0,'+x,'WAIT port':x=>'WAIT '+x+',255,F%',
   'WAIT mask':x=>'WAIT 0,255-'+x+',F%','WAIT flip':x=>'WAIT 0,255,F%+'+x,'CALL':x=>'CALL R,A='+x
 }
-{
+if(part('integer')){
   const first=['1 DEFINT A:DIM M%(9):V=VARPTR(M%(0)):POKE V,201:DEF CALL R=V:V=V+4:F%=255-INP(0)']
   let passed=0,refused=0,most=0
   for(const [name,row] of Object.entries(integer)){
@@ -90,15 +92,15 @@ const integer={
   assert.match(out.join(),/OUT OF MEMORY ERROR IN 2/)
 }
 // Every value slot in use, below the limit of the stack.
-{
+if(part('rows')){
   const {out}=run('slots',['1 DIM A(5,5)','2 PRINT '+wrap('1+(',30,'1'),'3 PRINT '+wrap('A(1,',30,'1'),'4 PRINT '+wrap('ABS(',40,'7')])
   assert.deepEqual(out.slice(0,3),['31','0','7'])
 }
 // Rows as long as the editor takes.
-trapped('longest rows',[r('-',230)+'1',r('+',230)+'1',r('NOT',70)+' 1',r('(',110)+'1'+r(')',110),wrap('A(',70,'1'),r('-',60)+'1'])
+if(part('rows'))trapped('longest rows',[r('-',230)+'1',r('+',230)+'1',r('NOT',70)+' 1',r('(',110)+'1'+r(')',110),wrap('A(',70,'1'),r('-',60)+'1'])
 // A chain of calls. Eight calls deep was the most before the check.
 const chain=(n,x)=>[...Array(n)].map((_,i)=>`${i+1} DEF FN${String.fromCharCode(65+i)}(X)=`+(i?`FN${String.fromCharCode(64+i)}(X)`:x))
-for(const [name,x] of Object.entries({plain:'X+1',power:'2.5^X',brackets:wrap('(',40,'X'),open:r('(',200)})){
+if(part('calls'))for(const [name,x] of Object.entries({plain:'X+1',power:'2.5^X',brackets:wrap('(',40,'X'),open:r('(',200)})){
   const depths=[]
   for(const n of [8,9,20,26]){
     const {out,used}=run('calls '+name,[...chain(n,x),`90 PRINT FN${String.fromCharCode(64+n)}(1)`])
@@ -112,9 +114,9 @@ for(const [name,x] of Object.entries({plain:'X+1',power:'2.5^X',brackets:wrap('(
   report.cases['calls '+name]=depths
 }
 // The error unwinds the calls: a later call works and X is as it was.
-{
-  const {out}=run('trap',[...chain(26,'X+1'),'90 X=5:ON ERROR GOTO 92','91 PRINT FNZ(1)','92 PRINT ERR:RESUME 93','93 ON ERROR GOTO 0:PRINT FNC(7);X'])
+if(part('calls')){
+  const {out}=run('trap',[...chain(26,wrap('(',40,'X')+'+1'),'90 X=5:ON ERROR GOTO 92','91 PRINT FNZ(1)','92 PRINT ERR:RESUME 93','93 ON ERROR GOTO 0:PRINT FNC(7);X'])
   assert.deepEqual(out.slice(0,2),['7','8  5'])
 }
 console.log(JSON.stringify(report))
-if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(report,null,1)+'\n')
+if(process.argv[3]&&process.argv[3]!=='-')writeFileSync(process.argv[3],JSON.stringify(report,null,1)+'\n')

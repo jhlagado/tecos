@@ -9,64 +9,65 @@ KeyCount  EQU   RunVars+25
 KeyBuf    EQU   RunVars+26
 SavChar   EQU   RunVars+34
 errTrap   EQU   RunVars+35
-FnCellV   EQU   RunVars+37
-FnParV    EQU   RunVars+39
 ; The channel of the serial port and the
 ; one in use.
-Serial    EQU   RunVars+41
-NewChan   EQU   RunVars+42
-Route     EQU   RunVars+43
-OldCol    EQU   RunVars+44
-CtA       EQU   RunVars+45
-CtBc      EQU   RunVars+46
-CtDe      EQU   RunVars+48
-CtHl      EQU   RunVars+50
-Craf      EQU   RunVars+52
-Crbc      EQU   RunVars+54
-Crde      EQU   RunVars+56
-Crhl      EQU   RunVars+58
-Varend    EQU   RunVars+60
-LetSrc    EQU   RunVars+62
-StrLen    EQU   RunVars+64
-CellLen   EQU   RunVars+66
-CurLine   EQU   RunVars+68
-BodyAt    EQU   RunVars+70
-ForCell   EQU   RunVars+72
-NxPtr     EQU   RunVars+74
-ForKind   EQU   RunVars+76
-LastTag   EQU   RunVars+77
-VarBase   EQU   RunVars+78
-StrBase   EQU   RunVars+80
-FnTpl     EQU   RunVars+82
-limitF    EQU   RunVars+84
-RdKind    EQU   RunVars+88
-DtPtr     EQU   RunVars+89
-DtScan    EQU   RunVars+91
-DtNextL   EQU   RunVars+93
-DtCurN    EQU   RunVars+95
-DtLNum    EQU   RunVars+97
+Serial    EQU   RunVars+37
+NewChan   EQU   RunVars+38
+Route     EQU   RunVars+39
+OldCol    EQU   RunVars+40
+CtA       EQU   RunVars+41
+CtBc      EQU   RunVars+42
+CtDe      EQU   RunVars+44
+CtHl      EQU   RunVars+46
+Craf      EQU   RunVars+48
+Crbc      EQU   RunVars+50
+Crde      EQU   RunVars+52
+Crhl      EQU   RunVars+54
+Varend    EQU   RunVars+56
+LetSrc    EQU   RunVars+58
+StrLen    EQU   RunVars+60
+CellLen   EQU   RunVars+62
+CurLine   EQU   RunVars+64
+BodyAt    EQU   RunVars+66
+ForCell   EQU   RunVars+68
+NxPtr     EQU   RunVars+70
+ForKind   EQU   RunVars+72
+LastTag   EQU   RunVars+73
+VarBase   EQU   RunVars+74
+StrBase   EQU   RunVars+76
+FnTpl     EQU   RunVars+78
+limitF    EQU   RunVars+80
+RdKind    EQU   RunVars+84
+DtPtr     EQU   RunVars+85
+DtScan    EQU   RunVars+87
+DtNextL   EQU   RunVars+89
+DtCurN    EQU   RunVars+91
+DtLNum    EQU   RunVars+93
 ; ON CHANGE: the first record.
-Watches   EQU   RunVars+99
-RdVal     EQU   RunVars+101
-RdWord    EQU   RunVars+105
-TgTop     EQU   RunVars+107
-ClCell    EQU   RunVars+109
-ClSrc     EQU   RunVars+111
-ClaTab    EQU   RunVars+113
+Watches   EQU   RunVars+95
+RdVal     EQU   RunVars+97
+RdWord    EQU   RunVars+101
+TgTop     EQU   RunVars+103
+ClCell    EQU   RunVars+105
+ClSrc     EQU   RunVars+107
+ClaTab    EQU   RunVars+109
 ; NEXT and CALL never overlap.
 FORWRD    EQU   ClaTab
 FORCTMP   EQU   ClaTab+2
-CLnAdr    EQU   RunVars+125
-ClrOff    EQU   RunVars+126
+CLnAdr    EQU   RunVars+121
+ClrOff    EQU   RunVars+122
 ; A list of ON CHANGE and the target in
 ; hand, which it compares together.
-WGroup    EQU   RunVars+127
-Rdadr     EQU   RunVars+129
+WGroup    EQU   RunVars+123
+Rdadr     EQU   RunVars+125
 
 ; These are written before use.
 VStk      EQU   RunIdle+0
 VStkEnd   EQU   RunIdle+160
 FWORK     EQU   RunIdle+160
+; The work cells of the maths functions,
+; clear of what F32BIN uses at FWORK.
+MVBASE    EQU   FWORK+24
 DWORK     EQU   FWORK
 LOGWORK   EQU   FWORK
 DNUM      EQU   DWORK

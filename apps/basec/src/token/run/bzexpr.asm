@@ -576,7 +576,7 @@ subLoop:
   jr nc,subWord  ; as it is
 
 subF32:
-  rst $10        ; a number
+  call numTop    ; a number
   push hl
   ex de,hl
   call AR_SUB    ; a word, in place
@@ -693,7 +693,7 @@ prNegC:
   inc hl         ; past the mark
   call primary   ; its size
   call topPay    ; DE = it
-  rst $10        ; an f32
+  call numTop    ; an f32
   xor a          ; negate
 
 ; Apply unary operation A to slot DE.
@@ -875,7 +875,7 @@ prAsc:
 ; less the space after, made a string.
 
 prStrS:
-  rst $10
+  call numTop
   push hl
   push de        ; the slot
   ex de,hl

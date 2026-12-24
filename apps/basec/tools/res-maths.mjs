@@ -14,6 +14,8 @@ function image(com,map) {
   m.set(file,256)
   // The interpreter lies where the loader puts it.
   if(s.EDITMEM)m.set(file.subarray(128*s.RUNREC,128*(s.RUNREC+s.RUNCNT)),s.RUNORG)
+  // The maths runs its programs through restart 2, which a run claims.
+  if(s.MFRUN)m.set([0xc3,s.MFRUN&255,s.MFRUN>>8],16)
   const hooks={[s.QHOOK]:'quantity',[s.DHOOK]:'division',[s.OHOOK]:'overflow'}
   return {cycles:0,low:0xffff,call(pc,a,x,y=0) {
     m.writeUInt32LE(x,X);m.writeUInt32LE(y,Y)

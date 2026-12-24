@@ -9,7 +9,7 @@ import {readFileSync as read,readdirSync} from 'node:fs'
 import {parts} from './token-parts.mjs'
 const ignored=process.argv.slice(2).map(n=>n.toUpperCase())
 // The restarts of bzrst.asm. The last is a jump to the next statement.
-const restart={'$08':'EXPR','$10':'NUMTOP','$18':'VARCELL','$20':'DROPSLOT','$28':'STMTEND'}
+const restart={'$08':'EXPR','$10':'MFRUN','$18':'VARCELL','$20':'DROPSLOT','$28':'STMTEND'}
 // These never return to their caller. An error and the end of a run start a
 // new stack, and a statement ends with nothing left on it.
 const leaves=['RTMSG','RT_EXIT','RUNLEAVE','STMTEND','NEXTLINE']
@@ -41,7 +41,7 @@ for(const p of parts.filter(p=>['core','run'].includes(p.name))){
     // Past a check, the loops that go on from here are safe. So are those
     // that start with a new stack.
     if(/^ADD HL,SP$/.test(op))stack=true
-    if((/^CALL (NESTED|OPENP)$/.test(op)||stack&&/^(JP N?C,OUTMEM|RET C)$/.test(op))&&!ignored.includes(block.name)||/^LD SP,/.test(op)){
+    if((/^CALL (NESTED|OPENP|PRBRACK)$/.test(op)||stack&&/^(JP N?C,OUTMEM|RET C)$/.test(op))&&!ignored.includes(block.name)||/^LD SP,/.test(op)){
       if(!/^LD SP,/.test(op))checks++
       open=false;continue
     }
