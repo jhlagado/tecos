@@ -36,5 +36,6 @@
 %include "BZMISC.ASM"
 %include "BZFN.ASM"
 %include "BZCALL.ASM"
+%include "WATCH.ASM"
 %include "FILEIO.ASM"
 RunEnd:

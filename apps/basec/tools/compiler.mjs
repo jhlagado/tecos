@@ -23,6 +23,18 @@ try {
     if (name === 'data.asm') {
       text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
     }
+    if (name === 'generated/keywords.inc') {
+      // BASE has ON CHANGE, KEY and YIELD and the compiler does not yet. As
+      // names the first two would compile to another program, so they share
+      // SWAP's token, which is refused. YIELD alone is refused as a name.
+      const lists = text.match(/^  DW \w+$/gm)
+      assert.equal(lists.length, 26)
+      lists[10] = '  DW KWL_K'
+      let n = 0
+      text = text.replace(/^  DW \w+$/gm, () => lists[n++])
+        .replace('KWL_C:\n', 'KWL_C:\n  DB $DF,"HANG",$C5\n') +
+        '\nKWL_K:\n  DB $DF,"EY",$A8\n  DB 0\n'
+    }
     if (name === 'scan.asm') {
       text = text.replace(
         'StTab:\n',

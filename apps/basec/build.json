@@ -1,16 +1,16 @@
 {
   "format": "thorium-build-v1",
-  "recorded": "2026-12-23",
+  "recorded": "2026-12-24",
   "artifacts": {
     "BASE.COM": {
       "built": "npm run build",
-      "bytes": 24545,
-      "sha256": "f13a98001b6d4c4df608583e903d2acbf797b5c42ec37928a83c5c08c1131150"
+      "bytes": 25077,
+      "sha256": "f17fc276edbee1b27bb7c9baa086aad7acfff47dcfeae411199909c3a4dce43c"
     },
     "BASEC.COM": {
       "built": "npm run build",
       "bytes": 28672,
-      "sha256": "7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7"
+      "sha256": "61be15dcdfa7e6e04df77986054299410e1f62fa286ffef1ed0b6386c8cdbc58"
     },
     "BASEC.RTL": {
       "built": "npm run build",

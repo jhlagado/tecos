@@ -58,7 +58,7 @@ export function resident() {
     assert(s.PKCANON+704<=s.PKTOP&&s.PKLENS===s.PKTOP+2&&s.PKLENS+47<=s.EDVARS)
     assert(s.EDVARS+s.EDSIZE<=s.DECBUF&&s.DECBUF+9<=s.EDSTKTOP-512)
     assert.equal(s.BZSTKTOP,s.RUNFOOT)
-    assert(s.RT_CTX===s.RUNVARS&&s.CLROFF+1===s.RUNIDLE&&s.VSTKEND===s.DWORK&&s.DWORK+73===s.WORK-36,'the work area')
+    assert(s.RT_CTX===s.RUNVARS&&s.RDADR+2===s.RUNIDLE&&s.VSTKEND===s.DWORK&&s.DWORK+73===s.WORK-36,'the work area')
     // The card fills whole records. Those of the interpreter end before the
     // variables that the editor has set, and the loader's stack is in the core.
     assert(s.RUNORG+128*s.RUNCNT<=s.RUNVARS&&s.FOOT<=s.RUNVARS&&s.LDSTACK<=s.RUNORG)

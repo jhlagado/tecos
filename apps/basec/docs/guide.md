@@ -67,14 +67,14 @@ program until the new file has loaded successfully.
 
 ## Program size
 
-With the top of memory at B600h, a fresh editor has 33,651 bytes for the
+With the top of memory at B600h, a fresh editor has 33,631 bytes for the
 tokens and the names they use. Opening another file also needs room for
 the old program and clipboard.
 Save your changes, quit and start BASE with the new filename to use
 the full space.
 
 Run needs room for variables, arrays, strings and control frames, so
-there is no single runnable limit. A large program has 30,477 bytes for
+there is no single runnable limit. A large program has 30,074 bytes for
 itself, its names, the clipboard and all of those. If the variables do not
 fit beside the program, Run reports Out of memory and stays in the editor.
 CAVERNS opens and runs. Use the shell compiler for larger listings.
@@ -82,7 +82,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 16,962 bytes together. Run then
+names and the clipboard take no more than 16,160 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 4,100 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -135,14 +135,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 3EF2h | BASE's own code, the interpreter, its work area and stack |
-| 3EF3h to 63D8h | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 4085h | BASE's own code, the interpreter, its work area and stack |
+| 4086h to 657Fh | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 3EF3h. A program can't choose between
+in memory and its variables start at 4086h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
@@ -225,6 +225,9 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
 * PEEK and POKE use memory. INP, OUT and WAIT use Z80 I/O ports.
   `WAIT p,m,f` reads port p until the byte XOR f ANDed with m is
   nonzero. The optional flip mask f defaults to zero.
+* `ON CHANGE`, `YIELD` and `KEY` are for programs that react to what
+  changes. See [changes and keys](#changes-and-keys). The compiler does not
+  have them yet and refuses a program that uses them.
 * Decimal input accepts at most nine significant digits, including
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and
@@ -237,6 +240,64 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   CPU stack of 768 bytes, as a compiled one has. That allows about 20
   function calls inside one another, or about 90 brackets or signs. An
   expression has 32 value slots. Exhausting either raises OUT OF MEMORY.
+
+### Changes and keys
+
+`ON CHANGE X, A$, P(3) GOSUB 500` watches the values it lists. `YIELD`
+compares each with what it was at the last YIELD, and calls line 500 if any
+of the list differs. Several changes in one list make one call. A list is
+also called at the first YIELD after its ON CHANGE, which draws a screen for
+the first time.
+
+```basic
+10 ON CHANGE X GOSUB 100
+20 YIELD
+30 IF KEY("A") AND X > 0 THEN X = X - 1
+40 IF KEY("D") AND X < 30 THEN X = X + 1
+50 IF KEY("Q") THEN END
+60 GOTO 20
+100 CLS: PRINT TAB(X); "*"
+110 RETURN
+```
+
+* Nothing is called between one YIELD and the next. Lists are looked at in
+  the order their statements ran. After each call YIELD looks at them all
+  again, and it goes on when nothing differs.
+* A routine may change what it watches, to keep X in range for instance. If
+  the value never settles, YIELD never ends. Ctrl-C stops it.
+* An item is a number, a string or one element of an array. `P(I)` is the
+  element that I chooses when ON CHANGE runs. DIM the array first. The
+  statement can run again, and an item its list has already is not added
+  twice.
+* Each item takes 15 bytes of the free memory, or 22 for a string, and the
+  text of a string as it was stays in memory until the next YIELD.
+* POKE or machine code that writes into the text of a string is not seen.
+  Watch a number too, and add 1 to it after such a write.
+
+`KEY(x)` is -1 while a key is held and 0 while it is not. It sees the matrix
+keyboard only, so it is 0 on a serial console. `KEY("A")` takes a letter of
+either case, a digit, a space or one of `, - . / : ; =`, and it means the
+key, whatever Shift does. A number from 0 to 63 is a key by its place, eight
+to a row: 0 is Shift, 1 Ctrl, 2 Fn, 3 up, 4 down, 5 left and 6 right.
+`KEY(1) AND KEY("S")` is Ctrl with S. To act once for each press, keep the
+result in a variable and watch it:
+
+```basic
+10 ON CHANGE F GOSUB 100
+20 F = KEY(2) AND KEY("A"): YIELD: GOTO 20
+100 IF F THEN PRINT "Fn-A"
+110 RETURN
+```
+
+AND works out both sides, so `IF KEY("A") THEN IF X > 0 THEN X = X - 1`
+takes half the time of the same test with AND while A is up.
+
+INKEY$ still gives each typed character once. A key pressed and let go
+between two looks at it is missed by KEY. `KEY(`, CHANGE and YIELD are
+reserved. No name can contain CHANGE or YIELD, and no array's name can end
+in KEY. Write `KEY(` without a space, as with `TAB(`, or it is an array.
+
+[CATCH.BAS](../examples/CATCH.BAS) is BOUNCE.BAS with these statements.
 
 ## Compile a program
 

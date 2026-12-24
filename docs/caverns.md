@@ -102,9 +102,9 @@ The latter is retained in the repository for verification, omitted from starter
 recipe revision 51. `test/caverns-basic.json` records the full source, binary,
 compiler and RTL hashes, byte count and native compiler symbol addresses.
 
-Compiler/runtime pins in `test/inputs.json` resolve published BASEC commit
-`74da77ffcad34c56d1855f8d398c0c9ede5b0e7d`. BASEC.COM SHA-256:
-`7cbe6066f9370892d062e6ea4bd4f618dae9a16b0654b4fbdf9bb8714452c8d7`.
+The compiler and runtime are those of `apps/basec/dist`, which
+`apps/basec/build.json` records. BASEC.COM SHA-256:
+`61be15dcdfa7e6e04df77986054299410e1f62fa286ffef1ed0b6386c8cdbc58`.
 BASEC.RTL SHA-256:
 `7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b`.
 The structural rewrite itself required no compiler/runtime change. A subsequent

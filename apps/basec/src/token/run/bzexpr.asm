@@ -335,6 +335,8 @@ prNoMf:
   jp z,prErr
   cp $D4         ; ERL
   jp z,prErl
+  cp $E0         ; KEY(
+  jp z,prHeld
   cp $80         ; another keyword
   jp nc,notImpl
   jp synErr      ; nothing else

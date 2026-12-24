@@ -291,6 +291,7 @@ PkFirst:  DB    $C5,$C6,$CE,$44
           DB    $45,$D2,$D2,$D2
           DB    $C3,$52,$52,$56
           DB    $D8,$CD,$48,$D3
+          DB    $4B,$C3,$D9
 
 ; String scalars use their own index.
 ; All other slots are numeric cells.

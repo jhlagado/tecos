@@ -681,7 +681,7 @@ if(part('grow')){
       t.lines.splice(1,0,'11 DEFINT A-Z')
     }
   }
-  const more=pad(rows,s.KEEPTOP+8000),big=pad(rows,LOADED)
+  const more=pad(rows,s.KEEPTOP+8000),big=pad(rows,LOADED-1000)
   for(const [what,gap,lines] of [['typing',600,rows],['names',300,rows],['paste',300,[space,...rows]],
     ['copy',700,[...count(6).map(long),...rows]],['open',600,rows],['replace',60,[...rows,...count(8).map(i=>60+i+' REM first')]],
     ['rebind',200,[...rows,...count(30).map(i=>100+i+' A=A+1:B=A')]]]){

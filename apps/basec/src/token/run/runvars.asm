@@ -49,7 +49,8 @@ DtScan    EQU   RunVars+97
 DtNextL   EQU   RunVars+99
 DtCurN    EQU   RunVars+101
 DtLNum    EQU   RunVars+103
-Rdadr     EQU   RunVars+105
+; ON CHANGE: the first record.
+Watches   EQU   RunVars+105
 RdVal     EQU   RunVars+107
 RdWord    EQU   RunVars+111
 TgTop     EQU   RunVars+113
@@ -61,6 +62,10 @@ FORWRD    EQU   ClaTab
 FORCTMP   EQU   ClaTab+2
 CLnAdr    EQU   RunVars+131
 ClrOff    EQU   RunVars+132
+; A list of ON CHANGE and the target in
+; hand, which it compares together.
+WGroup    EQU   RunVars+133
+Rdadr     EQU   RunVars+135
 
 ; These are written before use.
 VStk      EQU   RunIdle+0

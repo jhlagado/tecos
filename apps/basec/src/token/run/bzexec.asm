@@ -101,6 +101,8 @@ runHigh:
   jp z,xGet
   cp $DF         ; SWAP
   jp z,notImpl
+  cp $E2         ; YIELD
+  jp z,xYield
   cp $A4
   jp c,notImpl
   jp synErr      ; anything else
@@ -143,6 +145,8 @@ stmtEnd:
   jr z,runNext
   cp $CC         ; ELSE: THEN's end
   jr z,nextLine
+  cp $E2         ; back to a YIELD
+  jp z,runStmt
   jp synErr      ; anything else
 
 ; GO, then TO: as GOTO.
@@ -678,6 +682,8 @@ xOn:
   ld a,(hl)
   cp $D3         ; ON ERROR
   jp z,xOnErr
+  cp $E1         ; ON CHANGE
+  jp z,xOnChg
   call byteVal
   ld c,a         ; C = the selector
   ld a,(hl)

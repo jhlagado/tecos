@@ -26,6 +26,7 @@ KWL_C:
           DB    $C7,"HR",$A4
           DB    $D2,"L",$D3
           DB    $D8,"AL",$CC
+          DB    $E1,"HANG",$C5
           DB    0
 
 KWL_D:
@@ -66,6 +67,10 @@ KWL_I:
           DB    $B5,"N",$D4
           DB    $CD,"NKEY",$A4
           DB    $CE,"N",$D0
+          DB    0
+
+KWL_K:
+          DB    $E0,"EY",$A8
           DB    0
 
 KWL_L:
@@ -157,6 +162,10 @@ KWL_X:
           DB    $DC,"O",$D2
           DB    0
 
+KWL_Y:
+          DB    $E2,"IEL",$C4
+          DB    0
+
 KEYWORDS:
 ; The list for each first letter, A to
 ; Z. KWNOLIST is the empty list.
@@ -171,7 +180,7 @@ KEYWORDS:
           DB    KWL_H-KWNOLIST
           DB    KWL_I-KWNOLIST
           DB    0
-          DB    0
+          DB    KWL_K-KWNOLIST
           DB    KWL_L-KWNOLIST
           DB    KWL_M-KWNOLIST
           DB    KWL_N-KWL_N+1
@@ -185,5 +194,5 @@ KEYWORDS:
           DB    KWL_V-KWL_N+1
           DB    KWL_W-KWL_N+1
           DB    KWL_X-KWL_N+1
-          DB    0
+          DB    KWL_Y-KWL_N+1
           DB    0
