@@ -319,10 +319,11 @@ prNoMf:
   jp z,prFn
   call pickTok
   DB    11
-  DB    $E0,$CD,$D9     ; KEY( INKEY$ REG
-  DB    $D1,$DE,$DB     ; STRING$ HEX$ VARPTR
-  DB    $B8,$B9,$D3     ; FRE POS ERR
-  DB    $D4,0           ; ERL
+  DB    $E0,$CD,$D9 ; KEY( INKEY$ REG
+  DB    $D1,$DE,$DB ; STRING$ HEX$
+                    ; VARPTR
+  DB    $B8,$B9,$D3 ; FRE POS ERR
+  DB    $D4,0       ; ERL
   DW    noFunc,prErl
   DW    prErr,prPos,prFre
   DW    prvPtr,prHex,prStg

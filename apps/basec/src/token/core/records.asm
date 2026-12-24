@@ -20,9 +20,10 @@ ioFile:
   ld de,(FcbAt)
   jp ioCall
 
-; Open the file with the extension at HL,
-; or with ioFind the one that the control
-; block names. Z if there is none.
+; Open the file with the extension at
+; HL, or with ioFind the one that the
+; control block names. Z if there is
+; none.
 ioSeek:
   call ioTemp
 ioFind:

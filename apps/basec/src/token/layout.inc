@@ -13,9 +13,10 @@ BZLADDR   EQU   $0D
 ; The scanner's state. The names lie in
 ; [MemTop,Win), the program from Win to
 ; TextEnd. A zero word there ends it, at
-; the top of memory. All that is free lies
-; below, down to Foot. PkTypes is part of
-; it, so that a scan undone restores it.
+; the top of memory. All that is free
+; lies below, down to Foot. PkTypes is
+; part of it, so that a scan undone
+; restores it.
 ; The two bytes at 34 are LResv.
 
 StLen     EQU   36

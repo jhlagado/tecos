@@ -8,9 +8,9 @@
 
   ORG RunOrg
 ; The stamp, the words for the file code
-; and the table of jumps, in the order of
-; the names in token-parts, which the
-; build compares with these.
+; and the table of jumps, in the order
+; of the names in token-parts, which
+; the build compares with these.
           DS    4
           DW    FileFCB
           DW    FileFCB+9

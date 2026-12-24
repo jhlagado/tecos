@@ -81,11 +81,12 @@ runHigh:
   jp z,xCall
   call pickTok
   DB    13
-  DB    $CF,$D2,$CB     ; OUT CLS GO
-  DB    $A1,$9F,$A0     ; GET OPEN CLOSE
-  DB    $DF,$E2,$D5     ; SWAP YIELD RESUME
-  DB    $D7,$D6         ; RANDOM RANDOMIZE
-  DB    $CC,0           ; ELSE ends a THEN
+  DB    $CF,$D2,$CB ; OUT CLS GO
+  DB    $A1,$9F,$A0 ; GET OPEN CLOSE
+  DB    $DF,$E2,$D5 ; SWAP YIELD RESUME
+  DB    $D7         ; RANDOM
+  DB    $D6         ; RANDOMIZE
+  DB    $CC,0       ; ELSE ends a THEN
   DW    noStmt,nextLine
   DW    xRandZ,xrAnd
   DW    xGoto,xYield,xSwap

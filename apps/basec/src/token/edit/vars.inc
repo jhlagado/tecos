@@ -29,7 +29,8 @@ PkDest    EQU   EdVars+15
 PkNest    EQU   EdVars+16
 PkBack    EQU   EdVars+17
 PkSave    EQU   EdVars+20
-; What the scanner writes before it reads.
+; What the scanner writes before it
+; reads.
 NStart    EQU   EdVars+56
 CvOut     EQU   EdVars+58
 LenPl     EQU   EdVars+60
