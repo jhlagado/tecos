@@ -3,7 +3,7 @@
 // images with their label maps, and the starter recipe and files from dist/.
 // Run after npm run build and npm run media.
 
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -15,7 +15,6 @@ const PROFILES = ["tecos"]; // one image; the width is a driver on the card
 
 rmSync(OUT, { recursive: true, force: true }); // nothing from an older build reaches the page
 mkdirSync(resolve(OUT, "roms"), { recursive: true });
-mkdirSync(resolve(OUT, "files"), { recursive: true });
 
 await build({
   entryPoints: [resolve(WEB, "src/main.mjs")],
@@ -40,7 +39,5 @@ for (const p of PROFILES) {
 }
 // The page runs the starter card, the one card media builds.
 copyFileSync(resolve(ROOT, "dist/starter.recipe.json"), resolve(OUT, "starter.recipe.json"));
-for (const f of readdirSync(resolve(ROOT, "dist/files"))) {
-  copyFileSync(resolve(ROOT, "dist/files", f), resolve(OUT, "files", f));
-}
+cpSync(resolve(ROOT, "dist/files"), resolve(OUT, "files"), { recursive: true });
 console.log(`web/dist: page, ${PROFILES.length} ROMs, starter files`);

@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { displayFiles } from "./lib/starter.mjs";
+import { SOURCE_VOLUMES, sourceFiles } from "./lib/source-volumes.mjs";
 import { cmdrProgram } from "./lib/cmdr.mjs";
 import { basecBytes } from "./lib/basec.mjs";
 import { tasProgram } from "./lib/tas.mjs";
@@ -31,6 +32,8 @@ const DIST = resolve(ROOT, "dist");
 const FILES = resolve(DIST, "files");
 const hex = (v, w = 4) => v.toString(16).toUpperCase().padStart(w, "0") + "h";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
+
+const REVISION = "97";
 
 // Programs assembled from the tree onto the card: none, since the ROM's CD
 // puts a volume on a drive and lists them.
@@ -376,37 +379,47 @@ async function main() {
   // 94 gives BASE and BASEC the same errors for malformed statements.
   // 95 warns against inserting lines above a $ operand in LIVE. The card is
   // unchanged.
-  // 96 adds a paged HELP command and a startup hint.
+  // 96 adds a paged HELP command and a startup hint. It was not published.
+  // 97 adds the CMDR, TED and TAS source volumes.
+  files.push(...sourceFiles(ROOT, REVISION, (name) => files.find((f) => f.name === name).bytes));
+  // A file is kept by its name, or on a source volume by the volume's too:
+  // two of them hold different files of one name.
+  const ref = (f) => `files/${f.volume ? `${f.volume}/` : ""}${f.name}`;
+  const component = (label, f) => ({
+    id: `${label}-${f.name}`.toLowerCase().replace(/\W/g, "-"),
+    name: f.name,
+    description: f.description,
+    files: [{ name: f.name, url: ref(f), drive: label, bytes: f.bytes.length, sha256: sha(f.bytes) }],
+  });
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "96",
+    revision: REVISION,
     name: "Tecos starter",
-    instruction: "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end, each starting with a new label, such as TAIL: NOP. LIVE refuses other new lines with Edit not supported. If a program uses $ as an address, as in JP $, don't insert lines above it in LIVE: the saved program would use the wrong address with no error. Change the source with TED and rebuild it with TAS. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+    instruction: "Run LIVE HELLO from A:SYSTEM and watch the LCD. Rebuild older TBG files from source with TAS. LIVE GREET creates a project called GREET. In a new project, add lines at the end, each starting with a new label, such as TAIL: NOP. LIVE refuses other new lines with Edit not supported. If a program uses $ as an address, as in JP $, don't insert lines above it in LIVE: the saved program would use the wrong address with no error. Change the source with TED and rebuild it with TAS. F1 in LIVE opens its help. A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM or CD A:BASIC), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TAS, TED, CMDR, LIVE, MON3.SVC, VDP.SVC and GLCD.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. The CMDR, TED and TAS volumes hold the source of those three programs. Type CD C:CMDR, then C:, to go to one. A:TED TC.ASM edits a file, BUILD makes CMDR.COM on that volume and CMDR runs it. The copy on A: stays as it was. A power cycle takes the volume off C:, with its files kept. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, and TED SAMPLE.ASM reads it. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it), and TAS LIFE then LIFE runs Life in assembly. MON3.SVC loads the MON-3 service, and a .MN3 program then runs from any drive by its name. TAS SNAKE9 SNAKE9.MN3 then SNAKE9 plays Snake9 on the 8x8 matrix, and TAS HELLO3 HELLO3.MN3 then HELLO3 shows the LCD and digits. On BASIC, BASE TIMES opens the editor. Ctrl-R runs the listing. Ctrl-B saves and builds it and returns to the editor at any source error. Ctrl-Q quits. BASEC TIMES then TIMES builds and runs it from the shell. BASE CAVERNS opens the adventure. Press Ctrl-R to play. Keep BASE.COM on the same drive while BASE is running. BASEC CAVERNS then CAVERNS builds and plays the adventure (TYPE CAVERNS.TXT for instructions), and BASEC BOUNCE then BOUNCE a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
     drives: 4,
     volumes: [
       { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry: "G2M", label: "WORK", mount: "B" },
       ...THEMES.slice(1).map(({ label }) => ({ geometry: "G2M", label })),
+      ...SOURCE_VOLUMES.map(({ label }) => ({ geometry: "G1M", label })),
     ],
     // One component for each file on each volume, placed by the volume's
     // label: the same bytes, under one URL, on every volume that holds them.
-    components: THEMES.flatMap(({ label, files: theme }) => [...CORE, ...theme].map((name) => {
-      const f = files.find((file) => file.name === name);
-      if (!f) throw new Error(`${label}: no card file ${name}`);
-      return {
-        id: `${label}-${name}`.toLowerCase().replace(/\W/g, "-"),
-        name: f.name,
-        description: f.description,
-        files: [{ name: f.name, url: `files/${f.name}`, drive: label, bytes: f.bytes.length, sha256: sha(f.bytes) }],
-      };
-    })),
+    components: [
+      ...THEMES.flatMap(({ label, files: theme }) => [...CORE, ...theme].map((name) => {
+        const f = files.find((file) => !file.volume && file.name === name);
+        if (!f) throw new Error(`${label}: no card file ${name}`);
+        return component(label, f);
+      })),
+      ...files.filter((f) => f.volume).map((f) => component(f.volume, f)),
+    ],
   };
-  const placed = new Set(recipe.components.map((c) => c.name));
-  for (const f of files) if (!placed.has(f.name)) throw new Error(`${f.name} is on no volume`);
-  const buffers = new Map(files.map(f => [`files/${f.name}`, f.bytes]));
-  const starter = await buildRecipe(recipe, ref => buffers.get(ref));
+  const placed = new Set(recipe.components.map((c) => c.files[0].url));
+  for (const f of files) if (!placed.has(ref(f))) throw new Error(`${f.name} is on no volume`);
+  const buffers = new Map(files.map(f => [ref(f), f.bytes]));
+  const starter = await buildRecipe(recipe, url => buffers.get(url));
   const figures = romServicesFigures(builds.find(({ profile }) => profile === "tecos").census);
   const manifest = Object.fromEntries(builds.map(({ profile, census: c }) =>
     [profile, { sha256: c.sha256, romUsed: c.rom.used, tpaBytes: c.ram.cards.starter.tpa }]));
@@ -420,7 +433,8 @@ async function main() {
     writeFileSync(resolve(DIST, "tecos.census.json"), censusBytes);
     traceRom({ backend: "tas", phase: "media", target: "tecos.rom", root: dir, sha256 });
   }
-  for (const [ref, bytes] of buffers) writeFileSync(resolve(DIST, ref), bytes);
+  for (const { label } of SOURCE_VOLUMES) mkdirSync(resolve(FILES, label));
+  for (const [url, bytes] of buffers) writeFileSync(resolve(DIST, url), bytes);
   writeFileSync(resolve(DIST, "DEMO.COM"), demo);
   writeFileSync(resolve(DIST, "MON3.SVC"), mon3);
   writeFileSync(resolve(DIST, "abi.inc"), abi);
