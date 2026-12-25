@@ -5,7 +5,7 @@
     "BASE.COM": {
       "built": "npm run build",
       "bytes": 24126,
-      "sha256": "261d46d213c225e2259c48c6082d87eb5f3802210b429ab0da238786b77a8dba"
+      "sha256": "af76d9a7562455b51f9c496f281be606b804d760cf0f642394a038a653bf8b76"
     },
     "BASEC.COM": {
       "built": "npm run build",

@@ -55,17 +55,23 @@ ioWrite:
   ld bc,3
   ldir
   ld hl,Backup
-  call ioSeek
-  jp nz,ioError
+  call ioAbsent
   ld hl,Temp
-  call ioSeek
-  jp nz,ioError
+  call ioAbsent
   ld c,22
   call ioFile
   inc a
   jp z,ioError
   ld hl,256      ; writing, from 0
   jr ioState
+ioAbsent:
+  call ioSeek
+  jp nz,ioError
+  ld a,h
+  or a
+  ret z
+  jp ioError
+
 ioTarget:
   ld hl,DestExt
 ioTemp:

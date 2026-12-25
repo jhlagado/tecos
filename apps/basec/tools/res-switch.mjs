@@ -424,7 +424,7 @@ if(part('again')&&!pick){
   const t=session(Array.from({length:40},(_,i)=>i+1+' REM')),what='30 rows'
   const step=t.m.step
   t.m.step=()=>{if(on(t.m,'PSIZE'))t.m.cpu.cpu.h=30;return step()}
-  t.key('\x13');t.edit(what);t.key('\r');t.edit(what)
+  t.key('\x0b');t.edit(what);t.key('\r');t.edit(what)
   assert.equal(t.m.read(s.HEIGHT),24,what);done()
 }
 // A changed program is saved before a run that needs the card, and under its
@@ -449,7 +449,7 @@ if(part('save')){
     if(pick&&pick!==what)continue
     const t=start(size,what,changed,leave),saves=changed&&!!size
     t.key('\x12');t.says(what+' question',/\? $/)
-    if(saves)assert.match(t.text(),/Save: P\.BAS/,what);else assert.doesNotMatch(t.text(),/Save/,what)
+    if(saves)assert.match(t.text(),/File:P\.BAS/,what);else assert.doesNotMatch(t.text(),/File:/,what)
     assert.equal(t.writes>t.written,saves,what+' writes')
     assert.equal(file(t,'P.BAS'),saves?t.lines.join('\r'):t.old,what)
     t.key('9\r');t.edit(what);t.key(' ');t.edit(what+' page')
@@ -563,7 +563,7 @@ if(part('ends')){
 if(part('ends')){
   const t=session(rows),what='save'
   t.fail(0,'SDWRITE')
-  t.key('\x13');t.edit(what+' prompt')
+  t.key('\x0b');t.edit(what+' prompt')
   t.key('LOST.BAS\r')
   assert.match(t.edit(what),/FILE I\/O/,what)
   t.mend()
