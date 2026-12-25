@@ -539,7 +539,7 @@ test("the web host: a current card gets its display line and nothing else", { sk
   const ready = card.slice();
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
   sameImage(card, ready, "byte for byte");
-  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line after the card's own SHELL.COM");
+  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the display's line after the card's own SHELL.COM");
 });
 
 // A card with each kind of change the refresh meets: a changed program, a
@@ -586,7 +586,7 @@ test("the web host: the starter card's programs and services are brought up to d
   assert.deepEqual(r.got, { problem: null, note: null, changed: true });
   for (const check of Object.values(REFRESH)) check(r);
   assert.ok(bytesOf(r.card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "a missing BASEC.COM put back");
-  assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line");
+  assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the display's line");
 });
 
 test("the web host: a program that doesn't fit is skipped and named, and the rest go on", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -886,7 +886,7 @@ test("the web host: a VDP.SVC the refresh puts back lets the display's line go i
   const card = lost();
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: true });
   assert.ok(bytesOf(card, "SYSTEM", "VDP.SVC")?.equals(shipped("SYSTEM", "VDP.SVC")), "VDP.SVC the starter's");
-  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the VDP's line");
+  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the VDP's line");
   // Mutant: the display step checks the card as it came, without the refresh.
   const stale = await cardVariant([["problem = cardProblem(copy, display);", "problem = cardProblem(image, display);"]]);
   assert.match(stale.prepareCard(lost(), "tms", "40", starter().card).problem ?? "", /no VDP\.SVC/);
@@ -969,13 +969,13 @@ test("display changes respect bare CCP and shell aliases", { skip: PAGE_SKIP }, 
   const image = starterOn("BASIC", Uint8Array.from(fresh));
   const result = prepareCard(image, "tms", 40);
   assert.equal(result.problem, null);
-  assert.equal(startupOf(image), "SHELL.COM\r\nCON VDP 40\r\n");
+  assert.equal(startupOf(image), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n");
 });
 
 test("the web host: a new starter card keeps SHELL.COM first, with only the display's driver resident", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   const fresh = Uint8Array.from(starter().card);
   assert.deepEqual(prepareCard(fresh, "tms", "40"), { problem: null, note: null, changed: true });
-  assert.equal(startupOf(fresh), "SHELL.COM\r\nCON VDP 40\r\n", "the new card's choice, the transient shell, first");
+  assert.equal(startupOf(fresh), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the new card's choice, the transient shell, first");
   const m = shellMachine(fresh, { tms: true, matrix: true, noWait: true });
   m.runUntil(() => m.ready() && owners(m).length === 1 && m.consoleDisplay() === "vdp", 900_000_000, "the page's prompt");
   assert.deepEqual([owners(m).map((o) => o.name), word(m, 6), m.read(m.sym("VWID"))], [["VDP"], 0xb600, 40], "only the driver resident");

@@ -1059,20 +1059,20 @@ test("the web host: the page's card boots on the board with both displays with n
 
   const tms = await card();
   assert.deepEqual(prepareCard(tms, "tms", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(tms), "SHELL.COM\r\nCON VDP 80\r\n", "the page explicitly selects 80, after the shell");
+  assert.equal(startupText(tms), "SHELL.COM\r\nCON VDP 80\r\nHELP /S\r\n", "the page explicitly selects 80, after the shell");
   const v = run(tms);
   assert.deepEqual([v.read(m0(v)), v.read(v.sym("VWID"))], [CRT, 80], "the page's VDP the console at its width");
   assert.ok(v.screen().some((l) => /^A(:\S*)?>$/.test(l.trim())), "the prompt on the VDP's screen");
 
   const glcd = await card();
   assert.deepEqual(prepareCard(glcd, "glcd", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(glcd), "SHELL.COM\r\nCON GLCD\r\n", "the shell, then CON GLCD for GLCD.SVC");
+  assert.equal(startupText(glcd), "SHELL.COM\r\nCON GLCD\r\nHELP /S\r\n", "the shell, then CON GLCD for GLCD.SVC");
   const g = run(glcd);
   assert.deepEqual([g.read(m0(g)), g.read(g.sym("VWID")), g.consoleDisplay()], [UC1, 21, "glcd"], "GLCD.SVC's console");
 
   const lcd = await card();
   assert.deepEqual(prepareCard(lcd, "lcd", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(lcd), "SHELL.COM\r\n", "the shell alone: the LCD's console is the ROM's");
+  assert.equal(startupText(lcd), "SHELL.COM\r\nHELP /S\r\n", "the shell and help hint on the ROM LCD");
   const l = run(lcd);
   assert.deepEqual([l.read(m0(l)), l.consoleDisplay()], [UC1, "lcd"], "the ROM's LCD console");
 });
