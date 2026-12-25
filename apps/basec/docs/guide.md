@@ -93,7 +93,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 17,044 bytes together. Run then
+names and the clipboard take no more than 17,015 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 3,900 bytes at
 that size to about 21,000 for a small program. A program that needs more
