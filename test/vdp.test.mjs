@@ -113,7 +113,7 @@ for (const cols of [80, 40, 32]) {
 
 test("a board with both displays: VDP.SVC's line takes the console from the ROM's LCD console, GLCD.SVC's after it stays out quietly (KD-488), UNLOAD gives the LCD back and CON VDP loads it again", () => {
   // The shell runs the lines after its own, as on the starter card.
-  const m = start(both(["SHELL.COM", "VDP.SVC", "GLCD.SVC"], { "GLCD.SVC": GLCD_SVC, "SHELL.COM": SHELL_COM }));
+  const m = start(both(["SHELL.COM", "VDP.SVC", "GLCD.SVC", "ECHO Type HELP"], { "GLCD.SVC": GLCD_SVC, "SHELL.COM": SHELL_COM }));
   assert.doesNotMatch(m.text(0), /SVC\?/, "no refusal");
   const SH = 0; // SHELL.COM takes no page
   const none = word(m, m.sym("STUBAD")); // the ceiling with nothing resident: the stub
@@ -1046,7 +1046,7 @@ test("the web host: the page's card boots on the board with both displays with n
     const image = standardCard();
     const a = volume(image, "A");
     for (const f of await displayFiles(ROOT)) a.write(f.name, f.bytes);
-    assert.equal(startupText(image), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n", "the starter's own lines, for a real board");
+    assert.equal(startupText(image), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nECHO Type HELP\r\n", "the starter's own lines, for a real board");
     return image;
   };
   const run = (image) => {

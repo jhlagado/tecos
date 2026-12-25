@@ -12,7 +12,7 @@ import { assembleProgram } from "./assemble.mjs";
 import { makeSvc } from "./svc.mjs";
 
 /** STARTUP.CMD's lines on the starter card: the shell first, then the VDP, then the GLCD. */
-export const STARTUP_LINES = ["SHELL.COM", "VDP.SVC", "GLCD.SVC"];
+export const STARTUP_LINES = ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "ECHO Type HELP"];
 
 /** A STARTUP.CMD of LINES, as the starter card holds it: CR LF after each, then ^Z. */
 export const startupBytes = (lines) => Buffer.from(`${lines.map((l) => `${l}\r\n`).join("")}\x1a`, "latin1");

@@ -77,7 +77,8 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
       check(pin);
       return [name, sha(readFileSync(pin.path))];
     })),
-    "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "latin1")),
+    "HELP.COM": sha((await assembleProgram(resolve(ROOT, "programs/help.asm"))).bytes),
+    "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nECHO Type HELP\r\n\x1a", "latin1")),
     "SHELL.COM": sha(await transientShell(ROOT)),
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
@@ -102,7 +103,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(text("HELLO3.ASM")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "HELP.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -1075,4 +1076,26 @@ test("LIVE GREET creates a project, which opens again after a cold start", { ski
   const again = start();
   again.wait(/0100>RET.*DEBUG/);
   again.quit();
+});
+
+test("HELP starts from WORK, pages on the 20-column LCD and returns on Esc", { skip: PAGE_SKIP }, () => {
+  const { card } = starter();
+  const m = boot(card.slice(), { matrix: true });
+  assert.ok(lcdRows(m).some(row => row.includes("Type HELP")), "startup hint on LCD");
+  m.command("B:");
+  const at = m.output.length;
+  m.type("HELP\r");
+  m.runUntil(() => m.paging(at), 200_000_000, "HELP's first LCD pause");
+  assert.deepEqual(lcdRows(m).map(row => row.trimEnd()), [
+    "Tecos shell help", "DIR  List files", "CD ? List volumes", "B:   Work drive",
+  ]);
+  m.type(" ");
+  m.runUntil(() => lcdRows(m)[0].startsWith("CMDR") && m.paging(at),
+    200_000_000, "HELP's second LCD pause");
+  assert.deepEqual(lcdRows(m).map(row => row.trimEnd()), [
+    "CMDR File manager", "TED  Edit text", "LIVE HELLO  Demo", "F1   App help",
+  ]);
+  m.type("\x1b");
+  m.runUntil(() => m.ready(), 200_000_000, "return from HELP");
+  assert.ok(lcdRows(m).some(row => row.startsWith("B:WORK>")), "returns to WORK");
 });

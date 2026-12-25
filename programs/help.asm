@@ -1,0 +1,36 @@
+; Starter help, with lines that fit
+; the 20-column character LCD.
+
+%INCLUDE "../src/abi.inc"
+
+  ORG $0100
+
+start:
+  ld hl,HelpText
+
+.next:
+  ld e,(hl)
+  inc hl
+  ld a,e
+  or a
+  ret z          ; end of the text
+  push hl
+  ld c,TN_PAGE
+  call TEC_SVC  ; pause at screen end
+  pop hl
+  ret c          ; Esc, Q or Ctrl+C
+  jr .next
+
+HelpText:
+  DB "Tecos shell help",13,10
+  DB "DIR  List files",13,10
+  DB "CD ? List volumes",13,10
+  DB "B:   Work drive",13,10
+  DB "CMDR File manager",13,10
+  DB "TED  Edit text",13,10
+  DB "LIVE HELLO  Demo",13,10
+  DB "F1   App help",13,10
+  DB "Fn+1 sends F1",13,10
+  DB "CON LCD / GLCD",13,10
+  DB "CON VDP 40",13,10
+  DB "Esc ends help",13,10,0
