@@ -348,18 +348,21 @@ test("TED edit capacity with MON3 under the shell on serial and GLCD", { skip: T
   const P = /\r\n\d*[A-P](:\S*)?>$/;
   for (const [board, via] of [[{ glcd: false }, "serial"], [{ matrix: true, glcd: true }, "matrix"]]) {
     const image = new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img")));
+    volume(image, "A").write("STARTUP.CMD", startupFile("SHELL.COM"));
+    volume(image, "A").write("X.ASM", Buffer.from("capacity probe\r\n"), { text: true });
     const floor = 18_502;
-    const m = boot(image, board);
+    const m = boot(image, { ...board, display: via === "matrix" ? "glcd" : undefined });
     assert.ok(transient(m));
+    const atPrompt = (t) => P.test(t) || m.glcdScreen(21, 8).some(row => /^A(?::[^>]*)?> *$/.test(row));
     let mark;
     const type = (line, done, what) => {
       mark = m.output.length;
       m.enqueueInput(line, via);
-      m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done(m.text(mark))), 2_000_000_000, what);
+      m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done(m.text(mark))), 20_000_000, what);
     };
-    m.runUntil(() => (m.pumpInput(), m.waitingForInput() && m.ready() && P.test(m.text(0))), 2_000_000_000, "the prompt");
-    type("MON3.SVC\r", (t) => P.test(t), "install MON3");
-    type("ted x.asm\r", () => opened(m, mark, /TED +X\.ASM/), "TED");
+    m.runUntil(() => (m.pumpInput(), m.waitingForInput() && m.ready() && atPrompt(m.text(0))), 100_000_000, "the prompt");
+    type("MON3.SVC\r", atPrompt, "install MON3");
+    type("ted x.asm\r", () => opened(m, mark, /capacity probe/i), "TED");
     assert.ok(word(m, TEXCAP) >= floor, `${word(m, TEXCAP)} bytes on ${via}, at least ${floor}`);
   }
 });
