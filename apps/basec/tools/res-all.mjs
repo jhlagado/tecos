@@ -10,7 +10,7 @@ const runs=[
   ['bind',tecos,'200'],['capacity',tecos],['games',tecos],['play',tecos],['play',tecos,'CAVERND'],['card',tecos],
   ['qualify',tecos],['watch',tecos],['watch',tecos,'0/1','compiled'],['parity',tecos,'0/3'],['parity',tecos,'1/3'],['parity',tecos,'2/3'],
   ['parity',tecos,'0/3','compiled'],['parity',tecos,'1/3','compiled'],['parity',tecos,'2/3','compiled'],['seam',tecos],
-  ['break',tecos],['break',tecos,'0/1','compiled']
+  ['break',tecos],['break',tecos,'0/1','compiled'],['leftover',tecos],['leftover',tecos,'0/1','compiled']
 ]
 const failed=[]
 for(const [name,...args] of runs){

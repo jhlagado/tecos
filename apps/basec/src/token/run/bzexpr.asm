@@ -330,9 +330,9 @@ prNoMf:
   DW    prReg,prKey,prHeld
 
 noFunc:
-  cp $80         ; another keyword
-  jp nc,notImpl
-  jp synErr      ; nothing else
+  cp $B7         ; USR
+  jp z,notImpl
+  jp synErr      ; anything else
 
 ; A whole number: its word in a new
 ; slot, tagged a word, or an f32 when

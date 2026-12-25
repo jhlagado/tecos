@@ -120,6 +120,8 @@ try {
       // workspace, follows it.
       text = patch(text, '; Ensure the executable fits below', 'BcDrive:  DB    "A:"\nBcBase:   DB    "BASE"\n\n; Ensure the executable fits below')
       text = text.replace('Usage: BAZC ', 'Usage: BASEC ')
+      text = patch(text, 'SliceMsg: DB    "Not implemented",13,10,"$"\n', 'LineMsg:  DB    "Bad line number",13,10,"$"\n')
+      text = patch(text, 'CsynMsg:  DB    "?SYNTAX"\n', 'SliceMsg: DB    "?NOT IMPLEMENTED"\nSLICELEN  EQU   $-SliceMsg+ERRINLEN\nCsynMsg:  DB    "?SYNTAX"\n')
       text = patch(text, '  DW    wordOut\n', '  DW    rgOp\n')
       text = patch(text, '  DW    ldHlw\n', '  DW    emitW\n')
     }
@@ -138,6 +140,8 @@ try {
       text = patch(text, '  jr lxPut       ; HL is past the word', '  jp fbCrunch')
     }
     if (name === 'strexpr.asm') {
+      // NOT and USR may start an item of PRINT with nothing before them.
+      text = patch(text, '  DB 5,$A5,$CD,$D3,$D4,$D9\n', '  DB 7,$A5,$CD,$D3,$D4,$D9,$A8,$B7\n')
       text = patch(text, '  DB 7,$C2,$DB,$B8,$B9,$CE,$D1,222', '  DB 8,$C2,$DB,$B8,$B9,$CE,$D1,222,$E0')
     }
     if (name === 'rgtype.asm') {
@@ -170,9 +174,49 @@ try {
       text = patch(text, '  call fsNArg    ; into Tp\n  pop de         ; LD HL,cell\n', '  call fsNArg    ; into Tp\n  call fbCall\n  pop de         ; LD HL,cell\n')
       text = patch(text, '  jp z,fsVar\n', '  jp z,fsVar\n  cp $E0         ; KEY\n  jp z,waKey\n')
     }
+    // Text left over, or a statement that cannot start as written, is SYNTAX as
+    // in the interpreter. "Not implemented" is for the commands in stEnd, and
+    // for USR, which xpStat reports.
+    if (['strcomp.asm', 'pipe.asm', 'binding.asm', 'scan.asm'].includes(name)) {
+      if (name === 'scan.asm') {
+        text = patch(text, '  jp c,slice     ; none, or too big\n', '  jp c,badLine\n')
+        text = cut(text, '  cp $AA         ; below +?\n', 'stEnds:\n')
+        text = patch(text, 'stEnds:\n', `  cp ':'         ; an empty statement
+  jp z,statemen
+  cp $90         ; STOP ends as END
+  jr z,stEnds
+  cp $80         ; END
+  jr z,stEnds
+  jp c,synErr
+  cp $A3         ; RUN, LIST and others
+  jp c,notImpl
+  jp synErr
+
+stEnds:
+`)
+      }
+      text = text.replace(/(jp n?z,)slice\b/g, '$1synErr')
+      assert(!text.includes(',slice'))
+    }
+    if (name === 'range.asm') {
+      text = patch(text, "  jr c,.flit     ; else its f32 bytes\n", "  jp c,.flit     ; else its f32 bytes\n")
+      text = patch(text, '.nop:\n  pop de         ; drop the source\n', '.nop:\n  pop hl\n  ld a,(hl)\n  cp $B7         ; USR\n  jp nz,xpCbsyn\n')
+    }
+    if (name === 'arrays.asm') {
+      // DIM takes arrays only.
+      text = cut(text, '  ld b,a         ; kept for vCell\n', "  ld a,(hl)\n  cp '('         ; an array?")
+      text = patch(text, '  jr z,dimArr\n', '  jp nz,synErr\n')
+      text = cut(text, '  ld a,b         ; the kind\n  call vCell     ; a plain scalar\n', "; Another array's subscripts reset the")
+    }
+    if (name === 'forloop.asm') {
+      text = patch(text, '  ld b,a         ; kept for vCell\n', '  cp 2           ; a string variable\n  jp z,synErr\n  ld b,a\n')
+      text = patch(text, '  cp 2           ; a string variable\n  jp z,typErr\n', '  cp 2           ; a string variable\n  jp z,synErr\n')
+      text = patch(text, 'jp nz,slice', 'jp nz,notImpl')
+    }
     if (name === 'transfer.asm') {
-      // What follows GOSUB's line is skipped, but not a YIELD with no colon.
-      text = patch(text, '  cp 34          ; a quote\n', '  cp $E2         ; YIELD\n  jp z,synErr\n  cp 34\n')
+      // Nothing may follow GOSUB's line in its statement.
+      text = patch(text, '  call tailCol   ; RETURN resumes here\n', '  call onDest    ; past the line again\n  call spendSt   ; RETURN resumes here\n  jp nz,synErr\n')
+      text = text.slice(0, text.indexOf('; Move HL to the end of the statement\n'))
     }
     if (name === 'level2.asm') {
       text = cut(text, 'waitLoop:\n', '; Compile SWAP a,b')
@@ -207,8 +251,8 @@ try {
       text = patch(text, '  call rtCopy    ; console relocated\n', '  push hl\n  push bc\n  call bkHook\n  pop bc\n  pop hl\n  call rtCopy\n')
     }
     if (name === 'errors.asm') {
-      // YIELD after a whole statement needs its colon.
-      text = patch(text, 'slice:\n', 'slice:\n  cp $E2         ; YIELD\n  jp z,synErr\n')
+      text = patch(text, 'slice:\n  ld de,SliceMsg\n', 'badLine:\n  ld de,LineMsg\n')
+      text = patch(text, 'underR:\n', 'slice:\nnotImpl:\n  ld hl,SliceMsg\n  ld b,SLICELEN\n  jr cError\n\nunderR:\n')
       text = text.slice(0, text.indexOf('errPre:')) +
         '%include "BRIDGE.ASM"\n'
       text = cut(text, "  ld hl,MemMsg   ; TED.ERR's record,", '  ld de,$FF00    ; failure return code\n  jp finishX')

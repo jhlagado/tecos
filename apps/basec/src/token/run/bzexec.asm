@@ -94,8 +94,8 @@ runHigh:
   DW    xGo,xcls,xOut
 
 noStmt:
-  cp $A4
-  jp c,notImpl
+  cp $A3         ; TAB( and on?
+  jp c,notImpl   ; no: a command
   jp synErr      ; anything else
 
 ; Go to the routine for token A. After
@@ -174,7 +174,7 @@ lowStmt:
   cp 17
   jr z,subSym
   cp 18          ; type directive
-  jp nz,notImpl
+  jp nz,synErr
   call tsLen
   rst $28
 

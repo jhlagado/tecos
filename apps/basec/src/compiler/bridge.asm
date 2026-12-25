@@ -124,7 +124,7 @@ bcVerify:
 
 bcWhy:
   ld hl,BcErrors
-  ld b,8
+  ld b,7
 bcFind:
   ld a,(hl)
   inc hl
@@ -150,8 +150,6 @@ bcCode:
   ret
 
 BcErrors:
-  DW SliceMsg
-  DB '2'
   DW OrdMsg
   DB '3'
   DW CapMsg

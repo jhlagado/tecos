@@ -9,8 +9,9 @@
 ; vectors alone. Main registers change.
 
 ; Each statement's routine, for tokens
-; 80h to 99h, notImpl for those BAZ
-; does not run.
+; 80h to 99h, notImpl for the commands
+; it knows and does not run: RUN, LOAD,
+; SAVE and VERIFY.
 
 StmtTab:  DW    xEnd,xFor,xNext,xData
           DW    xInFile,xInput,xDim

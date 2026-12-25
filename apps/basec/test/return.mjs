@@ -99,7 +99,7 @@ export function checkBuild({ card, boot, edit, quit, volume, sha, s, run, editor
   assert.equal(r.read(s.DIRTY), 1)
   for (
     const [missing, pattern, code] of [
-      [null, /NOT IMPLEMENTED/, 2],
+      [null, /NOT IMPLEMENTED/, 1],
       ['BASEC.RTL', /BASEC.RTL NOT FOUND/, 6],
       ['BASEC.COM', /No BASEC.COM/, 0],
     ]

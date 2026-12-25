@@ -145,6 +145,8 @@ prFn:
   pop hl
   rst $08        ; DE = the value
   call numTop    ; a number
+  call atEnd     ; and nothing more
+  jp nz,synErr
   ex de,hl       ; HL = it
   rst $20        ; its slot freed
   call topPay    ; the argument's

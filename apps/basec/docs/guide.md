@@ -91,7 +91,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 17,056 bytes together. Run then
+names and the clipboard take no more than 17,044 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 3,900 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -242,6 +242,12 @@ See [native calls](call.md) for DEF CALL, CALL and REG.
   strings, as in `DEF FNL(X)=LEN(STR$(X))`, but its argument and its result
   are numbers, so the name takes no `$` or `%`. A later DEF of the same name
   replaces the earlier one.
+* A statement ends at a colon, an ELSE or the end of its line. Other text
+  after it is a syntax error, as after the line number of a GOSUB. What
+  follows a GOTO is never reached. RUN, LOAD, SAVE, VERIFY, LIST, NEW, CONT,
+  CLR, CMD, SYS and USR are kept words that give NOT IMPLEMENTED. BASEC
+  reports these mistakes as it compiles and BASE when it reaches them,
+  or before the run if a line number or a type list is unfinished.
 * Decimal input accepts at most nine significant digits, including
   trailing zeros, and three exponent digits. Longer fields raise
   OVERFLOW. This applies to literals, VAL, DATA read as numbers and
