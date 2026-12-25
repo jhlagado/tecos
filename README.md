@@ -253,7 +253,7 @@ CMDR
 ```
 
 `BUILD` runs A:'s TAS and writes `CMDR.COM` and its debug record,
-`CMDR.TBG`, beside the source, and `CMDR` on C: runs that copy. A:'s tools stay as they were. Unchanged source builds
+`TC.TBG`, beside the source, and `CMDR` on C: runs that copy. A:'s tools stay as they were. Unchanged source builds
 the shipped program, byte for byte. Start the editor as `A:TED`, since TED
 looks for TAS on the drive it was loaded from: a rebuilt TED started by name
 can't build there, and F9 ends with `build did not finish`. Build Commander with `BUILD`,
