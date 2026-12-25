@@ -93,7 +93,7 @@ pCommand:
   push de
   ld c,a
   ld a,b
-  sub 4
+  sub 5
   cp 8
   ld a,c
   jp c,pFlush    ; then the command
@@ -1180,7 +1180,9 @@ Keys:     DB    8
           DW    edQuit
           DB    19
           DW    edSave
-KeyTotal EQU   13
+          DB    11
+          DW    edSavAs
+KeyTotal EQU   14
 ; Nonzero while TN_ROW draws the rows.
 ; The first page row out of date, and
 ; nonzero to draw only selected rows.

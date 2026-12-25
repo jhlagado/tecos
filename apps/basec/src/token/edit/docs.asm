@@ -7,8 +7,11 @@ edOpen:
   call edLoad
   jp edShow
 edSave:
-  ld de,SaveMsg
-  call edName
+  call docFile
+  jr docSave
+edSavAs:
+  call docPrm
+docSave:
   call saveDoc
   jp edShow
 saveDoc:
@@ -44,8 +47,7 @@ docFile:
   ld hl,DocName
   ld a,(DocName+1)
   cp 'n'         ; mixed-case Untitled
-  ld de,SaveMsg
-  jr z,edName
+  jr z,docPrm
   ld a,'$'
   ld bc,15
   cpir
@@ -54,6 +56,24 @@ docFile:
   ld b,a
   ld hl,DocName
   jp ioName
+
+docPrm:
+  ld de,SaveMsg
+  call edName
+  call ioFind
+  jr nz,docRep
+  ld a,h         ; BDOS error class
+  or a
+  ret z
+  jp ioError
+docRep:
+  ld de,RepFile
+  call pNote
+  call pDismiss
+  call upper
+  cp 'Y'
+  ret z
+  jp edShow
 
 ; Keep the document name separately
 ; from BASIC's reusable file slot.
@@ -101,5 +121,6 @@ docNext:
   djnz docPart
   ret
 OpenMsg:  DB    "Open: $"
-SaveMsg:  DB    "Save: $"
+RepFile:  DB    "Replace file? Y/N$"
+SaveMsg:  DB    "File:$"
 BasType:  DB    "BAS"

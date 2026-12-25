@@ -161,7 +161,12 @@ save:
   call comSkiSp
   jr z,.unBad
   call comName
-  jp nc,save
+  jr c,.unBad
+  call save
+  ret nc
+  ld a,' '       ; Retry asks for the
+  ld (Fcb+1),a   ; name again.
+  ret
 
 ; EditorSaveUnnamedBad
 

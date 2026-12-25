@@ -324,7 +324,7 @@ function actsPart(doc,cols){
   const reply=(e,k,text)=>{e.key(k);if(text)e.key(text)}
   let e=start(at)
   take(e,'tabClean','\t')
-  take(e,'ctrlKClean','\x0b')
+  take(e,'cancelSaveAsClean','\x0b\r')
   take(e,'pasteEmpty','\x16')
   take(e,'shiftDownFirst',WALK.shiftDown)
   take(e,'shiftDown',WALK.shiftDown)
@@ -335,12 +335,12 @@ function actsPart(doc,cols){
   reply(e,K.find,'QZQZ');e.send('\r')
   e.run(()=>e.here('PDISMISS'),1e9,'miss')
   e.run(()=>!e.m.pending.length&&e.idle(),1e8,'message');take(e,'dismiss',' ')
-  reply(e,'\x13','OUT.BAS');take(e,'save','\r')
+  take(e,'save','\x13')
   // The changed row again for each key, one character longer each time.
   const change=()=>{e.key(K.end);e.key('x')}
   change();take(e,'tabChanged','\t')
-  change();take(e,'ctrlKChanged','\x0b')
-  change();reply(e,'\x13','OUT.BAS');take(e,'saveChanged','\r')
+  change();take(e,'cancelSaveAsChanged','\x0b\r')
+  change();take(e,'saveChanged','\x13')
   change();take(e,'copyChanged',WALK.copy)
   e.key(K.home);for(let i=0;i<6;i++)e.key(K.right)
   e.key('z');take(e,'typeMid','z');take(e,'backMid',K.bs)
@@ -886,7 +886,7 @@ function walk(doc,width=40){
     r.counts[k.length>1?k:'char']=(r.counts[k.length>1?k:'char']??0)+1
     const shown=pageText(),writes=e.rows.writes,pages=e.rows.pages,said=m.output.length,called=e.rows.calls
     message=null
-    const got=e.key(k==='save'?'\x13'+st.name+'\r':(serial?SERIAL:WALK)[k]??k,measure)
+    const got=e.key(k==='save'?'\x13':(serial?SERIAL:WALK)[k]??k,measure)
     if(want==='link'){
       if(!got.error||message!==LINK[1])r.failures.push({key:i,label:'link on the page',title:message})
       unpainted(i,'a link error',pages)
@@ -1169,7 +1169,7 @@ function walk(doc,width=40){
     const res=e.key('\r')
     if(!res.error)r.failures.push({label:'replace found qzq'})
     settle('with prompt')
-    at('\x13');entry('Save')
+    at('\x0b');entry('File')
     e.key('\r');settle('save prompt')
   }
   // Return and join in the middle and at both ends of the cursor row.
@@ -1582,7 +1582,7 @@ function walk(doc,width=40){
     r.failures.push({label:'document',rows:text.length,want:st.rows.length,
       first:text.findIndex((t,i)=>t!==st.rows[i])})
   // Save writes the same rows, the draft included.
-  if(e.key('\x13OUT.BAS\r').error)r.failures.push({label:'save failed'})
+  if(e.key('\x0bOUT.BAS\r').error)r.failures.push({label:'save failed'})
   const saved=Buffer.from(e.disk.read('OUT.BAS'))
   if(saved.subarray(0,saved.indexOf(26)).toString('latin1')!==st.rows.join('\r\n'))
     r.failures.push({label:'saved file'})

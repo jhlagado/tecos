@@ -33,7 +33,7 @@ const FILES = resolve(DIST, "files");
 const hex = (v, w = 4) => v.toString(16).toUpperCase().padStart(w, "0") + "h";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-const REVISION = "97";
+const REVISION = "98";
 
 // Programs assembled from the tree onto the card: none, since the ROM's CD
 // puts a volume on a drive and lists them.
@@ -380,7 +380,8 @@ async function main() {
   // 95 warns against inserting lines above a $ operand in LIVE. The card is
   // unchanged.
   // 96 adds a paged HELP command and a startup hint. It was not published.
-  // 97 adds the CMDR, TED and TAS source volumes.
+  // 97 gives TED and BASE the same save and quit keys.
+  // 98 adds the CMDR, TED and TAS source volumes.
   files.push(...sourceFiles(ROOT, REVISION, (name) => files.find((f) => f.name === name).bytes));
   // A file is kept by its name, or on a source volume by the volume's too:
   // two of them hold different files of one name.

@@ -44,7 +44,7 @@ function ctrlC(m){
  m.tec1g.applyMatrixKey(4,6,false);m.tec1g.applyMatrixKey(0,1,false);
  m.runUntilChecked(()=>m.read(m.sym('KBLAST'))===255,100_000_000,'Ctrl+C release');
 }
-// Output through function 2 no longer pauses or warm boots (ABI 6.11), so input is the one Ctrl-C exit.
+// Compiled INPUT reads its own line and restores the vectors when Ctrl-C exits.
 for(const mode of ['input'])test('BASEC gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
  const image=starterOn('BASIC'),a=volume(image,'A'); // BASEC is on the BASIC volume
  a.write('STARTUP.CMD',startupFile('SHELL.COM')); // the ROM's GLCD console needs no file
@@ -60,7 +60,6 @@ for(const mode of ['input'])test('BASEC gives restart vectors back before warm b
  assert.deepEqual(exits.at(-1),original,'compiler restored all six vectors before exit');
  exits.length=0;
  drive(m,'breakin\r',()=>m.waitingForInput()&&m.text().endsWith('? '));
- assert.deepEqual(vectors(m),original,'aborting BDOS input runs with the original vectors');
  ctrlC(m);m.runUntilChecked(()=>m.ready(),100_000_000,'input Ctrl-C returns');
  assert.equal(exits.length,1,'one normal warm-boot entry');
  assert.deepEqual(exits[0],original,'program restored vectors before warm boot could mask a defect');

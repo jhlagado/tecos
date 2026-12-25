@@ -100,7 +100,7 @@ StaMsg:
 ; Prompt for confirmation before
 ; discarding a changed buffer.
 
-  DB "Discard? ^Q again",0
+  DB "Save changes? Y/N",0
 
 ; A prompt gave a name that cannot be
 ; used.
