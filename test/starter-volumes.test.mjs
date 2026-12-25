@@ -4,11 +4,11 @@
 // source, a program or a service, CAVERNS.TXT, the adventure's rules and
 // commands, aside. CMDR, TED and TAS are the exception KD-537 makes: each
 // holds the source of a program on A:, and no program. Their full rebuild on
-// the card is tools/source-volumes-check.mjs, run for a release. Each volume's workflows run where its files are: TAS
-// SAMPLE on SYSTEM and ASM and TAS then SNAKE9.MN3 on ASM. LIVE
-// HELLO, BASEC BOUNCE and BASEC CAVERNS have their
-// own tests (test/starter.test.mjs, test/caverns.test.mjs). Emulator
-// evidence; external files are pinned in test/inputs.json.
+// the card is tools/source-volumes-check.mjs, run for a release. Each volume's
+// workflows run where its files are: TAS SAMPLE on SYSTEM and ASM and TAS then
+// SNAKE9.MN3 on ASM. LIVE HELLO, BASEC BOUNCE and BASEC CAVERNS have their own
+// tests (test/starter.test.mjs, test/caverns.test.mjs). Emulator evidence;
+// external files are pinned in test/inputs.json.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -90,6 +90,7 @@ test("each source volume's files are the utility's own sources with CR LF, and i
     const shipped = readFileSync(resolve(ROOT, `dist/files/${label}.COM`));
     const hash = createHash("sha256").update(shipped).digest("hex");
     assert.ok(lines.map((l) => l.slice(2)).join("").includes(hash), `${label}.COM's SHA-256`);
+    assert.ok(lines.some((l) => l.endsWith(` ${shipped.length}`)), `${label}.COM's length in bytes`);
   }
 });
 

@@ -252,13 +252,16 @@ BUILD
 CMDR
 ```
 
-`BUILD` runs A:'s TAS and writes `CMDR.COM` beside the source, and `CMDR`
-on C: runs that copy. A:'s tools stay as they were. Unchanged source builds
+`BUILD` runs A:'s TAS and writes `CMDR.COM` and its debug record,
+`CMDR.TBG`, beside the source, and `CMDR` on C: runs that copy. A:'s tools stay as they were. Unchanged source builds
 the shipped program, byte for byte. Start the editor as `A:TED`, since TED
-looks for TAS on the drive it was loaded from. Build Commander with `BUILD`,
-since F9 in `TC.ASM` writes `TC.COM`. A build takes about a minute and a half.
+looks for TAS on the drive it was loaded from: a rebuilt TED started by name
+can't build there, and F9 ends with `build did not finish`. Build Commander with `BUILD`,
+since F9 in `TC.ASM` writes `TC.COM`. A build takes one and a half to
+two and a quarter minutes.
 A power cycle empties C: and D:, and `CD` mounts a volume again.
-A saved card gains no source volume, and its sources are never replaced.
+A card saved earlier gains no source volume, and a saved card's sources are
+never replaced.
 
 `SAMPLE.ASM` on the starter card is a first program to build and read:
 `TAS SAMPLE` assembles it and `SAMPLE` runs it, printing the screen's size,

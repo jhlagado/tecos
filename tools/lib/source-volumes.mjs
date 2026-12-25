@@ -20,13 +20,17 @@ const cpmText = (path) => Buffer.from(readFileSync(path, "latin1").replace(/\n/g
 /**
  * BUILD.CMD for LABEL: one command, since a script goes on after a line that
  * fails. It names A:'s TAS, so that a TAS.COM built on the volume isn't run.
+ * The hash is of the program's own bytes: a file on the card is padded to a
+ * whole record.
  */
 function buildCmd(label, entry, revision, shipped) {
   const hash = createHash("sha256").update(shipped).digest("hex");
   return Buffer.from([
     `; ${label} source, Tecos starter ${revision}`,
-    `; Unchanged, it builds ${label}.COM,`,
-    `; ${shipped.length} bytes with SHA-256`,
+    `; Unchanged, it builds A:'s ${label}.COM.`,
+    `; SHA-256 of the program's ${shipped.length}`,
+    `; bytes, without the padding after`,
+    `; them in the card file:`,
     `; ${hash.slice(0, 32)}`,
     `; ${hash.slice(32)}`,
     `A:TAS ${entry} ${label}.COM`,
