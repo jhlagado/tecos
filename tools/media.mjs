@@ -259,12 +259,6 @@ async function main() {
       root: ROOT, entry: "programs/shell.asm", origin: 0x100, phase: "final", target: "SHELL.COM", flat: true,
     })).image,
   }));
-  files.push({
-    name: "HELP.COM", description: "Shell quick help, paged on the active console",
-    bytes: (await run({
-      root: ROOT, entry: "programs/help.asm", origin: 0x100, phase: "final", target: "HELP.COM", flat: true,
-    })).image,
-  });
   files.push({ name: "TED.COM", description: "TED, the editor: TED NAME, F9 builds with TAS, F5 builds and runs, ^S save, ^Q quit", bytes: ted });
   files.push({ name: "CMDR.COM", description: "Commander file manager. F1 opens Help, F3 views a file and F9 checks free space. Exit the MON3 session before starting CMDR.", bytes: (await cmdrProgram(ROOT)).bytes });
   // SAMPLE.ASM, a first program for TAS, and TIMES.BAS, a first program for

@@ -6,6 +6,27 @@
   ORG $0100
 
 start:
+  ld hl,$0080
+  ld a,(hl)      ; exact startup tail?
+  cp 3
+  jr nz,listing
+  inc hl
+  ld a,(hl)
+  cp ' '
+  jr nz,listing
+  inc hl
+  ld a,(hl)
+  cp '/'
+  jr nz,listing
+  inc hl
+  ld a,(hl)
+  cp 'S'
+  jr nz,listing
+  ld de,Hint
+  ld c,9
+  jp $0005       ; print and return
+
+listing:
   ld hl,HelpText
 
 .next:
@@ -20,6 +41,8 @@ start:
   pop hl
   ret c          ; Esc, Q or Ctrl+C
   jr .next
+
+Hint:     DB    "Type HELP",13,10,"$"
 
 HelpText:
   DB "Tecos shell help",13,10

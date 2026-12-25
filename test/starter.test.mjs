@@ -78,7 +78,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
       return [name, sha(readFileSync(pin.path))];
     })),
     "HELP.COM": sha((await assembleProgram(resolve(ROOT, "programs/help.asm"))).bytes),
-    "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nECHO Type HELP\r\n\x1a", "latin1")),
+    "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nHELP /S\r\n\x1a", "latin1")),
     "SHELL.COM": sha(await transientShell(ROOT)),
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
@@ -1081,7 +1081,8 @@ test("LIVE GREET creates a project, which opens again after a cold start", { ski
 test("HELP starts from WORK, pages on the 20-column LCD and returns on Esc", { skip: PAGE_SKIP }, () => {
   const { card } = starter();
   const m = boot(card.slice(), { matrix: true });
-  assert.ok(lcdRows(m).some(row => row.includes("Type HELP")), "startup hint on LCD");
+  assert.deepEqual(lcdRows(m).slice(-3).map(row => row.trimEnd()),
+    ["A:SYSTEM>HELP /S", "Type HELP", "A:SYSTEM>"], "startup hint without wrapping");
   m.command("B:");
   const at = m.output.length;
   m.type("HELP\r");
