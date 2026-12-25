@@ -155,7 +155,7 @@ report.edit=versions.map(v=>{
   e.key('\x1b[F')
   const insert=e.key(' ')
   const commit=e.key('\x1b[B')
-  e.key('\x13SAVE.BAS\r')
+  e.key((v===versions[0]?'\x13':'\x0b')+'SAVE.BAS\r')
   assert.equal(Buffer.from(e.disk.read('SAVE.BAS')).toString().split('\x1a')[0],'10 PRINT 1 \r\n20 END')
   assert.equal(e.run().text,'1')
   return {insert,commit}

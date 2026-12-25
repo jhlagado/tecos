@@ -67,7 +67,7 @@ for(const name of ['TIMES','LIFE','BOUNCE','CAVERNS']){
   run.remaining=word(s.MEMTOP)-word(s.CLIP)
   run.cells=m.read(s.NNUM)*4+m.read(s.NSTR)*3
   assert(word(s.TEXTEND)>word(s.WIN)+3)
-  m.type('\x13CHECK.BAS\r')
+  m.type('\x0bCHECK.BAS\r')
   m.runUntil(()=>on(m,'EDKEY'),250e6,'save')
   const ascii=f=>f.subarray(0,f.indexOf(26)<0?f.length:f.indexOf(26)).toString().replaceAll('\r\n','\r')
   const saved=ascii(Buffer.from(disk.read('CHECK.BAS')))
