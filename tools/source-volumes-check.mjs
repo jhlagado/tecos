@@ -7,10 +7,9 @@
 //   node tools/source-volumes-check.mjs [ITEM ...] [--before IMAGE] [--workbench DIR]
 //
 // ITEM is one of the gate's nine items. 8 alone, the default, is the release
-// check: each volume's program rebuilt and compared. --before names a starter
-// card from before the volumes for item 5, which otherwise makes one from the
-// recipe without them. Items 7 and 9 need --workbench, a Workbench whose
-// tec-os holds this build. Each result is one line of JSON; exit 1 if any
+// check: each volume's program rebuilt and compared. Item 5 needs --before, a
+// starter card built from a commit before the volumes. Items 7 and 9 need
+// --workbench, a Workbench whose tec-os holds this build. Each result is one line of JSON; exit 1 if any
 // failed. Items 1 to 5 and 8 are split into parts, each a process of its own
 // of about 140 MB, three at a time. ITEM:PART, as 8:TED, runs one part here;
 // 9:tecos and 9:workbench are the halves of item 9.
@@ -26,7 +25,6 @@ import { prepareCard } from "../host/card.mjs";
 import { ROOT, boot, fnDigit, volume } from "../test/lib/fixtures.mjs";
 import { parseContainer } from "./lib/container.mjs";
 import { SOURCE_VOLUMES } from "./lib/source-volumes.mjs";
-import { buildRecipe, fileFetcher } from "./tecvol.mjs";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { before: { type: "string" }, workbench: { type: "string" } } });
 const VIEWER = { tms: true, matrix: true, glcd: false, width: 40 };
@@ -57,20 +55,23 @@ function board(card) {
     m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), cycles, what);
   };
   // LINE typed at the prompt, run to the next one, PROMPT: the seconds it took.
-  const line = (text, prompt) => {
+  const line = (text, prompt, cycles = 12_000_000_000) => {
     const from = m.cycles;
-    keys(`${text}\r`, text, () => m.ready() && rows().at(-1)?.trimEnd() === prompt, 12_000_000_000);
+    keys(`${text}\r`, text, () => m.ready() && rows().at(-1)?.trimEnd() === prompt, cycles);
     return Math.round((m.cycles - from) / 4e6);
   };
   return { m, rows, keys, line, shows: (t) => rows().some((l) => l.includes(t)) };
 }
 
+// Fifty seconds of machine time for CD or a drive change, which take one or two.
+const MOVE = 200_000_000;
+
 /** A board with LABEL's volume mounted by name on DRIVE, and at its prompt. */
 function mounted(card, label, drive = "C") {
   const b = board(card);
   b.prompt = `${drive}:${label}>`;
-  b.line(`cd ${drive}:${label}`, "A:SYSTEM>");
-  b.line(`${drive}:`, b.prompt);
+  b.line(`cd ${drive}:${label}`, "A:SYSTEM>", MOVE);
+  b.line(`${drive}:`, b.prompt, MOVE);
   b.top = b.m.read(6) + 256 * b.m.read(7);
   b.build = () => b.line("build", b.prompt);
   return b;
@@ -205,18 +206,15 @@ const items = {
     report(4, `${part} with an unknown instruction on line 1`, same(program(card, part), old) && error.length > 0, { error });
   },
   async 5() {
-    const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
-    recipe.volumes = recipe.volumes.filter((v) => !LABELS.includes(v.label));
-    recipe.components = recipe.components.filter((c) => !LABELS.includes(c.files[0].drive));
-    const derived = await buildRecipe(recipe, fileFetcher(resolve(ROOT, "dist")));
-    const before = values.before ? new Uint8Array(readFileSync(values.before)) : derived;
+    const before = new Uint8Array(readFileSync(values.before));
     const labels = (card) => parseContainer(card).volumes.map((v) => v.label).join(" ");
     const was = labels(before);
+    if (was.split(" ").some((l) => LABELS.includes(l))) throw new Error("--before has a source volume: name an earlier card");
     const aged = (card) => (volume(card, "A").write("TED.COM", Buffer.from("an earlier program\r\n")), card);
     const updated = (card) => same(onA(card, "TED"), onA(starter, "TED"));
     const old = aged(before.slice());
     const got = prepareCard(old, "tms", 40, starter);
-    report(5, "a card from before the volumes", got.changed && !got.problem && !got.note && updated(old) && labels(old) === was, { volumes: labels(old), derivedIsBefore: same(derived, before) });
+    report(5, "a card from before the volumes", got.changed && !got.problem && !got.note && updated(old) && labels(old) === was, { before: sha(before), volumes: labels(old) });
 
     const card = fresh();
     await round(5, mounted(card, "TED"), card, "TED", 0);
@@ -225,7 +223,7 @@ const items = {
     report(5, "a card with TED edited and rebuilt", after.changed && !after.problem && !after.note && updated(card) && latin1(volume(card, "TED").data) === kept, { volumes: labels(card), tedVolumeSame: latin1(volume(card, "TED").data) === kept });
   },
   6() {
-    run(6, ROOT, "node", "--test", "--test-name-pattern=source volume", "test/starter-volumes.test.mjs");
+    run(6, ROOT, "node", "--test", "test/starter-volumes.test.mjs");
   },
   7() {
     run(7, workbench(), "node", "--test", "test/starter-slow-browser.test.mjs");
@@ -260,6 +258,7 @@ function run(item, dir, command, ...args) {
 }
 
 const PARTS = { 1: LABELS.flatMap((l) => [`${l}-C`, `${l}-D`]), 2: LABELS, 3: ["TAS"], 4: [...LABELS, "changed"], 5: ["refresh"], 8: LABELS };
+const HALVES = { 9: ["tecos", "workbench"] }; // Run here, one after the other, when 9 is asked for.
 
 /** ITEM:PART in a process of its own: its results, printed when it ends. */
 function apart(part) {
@@ -277,7 +276,12 @@ function apart(part) {
 }
 
 const asked = positionals.length ? positionals : ["8"];
-for (const a of asked) if (!Object.hasOwn(items, a.split(":")[0])) throw new Error(`no item ${a}`);
+for (const a of asked) {
+  const [item, ...part] = a.split(":");
+  if (!Object.hasOwn(items, item)) throw new Error(`no item ${a}`);
+  if (part.length && !(PARTS[item] ?? HALVES[item] ?? []).includes(part.join(":"))) throw new Error(`item ${item} has no part ${part.join(":")}`);
+  if (item === "5" && !values.before) throw new Error("item 5 needs --before IMAGE, a starter card from before the source volumes");
+}
 const whole = asked.filter((a) => !a.includes(":"));
 const waiting = whole.flatMap((item) => (PARTS[item] ?? []).map((part) => `${item}:${part}`));
 await Promise.all(Array.from({ length: 3 }, async () => {
