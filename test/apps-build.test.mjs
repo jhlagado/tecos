@@ -18,7 +18,7 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 test("TED.COM and ted.sym build to the shipped bytes, as apps/ted/build.json records", async () => {
   const { bytes, sym } = await tedProgram(ROOT);
   const row = JSON.parse(readFileSync(resolve(ROOT, "apps/ted/build.json"), "utf8")).artifacts["TED.COM"];
-  assert.deepEqual([bytes.length, sha(bytes)], [13833, "0f1335ca5225f1625c720c2d859c2e3ce132fc974baf3976732c7d9303b848a"]);
+  assert.deepEqual([bytes.length, sha(bytes)], [13833, "0f1335ca5225f1625c720c2d859c2ec3ce132fc974baf3976732c7d9303b848a"]);
   assert.deepEqual([row.bytes, row.sha256], [bytes.length, sha(bytes)]);
   assert.equal(sha(sym), "a9c52123693785fb2bd0faddb2242edee2644321a885e5d21b7d5d9b29016e22");
 });
