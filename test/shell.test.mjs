@@ -244,12 +244,12 @@ test("SH14 exec enter and again", () => {
 test("SH14 card startup", async () => {
   const { displayFiles, STARTUP_LINES } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"], "SHELL.COM the one shell");
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD", "HELP.COM"], "SHELL.COM the one shell");
   assert.deepEqual([...files[0].bytes], [...SHELL_COM], "the card's SHELL.COM is the build's transient shell");
   assert.deepEqual([...files[1].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
   assert.deepEqual([...files[2].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
-  assert.equal(toLatin1(files[3].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "the transient shell first");
-  assert.deepEqual(STARTUP_LINES, ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
+  assert.equal(toLatin1(files[3].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nHELP /S\r\n\x1a", "the transient shell first");
+  assert.deepEqual(STARTUP_LINES, ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "HELP /S"]);
   const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
   assert.ok(recipe.components.some((c) => c.name === "SHELL.COM"), "SHELL.COM on the starter card");
 });

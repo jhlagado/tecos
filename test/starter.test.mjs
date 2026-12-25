@@ -77,7 +77,8 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
       check(pin);
       return [name, sha(readFileSync(pin.path))];
     })),
-    "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "latin1")),
+    "HELP.COM": sha((await assembleProgram(resolve(ROOT, "programs/help.asm"))).bytes),
+    "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nHELP /S\r\n\x1a", "latin1")),
     "SHELL.COM": sha(await transientShell(ROOT)),
     "VDP.SVC": sha(VDP_SVC),
     "GLCD.SVC": sha(GLCD_SVC),
@@ -102,7 +103,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(text("HELLO3.ASM")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "HELP.COM", "VDP.SVC", "GLCD.SVC", "MON3.SVC", "TAS.COM", "TED.COM", "CMDR.COM", "LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEIDX.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM"];
   const themes = {
     SYSTEM: ["SAMPLE.ASM", "DIGTONE.INC", "HELLO.COM", "HELLO.TBG"],
     ASM: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"],
@@ -538,7 +539,7 @@ test("the web host: a current card gets its display line and nothing else", { sk
   const ready = card.slice();
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
   sameImage(card, ready, "byte for byte");
-  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line after the card's own SHELL.COM");
+  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the display's line after the card's own SHELL.COM");
 });
 
 // A card with each kind of change the refresh meets: a changed program, a
@@ -585,7 +586,7 @@ test("the web host: the starter card's programs and services are brought up to d
   assert.deepEqual(r.got, { problem: null, note: null, changed: true });
   for (const check of Object.values(REFRESH)) check(r);
   assert.ok(bytesOf(r.card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "a missing BASEC.COM put back");
-  assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\n", "the display's line");
+  assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the display's line");
 });
 
 test("the web host: a program that doesn't fit is skipped and named, and the rest go on", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -885,7 +886,7 @@ test("the web host: a VDP.SVC the refresh puts back lets the display's line go i
   const card = lost();
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: true });
   assert.ok(bytesOf(card, "SYSTEM", "VDP.SVC")?.equals(shipped("SYSTEM", "VDP.SVC")), "VDP.SVC the starter's");
-  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\n", "the VDP's line");
+  assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the VDP's line");
   // Mutant: the display step checks the card as it came, without the refresh.
   const stale = await cardVariant([["problem = cardProblem(copy, display);", "problem = cardProblem(image, display);"]]);
   assert.match(stale.prepareCard(lost(), "tms", "40", starter().card).problem ?? "", /no VDP\.SVC/);
@@ -968,13 +969,13 @@ test("display changes respect bare CCP and shell aliases", { skip: PAGE_SKIP }, 
   const image = starterOn("BASIC", Uint8Array.from(fresh));
   const result = prepareCard(image, "tms", 40);
   assert.equal(result.problem, null);
-  assert.equal(startupOf(image), "SHELL.COM\r\nCON VDP 40\r\n");
+  assert.equal(startupOf(image), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n");
 });
 
 test("the web host: a new starter card keeps SHELL.COM first, with only the display's driver resident", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   const fresh = Uint8Array.from(starter().card);
   assert.deepEqual(prepareCard(fresh, "tms", "40"), { problem: null, note: null, changed: true });
-  assert.equal(startupOf(fresh), "SHELL.COM\r\nCON VDP 40\r\n", "the new card's choice, the transient shell, first");
+  assert.equal(startupOf(fresh), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the new card's choice, the transient shell, first");
   const m = shellMachine(fresh, { tms: true, matrix: true, noWait: true });
   m.runUntil(() => m.ready() && owners(m).length === 1 && m.consoleDisplay() === "vdp", 900_000_000, "the page's prompt");
   assert.deepEqual([owners(m).map((o) => o.name), word(m, 6), m.read(m.sym("VWID"))], [["VDP"], 0xb600, 40], "only the driver resident");
@@ -1075,4 +1076,27 @@ test("LIVE GREET creates a project, which opens again after a cold start", { ski
   const again = start();
   again.wait(/0100>RET.*DEBUG/);
   again.quit();
+});
+
+test("HELP starts from WORK, pages on the 20-column LCD and returns on Esc", { skip: PAGE_SKIP }, () => {
+  const { card } = starter();
+  const m = boot(card.slice(), { matrix: true });
+  assert.deepEqual(lcdRows(m).slice(-3).map(row => row.trimEnd()),
+    ["A:SYSTEM>HELP /S", "Type HELP", "A:SYSTEM>"], "startup hint without wrapping");
+  m.command("B:");
+  const at = m.output.length;
+  m.type("HELP\r");
+  m.runUntil(() => m.paging(at), 200_000_000, "HELP's first LCD pause");
+  assert.deepEqual(lcdRows(m).map(row => row.trimEnd()), [
+    "Tecos shell help", "DIR  List files", "CD ? List volumes", "B:   Work drive",
+  ]);
+  m.type(" ");
+  m.runUntil(() => lcdRows(m)[0].startsWith("CMDR") && m.paging(at),
+    200_000_000, "HELP's second LCD pause");
+  assert.deepEqual(lcdRows(m).map(row => row.trimEnd()), [
+    "CMDR File manager", "TED  Edit text", "LIVE HELLO  Demo", "F1   App help",
+  ]);
+  m.type("\x1b");
+  m.runUntil(() => m.ready(), 200_000_000, "return from HELP");
+  assert.ok(lcdRows(m).some(row => row.startsWith("B:WORK>")), "returns to WORK");
 });

@@ -159,6 +159,13 @@ startup file and loading drivers, and loads the shell for the first prompt
 when the file ends. Typing `STARTUP.CMD` runs the file again, as a typed
 script.
 
+## Quick help
+
+Type `HELP` at the prompt for the starter card's quick reference.
+It lists the main commands, applications and console choices. On the
+20-column LCD, Space continues at the blinking pager cursor and Esc
+returns to the prompt on the current drive.
+
 ## Drives and volumes: `CD`
 
 CD changes the directory presented by a drive by selecting a named on-card

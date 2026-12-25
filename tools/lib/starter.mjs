@@ -12,7 +12,7 @@ import { assembleProgram } from "./assemble.mjs";
 import { makeSvc } from "./svc.mjs";
 
 /** STARTUP.CMD's lines on the starter card: the shell first, then the VDP, then the GLCD. */
-export const STARTUP_LINES = ["SHELL.COM", "VDP.SVC", "GLCD.SVC"];
+export const STARTUP_LINES = ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "HELP /S"];
 
 /** A STARTUP.CMD of LINES, as the starter card holds it: CR LF after each, then ^Z. */
 export const startupBytes = (lines) => Buffer.from(`${lines.map((l) => `${l}\r\n`).join("")}\x1a`, "latin1");
@@ -28,10 +28,12 @@ export async function displayFiles(root, { assembleVdp, assembleGlcd, assembleTr
   const vdp = assembleVdp ? await assembleVdp() : (await makeSvc(resolve(root, "services/vdp.asm"), { work })).file;
   const glcd = assembleGlcd ? await assembleGlcd() : (await makeSvc(resolve(root, "services/glcd.asm"), { work })).file;
   const transient = assembleTransient ? await assembleTransient() : await transientShell(root);
+  const help = (await assembleProgram(resolve(root, "programs/help.asm"))).bytes;
   return [
     { name: "SHELL.COM", description: "the shell, started by STARTUP.CMD: ! and & lines, COPY, DEL, SERVICES and the rest in no resident pages; EXIT leaves it, A:SHELL.COM starts it again", bytes: transient },
     { name: "VDP.SVC", description: "the VDP console, a driver", bytes: vdp },
     { name: "GLCD.SVC", description: "the GLCD console, a driver", bytes: glcd },
     { name: "STARTUP.CMD", description: "the commands run at cold boot", bytes: startupBytes(STARTUP_LINES) },
+    { name: "HELP.COM", description: "Shell quick help, paged on the active console", bytes: help },
   ];
 }
