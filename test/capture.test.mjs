@@ -75,7 +75,7 @@ test("@arrow delivers the whole sequence while TED redraws (LBD-12)", (t) => {
   volume(image, "B").write("BANNER.ASM", Buffer.from(lines.join("\r\n") + "\x1a"));
   writeFileSync(card, image);
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--card", card, "--board", "vdp", "--screen", "--", "@start A:TED B:BANNER.ASM", `@arrow ${"D".repeat(12)}`, `@arrow ${"R".repeat(25)}`], { encoding: "utf8", timeout: 120_000 });
-  assert.match(out, /TED +BANNER\.ASM +L13 C26\n$/, "twelve Down and twenty-five Right keys reached TED");
+  assert.match(out, /TED +BANNER\.ASM +L13 C26  F1 Help\n$/, "twelve Down and twenty-five Right keys reached TED");
 });
 
 test("--card none reaches DIAG's prompt, R retry>, and stops there with the LCD's rows (KE-172), the LCD blank", () => {
