@@ -387,7 +387,7 @@ BASE TIMES
 ```
 
 Press Ctrl-R. Enter PAT and then 3. Check that the total is 234.
-Press a key to edit again. Use Ctrl-S and enter `B:TRIAL.BAS` to
+Press a key to edit again. Use Ctrl-K and enter `B:TRIAL.BAS` to
 save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
 After a cold boot, select BASIC again with `CD A:BASIC`.
 

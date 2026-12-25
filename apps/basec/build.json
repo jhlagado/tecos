@@ -4,8 +4,8 @@
   "artifacts": {
     "BASE.COM": {
       "built": "npm run build",
-      "bytes": 24120,
-      "sha256": "fd994f2205d7c3275d4af03713c0025dc8f9400ba740f02a70a49e1951ac67d6"
+      "bytes": 24126,
+      "sha256": "261d46d213c225e2259c48c6082d87eb5f3802210b429ab0da238786b77a8dba"
     },
     "BASEC.COM": {
       "built": "npm run build",

@@ -61,7 +61,12 @@ docPrm:
   ld de,SaveMsg
   call edName
   call ioFind
+  jr nz,docRep
+  ld a,h         ; BDOS error class
+  or a
   ret z
+  jp ioError
+docRep:
   ld de,RepFile
   call pNote
   call pDismiss
@@ -117,5 +122,5 @@ docNext:
   ret
 OpenMsg:  DB    "Open: $"
 RepFile:  DB    "Replace file? Y/N$"
-SaveMsg:  DB    "Save: $"
+SaveMsg:  DB    "File:$"
 BasType:  DB    "BAS"

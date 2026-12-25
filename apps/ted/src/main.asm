@@ -322,6 +322,14 @@ comQui:
   ld a,STADIS
   ld (Status),a
   call present
+  call trmFlu
+
+.drain:
+  ld de,$00FF
+  ld c,6
+  call callBdos
+  or a
+  jr nz,.drain
 
 .ask:
   call readByte

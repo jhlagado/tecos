@@ -48,7 +48,7 @@
       "path": "src/main.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "6af2046abebae2b005503cb0e06e112296baa3eaf631bbc4323dfe0b29349eab"
+      "sha256": "c42646ced9ecc08c49e311e2e48165bc91c28a92704f4aefaf49b1e7e881be2c"
     },
     {
       "path": "src/memory.asm",
@@ -102,7 +102,7 @@
       "path": "src/save.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "729c17d9ef9e445adf09917499abc0b5ccdafb637fb43e8e7db1741f7e5dcc1f"
+      "sha256": "4df52acd6d558e27f14a7ed6bbea4ed2e5029899b819fb3ef3a6b8df496885a2"
     },
     {
       "path": "src/screen.asm",
@@ -774,21 +774,21 @@
     },
     {
       "path": "src/main.asm",
-      "line": 407,
+      "line": 415,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/main.asm",
-      "line": 423,
+      "line": 431,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/main.asm",
-      "line": 447,
+      "line": 455,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
@@ -1418,63 +1418,63 @@
     },
     {
       "path": "src/save.asm",
-      "line": 183,
+      "line": 188,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 203,
+      "line": 208,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 278,
+      "line": 283,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 301,
+      "line": 306,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 342,
+      "line": 347,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 350,
+      "line": 355,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 359,
+      "line": 364,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 367,
+      "line": 372,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 375,
+      "line": 380,
       "text": ";@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "79e7f1069d4434b5190a881a70d86045dffc1a595494cb0a42b4c41b466c3050",
       "reason": "exact original machine annotation"
@@ -2153,7 +2153,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 455,
+      "line": 463,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "e9e4232e914e196bc1eb85c70d8e2e1d3589a27dbc39c217a67546fa948da0ff",
       "reason": "exact original machine annotation"
@@ -2370,14 +2370,14 @@
     },
     {
       "path": "src/save.asm",
-      "line": 212,
+      "line": 217,
       "text": ";@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "8a80920984bedbd19b4b24d5b9e941f06cb3474f4f6c53b007c2b88f08303641",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/save.asm",
-      "line": 290,
+      "line": 295,
       "text": ";@ROUTINE out DE clobbers parity,halfCarry,BC,HL",
       "sha256": "d24d49dad119d7966207aa29354edb1f60ba38296b24a949cf5f6a789757b810",
       "reason": "exact original machine annotation"
@@ -4368,7 +4368,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 407,
+      "line": 415,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4376,7 +4376,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 423,
+      "line": 431,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4384,7 +4384,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 447,
+      "line": 455,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4528,7 +4528,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 183,
+      "line": 188,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4536,7 +4536,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 203,
+      "line": 208,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4544,7 +4544,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 278,
+      "line": 283,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4552,7 +4552,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 301,
+      "line": 306,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4560,7 +4560,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 342,
+      "line": 347,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation",
@@ -4568,7 +4568,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 350,
+      "line": 355,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation",
@@ -4576,7 +4576,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 359,
+      "line": 364,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation",
@@ -4584,7 +4584,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 367,
+      "line": 372,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation",
@@ -4592,7 +4592,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 375,
+      "line": 380,
       "text": ";@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "79e7f1069d4434b5190a881a70d86045dffc1a595494cb0a42b4c41b466c3050",
       "reason": "exact original machine annotation",
@@ -5392,7 +5392,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 455,
+      "line": 463,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "e9e4232e914e196bc1eb85c70d8e2e1d3589a27dbc39c217a67546fa948da0ff",
       "reason": "exact original machine annotation",
@@ -5464,7 +5464,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 212,
+      "line": 217,
       "text": ";@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "8a80920984bedbd19b4b24d5b9e941f06cb3474f4f6c53b007c2b88f08303641",
       "reason": "exact original machine annotation",
@@ -5488,7 +5488,7 @@
     },
     {
       "path": "src/save.asm",
-      "line": 290,
+      "line": 295,
       "text": ";@ROUTINE out DE clobbers parity,halfCarry,BC,HL",
       "sha256": "d24d49dad119d7966207aa29354edb1f60ba38296b24a949cf5f6a789757b810",
       "reason": "exact original machine annotation",

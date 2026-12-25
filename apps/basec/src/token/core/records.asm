@@ -108,7 +108,15 @@ ioCommit:
   jr z,ioFailed
   ld hl,DestExt
   call ioSeek
-  jr z,ioMove
+  jr nz,ioKeep
+  ld a,h
+  or a
+  jr nz,ioFailed
+  ld hl,Temp
+  call ioBackTo
+  jr z,ioFailed
+  jr ioDone
+ioKeep:
   ld hl,Backup
   call ioRename
   jr z,ioFailed
@@ -116,6 +124,7 @@ ioMove:
   ld hl,Temp
   call ioBackTo
   jr z,ioUndo
+ioDone:
   xor a
   ld (Writing),a
   ld hl,Backup

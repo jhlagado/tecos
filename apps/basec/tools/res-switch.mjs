@@ -87,7 +87,7 @@ function session(lines,start={}) {
     // Save under another name and compare the whole listing.
     same(what){
       const name='COPY'+(t.copies=(t.copies??0)+1)+'.BAS'
-      t.key('\x13');t.edit(what+' save')
+      t.key('\x0b');t.edit(what+' save')
       t.key(name+'\r');t.edit(what+' saved')
       assert(disk.list().some(f=>f.name===name),what+' not saved '+JSON.stringify(t.text()))
       assert.equal(Buffer.from(disk.read(name)).toString('latin1').split('\x1a')[0].replace(/\r\n/g,'\r').replace(/\r$/,''),t.lines.join('\r'),what)
@@ -302,7 +302,7 @@ if(part('card')){
     t.key('\x12');assert.match(t.edit(what),note,what)
     assert.doesNotMatch(t.text(),/retries/,what)
     t.key(' ');t.edit(what+' page')
-    t.key('\x13');t.edit(what+' save')
+    t.key('\x0b');t.edit(what+' save')
     t.key('OUT.BAS\r');assert.match(t.edit(what+' saved'),/FILE I\/O/,what)
     t.key(' ');t.edit(what+' page')
     assert.equal(t.program(),before,what);assert.equal(t.clip(),t.held,what)
@@ -485,7 +485,7 @@ if(part('save')){
   if(!pick||pick==='untitled'){
     const what='untitled',t=start(LOADED,what)
     Buffer.from('Untitled$').forEach((b,i)=>t.m.write(s.DOCNAME+i,b))
-    t.key('\x12');assert.match(t.edit(what),/Save: $/,what)
+    t.key('\x12');assert.match(t.edit(what),/File:$/,what)
     t.key('\r');t.edit(what+' cancelled');refused(t,what)
     t.key('\x12');t.edit(what+' again');t.key('NEW.BAS\r')
     t.says(what+' question',/\? $/)
