@@ -243,7 +243,7 @@ const items = {
 
 // The Tecos tests that read the starter card, its recipe or the card tools,
 // and those that build dist/ again, which have it to themselves.
-const READ = ["apps-build", "baza-vectors", "capture", "caverns", "caverns-rewrite", "caverns-scenario", "cmdr", "cmdr-text", "compact-display", "compact-font", "host-boundaries", "ks40", "life-asm", "media-source", "shell", "ted", "transient"];
+const READ = ["apps-build", "baza-vectors", "capture", "caverns", "caverns-rewrite", "caverns-scenario", "cmdr", "cmdr-info", "cmdr-text", "compact-display", "compact-font", "host-boundaries", "ks40", "lcd-console", "life-asm", "media-source", "shell", "ted", "transient"];
 const WRITE = ["coalesce", "host-tools", "starter", "starter-volumes", "tas"];
 
 function workbench() {
