@@ -90,25 +90,6 @@ mainLoop:
   call readByte
   cp 17
   jp z,comQui
-  push af
-  ld hl,Status
-  ld a,(hl)
-  cp STAHLP      ; A help page goes at
-                 ; the next key, and F1
-                 ; shows the one after.
-  jr c,.hl
-  ld (hl),STAREA
-  jr .ke
-
-; No page shown: F1 starts at the
-; first.
-
-.hl:
-  xor a
-  ld (HelpPg),a
-
-.ke:
-  pop af
   ld hl,SelShf   ; Shift is read again
   ld (hl),0      ; with each key.
   cp 3           ; ^C, ^X and ^V: copy,
@@ -285,33 +266,118 @@ comSs3:
   call reaEscBy
   jr c,comUns
   cp 'P'
-  jr z,.hlp
+  jp z,comHelp
   cp 'R'
   jp z,comOpn
   jr comArr
 
-; F1: the next help page on the status
-; row, and after the last none. Each
-; page's code is one past the one
-; before.
+; F1 borrows the shadow screen. HelpPg
+; is the first visible command row.
 
-.hlp:
-  ld hl,HelpPg
-  ld a,(hl)
-  or a
-  jr nz,.nxt
-  ld a,STAHLP-1  ; Before the first.
-
-.nxt:
-  inc a
-  cp STAHLP+10   ; Past the tenth.
-  jr c,.sho
+comHelp:
   xor a
 
-.sho:
-  ld (hl),a
-  ld (Status),a
-  jr comRen
+.draw:
+  ld (HelpPg),a
+  call trmCls
+  ld a,(HelpPg)
+  ld b,a
+  ld hl,HelpText
+  or a
+  jr z,.first
+
+.skip:
+  ld a,(hl)
+  inc hl
+  or a
+  jr nz,.skip
+  djnz .skip
+
+.first:
+  ld b,0
+
+.row:
+  ld a,(hl)
+  or a
+  jr z,.footer
+  ld a,b
+  push bc
+  push hl
+  call trmAt0
+  ld hl,0
+  ld (RenCou),hl
+  pop de
+  call staTex
+  inc de
+  ex de,hl
+  pop bc
+  inc b
+  ld a,(TexRows)
+  cp b
+  jr nz,.row
+
+.footer:
+  push hl
+  ld de,HelpBack
+  call staBeg
+  call trmFlu
+
+.key:
+  call readByte
+  cp 27
+  jr nz,.key
+  call escDrain
+  jr c,.close
+  cp 'P'
+  jr z,.close
+  ld b,1
+  cp 'A'
+  jr z,.up
+  cp 'B'
+  jr z,.down
+  cp 'D'
+  jr z,.pageUp
+  cp 'C'
+  jr nz,.key
+  ld a,(TexRows)
+  ld b,a
+
+.down:
+  pop hl
+  push hl
+  ld a,(hl)
+  or a
+  jr z,.key
+  ld a,(TexRows)
+  ld c,a
+  ld a,20        ; Number of help rows.
+  sub c
+  ld c,a
+  ld a,(HelpPg)
+  add a,b
+  cp c
+  jr c,.redraw
+  ld a,c
+  jr .redraw
+
+.pageUp:
+  ld a,(TexRows)
+  ld b,a
+
+.up:
+  ld a,(HelpPg)
+  sub b
+  jr nc,.redraw
+  xor a
+
+.redraw:
+  pop hl
+  jp .draw
+
+.close:
+  pop hl
+  call render
+  jp mainLoop
 
 ; EditorCommandQuit
 
@@ -344,19 +410,8 @@ comQui:
   jr .exi        ; after a good save.
 
 .esc:
-  call reaEscBy
-  jr c,.stay
-  cp '['
-  jr z,.seq
-  cp 'O'
-  jr nz,.ask
-
-.seq:
-  call reaEscBy
-  jr c,.ask
-  cp $40         ; Final ANSI byte?
-  jr c,.seq
-  jr .ask
+  call escDrain
+  jr nc,.ask
 
 .stay:
   ld a,STAREA
@@ -450,6 +505,51 @@ reaEscBy:
   or l
   jr nz,.escLo
   scf
+  ret
+
+; Read an escape sequence to its final
+; byte. A lone Escape returns carry.
+; CSI 11~ returns P, like SS3 P.
+
+escDrain:
+  call reaEscBy
+  ret c
+  cp 27
+  jr z,escDrain
+  cp '['
+  jr z,.csi
+  cp 'O'
+  jr z,.tail
+  jr .done
+
+.csi:
+  call reaEscBy
+  jr c,.done
+  cp '1'
+  jr nz,.final
+  call reaEscBy
+  jr c,.done
+  cp '1'
+  jr nz,.final
+  call reaEscBy
+  jr c,.done
+  cp '~'
+  jr nz,.final
+  ld a,'P'
+  ret
+
+.tail:
+  call reaEscBy
+  jr c,.done
+
+.final:
+  cp $40
+  jr c,.tail
+  cp $7F
+  jr nc,.tail
+
+.done:
+  or a
   ret
 
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL

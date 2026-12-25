@@ -137,14 +137,14 @@ selDel:
   or 1           ; NZ, no carry
   ret
 
-; ESC alone drops a selection, and with
-; none rings as before.
+; Escape clears a selection or message.
 
 selEsc:
-
+  xor a
+  ld (Status),a
   ld a,(SelOn)
   or a
-  jp z,comUns
+  jp z,comRen
   call selClr
   or a
   jp comCom

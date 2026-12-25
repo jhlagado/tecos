@@ -618,6 +618,56 @@ renSta:
   call staMes
   ld a,(RenCou)
   ld (StaMesCe),a
+  or a
+  jr nz,.named
+  ld a,(Columns)
+  cp 33
+  jr nc,.named
+  call staPosN   ; Count the position.
+  ld a,(Columns)
+  ld hl,RenCou
+  sub (hl)
+  cp 15          ; Five name cells.
+  jr c,.shortKey
+  sub 10         ; Marker, hint, space.
+  ld de,StaHelp+1
+  jr .nameCap
+
+.shortKey:
+  sub 5
+  ld de,StaF1
+
+.nameCap:
+  cp 8
+  jr c,.nameLen
+  ld a,8
+
+.nameLen:
+  push de
+  push af
+  ld de,StaPre+5
+  call staBeg
+  ld hl,Fcb+1
+  ld b,8
+  pop af
+  ld c,a
+  call staNamPa
+  ld a,(Flags)
+  and FLADIR
+  ld a,' '
+  jr z,.shortPos
+  ld a,'*'
+
+.shortPos:
+  rst $10
+  pop de
+  call staTex
+  ld a,' '
+  rst $10
+  call staPosN
+  jp staFil
+
+.named:
   ld hl,Fcb+1
   ld b,8
   call staCou
@@ -738,6 +788,7 @@ renSta:
 
 .mesSh:
   call staMes
+  jp staFil
 
 ; EditorStatusHintsCheck
 
@@ -751,7 +802,15 @@ renSta:
   sub (hl)
   cp STAHINLE
   ld de,StaHin
-  call nc,staTex
+  jr nc,.hint
+  cp 9
+  jr c,.hintDone
+  ld de,StaHelp
+
+.hint:
+  call staTex
+
+.hintDone:
   jp staFil
 
 ; Count the non-space bytes among the B

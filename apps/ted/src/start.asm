@@ -312,8 +312,10 @@ stWait:
                  ; key, at the cursor.
   ld c,9         ; Print to the $.
   call callBdos
-  jp reaBytLo    ; The key itself is
-                 ; thrown away.
+  call reaBytLo
+  cp 27
+  ret nz
+  jp escDrain    ; Discard the key.
 
 ; A failed load clears SesWrk for
 ; StRest=1 or the error place and text

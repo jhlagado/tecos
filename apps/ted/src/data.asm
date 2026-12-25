@@ -73,6 +73,8 @@ StaPre:   DB    "TED  ",0
 ; status row, cells allowing.
 ; EditorStatusHints
 
+StaF1:    DB    " F1",0
+StaHelp:  DB    "  F1 Help",0
 StaHin:   DB    "  F1 Help  ^Q Quit",0
 
 ; STAHINLE in memory.asm defines the
@@ -100,7 +102,7 @@ StaMsg:
 ; Prompt for confirmation before
 ; discarding a changed buffer.
 
-  DB "Save changes? Y/N",0
+  DB "Save? Y/N/Esc",0
 
 ; A prompt gave a name that cannot be
 ; used.
@@ -132,18 +134,32 @@ StaMsg:
   DB "No search",0
   DB "Replaced",0
 
-; The help pages F1 shows in turn.
+; Help rows fit the 20-column LCD.
 
-  DB "F5 Run  F9 Build",0
-  DB "F3 Open  ^S Save",0
-  DB "^F Find  ^L Line",0
-  DB "^Up/Dn Prev Next",0
-  DB "^R Repl  ^Q Quit",0
-  DB "Fn+Up/Dn  Pages",0
-  DB "Fn+< >  Home End",0
+HelpText:
+  DB "TED Help",0
+  DB "F3 Open / flip file",0
+  DB "F5 Build and run",0
+  DB "F9 Build with TAS",0
+  DB "Fn+1/3/5/9 = F keys",0
+  DB "^S Save  ^Q Quit",0
+  DB "^F Find  ^L Go line",0
+  DB "^Up/^Dn Prev/Next",0
+  DB "^R Replace at match",0
+  DB "Arrows Move",0
+  DB "Fn+Up/Dn Page",0
+  DB "Fn+Left/Right Ends",0
+  DB "Shift+move Select",0
+  DB "Esc Drop selection",0
   DB "^C Copy  ^X Cut",0
-  DB "^V Paste  Sh Sel",0
-  DB "^Y Del  Tab Ind",0
+  DB "^V Paste  ^Y Del row",0
+  DB "Enter Split line",0
+  DB "BS Left  Del Forward",0
+  DB "Tab Indent",0
+  DB "Shift+Tab Outdent",0
+  DB 0
+
+HelpBack: DB    "Up/Dn  Esc/F1 Back",0
 
 ; A failed save: the cause is printed
 ; after it.

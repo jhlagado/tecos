@@ -42,7 +42,7 @@
       "path": "src/data.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "e31ffe4c243e17be1581c93515ffedba32d7fe7f55195f56797f4ecf6e9c8b87"
+      "sha256": "34ab3d213fbf06d515bbc213fda0f95abb722484e29b8ace54be810b5cfb5c57"
     },
     {
       "path": "src/layout.asm",
@@ -60,7 +60,7 @@
       "path": "src/main.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "7a5c5a930048a73fe1d839211ab3daf000b9dedf06916c43e7db155a2f4e8bf7"
+      "sha256": "1498960303614226c71118674e6a672cdc40482a5a5c193e17e3217542f5149d"
     },
     {
       "path": "src/memory.asm",
@@ -84,7 +84,7 @@
       "path": "src/prjfiles.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "d0e7e29899e2d7a2c79a819e3dc4cb6ef1672deaf88aadc2b03447c80af01d4c"
+      "sha256": "d23723862c88c2a47cafb898180ff0e1cb993e035b920a8445c9b4db90900f1b"
     },
     {
       "path": "src/project.asm",
@@ -120,13 +120,13 @@
       "path": "src/screen.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "53e90b3df01537082e574c7dc627e7bf26d7b7893463df77906958ffc5e0ced6"
+      "sha256": "dda8997707a7257463d1aed1408193a18f774d3ff7e997a52a5f31cec6bdfe89"
     },
     {
       "path": "src/search.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "1289a9bc0dfcf9e9beeed1d07d5faae6c6a5189b37cb28f416d95b4734bbc1b2"
+      "sha256": "c461908b5721c2346127556d43195c52af140fb48e4b38b33e7f8044791634bd"
     },
     {
       "path": "src/session.asm",
@@ -138,7 +138,7 @@
       "path": "src/start.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "1e7a543f37844c0b2bb7f64800722a1074bae37bc7b897fbe4f4adc2023c21a5"
+      "sha256": "bb1837a3d32cb0ad8291ceef7adaaa43fb43eb0e31bf26568a4c9ca6d48a4134"
     },
     {
       "path": "src/startplc.asm",
@@ -192,7 +192,7 @@
       "path": "src/sel.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "e8221e7a7798ab8d54b93e81ef0c2a45a00ac531e63d59f31bfe145cbf4c71ae"
+      "sha256": "2cbe8700b65e75e9576e6019bc61b075cdb0d36989afc675059eb65a1d0d9234"
     },
     {
       "path": "src/edits.asm",
@@ -638,77 +638,70 @@
     },
     {
       "path": "src/data.asm",
-      "line": 93,
+      "line": 95,
       "text": "  DB \"Saved\",0",
       "sha256": "420d1c41bfa0ae5eb267a677b41b787b48a46660c7b5ffc23667cfd2db48de23",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "src/data.asm",
-      "line": 98,
+      "line": 100,
       "text": "  DB \"Full\",0",
       "sha256": "49672f3526f6c25b0b34b3410dec41c2d6a44ff3c56b53622cfa7e659f7197dc",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "src/data.asm",
-      "line": 103,
-      "text": "  DB \"Discard? ^Q again\",0",
-      "sha256": "75c76e10138fb0d3072afadf711ae78f5d90fb72409ced202ddf64791ca9ddb8",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 108,
+      "line": 110,
       "text": "  DB \"No name\",0",
       "sha256": "afda125760bb137d1bf7b65be6b29d3636604c62342f73fdada5f387c4ad41e4",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "src/data.asm",
-      "line": 158,
+      "line": 174,
       "text": "DefNam:   DB    0,\"        \",\"   \"",
       "sha256": "f8238a50b0bb9213a7640b4d2a33939953c65ecc03b6fa49309354b3f3df6aca",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "src/data.asm",
-      "line": 170,
+      "line": 186,
       "text": "SavPro:   DB    \"Save as: \",0",
       "sha256": "403444e4dfb8780b7effca42e3cef96b15bc1aea62b8b2cb04ff09c16228a529",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "src/data.asm",
-      "line": 179,
+      "line": 195,
       "text": "SesTyp:   DB    \"SES\"",
       "sha256": "7047be13abac2f36c9ae79cd2bf29751589f5be68a89679a492c55a70cf89ec0",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "src/data.asm",
-      "line": 214,
+      "line": 230,
       "text": "OpnPro:   DB    \"Open: \",0",
       "sha256": "1678d0b0ad3ebc24359f8fe03ab70f7b520fc6bf60efba05258d09a5fae573d1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "src/data.asm",
-      "line": 221,
+      "line": 237,
       "text": "StaSpt:   DB    0",
       "sha256": "f408d8d17b94263e14769c1aa6d51ab0af08a71012a05bb08464c42aeb2f5466",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "src/data.asm",
-      "line": 229,
+      "line": 245,
       "text": "BldNot:   DB    \"build did not finish\",13,10",
       "sha256": "26d7ff1e6a1002084e3eaaaf1ef28e34655f9b9787cdeabf1665f6f7812f1b72",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "src/data.asm",
-      "line": 235,
+      "line": 251,
       "text": "ErrTyp:   DB    \"ERR\"",
       "sha256": "5b3db430268032b7b82c346571976000d9a60fd3ba13d43b1a959f469043c58a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -799,21 +792,21 @@
     },
     {
       "path": "src/main.asm",
-      "line": 381,
+      "line": 470,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/main.asm",
-      "line": 397,
+      "line": 486,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/main.asm",
-      "line": 421,
+      "line": 555,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
@@ -1562,98 +1555,98 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 759,
+      "line": 818,
       "text": ";@ROUTINE in B,HL out A,C,carry,zero clobbers sign,parity,halfCarry,B,HL",
       "sha256": "0a695b502bc29d86afa005bee2e43cd8b7031521f688ecc99c535ed67e20448c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 782,
+      "line": 841,
       "text": ";@ROUTINE in B,C,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "7dea4e7b2db7703ed4d2d60cf2c5f287cca706dd0511db84dd0d55d9632dc35e",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 814,
+      "line": 873,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 851,
+      "line": 910,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 918,
+      "line": 977,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 937,
+      "line": 996,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 951,
+      "line": 1010,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 999,
+      "line": 1058,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 1011,
+      "line": 1070,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 1028,
+      "line": 1087,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 1046,
+      "line": 1105,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 1054,
+      "line": 1113,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 1064,
+      "line": 1123,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c2280e9524342d7e6c0800280788ebe27c8bbd865ac0a6e27868477f4edae9b1",
       "reason": "exact original machine annotation"
     },
     {
       "path": "src/screen.asm",
-      "line": 1072,
+      "line": 1131,
       "text": ";@ROUTINE in DE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "e0b3eadcf4b4cb3ddc3efccbb1e4b8ac9b07afda96abc70708dd7036adaac51d",
       "reason": "exact original machine annotation"
@@ -2185,7 +2178,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 429,
+      "line": 563,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry",
       "sha256": "e9e4232e914e196bc1eb85c70d8e2e1d3589a27dbc39c217a67546fa948da0ff",
       "reason": "exact original machine annotation"
@@ -2490,230 +2483,6 @@
       "text": ";@ and the letters are allowed.",
       "sha256": "c12808289b9e735d7c705c80aed7d975bf8858a7dff30472aae43ba529d1470e",
       "reason": "exact original machine annotation"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 76,
-      "text": "StaHin:   DB    \"  F1 Help  ^Q Quit\",0",
-      "sha256": "e644ea2f16155e4ae62da32865aab304b7c289bb26c667b6d4171fec5742352b",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 113,
-      "text": "  DB \"No session\",0",
-      "sha256": "c8538744f436d7652b3ef02d547a3bd91b583e68853b3f064a4a9944ab5a7e22",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 118,
-      "text": "  DB \"No source\",0",
-      "sha256": "2f75aff877a5cba14f16895c69eefb4e4c68d823d2405a03ef4d70c4d3022b93",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 123,
-      "text": "  DB \"Chain refused\",0",
-      "sha256": "08f9e6b7813fa91e2c0e46da4331f8be8c6465fbade097a9cb2ebd024be943b2",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 129,
-      "text": "  DB \"Found\",0",
-      "sha256": "a6f1cc8ba42d8ffee392121ca081a5e9c0c98c835a97ae072ccb1bb5980b3680",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 130,
-      "text": "  DB \"Wrapped\",0",
-      "sha256": "e5b182a37347b56af99d9d783ecd5ab9302b69f4c9471d3b1bc1e03a9779915b",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 131,
-      "text": "  DB \"Not found\",0",
-      "sha256": "1a87d8af4a76418d071a694341fef4ccbeea49586d8b5141481ccc85cb35a220",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 132,
-      "text": "  DB \"No search\",0",
-      "sha256": "98acfd7e139c7618fee52a0ffcd3141fafea140d33c272ee59d792cedb4792dd",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 133,
-      "text": "  DB \"Replaced\",0",
-      "sha256": "b57aa7e6f37753647da54fb93b83cb64a03185747602d1a4590142c38594f74a",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 137,
-      "text": "  DB \"F5 Run  F9 Build\",0",
-      "sha256": "46e8246dadd80871f7588f56e0537d4282d17347e76bb8432b8168c2032140ea",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 138,
-      "text": "  DB \"F3 Open  ^S Save\",0",
-      "sha256": "aa5e12ce1b3a03252e5a8a3311a706897835017e068ec968b6c520276c7cb9e5",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 139,
-      "text": "  DB \"^F Find  ^L Line\",0",
-      "sha256": "2c764c1b2f56b266eceeb95fb236798c3ac03cea86a21964ac54162c353c9c36",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 140,
-      "text": "  DB \"^Up/Dn Prev Next\",0",
-      "sha256": "f8c4f7989980432a26187c48d780144ea3c00bd3ff196005667bad96a0c0902e",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 141,
-      "text": "  DB \"^R Repl  ^Q Quit\",0",
-      "sha256": "cd5bc87c1c4c6422a580e26fc7247484196f9ba60c34bda94a5370ae6be19669",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 142,
-      "text": "  DB \"Fn+Up/Dn  Pages\",0",
-      "sha256": "bb7c289a8e98ba459a3968120d585b5a7391dc2597b0542024b8c3c58c729922",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 143,
-      "text": "  DB \"Fn+< >  Home End\",0",
-      "sha256": "dafb48c7bacf8e50749777dd0c9742e24463e4f9917fabd87f6c910e9d5ad735",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 144,
-      "text": "  DB \"^C Copy  ^X Cut\",0",
-      "sha256": "d01b4df1464bb61767b0dd8b66fadc177e481f4e9409edab3dd1776051261306",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 145,
-      "text": "  DB \"^V Paste  Sh Sel\",0",
-      "sha256": "6169f698222131e994043efe1a62ec8dce70cd55c0c7e9bda3422f64230f0428",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 146,
-      "text": "  DB \"^Y Del  Tab Ind\",0",
-      "sha256": "a1ab7f9829dd47532013a74e8457929b95fdeaba0b5b0cb1b02474089a235657",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 152,
-      "text": "StaSavFa: DB    \"Save failed \",0",
-      "sha256": "ad4f355b15c63d8d5fbf5d4bf2c0e81557eae9a181e8b83edc266ff35ea1942f",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 162,
-      "text": "SeaPro:   DB    \"Find: \",0",
-      "sha256": "c11341228593509993f629175e8036f661e2e1a4eb1ad8fc8828e673e01a435d",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 166,
-      "text": "RepPro:   DB    \"Replace: \",0",
-      "sha256": "3f94f63985e5ce5945a463de5b7958307e65b5351dc07a4ecc6abf228b5218dc",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 175,
-      "text": "ThoNam:   DB    0,\"TED     \"",
-      "sha256": "a642a087d1c2114fc7a4e4ff986fc63452f7c0f15d649f5607a66452349c92cf",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 187,
-      "text": "LanTab:   DB    \"ASM\"",
-      "sha256": "f528c01ac772a2a80dc6435258e9640123d6d730f1f93e928b32f05abdc40801",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 188,
-      "text": "  DW TplBld      ; TAS builds it.",
-      "sha256": "ac1b3b6a9ae20a491992aca61270f8888376f35ddf00675063adab90bdb4315c",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 189,
-      "text": "  DB 0",
-      "sha256": "ed7878297523ef115d0c3a34d614e02eee667460cfafad8875b212b832f32b07",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 199,
-      "text": "TplBld:   DB    3,\"TAS \",4,1",
-      "sha256": "dd4f1ae9bc9dd8b9078e9b3e838612516408afed4ebc5fd9f29dd7357f50905f",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 200,
-      "text": "  DB \"!\",3,\"TED\",0",
-      "sha256": "770ed4985355d417ba1aaa883788204b041dadb63b3c77410e1f8ebeabfeee2c",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 207,
-      "text": "TplTed:   DB    3,\"TED \",4",
-      "sha256": "535f843a83c5a31221e5be752dde162c75fbc39e139d2d862f0c5775e9ee68de",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 208,
-      "text": "TplNam:   DB    1,0",
-      "sha256": "f8b8ce14e8febd6ea05db9b1a36165a231a7c45bb0e6a1ff169a845093d6d7d7",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 215,
-      "text": "BldPro:   DB    \"Build: \",0",
-      "sha256": "7eda470cc053cddf226affbad0598c9c62d98bab290447e5fa04905ea1c25abd",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "src/data.asm",
-      "line": 216,
-      "text": "RunPro:   DB    \"Run: \",0",
-      "sha256": "989d269c15603a804b2f4899701c9062b0123e39e8ebe9f0f7603b31816ea77e",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "src/memory.asm",
@@ -4053,13 +3822,6 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
-      "path": "src/search.asm",
-      "line": 61,
-      "text": ";@ROUTINE in A,DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "433eaa329522acf92fa08a03bac7043ea3beedfa9ab4fc6021027ba1d334a6a7",
-      "reason": "exact original machine annotation"
-    },
-    {
       "path": "src/startplc.asm",
       "line": 389,
       "text": "StTplr:   DB    4,2,0",
@@ -4144,13 +3906,6 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
-      "path": "src/data.asm",
-      "line": 19,
-      "text": "StaPows:  DW    34464,10000,1000,100,10",
-      "sha256": "504e02f0975bcc8f89b858239060796f7ba814dcf486a230687a1023ff89b436",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
       "path": "src/abi.inc",
       "line": 169,
       "text": "TN_ROW    EQU   31",
@@ -4162,6 +3917,426 @@
       "line": 644,
       "text": "TOPRES    EQU   STASIZ+MAXCOL*MAXROW",
       "sha256": "883733f85190273cf9da04580c7b5429492a602c2bee707b882d6f884682ec3d",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 188,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 208,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 217,
+      "text": ";@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "8a80920984bedbd19b4b24d5b9e941f06cb3474f4f6c53b007c2b88f08303641",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 283,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 295,
+      "text": ";@ROUTINE out DE clobbers parity,halfCarry,BC,HL",
+      "sha256": "d24d49dad119d7966207aa29354edb1f60ba38296b24a949cf5f6a789757b810",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 306,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 347,
+      "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 355,
+      "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 364,
+      "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 372,
+      "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/save.asm",
+      "line": 380,
+      "text": ";@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "79e7f1069d4434b5190a881a70d86045dffc1a595494cb0a42b4c41b466c3050",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/search.asm",
+      "line": 61,
+      "text": ";@ROUTINE in A,DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "433eaa329522acf92fa08a03bac7043ea3beedfa9ab4fc6021027ba1d334a6a7",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 19,
+      "text": "StaPows:  DW    34464,10000,1000,100,10",
+      "sha256": "504e02f0975bcc8f89b858239060796f7ba814dcf486a230687a1023ff89b436",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 76,
+      "text": "StaF1:    DB    \" F1\",0",
+      "sha256": "27dc9c6f06fa06118328164182a6a0d6f30464b1efef289ffcc27d4559605645",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 77,
+      "text": "StaHelp:  DB    \"  F1 Help\",0",
+      "sha256": "8dfc329d49b8469228141ae76b88f5e32b09229d71b31e30f3cc4500eb91d60c",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 78,
+      "text": "StaHin:   DB    \"  F1 Help  ^Q Quit\",0",
+      "sha256": "e644ea2f16155e4ae62da32865aab304b7c289bb26c667b6d4171fec5742352b",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 105,
+      "text": "  DB \"Save? Y/N/Esc\",0",
+      "sha256": "e4b745c13c7e77ff1109115aa7d2bac38a122d632728deb6823ed2b9fce83786",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 115,
+      "text": "  DB \"No session\",0",
+      "sha256": "c8538744f436d7652b3ef02d547a3bd91b583e68853b3f064a4a9944ab5a7e22",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 120,
+      "text": "  DB \"No source\",0",
+      "sha256": "2f75aff877a5cba14f16895c69eefb4e4c68d823d2405a03ef4d70c4d3022b93",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 125,
+      "text": "  DB \"Chain refused\",0",
+      "sha256": "08f9e6b7813fa91e2c0e46da4331f8be8c6465fbade097a9cb2ebd024be943b2",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 131,
+      "text": "  DB \"Found\",0",
+      "sha256": "a6f1cc8ba42d8ffee392121ca081a5e9c0c98c835a97ae072ccb1bb5980b3680",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 132,
+      "text": "  DB \"Wrapped\",0",
+      "sha256": "e5b182a37347b56af99d9d783ecd5ab9302b69f4c9471d3b1bc1e03a9779915b",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 133,
+      "text": "  DB \"Not found\",0",
+      "sha256": "1a87d8af4a76418d071a694341fef4ccbeea49586d8b5141481ccc85cb35a220",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 134,
+      "text": "  DB \"No search\",0",
+      "sha256": "98acfd7e139c7618fee52a0ffcd3141fafea140d33c272ee59d792cedb4792dd",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 135,
+      "text": "  DB \"Replaced\",0",
+      "sha256": "b57aa7e6f37753647da54fb93b83cb64a03185747602d1a4590142c38594f74a",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 140,
+      "text": "  DB \"TED Help\",0",
+      "sha256": "7f5f143458d4ec0e4d117e8133adb6e41a8e32e38d1b3ae896d395bf8925e40d",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 141,
+      "text": "  DB \"F3 Open / flip file\",0",
+      "sha256": "d0ce2007c6dd8609ba5c62c759c327461df03b3a4e1511d895851ef8eb0eee6e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 142,
+      "text": "  DB \"F5 Build and run\",0",
+      "sha256": "0136b40c45ecd58e1812acf118434cca3c8e07722993e090e329de82bbe03698",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 143,
+      "text": "  DB \"F9 Build with TAS\",0",
+      "sha256": "627fb9fcb1de89b434be6a665d33d87601306489dad60577ddfde386e796e812",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 144,
+      "text": "  DB \"Fn+1/3/5/9 = F keys\",0",
+      "sha256": "adc035a53013665f5c683965c194a6b35080c604edc60f3769c7ad822fa53f88",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 145,
+      "text": "  DB \"^S Save  ^Q Quit\",0",
+      "sha256": "a9fa343999579ad7667934f92705c885a57fe7fe1a35b2896b6afc67c83d2269",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 146,
+      "text": "  DB \"^F Find  ^L Go line\",0",
+      "sha256": "d56217bef6043c189b85383395e7e536191b929ff65f14132ce5eea91d964ac6",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 147,
+      "text": "  DB \"^Up/^Dn Prev/Next\",0",
+      "sha256": "1c3ee824d171edcd0c209428fc328d7978302c8f331f0c6a31aea8115b1ee59e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 148,
+      "text": "  DB \"^R Replace at match\",0",
+      "sha256": "f47beb67026740193a59bafb78ef3f8f4f5b77ef2a77188deeaf46ac4873bf15",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 149,
+      "text": "  DB \"Arrows Move\",0",
+      "sha256": "7bf43c63f9c8d7763582e0f98afcdde3c257e5036e9e5c11cad94d48f1529f94",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 150,
+      "text": "  DB \"Fn+Up/Dn Page\",0",
+      "sha256": "415ae9ed30d3e39e652d8ba1a370e6a0ddc8d02057252149fb5b3923462c5a32",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 151,
+      "text": "  DB \"Fn+Left/Right Ends\",0",
+      "sha256": "b571f4df06d6df245d9d165b11a8272a66226d146507e3170587c4952a2a6140",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 152,
+      "text": "  DB \"Shift+move Select\",0",
+      "sha256": "7339bd1a6aa0a0261ef2d4887a3984e04d68237ba0dc77ab37142737b440402a",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 153,
+      "text": "  DB \"Esc Drop selection\",0",
+      "sha256": "740e6aa87f5ac2c01b94ed2d2fa43d54a3e0133a9a75fe46caae526f8c41065f",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 154,
+      "text": "  DB \"^C Copy  ^X Cut\",0",
+      "sha256": "d01b4df1464bb61767b0dd8b66fadc177e481f4e9409edab3dd1776051261306",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 155,
+      "text": "  DB \"^V Paste  ^Y Del row\",0",
+      "sha256": "6c3d88fe16a3c0344ff5013521e80a33945b43345b2f6950b5a2cbe4985f05f9",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 156,
+      "text": "  DB \"Enter Split line\",0",
+      "sha256": "68497ad1e36e8aaf8f32f79ca66bfff5da1f079d49bd346c9f822a9dccce8dc7",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 157,
+      "text": "  DB \"BS Left  Del Forward\",0",
+      "sha256": "f8ba4780e9656bcd8d474fba739981fe311dce90c2af1e76554143ad173ce624",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 158,
+      "text": "  DB \"Tab Indent\",0",
+      "sha256": "f01dcbe96773bff18b443206c4802786ebf3ef436b6669063644c7a1c7acf041",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 159,
+      "text": "  DB \"Shift+Tab Outdent\",0",
+      "sha256": "558d5f93e35b7a81e89220ba473a078a7da723a2fdec668865d5c30c28d67fb0",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 160,
+      "text": "  DB 0",
+      "sha256": "ed7878297523ef115d0c3a34d614e02eee667460cfafad8875b212b832f32b07",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 162,
+      "text": "HelpBack: DB    \"Up/Dn  Esc/F1 Back\",0",
+      "sha256": "ea3e671f3b838d50ce89d5cd26c2f492b8032fd3a8bfb13efb45b45ab3e18e40",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 168,
+      "text": "StaSavFa: DB    \"Save failed \",0",
+      "sha256": "ad4f355b15c63d8d5fbf5d4bf2c0e81557eae9a181e8b83edc266ff35ea1942f",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 178,
+      "text": "SeaPro:   DB    \"Find: \",0",
+      "sha256": "c11341228593509993f629175e8036f661e2e1a4eb1ad8fc8828e673e01a435d",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 182,
+      "text": "RepPro:   DB    \"Replace: \",0",
+      "sha256": "3f94f63985e5ce5945a463de5b7958307e65b5351dc07a4ecc6abf228b5218dc",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 191,
+      "text": "ThoNam:   DB    0,\"TED     \"",
+      "sha256": "a642a087d1c2114fc7a4e4ff986fc63452f7c0f15d649f5607a66452349c92cf",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 203,
+      "text": "LanTab:   DB    \"ASM\"",
+      "sha256": "f528c01ac772a2a80dc6435258e9640123d6d730f1f93e928b32f05abdc40801",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 204,
+      "text": "  DW TplBld      ; TAS builds it.",
+      "sha256": "ac1b3b6a9ae20a491992aca61270f8888376f35ddf00675063adab90bdb4315c",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 205,
+      "text": "  DB 0",
+      "sha256": "ed7878297523ef115d0c3a34d614e02eee667460cfafad8875b212b832f32b07",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 215,
+      "text": "TplBld:   DB    3,\"TAS \",4,1",
+      "sha256": "dd4f1ae9bc9dd8b9078e9b3e838612516408afed4ebc5fd9f29dd7357f50905f",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 216,
+      "text": "  DB \"!\",3,\"TED\",0",
+      "sha256": "770ed4985355d417ba1aaa883788204b041dadb63b3c77410e1f8ebeabfeee2c",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 223,
+      "text": "TplTed:   DB    3,\"TED \",4",
+      "sha256": "535f843a83c5a31221e5be752dde162c75fbc39e139d2d862f0c5775e9ee68de",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 224,
+      "text": "TplNam:   DB    1,0",
+      "sha256": "f8b8ce14e8febd6ea05db9b1a36165a231a7c45bb0e6a1ff169a845093d6d7d7",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 231,
+      "text": "BldPro:   DB    \"Build: \",0",
+      "sha256": "7eda470cc053cddf226affbad0598c9c62d98bab290447e5fa04905ea1c25abd",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "src/data.asm",
+      "line": 232,
+      "text": "RunPro:   DB    \"Run: \",0",
+      "sha256": "989d269c15603a804b2f4899701c9062b0123e39e8ebe9f0f7603b31816ea77e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],
@@ -4320,7 +4495,7 @@
     },
     {
       "path": "src/data.asm",
-      "line": 229,
+      "line": 245,
       "text": "BldNot:   DB    \"build did not finish\",13,10",
       "sha256": "26d7ff1e6a1002084e3eaaaf1ef28e34655f9b9787cdeabf1665f6f7812f1b72",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
@@ -4408,7 +4583,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 381,
+      "line": 470,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4416,7 +4591,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 397,
+      "line": 486,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4424,7 +4599,7 @@
     },
     {
       "path": "src/main.asm",
-      "line": 421,
+      "line": 555,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4696,7 +4871,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 759,
+      "line": 818,
       "text": ";@ROUTINE in B,HL out A,C,carry,zero clobbers sign,parity,halfCarry,B,HL",
       "sha256": "0a695b502bc29d86afa005bee2e43cd8b7031521f688ecc99c535ed67e20448c",
       "reason": "exact original machine annotation",
@@ -4704,7 +4879,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 782,
+      "line": 841,
       "text": ";@ROUTINE in B,C,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "7dea4e7b2db7703ed4d2d60cf2c5f287cca706dd0511db84dd0d55d9632dc35e",
       "reason": "exact original machine annotation",
@@ -4712,7 +4887,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 814,
+      "line": 873,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4720,7 +4895,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 851,
+      "line": 910,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation",
@@ -4728,7 +4903,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 918,
+      "line": 977,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4736,7 +4911,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 937,
+      "line": 996,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation",
@@ -4744,7 +4919,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 951,
+      "line": 1010,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4752,7 +4927,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 999,
+      "line": 1058,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation",
@@ -4760,7 +4935,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 1011,
+      "line": 1070,
       "text": ";@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "50a1c7c955d6d7e48ad347061612de284d50bce6bae42d2e6479b250a575415c",
       "reason": "exact original machine annotation",
@@ -4768,7 +4943,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 1028,
+      "line": 1087,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4776,7 +4951,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 1046,
+      "line": 1105,
       "text": ";@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "60fdc39a63f58916b887614918aef5bf91f216f15c008cc9a47b76709166a835",
       "reason": "exact original machine annotation",
@@ -4784,7 +4959,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 1054,
+      "line": 1113,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4792,7 +4967,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 1064,
+      "line": 1123,
       "text": ";@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "c2280e9524342d7e6c0800280788ebe27c8bbd865ac0a6e27868477f4edae9b1",
       "reason": "exact original machine annotation",
@@ -4800,7 +4975,7 @@
     },
     {
       "path": "src/screen.asm",
-      "line": 1072,
+      "line": 1131,
       "text": ";@ROUTINE in DE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "e0b3eadcf4b4cb3ddc3efccbb1e4b8ac9b07afda96abc70708dd7036adaac51d",
       "reason": "exact original machine annotation",

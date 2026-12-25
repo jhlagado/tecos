@@ -190,7 +190,7 @@ function start(ted, name, files, extra = {}, prep = () => {}, width = 80, drive 
   r.status = () => m.screen()[23];
   r.at = () => { r.mark = m.output.length; };
   prep(m);
-  if (name) keys(m, `ted ${drive === "A" ? "" : `${drive.toLowerCase()}:`}${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
+  if (name) keys(m, `ted ${drive === "A" ? "" : `${drive.toLowerCase()}:`}${name.toLowerCase()}\r`, "TED", () => (width === 32 ? r.status().includes(name.split(".")[0]) : new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status())));
   else keys(m, "ted\r", "TED", () => /^TED .*L1 C1/.test(r.status()));
   return r;
 }
@@ -337,32 +337,26 @@ for (const [id, k] of [["f7-not-build", F7], ["ctrl-t-retired", "\x14"], ["other
   expect: (x) => x.bell && !x.chained && x.status === x.before && JSON.stringify(x.names) === JSON.stringify(x.namesBefore) && x.after === x.cursor + 1,
 });
 
-// 5. F1 shows ten help pages in turn on the status row, then none;
-// any other key takes the page away.
+// Help is modal, and F1 at Find must leave the prompt intact.
 cases.push({
   id: "f1-help",
   run(ted) {
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
-    const x = { pages: [] };
-    r.at();
-    for (let i = 0; i < 11; i++) {
-      burst(r.m, F1, `F1 ${i + 1}`);
-      x.pages.push(r.status().trim());
-    }
-    burst(r.m, F1, "F1 again");
-    x.again = r.status().trim();
-    keys(r.m, "\x06", "a cursor move");
-    x.moved = r.status().trim();
-    x.chained = chained(r);
-    return x;
+    const before = r.m.screen();
+    burst(r.m, F1, "open help");
+    const help = r.m.screen();
+    burst(r.m, "\x1b[11~", "close help");
+    const restored = r.m.screen();
+    burst(r.m, "\x06", "open Find", () => r.status().includes("Find:"));
+    burst(r.m, F1, "F1 at Find");
+    const prompt = r.status();
+    burst(r.m, "\x1b", "cancel Find", () => r.status() === before[23]);
+    return { help, prompt, restored: restored.join() === before.join(),
+      unchanged: r.m.screen().join() === before.join() };
   },
-  expect: (x) => /F5 Run  F9 Build/.test(x.pages[0]) && /F3 Open  \^S Save/.test(x.pages[1])
-    && /\^F Find  \^L Line/.test(x.pages[2]) && /\^Up\/Dn Prev Next/.test(x.pages[3])
-    && /\^R Repl  \^Q Quit/.test(x.pages[4]) && /Fn\+Up\/Dn  Pages/.test(x.pages[5])
-    && /Fn\+< >  Home End/.test(x.pages[6]) && /\^C Copy  \^X Cut/.test(x.pages[7])
-    && /\^V Paste  Sh Sel/.test(x.pages[8]) && /\^Y Del  Tab Ind/.test(x.pages[9])
-    && /L1 C1/.test(x.pages[10]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
-    && !x.chained,
+  expect: (x) => x.help[0].trim() === "TED Help"
+    && x.help.some((row) => row.includes("Shift+Tab Outdent"))
+    && /Find:/.test(x.prompt) && x.restored && x.unchanged,
 });
 
 // 6. A source named TED keeps its SAVE files: TED.BAK and TED.$$$ are
@@ -449,12 +443,13 @@ cases.push({
   id: "matrix-fn1-fn3",
   run(ted) {
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM });
-    fnDigit(r, 1, "the help page", () => /F5 Run/.test(r.status()));
+    fnDigit(r, 1, "the help page", () => /^TED Help/.test(r.m.screen()[0]));
     const help = r.status().trim();
+    fnDigit(r, 1, "close help", () => /^TED  HELLO/.test(r.status()));
     fnDigit(r, 3, "the prompt", () => /Open:/.test(r.status()));
     return { help, open: r.status().trim() };
   },
-  expect: (x) => /F5 Run  F9 Build/.test(x.help) && /^Open:/.test(x.open),
+  expect: (x) => /Esc\/F1 Back/.test(x.help) && /^Open:/.test(x.open),
 });
 
 // 8a. The match keys on the matrix, with a query set: Ctrl+Down and

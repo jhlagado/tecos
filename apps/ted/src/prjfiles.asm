@@ -40,6 +40,8 @@ comFkey:
 
 .end:
   ld a,e
+  cp 11
+  jp z,comHelp
   cp 15
   jp z,comRun
   cp 20

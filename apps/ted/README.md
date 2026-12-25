@@ -18,7 +18,7 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 
 | Key | Does |
 | --- | --- |
-| F1 | Help on the status row: ten pages in turn, then none. Any other key clears it |
+| F1 | Open the command screen. Up and Down scroll, Left and Right page, Esc or F1 returns to the edit |
 | F3 | Open another file. The prompt offers the previous file's name: Enter flips back to it at its place, or type another name |
 | F5 | Run: build the root, then run the program |
 | F9 | Build the root, and come back to the error or the place |
@@ -34,6 +34,8 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | Shift with a move key | Select, shown reversed. A plain move or ESC drops the selection; typing, Enter, Backspace and Delete replace it |
 | `^C` `^X` `^V` | Copy, cut, paste, through `TED.CLP`, plain text on TED's load drive |
 
+Ctrl+Q asks whether to save a changed buffer. Y saves and quits, N discards
+and quits, and Esc stays. A failed or cancelled save leaves the buffer open.
 The TEC-1G's matrix keyboard has no Delete key, so a forward delete there is
 Right, then Backspace.
 
@@ -42,11 +44,9 @@ A read or write failure during the copy rings the bell and keeps the selected
 text. Paste reads one record at a time. If the first read fails, the selection
 stays. If a later read fails, TED rings and keeps the text already pasted.
 
-Ctrl+Q asks whether to save a changed buffer. Y saves and quits, N discards
-and quits, and Esc stays. A failed or cancelled save leaves the buffer open.
-Build and Run save the buffer before chaining through Tecos's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
+Build, Run and Open save the buffer before chaining through Tecos's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
 with sweeps them. `RST 6`, the debugger's, and `RST 7` are left alone. After a program runs, TED waits for a key so its output can be
-read. TED reads the keys as a terminal sends them: F1 and F3 as `ESC O P` and `ESC O R`, F5 and
+read. TED reads the keys as a terminal sends them: F1 as `ESC O P` or `ESC [ 11 ~` and F3 as `ESC O R`, F5 and
 F9 as `ESC [ 15 ~` and `ESC [ 20 ~`. On the TEC-1G's matrix keyboard they are Fn with the digit.
 F5 and F9 follow Visual Studio's run and build, F1 is help as in most programs, and TBUG keeps
 F6 to F8 for stepping, so F7 rings in TED. Other function keys ring and change nothing, and so

@@ -79,11 +79,11 @@ litFst:
 .inpRe:
 
   call readByte
+  cp 27
+  jr z,.inpCa
   ld hl,LitNew
   ld b,(hl)      ; 1 for the first key.
   ld (hl),0
-  cp 27
-  jr z,.inpCa
   cp 13
   ret z
   cp 8
@@ -140,9 +140,9 @@ litFst:
 ; EditorLiteralInputCancel
 
 .inpCa:
-
-  scf
-  ret
+  call escDrain
+  ret c          ; Only a lone Escape.
+  jr .inpRe
 
 ; EditorSearchAccepted
 

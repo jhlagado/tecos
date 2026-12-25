@@ -128,7 +128,7 @@ test("a program that submits its own line replaces the rest of Commander's: its 
 test("TED opens a file by TC.EXT and by Ctrl with Enter on TED.COM, and Ctrl+Q returns to Commander", () => {
   const ted = new Uint8Array(readFileSync(TED.path));
   const m = machine({ a: { "TED.COM": ted, "TC.EXT": Buffer.from("TXT=TED $\r\n\x1a".padEnd(128, "\x1a")) } });
-  const inTed = () => m.waitingForInput() && rows(m)[0].startsWith("note") && /^TED  NOTE\.TXT/.test(rows(m)[3]);
+  const inTed = () => m.waitingForInput() && rows(m)[0].startsWith("note") && /^NOTE +F1 Help/.test(rows(m)[3]);
   const out = () => {
     const from = m.cycles;
     m.typeMatrix("\x11", 4_000_000_000);
