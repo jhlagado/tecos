@@ -146,14 +146,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 3F9Dh | BASE's own code, the interpreter, its work area and stack |
-| 3F9Eh to 627Ah | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 3FC0h | BASE's own code, the interpreter, its work area and stack |
+| 3FC1h to 6303h | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 3F9Eh. A program can't choose between
+in memory and its variables start at 3FC1h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
