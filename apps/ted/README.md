@@ -42,8 +42,9 @@ A read or write failure during the copy rings the bell and keeps the selected
 text. Paste reads one record at a time. If the first read fails, the selection
 stays. If a later read fails, TED rings and keeps the text already pasted.
 
-Each key that leaves TED saves the buffer first, then chains a line the CCP could take, by
-Tecos's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
+Ctrl+Q asks whether to save a changed buffer. Y saves and quits, N discards
+and quits, and Esc stays. A failed or cancelled save leaves the buffer open.
+Build and Run save the buffer before chaining through Tecos's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
 with sweeps them. `RST 6`, the debugger's, and `RST 7` are left alone. After a program runs, TED waits for a key so its output can be
 read. TED reads the keys as a terminal sends them: F1 and F3 as `ESC O P` and `ESC O R`, F5 and
 F9 as `ESC [ 15 ~` and `ESC [ 20 ~`. On the TEC-1G's matrix keyboard they are Fn with the digit.

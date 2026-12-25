@@ -18,9 +18,9 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 test("TED.COM and ted.sym build to the shipped bytes, as apps/ted/build.json records", async () => {
   const { bytes, sym } = await tedProgram(ROOT);
   const row = JSON.parse(readFileSync(resolve(ROOT, "apps/ted/build.json"), "utf8")).artifacts["TED.COM"];
-  assert.deepEqual([bytes.length, sha(bytes)], [13290, "211da4880363fa401fd873cbc60d41857cd330872f84078f0401a8c39d146aa6"]);
+  assert.deepEqual([bytes.length, sha(bytes)], [13353, "e5ef231a6b0798f37198b5ce9f563adb2a9252d7a4748a90cc18d7c03533d7cf"]);
   assert.deepEqual([row.bytes, row.sha256], [bytes.length, sha(bytes)]);
-  assert.equal(sha(sym), "0cf77cba70bfc2dae928ec03d1e43c0b22e1209b85c25b1c1939da176759c6c6");
+  assert.equal(sha(sym), "181f28e13a43a7438d447f811122227fa446cc1bc58799fff772175e679942a5");
 });
 
 test("TAS assembles its own source to the shipped TAS.COM, and a changed message is noticed", async () => {

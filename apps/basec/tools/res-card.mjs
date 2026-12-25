@@ -77,7 +77,7 @@ for(const turn of [1,2]){
   t.edit(' ');assert.equal(t.row(),'40 PRINT 1/0')
   assert.deepEqual([t.runs.kept,t.runs.loaded],[1,turn])
 }
-t.edit('\x1b[F\x085');t.edit('\x13B:LARGE2.BAS\r')
+t.edit('\x1b[F\x085');t.edit('\x0bB:LARGE2.BAS\r')
 assert.equal(text(image,'LARGE2.BAS'),large.join('\r\n').replace('1/0','1/5'))
 t.shell('\x11')
 pass('Cold boot, both shapes of a run, error row and save')

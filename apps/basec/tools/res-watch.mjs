@@ -189,7 +189,7 @@ for(const [row,want] of [
 
 // Keys. Each is held while line 20 runs, then let go.
 const names=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '].map(c=>[c,c===' '?13:/\d/.test(c)?19+Number(c):36+c.charCodeAt(0)-65])
-const {getMatrixCombosForAscii}=await import(process.argv[2]+'/node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/matrix-keymap.js')
+const {getMatrixCombosForAscii}=await import('@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap')
 for(const [c,k] of names)assert(getMatrixCombosForAscii(c.toLowerCase().charCodeAt(0)).some(o=>o.row*8+o.col===k&&o.modifier===undefined),'the matrix place of '+c)
 const press=(m,k,down)=>m.tec1g.applyMatrixKey(k>>3,k&7,down)
 {

@@ -55,17 +55,23 @@ ioWrite:
   ld bc,3
   ldir
   ld hl,Backup
-  call ioSeek
-  jp nz,ioError
+  call ioAbsent
   ld hl,Temp
-  call ioSeek
-  jp nz,ioError
+  call ioAbsent
   ld c,22
   call ioFile
   inc a
   jp z,ioError
   ld hl,256      ; writing, from 0
   jr ioState
+ioAbsent:
+  call ioSeek
+  jp nz,ioError
+  ld a,h
+  or a
+  ret z
+  jp ioError
+
 ioTarget:
   ld hl,DestExt
 ioTemp:
@@ -108,7 +114,15 @@ ioCommit:
   jr z,ioFailed
   ld hl,DestExt
   call ioSeek
-  jr z,ioMove
+  jr nz,ioKeep
+  ld a,h
+  or a
+  jr nz,ioFailed
+  ld hl,Temp
+  call ioBackTo
+  jr z,ioFailed
+  jr ioDone
+ioKeep:
   ld hl,Backup
   call ioRename
   jr z,ioFailed
@@ -116,6 +130,7 @@ ioMove:
   ld hl,Temp
   call ioBackTo
   jr z,ioUndo
+ioDone:
   xor a
   ld (Writing),a
   ld hl,Backup
@@ -123,6 +138,10 @@ ioMove:
 ioUndo:
   ld hl,Backup
   call ioBackTo
+  jr nz,ioFailed
+  xor a          ; Keep both recovery
+  ld (Writing),a ; files on disk.
+  jp ioError
 ioFailed:
   jr ioAbortE
 

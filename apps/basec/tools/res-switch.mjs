@@ -87,7 +87,7 @@ function session(lines,start={}) {
     // Save under another name and compare the whole listing.
     same(what){
       const name='COPY'+(t.copies=(t.copies??0)+1)+'.BAS'
-      t.key('\x13');t.edit(what+' save')
+      t.key('\x0b');t.edit(what+' save')
       t.key(name+'\r');t.edit(what+' saved')
       assert(disk.list().some(f=>f.name===name),what+' not saved '+JSON.stringify(t.text()))
       assert.equal(Buffer.from(disk.read(name)).toString('latin1').split('\x1a')[0].replace(/\r\n/g,'\r').replace(/\r$/,''),t.lines.join('\r'),what)
@@ -302,7 +302,7 @@ if(part('card')){
     t.key('\x12');assert.match(t.edit(what),note,what)
     assert.doesNotMatch(t.text(),/retries/,what)
     t.key(' ');t.edit(what+' page')
-    t.key('\x13');t.edit(what+' save')
+    t.key('\x0b');t.edit(what+' save')
     t.key('OUT.BAS\r');assert.match(t.edit(what+' saved'),/FILE I\/O/,what)
     t.key(' ');t.edit(what+' page')
     assert.equal(t.program(),before,what);assert.equal(t.clip(),t.held,what)
@@ -424,7 +424,7 @@ if(part('again')&&!pick){
   const t=session(Array.from({length:40},(_,i)=>i+1+' REM')),what='30 rows'
   const step=t.m.step
   t.m.step=()=>{if(on(t.m,'PSIZE'))t.m.cpu.cpu.h=30;return step()}
-  t.key('\x13');t.edit(what);t.key('\r');t.edit(what)
+  t.key('\x0b');t.edit(what);t.key('\r');t.edit(what)
   assert.equal(t.m.read(s.HEIGHT),24,what);done()
 }
 // A changed program is saved before a run that needs the card, and under its
@@ -449,7 +449,7 @@ if(part('save')){
     if(pick&&pick!==what)continue
     const t=start(size,what,changed,leave),saves=changed&&!!size
     t.key('\x12');t.says(what+' question',/\? $/)
-    if(saves)assert.match(t.text(),/Save: P\.BAS/,what);else assert.doesNotMatch(t.text(),/Save/,what)
+    if(saves)assert.match(t.text(),/File:P\.BAS/,what);else assert.doesNotMatch(t.text(),/File:/,what)
     assert.equal(t.writes>t.written,saves,what+' writes')
     assert.equal(file(t,'P.BAS'),saves?t.lines.join('\r'):t.old,what)
     t.key('9\r');t.edit(what);t.key(' ');t.edit(what+' page')
@@ -485,7 +485,7 @@ if(part('save')){
   if(!pick||pick==='untitled'){
     const what='untitled',t=start(LOADED,what)
     Buffer.from('Untitled$').forEach((b,i)=>t.m.write(s.DOCNAME+i,b))
-    t.key('\x12');assert.match(t.edit(what),/Save: $/,what)
+    t.key('\x12');assert.match(t.edit(what),/File:$/,what)
     t.key('\r');t.edit(what+' cancelled');refused(t,what)
     t.key('\x12');t.edit(what+' again');t.key('NEW.BAS\r')
     t.says(what+' question',/\? $/)
@@ -563,7 +563,7 @@ if(part('ends')){
 if(part('ends')){
   const t=session(rows),what='save'
   t.fail(0,'SDWRITE')
-  t.key('\x13');t.edit(what+' prompt')
+  t.key('\x0b');t.edit(what+' prompt')
   t.key('LOST.BAS\r')
   assert.match(t.edit(what),/FILE I\/O/,what)
   t.mend()

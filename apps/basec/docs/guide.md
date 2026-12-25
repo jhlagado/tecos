@@ -32,7 +32,8 @@ unsaved changes.
 | Backspace | Remove the preceding character |
 | Ctrl-R | Run from the beginning with fresh variables |
 | Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
-| Ctrl-S | Save, entering a filename such as B:TRI.BAS |
+| Ctrl-S | Save the current file. An untitled program asks for a filename. |
+| Ctrl-K | Save As, entering a filename such as B:TRI.BAS |
 | Ctrl-O | Open a file by its full name |
 | Ctrl-Q | Quit to TEC-OS |
 
@@ -45,7 +46,8 @@ It holds plain text, with one byte per character plus one carriage
 return per line.
 Pasted lines keep their BASIC numbers. Adjust them before running.
 
-Answer Y to discard edits when opening or quitting. A blank filename
+When opening, answer Y to discard edits. When quitting, Y saves and
+quits, N discards and quits, and Esc stays. A blank filename
 cancels. Ctrl-C cancels filename entry. During Run, hold Ctrl-C to break
 out of a loop, WAIT or console INPUT. Break bypasses ON ERROR and
 discards unfinished disk output. A blocking TTY: read or native CALL
@@ -91,7 +93,7 @@ CAVERNS opens and runs. Use the shell compiler for larger listings.
 ## Running from memory and from the card
 
 The editor and the interpreter both stay in memory while the program, its
-names and the clipboard take no more than 17,044 bytes together. Run then
+names and the clipboard take no more than 17,015 bytes together. Run then
 starts at once, the return is as quick and neither needs the card. The
 data of such a program shares what the two leave, from about 3,900 bytes at
 that size to about 21,000 for a small program. A program that needs more
@@ -144,14 +146,14 @@ with the top of memory at B600h, a running program finds
 
 | Addresses | What is there |
 | --- | --- |
-| 0100h to 3F9Dh | BASE's own code, the interpreter, its work area and stack |
-| 3F9Eh to 627Ah | The editor, waiting for the end of the run, when both are in memory |
+| 0100h to 3FC0h | BASE's own code, the interpreter, its work area and stack |
+| 3FC1h to 6303h | The editor, waiting for the end of the run, when both are in memory |
 | Above that | Variables, then control frames and arrays, then free memory, then strings |
 | Up to B5FFh | The clipboard, the names and the program |
 
 A write over the waiting editor does no harm until the run ends. Then the
 editor may fail and the program can be lost. A larger program has no editor
-in memory and its variables start at 3F9Eh. A program can't choose between
+in memory and its variables start at 3FC1h. A program can't choose between
 the two and these addresses change with each version, so don't write to a
 fixed address outside page zero.
 
@@ -343,7 +345,7 @@ again. After COM WRITTEN, press a key, quit with Ctrl-Q and run
 
 Ctrl-B saves the current document, replacing its named file. For a
 new document, enter a .BAS name or press Return to cancel. To build
-a copy, use Ctrl-S first. The COM goes alongside the source. A failed
+a copy, use Ctrl-K first. The COM goes alongside the source. A failed
 compile can leave an earlier executable on disk. Run it only after
 COM WRITTEN. Avoid BASE, BASEC, BAZ and BAZC as output names.
 
@@ -385,7 +387,7 @@ BASE TIMES
 ```
 
 Press Ctrl-R. Enter PAT and then 3. Check that the total is 234.
-Press a key to edit again. Use Ctrl-S and enter `B:TRIAL.BAS` to
+Press a key to edit again. Use Ctrl-K and enter `B:TRIAL.BAS` to
 save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
 After a cold boot, select BASIC again with `CD A:BASIC`.
 

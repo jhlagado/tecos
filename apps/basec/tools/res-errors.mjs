@@ -101,7 +101,7 @@ if(part==='texts') {
     }else assert.match(m.text(from),{'':/HI/,';A':/HI 0/,';SQR(4)':/HI 2/}[more],name)
     m.enqueueInput(' ','matrix');wait('edit')
     assert.equal(word(s.MEMTOP)-word(s.CLIP),free,name+' free after')
-    m.enqueueInput('\x13COPY.BAS\r','matrix');wait('save')
+    m.enqueueInput('\x0bCOPY.BAS\r','matrix');wait('save')
     assert.equal(Buffer.from(disk.read('COPY.BAS')).toString().split('\x1a')[0],texts[name].join('\r\n'),name)
   })
   console.log('Run with little room passed')
