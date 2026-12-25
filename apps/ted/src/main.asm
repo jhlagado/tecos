@@ -91,8 +91,6 @@ mainLoop:
   cp 17
   jp z,comQui
   push af
-  ld hl,Flags
-  res 1,(hl)     ; Cancel pending quit.
   ld hl,Status
   ld a,(hl)
   cp STAHLP      ; A help page goes at
@@ -321,13 +319,41 @@ comQui:
   ld hl,Flags
   bit 0,(hl)     ; Dirty document?
   jr z,.exi
-  bit 1,(hl)     ; Quit confirmed?
-  jr nz,.exi
-  set 1,(hl)
   ld a,STADIS
   ld (Status),a
   call present
-  jp mainLoop
+
+.ask:
+  call readByte
+  cp 27
+  jr z,.esc
+  and $DF        ; Accept either case.
+  cp 'N'
+  jr z,.exi
+  cp 'Y'
+  jr nz,.ask
+  call keySav    ; Continues only
+  jr .exi        ; after a good save.
+
+.esc:
+  call reaEscBy
+  jr c,.stay
+  cp '['
+  jr z,.seq
+  cp 'O'
+  jr nz,.ask
+
+.seq:
+  call reaEscBy
+  jr c,.ask
+  cp $40         ; Final ANSI byte?
+  jr c,.seq
+  jr .ask
+
+.stay:
+  ld a,STAREA
+  ld (Status),a
+  jp comRen
 
 ; EditorCommandExit
 

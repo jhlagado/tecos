@@ -123,6 +123,10 @@ ioMove:
 ioUndo:
   ld hl,Backup
   call ioBackTo
+  jr nz,ioFailed
+  xor a          ; Keep both recovery
+  ld (Writing),a ; files on disk.
+  jp ioError
 ioFailed:
   jr ioAbortE
 

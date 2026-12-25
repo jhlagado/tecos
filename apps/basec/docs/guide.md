@@ -32,7 +32,8 @@ unsaved changes.
 | Backspace | Remove the preceding character |
 | Ctrl-R | Run from the beginning with fresh variables |
 | Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
-| Ctrl-S | Save, entering a filename such as B:TRI.BAS |
+| Ctrl-S | Save the current file. An untitled program asks for a filename. |
+| Ctrl-K | Save As, entering a filename such as B:TRI.BAS |
 | Ctrl-O | Open a file by its full name |
 | Ctrl-Q | Quit to TEC-OS |
 
@@ -45,7 +46,8 @@ It holds plain text, with one byte per character plus one carriage
 return per line.
 Pasted lines keep their BASIC numbers. Adjust them before running.
 
-Answer Y to discard edits when opening or quitting. A blank filename
+When opening, answer Y to discard edits. When quitting, Y saves and
+quits, N discards and quits, and Esc stays. A blank filename
 cancels. Ctrl-C cancels filename entry. During Run, hold Ctrl-C to break
 out of a loop, WAIT or console INPUT. Break bypasses ON ERROR and
 discards unfinished disk output. A blocking TTY: read or native CALL
@@ -343,7 +345,7 @@ again. After COM WRITTEN, press a key, quit with Ctrl-Q and run
 
 Ctrl-B saves the current document, replacing its named file. For a
 new document, enter a .BAS name or press Return to cancel. To build
-a copy, use Ctrl-S first. The COM goes alongside the source. A failed
+a copy, use Ctrl-K first. The COM goes alongside the source. A failed
 compile can leave an earlier executable on disk. Run it only after
 COM WRITTEN. Avoid BASE, BASEC, BAZ and BAZC as output names.
 

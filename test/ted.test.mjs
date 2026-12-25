@@ -77,9 +77,12 @@ function editOnTecOs({ tms, cols = 80 }) {
   assert.deepEqual([m.read(m.sym("VWID")), m.read(m.sym("VHGT"))], tms ? [cols, 24] : [21, 8], "the console's geometry");
   assert.match(screen()[rows - 1], /NOTES/, "status row on the last line");
   m.typeMatrix("\x04Y"); // down arrow, then Y
-  m.typeMatrix("\x13"); // ^S save
+  keys(m, "\x11", "dirty quit", () => screen()[rows - 1].includes("Save changes?"));
+  keys(m, "\x1b", "cancel quit", () => !screen()[rows - 1].includes("Save changes?"));
+  assert.equal(text(image, "A", "NOTES.TXT"), NOTES);
+  keys(m, "\x11", "ask again", () => screen()[rows - 1].includes("Save changes?"));
+  m.typeMatrix("y");
   m.runUntilChecked(() => m.waitingForInput() && text(image, "A", "NOTES.TXT") === EDITED, 400_000_000, "the saved file on the card");
-  m.typeMatrix("\x11"); // ^Q quit
   m.runUntilChecked(() => m.waitingForInput() && screen().some((l) => /^A(:\S*)?>/.test(l)), 400_000_000, "the prompt");
   assert.deepEqual(m.violations, []);
 

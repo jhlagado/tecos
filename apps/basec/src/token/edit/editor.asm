@@ -29,7 +29,20 @@ edDigits:
   jp wDec
 
 edQuit:
-  call edAsk
+  ld a,(Dirty)
+  or a
+  jr z,edLeave
+  ld de,QuitMsg
+  call pNote
+  call pDismiss
+  call upper
+  cp 'N'
+  jr z,edLeave
+  cp 'Y'
+  jp nz,edShow
+  call docFile
+  call saveDoc
+edLeave:
   ld de,Clear
   call edMsg
   jp 0
@@ -54,6 +67,7 @@ edError:
 
 Header:   DB    " ^R Run ^B ^S ^O ^Q$"
 EscSeq:   DB    27,"[$"
+QuitMsg:  DB    "Save changes? Y/N$"
 Discard:  DB    "Discard? Y/N$"
 MsgLong:  DB    "Line too long$"
 WantCol:  DB    0
