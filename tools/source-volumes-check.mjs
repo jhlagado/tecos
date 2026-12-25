@@ -98,7 +98,7 @@ function rebuild(item, card, label, drive, what) {
 // One line of each utility that its user can see, and two changes to it.
 const CHANGES = {
   CMDR: { file: "TCHELP.ASM", old: `  DB "F1 Help    F2 Renam",'e'+80h`, lines: [`  DB "F1 Keys    F2 Renam",'e'+80h`, `  DB "F1 List    F2 Renam",'e'+80h`], shown: ["F1 Keys", "F1 List"] },
-  TED: { file: "DATA.ASM", old: `  DB "F5 Run  F9 Build",0`, lines: [`  DB "F5 Go!  F9 Build",0`, `  DB "F5 Try  F9 Build",0`], shown: ["F5 Go!", "F5 Try"] },
+  TED: { file: "DATA.ASM", old: `  DB "^S Save  ^Q Quit",0`, lines: [`  DB "^S Keep  ^Q Quit",0`, `  DB "^S Hold  ^Q Quit",0`], shown: ["^S Keep", "^S Hold"] },
   TAS: { file: "OUT.ASM", old: `TXTOK:    ISTR  " written\\r\\n"`, lines: [`TXTOK:    ISTR  " is made\\r\\n"`, `TXTOK:    ISTR  " is done\\r\\n"`], shown: ["HI.COM is made", "HI.COM is done"] },
 };
 

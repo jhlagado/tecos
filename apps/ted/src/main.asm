@@ -304,7 +304,7 @@ comSs3:
 
 .nxt:
   inc a
-  cp STAHLP+10   ; Past the tenth.
+  cp STAHLP+11   ; Past the last.
   jr c,.sho
   xor a
 
