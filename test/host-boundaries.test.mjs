@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -64,6 +65,32 @@ for (const count of [15, 16, 17]) {
     assert.deepEqual(parseContainer(image).volumes.map(v => v.readOnly), volumes.map(v => v.readOnly));
   });
 }
+
+test('a recipe fetches each file once, several at a time, and stops asking at the first failure', async () => {
+  const sha256 = createHash('sha256').update(Uint8Array.of(1)).digest('hex');
+  const file = (url, name) => ({ files: [{ name, url, drive: 'V', bytes: 1, sha256 }] });
+  const components = Array.from({ length: 20 }, (_, i) => file(`files/${i % 10}`, `F${i}`));
+  const recipe = { schema: 'tecos-file-recipe-v1', volumes: [{ geometry: 'G1M', label: 'V', mount: 'A' }], components };
+  let asked = [], now = 0, most = 0;
+  const fetchFile = async (url) => {
+    asked.push(url);
+    most = Math.max(most, ++now);
+    await new Promise(done => setTimeout(done, 5));
+    now -= 1;
+    if (url === fails) throw Error(`no ${url}`);
+    return Uint8Array.of(1);
+  };
+  let fails = null;
+  const image = await buildRecipe(recipe, fetchFile);
+  assert.equal(new CpmVolume(volumePayload(image, parseContainer(image).volumes[0]), parseContainer(image).volumes[0].g).list().length, 20);
+  assert.deepEqual(asked.sort(), Array.from({ length: 10 }, (_, i) => `files/${i}`));
+  assert.ok(most > 1 && most <= 6, `${most} at a time`);
+  asked = [];
+  fails = 'files/0';
+  await assert.rejects(buildRecipe(recipe, fetchFile), /no files\/0/);
+  await new Promise(done => setTimeout(done, 30));
+  assert.ok(asked.length < 10, `${asked.length} asked for`);
+});
 
 test('verify diagnoses the exact second descriptor despite a numeric label', () => {
   const image = createContainer([{ geometry: 'G1M', label: '2', mount: 'A' }, { geometry: 'G1M', label: 'WORK', mount: 'B' }]);

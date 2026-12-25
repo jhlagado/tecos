@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GLCD_SVC, VDP_SVC, ROOT, boot, fnDigit, starterOn, volume } from "./lib/fixtures.mjs";
@@ -134,8 +134,10 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
       placed.push(c.id);
     }
   }
-  assert.deepEqual(recipe.components.map((c) => c.id).sort(), placed.sort(), "the recipe places nothing else");
-  assert.deepEqual(Object.keys(want).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "every card file on some volume");
+  // The source volumes' files are test/starter-volumes.test.mjs's.
+  const others = recipe.components.filter((c) => !["CMDR", "TED", "TAS"].includes(c.files[0].drive));
+  assert.deepEqual(others.map((c) => c.id).sort(), placed.sort(), "the recipe places nothing else");
+  assert.deepEqual(Object.keys(want).sort(), [...new Set(others.map((c) => c.name))].sort(), "every card file on some volume");
   assert.deepEqual(volume(card, "B").list(), [], "B: is empty");
   assert.equal(recipe.widths, undefined, "no drivers' widths in the recipe");
   for (const name of ["PICO.SVC", "PICO40.SVC", "PICO32.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
@@ -143,7 +145,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
 
 test("the starter card boots, and CD ? lists its volumes", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const m = boot(Uint8Array.from(starter().card));
-  assert.match(m.command("CD ?"), /\r\nSYSTEM +A:\r\nWORK +B:\r\nASM *\r\nBASIC *\r\nA:SYSTEM>$/);
+  assert.match(m.command("CD ?"), /\r\nSYSTEM +A:\r\nWORK +B:\r\nASM *\r\nBASIC *\r\nCMDR *\r\nTED *\r\nTAS *\r\nA:SYSTEM>$/);
   const top = m.read(7);
   const slot = Array.from({ length: 8 }, (_, i) => m.read(0x10 + i));
   const prompt = m.command("MON3.SVC");
@@ -241,8 +243,10 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   const { card, recipe } = starter();
   assert.equal(existsSync(resolve(ROOT, "dist/page.recipe.json")), false, "no second recipe");
   assert.equal(sha(await pageCard()), sha(card), "the recipe's card is dist/starter.img");
-  assert.deepEqual(readdirSync(resolve(ROOT, "dist/files")).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "dist/files holds the recipe's files");
+  const made = readdirSync(resolve(ROOT, "dist/files"), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(resolve(ROOT, "dist"), resolve(e.parentPath, e.name)));
+  assert.deepEqual(made.sort(), [...new Set(recipe.components.map((c) => c.files[0].url))].sort(), "dist/files holds the recipe's files");
   assert.match(recipe.instruction, /TAS DEMO then DEMO/);
+  assert.match(recipe.instruction, /CD C:CMDR, then C:,.*A:TED TC\.ASM.*BUILD makes CMDR\.COM/);
   assert.match(recipe.instruction, /BASE TIMES.*Ctrl-R.*Ctrl-B.*Ctrl-Q.*BASEC TIMES/);
   assert.match(recipe.instruction, /BASEC BOUNCE then BOUNCE a game on the VDP/);
   assert.match(recipe.instruction, /BASEC CAVERNS then CAVERNS builds and plays the adventure/);
@@ -587,6 +591,30 @@ test("the web host: the starter card's programs and services are brought up to d
   for (const check of Object.values(REFRESH)) check(r);
   assert.ok(bytesOf(r.card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "a missing BASEC.COM put back");
   assert.equal(startupOf(r.card), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the display's line");
+});
+
+test("the web host: a card from before the source volumes gains none, and one with them keeps an edited source and the program built from it", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+  const { card, recipe } = starter();
+  const source = ["CMDR", "TED", "TAS"];
+  const before = await buildRecipe({
+    ...recipe,
+    volumes: recipe.volumes.filter((v) => !source.includes(v.label)),
+    components: recipe.components.filter((c) => !source.includes(c.files[0].drive)),
+  }, fileFetcher(resolve(ROOT, "dist")));
+  const labels = (image) => parseContainer(image).volumes.map((v) => v.label);
+  volume(before, "SYSTEM").write("TED.COM", OLD);
+  assert.equal(prepareCard(before, "tms", "40", card).changed, true);
+  assert.deepEqual(labels(before), ["SYSTEM", "WORK", "ASM", "BASIC"], "no volume added");
+  assert.ok(bytesOf(before, "SYSTEM", "TED.COM").equals(shipped("SYSTEM", "TED.COM")), "its own TED.COM is brought up to date");
+
+  const after = Uint8Array.from(card);
+  volume(after, "SYSTEM").write("TED.COM", OLD);
+  volume(after, "TED").write("DATA.ASM", EDIT);
+  volume(after, "TED").write("TED.COM", NOTES);
+  const kept = volume(after, "TED").data.slice();
+  assert.equal(prepareCard(after, "tms", "40", card).changed, true);
+  assert.ok(bytesOf(after, "SYSTEM", "TED.COM").equals(shipped("SYSTEM", "TED.COM")), "A:'s TED.COM is brought up to date");
+  sameImage(volume(after, "TED").data, kept, "the TED volume as it was");
 });
 
 test("the web host: a program that doesn't fit is skipped and named, and the rest go on", { skip: PAGE_SKIP, timeout: 300_000 }, () => {

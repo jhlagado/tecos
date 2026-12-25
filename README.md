@@ -227,6 +227,8 @@ BASIC holds the BASE editor and interpreter, BASEC and its runtime with the sour
 program built from a source on the card is built there by its user. Apart
 from `CAVERNS.TXT`, the adventure's rules and commands, every file on the
 card is source, a program or a service.
+CMDR, TED and TAS are 1 MiB source volumes, each with the source of that
+program and `BUILD.CMD`. No program is on them.
 B: holds WORK, the 2 MiB work disk, and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command
 name tries the current drive, then A:, for a COM file, so programs on A: run
@@ -240,6 +242,27 @@ Enter retry before normal commands resume
 shell a line joins commands with `!`, which always runs the next, and `&` after
 a blank, which runs it only if the last command succeeded, as in
 `TED X.ASM!TAS X &X`. TED stops a file name at the same `!` and `&`.
+To change a utility, mount its source volume on a spare drive and go to it:
+
+```
+CD C:CMDR
+C:
+A:TED TC.ASM
+BUILD
+CMDR
+```
+
+`BUILD` runs A:'s TAS and writes `CMDR.COM` and its debug record,
+`TC.TBG`, beside the source, and `CMDR` on C: runs that copy. A:'s tools stay as they were. Unchanged source builds
+the shipped program, byte for byte. Start the editor as `A:TED`, since TED
+looks for TAS on the drive it was loaded from: a rebuilt TED started by name
+can't build there, and F9 ends with `build did not finish`. Build Commander with `BUILD`,
+since F9 in `TC.ASM` writes `TC.COM`. A build takes one and a half to
+two and a quarter minutes.
+A power cycle empties C: and D:, and `CD` mounts a volume again.
+A card saved earlier gains no source volume, and a saved card's sources are
+never replaced.
+
 `SAMPLE.ASM` on the starter card is a first program to build and read:
 `TAS SAMPLE` assembles it and `SAMPLE` runs it, printing the screen's size,
 writing the LCD, lighting the digits and beeping through the ROM's services by

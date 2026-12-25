@@ -24,10 +24,12 @@ Everything here happens before `main` moves.
    hashes that every later step compares against.
 6. `node tools/tecvol.mjs verify dist/starter.img` lists each volume
    without a fault.
-7. Run every test file serially with `STRICT=1`, each in a fresh
+7. `npm run check:sources` rebuilds CMDR, TED and TAS from the card's source
+   volumes with the card's own TAS. Each result is the program on A:.
+8. Run every test file serially with `STRICT=1`, each in a fresh
    process, twice. Every test passes, none is skipped and the two runs
    agree by name and result.
-8. `git status` is clean. Land the commit on `main` by fast-forward
+9. `git status` is clean. Land the commit on `main` by fast-forward
    and push it.
 
 Record the commit, the two full hashes, the free ROM bytes and the TPA.

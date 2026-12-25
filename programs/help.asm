@@ -54,6 +54,10 @@ HelpText:
   DB "LIVE HELLO  Demo",13,10
   DB "F1   App help",13,10
   DB "Fn+1 sends F1",13,10
+  DB "TED: F1 next hint",13,10
+  DB "CMDR: Up/Down scroll",13,10
+  DB "LIVE: Left/Right",13,10
+  DB "Esc: CMDR/LIVE back",13,10
   DB "CON LCD / GLCD",13,10
   DB "CON VDP 40",13,10
   DB "Esc ends help",13,10,0
