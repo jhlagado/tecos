@@ -116,7 +116,6 @@ SRCSTMT:
   }
   const marked = [
     ['INREAD:\n', 'INREAD:\nAT_MARK:\n'],
-    ['  call RT_BDS ', 'AT_LINE:\n  call RT_BDS '],
     ['  ld b,1         ; LF\n', '  ld b,1\nAT_LF:\n'],
     ['  ld b,INREDON\n', '  ld b,INREDON\nAT_REDO:\n'],
     ['  ld b,INXTRAN\n', '  ld b,INXTRAN\nAT_EXTRA:\n'],
@@ -126,7 +125,7 @@ SRCSTMT:
 
   // A standard module at ORG, with the imports of each of its classes, first as
   // the library has it and then with EDITS for Ctrl-C.
-  const con = { RT_PRINT: s.PRBYTES, RT_CTX: s.CONTEXT, RT_BDS: s.BSAFE, BkKey: s.BKKEY, BkPoll: s.BKPOLL, BkCount: s.BKCOUNT }
+  const con = { RT_PRINT: s.PRBYTES, RT_CTX: s.CONTEXT, RT_BDS: s.BSAFE, BCALL: s.BCALL, BkKey: s.BKKEY, BkPoll: s.BKPOLL, BkCount: s.BKCOUNT }
   const go = { GORAIS: s.RGERROR }
   const changed = {}, labels = {}
   async function edit(name, org, classes, source, edits) {
@@ -168,7 +167,16 @@ SRCSTMT:
   const text = { ST_MAKE: rtl.CB_STR + rtl.SR_MAKE, ST_BYTE: rtl.CB_STR + rtl.SR_BYT }
   for (const [name, nums] of [['IN', 1], ['IS', 0]]) {
     await edit(name, rtl.CB_IN, [con, go, text, ...(nums ? [{ F32DEC: rtl.CB_DEC + rtl.DV_DEC }] : [])],
-      'INNUMS EQU ' + nums + '\n' + (nums ? '' : 'F32DEC EQU 0\n') + marked, [['  call 5\n', '  call BkKey\n']])
+      'INNUMS EQU ' + nums + '\n' + (nums ? '' : 'F32DEC EQU 0\n') + marked, [
+      ['  call 5\n', '  call BkKey\n'],
+      // The line comes from the keys, as in the interpreter, and not from
+      // BDOS function 10.
+      ['  ld a,80        ; the longest line\n  ld (INBUF),a\n  ld de,INBUF\n  ld c,10        ; read a console line\n  call RT_BDS    ; ^C, with RST 1-5 back\n', '  call lnRead\n'],
+      // A line that is too long comes here from inside INASK, so the stack goes
+      // back first, or each such line in a row would keep some of it.
+      ["  call INASK     ; ask again\n  ld sp,(INSP)   ; the caller's stack\n", '  ld sp,(INSP)\n  call INASK\n'],
+      ['INQ:      DB ', read('src/compiler/lineread.asm') + '\nINQ:      DB '],
+    ])
     const at = labels[name]
     const word = (label, hook, more) => ({ at: at[label] + 1 - rtl.CB_IN, value: s[hook], ...more })
     lists[name] = changes([

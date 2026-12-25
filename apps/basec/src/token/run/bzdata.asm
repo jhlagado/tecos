@@ -820,8 +820,8 @@ INREDO:
   ld hl,INREDOM  ; REDO FROM START
   ld b,INREDON
   call RT_PRINT
-  call INASK     ; ask again
   ld sp,(INSP)   ; the caller's stack
+  call INASK     ; ask again
   ld hl,(INRET)  ; the first item
   push hl
 

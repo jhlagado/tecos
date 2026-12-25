@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 // These modules are added only when building the editor companion.
-export const extensions = ['breakrt.asm', 'bridge.asm', 'channels.asm', 'chinput.asm', 'filecomp.asm', 'fnbody.asm', 'keyrt.asm', 'watchgen.asm', 'watchrt.asm']
+export const extensions = ['breakrt.asm', 'bridge.asm', 'channels.asm', 'chinput.asm', 'filecomp.asm', 'fnbody.asm', 'keyrt.asm', 'lineread.asm', 'watchgen.asm', 'watchrt.asm']
 
 // Keep the receipt's bare compiler names and qualified runtime paths.
 export function compilerSource(name) {

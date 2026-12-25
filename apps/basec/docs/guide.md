@@ -54,11 +54,12 @@ console, break checks buffer up to eight ordinary characters for GET,
 INKEY$ and INPUT. When full, the buffer keeps the earliest eight.
 
 A compiled program stops the same way and prints the same `Break in`
-line, then returns to the shell. INPUT differs, since it uses Tecos line
-editing. There Ctrl-C works on an empty line only, returns to the shell
-without a message and does not see characters buffered from a serial
-console. While the program is writing a file, INPUT stops as it does in
-the interpreter.
+line, then returns to the shell.
+
+INPUT reads a line the same way in both. It accepts text, Backspace and
+Return and stops at Ctrl-C. Other control keys, Delete and escape
+sequences do nothing. A line longer than 80 characters gives
+`?REDO FROM START` and is asked for again.
 
 Use increasing BASIC line numbers and up to 255 bytes per line.
 The editor stores each line as tokens when the cursor leaves it, and
@@ -354,11 +355,10 @@ Save the score example as B:SCORES.BAS, compile it and type
 The compiled program includes the channel routines it needs. Programs
 without channel statements use the original runtime modules.
 
-While a compiled program has a disk writer open, console INPUT accepts
-text, Backspace and Return. Ctrl-C discards the pending write, prints
-`Break in` with the line and returns to the shell. Close the writer before INPUT for full Tecos
-line editing. Use an explicit CLOSE if an ON ERROR handler needs to
-catch a full disk. A failed final write at END terminates the program.
+Ctrl-C at an INPUT while a compiled program has a disk writer open
+discards the pending write, as it does anywhere else. Use an explicit
+CLOSE if an ON ERROR handler needs to catch a full disk. A failed final
+write at END terminates the program.
 
 ## Shell compilation
 

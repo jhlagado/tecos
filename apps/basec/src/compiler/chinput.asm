@@ -64,100 +64,23 @@ chLen:
   dec b
   ret
 
-; Read a line into the buffer at DE, as
-; BDOS function 10 does. That function
-; can warm boot on Ctrl-C and strand a
-; file being written, so then the keys
-; are read here. DE has the 80-byte
-; line's limit, count and text.
+; The INPUT module's line reader calls
+; this for each key. Without a channel
+; it is the console's next key, or 0, in
+; A. Else read the channel's whole line
+; into the buffer and return past the
+; line reader. The stack has two return
+; addresses in it, with the place of the
+; count between them.
 
 chLine:
-  ld hl,Writing
   ld a,(Route)
-  or (hl)
-  jp z,BSAFE
-  ex de,hl
-  inc hl         ; the count
+  or a
+  jp z,bkKey
+  pop de
+  pop hl         ; the count
+  pop de
   push hl
   inc hl         ; the text
   ld b,0
-  ld a,(Route)
-  or a
-  jr z,chKey
 %include "READLINE.ASM"
-
-; The console's keys, while a file is
-; written.
-
-chKey:
-  call chReadK
-chGot:
-  cp 13
-  jr z,chDone
-  cp 10
-  jr z,chDone
-  cp 8
-  jr z,chBack
-  cp 127
-  jr z,chBack
-  cp 27
-  jr z,chEsc
-  cp 9
-  jr z,chAdd
-  cp 32
-  jr c,chKey
-  cp 127
-  jr nc,chKey
-chAdd:
-  ld (hl),a
-  inc hl
-  inc b
-chShow:
-  call chEcho
-  ld a,b
-  cp 80
-  jr c,chKey
-chDone:
-  pop hl
-  ld (hl),b
-  ld a,13
-  jr chEcho
-chBack:
-  ld a,b
-  or a
-  jr z,chKey
-  dec hl
-  dec b
-  ld a,8
-  call chEcho
-  ld a,32
-  call chEcho
-  ld a,8
-  jr chShow
-chEsc:
-  call chReadK
-  cp '['
-  jr nz,chGot
-chSkip:
-  call chReadK
-  cp 64
-  jr c,chSkip
-  jr chKey
-chReadK:
-  push hl
-  push bc
-  call bkKey     ; Ctrl-C stops there
-  pop bc
-  pop hl
-  or a
-  jr z,chReadK
-  ret
-chEcho:
-  push hl
-  push bc
-  ld e,a
-  ld c,6
-  call BCALL
-  pop bc
-  pop hl
-  ret

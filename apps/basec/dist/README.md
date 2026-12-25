@@ -6,7 +6,7 @@ Install these three files together on the BASIC volume.
 | --- | ---: | --- |
 | [BASE.COM](BASE.COM) | 24,024 | Full-screen editor and interpreter |
 | [BASEC.COM](BASEC.COM) | 24,704 | Native compiler for Ctrl-B and the shell |
-| [BASEC.RTL](BASEC.RTL) | 15,616 | Runtime modules used during compilation |
+| [BASEC.RTL](BASEC.RTL) | 15,744 | Runtime modules used during compilation |
 
 Keep the filenames intact. The compiler looks for BASEC.RTL on the
 current drive and then the drive it launched from. The generated COM runs independently.

@@ -99,9 +99,9 @@ bkBack:
   pop hl
   ret
 
-; GET and INKEY$ call this for the next
-; key, or 0, in A. Ctrl-C stops the
-; program. Main registers change.
+; GET, INKEY$ and INPUT call this for
+; the next key, or 0, in A. Ctrl-C stops
+; the program. Main registers change.
 
 bkKey:
   ld hl,BkHeld
