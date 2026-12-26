@@ -136,9 +136,6 @@ export const MARKS = Object.fromEntries(Array.from({ length: 16 }, (_, n) => [St
 /** The number of the last marker M's console has printed since FROM: 0 if none. */
 export const marked = (m, from = 0) => Number((m.text(from).match(/^#(\d+)\r$/gm) ?? ["#0"]).at(-1).slice(1));
 
-/** What PUT n NAME writes: byte k of record r is r+k; with V, what PUT n NAME V writes: every byte V. */
-export const putBytes = (pages, v) => Uint8Array.from({ length: pages * 256 }, (_, i) => (v ?? (i >> 7) + (i & 127)) & 0xff);
-
 /** A two-volume container: A is G1M SYSTEM, B is G8M WORK, plus extras. */
 export function standardCard(extra = []) {
   return createContainer([

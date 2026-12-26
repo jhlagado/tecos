@@ -1,11 +1,4 @@
 {
-  "pins": {
-    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
-    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
-    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
-    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
-  },
-  "sourceManifestSha256": "166c7d791261410f8eb1926e8cb45449af9bc0d5b1aaa8d9bb2b854315a01968",
   "sourceHashes": {
     "src/runtime/f32/f037.asm": "21fdf84687e4e5664d7a80f8594caaf1ecd6e3a5f49b6a36ab75d6a92c4d0824",
     "src/runtime/f32/f039.asm": "35db3a65f889e4630a65e2078961027a249e4e501a1b31f307745e47113243f2",
@@ -64,7 +57,7 @@
             "overflow": 193
           },
           "sha256": "6b0a9c09fa3346aef38cf2ebfb3a31207ad7cab0169758c1aeb5bd46a9266062",
-          "fixtureSha256": "c39c166dd539780df098218843abc809da93b12a4b73090057f04a97991d4332"
+          "fixtureSha256": "35de13d4a680ce19ff1f7a11b4913c8f2ef6a4f55a0af382c83e95c21ac2b32c"
         },
         {
           "bases": {
@@ -78,7 +71,7 @@
             "overflow": 99
           },
           "sha256": "a7626d6d13414040e8e760f921d83db85a9e766fda8e5518caa81085b7706b76",
-          "fixtureSha256": "e073a1e715f5b1deaa958e61cf6744346887973e18721963810ed67d48bc9e78"
+          "fixtureSha256": "26d216b6b45985a24e353bd8f6ed7992f151f86fc0393b1514e58ae718742173"
         },
         {
           "bases": {
@@ -92,7 +85,7 @@
             "overflow": 69
           },
           "sha256": "f4adea5ef3dd3aa003d0d1a522116833bdef31ae961e5899a972e434127e3b9f",
-          "fixtureSha256": "67d9480f854242dea007e12972f620661125d2f5203ef142677ff78643059782"
+          "fixtureSha256": "78d0d7ccb010cd2dfe2682470628b53f04f3cf501c868c802b1635a4b2386adc"
         }
       ]
     },
@@ -136,7 +129,7 @@
             "overflow": 193
           },
           "sha256": "9250459b6c8140eabe653f0d95ea2984bcd253dcc18f0a37352332a9de5b0154",
-          "fixtureSha256": "553c3b1967742e32fb57b6254d9dc0bb89bb078d3f8a5296b5e8526aea4e0caa"
+          "fixtureSha256": "388ffd94f7873530cd7e740907db011f9acf5c605f4822b898b656985637eb3c"
         },
         {
           "bases": {
@@ -150,7 +143,7 @@
             "overflow": 99
           },
           "sha256": "0cb7a10292733fc3f9be95362a632d84381c2a081105ca0927b6b1cf5947527f",
-          "fixtureSha256": "23ac8dc9971864c2f2c56503ddcd3532f550b4bb62f14b1ccefa62c254543008"
+          "fixtureSha256": "2206d9c0f175447d707a9c14b48ab43491dbecd3ae0194610b66d5f8db9054d3"
         },
         {
           "bases": {
@@ -164,7 +157,7 @@
             "overflow": 69
           },
           "sha256": "985e5c9af42c6eda40a349bafef81f707a79a2d4eb9bcf07b3da4dfb7cdbe57c",
-          "fixtureSha256": "61534358834f882d45b75472e3675ff151cebef23ca977a13ca712d520620c6c"
+          "fixtureSha256": "c88f5c5b9c61118e91fc33f33c2d5f8f73b7166b8fd783d84e8fc1404d540ecf"
         }
       ]
     },
@@ -280,7 +273,7 @@
             "overflow": 193
           },
           "sha256": "954362c51a70f7df9f2c890e080f83b15539885aee0b9ea14b8cbf0c0364ab0b",
-          "fixtureSha256": "860c05a3cf63cf3e798e61ecd0b5066224faf5dcf4ce918992788700897bad7a"
+          "fixtureSha256": "962e943bfbac9893fbb7d27b7cb4c3bf2b09c6d30411ec2f0cb615edaa2c18f4"
         },
         {
           "bases": {
@@ -294,7 +287,7 @@
             "overflow": 99
           },
           "sha256": "1115484b1081b59fcd54ba628e6bd21ceb7314c6dc48971937ef504395c86fa4",
-          "fixtureSha256": "9f7dfca9f803ea43d6dee7ef4f385c00b5af9e3e758ea2317c979a910b079da8"
+          "fixtureSha256": "7252093600853b41a1830b1539f9b656b92033313a44d7b9bbeb49e239836cd1"
         },
         {
           "bases": {
@@ -308,7 +301,7 @@
             "overflow": 69
           },
           "sha256": "ea4ff41b4e711ea94398941bfa48cb5de4ba57f6c963b94eb3d6e345ef8d519e",
-          "fixtureSha256": "dfe142999e4207230410801ae767399a1470bde4fc0666725f054f1b029a4f1d"
+          "fixtureSha256": "1213b65defcf3809810bbf16251fb84911eeb6c99871ba136f6b0f359969fe5a"
         }
       ]
     },
@@ -383,7 +376,7 @@
             "overflow": 193
           },
           "sha256": "6961ee671b444cf11dbabd7a53ce567514c5ac538ff43c96d9e8be5bf9dacec7",
-          "fixtureSha256": "007baa2f2d19beb2de6f5e03d4e4842bede1d957cdcfcf04baaf866f4f9d5d35"
+          "fixtureSha256": "6a5d7450602ceaf0c3b3c4855a05efaeb048dfe919304e2a80327ea7388e33a5"
         },
         {
           "bases": {
@@ -397,7 +390,7 @@
             "overflow": 99
           },
           "sha256": "10dddf910568b46b90d2290bf0e3f915c116322d1cf02559fa0da42ce70b7e3c",
-          "fixtureSha256": "b56e6fbf01913e68bafb17e8d96a5a58cc1db506d69f77c3f30b18c122272ba5"
+          "fixtureSha256": "eacbf14b2ae5c7de6ff031dac4e5b62fe953e826c36d8acfb2536bac9140d0f9"
         },
         {
           "bases": {
@@ -411,7 +404,7 @@
             "overflow": 69
           },
           "sha256": "aad807d68be706f243b44a8fb632452c07d7011a3d09119479c8733fc885523b",
-          "fixtureSha256": "14b61c16a02548dd13bb1ca7146e207526122a9be32d6716558e14ea7f8da156"
+          "fixtureSha256": "f1ec610f200be4e2547787db6f2b56755c6c197a16c0dc9845a2f71638ab7a47"
         }
       ]
     }

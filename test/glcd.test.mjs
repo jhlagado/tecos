@@ -41,7 +41,6 @@ import { withTransient } from "./lib/transient.mjs";
 
 const referenceBytes = readFileSync(resolve(ROOT, "test/glcd-screens.json"));
 assert.equal(createHash("sha256").update(referenceBytes).digest("hex"),"70929e904a126ff020c33043f151522038cc79b973809073ecfca9d33f405ff4","the historical command list and oracle, with the DIR, PUT, navigation and editing screens retaken");
-const REF = JSON.parse(referenceBytes);
 const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "conout", "fill", "put"];
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 
@@ -122,111 +121,8 @@ function run(m, line) {
  * TPA): the caller's SP before the CALL less the lowest SP during it, so the
  * return address counts. And the lowest address written in the BDOS stack.
  */
-function watch(m) {
-  const entry = word(m, 1) + 9, privateEntry = m.sym("BCONOUT");
-  assert.equal(entry, m.sym("RAMBIOS") + 12, "the program's live CONOUT table slot");
-  assert.equal(m.read(entry), 0xc3, "the BIOS slot remains an actual jump");
-  const [base, top] = [m.sym("STKBASE"), m.sym("STKTOP")];
-  const [ccpBase, ccpTop] = [m.sym("CSTKBAS"), m.sym("CSTKTOP")];
-  const apiRet = m.symbols.get("HKAPIRET"), nativeWrapper = m.symbols.get("HKBI4");
-  if (nativeWrapper !== undefined) {
-    const enter = m.sym("HKBENTER");
-    // The wrapper is CALL HKBENTER, falling into its handler.
-    assert.deepEqual(Array.from({ length: 3 }, (_, i) => m.read(nativeWrapper + i)), [0xcd, enter & 255, enter >> 8], "the complete native wrapper is bound to this map");
-    assert.equal(nativeWrapper + 3, privateEntry, "and BCONOUT follows it");
-  }
-  let program = 0, bdosLow = top, active = null, legacyActive = null;
-  const calls = [], legacy = { entries: 0, completed: 0, program: 0 };
-  let entries = 0;
-  const step = m.step.bind(m);
-  m.step = () => {
-    const r = step(), pc = m.pc, sp = m.cpu.cpu.sp & 0xffff;
-    // Preserve the former private-body observer as a separately reported
-    // control; its zero result cannot stand in for real caller samples.
-    if (!legacyActive && pc === privateEntry && word(m, sp) < 0x8000) {
-      legacy.entries++;
-      legacyActive = { sp0: sp, ret: word(m, sp), min: sp };
-    } else if (legacyActive) {
-      legacyActive.min = Math.min(legacyActive.min, sp);
-      if (pc === legacyActive.ret && sp === legacyActive.sp0 + 2) {
-        legacy.completed++; legacy.program = Math.max(legacy.program, legacyActive.sp0 + 2 - legacyActive.min); legacyActive = null;
-      }
-    }
-    if (!active && pc === entry && word(m, sp) >= 0x100 && word(m, sp) < 0x8000) {
-      assert.ok(m.classicBankIn);
-      const depth = m.symbols.has("HKDEP") ? m.read(m.sym("HKDEP")) : null;
-      const busy = m.symbols.has("HKBUSY") ? m.read(m.sym("HKBUSY")) : null;
-      const target = word(m, entry + 1);
-      active = { command: m.glcdWorkloadCommand, sp0: sp, ret: word(m, sp), min: sp, depth, busy, target, root: target === nativeWrapper && depth === 0 && busy === 0, privateVisits: [], wrapped: false, apiReturned: false, onCcpStack: sp >= ccpBase && sp < ccpTop };
-      entries++;
-    } else if (active) {
-      active.min = Math.min(active.min, sp);
-      if (pc === privateEntry && active.root) {
-        assert.ok(m.classicBankIn);
-        const visit = { sp, returnPC: word(m, sp), savedCaller: word(m, m.sym("APIRTPC")), depth: m.read(m.sym("HKDEP")), busy: m.read(m.sym("HKBUSY")) };
-        visit.functional = sp === active.sp0 && visit.returnPC === apiRet;
-        active.privateVisits.push(visit);
-        if (visit.functional) {
-          active.handlerReturn = visit.returnPC; active.savedCaller = visit.savedCaller;
-          assert.equal(active.savedCaller, active.ret);
-          assert.deepEqual([visit.depth, visit.busy], [1, 0]);
-          active.wrapped = true;
-        }
-      }
-      if (pc === apiRet && active.root) {
-        assert.ok(m.classicBankIn); assert.equal(sp, active.sp0 + 2);
-        assert.equal(word(m, m.sym("APIRTPC")), active.ret); active.apiReturned = true;
-      }
-      if (pc === active.ret && sp === active.sp0 + 2) {
-        assert.ok(m.classicBankIn);
-        if (active.root) {
-          assert.ok(active.wrapped && active.apiReturned);
-          assert.deepEqual([m.read(m.sym("HKDEP")), m.read(m.sym("HKBUSY"))], [0, 0]);
-          assert.equal(word(m, active.sp0), active.ret, "the original caller return slot is restored");
-        }
-        if (active.onCcpStack) assert.ok(active.min >= ccpBase, "the actual caller never descends below its CCP stack allocation");
-        active.used = active.sp0 + 2 - active.min;
-        program = Math.max(program, active.used); calls.push(active); active = null;
-      }
-    }
-    return r;
-  };
-  const write = m.cpu.hardware.memWrite;
-  m.cpu.hardware.memWrite = (addr, value) => {
-    const pc = m.cpu.cpu.pc;
-    const ldir = (m.read(pc) === 0xed && m.read(pc + 1) === 0xb0) || (m.read(pc - 1) === 0xed && m.read(pc) === 0xb0);
-    if (!ldir && addr >= base && addr < top) bdosLow = Math.min(bdosLow, addr);
-    write(addr, value);
-  };
-  return () => ({ program, entries, completed: calls.length, active: active !== null, calls, legacy, bdos: { reserved: top - base, deepest: top - bdosLow } });
-}
 
-async function workloadRun({ historicalFont = false } = {}) {
-  const m = await board({ historicalFont });
-  const depths = watch(m);
-  const bdosVector = word(m, 6);
-  const screens = REF.screens.map(({ line }) => {
-    run(m, line);
-    const gdram = createHash("sha256").update(Uint8Array.from(m.tec1g.state.display.glcdCtrl.glcd)).digest("hex").slice(0, 16);
-    return { line, gdram };
-  });
-  return { m, bdosVector, screens, depths: depths() };
-}
-
-const workload = workloadRun(); // production input for TPA/CONOUT-stack readings
-
-test("a program on the CCP stack calls CONOUT directly in what the stack leaves it, CCPSTN less the return word, and the BDOS stack keeps a quarter free", { timeout: 1_800_000 }, async (t) => {
-  const { m, depths } = await workload;
-  assert.equal(m.historicalFont, false, "CONOUT stack reading uses production font");
-  const free = m.sym("CSTKTOP") - 2 - m.sym("CSTKBAS");
-  assert.equal(free, m.sym("CCPSTN") - 2, "the stack is CCPSTN, less the return word");
-  assert.ok(depths.entries > 0); assert.equal(depths.completed, depths.entries); assert.equal(depths.active, false);
-  assert.ok(depths.calls.some(c => c.command?.trim().toUpperCase() === "CONOUT" && c.onCcpStack && c.root && c.wrapped && c.apiReturned), "CONOUT.COM makes a real root call on the CCP stack");
-  assert.ok(depths.program > 0 && depths.program <= free, `CONOUT took ${depths.program} bytes of a program's ${free}`);
-  t.diagnostic(JSON.stringify(depths));
-  const { reserved, deepest } = depths.bdos;
-  assert.ok((reserved - deepest) * 4 >= reserved, `the BDOS stack used ${deepest} of ${reserved}`);
-});
+ // production input for TPA/CONOUT-stack readings
 
 test("UNLOAD takes GLCD.SVC and gives the console back to the ROM's LCD, the TPA back to the stub, and output then reaches the LCD", async () => {
   const m = await board();

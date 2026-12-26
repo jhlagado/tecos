@@ -1,10 +1,4 @@
 {
-  "pins": {
-    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
-    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
-    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
-    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
-  },
   "sourceHashes": {
     "src/runtime/f32/f32floor.asm": "2834c61041b66a921030b414004d4f6a04c1001ea2caaa1a5ce4eb79f224ef5d",
     "src/runtime/f32/floorent.asm": "70b4139ee3c95b2947bca43a3f9d44202f651450a0057aa90477818f786c23d5",
@@ -53,7 +47,7 @@
           "quantity": 179
         },
         "sha256": "0afe541f65a23993b4f81b89136d6001b4cd63dca5487e9539b2b694743cb4e6",
-        "fixtureSha256": "5d3894df59b70dbdccf9a3cae18a73632320d60287b43fdd81e0df6a36ecc6e7"
+        "fixtureSha256": "0b582c2741b449b5ecf5b2a8f83b74f6ccf8e33b5eaf242c66c123100ba765b8"
       },
       {
         "bases": {
@@ -61,7 +55,7 @@
           "quantity": 83
         },
         "sha256": "88e9937d3db4362bc75fcd1f5ac12db5b1ac03e94e06b968fb71aa6949d0ff26",
-        "fixtureSha256": "89f05dd21250c45a4882237ec0e11fec1f5859945de3c270cbcffa3a795a523e"
+        "fixtureSha256": "fa807639abd1724c52c25523d47f47a2809561b3b16a6abecc4d59b4a61d9a46"
       },
       {
         "bases": {
@@ -69,7 +63,7 @@
           "quantity": 53
         },
         "sha256": "560eaf34849c1e6189f7b20d834c1e0c0395558cc19f5d935313a458743449f4",
-        "fixtureSha256": "490621163f3fb7bb2071d21a2b5ffdd8af810f418d952d06fafd88540e0e171e"
+        "fixtureSha256": "970a4c8a03c138756f7bdb05d8a9557389b8fd57e7f8d7f5d8b93b045ae72892"
       }
     ]
   },

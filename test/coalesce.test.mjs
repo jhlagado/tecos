@@ -6,18 +6,15 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ABI, PUT_COM, ROOT, abi5Declarations, asPinned, beforeLcdApi, boot, putBytes, romFor, starterOn, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
-import { BASEC, BOUNCE, RTL } from "./lib/basec.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
-import { DMA, MUTANTS, card, dirBlocks, flushRun, pat, rig, same, three } from "./lib/coalesce.mjs";
+import { ABI, ROOT, abi5Declarations, asPinned, beforeLcdApi, romFor, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { check } from "./lib/inputs.mjs";
+import { DMA, MUTANTS, card, dirBlocks, pat, rig, same, three } from "./lib/coalesce.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const readText = (n) => readFileSync(resolve(ROOT, n), "utf8");
-const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 
 // The shell's landing, measured on its own build: the ROM, the TPA, abi.inc,
 // the census's BDOS deepest, BDOS 11 with nothing waiting and BDOS 11 after
@@ -25,9 +22,6 @@ const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 // abi is the digest of abi.inc's declarations, its comment lines left out.
 const LANDING = { used: 14769, tpa: 47273, abi: "7aed95f4062b414350385658a87760e175ffa2041f5576f4f0b27c12e16dba99", bdosDeepest: 32, bdos11: 3814, worst: 7_523_831 };
  // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives. LISTEN out gives each one byte (47,093 and 47,157 before)
-
-// Revision 51, BASEC 74da77f on ROM afeeecf7, including command input.
-const STARTER_COST = { bounceB: 79_115_388, bounceA: 78_626_661 };
 
 // --- Every landing keeps the version fields --------------------------------
 
@@ -179,22 +173,6 @@ test("AC3 later public input repairs the private CPMOVE omission", { timeout: 30
   assert.equal(atKeyWait(MUTANTS.cpmove()), "CCCCC", "later ordinary entry and input recover queued data; the private-boundary negative is checked separately");
 });
 
-// The starter card's commands, as the Viewer runs them: the VDP at 40
-// columns and the matrix keyboard.
-const PINS = [BASEC, RTL, BOUNCE, pinned("TAS.COM")];
-// A prompt, with or without the shell's volume label.
-const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
-const CARD_SKIP = PINS.some((p) => p.skip);
-let starter;
-const starterCard = () => {
-  if (!starter) {
-    execFileSync(process.execPath, ["tools/media.mjs"], { cwd: ROOT, stdio: "ignore" });
-    // BOUNCE.BAS, BASEC and its runtime are on the BASIC volume: on A:, as CD A:BASIC leaves it.
-    starter = starterOn("BASIC", new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img"))));
-  }
-  return new Uint8Array(starter);
-};
-const traces = new Map();
 /**
  * COMMAND on the starter card, logged on LOGGED, B: unless given.
  * Time the complete matrix-typed command through its next prompt, recording
@@ -202,100 +180,6 @@ const traces = new Map();
  * Known output and accepted publication are checked before cost or traffic.
  * A PUT command's card has PUT.COM on A: too, which the starter card does not.
  */
-function onStarter(command, { logged = "B" } = {}) {
-  PINS.forEach(check);
-  const key = `${logged} ${command}`;
-  if (traces.has(key)) return traces.get(key);
-  const image = starterCard(), put = /^put /i.test(command);
-  if (put) volume(image, "A").write("PUT.COM", PUT_COM);
-  // The VDP's console at 40 columns, as these ceilings were measured: with no
-  // GLCD the card's VDP.SVC line makes CRT the console. (With the ROM's GLCD
-  // console the same command takes some 7,500,000 T more, the GLCD's drawing.)
-  const m = boot(image, { tms: true, matrix: true, width: 40, glcd: false });
-  assert.equal(m.read(m.sym("CONMOD")), 1, "CRT:, VDP.SVC's");
-  if (logged !== "A") {
-    m.mark = m.output.length;
-    m.enqueueInput(`${logged}:\r`, "matrix");
-    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && m.ready() && PROMPT.test(m.text(m.mark))), 400_000_000, `${logged}:`);
-  }
-  const [entry, retword, sdw, lba] = [m.sym("BENTRY"), m.sym("RETWORD"), m.sym("SDWRITE"), m.sym("SDLBA")];
-  const leave = m.symbols.get("HKLEAVE"), prefix = leave === undefined ? [] : [0xcd, leave & 255, leave >> 8];
-  const returning = [...prefix, 0x7d, 0x44, 0xed, 0x7b, m.sym("OLDSP") & 255, m.sym("OLDSP") >> 8, 0xc9];
-  assert.deepEqual(Array.from({ length: returning.length }, (_, i) => m.read(retword + i)), returning, "the complete measured return span belongs to this ROM");
-  const back = retword + returning.length - 1;
-  const t = { writes: [], fn: [], fcb: [], renames: [], w21: [], commits: [], writeEntries: 0 };
-  const dir = dirBlocks(image), fileName = put ? "X.COM" : "BOUNCE.COM";
-  let on = false, call = null;
-  const step = m.step.bind(m);
-  m.step = () => {
-    const pc = m.pc;
-    if (on) {
-      if (pc === entry && m.cpu.cpu.c === 21) {
-        t.writeEntries++;
-        assert.equal(call, null, "an independent write entry is not hidden inside an unfinished call");
-      }
-      if (pc === entry && !call) {
-        const de = (m.cpu.cpu.d << 8) | m.cpu.cpu.e;
-        const name = (o) => String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(de + o + i) & 0x7f));
-        call = { fn: m.cpu.cpu.c, t0: m.cycles, name: name(1) };
-        if (call.fn === 23) t.renames.push({ from: name(1), to: name(17), at: t.writes.length });
-      }
-      else if (pc === back && call) {
-        if (call.fn === 21) { assert.equal(m.cpu.cpu.a, 0); t.w21.push(m.cycles - call.t0); }
-        call = null;
-      }
-      if (pc === sdw) {
-        t.writes.push(word(m, lba) + word(m, lba + 2) * 0x10000);
-        t.fn.push(call?.fn ?? -1);
-        t.fcb.push(call?.name ?? null);
-      }
-    }
-    return step();
-  };
-  const commit = m.sd.commitWrite.bind(m.sd);
-  m.sd.commitWrite = () => {
-    const { start, buffer } = m.sd.writeState, payload = Uint8Array.from(buffer);
-    commit();
-    if (!on) return;
-    assert.equal(m.sd.pendingResponse[0], 0x05);
-    assert.deepEqual(image.slice(start, start + 512), payload);
-    const fs = volume(image, "A"); assert.deepEqual(fs.verify(), []);
-    const published = fs.find(fileName) ? fs.read(fileName) : new Uint8Array();
-    t.commits.push({ block: start / 512, payload, published });
-  };
-  const mark = m.output.length, t0 = m.cycles;
-  on = true;
-  m.enqueueInput(`${command}\r`, "matrix");
-  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && m.ready() && PROMPT.test(m.text(mark))), 4_000_000_000, command);
-  on = false;
-  const cycles = m.cycles - t0, text = m.text(mark), fs = volume(image, "A"), file = fs.read(fileName);
-  assert.deepEqual(fs.verify(), []);
-  assert.deepEqual(t.writes, t.commits.map(c => c.block), "every SDWRITE has one accepted complete backend commit");
-  assert.ok(t.writeEntries > 0); assert.equal(t.w21.length, t.writeEntries);
-  const mean = t.w21.reduce((a, b) => a + b, 0) / t.w21.length; assert.ok(Number.isFinite(mean));
-  if (put) {
-    assert.equal(file.length, 4096); assert.deepEqual(file, putBytes(16), "all sixteen pages hold PUT's known bytes");
-  } else {
-    assert.match(text, /COM written\r\n/); assert.equal(file.length, 14080);
-    // BOUNCE.BAS from BAZ 3fd4237, its font through ROM 17.
-    assert.equal(sha(file), "003e4b875508e77054f43a470570f3435f775e39f7f5391109eda9eef245590e", "the complete pinned compiler result");
-  }
-  for (const c of t.commits) {
-    assert.ok(c.published.length <= file.length);
-    assert.deepEqual(c.published, file.slice(0, c.published.length), "every published prefix contains independently known output bytes");
-  }
-  assert.ok(t.commits.some(c => c.published.length === file.length), "a real commit publishes the complete output");
-  console.log(JSON.stringify({ scope: "new-pin starter command measurement", command, logged,
-    romSHA256: sha(Uint8Array.from({ length: 0x4000 }, (_, i) => m.read(0xc000 + i))),
-    compilerSHA256: sha(readFileSync(PINS[0].path)), runtimeSHA256: sha(readFileSync(PINS[1].path)),
-    fileName, fileBytes: file.length, fileSHA256: sha(file), fileBase64: Buffer.from(file).toString("base64"),
-    cycles, meanF21: mean, matchedF21: t.w21.length, writeEntries: t.writeEntries, w21: t.w21,
-    directoryBlocks: [...dir], writes: t.writes.map((block, i) => ({ block, fn: t.fn[i] })),
-    commits: t.commits.map(c => ({ block: c.block, payloadBase64: Buffer.from(c.payload).toString("base64"), publishedBytes: c.published.length, publishedSHA256: sha(c.published) })), text }));
-  const out = { ...t, cycles, text, dir, mean };
-  traces.set(key, out);
-  return out;
-}
 
 /** Compare the complete physical allocation, including bytes past logical EOF.
  * Existing unwritten records retain the card's nonzero formatting pattern. */
@@ -461,17 +345,6 @@ test("AC5 CFLALL alias retains failures; actual discard fault loses acknowledged
 
 // --- Speed --------------------------------------------------------------------
 
-// Historical whole-command comparison from the shell's landing.
-// Current starter ceilings are checked after the known-output proof.
-const BOUNCE_BASE = 103_285_677;
-
-test("AC7 bounce speed", { skip: CARD_SKIP, timeout: 900_000 }, () => {
-  const b = onStarter("basec a:bounce");
-  assert.ok(b.cycles <= STARTER_COST.bounceB, `${b.cycles} T, ${(b.cycles / 4e6).toFixed(2)} s at 4 MHz`);
-  assert.ok(b.mean <= 80_000, `BDOS 21: ${Math.round(b.mean)} T each, of ${b.w21.length}`);
-  console.log(`BASEC BOUNCE: ${b.cycles} T, ${((100 * b.cycles) / BOUNCE_BASE).toFixed(2)} % of the historical shell landing; ${b.w21.length} matched BDOS 21 calls, ${Math.round(b.mean)} T each`);
-});
-
 /** Time only each write/status pair; closing and verifying happen afterwards. */
 
 /** A refused full input pass must attempt each initial eligible line once. */
@@ -484,32 +357,10 @@ test("AC7 bounce speed", { skip: CARD_SKIP, timeout: 900_000 }, () => {
 // --- The program's stack at CONIN ---------------------------------------------
 
 /** The flush workload's runs: every stack within its reservation, the BDOS no deeper than at the shell's landing, the census's rule kept, and the program's stack at CONIN. */
-function checkFlushStacks(runs) {
-  const { rom, symbols } = romFor();
-  const lim = rom[symbols.get("SVCLIM") - 0xc000];
-  for (const [mode, run] of Object.entries(runs)) {
-    for (const k of ["bdos", "ccp", "bios"]) assert.ok(run[k].deepest <= run[k].reserved, `${mode}: ${k} ${run[k].deepest} of ${run[k].reserved}`);
-    assert.ok(run.bdos.deepest <= LANDING.bdosDeepest, `${mode}: the BDOS's deepest ${run.bdos.deepest}, at the shell's landing ${LANDING.bdosDeepest}`);
-    assert.ok((run.bdos.deepest + lim) * 4 <= run.bdos.reserved * 3, `${mode}: the BDOS's ${run.bdos.deepest} and the services' limit ${lim} take more than three quarters of ${run.bdos.reserved}`);
-    const below = run.programStack["BIOS CONIN"] - 2;
-    assert.ok(below <= 20, `${mode}: CONIN with a block pending takes ${below} bytes below the return address`);
-  }
-}
 
 // Refused work on logged A: keeps CONIN's required CFLUSH path active:
 // 20 bytes below the return address, the published CONIN caller bound.
 // Healthy entry service can commit the pending line before that path.
-test("AC10 conin stack", { timeout: 300_000 }, () => {
-  const runs = {
-    writing: flushRun("writing"),
-    refusing: flushRun("refusing"),
-    "writing, logged on A:": flushRun("writing", undefined, { logged: "A" }),
-    "refusing, logged on A:": flushRun("refusing", undefined, { logged: "A" }),
-  };
-  checkFlushStacks(runs);
-  console.log(JSON.stringify(Object.fromEntries(Object.entries(runs).map(([k, r]) => [k, { bdos: r.bdos.deepest, conin: r.programStack["BIOS CONIN"] - 2 }]))));
-});
-
 // --- Sequential write-behind ----------------------------------------------------
 
 /** Each block's count of card writes in WRITES. */

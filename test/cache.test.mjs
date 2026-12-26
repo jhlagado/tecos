@@ -23,6 +23,7 @@ const COM = (await assembleProgram(resolve(ROOT, "programs/shell.asm"))).symbols
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const pattern = (n, f) => Uint8Array.from({ length: n }, (_, i) => f(i) & 0xff);
 
+
 // The cards whose machines start() logs on B:, so that WORK is written behind.
 const ON_B = new WeakSet();
 const loggedOnB = (image) => (ON_B.add(image), image);
@@ -370,6 +371,40 @@ test("function 48 commits healthy data, reports refused full drains, and retains
 // out of order: its first card block, its last, those between in turn, then
 // the last again. Each geometry, written through and written behind.
 const recordOf = (r) => Uint8Array.from({ length: 128 }, (_, k) => (r * 131 + k * 7 + 1) & 0xff);
+for (const [geometry, wb] of [["G1M", true], ["G8M", true]])
+  test(`random writes out of order into a new ${geometry} allocation block, ${wb ? "written behind" : "written through"}, keep every record, from the BDOS and on the card (KE-AR7)`, () => {
+    const image = createContainer([
+      { geometry: "G1M", label: "SYSTEM", mount: "A" },
+      { geometry, label: "WORK", mount: "B" },
+    ]);
+    const r = rig(image);
+    const m = r.m;
+    if (wb) {
+      logOn(m, "B");
+      r.commandNormalization = finishBarePrompt(m);
+    }
+    const n = geometry === "G1M" ? 4 : 8; // card blocks of 4 records an allocation block
+    const order = [0, 4 * (n - 1), ...Array.from({ length: n - 2 }, (_, i) => 4 * (i + 1)), 4 * (n - 1) + 1];
+    const rr = (rec) => [rec & 0xff, rec >> 8, 0].forEach((v, i) => m.write(0x5c + 33 + i, v));
+    r.fcb(2, "RAND    DAT");
+    assert.equal(r.bdos(22), 0, "made");
+    for (const rec of order) {
+      recordOf(rec).forEach((v, k) => m.write(0x80 + k, v));
+      rr(rec);
+      assert.equal(r.bdos(34), 0, `record ${rec} written`);
+    }
+    assert.notEqual(r.bdos(16), 255, "closed");
+    r.fcb(2, "RAND    DAT");
+    assert.notEqual(r.bdos(15), 255, "opened");
+    for (const rec of order) {
+      rr(rec);
+      assert.equal(r.bdos(33), 0, `record ${rec} read`);
+      assert.deepEqual(Uint8Array.from({ length: 128 }, (_, k) => m.read(0x80 + k)), recordOf(rec), `record ${rec}, from the BDOS`);
+    }
+    r.warm();
+    const card = volume(image, "B").read("RAND.DAT");
+    for (const rec of order) assert.deepEqual(card.subarray(rec * 128, rec * 128 + 128), recordOf(rec), `record ${rec}, on the card`);
+  });
 
 // KE-AR8: a directory write on the volume written behind whose data lines
 // fail leaves those lines dirty and drops only its own, so a close retried

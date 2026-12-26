@@ -19,6 +19,6 @@ export const logicSourceHashes=read=>Object.fromEntries(logicSources.map(p=>[p,s
 
 export function verifyLogicSources(manifest,read){
  assert.deepEqual(Object.keys(manifest.sourceHashes).sort(),[...logicSources].sort(),'the logic manifest names every contributing source');
- for(const p of logicSources)assert.equal(sha(read(p)),manifest.sourceHashes[p],'test/logic-binding.json is current for '+p+': run tools/prepare-logic-binding.mjs');
+ for(const p of logicSources)assert.equal(sha(read(p)),manifest.sourceHashes[p],'test/logic-binding.json is current for '+p+': run tools/prepare.mjs');
  return {sources:logicSources.length};
 }

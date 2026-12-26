@@ -1,10 +1,4 @@
 {
-  "pins": {
-    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
-    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
-    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
-    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
-  },
   "sourceHashes": {
     "src/runtime/f32/f32cmp.asm": "56783ee1a419c7210906f0f46c92c1bf95fa08aea19208d488d5ebd119c84a39",
     "src/runtime/f32/f32int.asm": "7247adb3ea8986be13eaab2498c34474907304559bcbdd5a4882df401e91f9f8",
@@ -28,9 +22,9 @@
     "src/generated/runtime.inc": "612df1921b084fd57afaea4e3ed1d7d76b0bf2c84d99dd8ba55da307ff0151c8",
     "src/generated/goto.inc": "fbec2225468d6d1ac47b261864276c06d3571578d2682d82bdd8c806ce447dcc",
     "src/generated/control.inc": "763d5c957d1674a7de9b01bfe75d5162f02266ec0a5e296c2cc40f335d6cc916",
-    "test/arithmetic-binding.json": "7dfe12da8a940fe3670b5182257182fadd801c21a89442bbd12503b19c6f860d",
-    "test/floor-binding.json": "806f7cf9173930a3003cb5b370ae54758cc6c0d77bde14d4337da9938ece5658",
-    "test/numeric-binding.json": "adee1bea03154cc6611d9373316a66315165aaf9b529b65ca90f2ad9d8f8b59b"
+    "test/arithmetic-binding.json": "e310e450ed6eea7f4ae23b1768a8552adbe6fb82acdd035ad0293746e44467c4",
+    "test/floor-binding.json": "3f4129a4a2e8bf115a2a1b732c1f912302a036d148111f64961d282f89230668",
+    "test/numeric-binding.json": "8b3e07170d5dff65d6a8294ef2336bb212af785beee35f1e099dee45588b5237"
   },
   "canonicalBindings": {
     "cmp": 8192,

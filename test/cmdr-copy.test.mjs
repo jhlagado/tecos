@@ -17,8 +17,9 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { hit, KEY, bytes, cardWrites, failReads, launch, measure, press, queueKey, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/cmdr.mjs";
+import { hit, KEY, bytes, cardWrites, failReads, launch, measure, press, queueKey, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/cmdr.mjs";
 
 const F5 = KEY.COPY;
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
@@ -60,6 +61,7 @@ const copy = (m) => measure(m, () => f5(m));
 
 /** The Replace question for NAME on B:. */
 const replace = (name) => [`Replace ${name}`.padEnd(20), "on   B:WORK".padEnd(20), "".padEnd(20), "Y yes  N no  A all".padEnd(20)];
+const OLD = data(256, 9);
 
 /** Panel N's marked files, from its 64-byte map. */
 function marks(m, n) {
@@ -102,6 +104,11 @@ function intact(image) {
 }
 
 /** Reset M, run to the prompt and start TC again. */
+function reboot(m) {
+  m.reset();
+  m.runUntil(() => m.ready(), 400_000_000, "the prompt after a reset");
+  launch(m);
+}
 
 test("C refuses the same volume, a scratch name, a read-only volume and a changed source with nothing written", () => {
   const cases = [
@@ -191,6 +198,36 @@ test("C stops on a refused source read, and the other panel keeps its marks and 
   intact(image);
 });
 
+test("C rejects a mismatched final byte before publishing a copy", () => {
+  const image = card(), m = tcMachine(image);
+  launch(m);
+  press(m, KEY.DOWN);
+  press(m, KEY.DOWN);
+  press(m, KEY.SPACE); // BIN.DAT marked, cursor elsewhere
+  const step = m.step.bind(m), same = tcSym("SAME");
+  let records = 0;
+  // Fault in the comparison input, after BDOS has returned the data.
+  m.step = () => {
+    const cpu = m.cpu.cpu;
+    if (m.pc === same && cpu.b === 128 && cpu.d === 0 && cpu.e === 128 && ++records === 3)
+      m.write(0xff, m.read(0xff) ^ 1);
+    return step();
+  };
+  const t = copy(m);
+  m.step = step;
+  assert.equal(records, 3);
+  assert.equal(t.bdos[23], undefined);
+  assert.equal(rows(m)[3], note("Bad copy"));
+  assert.equal(rows(m)[2], "Left  B:BIN.$$$".padEnd(20));
+  assert.deepEqual(marks(m, 0), [2]);
+  quit(m);
+  reboot(m);
+  intact(image);
+  assert.equal(filesOf(image)["BIN.DAT"], undefined);
+  assert.ok(filesOf(image)["BIN.$$$"].equals(Buffer.from(SOURCE["BIN.DAT"])));
+  quit(m);
+});
+
 test("C replacing a file with a later entry read-only keeps the whole copy under its scratch name and says Split name", () => {
   const image = card({ files: { "KEEP.DAT": KEEP, "BIG.DAT": data(200 * 128, 9) } });
   const v = volume(image, "B"), { entries } = v.find("BIG.DAT");
@@ -211,4 +248,61 @@ test("C replacing a file with a later entry read-only keeps the whole copy under
 });
 
 /** C then Y on BIN.DAT over an old B:BIN.DAT with block writes refused from the Nth, and the writes before the delete and the rename. */
+function replaced(n) {
+  const image = card({ files: { "KEEP.DAT": KEEP, "BIN.DAT": OLD } });
+  const m = tcMachine(image);
+  launch(m);
+  press(m, KEY.DOWN);
+  press(m, KEY.DOWN); // BIN.DAT
+  f5(m);
+  assert.deepEqual(rows(m), replace("BIN.DAT"));
+  const bdos = m.read(6) | (m.read(7) << 8);
+  const w = cardWrites(m, n);
+  const step = m.step.bind(m);
+  const stage = {};
+  m.step = () => {
+    if (m.pc === bdos && (m.cpu.cpu.c === 19 || m.cpu.cpu.c === 23)) stage[m.cpu.cpu.c] ??= w.blocks.length;
+    return step();
+  };
+  op(m, KEY.YES);
+  m.step = step;
+  return { image, m, w, stage, r: rows(m) };
+}
+
+test("C replacing a file with block writes refused from each write leaves the old file or a whole copy, never neither", () => {
+  const name = "BIN.DAT", scratch = "BIN.$$$", fresh = Buffer.from(SOURCE[name]), old = Buffer.from(OLD);
+  /** What B: holds for NAME: the old file, the new one under its name or the whole scratch copy. */
+  const has = (image) => {
+    let b;
+    try {
+      b = filesOf(image);
+    } catch {
+      return [];
+    }
+    return [b[name]?.equals(old) && "old", b[name]?.equals(fresh) && "new", b[scratch]?.equals(fresh) && "scratch"].filter(Boolean);
+  };
+  const clean = replaced(Infinity);
+  assert.equal(clean.r[3], note("Copied"));
+  const dir = dirBlocks(clean.image, "B");
+  console.log(`TC cost replace of BIN.DAT block writes: ${clean.w.blocks.map((blk) => (dir.has(blk) ? "D" : "d")).join("")}, the delete from ${clean.stage[19]}, the rename from ${clean.stage[23]}`);
+  assert.ok(clean.stage[19] < clean.stage[23] && clean.stage[23] < clean.w.blocks.length, "the delete and the rename each write");
+  const outcomes = [];
+  for (let n = 0; n < clean.w.blocks.length; n += 1) {
+    const { image, m, w, r } = replaced(n);
+    assert.notEqual(r[3], note("Copied"), `refused from write ${n}`);
+    const at = has(image);
+    assert.ok(at.length > 0, `refused from ${n}: the old file or a whole copy on the card`);
+    if (n <= clean.stage[19]) assert.ok(at.includes("old"), `refused from ${n}: the old file until its delete is written`);
+    w.heal();
+    quit(m); // the warm boot retries what the card refused
+    m.reset();
+    m.runUntil(() => m.ready(), 400_000_000, "the prompt after a reset");
+    const after = has(image);
+    assert.ok(after.length > 0, `refused from ${n}: the old file or a whole copy after a reset`);
+    intact(image);
+    outcomes.push(`${n}:${r[3].trim()}|${r[2].trim()}|${at.join("+")}>${after.join("+")}`);
+  }
+  console.log(`TC cost replace of BIN.DAT refusal outcomes: ${outcomes.join(", ")}`);
+  assert.ok(outcomes.some((o) => !o.split("|")[2].split(">")[1].includes("old")), "a refusal after the old file went");
+});
 

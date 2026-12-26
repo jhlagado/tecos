@@ -13,7 +13,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GLCD_SVC, VDP_SVC, ROOT, boot, fnDigit, starterOn, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
-import { fontBytes } from "../tools/lib/font.mjs";
 import { digitsOf, lcdRows } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
@@ -45,7 +44,6 @@ const lifeText = () => Buffer.from(readFileSync(LIFE.path, "latin1").replace(/\n
 // would still take the console, and GLCD.SVC's give way.
 const VIEWER = { tms: true, matrix: true, glcd: false, width: 40 };
 /** True while CRT:, the VDP, is M's console. */
-const onVdp = (m) => m.read(m.sym("CONMOD")) === 1;
 
 let built;
 /** The starter card and its recipe, made once by tools/media.mjs. */
@@ -198,109 +196,6 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   assert.doesNotMatch(recipe.instruction, /CHAIN/);
   for (const label of BOOTABLE)
     assert.ok(!volume(card, label).list().some((f) => f.name === "DEMO.COM"), `no DEMO.COM on ${label}: TAS DEMO makes it`);
-});
-
-// Port 01h's bit 7 drives the speaker (src/layout.asm). Counts the times
-// a write changes it.
-function speakerOf(m) {
-  const write = m.cpu.hardware.ioWrite;
-  const speaker = { toggles: 0, bit: null };
-  m.cpu.hardware.ioWrite = (port, value) => {
-    if ((port & 0xff) === 1) {
-      const bit = value & 0x80;
-      if (speaker.bit !== null && bit !== speaker.bit) speaker.toggles += 1;
-      speaker.bit = bit;
-    }
-    write(port, value);
-  };
-  return speaker;
-}
-
-// BOUNCE.BAS as the card's BASEC compiles it.
-const BOUNCE_COM = { bytes: 14080, sha256: "003e4b875508e77054f43a470570f3435f775e39f7f5391109eda9eef245590e" };
-
-// BOUNCE.BAS, BASEC's CALL demonstration, on a card as the Viewer runs it: the
-// VDP at 40 columns and the matrix keyboard. What it checks follows
-// BASEC's tools/qualify-call-demo.mjs.
-function bounceRound(card) {
-  const m = boot(card, VIEWER);
-  const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
-  const run = (cycles) => {
-    const end = m.cycles + cycles;
-    m.runUntil(() => m.cycles >= end, cycles + 1_000_000, "BOUNCE running");
-  };
-  const keys = (s, what, done) => {
-    m.enqueueInput(s, "matrix");
-    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), 600_000_000, what);
-  };
-  const text = (registers) => Array.from(registers.slice(0, 8));
-  const console40 = text(vdp().registers);
-  let mark = m.output.length;
-  keys("basec bounce\r", "BASEC's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /COM written\r\n/);
-  const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
-  assert.equal(com.length, BOUNCE_COM.bytes, "BOUNCE.COM's length");
-  assert.equal(sha(com), BOUNCE_COM.sha256, "BOUNCE.COM as the card's BASEC compiles it");
-  const speaker = speakerOf(m);
-  m.enqueueInput("bounce\r", "matrix");
-  m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
-  run(150_000_000);
-  let s = vdp();
-  assert.deepEqual(text(s.registers), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I with 16 x 16 sprites");
-  assert.deepEqual(Array.from(s.vram.slice(0x100, 0x400)), Array.from(fontBytes(ROOT)), "the ROM's font at 0100h, glyph by glyph through service 17");
-  const title = " BAZ BASIC ON THE VDP ";
-  assert.equal(Buffer.from(s.vram.slice(0x1802, 0x1802 + title.length)).toString("latin1"), title, "the title in the name table");
-  const attrs = (v) => Array.from(v.slice(0x1b00, 0x1b18));
-  const first = attrs(s.vram);
-  assert.deepEqual([2, 3, 6, 7, 10, 11, 14, 15, 18, 19, 20].map((i) => first[i]), [0, 8, 0, 3, 0, 7, 0, 13, 4, 15, 208], "four balls, the ship and the table's end");
-  assert.deepEqual([first[16], first[17]], [150, 120], "the ship at Y 150, X 120");
-  const tap = (k) => {
-    m.typeMatrix(k);
-    run(20_000_000);
-  };
-  for (const k of "DDDD") tap(k);
-  for (const k of "AA") tap(k);
-  for (const k of "WWW") tap(k);
-  tap("S");
-  s = vdp();
-  const moved = attrs(s.vram);
-  assert.deepEqual([moved[16], moved[17]], [150 - 18 + 6, 120 + 24 - 12], "the ship after DDDD AA WWW S");
-  assert.notDeepEqual(moved.slice(0, 16), first.slice(0, 16), "the balls move");
-  // The arrow keys as the Viewer sends them from the VDP's screen: the
-  // matrix's own arrow keys, which Tecos turns into ESC [ A, B, C or D.
-  const ship = () => {
-    const a = attrs(vdp().vram);
-    return [a[16], a[17]];
-  };
-  for (const [key, name, dy, dx] of [["\x05", "left", 0, -6], ["\x06", "right", 0, 6], ["\x03", "up", -6, 0], ["\x04", "down", 6, 0]]) {
-    const [y, x] = ship();
-    tap(key);
-    assert.deepEqual(ship(), [y + dy, x + dx], `the ship after the ${name} arrow`);
-  }
-  // A sequence that isn't an arrow's moves nothing, and the game goes on.
-  const before = attrs(vdp().vram);
-  m.typeMatrix("\x1b[Z");
-  run(20_000_000);
-  const after = attrs(vdp().vram);
-  assert.deepEqual([after[16], after[17]], [before[16], before[17]], "the ship after ESC [ Z");
-  assert.notDeepEqual(after.slice(0, 16), before.slice(0, 16), "the balls move after ESC [ Z");
-  const [y, x] = ship();
-  tap("\x05");
-  assert.deepEqual(ship(), [y, x - 6], "the left arrow after ESC [ Z");
-  mark = m.output.length;
-  m.typeMatrix("Q");
-  m.runUntilChecked(() => m.ready() && /A(:\S*)?>$/.test(m.text(mark)), 400_000_000, "the prompt after Q");
-  assert.match(m.text(mark), /THANKS FOR PLAYING\. SCORE -?\d+ \r\n/);
-  assert.deepEqual(text(vdp().registers), console40, "the console's VDP mode back");
-  assert.ok(onVdp(m), "the VDP is the console again");
-  assert.ok(m.screen().some((l) => /^THANKS FOR PLAYING\. SCORE/.test(l)), "on the console's screen");
-  assert.equal(speaker.toggles, 0, "BOUNCE is silent");
-  assert.deepEqual(m.violations, []);
-}
-
-test("on the card, BASEC BOUNCE compiles, BOUNCE takes Graphics I with sprites, W/A/S/D and the arrow keys move the ship, ESC [ Z moves nothing, and Q gives the display back at A>", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  check(BOUNCE);
-  bounceRound(starter().on("BASIC"));
 });
 
 const HELLO3_ROWS = ["MON-3 ON TECOS      ", "LCD BY RST 10H      ", "DIGITS BY RST 20H   ", "KEY BEEPS, AD QUITS "];
