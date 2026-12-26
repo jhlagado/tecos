@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -98,21 +98,44 @@ export async function tasAssembler() {
   }
   assert.equal(hash.digest('hex'), 'd49287b51d474e5825d68ed4c766cd63632c9da68cded2641e881de00960219c', 'TAS Z80 runtime pin mismatch');
   const { assemble } = await import(pathToFileURL(runner).href);
+  // The test files assemble the same few programs again and again. With
+  // TECOS_TAS_CACHE set, TAS's output is kept by its whole input: the pinned
+  // TAS.COM and every staged file's name and bytes. A build never sets it.
+  const cache = process.env.TECOS_TAS_CACHE ? join(root, 'build/tas-cache') : null;
+  const kept = (staged, input) => {
+    if (!cache) return null;
+    const key = createHash('sha256').update(com).update(input);
+    for (const row of staged.values()) key.update('\0' + row.name + '\0' + row.bytes.length + '\0').update(row.bytes);
+    return join(cache, key.digest('hex'));
+  };
   // flat: a program whose own ORG sets its addresses, such as the RAM
   // diagnostics at 4000h. Its image starts at the first ORG (`origin`).
   return async ({ root, entry, origin, phase, target, rom = false, flat = false }) => {
     const { staged, source } = stage(root, entry, origin, rom, flat);
+    const input = staged.get(entry).name;
+    const decode = (dbg, raw) => rom ? tasImage(dbg, raw, staged, tasPin, source, entry, origin) : decodeImage(dbg, raw, origin);
+    const file = kept(staged, input);
+    if (file && existsSync(file)) {
+      const both = readFileSync(file), n = both.readUInt32LE(0);
+      return decode(Buffer.from(both.subarray(4, 4 + n)), Buffer.from(both.subarray(4 + n)));
+    }
     const dir = mkdtempSync(join(tmpdir(), 'tecos-tas-'));
     try {
       for (const row of staged.values()) writeFileSync(join(dir, row.name), row.bytes);
       const executable = join(dir, 'TAS.COM');
       writeFileSync(executable, com);
-      const input = staged.get(entry).name;
       const result = await assemble({ dir, root: input, out: input.replace(/\.ASM$/, '.BIN'), com: executable });
       assert.equal(result.code, 0, result.console);
       assert.ok(result.bytes && result.dbg, 'TAS did not produce both ROM and debug output');
       const dbg = Buffer.from(result.dbg), raw = Buffer.from(result.bytes);
-      const output = rom ? tasImage(dbg, raw, staged, tasPin, source, entry, origin) : decodeImage(dbg, raw, origin);
+      const output = decode(dbg, raw);
+      if (file) {
+        const size = Buffer.alloc(4);
+        size.writeUInt32LE(dbg.length);
+        mkdirSync(cache, { recursive: true });
+        writeFileSync(`${file}.${process.pid}`, Buffer.concat([size, dbg, raw]));
+        renameSync(`${file}.${process.pid}`, file); // whole or absent for the other test files
+      }
       traceRom({ backend: "tas", phase, target, origin, root, runner: runnerPin, tstates: result.tstates });
       return output;
     } finally {

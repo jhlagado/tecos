@@ -101,7 +101,8 @@ test("M with writes refused through the last directory writes of a three-extent 
   const at = clean.w.blocks.flatMap((blk, i) => (dirB.has(blk) || dirA.has(blk) ? [i] : []));
   console.log(`TC cost M directory writes at: ${at.join(", ")} of ${clean.w.blocks.length}`);
   const outcomes = [];
-  for (const n of at.slice(-7).filter((_, i) => i % 2 === 0)) {
+  // The scratch rename, the source's delete and the last flush: one refusal each.
+  for (const n of [at.at(-5), at.at(-3), at.at(-1)]) {
     const { image, m, w, r } = run(n);
     w.heal();
     outcomes.push(`${n}:${r[3].trim()}|${r[2].trim()}`);

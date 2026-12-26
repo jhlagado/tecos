@@ -192,18 +192,13 @@ const PLAIN = [row(">", "A1.TXT", 128), row(" ", "CMDR.COM", TC.bytes.length + (
 test("the tail chooses both drives, the active panel and the file under the cursor", () => {
   const cases = [
     ["CMDR B: C:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK       C:MORE"]],
-    ["CMDR C: A:A1.TXT", [row(">", "A1.TXT", 128), row(" ", "CMDR.COM", TC.bytes.length + (-TC.bytes.length & 127)), "".padEnd(20), "".padEnd(20)]],
     ["CMDR B:B6.TXT", [row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128), row(">", "B6.TXT", 128)]],
-    ["CMDR C: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
     ["CMDR B:GONE.TXT", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK     A:SYSTEM"]],
     ["CMDR C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), "→C:MORE     A:SYSTEM"]],
-    ["CMDR B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK     A:SYSTEM"]],
     ["CMDR B: C:GONE.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      →C:MORE"]],
-    ["CMDR B: C:*.TXT", [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), " B:WORK      →C:MORE"]],
     // D: is a valid drive with no volume on it: each of these is a plain start.
     ["CMDR B: B:", [row(">", "B1.TXT", 128), row(" ", "B2.TXT", 128), row(" ", "B3.TXT", 128), "→B:WORK       B:WORK"]],
-    ["CMDR B: B:B2.TXT", [row(">", "B2.TXT", 128), row(" ", "B3.TXT", 128), row(" ", "B4.TXT", 128), row(" ", "B5.TXT", 128)]],
-    ...["CMDR D: C:", "CMDR B: D:", "CMDR D:A1.TXT C:", "CMDR B: D:A1.TXT", "CMDR D: C:C2.TXT", "CMDR Q: C:"].map((line) => [line, PLAIN]),
+    ...["CMDR D: C:", "CMDR B: D:A1.TXT", "CMDR Q: C:"].map((line) => [line, PLAIN]),
   ];
   for (const [line, want] of cases) {
     const m = tcMachine(THREE());

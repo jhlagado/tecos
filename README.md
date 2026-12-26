@@ -71,7 +71,7 @@ npm run build    # main ROM, map and census
 npm run diag     # board diagnostics for MON3: DIAG.HEX and DIAG.BIN
 npm run media    # ROM, programs, recipe and starter card in dist/
 npm run web      # the browser page in web/dist/
-npm test         # host and emulator tests, five minutes at most
+npm test         # host and emulator tests, five minutes at most (about three on a quiet machine)
 ```
 
 The host is pinned to the KS42 runner and its locked Z80 runtime. Setup

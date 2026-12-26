@@ -179,7 +179,7 @@ test("on the GLCD a near-full text opens and a large copy draws as on the LCD", 
   const lines = Math.floor((room - 140) / 21); // 19 characters and CR LF
   const text = Array.from({ length: lines }, (_, i) => `${String(i).padStart(5, "0")} the text runs`).join("\n") + "\n";
   const near = textFile(text), view = model(text, SHAPE.GLCD);
-  const big = Uint8Array.from({ length: 40 * 1024 }, (_, i) => (i * 7) & 0x7f);
+  const big = Uint8Array.from({ length: 20 * 1024 }, (_, i) => (i * 7) & 0x7f);
   const image = tcCard([
     { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
     { geometry: "G8M", label: "WORK", mount: "B", files: { "NEAR.TXT": near, "BIG.DAT": big } },

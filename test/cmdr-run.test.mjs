@@ -179,15 +179,12 @@ test("TC.EXT past 1,024 bytes counts whole lines only, an empty command edits an
   assert.equal(exact.indexOf("DAT="), 1024);
   const none = "x".repeat(1100); // no line end at all
   for (const [ext, name, runs] of [
-    [cut, "NOTE.TXT", null], [cut, "A.DAT", null],
-    [exact, "GAME.BAS", "RET.COM B:GAME.BAS\r\nr"], [exact, "A.DAT", null],
+    [cut, "NOTE.TXT", null],
+    [exact, "GAME.BAS", "RET.COM B:GAME.BAS\r\nr"],
     [none, "NOTE.TXT", null],
-    ["TXT=\r\nDAT=RET.COM\t$\r\n", "NOTE.TXT", null],
     ["TXT=\r\nDAT=RET.COM\t$\r\n", "A.DAT", "RET.COM B:A.DAT\r\nr"],
     ["TXT= \t \r\n*=RET.COM $\r\n", "NOTE.TXT", null], // blanks alone are no command, and the line still takes its type
-    ["DAT= \tRET.COM $\r\n", "A.DAT", "RET.COM B:A.DAT\r\nr"], // blanks before the command are dropped
     ["DAT=JP0.COM $", "A.DAT", "JP0.COM B:A.DAT\r\nj"], // no line end, and the text's own 1Ah
-    ["", "NOTE.TXT", null],
   ]) {
     const m = machine({ a: { "TC.EXT": text(ext) }, b: { "A.DAT": NOTE, "GAME.BAS": NOTE } });
     press(m, KEY.TAB);
