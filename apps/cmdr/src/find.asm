@@ -232,7 +232,7 @@ findIn:
   ld hl,FndInp+1
   ld a,(FndInp)
   call fldTx
-  call fldOut
+  call entRow
   call rest      ; hide terminal cursor
   call key
   cp ESC
@@ -262,10 +262,10 @@ findIn:
 ; Each ends as a Help row does.
 
 RepTx:    DB    "Replace wit",'h'+80h
-FindNav:  DB    "Match       "
+FindNav:  DB    "Match   "
 BackKey:  DB    "Esc Bac"
   DB 'k'+80h
-RepNav:   DB    "Enter Replac",'e'+80h
+RepNav:   DB    "Enter Replace Esc N",'o'+80h
 NoMatch:  DB    "No matc",'h'+80h
-NoMore:   DB    "No more matche",'s'+80h
+NoMore:   DB    "No more hit",'s'+80h
 RepDone:  DB    "Replace",'d'+80h

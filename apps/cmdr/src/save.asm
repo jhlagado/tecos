@@ -53,13 +53,7 @@ svDo:
 
 .on:
   call user
-  ld hl,NewRec
-  ld a,(NewOn)
-  or a
-  jr nz,.name    ; a new file's
-  call curEnt    ; HL: the listing
-
-.name:
+  call editName
   ld de,Nm
   rst name11
   ld (Ent),hl    ; its end record

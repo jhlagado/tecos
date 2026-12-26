@@ -70,7 +70,9 @@ for (const w of [40, 80]) {
     assert.equal(shot(m)[0], "hello", "the text from the first column");
     assert.ok(shot(m).slice(1).every((l) => l === ""), "nothing else on the screen");
     press(m, KEY.ESC, undefined, waiting);
-    type(m, "y", 2_000_000_000);
+    type(m, "y");
+    assert.deepEqual(dialogue(m), ["NEW.TXT", "", "Esc Back", "Enter Save N Discard"]);
+    type(m, "\r", 2_000_000_000);
     check(m, "saved");
     lists(m, "saved");
     assert.equal(names(m, 1)[m.read(tcSym("PAN1") + tcSym("PCUR"))], "NEW.TXT", "the cursor on it");

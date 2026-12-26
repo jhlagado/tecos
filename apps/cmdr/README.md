@@ -38,7 +38,7 @@ returns to the prompt. Use SHELL there.
 CMDR.COM is on every A: volume of the starter card. Type `CMDR` at the prompt.
 The one file holds the browser and the quick editor. Commander needs
 a Tecos ROM of ABI 6.12 or later. On an older ROM it prints
-`CMDR needs Tecos ABI 6.12` and returns to the prompt.
+`CMDR: need ABI 6.12` and returns to the prompt.
 
 `CMDR B: C:` opens B: on the left and C: on the right, and `CMDR B: B:`
 opens B: on both. A file name on either one, as in `CMDR B: C:NOTE.TXT`,
@@ -93,8 +93,12 @@ On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in
 the browser, viewer and editor. In Help, `^` means Ctrl. Help and
 the volume list use the full height of the display. Up and Down scroll
 through longer lists. Escape or F1 closes Help. Questions and entry
-fields appear in the centre of a clear screen. On GLCD and VDP a line
-above and below marks the dialogue. Enter confirms and Escape cancels.
+fields use a four-row dialogue. The VDP shows a centred box. The GLCD
+has room for lines above and below it. On the LCD it fills the display.
+Enter confirms and Escape cancels. The last row shows the main choices.
+N skips a replacement or discards edits only where shown. A accepts all
+remaining replacements. The status line reports results. During a text
+search the match stays visible while you choose what to do.
 
 On the LCD the volume line clears on the next key. That key still works.
 On the other displays it stays on the top row.
@@ -233,7 +237,7 @@ delete. Escape cancels. Deletion has no undo. File operations can lose attribute
 
 ## Quick edits
 
-F3 and F4 load the whole text into memory. On starter 108 the limit
+F3 and F4 load the whole text into memory. On starter 109 the limit
 is 17,115 bytes on the GLCD, 17,371 on the VDP and 18,193 on the LCD.
 Resident programs can reduce that space. The directory shows the size
 rounded up to a whole 128-byte record. If the text will not fit,

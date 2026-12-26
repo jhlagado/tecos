@@ -82,6 +82,7 @@ fldOut:
 scrOut:
   ld (XLim),a
   call modal
+  neg            ; negative: add sides
   ld (OutCol),a
   ld c,4
   ld hl,Scr
@@ -94,7 +95,7 @@ scrOut:
 ; tRows uses to translate each row.
 
   push bc
-  ld hl,RowBuf+20
+  ld hl,RowBuf+21
   ld b,120
 
 .rule:
@@ -102,13 +103,13 @@ scrOut:
   inc hl
   djnz .rule
   ld hl,Scr
-  ld de,RowBuf+40
+  ld de,RowBuf+41
   ld c,80
   ldir
   pop bc
   dec b
   ld c,6
-  ld hl,RowBuf+20
+  ld hl,RowBuf+21
   jr tRows
 
 ; C rows of 20 bytes from HL to the
@@ -197,6 +198,17 @@ tRows:
   ld e,a         ; row D, column E
   ld hl,RowBuf
   ld bc,20*256+TN_ROW
+  or a
+  jp p,.send
+  cpl            ; centred column - 1
+  ld e,a
+  dec hl
+  ld a,'|'
+  ld (hl),a
+  ld (RowBuf+20),a
+  ld b,22
+
+.send:
   call TEC_SVC   ; the cursor after it
   pop hl
   pop bc

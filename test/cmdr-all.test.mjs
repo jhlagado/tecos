@@ -1,6 +1,6 @@
 // The answer A to the Replace question: yes for the file in it and for every
 // later clash of the same copy or move. A read-only file is still refused, N
-// and Y answer for one file, a key still interrupts, and the next operation
+// and Enter answer for one file, a key still interrupts, and the next operation
 // asks again. A delete takes no A. Keys typed before the question are dropped.
 // Emulator evidence.
 

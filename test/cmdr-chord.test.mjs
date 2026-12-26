@@ -91,7 +91,7 @@ each("Ctrl+F4 offers the cursor's name and Shift+F4 an empty field, to edit a li
   assert.ok(inEditor(m));
   type(m, "HELLO");
   plain(m, KEY.ESC);
-  type(m, "y", 2_000_000_000);
+  type(m, "\r", 2_000_000_000);
   assert.equal(note(m), "Saved");
   assert.equal(state(m, 1).cursor, "B2.TXT");
   assert.equal(filesOf(image, "B")["B2.TXT"].toString("latin1", 0, 6), "HELLO\x1a");
@@ -104,7 +104,8 @@ each("F2 keeps its filled field after a Shift chord, and with no file Ctrl+F4's 
   assert.equal(dialogue(m)[1], "to   A.TXT_");
   plain(m, KEY.ESC);
   press(m, KEY.DEL[0], KEY.DEL[1], waiting);
-  assert.equal(dialogue(m)[3], "Enter yes  Esc no");
+  type(m, "yn");
+  assert.equal(dialogue(m)[3], "Enter yes  Esc no", "letters cannot answer delete");
   plain(m, KEY.ESC);
   assert.deepEqual(names(m, 1), ["A.TXT"]);
   op(m, KEY.DEL);
@@ -281,7 +282,7 @@ each("Ctrl+F6 and Shift+F6 move the cursor's file to the other panel under the n
   ask(m, CTRL, KEY.MOVE);
   rub(m, 5, "old.txt");
   op(m, "\r");
-  type(m, "y", 2_000_000_000);
+  type(m, "\r", 2_000_000_000);
   assert.equal(note(m), "Moved");
   assert.deepEqual(state(m, 1).marks, ["A.TXT", "C.TXT"]);
   const { "B.TXT": b, "D.TXT": d, ...rest } = filesOf(before, "B");
@@ -379,7 +380,7 @@ each("plain F5, F6 and F8, and a chord's copy that goes ahead, end the chance to
   to(m, "A.TXT");
   ends("plain F5, then Escape", () => { op(m, KEY.COPY); assert.equal(pend(), 0, "at its prompt"); plain(m, KEY.ESC); });
   ends("plain F6", () => op(m, KEY.MOVE));
-  ends("F8, then N", () => { op(m, KEY.DEL); type(m, "n"); });
+  ends("F8, then Escape", () => { op(m, KEY.DEL); plain(m, KEY.ESC); });
   ends("Ctrl+F5 to E.TXT", () => { ask(m, CTRL, KEY.COPY); rub(m, 5, "e.txt"); op(m, "\r"); });
   assert.equal(note(m), "Copied");
   assert.deepEqual(filesOf(image, "B")["E.TXT"], same(TEXT["A.TXT"]));

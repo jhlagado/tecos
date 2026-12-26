@@ -88,39 +88,32 @@ ask:
 
 ; Row 1 names IX's volume and row 3 the
 ; keys. IX: the active panel after.
-; Enter or Y confirms. N or Esc: CY
-; with the key in A. A is Y but for a
-; delete, and sets (All).
+; Delete and remount only accept
+; Enter or Escape. Replacement adds
+; N to skip and A for the whole batch.
 
 yesNo:
   ld de,Scr+20
   call volTag
   call act
-  ld hl,EntTx
-  ld de,Scr+60
-  call text
+  ld a,(Op)
+  cp 2
+  jp z,askKey
+  call entRow
 
 .key:
-  call shwKey
+  call getKey
   call upper
   cp CR
   ret z
-  cp 'Y'
-  ret z          ; NC
-  cp 'A'
-  jr nz,.not
-  ld a,(Op)
-  sub 2
-  jr z,.key      ; not for a delete
-  ld (All),a
-  or a           ; NC
-  ret
-
-.not:
   cp ESC
   jr z,.no
   cp 'N'
+  jr z,.no
+  cp 'A'
   jr nz,.key
+  ld (All),a
+  ret            ; NC from cp
 
 .no:
   scf
@@ -139,7 +132,7 @@ verb:
 
 ; DNm is on the other panel's volume:
 ; ask before replacing it, or not after
-; an A. NC for Y or A. CY: A is NSKIP
+; an A. NC for Enter or A. CY: A is NSKIP
 ; for N, which keeps the file and goes
 ; on, NCANC for Escape. Keys typed
 ; before the question are dropped.

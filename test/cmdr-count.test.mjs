@@ -71,7 +71,7 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
     key(KEY.SPACE);
     shows(m, "A:SYSTEM (2)", "B:WORK", "two to delete");
     hit(m, KEY.DEL);
-    type(m, "y", 4_000_000_000);
+    type(m, "\r", 4_000_000_000);
     key(KEY.LEFT);
     shows(m, "A:SYSTEM", "B:WORK", "deleted");
 

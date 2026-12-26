@@ -71,7 +71,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     key(m, KEY.TAB);
     info(m, [vols[1], vols[0], line("FULL.DAT", "2000K"), "Too big"], "from B:");
     hit(m, KEY.DEL);
-    press(m, "y", undefined, waiting, 4_000_000_000);
+    press(m, KEY.ENTER, undefined, waiting, 4_000_000_000);
     key(m, KEY.UP);
     info(m, [line("Free B:", sizeTx(free(m, "B"))), vols[0], "", ""], "no files");
 

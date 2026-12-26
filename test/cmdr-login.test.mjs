@@ -193,7 +193,7 @@ const PATHS = {
   "F5 on one volume": [browser("CMDR B: B:", at("BIG.DAT", KEY.COPY)), enter],
   "F6": [browser("CMDR", at("NEW.DAT")), press1(...KEY.MOVE)],
   "F2": [browser("CMDR B: B:", at("BIG.DAT", KEY.RENAME)), enter],
-  "F8": [browser("CMDR B: B:", at("BIG.DAT", KEY.DEL)), (m) => press(m, "y", undefined, waiting, 4_000_000_000)],
+  "F8": [browser("CMDR B: B:", at("BIG.DAT", KEY.DEL)), (m) => press(m, KEY.ENTER, undefined, waiting, 4_000_000_000)],
   "F4": [browser("CMDR", at("RUN.TXT")), press1(...KEY.EDIT)],
   "Shift+F4, a new file's first save": [browser("CMDR B: B:", (m) => (shiftF4(m), type(m, "N.TXT"), key(m, KEY.ENTER), type(m, "z"))), (m) => ctrl(m, "s", 8_000_000_000)],
   "Enter, for TC.EXT": [browser("CMDR", at("RUN.TXT")), enter],

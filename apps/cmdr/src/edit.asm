@@ -292,6 +292,16 @@ save:
   ld hl,SameMsg
   jp setMsg
 
+; The save prompt and the writer
+; refer to the same directory name.
+
+editName:
+  ld hl,NewRec
+  ld a,(NewOn)
+  or a
+  ret nz
+  jp curEnt
+
 ; Escape clears an active selection
 ; first. A second Escape can leave.
 
@@ -301,7 +311,7 @@ quit:
   ret nz         ; the selection only
 
 ; Unchanged text returns immediately.
-; Enter or Y saves, N discards
+; Enter saves, N discards
 ; and Escape resumes editing.
 
 askSave:
@@ -309,12 +319,14 @@ askSave:
   or a
   jr z,edDone    ; OSSAME
   call curHide
-  ld hl,EdAsk
-  call title
+  call editName
+  call clrScr
+  call nameAt
   ld hl,BackKey
-  ld de,Scr+60
+  ld de,Scr+40
   call text
-  call lcdOut
+  ld hl,EdAsk
+  call footer
   call rest      ; hide terminal cursor
 
 .key:
@@ -328,8 +340,6 @@ askSave:
   call upper     ; keep punctuation
   ld b,OSEDIT
   cp CR
-  jr z,.out
-  cp 'Y'
   jr z,.out
   dec b          ; OSCANC
   cp 'N'

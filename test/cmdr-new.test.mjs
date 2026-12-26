@@ -66,10 +66,10 @@ function named(m, name) {
   return measure(m, () => key(m, KEY.ENTER));
 }
 
-/** Escape, then Y to save, with room for the save. */
+/** Escape, then Enter to save, with room for the save. */
 const exitSave = (m) => measure(m, () => {
   key(m, KEY.ESC);
-  type(m, "y", 2_000_000_000);
+  type(m, "\r", 2_000_000_000);
 });
 
 test("a full directory and a full disk keep the text in the editor and leave no NEW.$$$", () => {

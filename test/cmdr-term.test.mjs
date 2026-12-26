@@ -67,7 +67,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       } else {
         const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
         const pick = label.startsWith("the volume picker") && !label.endsWith(" 2");
-        if (!text || label === "Find" || label === "the pattern") {
+        if (!text || label === "Find" || label === "the pattern" || label === "leaving the editor 0") {
           const box = dialogue(term, pick);
           assert.deepEqual(box.slice(0, 4), want, label);
           if (pick) assert.ok(box.slice(4).every(l => !l));

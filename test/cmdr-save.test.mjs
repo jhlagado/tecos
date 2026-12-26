@@ -76,7 +76,7 @@ const key = (m, k, mod) => press(m, k, mod, waiting);
 /** Confirm the exit prompt, with room for a long save. */
 const exitSave = (m) => measure(m, () => {
   key(m, KEY.ESC);
-  type(m, "y", 2_000_000_000);
+  type(m, "\r", 2_000_000_000);
 });
 
 /** B:'s files on the host, each name with its bytes. */

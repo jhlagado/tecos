@@ -197,7 +197,7 @@ LcdSave   EQU   Stack
 ; The terminal's row on its way, in
 ; LcdSave, which only the LCD uses.
 
-RowBuf    EQU   LcdSave
+RowBuf    EQU   LcdSave+1
 CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
 Keys      EQU   Scr+80

@@ -179,7 +179,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     press(m, KEY.DEL[0], KEY.DEL[1], waiting);
     check("the delete question", true);
     assert.match(left()[0], /^Delete/, "the question");
-    press(m, "n", undefined, waiting);
+    press(m, KEY.ESC, undefined, waiting);
     check("the question answered no");
     key("Down after the question", KEY.DOWN);
     press(m, KEY.DRIVE[0], KEY.DRIVE[1], waiting);

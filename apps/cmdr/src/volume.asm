@@ -369,12 +369,14 @@ confirm:
   call text      ; with
   ld hl,Desc+16
   rst name11
-  ld hl,EntTx
-  ld de,Scr+61
-  call text
+
+; Shared by remount and delete.
+
+askKey:
+  call entRow
 
 .key:
-  call shwKey
+  call getKey
   cp CR
   ret z          ; NC
   cp ESC

@@ -151,7 +151,8 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   fkey(m, KEY.EDIT);
   type(m, "zap\r");
   key(m, KEY.ESC);
-  assert.equal(rows(m)[0], pad("Enter Save N Discard"));
+  assert.equal(rows(m)[0], pad("STARTUP.CMD"));
+  assert.equal(rows(m)[3], pad("Enter Save N Discard"));
   type(m, "n");
   assert.equal(rows(m)[3], note("Cancelled"));
   assert.equal(digest(m), before, "a cancelled edit writes nothing");
@@ -250,11 +251,11 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     assert.deepEqual(rows(m), ["alpha", "beta!ma", "", "Not saved: text kept"].map(pad));
     assert.deepEqual(cursor(m), { on: true, row: 2, col: 0 }, "the cursor where it was");
     key(m, KEY.ESC);
-    assert.equal(rows(m)[0], pad("Enter Save N Discard"));
+    assert.equal(rows(m)[3], pad("Enter Save N Discard"));
     type(m, "-");
-    assert.equal(rows(m)[3], pad("Esc Back"), "minus cannot confirm a save");
+    assert.equal(rows(m)[2], pad("Esc Back"), "minus cannot confirm a save");
     key(m, KEY.UP);
-    assert.equal(rows(m)[0], pad("Enter Save N Discard"), "navigation cannot answer the prompt");
+    assert.equal(rows(m)[3], pad("Enter Save N Discard"), "navigation cannot answer the prompt");
     key(m, KEY.ESC);
     assert.deepEqual([rows(m)[3], cursor(m).row], [blank, 2], "Escape resumes editing at the same place");
     m.write(tcSym("INITRO"), 0);
@@ -290,6 +291,7 @@ test("Ctrl-F finds literal text and steps both ways in the viewer", () => {
   const at = () => word(m, edSym("GAP")) - TEXT;
   ctrl(m, "f");
   assert.equal(rows(m)[0], pad("Find"));
+  assert.equal(rows(m)[3], pad("Enter yes  Esc no"));
   type(m, "cat");
   assert.equal(rows(m)[1], pad("cat_"));
   key(m, KEY.ENTER);
@@ -317,8 +319,11 @@ test("Ctrl-R replaces only the chosen match and Ctrl-S saves the edit in place",
   press(m, KEY.TAB);
   fkey(m, KEY.EDIT);
   const original = digest(m);
-  type(m, "\x12cat\rpiglet\r");
-  assert.equal(rows(m)[3], pad("Enter Replace"));
+  type(m, "\x12cat\r");
+  assert.equal(rows(m)[0], pad("Replace with"));
+  assert.equal(rows(m)[3], pad("Enter yes  Esc no"));
+  type(m, "piglet\r");
+  assert.equal(rows(m)[3], pad("Enter Replace Esc No"));
   key(m, KEY.DOWN);
   key(m, KEY.ENTER);
   key(m, KEY.ESC);
@@ -345,7 +350,7 @@ test("every printable character is inserted as itself and none acts as a command
     assert.ok(inEditor(m), `the editor after ${JSON.stringify(ch)}`);
   }
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "\r");
   assert.equal(rows(m)[3], note("Saved"));
   const saved = filesOf(m.sdImage, "B")["A.TXT"].toString("latin1");
   assert.equal(saved.slice(0, saved.indexOf("\x1a")), `${all}x\r\n`);

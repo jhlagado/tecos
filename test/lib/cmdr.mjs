@@ -42,7 +42,7 @@ export const edSym = (name) => tcSym(name.toUpperCase() === "CONIN" ? "EDCONIN" 
 // Matrix keys, numbered row * 8 + bit as Tecos numbers them.
 export const KEY = {
   SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6,
-  TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, ONE: 0x14, YES: "y",
+  TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, ONE: 0x14,
   RENAME: [0x15, 2], VIEW: [0x16, 2], EDIT: [0x17, 2], COPY: [0x18, 2],
   MOVE: [0x19, 2], DRIVE: [0x1a, 2], DEL: [0x1b, 2], INFO: [0x1c, 2], QUIT: [0x13, 2],
 };
@@ -520,12 +520,21 @@ export function dialogue(m, list = false) {
   const lines = screen(m);
   const left = lines.length === 4 ? 0 : Math.floor((m.read(tcSym("SIZE")) - 20) / 2);
   const top = list ? 0 : (lines.length - 4) / 2;
+  const sides = !list && left > 0;
+  const content = [];
   for (const [r, line] of lines.entries()) {
-    if (!list && (r === top - 1 || r === top + 4)) assert.equal(line, " ".repeat(left) + "-".repeat(20), "dialogue border");
-    else if (r < top || r >= lines.length - top) assert.equal(line, "", "outside dialogue row " + r);
-    else assert.equal(line.slice(0, left).trim() + line.slice(left + 20), "", "beside dialogue row " + r);
+    const rule = !list && (r === top - 1 || r === top + 4);
+    if (!rule && (r < top || r >= lines.length - top)) {
+      assert.equal(line, "", "outside dialogue row " + r);
+      continue;
+    }
+    const body = line.slice(left, left + 20).trimEnd();
+    if (sides) assert.equal(line, " ".repeat(left - 1) + "|" + body.padEnd(20) + "|");
+    else assert.equal(line, (" ".repeat(left) + body).trimEnd());
+    if (rule) assert.equal(body, "-".repeat(20));
+    else content.push(body);
   }
-  return lines.slice(top, lines.length - top).map(line => line.slice(left));
+  return content;
 }
 
 /** M's screen: the LCD's rows, or the terminal's with no spaces at their ends. */

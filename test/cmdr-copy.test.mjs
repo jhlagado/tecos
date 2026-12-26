@@ -4,7 +4,7 @@
 // On one volume it asks for a name and refuses the source's own. It refuses
 // a read-only destination, a changed source or volume and an existing
 // scratch name with nothing written. A name already on
-// the destination, hidden or not, asks Replace: Y replaces it, N keeps it and
+// the destination, hidden or not, asks Replace: Enter replaces it, N keeps it and
 // goes on, Escape stops. A copy goes to NAME.$$$, is closed, flushed, compared
 // record by record with both ends of file and only then renamed, a replaced
 // file deleted between the two. Rejected card writes at every stage of a small
@@ -238,7 +238,7 @@ test("C replacing a file with a later entry read-only keeps the whole copy under
   for (let k = 0; k < Object.keys(SOURCE).indexOf("BIG.DAT"); k += 1) press(m, KEY.DOWN);
   f5(m);
   assert.deepEqual(rows(m), replace("BIG.DAT"), "its first entry is writable");
-  op(m, KEY.YES);
+  op(m, "\r");
   assert.equal(rows(m)[3], note("Split name"));
   assert.equal(rows(m)[2], "Left  B:BIG.$$$".padEnd(20));
   const left = volume(image, "B");
@@ -247,7 +247,7 @@ test("C replacing a file with a later entry read-only keeps the whole copy under
   assert.ok(filesOf(image, "A")["BIG.DAT"].equals(Buffer.from(SOURCE["BIG.DAT"])), "the source whole");
 });
 
-/** C then Y on BIN.DAT over an old B:BIN.DAT with block writes refused from the Nth, and the writes before the delete and the rename. */
+/** F5 then Enter on BIN.DAT over an old B:BIN.DAT with block writes refused from the Nth, and the writes before the delete and the rename. */
 function replaced(n) {
   const image = card({ files: { "KEEP.DAT": KEEP, "BIN.DAT": OLD } });
   const m = tcMachine(image);
@@ -264,7 +264,7 @@ function replaced(n) {
     if (m.pc === bdos && (m.cpu.cpu.c === 19 || m.cpu.cpu.c === 23)) stage[m.cpu.cpu.c] ??= w.blocks.length;
     return step();
   };
-  op(m, KEY.YES);
+  op(m, "\r");
   m.step = step;
   return { image, m, w, stage, r: rows(m) };
 }

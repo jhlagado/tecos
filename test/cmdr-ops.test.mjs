@@ -61,10 +61,10 @@ function rename(m, text) {
   return measure(m, () => hit(m, KEY.ENTER));
 }
 
-/** Backspace then Y, with Y's costs. */
+/** F8 then Enter, with Enter’s costs. */
 function del(m) {
   f8(m);
-  return measure(m, () => hit(m, KEY.YES));
+  return measure(m, () => hit(m, KEY.ENTER));
 }
 
 test("R refuses a bad, wild, existing, hidden or same name, protection and many marks with nothing written", () => {
@@ -180,7 +180,7 @@ test("Backspace refuses protection and a failed descriptor read with nothing wri
   to(m, 1);
   f8(m);
   const rd = failReads(m, () => true);
-  const t = measure(m, () => hit(m, KEY.YES));
+  const t = measure(m, () => hit(m, KEY.ENTER));
   rd.heal();
   assert.ok(rd.failed > 0, "the volume's descriptor read refused");
   assert.equal(rows(m)[3], noteRow("Changed"), "its identity unconfirmed");

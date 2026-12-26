@@ -65,7 +65,7 @@ test("Ctrl-X of lines selected upward, then Ctrl-V above another line: the text 
   ctrl(m, "v");
   assert.deepEqual(rows(m), [pad("three"), pad("two"), pad("three"), pad("one")], "and again, from the same clipboard, the cursor's line in view");
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "\r");
   assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Saved"));
   const want = "two\r\nthree\r\ntwo\r\nthree\r\none\r\nfour\r\n";
@@ -88,7 +88,7 @@ test("a text with LF line ends copies as CR LF and pastes a CR LF clipboard as L
   ctrl(m, "c");
   assert.ok(fileOf(image, "TC.CLP").equals(clip("y\nlast\n")), "CR LF in the file, and an end for the last line");
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "\r");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(image, "A.TXT")), "from\nlive\nx\ny\nlast");
   quit(m);
@@ -120,7 +120,7 @@ test("Backspace deletes a selection without the clipboard, Ctrl-Y deletes the li
   assert.deepEqual(rows(m).slice(0, 2), [pad("a"), pad("")], "Ctrl-Y deletes the cursor's line");
   assert.equal(fileOf(image, "TC.CLP"), undefined, "no clipboard written");
   key(m, KEY.ESC);
-  type(m, "y");
+  type(m, "\r");
   assert.equal(rows(m)[3], note("Saved"));
   assert.equal(body(fileOf(image, "A.TXT")), "a\r\n");
   quit(m);

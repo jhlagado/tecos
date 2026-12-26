@@ -49,6 +49,8 @@ fldScr:
 
 entRow:
   ld hl,EntTx
+
+footer:
   ld de,Scr+60
   call text      ; Enter yes  Esc no
   jp fldOut

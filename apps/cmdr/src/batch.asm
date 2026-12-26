@@ -3,8 +3,7 @@
 ; F8 deletes the active
 ; panel's marked files in order, or
 ; its current file with none marked.
-; Enter on the question starts, or Y
-; for a delete, and Escape writes
+; Enter confirms and Escape writes
 ; nothing. A batch stops at its first
 ; failure, or after the file in hand
 ; when a key is pressed. Done files

@@ -122,7 +122,7 @@ test("M with writes refused through the last directory writes of a three-extent 
       if (names(m, 0).includes("BIG.DAT")) {
         mark(m, ["BIG.DAT"]);
         hit(m, KEY.DEL);
-        hit(m, KEY.YES);
+        hit(m, KEY.ENTER);
         assert.equal(rows(m)[3], noteRow("Deleted"));
       }
     } else {
@@ -133,7 +133,7 @@ test("M with writes refused through the last directory writes of a three-extent 
         press(m, KEY.LEFT, KEY.CTRL);
         for (let k = 0; k < i; k += 1) press(m, KEY.DOWN);
         hit(m, KEY.DEL);
-        hit(m, KEY.YES);
+        hit(m, KEY.ENTER);
         assert.equal(rows(m)[3], noteRow("Deleted"), `B:${x}`);
       }
       press(m, KEY.TAB);
