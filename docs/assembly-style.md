@@ -91,7 +91,4 @@ when their comments change, and `test/ks40.test.mjs` pins `DEMO.ASM`'s and
 `HELLO3.ASM`'s hashes. Never replace functional source with an
 older complete file merely because that file's wording was reviewed.
 
-`tools/style-check.mjs` selects the compact checker for its owned sources. The
-shared reader in `tools/lib/style.mjs` also retains `checkSource` and `toTabs`
-for the earlier tabbed layout. `tools/style-tabs.mjs` is that legacy in-place
-formatter; it must not be used to convert current compact sources back to tabs.
+`tools/style-check.mjs --strict` checks the owned sources against these rules.

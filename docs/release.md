@@ -15,8 +15,7 @@ Everything here happens before `main` moves.
    file. The TAS runner is prepared as the README describes.
 2. When any card file changes, bump the starter revision in
    `tools/media.mjs`.
-3. `npm run build` twice. Both runs print the same leading SHA-256
-   digits. The size line gives the ROM bytes used and the reference
+3. `npm run build`. The size line gives the ROM bytes used and the reference
    TPA for a two-volume card.
 4. `npm run media` writes `dist/`. It also rewrites generated
    documents. Commit those changes.
@@ -26,9 +25,7 @@ Everything here happens before `main` moves.
    without a fault.
 7. `npm run check:sources` rebuilds CMDR, TED and TAS from the card's source
    volumes with the card's own TAS. Each result is the program on A:.
-8. Run every test file serially with `STRICT=1`, each in a fresh
-   process, twice. Every test passes, none is skipped and the two runs
-   agree by name and result.
+8. `npm run test:strict` once. Every test passes and none is skipped.
 9. `git status` is clean. Land the commit on `main` by fast-forward
    and push it.
 

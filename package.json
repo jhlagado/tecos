@@ -16,9 +16,9 @@
     "build": "node tools/build.mjs",
     "diag": "node tools/diag.mjs",
     "hwtest": "node tools/hwtest.mjs",
-    "test": "node --test --test-concurrency=1 test/*.test.mjs",
-    "test:strict": "STRICT=1 node --test --test-concurrency=1 test/*.test.mjs",
-    "test:cmdr": "STRICT=1 node --test --test-concurrency=1 test/cmdr*.test.mjs",
+    "test": "node --test --test-concurrency=3 test/*.test.mjs",
+    "test:strict": "STRICT=1 node --test --test-concurrency=3 test/*.test.mjs",
+    "test:cmdr": "STRICT=1 node --test --test-concurrency=3 test/cmdr*.test.mjs",
     "media": "node tools/media.mjs",
     "check:sources": "node tools/source-volumes-check.mjs",
     "check": "npm run build && npm test && npm run media && npm run web",
@@ -26,7 +26,6 @@
     "inputs": "node tools/inputs.mjs",
     "pin": "node tools/pin.mjs",
     "caverns:scenarios": "node tools/caverns-scenario.mjs pack",
-    "test:caverns-scenarios": "node --test test/caverns-scenario.test.mjs",
     "caverns:source": "node tools/caverns-source.mjs"
   },
   "devDependencies": {

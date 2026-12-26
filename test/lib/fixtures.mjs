@@ -83,7 +83,7 @@ export function sourceDigest(path, seen = new Set()) {
 
 
 /** The pinned TAS.COM's SHA-256, its first 16 digits: a cached program is TAS's at that pin. */
-const TAS_KEY = JSON.parse(readFileSync(resolve(ROOT, "test/inputs.json"), "utf8")).inputs["TAS.COM"].sha256.slice(0, 16);
+export const TAS_KEY = JSON.parse(readFileSync(resolve(ROOT, "test/inputs.json"), "utf8")).inputs["TAS.COM"].sha256.slice(0, 16);
 
 /**
  * Assemble test/programs/NAME.asm, or the shipped programs/DEMO.ASM for demo,

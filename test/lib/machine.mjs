@@ -53,22 +53,11 @@ export class Machine extends HostMachine {
 // cache writes the first or anything the second.
 after(() => assert.deepEqual(EXPAND1_WRITES, [], "a write to EXPAND 1 below BD00h, not by the cache, or to its free pages, after cold boot's clear"));
 
-// Each such write is marked with the test it was made in. With TEST_TRACE set
-// to a file, each test's start and end are appended to it, and each test that
-// made such a write, one JSON line each, so that the mutant runner
-// (tools/lib/mutants.mjs) can name the test in which a file was killed, or
-// that the check above fails for.
-const TRACE = process.env.TEST_TRACE;
-const trace = (what, t) => TRACE && appendFileSync(TRACE, `${JSON.stringify({ what, file: process.argv[1], test: t.name })}\n`);
+// Each such write is marked with the test it was made in.
 let writes = 0;
-beforeEach((t) => {
-  writes = EXPAND1_WRITES.length;
-  trace("start", t);
-});
+beforeEach(() => (writes = EXPAND1_WRITES.length));
 afterEach((t) => {
   for (const w of EXPAND1_WRITES.slice(writes)) w.test = t.name;
-  if (EXPAND1_WRITES.length > writes) trace("expand1", t);
-  trace("end", t);
 });
 
 export function loadSymbols(path) {

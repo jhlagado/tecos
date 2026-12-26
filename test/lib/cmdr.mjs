@@ -5,14 +5,30 @@
 
 import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
 import assert from "node:assert/strict";
-import { appendFileSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer, parseContainer, volumePayload } from "../../tools/lib/container.mjs";
 import { CpmVolume } from "../../tools/lib/cpmfs.mjs";
 import { cmdrProgram } from "../../tools/lib/cmdr.mjs";
-import { ROOT, boot, volume } from "./fixtures.mjs";
+import { ROOT, TAS_KEY, boot, volume } from "./fixtures.mjs";
 
-export const TC = await cmdrProgram(ROOT);
+/** Commander, assembled once for each state of its sources and of TAS. */
+async function commander() {
+  const hash = createHash("sha256").update(TAS_KEY).update(readFileSync(resolve(ROOT, "src/abi.inc")));
+  const src = resolve(ROOT, "apps/cmdr/src");
+  for (const n of readdirSync(src).sort()) hash.update(n).update(readFileSync(resolve(src, n)));
+  const out = resolve(ROOT, "build/test-programs", `cmdr-${hash.digest("hex").slice(0, 16)}.com`);
+  if (!existsSync(`${out}.json`)) {
+    const { bytes, symbols } = await cmdrProgram(ROOT);
+    mkdirSync(resolve(ROOT, "build/test-programs"), { recursive: true });
+    writeFileSync(out, bytes);
+    writeFileSync(`${out}.json`, JSON.stringify(symbols));
+  }
+  return { bytes: readFileSync(out), symbols: JSON.parse(readFileSync(`${out}.json`, "utf8")) };
+}
+
+export const TC = await commander();
 const S = TC.symbols;
 export const tcSym = (name) => {
   const v = S[name.toUpperCase()];

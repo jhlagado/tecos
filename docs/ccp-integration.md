@@ -46,8 +46,7 @@ Relative to the first increment, ordinary source/destination calls add
 64/69 T-states and the former tail path adds 81. The small COPY session
 adds 468 T-states; the worst tested ceiling-sized load adds 30,081
 (7.52 ms at 4 MHz). The earlier parser compaction has a separate worst
-malformed-input cost of 1,751 T-states (0.438 ms). The measured alternatives
-and costed rejections are retained in [the model notes](../tools/ccp-call-model.md).
+malformed-input cost of 1,751 T-states (0.438 ms).
 
 The Origo SOT contains the two registered gates and their evidence under
 `studies/p3-tec-os/evidence/ccp-compact/` and
