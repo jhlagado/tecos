@@ -251,7 +251,7 @@ matches it says `NO FILE`.
 **Its cost.** A first search combines each name's extent sizes in a table.
 Two more searches then produce the rows, with no BDOS 35 scan and search
 restart for each large file. The table holds up to 512 names, as many as a
-G2M or G8M directory holds, so it never fills. It takes 8,512 bytes of the
+volume's directory holds, so it never fills. It takes 8,512 bytes of the
 TPA, 1000h–313Fh, while `DIR` runs; a service never takes the TPA below 7A00h.
 
 `DIR` takes about twice `DIR /W`'s time, its rows holding about twice the

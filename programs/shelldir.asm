@@ -336,7 +336,7 @@ HB3:
 
 ; EHL = 128 times the 24-bit count of
 ; records at HL, low byte first: its
-; bytes, below 8 MiB. Changes AF, BC,
+; bytes, below 2 MiB. Changes AF, BC,
 ; DE and HL.
 
 RECB:
@@ -495,7 +495,7 @@ DRPT1:
 ; The table lies in the TPA, which a
 ; service never takes below 7A00h, and
 ; holds 512 names, as many entries as a
-; G8M directory has, so it never fills.
+; directory has, so it never fills.
 
 DNEXT  EQU DBASE+2
 DKEY   EQU DBASE+4

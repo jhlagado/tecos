@@ -32,7 +32,7 @@ const loggedOnB = (image) => (ON_B.add(image), image);
 const card = (wb = true) => {
   const image = createContainer([
     { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
   ]);
   return wb ? loggedOnB(image) : image;
 };
@@ -279,8 +279,8 @@ const card3 = (wb = true) => {
   const image = createContainer(
     [
       { geometry: "G2M", label: "SYSTEM", mount: "A" },
-      { geometry: "G8M", label: "WORK", mount: "B" },
-      { geometry: "G8M", label: "ARCHIVE", mount: "-" },
+      { geometry: "G2M", label: "WORK", mount: "B" },
+      { geometry: "G2M", label: "ARCHIVE", mount: "-" },
     ],
     { drives: 3 },
   );
@@ -371,11 +371,11 @@ test("function 48 commits healthy data, reports refused full drains, and retains
 // out of order: its first card block, its last, those between in turn, then
 // the last again. Each geometry, written through and written behind.
 const recordOf = (r) => Uint8Array.from({ length: 128 }, (_, k) => (r * 131 + k * 7 + 1) & 0xff);
-for (const [geometry, wb] of [["G2M", true], ["G8M", true]])
-  test(`random writes out of order into a new ${geometry} allocation block, ${wb ? "written behind" : "written through"}, keep every record, from the BDOS and on the card (KE-AR7)`, () => {
+for (const wb of [true])
+  test(`random writes out of order into a new allocation block, ${wb ? "written behind" : "written through"}, keep every record, from the BDOS and on the card (KE-AR7)`, () => {
     const image = createContainer([
       { geometry: "G2M", label: "SYSTEM", mount: "A" },
-      { geometry, label: "WORK", mount: "B" },
+      { geometry: "G2M", label: "WORK", mount: "B" },
     ]);
     const r = rig(image);
     const m = r.m;
@@ -409,11 +409,11 @@ for (const [geometry, wb] of [["G2M", true], ["G8M", true]])
 // KE-AR8: a directory write on the volume written behind whose data lines
 // fail leaves those lines dirty and drops only its own, so a close retried
 // fails again until the card takes the data; warm boot retains pending data.
-/** WB.DAT made on B: (G8M, written behind, logged) and records 0-7 written, with function 45 in FFh mode; the card refuses B:'s data blocks while refuse() says so. */
+/** WB.DAT made on B: (G2M, written behind, logged) and records 0-7 written, with function 45 in FFh mode; the card refuses B:'s data blocks while refuse() says so. */
 function closing(refuse) {
   const image = createContainer([
     { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
   ]);
   const r = rig(image);
   const m = r.m;
@@ -427,7 +427,7 @@ function closing(refuse) {
     assert.equal(r.bdos(21), 0, `record ${rec}`);
   }
   const b = parseContainer(image).volumes[1];
-  const data = (block) => block >= b.start + 32 && block < b.start + b.length; // past G8M's 32 directory blocks
+  const data = (block) => block >= b.start + 32 && block < b.start + b.length; // past G2M's 32 directory blocks
   const refusals = [];
   failing(m, (block, payload) => {
     if (!refuse() || !data(block)) return;
@@ -514,7 +514,7 @@ const four = () =>
   createContainer(
     [
       { geometry: "G2M", label: "SYSTEM", mount: "A" },
-      { geometry: "G8M", label: "WORK", mount: "B" },
+      { geometry: "G2M", label: "WORK", mount: "B" },
       { geometry: "G2M", label: "PROJECTS", mount: "C" },
       { geometry: "G2M", label: "GAMES" },
       { geometry: "G2M", label: "SPARE" },

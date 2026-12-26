@@ -36,7 +36,7 @@ test("a new container validates and describes its volumes", () => {
   const info = parseContainer(image);
   assert.deepEqual(info.volumes.map((v) => [v.drive, v.label, v.g.name]), [
     ["A", "SYSTEM", "G2M"],
-    ["B", "WORK", "G8M"],
+    ["B", "WORK", "G2M"],
   ]);
   assert.equal(image.length, info.containerBlocks * 512);
 });
@@ -161,7 +161,7 @@ test("tecvol makes and reads format 1.1: more than 8 volumes, a drives field, un
 
 test("S2-5 writeBehind refused", () => {
   for (const wb of [true, false]) {
-    assert.throws(() => createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }, { geometry: "G8M", label: "WORK", mount: "B", writeBehind: wb }]), /writeBehind/, `writeBehind: ${wb}`);
+    assert.throws(() => createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }, { geometry: "G2M", label: "WORK", mount: "B", writeBehind: wb }]), /writeBehind/, `writeBehind: ${wb}`);
   }
   const recipe = { schema: "tecos-file-recipe-v1", volumes: [{ geometry: "G2M", label: "SYSTEM", mount: "A", writeBehind: true }], components: [] };
   return assert.rejects(buildRecipe(recipe, () => null), /writeBehind/, "a recipe that names it");
@@ -170,7 +170,7 @@ test("S2-5 writeBehind refused", () => {
 test("S2-5 :wb refused", () => {
   const dir = mkdtempSync(resolve(tmpdir(), "tecvol-wb-"));
   const img = resolve(dir, "wb.img");
-  const r = spawnSync("node", [resolve(ROOT, "tools/tecvol.mjs"), "create", img, "--volume", "G2M:SYSTEM:A", "--volume", "G8M:WORK:B:wb"], { timeout: 5000, encoding: "utf8" });
+  const r = spawnSync("node", [resolve(ROOT, "tools/tecvol.mjs"), "create", img, "--volume", "G2M:SYSTEM:A", "--volume", "G2M:WORK:B:wb"], { timeout: 5000, encoding: "utf8" });
   assert.notEqual(r.status, 0, "refused");
   assert.match(r.stderr + r.stdout, /unknown volume flag :wb/);
   assert.equal(existsSync(img), false, "no image made");
@@ -180,7 +180,7 @@ test("S2-5 tecvol writes 15 zero", () => {
   const dir = mkdtempSync(resolve(tmpdir(), "tecvol-15-"));
   const tecvol = (...args) => execFileSync("node", [resolve(ROOT, "tools/tecvol.mjs"), ...args], { timeout: 5000, encoding: "utf8" });
   const img = resolve(dir, "c.img");
-  tecvol("create", img, "--volume", "G2M:SYSTEM:A", "--volume", "G8M:WORK:B", "--volume", "G2M:LOCKED:C:ro");
+  tecvol("create", img, "--volume", "G2M:SYSTEM:A", "--volume", "G2M:WORK:B", "--volume", "G2M:LOCKED:C:ro");
   const image = new Uint8Array(readFileSync(img));
   for (let i = 0; i < 3; i += 1) assert.equal(image[desc(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.equal(D.reserved0.offset, 15, "the format names byte 15 reserved");

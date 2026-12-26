@@ -110,7 +110,7 @@ const script = (...lines) => Buffer.from(lines.map(l => `${l}\r\n`).join("") + "
 /** The starter card's volumes on four drives: SYSTEM A:, WORK B:, PROJECTS C:, GAMES and SPARE on none. */
 const four = () => createContainer([
   { geometry: "G2M", label: "SYSTEM", mount: "A" },
-  { geometry: "G8M", label: "WORK", mount: "B" },
+  { geometry: "G2M", label: "WORK", mount: "B" },
   { geometry: "G2M", label: "PROJECTS", mount: "C" },
   { geometry: "G2M", label: "GAMES" },
   { geometry: "G2M", label: "SPARE" },
@@ -128,7 +128,7 @@ const quiet = m => !m.read(m.sym("SOPEN")) && !m.read(m.sym("TsPos"));
 
 /** Type LINE and run to the prompt, answering each [more] with a space. */
 
-/** The starter card's A: files, a sparse file and BIG.DAT of four G8M entries on B:, under SHELL (a variant's file). */
+/** The starter card's A: files, a sparse file and BIG.DAT of four G2M entries on B:, under SHELL (a variant's file). */
 
 /** WORK on B: with F00.DAT to F29.DAT of 200 bytes, a hidden HID.SYS and BIG.DAT of 100 KiB. */
 

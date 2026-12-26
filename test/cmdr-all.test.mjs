@@ -19,7 +19,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
   const start = (clash, ro = []) => {
     const m = boot(tcCard([
       { geometry: "G2M", label: "SYSTEM", mount: "A", files: NEW },
-      { geometry: "G8M", label: "WORK", mount: "B", files: Object.fromEntries(clash.map((n) => [n, { bytes: OLD, readOnly: ro.includes(n) }])) },
+      { geometry: "G2M", label: "WORK", mount: "B", files: Object.fromEntries(clash.map((n) => [n, { bytes: OLD, readOnly: ro.includes(n) }])) },
     ]), { matrix: true, ...o });
     // Every question the run asks, by its file.
     const step = m.step.bind(m), asked = [], at = tcSym("YESNO");

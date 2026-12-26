@@ -24,7 +24,7 @@ export const card = () =>
   createContainer(
     [
       { geometry: "G2M", label: "SYSTEM", mount: "A" },
-      { geometry: "G8M", label: "WORK", mount: "B" },
+      { geometry: "G2M", label: "WORK", mount: "B" },
       { geometry: "G2M", label: "ARCHIVE", mount: "-" },
     ],
     { drives: 3 },

@@ -238,25 +238,16 @@ VMNT:
   ld (hl),e
   jr VMNTRS
 
-; Check valid descriptor IX against
-; drive C's slot (0..3). Payload >=16384
-; blocks needs slot 2 (256 bytes),
-; otherwise slot 1 (64 bytes). Slot 0 is
-; absent. Return carry if insufficient.
-; Keep C/DE/IX. Change AF/B/HL. No
-; vector is allocated or resized.
+; Return carry if drive C (0..3) has no
+; allocation vector. Keep C/DE/IX.
+; Change AF/B/HL.
 
 VSLOT:
-
-  ld a,(ix+DLEN+1)
-  cp $40         ; carry: below G8M
-  ld a,1
-  sbc a,0        ; slot needed less one
   ld hl,DRVSLOT
   ld b,0
   add hl,bc
-  cp (hl)
-  ccf            ; carry: slot too small
+  ld a,(hl)
+  cp 1           ; carry: none
   ret
 
 ; Reset drive C for a mount: clear

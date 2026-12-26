@@ -52,11 +52,9 @@ BUFBLK: DS 2
 DRVTAB: DS MAXDRV*DRVESZ
 
 ; DRVIDX: descriptor index+1, 0 for
-; none. DRVSLOT: 0 none, 1 a 64-byte
-; ALV, 2 a 256-byte ALV. These capacity
-; codes differ from geometry IDs 1 G8M
-; and 3 G2M. Format 1.1 may reserve
-; slots for unmounted requested drives.
+; none. DRVSLOT: 0 none, 1 an
+; allocation vector. Format 1.1 may
+; reserve one for an unmounted drive.
 
 DRVIDX: DS MAXDRV
 

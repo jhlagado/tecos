@@ -15,7 +15,7 @@ const word = (m, a) => m.read(a) | m.read(a + 1) << 8, lba = (m) => [0, 1, 2, 3]
 function fixture(opts = {}) {
   const image = createContainer([
     { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
     { geometry: "G2M", label: "SOURCE", mount: "C" },
     { geometry: "G2M", label: "DEMOS", mount: "D" },
     { geometry: "G2M", label: "GAMES" }

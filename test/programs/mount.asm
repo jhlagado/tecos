@@ -160,7 +160,7 @@ SHOW:   LD      A,(DRIVE)
         LD      DE,MNTD
         JP      SAY
 
-; List descriptors from IDX 0: index, label, geometry, R/O and current drive.
+; List descriptors from IDX 0: index, label, size, R/O and current drive.
 ; Indices from 100 use three digits; mount FFh means no drive. Any nonzero
 ; describe result ends the list, without a separate error diagnosis.
 LIST:	LD	A,(IDX)
@@ -184,12 +184,8 @@ LIST1:	LD	E,(HL)
 	INC	HL
 	DJNZ	LIST1
 	CALL	SPACE
-	LD	DE,G8M
-	LD	A,(DESC+12)
-	DEC	A
-	JR	Z,LIST2
 	LD	DE,G2M
-LIST2:	LD	C,9
+	LD	C,9
 	CALL	BDOS
 	LD	A,(DESC+13)
 	RRCA
@@ -264,7 +260,6 @@ NOUNM:  DB      "Cannot unmount",13,10,"$"
 NOVOL:  DB      "No such volume",13,10,"$"
 NOMNT:  DB      "Cannot mount: in use or too large",13,10,"$"
 USE:    DB      "MOUNT [D: [NAME or INDEX]]",13,10,"$"
-G8M:	DB	"G8M$"
 G2M:	DB	"G2M$"
 RO:	DB	" R/O$"
 ONDRV:	DB	" A:$"

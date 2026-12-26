@@ -28,7 +28,7 @@ Changes made for ROM residency in Tecos:
   puts the BDOS back in user area 0 before each prompt.
 - `LOGIN` no longer rescans the directory when the BDOS rebinds a drive that
   is already logged in. Portable CP/M rescanned on every change of drive,
-  which is correct but cost 32 SD block reads per switch on an 8 MiB volume.
+  which is correct but cost 32 SD block reads per switch.
   The directory high-water mark `DIRUSED` is now kept per drive in the third
   DPH scratch word (`DUSAVE`, `LOGFAST`), as DR's BDOS keeps its equivalent.
   The allocation vector was already per drive and is maintained by the BDOS
@@ -66,8 +66,8 @@ Changes made for ROM residency in Tecos:
 - `DIV16` divides HL by DE, giving the quotient in DE and the remainder in
   HL, by shifts and trial subtractions, for divisors from 1 to 8000h. The
   BDOS uses it to split a record number into track and sector, where
-  Portable CP/M subtracted the sectors per track once a track: up to 1,023
-  times at the end of an 8 MiB volume.
+  Portable CP/M subtracted the sectors per track once a track: up to 255
+  times at the end of a volume.
 - The CCP's reset at its entry (`WRFLAG` with function 13) keeps each logged
   drive whose allocation vector nothing has changed since its last scan and
   that still sums as it did then (`WRESET`, `ALVSUM`); `LOGINV` lives in the

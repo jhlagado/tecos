@@ -557,9 +557,9 @@ ALVINIT:
   push hl        ; packed base; published once, after all drives
   ld c,0
 
-; An advertised slot must fit any validated volume on this card,
-; including volumes initially unmounted. Older mounted-only layouts
-; size each occupied drive separately. G8M is the sole 256-byte ALV.
+; A card that asks for drives gets a
+; vector for each, mounted or not. Any
+; other gets one for each it mounts.
 ALVNX:
   ld a,(MNTDRV)
   or a
@@ -567,8 +567,7 @@ ALVNX:
   cp c
   jr c,ALVSKP
   jr z,ALVSKP
-  ld a,(MNTWIDE)
-  jr ALVSIZE
+  jr ALVPUT
 
 ALV10:
   ld a,c
@@ -576,25 +575,18 @@ ALV10:
   ld a,(hl)
   or a
   jr z,ALVSKP
-ALVSIZE:
-  ld de,64
-  cp GEO8M
-  jr nz,ALVPUT
-  ld de,256
 
-; Record DRVSLOT: 0 none, 1 small (64
-; bytes), 2 large (256 bytes). Slots are
-; fixed before retained selection is
-; restored.
+; Record DRVSLOT: 0 none, 1 a vector.
+; Slots are fixed before retained
+; selection is restored.
 
 ALVPUT:
   ld hl,DRVSLOT
   ld b,0
   add hl,bc
-  ld a,d
-  inc a
-  ld (hl),a
+  ld (hl),1
 
+  ld de,ALVSIZ
   pop hl         ; previous packed base
   or a
   sbc hl,de

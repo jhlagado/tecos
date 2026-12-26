@@ -48,16 +48,15 @@ test("a standard-capacity card (byte addressing) works", () => {
 });
 
 const G2M = (mount, label) => ({ geometry: "G2M", label, mount });
-const G8M = (mount, label) => ({ geometry: "G8M", label, mount });
 const CARDS = [
   // ABI 6.6 (KD-488): each 119 bytes higher for the ROM's LCD console (B87Eh, B83Eh and B5BEh before).
   // ABI 6.5 (KD-485): each 114 bytes lower for the ROM's GLCD console's state (B8F0h, B8B0h and B630h before).
-  { name: "the two-volume reference card", volumes: [G2M("A", "SYSTEM"), G8M("B", "WORK")], entry: 0xb8f6 },
-  { name: "the reference card with C:", volumes: [G2M("A", "SYSTEM"), G8M("B", "WORK"), G2M("C", "MORE")], entry: 0xb8b6 },
-  { name: "four 8 MiB volumes", volumes: ["A", "B", "C", "D"].map((d) => G8M(d, `VOL${d}`)), entry: 0xb636 },
+  { name: "the two-volume reference card", volumes: [G2M("A", "SYSTEM"), G2M("B", "WORK")], entry: 0xb8f6 },
+  { name: "the reference card with C:", volumes: [G2M("A", "SYSTEM"), G2M("B", "WORK"), G2M("C", "MORE")], entry: 0xb8b6 },
+  { name: "four volumes", volumes: ["A", "B", "C", "D"].map((d) => G2M(d, `VOL${d}`)), entry: 0xb636 },
 ];
 
-test("on a card of four 8 MiB volumes the BDOS probe passes", SLOW, async () => {
+test("on a card of four volumes the BDOS probe passes", SLOW, async () => {
   const image = withDir(createContainer(CARDS[2].volumes));
   volume(image, "A").write("PROBE.COM", (await program("probe")).bytes);
   const m = boot(image);
@@ -87,7 +86,7 @@ function bdosCall(m, c, de = 0) {
 
 test("sparse files and a block written after a reopen survive on both volumes", SLOW, () => {
   // Record r carries r in its first two bytes, so a record read from the
-  // wrong place shows. A: has an extent mask of 0, B: of 1.
+  // wrong place shows. Both have an extent mask of 1.
   const rec = (r) => Uint8Array.from({ length: 128 }, (_, k) => (k < 2 ? (r >> (8 * k)) & 0xff : (r * 131 + k * 7) & 0xff));
   const FCB = 0x1000;
   const DMA = 0x2000;

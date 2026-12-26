@@ -28,7 +28,7 @@ function entry(fs, index, name, extent, rc, blocks) {
 
 test("an entry covering two logical extents (EXM 1) ends at its own record count, its last block's slack left out (KE-AR5)", () => {
   const image = standardCard();
-  const fs = volume(image, "B"); // G8M: EXM 1, an entry holds two logical extents
+  const fs = volume(image, "B"); // G2M: EXM 1, an entry holds two logical extents
   assert.equal(fs.extentsPerEntry, 2);
   const per = fs.blockBytes / RECORD;
   const slots = 128 / per; // a logical extent's blocks

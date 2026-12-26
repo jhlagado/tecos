@@ -103,7 +103,7 @@ test("function 16 of a never-opened FCB on a drive function 28 made read-only re
 
 /** The SD write after this call fails once, as a card's failed write does; later writes succeed. Returns a count of failures made. */
 
-// KE-AR2: a random record in an extent not on the card, on drive A (G2M) and drive B (G8M). ONE.DAT holds one
+// KE-AR2: a random record in an extent not on the card, on drive A (G2M) and drive B (G2M). ONE.DAT holds one
 // record of 35h; record 1024 is extent 8 of module 0.
 const fcbFields = (m) => ({ ex: m.read(FCB + 12), s2: m.read(FCB + 14) & 0x3f, rc: m.read(FCB + 15), map: bytes(m, FCB + 16, 16) });
 const setRecord = (m, rec) => [rec & 0xff, rec >> 8, 0].forEach((v, i) => m.write(FCB + 33 + i, v));

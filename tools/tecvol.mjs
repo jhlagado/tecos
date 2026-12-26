@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tecvol: create, inspect and edit Tecos SD containers.
 //
-//   tecvol create IMAGE --volume G2M:SYSTEM:A [--volume G8M:WORK:B:ro] [--align N] [--drives N]
+//   tecvol create IMAGE --volume G2M:SYSTEM:A [--volume G2M:WORK:B:ro] [--align N] [--drives N]
 //                (more than 8 volumes, or --drives, makes a format 1.1 card)
 //   tecvol info IMAGE
 //   tecvol verify IMAGE

@@ -187,12 +187,8 @@ MNTEN2:
 ; unique ids/labels or cache-policy
 ; combinations.
 
-; After the table checksum, reuse its low byte to remember any G8M.
-; The largest geometry on the card bounds every advertised drive slot.
-MNTWIDE EQU MNTSUM
 MNV2:
   ld hl,0
-  ld (MNTWIDE),hl
   ld (MNTPRV),hl
   ld (MNTPRV+2),hl
   xor a
@@ -216,23 +212,13 @@ MNDESC:
   jr nz,MNDBNZ
 
   ld a,(ix+DGEOM)
-  cp GEO8M
-  jr nz,MNDGEO
-  ld (MNTWIDE),a
-MNDGEO:
-  call GEOFIND
+  cp GEO2M
   jr nz,MNDBNZ
-  inc hl
-  ld a,(hl)
-  cp (ix+DLEN)
+  ld a,(ix+DLEN+1)
+  cp HIGH(GEOLEN)
   jr nz,MNDBNZ
-  inc hl
-  ld a,(hl)
-  cp (ix+DLEN+1)
-  jr nz,MNDBNZ
-
-  ld a,(ix+DLEN+2)
-
+  ld a,(ix+DLEN) ; the rest is zero
+  or (ix+DLEN+2)
   or (ix+DLEN+3)
   jr nz,MNDBNZ
 
@@ -592,13 +578,12 @@ MNFILL:
   ld (hl),a
   ret
 
-; Build DPH: A=drive 0..3,
-; C=valid geometry. Clear +0..7, store
+; Build DPH: A=drive 0..3. Clear +0..7,
+; store
 ; DIRBUF/DPB/CSVDUM at +8/+10/+12 and
 ; retain ALV at +14. ALVINIT supplies
 ; that pointer. Keep C/IX. Change
-; AF/B/DE/HL. Geometry and writable DPH
-; storage are caller preconditions.
+; AF/B/DE/HL.
 
 MNDPH:
   call DPHADR
@@ -612,18 +597,9 @@ MNZ:
   inc hl
   ld (hl),HIGH(DIRBUF)
   inc hl
-  push hl
-  ld a,c
-  call GEOFIND
-  ld de,3
-  add hl,de
-  ld e,(hl)
+  ld (hl),LOW(DPB)
   inc hl
-  ld d,(hl)
-  pop hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
+  ld (hl),HIGH(DPB)
   inc hl
   ld (hl),LOW(CSVDUM)
   inc hl

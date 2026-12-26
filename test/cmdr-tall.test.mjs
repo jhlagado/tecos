@@ -41,7 +41,7 @@ const name = (i) => `F${String(i).padStart(2, "0")}.TXT`;
 const files = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [name(i), textFile(`file ${i}\n`)]));
 const card = (tc) => tcCard([
   { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
-  { geometry: "G8M", label: "WORK", mount: "B", files },
+  { geometry: "G2M", label: "WORK", mount: "B", files },
 ], tc);
 
 const CONSOLES = [

@@ -17,8 +17,8 @@ const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true,
 const data = (seed, n) => Uint8Array.from({ length: n }, (_, i) => (seed * 37 + i * 7 + (i >> 7)) & 0xff);
 const old = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`OLD${String(i).padStart(2, "0")}.DAT`, data(i, 4096)]));
 const NEW = data(99, 40960);
-const A = (files) => ({ geometry: "G8M", label: "SYSTEM", mount: "A", files });
-const B = (files) => ({ geometry: "G8M", label: "WORK", mount: "B", files });
+const A = (files) => ({ geometry: "G2M", label: "SYSTEM", mount: "A", files });
+const B = (files) => ({ geometry: "G2M", label: "WORK", mount: "B", files });
 const key = (m, k, mod) => press(m, k, mod, waiting, 4_000_000_000);
 const logged = (m, d) => (m.read(m.sym("LOGINV")) >> d) & 1;
 const active = (m) => m.read(tcSym("ACTIVE"));
@@ -51,7 +51,7 @@ function full(o = {}) {
     B({ "W.TXT": textFile("w\n") }),
     { geometry: "G2M", label: "GAMES", mount: "C", files: {} },
     { geometry: "G2M", label: "TOOLS", mount: "D", files: {} },
-    { geometry: "G8M", label: "SPARE", files: old(40) },
+    { geometry: "G2M", label: "SPARE", files: old(40) },
   ];
   const image = createContainer(vols.map(({ files, ...v }) => v), { drives: 4 });
   for (const v of vols) for (const [n, d] of Object.entries(v.files)) volume(image, v.label).write(n, d);

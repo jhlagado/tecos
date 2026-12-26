@@ -11,7 +11,7 @@ import { boot, volume } from "./lib/fixtures.mjs";
 function card() {
   const image = createContainer([
     { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
   ]);
   volume(image, "A").write("KEEP.DAT", new Uint8Array(5000).fill(0xaa));
   volume(image, "B").write("BIG.DAT", new Uint8Array(70000).fill(0xbb));

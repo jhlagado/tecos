@@ -44,13 +44,6 @@
   "maxDrives": 4,
   "geometries": [
     {
-      "id": 1,
-      "name": "G8M",
-      "description": "8 MiB, 4 KiB allocation blocks, 512 directory entries",
-      "payloadBlocks": 16384,
-      "dpb": { "spt": 64, "bsh": 5, "blm": 31, "exm": 1, "dsm": 2047, "drm": 511, "al0": 240, "al1": 0, "cks": 0, "off": 0 }
-    },
-    {
       "id": 3,
       "name": "G2M",
       "description": "2 MiB, 4 KiB allocation blocks, 512 directory entries",

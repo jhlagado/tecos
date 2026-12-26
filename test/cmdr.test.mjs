@@ -29,7 +29,7 @@ const name = (i) => `F${String(i).padStart(2, "0")}.DAT`;
 const WORK = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [name(i), bytes(128 * (i + 1))]));
 
 /** SYSTEM on A: and B: as given, WORK by default. */
-const twoVolumes = (b = { geometry: "G8M", label: "WORK", mount: "B", files: WORK }) =>
+const twoVolumes = (b = { geometry: "G2M", label: "WORK", mount: "B", files: WORK }) =>
   tcCard([{ geometry: "G2M", label: "SYSTEM", mount: "A", files: SYSTEM }, b]);
 
 /** TC's panel N (0 or 1) on M: count, cursor and top row. */
@@ -115,7 +115,7 @@ const FULL = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`M${Strin
 /** One scenario: SHELL is the transient shell or the CCP; WHEN picks the reads to reject. */
 function faulted(what, { shell, files = WORK, when }) {
   if (what === "first, under the transient shell") test(`a read rejected ${what} during the cold Tab: the error shown, the good panel kept, a retry and Q clean`, () => {
-    const card = twoVolumes({ geometry: "G8M", label: "WORK", mount: "B", files });
+    const card = twoVolumes({ geometry: "G2M", label: "WORK", mount: "B", files });
     const m = tcMachine(shell ? withTransient(card) : card);
     if (shell) assert.ok(transient(m), "the transient shell holds the prompt");
     const guest = Array.from({ length: 64 }, (_, i) => (i * 13 + (i >> 3)) & 31);

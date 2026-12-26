@@ -9,7 +9,7 @@ import { finishBarePrompt, publicContext } from './lib/public-caller.mjs';
 function start({ logged = "A", ...opts } = {}) {
   const image = createContainer([
     { geometry: 'G2M', label: 'SYSTEM', mount: 'A' },
-    { geometry: 'G8M', label: 'WORK', mount: 'B' },
+    { geometry: 'G2M', label: 'WORK', mount: 'B' },
     { geometry: 'G2M', label: 'OTHER' },
   ], { drives: 4 });
   volume(image, 'A').write('KEEP.DAT', new Uint8Array(128).fill(0xaa));

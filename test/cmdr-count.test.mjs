@@ -16,7 +16,7 @@ const FILES = some(["A.TXT", "B.TXT", "C.TXT", "D.TXT", "E.TXT"]);
 const start = (display, { label = "SYSTEM", other = {} } = {}) => {
   const m = boot(tcCard([
     { geometry: "G2M", label, mount: "A", files: FILES },
-    { geometry: "G8M", label: "WORK", mount: "B", files: other },
+    { geometry: "G2M", label: "WORK", mount: "B", files: other },
     { geometry: "G2M", label: "GAMES", mount: "C", files: {} },
   ]), { matrix: true, ...DISPLAYS[display] });
   launch(m);

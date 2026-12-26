@@ -32,7 +32,7 @@ bottom row, and questions, prompts and the picker use the top four rows
 of the left panel's columns. Both
 directories are read at the start and after each program. Both panels
 say Reading until then, and keys pressed meanwhile are lost. At the start,
-and after a copy to it, an 8 MB second volume adds about 2.4 seconds.
+and after a copy to it, the second volume's directory is read too.
 
 On the serial terminal, which has no display, `CMDR` says so and
 returns to the prompt. Use SHELL there.

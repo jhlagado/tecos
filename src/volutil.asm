@@ -17,26 +17,6 @@ UNM:
   ld (BUFOK),a
   ret
 
-; Find geometry id A in GEOTAB's GEOCNT
-; five-byte entries: id, payload
-; word and DPB pointer. Return Z with HL
-; at the entry and A unchanged, or NZ
-; with A=input OR 1 and HL past the
-; table. Keep C. Change AF/B/DE/HL.
-
-GEOFIND:
-  ld hl,GEOTAB
-  ld b,GEOCNT
-
-GEOF:
-  cp (hl)
-  ret z
-  ld de,GEOESZ
-  add hl,de
-  djnz GEOF
-  or 1
-  ret
-
 ; Compare unsigned little-endian 32-bit
 ; values at HL and DE. C means first <
 ; second, Z means equal. On a

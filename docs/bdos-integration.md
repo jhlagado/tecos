@@ -28,7 +28,7 @@ actual CALL 0005h return PC/SP and A/L/B/H, complete FCBs, DMA/canaries, user
 areas 0/5/31, raw and logical storage, warm boot and cold reopen. Dedicated
 helper checks cover both allocation widths and their final cells, duplicate,
 zero and out-of-range blocks, record publication boundaries and failing
-mutants. The mounted G2M/G8M workload uses word allocation cells; byte cells
+mutants. The mounted workload uses word allocation cells; byte cells
 are exercised by the direct helper corpus.
 
 The cost is small but measurable: record publication takes seven additional

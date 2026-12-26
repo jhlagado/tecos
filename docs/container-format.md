@@ -71,12 +71,9 @@ count, and mounts a 1.1 card of 8 or fewer as before.
 
 At cold boot each drive gets its allocation vector below the resident
 workspace. A 1.1 card requesting N drives gives every drive A through the Nth
-a vector large enough for any volume on the card, including unmounted volumes.
-Cards containing G8M use 256 bytes per slot. Cards containing only G2M
-use 64 bytes per slot. Any other card gets a vector for each
-drive it mounts, sized for that volume, which keeps the TPA as large as
-possible; a drive can then be remounted only with a volume whose vector
-fits.
+a 64-byte vector. Any other card gets one for each drive it mounts, which
+keeps the TPA as large as possible, and only those drives can then take
+another volume.
 
 ## Checks
 
@@ -103,29 +100,28 @@ unique ids, at most 8 volumes in 1.0 and unique labels in 1.1, and an image as
 long as the header says. The ROM cannot check the card's capacity; a payload past the
 end of the card fails as an I/O error when it is reached.
 
-## Geometries
+## Volume size
 
-Every version 1 geometry has 128-byte records, 64 records per track, no
+Every volume is a G2M. It has 128-byte records, 64 records per track, no
 reserved tracks, no sector skew and no checksum vector (the card is fixed
 media). Record r of a volume is byte `128 × r` of its payload; four records
 share one block.
 
 | Id | Name | Payload | Block size | DSM | Directory entries | EXM |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | G8M | 8 MiB | 4 KiB | 2047 | 512 | 1 |
 | 3 | G2M | 2 MiB | 4 KiB | 511 | 512 | 1 |
 
-Id 2 is retired: it was a 1 MiB geometry, and the ROM and the tools refuse a
-card that holds one. It is not used again, so the other ids keep their meaning.
+Ids 1 and 2 are retired: they were an 8 MiB and a 1 MiB volume. The ROM and
+the tools refuse a card that holds either, and the ids are not used again.
 
 A volume's payload is an ordinary CP/M 2.2 directory and allocation area, so
 standard tools can read it with a matching disk definition. For example,
-cpmtools `diskdefs` for G8M:
+cpmtools `diskdefs`, for a volume taken out of its container:
 
 ```text
-diskdef tecos-g8m
+diskdef tecos-g2m
   seclen 128
-  tracks 1024
+  tracks 256
   sectrk 64
   blocksize 4096
   maxdir 512
@@ -139,5 +135,5 @@ end
 
 `DPHTAB` is a fixed 64 bytes, 16 for each of the four drives, whatever is
 mounted. Each mounted drive also costs an allocation vector in the classic
-bank, one bit for each block of its geometry: 64 bytes for G2M or 256 bytes for G8M.
+bank, 64 bytes, one bit for each block.
 Tecos mounts up to four drives.

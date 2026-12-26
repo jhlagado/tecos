@@ -41,7 +41,7 @@ const files = (n, size = 128) => Object.fromEntries(Array.from({ length: n }, (_
 const work = (i, mark = " ") => row(mark, name(i), 128);
 
 const SYSTEM = { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "ABC.TXT": bytes(128), "DEF.TXT": bytes(256) } };
-const WORK = { geometry: "G8M", label: "WORK", mount: "B", files: files(30) };
+const WORK = { geometry: "G2M", label: "WORK", mount: "B", files: files(30) };
 const GAMES = { geometry: "G2M", label: "GAMES", mount: "C", files: { "SNAKE.COM": bytes(384) } };
 const LONG = { geometry: "G2M", label: "ABCDEFGHIJK", files: { "LONG.TXT": bytes(512) } };
 const EMPTY = { geometry: "G2M", label: "EMPTY" };
@@ -105,29 +105,6 @@ test("an unmounted volume goes on the first free drive, and two long labels take
 });
 
 const NEW = { geometry: "G2M", label: "NEWVOL", files: { "NEW.TXT": bytes(256) } };
-
-test("a refused mount keeps the drive's volume and the panel: no slot on C: or D: and too small a slot on B:", () => {
-  const BIG = { geometry: "G8M", label: "BIG", files: { "B.DAT": bytes(128) } };
-  const m = tcMachine(card([SYSTEM, { ...WORK, geometry: "G2M" }, BIG], { drives: 0 }));
-  const w = writes(m);
-  launch(m);
-  press(m, KEY.TAB);
-  press(m, KEY.SPACE);
-  const before = rows(m);
-  f7(m);
-  press(m, KEY.RIGHT, KEY.CTRL);
-  enter(m);
-  assert.equal(rows(m)[0].trimEnd(), " Replace B:", "C: and D: refused it first");
-  const no = measure(m, () => enter(m));
-  cost("a refused replacement", no);
-  assert.deepEqual(rows(m), [...before.slice(0, 3), " Not mapped         "]);
-  assert.deepEqual(mapping(m), [1, 2, 0, 0], "WORK still on B:");
-  assert.deepEqual(marks(m, 1), [0]);
-  press(m, KEY.DOWN);
-  assert.deepEqual(rows(m).slice(0, 3), [work(0, "+"), work(1), work(2, ">")], "B:'s cache still current");
-  quit(m);
-  assert.equal(w.n, 0);
-});
 
 const sUp = (m, n = 1) => repeat(m, KEY.UP, n, KEY.SHIFT);
 const sDown = (m, n = 1) => repeat(m, KEY.DOWN, n, KEY.SHIFT);

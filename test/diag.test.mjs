@@ -73,13 +73,13 @@ afterEach(release);
 /** A copy of IMAGE, from the pool. */
 const copyOf = (image) => (big(image.length).set(image), lent.at(-1));
 
-/** The two volumes the starter card began with (SYSTEM G2M on A, WORK G8M on
+/** The two volumes the starter card began with (SYSTEM G2M on A, WORK G2M on
  *  B), then `free` blocks of C3h: 245,760 blocks in all, a card sold as
  *  128 MB. */
 function starterCard(free = 225280) {
   const container = createContainer([
     { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
   ]);
   const image = big(container.length + free * BLOCK).fill(0xc3);
   image.set(container);

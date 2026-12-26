@@ -29,7 +29,7 @@ function clip(text) {
 function card(b, vol = {}) {
   return tcCard([
     { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
-    { geometry: "G8M", label: "WORK", mount: "B", files: b, ...vol },
+    { geometry: "G2M", label: "WORK", mount: "B", files: b, ...vol },
   ]);
 }
 

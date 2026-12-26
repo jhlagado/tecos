@@ -28,7 +28,7 @@ const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"
 const card = (extra = {}) => tcCard([
   { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A.TXT": textFile("old\n"), ...extra } },
   {
-    geometry: "G8M", label: "WORK", mount: "B", files: {
+    geometry: "G2M", label: "WORK", mount: "B", files: {
       "A.TXT": textFile("one ~ two three\nline two\n\tthree\nfour\nfive\nsix runs on well past the twentieth column\n"),
       "B.TXT": textFile("b\n"), "C.TXT": textFile("c\n"), "D.TXT": textFile("d\n"),
       "HIGH.TXT": HIGH,
@@ -182,7 +182,7 @@ test("on the GLCD a near-full text opens and a large copy draws as on the LCD", 
   const big = Uint8Array.from({ length: 20 * 1024 }, (_, i) => (i * 7) & 0x7f);
   const image = tcCard([
     { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
-    { geometry: "G8M", label: "WORK", mount: "B", files: { "NEAR.TXT": near, "BIG.DAT": big } },
+    { geometry: "G2M", label: "WORK", mount: "B", files: { "NEAR.TXT": near, "BIG.DAT": big } },
   ]);
   const m = boot(image, glcd);
   const lcd = boot(image.slice(), { matrix: true });

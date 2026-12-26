@@ -8,7 +8,7 @@ import { at, code, shellCard, shellMachine } from "./lib/shell.mjs";
 
 const card = () => createContainer([
   { geometry: "G2M", label: "SYSTEM", mount: "A" },
-  { geometry: "G8M", label: "WORK", mount: "B" },
+  { geometry: "G2M", label: "WORK", mount: "B" },
   { geometry: "G2M", label: "PROJECTS", mount: "C" },
   { geometry: "G2M", label: "GAMES" },
   { geometry: "G2M", label: "SPARE" },

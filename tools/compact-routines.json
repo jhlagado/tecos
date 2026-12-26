@@ -550,7 +550,6 @@
   ],
   "src/volutil.asm": [
     "UNMOUNT",
-    "GEOFIND",
     "CMP32",
     "HDRSUM",
     "SUMDE",

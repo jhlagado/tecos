@@ -18,7 +18,7 @@ async function writeBehind() {
   const { rom, symbols } = romFor();
   const image = createContainer([
     { geometry: "G2M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
   ]);
   for (const n of ["dirty", "put"]) volume(image, "A").write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false });

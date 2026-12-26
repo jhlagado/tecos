@@ -42,14 +42,14 @@ export function fileBlock(m, image, record, fcb = 0x5c, drive = "B") {
 }
 
 /**
- * Make a G8M/B file and acknowledge full blocks while the real SPI backend
+ * Make a G2M/B file and acknowledge full blocks while the real SPI backend
  * refuses writes. CALL is an already returned public BDOS caller; no input
  * is consumed here. The caller selects when individual blocks may commit.
  */
 export function retainedBlocks({ m, image, call, records = 8, fcb = 0x5c, dma = 0x2000, name = "Q       DAT", pattern = r => new Uint8Array(128).fill(r < 4 ? 0xc3 : 0xd4) }) {
   publicContext(m);
   assert.ok(records >= 4 && records <= 120 && records % 4 === 0);
-  assert.equal(volume(image, "B").g.name, "G8M");
+  assert.equal(volume(image, "B").g.name, "G2M");
   assert.equal(name.length, 11);
   call(45, 0xff); assert.equal(m.read(m.sym("ERRMODE")), 0xff);
   [2, ...Buffer.from(name), ...new Array(24).fill(0)].forEach((v, i) => m.write(fcb + i, v));

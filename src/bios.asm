@@ -134,7 +134,7 @@ DRVENT:
   ret
 
 ; Map DSKTRK/DSKSEC on mounted DSKCUR.
-; Require sector 0..63, track 0..1023
+; Require sector 0..63, track 0..255
 ; and block below volume length. The
 ; block is track*16 plus sector/4, kept
 ; in BC. Store BLKSLOT=sector AND 3 and
@@ -156,8 +156,8 @@ MAPREC:
 
   ld hl,(DSKTRK)
   ld a,h
-  cp 4
-  jr nc,MAPBAD
+  or a
+  jr nz,MAPBAD
   add hl,hl
   add hl,hl
   add hl,hl
@@ -243,7 +243,7 @@ DSKERR:
 ; CWTYPE/mapping changes. Classify
 ; directory blocks by address,
 ; independently of C write type: the
-; first 32 SD blocks of either geometry.
+; first 32 SD blocks.
 
 BWR0:
   push bc

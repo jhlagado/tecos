@@ -12,7 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync, readFi
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { format, geometryInfo } from "./lib/format.mjs";
+import { format, geometryByName } from "./lib/format.mjs";
 import { FORMAT, checkInterfaces } from "./lib/svc.mjs";
 import { tasAssembler } from "./lib/tas-rom.mjs";
 import { romFontSource } from "./lib/font.mjs";
@@ -79,6 +79,8 @@ RXPOLL  EQU     ${s.rxpoll}
   );
   const h = format.header.fields;
   const d = format.descriptor.fields;
+  // One volume size: the ROM knows no other.
+  const volume = geometryByName("G2M"), p = volume.dpb;
   writeFileSync(
     resolve(GEN, "format.asm"),
     `; Generated from format/format.json. Do not edit.
@@ -108,31 +110,21 @@ DLABEL  EQU     ${d.label.offset}
 DFREAD  EQU     ${format.descriptor.flags.readOnly}
 DUNMNT  EQU     ${format.descriptor.unmounted}
 ALIGNB  EQU     ${format.descriptor.startAlignBlocks}
-GEOCNT  EQU     ${format.geometries.length}
-GEOESZ  EQU     5
-${format.geometries.map(g => `GEO${g.name.slice(1)} EQU ${g.id}`).join("\n")}
+GEO2M   EQU     ${volume.id}
+GEOLEN  EQU     ${volume.payloadBlocks}
+ALVSIZ  EQU     ${(volume.dpb.dsm + 1) / 8}
 `,
   );
   const lines = [
     "; Generated from format/format.json. Do not edit.",
     `FMTMAG: DB      "${format.header.magic}"`,
-    "; Geometry table: id, payload blocks, DPB address.",
-    "GEOTAB:",
+    `; ${volume.name}: ${volume.description}`,
+    `DPB:    DW      ${p.spt}`,
+    `        DB      ${p.bsh},${p.blm},${p.exm}`,
+    `        DW      ${p.dsm},${p.drm}`,
+    `        DB      ${p.al0},${p.al1}`,
+    `        DW      ${p.cks},${p.off}`,
   ];
-  for (const g of format.geometries) {
-    lines.push(`        DB      ${g.id}`, `        DW      ${g.payloadBlocks},DPB${g.id}`);
-  }
-  for (const g of format.geometries) {
-    const p = geometryInfo(g).dpb;
-    lines.push(
-      `; ${g.name}: ${g.description}`,
-      `DPB${g.id}:   DW      ${p.spt}`,
-      `        DB      ${p.bsh},${p.blm},${p.exm}`,
-      `        DW      ${p.dsm},${p.drm}`,
-      `        DB      ${p.al0},${p.al1}`,
-      `        DW      ${p.cks},${p.off}`,
-    );
-  }
   writeFileSync(resolve(GEN, "geom.asm"), lines.join("\n") + "\n");
   // The ROM's font, packed, in the data block: FNTGLY gives its glyphs.
   writeFileSync(resolve(GEN, "font.asm"), romFontSource(ROOT));
