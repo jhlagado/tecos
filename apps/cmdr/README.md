@@ -232,11 +232,11 @@ delete. N or Escape cancels. Deletion has no undo. File operations can lose attr
 
 ## Quick edits
 
-F3 and F4 load the whole text into memory. On starter 106 the limit
-is 17,123 bytes on the GLCD, 17,379 on the VDP and 18,201 on the LCD.
+F3 and F4 load the whole text into memory. On starter 107 the limit
+is 17,116 bytes on the GLCD, 17,372 on the VDP and 18,194 on the LCD.
 Resident programs can reduce that space. The directory shows the size
 rounded up to a whole 128-byte record. If the text will not fit,
-Commander shows `No room` and leaves the file untouched. Use TED for
+Commander shows `File too large` and leaves the file untouched. Use TED for
 larger files. The editor accepts printable ASCII, tabs and consistent LF or CR LF line endings.
 It returns directly to Commander.
 

@@ -39,6 +39,7 @@
   DB "Bad nam",'e'+80h
   DB "Too bi",'g'+80h
   DB "Panel ful",'l'+80h
+  DB "File too larg",'e'+80h
 
 NMANY     EQU   11
 NSAMEF    EQU   12

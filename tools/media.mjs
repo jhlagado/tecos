@@ -33,7 +33,7 @@ const FILES = resolve(DIST, "files");
 const hex = (v, w = 4) => v.toString(16).toUpperCase().padStart(w, "0") + "h";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-const REVISION = "106";
+const REVISION = "107";
 
 // Programs assembled from the tree onto the card: none, since the ROM's CD
 // puts a volume on a drive and lists them.
@@ -388,6 +388,7 @@ async function main() {
   // ROM that mounts G2M volumes only.
   // 104 labels View as 3Vw on Commander’s 40-column display.
   // 105 gives Commander full-height lists and centred prompts.
+  // 107 distinguishes oversized text from low memory in Commander.
   // 106 splits Commander into smaller sources under CMDR.ASM.
 
   files.push(...sourceFiles(ROOT, REVISION, (name) => files.find((f) => f.name === name).bytes));

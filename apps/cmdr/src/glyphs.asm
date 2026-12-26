@@ -166,7 +166,7 @@ Notes:    DB    "Readin",'g'+80h
   DB "Unchange",'d'+80h
   DB "Cancelle",'d'+80h
   DB "Not save",'d'+80h
-  DB "No roo",'m'+80h
+  DB "Low memor",'y'+80h
   DB "Not tex",'t'+80h
   DB "Change",'d'+80h
   DB "No driv",'e'+80h

@@ -172,7 +172,7 @@ file:
   jr .no
 
 .room:
-  ld a,NROOM
+  ld a,NLARGE
 
 .no:
   scf

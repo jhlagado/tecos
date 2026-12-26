@@ -158,10 +158,12 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   press(m, KEY.TAB);
   for (const name of ["CAVERNS.BAS", "SNAKE9.ASM"]) {
     pick(m, name);
-    const r = fkey(m, KEY.EDIT);
-    cost(`E refusing ${name}`, r);
-    assert.equal(rows(m)[3], note("No room"), name);
-    assert.equal(r.bdos[20] ?? 0, 0, `${name}: none of its records read`);
+    for (const key of [KEY.VIEW, KEY.EDIT]) {
+      const r = fkey(m, key);
+      cost(`${key} refusing ${name}`, r);
+      assert.equal(rows(m)[3], note("File too large"), name);
+      assert.equal(r.bdos[20] ?? 0, 0, `${name}: none of its records read`);
+    }
   }
   assert.equal(digest(m), before);
   quit(m);

@@ -88,6 +88,7 @@ NREAD     EQU   2
 NSAME     EQU   3
 NCANC     EQU   4
 NSAVE     EQU   5
+NLARGE    EQU   28
 NROOM     EQU   6
 NTEXT     EQU   7
 NGONE     EQU   8
