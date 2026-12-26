@@ -3,16 +3,21 @@
 // TAS assembles every module. A service or bank runs at any page, so each
 // is assembled at two origins a page apart: the bytes that differ are the
 // high bytes to adjust when it loads.
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { assemble } from '../../tas/tools/tas.mjs';
+import { symbols } from '../../tas/tools/dbg-sym.mjs';
+import { packSvc, DHLEN } from '../../../tools/lib/svc.mjs';
+
+const root = resolve(import.meta.dirname, '..');
+const src = join(root, 'src'), examples = join(root, 'examples');
 
 const WINDOW = 13;              // pages of the Editor's bank window
 const SLOT = 66;                // pages for the largest child and its work
 const FIRST = 0x7a, BASES = 18; // the pages the window may start at
 const RECORD = 128;
 
-const load = path => import(pathToFileURL(path));
 const word = n => n & 65535;
 const pages = n => Math.ceil(n / 256);
 
@@ -30,12 +35,18 @@ function crc(bytes) {
   return c;
 }
 
-export async function live({ tas, tecos, src, examples, work }) {
-  const { assemble } = await load(join(tas, 'tools/tas.mjs'));
-  const { symbols } = await load(join(tas, 'tools/dbg-sym.mjs'));
-  const { packSvc, DHLEN } = await load(join(tecos, 'tools/lib/svc.mjs'));
+/** Every file of LIVE that goes on a card, by name, and each module's symbols. */
+export async function live() {
+  const work = mkdtempSync(join(tmpdir(), 'live-build-'));
+  try {
+    return await build(work);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+async function build(work) {
   const files = {}, maps = {};
-  mkdirSync(work, { recursive: true });
   cpSync(src, work, { recursive: true });
 
   // FILE, whose source says ORG $0100, at ORIGIN: its bytes, symbols and debug file.

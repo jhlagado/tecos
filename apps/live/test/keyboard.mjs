@@ -3,19 +3,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
 import { join } from 'node:path';
-import { install } from './built.mjs';
+import * as fixtures from '../../../test/lib/fixtures.mjs';
+import { apps, install, starter } from './built.mjs';
 import { watchBanks } from './watch-banks.mjs';
 
-const { TECOS_ROOT, TAS_ROOT } = process.env;
-const { volume, withDisplay, ...fixtures } = await import(join(TECOS_ROOT, 'test/lib/fixtures.mjs'));
+const { volume, withDisplay } = fixtures;
 export { volume };
 export const boot = (...a) => watchBanks(fixtures.boot(...a));
 export const mode = { matrix: true, tms: true, display: 'vdp' };
 export const files = ['MAZE.COM', 'MAZE.TBG'];
 
 export function card() {
-  const image = withDisplay(new Uint8Array(read(join(TECOS_ROOT, 'dist/starter.img'))), mode), a = volume(image, 'A');
-  a.write('TAS.COM', read(join(TAS_ROOT, 'dist/TAS.COM')));
+  const image = withDisplay(starter(), mode), a = volume(image, 'A');
+  a.write('TAS.COM', read(join(apps, 'tas/dist/TAS.COM')));
   install(a);
   return image;
 }

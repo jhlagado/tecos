@@ -6,10 +6,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { assemble } from '../../tas/tools/tas.mjs';
 import { boot, card, key, mode, volume, wait } from './keyboard.mjs';
 
-const { assemble } = await import(pathToFileURL(join(process.env.TAS_ROOT, 'tools/tas.mjs')));
 const F1 = [20, 2], F2 = [21, 2], F3 = [22, 2], SHIFT = 0, CTRL = 1;
 const UP = 3, DOWN = 4, BS = 8, TAB = 9, ENTER = 10, ESC = 12, SPACE = 13;
 const letter = c => 36 + c.charCodeAt(0) - 97;

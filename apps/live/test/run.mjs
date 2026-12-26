@@ -3,9 +3,9 @@
 //   node test/run.mjs [WORDS]
 //
 // Each job boots the services on a card of its own, and six run at
-// a time. WORDS picks the jobs whose names hold one of them. TECOS_ROOT is
-// a Tecos checkout with dist/starter.img built, and TAS_ROOT the TAS that
-// built LIVE. Output goes to build/test, one log for each job.
+// a time. WORDS picks the jobs whose names hold one of them. They need the
+// starter card, dist/starter.img at the top of the repository. Output goes to
+// build/test, one log for each job.
 //
 // A new test must name a fault of the product that none here would catch,
 // and must run the product. A slow one takes the place of another. The
@@ -14,8 +14,6 @@ import { spawn } from 'node:child_process';
 import { createWriteStream, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const { TECOS_ROOT, TAS_ROOT } = process.env;
-if (!TECOS_ROOT || !TAS_ROOT) throw Error('Set TECOS_ROOT and TAS_ROOT');
 const here = import.meta.dirname, root = resolve(here, '..');
 const rows = names => names.split(' ').map(n => 'rows ' + n);
 // The longest first.

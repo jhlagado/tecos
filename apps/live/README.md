@@ -7,16 +7,17 @@ reads the matrix keyboard, while the program keeps the other display.
 
 ## Build and test
 
-Use Node 24, a prepared [Tecos](https://github.com/jhlagado/tecos) checkout
-with its starter image built, and
-[TAS 34da17c](https://github.com/jhlagado/tas/commit/34da17c18e5347c807dc01978b4e8709e03ddc06)
-with its dependencies installed. Give both as absolute paths.
+The card's LIVE files are built here by `npm run media` at the top of the
+repository, with the TAS in [apps/tas](../tas/README.md). To test LIVE, use
+Node 24, prepare Tecos and build its starter card as the
+[main README](../../README.md#build-and-test) describes. Then, in this folder:
 
 ```sh
-export TECOS_ROOT=/path/to/tecos TAS_ROOT=/path/to/tas
 npm run build
 npm test
 ```
+
+These tests are not part of the main `npm test`.
 
 `npm run build` puts every file of LIVE that goes on a card into
 `build/live` and lists the size and SHA-256 of each. It takes about ten
@@ -160,4 +161,4 @@ the files come from the packer:
 - The Editor checks each bank it loads against a table of CRCs, one for each
   page the window may start at, and a table of lengths.
 
-LIVE is under the [GNU General Public License](LICENSE).
+LIVE is under the [GNU General Public License](../../LICENSE).

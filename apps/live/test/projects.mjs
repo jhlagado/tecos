@@ -13,17 +13,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { watchBanks } from './watch-banks.mjs';
 import { heldVolume } from './held-card.mjs';
-import { debugPages, editorPages, inDebug, inEditor, install } from './built.mjs';
+import { assemble } from '../../tas/tools/tas.mjs';
+import * as fixtures from '../../../test/lib/fixtures.mjs';
+import { apps, debugPages, editorPages, inDebug, inEditor, install, starter } from './built.mjs';
 import { run as coreCase, watchCore } from './shared-tables.mjs';
 import { run as skipCase, watchSkips } from './table-proof.mjs';
 import { noted, run as rowCase, sources as rowSources } from './row-edits.mjs';
 import { readTbg4, toSource } from './model/tbg4.mjs';
 import { writeSource } from './model/facts.mjs';
 
-const { TECOS_ROOT, TAS_ROOT } = process.env;
-const { volume, ...fixtures } = await import(join(TECOS_ROOT, 'test/lib/fixtures.mjs'));
 const boot = (...a) => watchBanks(fixtures.boot(...a));
-const { assemble } = await import(join(TAS_ROOT, 'tools/tas.mjs'));
+const { volume } = fixtures;
 const [mode, name] = process.argv.slice(2);
 
 const org = '  ORG $0100\n';
@@ -102,10 +102,10 @@ LAST:
   ret
 `,
 };
-// The Editor and the assembler themselves, as their own repositories have them.
+// TED and TAS themselves, from their own folders.
 const files = {
-  TED: join(TECOS_ROOT, 'apps/ted/src'),
-  TAS: join(TAS_ROOT, 'tas/src'),
+  TED: join(apps, 'ted/src'),
+  TAS: join(apps, 'tas/src'),
 };
 // Where cut and reads edit: the first Edit row, from the top, with this text.
 const places = { HELLO: 'LD C,' };
@@ -136,7 +136,7 @@ const text = (com, tbg) => writeSource(toSource(readTbg4(tbg), com), com);
 const [image, tbg] = await original();
 console.log('program', name, 'COM', image.length, 'TBG', tbg.length / 128, 'records');
 
-const card = new Uint8Array(read(join(TECOS_ROOT, 'dist/starter.img')));
+const card = starter();
 const { disk, live } = heldVolume(volume, card, 'A', true);
 install(disk);
 disk.write('PROJECT.COM', image);

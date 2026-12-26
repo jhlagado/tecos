@@ -1,13 +1,12 @@
 # The tests of LIVE
 
 ```sh
-export TECOS_ROOT=/path/to/tecos TAS_ROOT=/path/to/tas
 npm run build
 npm test
 ```
 
-One command runs every test on the services in `build/live`. TECOS_ROOT needs
-its built starter image. Words after the script choose jobs, `JOBS` sets how
+One command runs every test on the services in `build/live`, with the starter
+card, `dist/starter.img` at the top of the repository. Words after the script choose jobs, `JOBS` sets how
 many run at once and each job's log is in `build/test`.
 
 ```sh

@@ -6,17 +6,13 @@
 // room for the Debugger's image, and LIVE must fail back to the prompt.
 // Disk has run by then, so its private working files may stay behind. The
 // next open on that card must work and clear them.
-// TECOS_ROOT is a checkout with dist/starter.img.
 //
 // node test/consoles.mjs
 import assert from 'node:assert/strict';
-import { readFileSync as read } from 'node:fs';
-import { join } from 'node:path';
-import { debugPages, install } from './built.mjs';
+import { boot, volume } from '../../../test/lib/fixtures.mjs';
+import { debugPages, install, starter } from './built.mjs';
 
-const { TECOS_ROOT } = process.env;
-const { boot, volume } = await import(join(TECOS_ROOT, 'test/lib/fixtures.mjs'));
-const card = read(join(TECOS_ROOT, 'dist/starter.img'));
+const card = starter();
 // The Debugger's image pages lie below LIVE.SVC's three.
 const FLOOR = 0x7a, IMAGE = debugPages, SUPERVISOR = 3;
 const E = 40, ESC = 12, Q = 52, Y = 60;

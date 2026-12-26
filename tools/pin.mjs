@@ -12,8 +12,8 @@
 // replaces the local copies in .inputs/. Sizes and hashes the tests derive from
 // these files still need their own update.
 //
-// Example, after a new LIVE help file:
-//   node tools/pin.mjs <tecos-live commit> LIVE.HLP
+// Example, for another TAS to build the ROM with:
+//   node tools/pin.mjs <tas commit> TAS.COM
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
