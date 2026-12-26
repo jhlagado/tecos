@@ -51,13 +51,6 @@
       "dpb": { "spt": 64, "bsh": 5, "blm": 31, "exm": 1, "dsm": 2047, "drm": 511, "al0": 240, "al1": 0, "cks": 0, "off": 0 }
     },
     {
-      "id": 2,
-      "name": "G1M",
-      "description": "1 MiB, 2 KiB allocation blocks, 256 directory entries",
-      "payloadBlocks": 2048,
-      "dpb": { "spt": 64, "bsh": 4, "blm": 15, "exm": 0, "dsm": 511, "drm": 255, "al0": 240, "al1": 0, "cks": 0, "off": 0 }
-    },
-    {
       "id": 3,
       "name": "G2M",
       "description": "2 MiB, 4 KiB allocation blocks, 512 directory entries",

@@ -37,6 +37,6 @@ and no VDP, where its `GLCD.SVC` line loads the GLCD's, `A900h`, **43,008**.
 
 `MON3.SVC` is built from `services/mon3/src/` (`tools/lib/mon3.mjs`). See
 [services/mon3/README.md](../services/mon3/README.md) for the registry table,
-the BIN and Intel HEX loader and the ROM LCD calls. `test/mon3-service.test.mjs`,
-`test/mn3.test.mjs`, `test/snake9.test.mjs` and `test/tas-hex.test.mjs` hold
+the BIN and Intel HEX loader and the ROM LCD calls. `test/mon3-service.test.mjs`
+and `test/mn3.test.mjs` hold
 the service and its loader in the emulator.

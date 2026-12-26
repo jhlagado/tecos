@@ -139,12 +139,12 @@ test("SH8 a read-only drive's exit drops the rest of the line", () => {
 
 test("SH8 PUT's NO SPACE sets FF00h by function 108: a full directory and a full disk", () => {
   const full = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G1M", label: "DIRS", mount: "B" },
-    { geometry: "G1M", label: "DATA", mount: "C" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "DIRS", mount: "B" },
+    { geometry: "G2M", label: "DATA", mount: "C" },
   ]);
   const b = volume(full, "B");
-  for (let i = 0; i < 256; i += 1) b.write(`F${i}.DAT`, new Uint8Array(1));
+  for (let i = 0; i < 512; i += 1) b.write(`F${i}.DAT`, new Uint8Array());
   const c = volume(full, "C");
   c.write("BIG.DAT", new Uint8Array(c.freeBytes()));
   const m = boot(card({ "PUT.COM": PUT_COM }, full));

@@ -175,7 +175,7 @@ which resets the TEC-1G so CP/M sees the change.
 ## Cards
 
 ```sh
-node tools/tecvol.mjs create card.img --volume G1M:SYSTEM:A --volume G8M:WORK:B
+node tools/tecvol.mjs create card.img --volume G2M:SYSTEM:A --volume G8M:WORK:B
 node tools/tecvol.mjs put card.img A HELLO.COM
 node tools/tecvol.mjs put card.img A NOTES.TXT --text
 node tools/tecvol.mjs dir card.img A

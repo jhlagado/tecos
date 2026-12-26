@@ -23,14 +23,14 @@ const SYSTEM = {
   "ABCDEFGH.ASM": bytes(300),
   README: bytes(128),
   "HIDDEN.SYS": { bytes: bytes(10), system: true },
-  "BIG.DAT": bytes(40960), // three extents on G1M
+  "BIG.DAT": bytes(40960), // three extents on G2M
 };
 const name = (i) => `F${String(i).padStart(2, "0")}.DAT`;
 const WORK = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [name(i), bytes(128 * (i + 1))]));
 
 /** SYSTEM on A: and B: as given, WORK by default. */
 const twoVolumes = (b = { geometry: "G8M", label: "WORK", mount: "B", files: WORK }) =>
-  tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SYSTEM }, b]);
+  tcCard([{ geometry: "G2M", label: "SYSTEM", mount: "A", files: SYSTEM }, b]);
 
 /** TC's panel N (0 or 1) on M: count, cursor and top row. */
 function panel(m, n) {
@@ -181,9 +181,9 @@ const THREE = () => {
   const f = () => bytes(128);
   const six = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`B${i + 1}.TXT`, f("b")]));
   return tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": f("a") } },
-    { geometry: "G1M", label: "WORK", mount: "B", files: six },
-    { geometry: "G1M", label: "MORE", mount: "C", files: { "C1.TXT": f("c"), "C2.TXT": f("c") } },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A1.TXT": f("a") } },
+    { geometry: "G2M", label: "WORK", mount: "B", files: six },
+    { geometry: "G2M", label: "MORE", mount: "C", files: { "C1.TXT": f("c"), "C2.TXT": f("c") } },
   ]);
 };
 
@@ -215,7 +215,7 @@ test("the tail chooses both drives, the active panel and the file under the curs
 });
 
 test("one volume: both words can name it, and a second drive asked for is a plain start", () => {
-  const one = () => tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } }]);
+  const one = () => tcCard([{ geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } }]);
   const tc = row(" ", "CMDR.COM", TC.bytes.length + (-TC.bytes.length & 127));
   for (const [line, want] of [
     ["CMDR A: A:CMDR.COM", [row(" ", "A1.TXT", 128), tc.replace(" ", ">"), "".padEnd(20), "".padEnd(20)]],

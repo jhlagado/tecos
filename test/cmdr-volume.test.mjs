@@ -40,12 +40,12 @@ const name = (i) => `F${String(i).padStart(2, "0")}.DAT`;
 const files = (n, size = 128) => Object.fromEntries(Array.from({ length: n }, (_, i) => [name(i), bytes(size)]));
 const work = (i, mark = " ") => row(mark, name(i), 128);
 
-const SYSTEM = { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "ABC.TXT": bytes(128), "DEF.TXT": bytes(256) } };
+const SYSTEM = { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "ABC.TXT": bytes(128), "DEF.TXT": bytes(256) } };
 const WORK = { geometry: "G8M", label: "WORK", mount: "B", files: files(30) };
-const GAMES = { geometry: "G1M", label: "GAMES", mount: "C", files: { "SNAKE.COM": bytes(384) } };
-const LONG = { geometry: "G1M", label: "ABCDEFGHIJK", files: { "LONG.TXT": bytes(512) } };
-const EMPTY = { geometry: "G1M", label: "EMPTY" };
-const RO = { geometry: "G1M", label: "LOCKED", readOnly: true, files: { "KEEP.TXT": bytes(128) } };
+const GAMES = { geometry: "G2M", label: "GAMES", mount: "C", files: { "SNAKE.COM": bytes(384) } };
+const LONG = { geometry: "G2M", label: "ABCDEFGHIJK", files: { "LONG.TXT": bytes(512) } };
+const EMPTY = { geometry: "G2M", label: "EMPTY" };
+const RO = { geometry: "G2M", label: "LOCKED", readOnly: true, files: { "KEEP.TXT": bytes(128) } };
 
 /** The ROM's volume index + 1 on each drive A: to D:, 0 for none. */
 const mapping = (m) => [0, 1, 2, 3].map((d) => m.read(m.sym("DRVIDX") + d));
@@ -104,11 +104,11 @@ test("an unmounted volume goes on the first free drive, and two long labels take
   assert.equal(w.n, 0, "a mount onto a free drive writes nothing");
 });
 
-const NEW = { geometry: "G1M", label: "NEWVOL", files: { "NEW.TXT": bytes(256) } };
+const NEW = { geometry: "G2M", label: "NEWVOL", files: { "NEW.TXT": bytes(256) } };
 
 test("a refused mount keeps the drive's volume and the panel: no slot on C: or D: and too small a slot on B:", () => {
   const BIG = { geometry: "G8M", label: "BIG", files: { "B.DAT": bytes(128) } };
-  const m = tcMachine(card([SYSTEM, { ...WORK, geometry: "G1M" }, BIG], { drives: 0 }));
+  const m = tcMachine(card([SYSTEM, { ...WORK, geometry: "G2M" }, BIG], { drives: 0 }));
   const w = writes(m);
   launch(m);
   press(m, KEY.TAB);
@@ -168,8 +168,8 @@ test("the first and last of 512 entries in a range, and Shift and Escape on an e
 });
 
 test("KE-482 on TC's own drive: after the probe finds C: taken the next read from B:, the editor's, reads B:'s volume", () => {
-  const extra = Array.from({ length: 12 }, (_, i) => ({ geometry: "G1M", label: `V${i}` }));
-  const late = { geometry: "G1M", label: "LATE", mount: "C", files: { "L.TXT": bytes(128) } };
+  const extra = Array.from({ length: 12 }, (_, i) => ({ geometry: "G2M", label: `V${i}` }));
+  const late = { geometry: "G2M", label: "LATE", mount: "C", files: { "L.TXT": bytes(128) } };
   const own = { ...WORK, files: files(3) };
   const m = tcMachine(card([SYSTEM, own, LONG, ...extra, late], { drives: 3, tcOn: "B" }));
   launch(m, "B:CMDR");

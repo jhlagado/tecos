@@ -47,13 +47,13 @@ test("a standard-capacity card (byte addressing) works", () => {
   noViolations(m);
 });
 
-const G1M = (mount, label) => ({ geometry: "G1M", label, mount });
+const G2M = (mount, label) => ({ geometry: "G2M", label, mount });
 const G8M = (mount, label) => ({ geometry: "G8M", label, mount });
 const CARDS = [
   // ABI 6.6 (KD-488): each 119 bytes higher for the ROM's LCD console (B87Eh, B83Eh and B5BEh before).
   // ABI 6.5 (KD-485): each 114 bytes lower for the ROM's GLCD console's state (B8F0h, B8B0h and B630h before).
-  { name: "the two-volume reference card", volumes: [G1M("A", "SYSTEM"), G8M("B", "WORK")], entry: 0xb8f6 },
-  { name: "the reference card with C:", volumes: [G1M("A", "SYSTEM"), G8M("B", "WORK"), G1M("C", "MORE")], entry: 0xb8b6 },
+  { name: "the two-volume reference card", volumes: [G2M("A", "SYSTEM"), G8M("B", "WORK")], entry: 0xb8f6 },
+  { name: "the reference card with C:", volumes: [G2M("A", "SYSTEM"), G8M("B", "WORK"), G2M("C", "MORE")], entry: 0xb8b6 },
   { name: "four 8 MiB volumes", volumes: ["A", "B", "C", "D"].map((d) => G8M(d, `VOL${d}`)), entry: 0xb636 },
 ];
 

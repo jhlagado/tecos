@@ -28,7 +28,7 @@ actual CALL 0005h return PC/SP and A/L/B/H, complete FCBs, DMA/canaries, user
 areas 0/5/31, raw and logical storage, warm boot and cold reopen. Dedicated
 helper checks cover both allocation widths and their final cells, duplicate,
 zero and out-of-range blocks, record publication boundaries and failing
-mutants. The mounted G1M/G8M workload uses word allocation cells; byte cells
+mutants. The mounted G2M/G8M workload uses word allocation cells; byte cells
 are exercised by the direct helper corpus.
 
 The cost is small but measurable: record publication takes seven additional
@@ -57,15 +57,6 @@ Historical model results and rejected alternatives are retained. Small
 new offset wrappers saved only one byte per site group and were rejected;
 broad dispatch/error redesign overlapped active storage work. This is a
 measured bounded improvement, not a claim that no further reduction exists.
-
-For a later integration check, build the integrated source with TAS and run
-`node tools/bdos-public-proof.mjs BASELINE_TREE INTEGRATED_TREE RESULT_JSON`.
-`tools/bdos-extra-proof.mjs` accepts the same three arguments and requires
-all selected helper labels and seven failing controls. The pinned baseline
-can be rebuilt with `BDOS_VARIANTS=incumbent,combined-all MODEL_JOBS=1 node tools/bdos-model.mjs`; it also retains the selected model for comparison.
-Run expensive checks under the shared memory guard. The original strict
-suite, media/web builds and byte-identical repeated build remain part of
-the integration qualification, together with any storage-specific checks.
 
 Qualification at `e8c24924c5bf66bb23a2b671bf76acf377881123` passed all
 632 strict tests with no skips or failures, production public/helper proofs,

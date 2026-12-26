@@ -109,11 +109,11 @@ const P = /\r\n\d*[A-P](:\S*)?>$/;
 const script = (...lines) => Buffer.from(lines.map(l => `${l}\r\n`).join("") + "\x1a", "latin1");
 /** The starter card's volumes on four drives: SYSTEM A:, WORK B:, PROJECTS C:, GAMES and SPARE on none. */
 const four = () => createContainer([
-  { geometry: "G1M", label: "SYSTEM", mount: "A" },
+  { geometry: "G2M", label: "SYSTEM", mount: "A" },
   { geometry: "G8M", label: "WORK", mount: "B" },
-  { geometry: "G1M", label: "PROJECTS", mount: "C" },
-  { geometry: "G1M", label: "GAMES" },
-  { geometry: "G1M", label: "SPARE" },
+  { geometry: "G2M", label: "PROJECTS", mount: "C" },
+  { geometry: "G2M", label: "GAMES" },
+  { geometry: "G2M", label: "SPARE" },
 ], { drives: 4 });
 /** A four-drive card with SHELL.COM (or SHELL, a variant), FILES on A: and STARTUP's lines after SHELL.COM. */
 const machine = ({ files = {}, startup = [], image = four(), shell: com = shell, opts = {} } = {}) =>

@@ -55,7 +55,7 @@ DRVTAB: DS MAXDRV*DRVESZ
 ; none. DRVSLOT: 0 none, 1 a 64-byte
 ; ALV, 2 a 256-byte ALV. These capacity
 ; codes differ from geometry IDs 1 G8M
-; and 2/3 G1M/G2M. Format 1.1 may reserve
+; and 3 G2M. Format 1.1 may reserve
 ; slots for unmounted requested drives.
 
 DRVIDX: DS MAXDRV

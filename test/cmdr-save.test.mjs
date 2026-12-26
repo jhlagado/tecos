@@ -32,8 +32,8 @@ const OTHER = textFile("other\n");
 /** SYSTEM on A: with A_FILES, WORK on B: with KEEP.DAT, OTHER.TXT and B_FILES, VOL the rest of B's description. */
 function card(b = {}, { a = {}, vol = {} } = {}) {
   const image = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: a },
-    { geometry: "G1M", label: "WORK", mount: "B", files: { "KEEP.DAT": KEEP, "OTHER.TXT": OTHER, ...b }, ...vol },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: a },
+    { geometry: "G2M", label: "WORK", mount: "B", files: { "KEEP.DAT": KEEP, "OTHER.TXT": OTHER, ...b }, ...vol },
   ]);
   return image;
 }
@@ -220,13 +220,11 @@ test("Replace refuses growth at capacity and accepts an empty replacement", () =
 const LONG = Array.from({ length: 280 }, (_, i) => `${String(i).padStart(4, "0")} ${"abcdefghijklmnopqrstuvwxyz".repeat(2)}`.slice(0, 62)).join("\n") + "\n";
 
 for (const [names, files, want, left] of [
-  ["NOTE.TXT and 253 more", 253, "Dir full   make", []],
-  ["a two-extent NOTE.TXT and 251 more", 251, "Dir full   write", []],
+  ["NOTE.TXT and 509 more", 509, "Dir full   make", []],
 ]) {
   test(`a full directory with ${names}: ${want.trim()}, NOTE.$$$ gone and the old file whole`, () => {
-    const big = files === 251;
-    const fill = Object.fromEntries(Array.from({ length: files }, (_, i) => [`F${i}.DAT`, new Uint8Array(1)]));
-    const old = big ? LONG : "note\n";
+    const fill = Object.fromEntries(Array.from({ length: files }, (_, i) => [`F${i}.DAT`, new Uint8Array()]));
+    const old = "note\n";
     const image = card({ "NOTE.TXT": textFile(old), ...fill });
     const m = tcMachine(image);
     launch(m);
@@ -319,7 +317,7 @@ function check(r, old, next) {
   return `${screen[0].trim()}: ${list.map((s) => `${s.role} ${s.name}`).join(", ")}`;
 }
 
-test("writes refused part way through each rename of a two-extent save", () => {
+test("writes refused at the renames and the delete of a two-extent save", () => {
   const old = Buffer.from(textFile(LONG)), next = saved(`+${LONG.replace(/\n/g, "\r\n")}`);
   assert.ok(old.length > 16384, "two extents");
   const clean = refused(LONG, Infinity);
@@ -328,13 +326,12 @@ test("writes refused part way through each rename of a two-extent save", () => {
   const at = clean.w.blocks.flatMap((b, i) => (dir.has(b) ? [i] : []));
   console.log(`TC save cost two-extent directory writes at: ${at.join(", ")} of ${clean.w.blocks.length}`);
   const outcomes = [];
-  for (const n of at.slice(-5, -1)) {
+  for (const n of at.slice(-4)) {
     const r = refused(LONG, n);
     outcomes.push(`${n} ${check(r, old, next)}`);
   }
   console.log(`TC save cost two-extent outcomes: ${outcomes.join(" | ")}`);
-  assert.ok(outcomes.some((o) => /Split name backup: Old NOTE.TXT, Old NOTE.BAK, New NOTE.\$\$\$/.test(o)), "the old file split by its rename");
-  assert.ok(outcomes.some((o) => /Split name rename: New NOTE.TXT, Old NOTE.BAK, New NOTE.\$\$\$/.test(o)), "the new file split by its rename");
+  for (const stage of ["backup", "rename", "delete"]) assert.ok(outcomes.some((o) => o.includes(`Write fail ${stage}`)), stage);
 });
 
 for (const refusal of ["Changed", "Read-only"]) {

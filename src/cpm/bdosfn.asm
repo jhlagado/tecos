@@ -60,7 +60,7 @@ TORETWRD:
 ; Write free blocks << BSH as three
 ; little-endian bytes at CURDMA and
 ; return A=0. BSH must be positive.
-; Supplied G1M/G8M values are 4/5. IX is
+; The supplied value is 5. IX is
 ; the DPB. All registers may change.
 ; Selection errors enter BDERR
 ; nonlocally.

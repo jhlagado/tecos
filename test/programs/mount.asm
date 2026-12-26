@@ -188,9 +188,6 @@ LIST1:	LD	E,(HL)
 	LD	A,(DESC+12)
 	DEC	A
 	JR	Z,LIST2
-	LD	DE,G1M
-	DEC	A
-	JR	Z,LIST2
 	LD	DE,G2M
 LIST2:	LD	C,9
 	CALL	BDOS
@@ -268,7 +265,6 @@ NOVOL:  DB      "No such volume",13,10,"$"
 NOMNT:  DB      "Cannot mount: in use or too large",13,10,"$"
 USE:    DB      "MOUNT [D: [NAME or INDEX]]",13,10,"$"
 G8M:	DB	"G8M$"
-G1M:	DB	"G1M$"
 G2M:	DB	"G2M$"
 RO:	DB	" R/O$"
 ONDRV:	DB	" A:$"

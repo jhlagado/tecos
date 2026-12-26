@@ -10,7 +10,7 @@ import { cgram, tcCard, textFile } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const card = () => tcCard([
-  { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+  { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
   { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": textFile("one\n") } },
 ]);
 const sha = (b) => createHash("sha256").update(b).digest("hex");

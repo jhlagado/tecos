@@ -72,7 +72,7 @@ count, and mounts a 1.1 card of 8 or fewer as before.
 At cold boot each drive gets its allocation vector below the resident
 workspace. A 1.1 card requesting N drives gives every drive A through the Nth
 a vector large enough for any volume on the card, including unmounted volumes.
-Cards containing G8M use 256 bytes per slot. Cards containing only G1M or G2M
+Cards containing G8M use 256 bytes per slot. Cards containing only G2M
 use 64 bytes per slot. Any other card gets a vector for each
 drive it mounts, sized for that volume, which keeps the TPA as large as
 possible; a drive can then be remounted only with a volume whose vector
@@ -113,8 +113,10 @@ share one block.
 | Id | Name | Payload | Block size | DSM | Directory entries | EXM |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | G8M | 8 MiB | 4 KiB | 2047 | 512 | 1 |
-| 2 | G1M | 1 MiB | 2 KiB | 511 | 256 | 0 |
 | 3 | G2M | 2 MiB | 4 KiB | 511 | 512 | 1 |
+
+Id 2 is retired: it was a 1 MiB geometry, and the ROM and the tools refuse a
+card that holds one. It is not used again, so the other ids keep their meaning.
 
 A volume's payload is an ordinary CP/M 2.2 directory and allocation area, so
 standard tools can read it with a matching disk definition. For example,
@@ -137,5 +139,5 @@ end
 
 `DPHTAB` is a fixed 64 bytes, 16 for each of the four drives, whatever is
 mounted. Each mounted drive also costs an allocation vector in the classic
-bank, one bit for each block of its geometry: 64 bytes for G1M/G2M or 256 bytes for G8M.
+bank, one bit for each block of its geometry: 64 bytes for G2M or 256 bytes for G8M.
 Tecos mounts up to four drives.

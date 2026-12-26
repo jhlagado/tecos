@@ -7,11 +7,11 @@ import { boot } from "./lib/fixtures.mjs";
 import { at, code, shellCard, shellMachine } from "./lib/shell.mjs";
 
 const card = () => createContainer([
-  { geometry: "G1M", label: "SYSTEM", mount: "A" },
+  { geometry: "G2M", label: "SYSTEM", mount: "A" },
   { geometry: "G8M", label: "WORK", mount: "B" },
-  { geometry: "G1M", label: "PROJECTS", mount: "C" },
-  { geometry: "G1M", label: "GAMES" },
-  { geometry: "G1M", label: "SPARE" },
+  { geometry: "G2M", label: "PROJECTS", mount: "C" },
+  { geometry: "G2M", label: "GAMES" },
+  { geometry: "G2M", label: "SPARE" },
 ], { drives: 4 });
 const selections = (m) => Array.from({ length: 4 }, (_, i) => m.read(m.sym("DRVIDX") + i));
 function command(m, line, body, result = 0) {

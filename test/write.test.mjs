@@ -63,7 +63,7 @@ function rig() {
   return { image, m, counts, bdos, name, record, normalization };
 }
 
-/** The card block of record R, from the FCB's allocation map (16-bit on G1M). */
+/** The card block of record R, from the FCB's allocation map (16-bit on G2M). */
 
 /** BIOS WRITE, through the RAM jump table, replaced by LD A,1 / RET: every write fails. Returns the restore. */
 function failWrites(m) {

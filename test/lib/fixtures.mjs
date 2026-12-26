@@ -136,10 +136,10 @@ export const MARKS = Object.fromEntries(Array.from({ length: 16 }, (_, n) => [St
 /** The number of the last marker M's console has printed since FROM: 0 if none. */
 export const marked = (m, from = 0) => Number((m.text(from).match(/^#(\d+)\r$/gm) ?? ["#0"]).at(-1).slice(1));
 
-/** A two-volume container: A is G1M SYSTEM, B is G8M WORK, plus extras. */
+/** A two-volume container: A is G2M SYSTEM, B is G8M WORK, plus extras. */
 export function standardCard(extra = []) {
   return createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
     ...extra,
   ]);

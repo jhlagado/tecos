@@ -10,7 +10,7 @@ import { CpmVolume } from '../tools/lib/cpmfs.mjs';
 import { buildRecipe } from '../tools/lib/recipe.mjs';
 
 function card() {
-  const image = createContainer([{ geometry: 'G1M', label: 'SYSTEM', mount: 'A' }]);
+  const image = createContainer([{ geometry: 'G2M', label: 'SYSTEM', mount: 'A' }]);
   const v = parseContainer(image).volumes[0];
   return { image, fs: new CpmVolume(volumePayload(image, v), v.g) };
 }
@@ -52,7 +52,7 @@ test('replacement reuses all old entries and blocks at both capacity limits', ()
 
 for (const count of [15, 16, 17]) {
   test(`recipe seals read-only descriptors across ${count} volumes`, async () => {
-    const volumes = Array.from({ length: count }, (_, i) => ({ geometry: 'G1M', label: `V${i}`, mount: i === 0 ? 'A' : undefined, readOnly: i >= 14 }));
+    const volumes = Array.from({ length: count }, (_, i) => ({ geometry: 'G2M', label: `V${i}`, mount: i === 0 ? 'A' : undefined, readOnly: i >= 14 }));
     const image = await buildRecipe({ schema: 'tecos-file-recipe-v1', volumes, components: [] }, async () => { throw Error('unexpected fetch'); });
     assert.deepEqual(parseContainer(image).volumes.map(v => v.readOnly), volumes.map(v => v.readOnly));
   });
@@ -62,7 +62,7 @@ test('a recipe fetches each file once, several at a time, and stops asking at th
   const sha256 = createHash('sha256').update(Uint8Array.of(1)).digest('hex');
   const file = (url, name) => ({ files: [{ name, url, drive: 'V', bytes: 1, sha256 }] });
   const components = Array.from({ length: 20 }, (_, i) => file(`files/${i % 10}`, `F${i}`));
-  const recipe = { schema: 'tecos-file-recipe-v1', volumes: [{ geometry: 'G1M', label: 'V', mount: 'A' }], components };
+  const recipe = { schema: 'tecos-file-recipe-v1', volumes: [{ geometry: 'G2M', label: 'V', mount: 'A' }], components };
   let asked = [], now = 0, most = 0;
   const fetchFile = async (url) => {
     asked.push(url);
@@ -85,7 +85,7 @@ test('a recipe fetches each file once, several at a time, and stops asking at th
 });
 
 test('verify diagnoses the exact second descriptor despite a numeric label', () => {
-  const image = createContainer([{ geometry: 'G1M', label: '2', mount: 'A' }, { geometry: 'G1M', label: 'WORK', mount: 'B' }]);
+  const image = createContainer([{ geometry: 'G2M', label: '2', mount: 'A' }, { geometry: 'G2M', label: 'WORK', mount: 'B' }]);
   const v = parseContainer(image).volumes[1];
   const fs = new CpmVolume(volumePayload(image, v), v.g);
   fs.write('BAD.DAT', new Uint8Array(128));

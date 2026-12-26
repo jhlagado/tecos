@@ -266,7 +266,7 @@ A reset keeps each drive's volume. After `CD A:OTHER` a reset stays on
 
 ## A minimal shell
 
-[minshell.asm](../test/programs/minshell.asm) is a complete replacement
+[minshell.asm](../programs/minshell.asm) is a complete replacement
 in 99 bytes. It prompts, reads a line with BDOS 10 and submits it with
 BDOS 47. It refuses every utility tail with FF00h. Under it the ROM
 still runs programs, services, scripts, chains, `CD`, `CON`, `ECHO`,

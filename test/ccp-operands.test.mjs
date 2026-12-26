@@ -122,10 +122,10 @@ const fill = (v, size, name) => {
 /** A card with the files the lines read, B: out of blocks and D: out of directory entries. */
 async function card({ vdp = false } = {}) {
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G1M", label: "WORK", mount: "B" },
-    { geometry: "G1M", label: "ARCHIVE", mount: "C", readOnly: true },
-    { geometry: "G1M", label: "NAMES", mount: "D" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "WORK", mount: "B" },
+    { geometry: "G2M", label: "ARCHIVE", mount: "C", readOnly: true },
+    { geometry: "G2M", label: "NAMES", mount: "D" },
   ]);
   const a = volume(image, "A");
   a.write("HELLO.TXT", Buffer.from("hello\r\n\x1a", "latin1"));

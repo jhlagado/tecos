@@ -13,7 +13,7 @@ import { KEY, columns, failReads, filesOf, hit, launch, panelRows, press, screen
 import { boot } from "./lib/fixtures.mjs";
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true, width: 40 } };
-const BLOCK = { G1M: 2048, G8M: 4096 }, SIZE = { G1M: 1 << 20, G8M: 1 << 23 }, DIRS = { G1M: 8192, G8M: 16384 };
+const BLOCK = { G2M: 4096, G8M: 4096 }, SIZE = { G2M: 1 << 21, G8M: 1 << 23 }, DIRS = { G2M: 16384, G8M: 16384 };
 const up = (n, by) => Math.ceil(n / by) * by;
 const sizeTx = (n) => (n < 1_000_000 ? String(n) : `${Math.ceil(n / 1024)}K`);
 
@@ -47,13 +47,13 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
   const small = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`S${String(i).padStart(2, "0")}.TXT`, new Uint8Array(128)]));
 
   if (["LCD", "VDP at 40"].includes(display)) test(`${display}: F9's figures are the host's and DIR's`, () => {
-    // B: has 16 KB left in blocks of 2 KB.
+    // B: has 32 KB left in blocks of 4 KB.
     const m = start([
       { geometry: "G8M", label: "SYSTEM", mount: "A", files: { ...SHELL, "BIG.DAT": new Uint8Array(1_100_032), ...small } },
-      { geometry: "G1M", label: "WORK", mount: "B", files: { "FULL.DAT": new Uint8Array(1_024_000) } },
+      { geometry: "G2M", label: "WORK", mount: "B", files: { "FULL.DAT": new Uint8Array(2_048_000) } },
     ]);
-    const a = free(m, "A", "G8M"), b = free(m, "B", "G1M");
-    assert.equal(b, 16384);
+    const a = free(m, "A", "G8M"), b = free(m, "B", "G2M");
+    assert.equal(b, 32768);
     assert.equal(m.dir, b, "DIR's figure");
     const vols = [line("Free A:", sizeTx(a)), line("Free B:", sizeTx(b))];
     while (state(m, 0).cursor !== "BIG.DAT") key(m, KEY.DOWN);
@@ -69,11 +69,11 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
 
     // From B: the other way, then an empty panel.
     key(m, KEY.TAB);
-    info(m, [vols[1], vols[0], line("FULL.DAT", "1000K"), "Fits"], "from B:");
+    info(m, [vols[1], vols[0], line("FULL.DAT", "2000K"), "Fits"], "from B:");
     hit(m, KEY.DEL);
     press(m, "y", undefined, waiting, 4_000_000_000);
     key(m, KEY.UP);
-    info(m, [line("Free B:", sizeTx(free(m, "B", "G1M"))), vols[0], "", ""], "no files");
+    info(m, [line("Free B:", sizeTx(free(m, "B", "G2M"))), vols[0], "", ""], "no files");
 
     // B: cannot be read.
     key(m, KEY.TAB);
@@ -115,7 +115,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
 
   if (display === "VDP at 40") test(`${display}: a read that fails as F9 logs the active drive in, then a copy to it`, () => {
     const m = start([
-      { geometry: "G1M", label: "SYSTEM", mount: "A", files: six("OLD", 1) },
+      { geometry: "G2M", label: "SYSTEM", mount: "A", files: six("OLD", 1) },
       { geometry: "G8M", label: "WORK", mount: "B", files: { "NEW.DAT": NEW } },
     ], undefined, false);
     // A copy that cannot read its source leaves A: to be logged in again.

@@ -410,7 +410,7 @@ async function main() {
       { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry: "G2M", label: "WORK", mount: "B" },
       ...THEMES.slice(1).map(({ label }) => ({ geometry: "G2M", label })),
-      ...SOURCE_VOLUMES.map(({ label }) => ({ geometry: "G1M", label })),
+      ...SOURCE_VOLUMES.map(({ label }) => ({ geometry: "G2M", label })),
     ],
     // One component for each file on each volume, placed by the volume's
     // label: the same bytes, under one URL, on every volume that holds them.

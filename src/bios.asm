@@ -242,8 +242,8 @@ DSKERR:
 ; record output, after possible
 ; CWTYPE/mapping changes. Classify
 ; directory blocks by address,
-; independently of C write type: first
-; 32 SD blocks for G8M/G2M, 16 for G1M.
+; independently of C write type: the
+; first 32 SD blocks of either geometry.
 
 BWR0:
   push bc
@@ -254,22 +254,14 @@ BWR0:
   inc hl
   bit 0,(hl)
   jr nz,DSKERR
-  dec hl
-  push hl
   push bc
-  ld a,(hl)
-  cp GEO1M
-  ld a,32
-  jr nz,BWDN
-  rrca
-BWDN:
   ld bc,(BLKOFF)
   inc b
   dec b
   jr nz,BWND
-  cp c
-  jr c,BWND
-  jr z,BWND
+  ld a,c
+  cp 32
+  jr nc,BWND
 
 ; Mark mapped directory output before
 ; CWRBH: DPH+4 low byte=1, with its high
@@ -305,18 +297,16 @@ BWDN:
   dec hl
   ld (hl),e
 
-; Stack: saved BC above geometry HL.
+; Stack: the saved BC.
 ; Choose C=1 for no pre-read, otherwise
 ; C=0. Type 2 qualifies directly. Other
 ; types need BUFOK=2, the same drive and
 ; BUFBLK exactly one block before
 ; BLKOFF. Reject the first block of an
-; allocation block: G8M/G2M have eight
-; SD blocks, G1M four.
+; allocation block, eight SD blocks.
 
 BWND:
   pop bc
-  pop hl
   ld a,c
   cp 2
   jr z,BWNEW
@@ -329,14 +319,8 @@ BWND:
   ld a,(DSKCUR)
   cp e
   jr nz,BWGET
-  ld a,(hl)
-  cp GEO1M
-  ld a,8
-  jr nz,BWMASK
-  rrca
-BWMASK:
-  dec a
   ld hl,(BLKOFF)
+  ld a,7
   and l
   jr z,BWGET
   dec hl

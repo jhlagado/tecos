@@ -8,9 +8,9 @@ import { finishBarePrompt, publicContext } from './lib/public-caller.mjs';
 /** A machine on a three-volume card at its first prompt, logged on B: when LOGGED is "B". */
 function start({ logged = "A", ...opts } = {}) {
   const image = createContainer([
-    { geometry: 'G1M', label: 'SYSTEM', mount: 'A' },
+    { geometry: 'G2M', label: 'SYSTEM', mount: 'A' },
     { geometry: 'G8M', label: 'WORK', mount: 'B' },
-    { geometry: 'G1M', label: 'OTHER' },
+    { geometry: 'G2M', label: 'OTHER' },
   ], { drives: 4 });
   volume(image, 'A').write('KEEP.DAT', new Uint8Array(128).fill(0xaa));
   const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, ...opts });

@@ -1,5 +1,0 @@
-build/demo/card.img, made by tools/demo-card.sh on 3 November 2026
-SHA-256 b999fd351d0ea3fe8c711642f6b2e1a5da94b5e9c37f94edbd5c11e6592a76f2
-TEC-OS 60cfbdc760a85aae2978bd3b3f54c33637bd891e (ABI major 4), its starter card with TAS.COM at Thorium dbee66a
-TED.COM at Thorium 8fcc6ea, 11,781 bytes, 9a9936cf9daeb285b585470faaf6f5885926c8aa00c227de2fafe79f762a413e
-demo/project: HELLO.ASM, MSG.ASM, THOR.PRJ

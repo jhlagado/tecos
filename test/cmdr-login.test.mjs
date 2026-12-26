@@ -49,8 +49,8 @@ function full(o = {}) {
   const vols = [
     A({ "NEW.DAT": NEW }),
     B({ "W.TXT": textFile("w\n") }),
-    { geometry: "G1M", label: "GAMES", mount: "C", files: {} },
-    { geometry: "G1M", label: "TOOLS", mount: "D", files: {} },
+    { geometry: "G2M", label: "GAMES", mount: "C", files: {} },
+    { geometry: "G2M", label: "TOOLS", mount: "D", files: {} },
     { geometry: "G8M", label: "SPARE", files: old(40) },
   ];
   const image = createContainer(vols.map(({ files, ...v }) => v), { drives: 4 });

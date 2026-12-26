@@ -10,7 +10,6 @@
 
 import { findVolume, parseContainer, volumePayload } from "../tools/lib/container.mjs";
 import { CpmError, CpmVolume } from "../tools/lib/cpmfs.mjs";
-import { STOCK_TBG3 } from "./hello.mjs";
 import { LIVE } from "../tools/lib/live.mjs";
 import { FORMAT } from "../tools/lib/svc-format.mjs";
 import { fromLatin1, toLatin1 } from "../tools/lib/bytes.mjs";
@@ -86,14 +85,6 @@ function volumesOf(image) {
 const PROGRAM = /\.(COM|SVC|HLP|RTL)$/;
 const KEEP = new Set(["HELLO.COM"]);
 const LIVE_TOOLS = ["TAS.COM", ...LIVE];
-// Only the original, untouched TBG3 example can be upgraded without
-// replacing a project. Its COM is identical in the TBG4 starter.
-function stockHello(to, from) {
-  return ["HELLO.COM", "HELLO.TBG"].every(name => to.find(name)?.readOnly === false) &&
-    same(to.read("HELLO.COM"), from.read("HELLO.COM")) &&
-    same(to.read("HELLO.TBG"), STOCK_TBG3);
-}
-
 const OLD_CMDR = ["TC.COM", "TECO.COM"];
 const BASEC = ["BASE.COM", "BASEC.COM", "BASEC.RTL"];
 const OLD_BASIC = ["BAZ.COM", "BAZC.COM", "BAZC.RTL", "BASET.COM"];
@@ -156,11 +147,7 @@ function refresh(image, starter) {
       }
       const old = group ? OLD_BASIC : live ? ["LIVEDBG.HLP"] : name === "CMDR.COM" ? OLD_CMDR : name === "MON3.SVC" ? ["MRUN.COM"] : [];
       try {
-        let names = group ? BASEC : [name];
-        if (live) {
-          names = label === "SYSTEM" && stockHello(to, from)
-            ? [...LIVE_TOOLS, "HELLO.TBG"] : LIVE_TOOLS;
-        }
+        const names = group ? BASEC : live ? LIVE_TOOLS : [name];
         if (refreshPrograms(to, from, names, old)) wrote += 1;
       } catch (e) {
         // A full volume or directory, or a damaged file: skip this update.

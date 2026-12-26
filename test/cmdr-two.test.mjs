@@ -17,9 +17,9 @@ import { boot } from "./lib/fixtures.mjs";
 
 const text = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`W${String(i).padStart(2, "0")}.TXT`, textFile(`work ${i}\n`)]));
 const card = (b = text(30), a = {}) => tcCard([
-  { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A.TXT": textFile("a\n"), "B.TXT": textFile("b\n"), ...a } },
-  { geometry: "G1M", label: "WORK", mount: "B", files: b },
-  { geometry: "G1M", label: "SPARE", mount: "-", files: {} },
+  { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A.TXT": textFile("a\n"), "B.TXT": textFile("b\n"), ...a } },
+  { geometry: "G2M", label: "WORK", mount: "B", files: b },
+  { geometry: "G2M", label: "SPARE", mount: "-", files: {} },
 ]);
 
 for (const w of [40, 80]) {

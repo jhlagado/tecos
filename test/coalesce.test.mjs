@@ -54,7 +54,7 @@ test("AC12 version fields", () => {
 /** The card block that holds record R of the file at FCB in R's machine. */
 function lbaOf(r, rec) {
   const start = [...dirBlocks(r.image)][0];
-  return start + Math.floor((r.blockOf(rec) * 2048 + (rec & 15) * 128) / 512);
+  return start + Math.floor((r.blockOf(rec) * 4096 + (rec & 31) * 128) / 512);
 }
 
 /** BDOS 16 of the file's FCB copied to FCB2 with S2's bit 7 set: nothing changed. */
@@ -191,7 +191,7 @@ test("AC3 later public input repairs the private CPMOVE omission", { timeout: 30
  * On A: with its free blocks filled with 6Bh: F.DAT of 40 records by BDOS
  * 21 and closed, records 1, 20 and 39 rewritten in place by BDOS 34, record
  * 60 at a new block by BDOS 40, and the close. At each card write the image
- * verifies and no entry names a record not yet written. Records 40 to 47 lie
+ * verifies and no entry names a record not yet written. Records 40 to 63 lie
  * in a block the file had but never wrote there, as on any CP/M disk, and
  * are not checked.
  */
@@ -230,8 +230,8 @@ function cuts(rom) {
   r.name("F       DAT");
   r.bdos(15);
   for (const k of [1, 20, 39]) step(() => (r.setR(k), r.bdos(34)), k, 50);
-  for (let k = 48; k < 64; k += 1) allow(k, zero);
-  step(() => (r.setR(60), r.bdos(40)), 60);
+  for (let k = 64; k < 96; k += 1) allow(k, zero);
+  step(() => (r.setR(76), r.bdos(40)), 76);
   r.bdos(16);
   return { cuts: n, problems };
 }
@@ -239,7 +239,7 @@ function cuts(rom) {
 test("AC4 directory last at every cut", () => {
   const c = cuts();
   assert.deepEqual(c.problems, []);
-  assert.equal(c.cuts, 20, "every one of the 20 accepted card writes is checked");
+  assert.equal(c.cuts, 25, "every one of the 25 accepted card writes is checked");
 });
 test("AC4 directory prerequisites and later input repair the CPMOVE omission", { timeout: 300_000 }, () => {
   assert.deepEqual(cuts(MUTANTS.cpmove()).problems, [], "the close's flush-first write keeps the directory last even so");
@@ -382,7 +382,7 @@ function heldLine(rom) {
   assert.ok(line >= 0 && line < r.m.sym("NLINES"), "CANY names the line being filled");
   // Records 0 and 1 on the card, - not, by the map taken now: a warm boot
   // can change the FCB.
-  const at = r.blockOf(0) * 2048;
+  const at = r.blockOf(0) * 4096;
   const state = () => [0, 1].map((k) => (same(volume(r.image, "A").data.subarray(at + k * 128, at + k * 128 + 128), pat(k)) ? "C" : "-")).join("");
   assert.equal(state(), "--");
   return { r, line, state, block: lbaOf(r, 0), w0: r.t.writes.length };

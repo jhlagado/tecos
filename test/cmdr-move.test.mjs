@@ -18,7 +18,7 @@ import { queueKey, KEY, cardWrites, data, filesOf, hit, launch, marks, measure, 
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
 
 const SOURCE = {
-  "BIG.DAT": data(257 * 128, 2), // three extents on G1M
+  "BIG.DAT": data(257 * 128, 2), // three extents on G2M
   "BIN.DAT": data(384, 1),
   "EMPTY.DAT": new Uint8Array(0),
   "NOTE.TXT": data(128, 5),
@@ -27,8 +27,8 @@ const KEEP = data(256, 3);
 
 function card(a = {}, b = {}) {
   return tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", ...a, files: { ...SOURCE, ...a.files } },
-    { geometry: "G1M", label: "WORK", mount: "B", ...b, files: { "KEEP.DAT": KEEP, ...b.files } },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", ...a, files: { ...SOURCE, ...a.files } },
+    { geometry: "G2M", label: "WORK", mount: "B", ...b, files: { "KEEP.DAT": KEEP, ...b.files } },
   ]);
 }
 

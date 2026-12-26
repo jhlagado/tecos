@@ -14,11 +14,11 @@ import { createContainer, parseContainer, findVolume } from "../tools/lib/contai
 const word = (m, a) => m.read(a) | m.read(a + 1) << 8, lba = (m) => [0, 1, 2, 3].reduce((n, i) => n + m.read(m.sym("SDLBA") + i) * 256 ** i, 0);
 function fixture(opts = {}) {
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
-    { geometry: "G1M", label: "SOURCE", mount: "C" },
-    { geometry: "G1M", label: "DEMOS", mount: "D" },
-    { geometry: "G1M", label: "GAMES" }
+    { geometry: "G2M", label: "SOURCE", mount: "C" },
+    { geometry: "G2M", label: "DEMOS", mount: "D" },
+    { geometry: "G2M", label: "GAMES" }
   ], { drives: 4 });
   const { rom, symbols } = romFor(), fs = volume(image, "A");
   // The LCD's console is the ROM's; the VDP's is VDP.SVC and the GLCD's

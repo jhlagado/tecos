@@ -35,7 +35,7 @@ test("a new container validates and describes its volumes", () => {
   const image = standardCard();
   const info = parseContainer(image);
   assert.deepEqual(info.volumes.map((v) => [v.drive, v.label, v.g.name]), [
-    ["A", "SYSTEM", "G1M"],
+    ["A", "SYSTEM", "G2M"],
     ["B", "WORK", "G8M"],
   ]);
   assert.equal(image.length, info.containerBlocks * 512);
@@ -96,10 +96,10 @@ test("files round-trip as binary and text across extent boundaries", () => {
 });
 
 test("full disks and full directories are reported, not corrupted", () => {
-  const image = createContainer([{ geometry: "G1M", label: "SMALL", mount: "A" }]);
+  const image = createContainer([{ geometry: "G2M", label: "SMALL", mount: "A" }]);
   const fs = volume(image, "A");
   assert.throws(() => fs.write("HUGE.BIN", new Uint8Array(2 * 1024 * 1024)), /disk full/);
-  for (let i = 0; i < 256; i += 1) fs.write(`F${i}.DAT`, new Uint8Array(1));
+  for (let i = 0; i < 512; i += 1) fs.write(`F${i}.DAT`, new Uint8Array());
   assert.throws(() => fs.write("ONEMORE.DAT", new Uint8Array(1)), /directory full/);
   assert.deepEqual(fs.verify(), []);
 });
@@ -110,8 +110,8 @@ test("a recipe builds a verified card and rejects a wrong digest", async () => {
     schema: "tecos-file-recipe-v1",
     id: "test",
     volumes: [
-      { geometry: "G1M", label: "SYSTEM", mount: "A" },
-      { geometry: "G1M", label: "WORK", mount: "B" },
+      { geometry: "G2M", label: "SYSTEM", mount: "A" },
+      { geometry: "G2M", label: "WORK", mount: "B" },
     ],
     components: [
       {
@@ -145,14 +145,14 @@ test("CpmVolume refuses writes to a read-only volume", () => {
 test("tecvol makes and reads format 1.1: more than 8 volumes, a drives field, unique labels", () => {
   const dir = mkdtempSync(resolve(tmpdir(), "tecvol-11-"));
   const img = resolve(dir, "big.img");
-  const vols = Array.from({ length: 12 }, (_, i) => ["--volume", `G1M:V${i}:${i < 2 ? "AB"[i] : "-"}`]).flat();
+  const vols = Array.from({ length: 12 }, (_, i) => ["--volume", `G2M:V${i}:${i < 2 ? "AB"[i] : "-"}`]).flat();
   execFileSync("node", [resolve(ROOT, "tools/tecvol.mjs"), "create", img, ...vols, "--drives", "3"], { timeout: 5000, stdio: ["ignore", "pipe", "pipe"] });
   const info = execFileSync("node", [resolve(ROOT, "tools/tecvol.mjs"), "verify", img], { timeout: 5000, encoding: "utf8" });
   assert.match(info, /format 1\.1, .* 12 volume\(s\), 3 drive\(s\) wanted/);
   const parsed = parseContainer(readFileSync(img));
   assert.deepEqual([parsed.minor, parsed.drives, parsed.volumes.length, parsed.volumes[11].label], [1, 3, 12, "V11"]);
-  assert.throws(() => createContainer([{ geometry: "G1M", label: "SAME", mount: "A" }, { geometry: "G1M", label: "SAME" }]), ContainerError, "duplicate labels");
-  assert.throws(() => createContainer(Array.from({ length: 128 }, (_, i) => ({ geometry: "G1M", label: `V${i}`, mount: i ? "-" : "A" }))), ContainerError, "128 volumes");
+  assert.throws(() => createContainer([{ geometry: "G2M", label: "SAME", mount: "A" }, { geometry: "G2M", label: "SAME" }]), ContainerError, "duplicate labels");
+  assert.throws(() => createContainer(Array.from({ length: 128 }, (_, i) => ({ geometry: "G2M", label: `V${i}`, mount: i ? "-" : "A" }))), ContainerError, "128 volumes");
   assert.equal(parseContainer(standardCard()).minor, 0, "a card of 8 or fewer with no drives field stays 1.0");
 });
 
@@ -161,16 +161,16 @@ test("tecvol makes and reads format 1.1: more than 8 volumes, a drives field, un
 
 test("S2-5 writeBehind refused", () => {
   for (const wb of [true, false]) {
-    assert.throws(() => createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }, { geometry: "G8M", label: "WORK", mount: "B", writeBehind: wb }]), /writeBehind/, `writeBehind: ${wb}`);
+    assert.throws(() => createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }, { geometry: "G8M", label: "WORK", mount: "B", writeBehind: wb }]), /writeBehind/, `writeBehind: ${wb}`);
   }
-  const recipe = { schema: "tecos-file-recipe-v1", volumes: [{ geometry: "G1M", label: "SYSTEM", mount: "A", writeBehind: true }], components: [] };
+  const recipe = { schema: "tecos-file-recipe-v1", volumes: [{ geometry: "G2M", label: "SYSTEM", mount: "A", writeBehind: true }], components: [] };
   return assert.rejects(buildRecipe(recipe, () => null), /writeBehind/, "a recipe that names it");
 });
 
 test("S2-5 :wb refused", () => {
   const dir = mkdtempSync(resolve(tmpdir(), "tecvol-wb-"));
   const img = resolve(dir, "wb.img");
-  const r = spawnSync("node", [resolve(ROOT, "tools/tecvol.mjs"), "create", img, "--volume", "G1M:SYSTEM:A", "--volume", "G8M:WORK:B:wb"], { timeout: 5000, encoding: "utf8" });
+  const r = spawnSync("node", [resolve(ROOT, "tools/tecvol.mjs"), "create", img, "--volume", "G2M:SYSTEM:A", "--volume", "G8M:WORK:B:wb"], { timeout: 5000, encoding: "utf8" });
   assert.notEqual(r.status, 0, "refused");
   assert.match(r.stderr + r.stdout, /unknown volume flag :wb/);
   assert.equal(existsSync(img), false, "no image made");
@@ -180,13 +180,13 @@ test("S2-5 tecvol writes 15 zero", () => {
   const dir = mkdtempSync(resolve(tmpdir(), "tecvol-15-"));
   const tecvol = (...args) => execFileSync("node", [resolve(ROOT, "tools/tecvol.mjs"), ...args], { timeout: 5000, encoding: "utf8" });
   const img = resolve(dir, "c.img");
-  tecvol("create", img, "--volume", "G1M:SYSTEM:A", "--volume", "G8M:WORK:B", "--volume", "G1M:LOCKED:C:ro");
+  tecvol("create", img, "--volume", "G2M:SYSTEM:A", "--volume", "G8M:WORK:B", "--volume", "G2M:LOCKED:C:ro");
   const image = new Uint8Array(readFileSync(img));
   for (let i = 0; i < 3; i += 1) assert.equal(image[desc(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.equal(D.reserved0.offset, 15, "the format names byte 15 reserved");
   assert.equal(D.cache, undefined, "and no cache field");
   assert.doesNotMatch(tecvol("info", img), / wb /, "info names no write-behind volume");
-  const lib = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }, { geometry: "G1M", label: "LOCKED", readOnly: true }]);
+  const lib = createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }, { geometry: "G2M", label: "LOCKED", readOnly: true }]);
   assert.deepEqual([lib[desc(0) + 15], lib[desc(1) + 15]], [0, 0], "createContainer writes it zero");
 });
 
@@ -195,7 +195,7 @@ test("tecvol runs through a symlinked tools directory", () => {
   try {
     symlinkSync(resolve(ROOT, "tools"), resolve(dir, "tools"));
     const card = resolve(dir, "my.img");
-    const out = execFileSync(process.execPath, ["tools/tecvol.mjs", "create", "my.img", "--volume", "G1M:SYSTEM:A"],
+    const out = execFileSync(process.execPath, ["tools/tecvol.mjs", "create", "my.img", "--volume", "G2M:SYSTEM:A"],
       { cwd: dir, timeout: 5000, encoding: "latin1" });
     assert.ok(existsSync(card), "the image is written");
     const info = execFileSync(process.execPath, ["tools/tecvol.mjs", "info", "my.img"], { cwd: dir, timeout: 5000, encoding: "latin1" });

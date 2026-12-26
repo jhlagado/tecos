@@ -122,10 +122,9 @@ are scanned from compact DATA into one temporary string rather than retaining
 ```
 node tools/caverns-source.mjs
 npm run media
-node tools/caverns-fixture.mjs
 npm run caverns:scenarios
 npm run web
-node --test test/caverns.test.mjs test/caverns-scenario.test.mjs test/caverns-rewrite.test.mjs
+node --test test/caverns-scenario.test.mjs
 ```
 
 The archival source remains in `jhlagado/caverns` at

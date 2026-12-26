@@ -45,7 +45,7 @@ const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "conou
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 
 async function card() {
-  const image = standardCard([{ geometry: "G1M", label: "ARCHIVE", mount: "C", readOnly: true }]);
+  const image = standardCard([{ geometry: "G2M", label: "ARCHIVE", mount: "C", readOnly: true }]);
   const a = volume(image, "A");
   for (const n of PROGRAMS) a.write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
   a.write("DATA.BIN", new Uint8Array(20000).map((_, i) => i & 0xff));

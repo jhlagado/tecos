@@ -32,7 +32,7 @@ const files = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`F$
 for (const [display, o] of Object.entries(DISPLAYS)) {
   if (display === "VDP at 32") test(`${display}: Help in the browser, the viewer and the editor`, () => {
     const m = boot(tcCard([
-      { geometry: "G1M", label: "SYSTEM", mount: "A", files: files(30) },
+      { geometry: "G2M", label: "SYSTEM", mount: "A", files: files(30) },
       { geometry: "G8M", label: "WORK", mount: "B", files: files(12) },
     ]), { matrix: true, ...o });
     launch(m);

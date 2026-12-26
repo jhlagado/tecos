@@ -21,8 +21,8 @@ const SCRIPT = Buffer.from("ECHO from the script\r\n\x1a".padEnd(128, "\x1a"));
 
 function machine({ shell = true, a = {}, b = {} } = {}) {
   const image = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128), ...a } },
-    { geometry: "G1M", label: "WORK", mount: "B", files: { ...PROGS, "NOTE.TXT": Buffer.from("note\r\n\x1a".padEnd(128, "\x1a")), "S.CMD": SCRIPT, ...b } },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128), ...a } },
+    { geometry: "G2M", label: "WORK", mount: "B", files: { ...PROGS, "NOTE.TXT": Buffer.from("note\r\n\x1a".padEnd(128, "\x1a")), "S.CMD": SCRIPT, ...b } },
   ]);
   const m = tcMachine(shell ? withTransient(image) : image);
   launch(m);
@@ -49,8 +49,8 @@ function commandLine(m) {
 
 for (const shell of [true, false]) test(`Ctrl+Enter restores an empty panel after running a free command ${shell ? "under SHELL.COM" : "under the CCP"}`, () => {
   const image = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
-    { geometry: "G1M", label: "WORK", mount: "B", files: {} },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G2M", label: "WORK", mount: "B", files: {} },
   ]);
   const m = tcMachine(shell ? withTransient(image) : image);
   launch(m);
@@ -97,8 +97,8 @@ function guest(m) {
 // line always has the type.
 test("Enter on each of GAME.COM, GAME.SVC, GAME.MN3 and GAME.CMD side by side runs that one", () => {
   const m = tcMachine(withTransient(tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "MON3.SVC": MON3 } },
-    { geometry: "G1M", label: "WORK", mount: "B", files: { "GAME.CMD": SCRIPT, "GAME.COM": PROGS["RET.COM"], "GAME.MN3": GUEST, "GAME.SVC": MON3 } },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "MON3.SVC": MON3 } },
+    { geometry: "G2M", label: "WORK", mount: "B", files: { "GAME.CMD": SCRIPT, "GAME.COM": PROGS["RET.COM"], "GAME.MN3": GUEST, "GAME.SVC": MON3 } },
   ])));
   m.command("MON3.SVC");
   launch(m);

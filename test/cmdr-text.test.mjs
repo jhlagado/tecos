@@ -34,7 +34,7 @@ const cursor = (m) => {
 /** A card with TC on A:, A_FILES with them and B_FILES on B:. */
 function card(a, b) {
   const image = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: a },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: a },
     { geometry: "G8M", label: "WORK", mount: "B", files: b },
   ]);
   return image;

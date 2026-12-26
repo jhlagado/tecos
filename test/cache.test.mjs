@@ -31,7 +31,7 @@ const loggedOnB = (image) => (ON_B.add(image), image);
 /** SYSTEM on A: and WORK on B:; start() logs its machine on B: when wb, so that WORK is written behind. */
 const card = (wb = true) => {
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
   ]);
   return wb ? loggedOnB(image) : image;
@@ -278,7 +278,7 @@ function failing(m, fail) {
 const card3 = (wb = true) => {
   const image = createContainer(
     [
-      { geometry: "G1M", label: "SYSTEM", mount: "A" },
+      { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry: "G8M", label: "WORK", mount: "B" },
       { geometry: "G8M", label: "ARCHIVE", mount: "-" },
     ],
@@ -371,10 +371,10 @@ test("function 48 commits healthy data, reports refused full drains, and retains
 // out of order: its first card block, its last, those between in turn, then
 // the last again. Each geometry, written through and written behind.
 const recordOf = (r) => Uint8Array.from({ length: 128 }, (_, k) => (r * 131 + k * 7 + 1) & 0xff);
-for (const [geometry, wb] of [["G1M", true], ["G8M", true]])
+for (const [geometry, wb] of [["G2M", true], ["G8M", true]])
   test(`random writes out of order into a new ${geometry} allocation block, ${wb ? "written behind" : "written through"}, keep every record, from the BDOS and on the card (KE-AR7)`, () => {
     const image = createContainer([
-      { geometry: "G1M", label: "SYSTEM", mount: "A" },
+      { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry, label: "WORK", mount: "B" },
     ]);
     const r = rig(image);
@@ -383,7 +383,7 @@ for (const [geometry, wb] of [["G1M", true], ["G8M", true]])
       logOn(m, "B");
       r.commandNormalization = finishBarePrompt(m);
     }
-    const n = geometry === "G1M" ? 4 : 8; // card blocks of 4 records an allocation block
+    const n = 8; // card blocks of 4 records an allocation block
     const order = [0, 4 * (n - 1), ...Array.from({ length: n - 2 }, (_, i) => 4 * (i + 1)), 4 * (n - 1) + 1];
     const rr = (rec) => [rec & 0xff, rec >> 8, 0].forEach((v, i) => m.write(0x5c + 33 + i, v));
     r.fcb(2, "RAND    DAT");
@@ -412,7 +412,7 @@ for (const [geometry, wb] of [["G1M", true], ["G8M", true]])
 /** WB.DAT made on B: (G8M, written behind, logged) and records 0-7 written, with function 45 in FFh mode; the card refuses B:'s data blocks while refuse() says so. */
 function closing(refuse) {
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
   ]);
   const r = rig(image);
@@ -513,11 +513,11 @@ test("a refused close retains acknowledged data through warm boot without publis
 const four = () =>
   createContainer(
     [
-      { geometry: "G1M", label: "SYSTEM", mount: "A" },
+      { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry: "G8M", label: "WORK", mount: "B" },
-      { geometry: "G1M", label: "PROJECTS", mount: "C" },
-      { geometry: "G1M", label: "GAMES" },
-      { geometry: "G1M", label: "SPARE" },
+      { geometry: "G2M", label: "PROJECTS", mount: "C" },
+      { geometry: "G2M", label: "GAMES" },
+      { geometry: "G2M", label: "SPARE" },
     ],
     { drives: 4 },
   );

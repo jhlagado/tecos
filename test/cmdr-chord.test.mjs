@@ -19,8 +19,8 @@ const [CTRL, SHIFT] = [KEY.CTRL, KEY.SHIFT];
 
 /** SYSTEM on A: with A_FILES beside CMDR.COM and WORK on B: with B_FILES. */
 const card = (a = {}, b = TEXT) => tcCard([
-  { geometry: "G1M", label: "SYSTEM", mount: "A", files: a },
-  { geometry: "G1M", label: "WORK", mount: "B", files: b },
+  { geometry: "G2M", label: "SYSTEM", mount: "A", files: a },
+  { geometry: "G2M", label: "WORK", mount: "B", files: b },
 ]);
 
 /** The display's top four rows, and its bottom row, where the notes go. */

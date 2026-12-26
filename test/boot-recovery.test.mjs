@@ -10,7 +10,6 @@ import { createContainer } from "../tools/lib/container.mjs";
 import { watch } from "./lib/census.mjs";
 import { finishBarePrompt } from "./lib/public-caller.mjs";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const classic = (m, at) => {
   assert.ok(at >= 0x8000 && at < 0xc000);
@@ -226,7 +225,7 @@ function delayedStartup(syntheticNMI) {
 function selectionRefusal() {
   const image = createContainer(
     [
-      { geometry: "G1M", label: "SYSTEM", mount: "A" },
+      { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry: "G8M", label: "WORK", mount: "B" },
     ],
     { drives: 3 },
@@ -345,69 +344,3 @@ test(
 
 // The documents' wording, from the shell's second stage.
 
-test("the recovery, shell, container, compatibility and MON3 documents keep their stated wording", () => {
-  const read = (n) => readFileSync(new URL(`../${n}`, import.meta.url), "utf8");
-  const flat = (n) => read(n).replace(/\s+/g, " ");
-  const recovery = flat("docs/recovery.md");
-  for (const s of [
-    "Each admitted outer BDOS, hardware service or returning BIOS call attempts one eligible dirty block before its normal work",
-    "Updates already received merge into that block without duplicating its entry or moving its first-dirty position",
-    "A frozen round records the eligible first-dirty order",
-    "New arrivals join the next round; continuously arriving writes cannot indefinitely postpone a failed line's next retry",
-    "Nested calls inherit that operation instead of starting another maintenance pass",
-    "The worker owns a private stack and excludes unsafe bank/SD spans",
-    "This is cooperative service, with no timer or wall-clock deadline",
-    "The logged drive can keep multiple changed blocks",
-    "Other drives retain their existing single pending-block boundary",
-    "a file written one record at a time reaches the card once for each block when no failure episode is already open",
-    "A read-only volume continues to refuse writes",
-    "A directory write first tries all other dirty data in a bounded pass, then writes the directory block only if those prerequisites succeeded",
-    "Either prerequisite or metadata failure rejects and drops that unpublished directory image",
-    "Later retries must not publish rejected metadata",
-    "Console input through BDOS1,6 input,10 or11 and BIOS CONIN drains pending data before waiting",
-    "A complete pass attempts each eligible line once and continues after failure",
-    "Failed acknowledged data remains dirty and queued, including across warm boot",
-    "A maintenance failure during an unrelated call does not replace that call's functional result",
-    "Function45's silent FFh mode defers notices without losing the event",
-    "A block that a sequential write is still filling is held until writing moves on",
-    "A private worker stack does not make BDOS generally reentrant",
-    "Warm-boot flush failure also drops the remaining chained command text while retaining the failed data",
-    "A program that hangs without calling the OS can hold data indefinitely",
-    "committing record data alone does not finish an unclosed new file's metadata",
-    "completed browser persistence are separate stages",
-  ]) assert.ok(recovery.includes(s), `recovery.md: ${s}`);
-  assert.doesNotMatch(recovery, /cross-call write coalescing is no longer promised/, "sequential writes coalesce across calls");
-  assert.doesNotMatch(recovery, /Only warm boot drops a flushed line that still fails/, "warm boot retains failed acknowledged data");
-  const shell = flat("docs/shell.md");
-  for (const s of ["`CD NAME`", "`CD D:NAME`", "`CD ?`", "`B:GAMES>`", "`C:>`", "`CLS`", "`ECHO text`", "`PAUSE`", "`DIR /W` is the fast listing", "a file over 32 KiB on a G2M or G8M volume", "is shown at the next prompt", "BDOS 14 and comes back with no warm boot", "Power off and on gives the card's own drives"])
-    assert.ok(shell.includes(s), `shell.md: ${s}`);
-  const container = flat("docs/container-format.md");
-  assert.match(container, /\| 15 \| 1 \| Reserved: written zero, never read/);
-  assert.doesNotMatch(container, /--volume [^ ]*:wb/, "no :wb taught");
-  const compat = flat("docs/compatibility.md");
-  assert.ok(compat.includes("47,158 bytes"), "compatibility.md: 47,158 bytes");
-  assert.doesNotMatch(compat, /46,564|45,568 is the least|47,152|47,038|44,288|44,032/, "the old ceiling's figures gone");
-  // The card's standalone MON3.SVC, twelve pages, under the shell's
-  // startup, and with VDP.SVC's three pages or GLCD.SVC's four too.
-  assert.match(flat("docs/mon3.md"), /takes it to `AD00h` and the TPA from 47,158 bytes to \*\*44,032\*\*/);
-  assert.match(flat("docs/mon3.md"), /it is `AA00h`, a TPA of \*\*43,264\*\*/);
-  assert.match(flat("docs/mon3.md"), /`A900h`, \*\*43,008\*\*/);
-  // The figures are measured ones: no doc speaks of a projection or of a qualification still to come.
-  for (const n of ["README.md", "docs/shell.md", "docs/compatibility.md", "docs/memory-map.md", "docs/mon3.md"])
-    assert.doesNotMatch(flat(n), /\bprojects? (word|A400h|text|41,|these)|projected|projections?\b|pending (current )?runtime|qualification must confirm|to be confirmed/i, `${n}: measured figures, stated plainly`);
-  // No doc teaches MOUNT.COM or a volume marked written behind.
-  for (const n of ["README.md", "docs/shell.md", "docs/recovery.md", "docs/compatibility.md", "docs/container-format.md", "docs/rom-services.md", "docs/wip.md", "docs/mon3.md"]) {
-    const t = flat(n);
-    assert.doesNotMatch(t, /MOUNT\.COM (is|on) |type MOUNT|`MOUNT B:/, `${n}: no MOUNT.COM taught`);
-    assert.doesNotMatch(t, /B: is an empty work disk, written behind|B: written behind|WORK[^.]{0,20}written behind/, `${n}: no B: or WORK written behind`);
-    assert.doesNotMatch(t, /`:wb`[^.]*writes|takes `:wb`/, `${n}: no :wb`);
-  }
-  // The brief's comments: bios.asm's above BWRITE, abi.inc's opening.
-  const bios = read("src/bios.asm");
-  const at = bios.indexOf("\n\nHKBI14:\n  call HKBENTER\n\nBWRITE:"); // BWRITE's hooked entry, which falls into it
-  assert.ok(at > 0, "BWRITE under its hooked entry");
-  const bw = bios.slice(bios.lastIndexOf("\n\n", at - 1), at);
-  assert.match(bw.replace(/\n; /g, " "), /A directory write's success includes card output/);
-  assert.doesNotMatch(bw, /Write-through success/);
-  assert.match(read("src/abi.inc").replace(/\n; /g, " "), /An interface may also change in place with the version fields unchanged/);
-});

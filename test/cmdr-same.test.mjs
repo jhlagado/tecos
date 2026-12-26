@@ -22,10 +22,10 @@ const BIG = data(300 * 128, 5);
 const cost = (what, t) => console.log(`TC same cost ${what}: ${JSON.stringify({ cycles: t.cycles, reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
 
 /** SYSTEM on A: with CMDR.COM, WORK on B: with A.TXT, B.TXT, BIG.DAT, the SYS file HID.SYS and B_FILES, VOL the rest of B's description. */
-function card(b = {}, { vol = {}, plain = false, geometry = "G1M" } = {}) {
+function card(b = {}, { vol = {}, plain = false, geometry = "G2M" } = {}) {
   const files = plain ? b : { "A.TXT": A_TXT, "B.TXT": B_TXT, "BIG.DAT": BIG, "HID.SYS": { bytes: HID, system: true }, ...b };
   return tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
     { geometry, label: "WORK", mount: "B", files, ...vol },
   ]);
 }
@@ -85,7 +85,7 @@ function same(image, before) {
 }
 
 test("a full directory and a full disk refuse the copy with the card's files as before and no C.$$$", () => {
-  const fill = Object.fromEntries(Array.from({ length: 253 }, (_, i) => [`F${i}.DAT`, new Uint8Array(1)]));
+  const fill = Object.fromEntries(Array.from({ length: 509 }, (_, i) => [`F${i}.DAT`, new Uint8Array()]));
   const dir = card({ "A.TXT": A_TXT, "B.TXT": B_TXT, "HID.SYS": { bytes: HID, system: true }, ...fill }, { plain: true });
   const free = volume(card(), "B").freeBytes();
   const disk = card({ "FILL.DAT": new Uint8Array(free).fill(7) });

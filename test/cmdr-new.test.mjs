@@ -27,8 +27,8 @@ const cost = (what, t) => console.log(`TC new cost ${what}: ${JSON.stringify({ c
 function card(b = {}, { a = {}, vol = {}, plain = false } = {}) {
   const files = plain ? b : { "A.TXT": A_TXT, "B.TXT": B_TXT, "HID.SYS": { bytes: HID, system: true }, ...b };
   return tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: a },
-    { geometry: "G1M", label: "WORK", mount: "B", files, ...vol },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: a },
+    { geometry: "G2M", label: "WORK", mount: "B", files, ...vol },
   ]);
 }
 
@@ -73,7 +73,7 @@ const exitSave = (m) => measure(m, () => {
 });
 
 test("a full directory and a full disk keep the text in the editor and leave no NEW.$$$", () => {
-  const fill = Object.fromEntries(Array.from({ length: 253 }, (_, i) => [`F${i}.DAT`, new Uint8Array(1)]));
+  const fill = Object.fromEntries(Array.from({ length: 509 }, (_, i) => [`F${i}.DAT`, new Uint8Array()]));
   const dir = card(fill);
   const block = volume(card(), "B").blockBytes;
   const free = volume(card(), "B").freeBytes();

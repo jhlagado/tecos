@@ -15,9 +15,9 @@ const some = (names) => Object.fromEntries(names.map((n) => [n, textFile(`${n}\n
 const FILES = some(["A.TXT", "B.TXT", "C.TXT", "D.TXT", "E.TXT"]);
 const start = (display, { label = "SYSTEM", other = {} } = {}) => {
   const m = boot(tcCard([
-    { geometry: "G1M", label, mount: "A", files: FILES },
+    { geometry: "G2M", label, mount: "A", files: FILES },
     { geometry: "G8M", label: "WORK", mount: "B", files: other },
-    { geometry: "G1M", label: "GAMES", mount: "C", files: {} },
+    { geometry: "G2M", label: "GAMES", mount: "C", files: {} },
   ]), { matrix: true, ...DISPLAYS[display] });
   launch(m);
   return m;

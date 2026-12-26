@@ -34,8 +34,8 @@ const read = (image, d, n, user = 0) => Buffer.from(volume(image, d).read(n, { u
 
 test("SH11 on a write error COPY closes the destination: the records that fit are in it, their blocks in its entry (KE-179)", () => {
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G1M", label: "DATA", mount: "C" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "DATA", mount: "C" },
   ]);
   const c = volume(image, "C");
   c.write("FILL.DAT", pattern(c.freeBytes() - 4096, 5));

@@ -91,4 +91,3 @@ for (const board of boards) {
     assert.deepEqual(m.violations, []);
   });
 }
-test("console boundary stack high-water marks", (t) => { t.diagnostic(JSON.stringify(depths)); });

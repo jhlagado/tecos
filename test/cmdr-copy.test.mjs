@@ -33,15 +33,15 @@ const SOURCE = {
   "EMPTY.DAT": new Uint8Array(0),
   "NOTE.TXT": Uint8Array.from(text),
   "BIN.DAT": data(384, 1),
-  "BIG.DAT": data(257 * 128, 2), // three extents on G1M
+  "BIG.DAT": data(257 * 128, 2), // three extents on G2M
 };
 const KEEP = data(256, 3);
 
 /** SYSTEM on A: with SOURCE, B: as given, WORK with KEEP.DAT by default. */
 function card(b = {}) {
   return tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: SOURCE },
-    { geometry: "G1M", label: "WORK", mount: "B", files: { "KEEP.DAT": KEEP }, ...b },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: SOURCE },
+    { geometry: "G2M", label: "WORK", mount: "B", files: { "KEEP.DAT": KEEP }, ...b },
   ]);
 }
 
@@ -128,7 +128,7 @@ test("C refuses the same volume, a scratch name, a read-only volume and a change
     assert.equal(w.blocks.length, 0, `${want}: nothing written`);
     assert.ok(Buffer.from(image).equals(Buffer.from(before)));
   }
-  const one = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SOURCE }]);
+  const one = tcCard([{ geometry: "G2M", label: "SYSTEM", mount: "A", files: SOURCE }]);
   const oneBefore = one.slice();
   let m = tcMachine(one);
   launch(m);
@@ -165,7 +165,7 @@ test("C stops on a refused source read, and the other panel keeps its marks and 
   press(m, KEY.DOWN);
   press(m, KEY.DOWN);
   press(m, KEY.DOWN); // BIG.DAT
-  const rd = failReads(m, (n) => n === 20);
+  const rd = failReads(m, (n) => n === 40);
   f5(m);
   rd.heal();
   assert.ok(rd.failed > 0, "a read refused");
@@ -229,7 +229,7 @@ test("C rejects a mismatched final byte before publishing a copy", () => {
 });
 
 test("C replacing a file with a later entry read-only keeps the whole copy under its scratch name and says Split name", () => {
-  const image = card({ files: { "KEEP.DAT": KEEP, "BIG.DAT": data(200 * 128, 9) } });
+  const image = card({ files: { "KEEP.DAT": KEEP, "BIG.DAT": data(300 * 128, 9) } });
   const v = volume(image, "B"), { entries } = v.find("BIG.DAT");
   assert.equal(entries.length, 2, "two directory entries");
   v.entry(entries[1].index)[9] |= 0x80; // T1 on the second alone

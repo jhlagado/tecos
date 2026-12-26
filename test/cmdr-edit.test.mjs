@@ -44,7 +44,7 @@ const WSEND = tcSym("WSEND"), TEXT = WSEND;
 
 test("a failed descriptor read at entry refuses with no volume and leaves the console working", () => {
   const files = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`Z${i}.TXT`, new Uint8Array(0)]));
-  const image = withTransient(tcCard([{ geometry: "G8M", label: "SYSTEM", mount: "A", files }, { geometry: "G1M", label: "WORK", mount: "B" }]));
+  const image = withTransient(tcCard([{ geometry: "G8M", label: "SYSTEM", mount: "A", files }, { geometry: "G2M", label: "WORK", mount: "B" }]));
   const m = tcMachine(image);
   const guest = cgram(m);
   const e = { sp: 0, back: 0 };

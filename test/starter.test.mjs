@@ -16,7 +16,6 @@ import { check, pinned } from "./lib/inputs.mjs";
 import { digitsOf, lcdRows } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
-import { STOCK_TBG3 } from "../host/hello.mjs";
 import { prepareCard, setDisplayLine } from "../host/card.mjs";
 import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
@@ -341,34 +340,6 @@ test("the web host: a program that doesn't fit is skipped and named, and the res
   assert.deepEqual(got, { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
   assert.ok(bytesOf(card, "ASM", "TED.COM")?.equals(padded(OLD)), "ASM's TED.COM as it was");
   assert.ok(bytesOf(card, "BASIC", "BASEC.COM")?.equals(shipped("BASIC", "BASEC.COM")), "BASIC's BASEC.COM put back");
-});
-
-test("LIVE refresh replaces only the unchanged TBG3 example and retires writable old help", { skip: PAGE_SKIP }, () => {
-  assert.equal(sha(STOCK_TBG3), "bab77437f6f5dc24831fc8ff3d40a90cf9630e1696503c0a3991df7d95e20afa");
-  for (const variant of ["stock", "edited COM", "edited TBG", "read-only", "blocked"]) {
-    const card = starter().card.slice();
-    const disk = volume(card, "SYSTEM");
-    disk.write("TAS.COM", OLD);
-    disk.write("LIVE.SVC", OLD);
-    disk.write("LIVEDBG.HLP", OLD);
-    disk.erase("LIVEOV4.SVC");
-    if (variant === "blocked") disk.write("LIVEIDX.SVC", OLD, { readOnly: true });
-    if (variant === "edited COM") disk.write("HELLO.COM", HELLO_EDIT);
-    const project = STOCK_TBG3.slice();
-    if (variant === "edited TBG") project[20] ^= 1;
-    disk.write("HELLO.TBG", project, { readOnly: variant === "read-only" });
-    const com = disk.read("HELLO.COM").slice();
-    prepareCard(card, "lcd", 40, starter().card);
-    const after = volume(card, "SYSTEM");
-    assert.deepEqual(after.read("HELLO.COM"), com);
-    assert.deepEqual(Buffer.from(after.read("HELLO.TBG")), variant === "stock" ? shipped("SYSTEM", "HELLO.TBG") : Buffer.from(project));
-    const blocked = variant === "blocked";
-    assert.equal(!!after.find("LIVEDBG.HLP"), blocked);
-    assert.equal(!!after.find("LIVEOV4.SVC"), !blocked);
-    for (const name of ["TAS.COM", "LIVE.SVC"]) {
-      assert.deepEqual(Buffer.from(after.read(name)), blocked ? padded(OLD) : shipped("SYSTEM", name));
-    }
-  }
 });
 
 test("the web host: BASE replaces the trial editor and keeps saved listings", { skip: PAGE_SKIP }, () => {

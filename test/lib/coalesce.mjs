@@ -23,9 +23,9 @@ export const TOP = 0x3000;
 export const card = () =>
   createContainer(
     [
-      { geometry: "G1M", label: "SYSTEM", mount: "A" },
+      { geometry: "G2M", label: "SYSTEM", mount: "A" },
       { geometry: "G8M", label: "WORK", mount: "B" },
-      { geometry: "G1M", label: "ARCHIVE", mount: "-" },
+      { geometry: "G2M", label: "ARCHIVE", mount: "-" },
     ],
     { drives: 3 },
   );
@@ -101,10 +101,10 @@ export function rig({ rom, image = card(), budget, logged = "B" } = {}) {
   const name = (n, at = FCB, drive = driveA(logged)) => [drive, ...Buffer.from(n.padEnd(11)), ...new Array(24).fill(0)].forEach((v, i) => m.write(at + i, v));
   const put = (r, salt) => pat(r, salt).forEach((v, k) => m.write(DMA + k, v));
   const setR = (n) => [n & 0xff, n >> 8, 0].forEach((v, i) => m.write(FCB + 33 + i, v));
-  const blockOf = (r, at = FCB) => word(m, at + 16 + 2 * (r >> 4));
+  const blockOf = (r, at = FCB) => word(m, at + 16 + 2 * (r >> 5));
   /** Whether record R of the file at AT is on the card. */
   const onCard = (r, salt = 0, at = FCB) => {
-    const off = blockOf(r, at) * 2048 + (r & 15) * 128;
+    const off = blockOf(r, at) * 4096 + (r & 31) * 128;
     return same(volume(image, "A").data.subarray(off, off + 128), pat(r, salt));
   };
   /** Records 0 to N-1 of the file at FCB: C on the card, - not. */

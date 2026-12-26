@@ -18,10 +18,10 @@ const idx = (m) => Array.from({ length: 4 }, (_, d) => m.read(m.sym("DRVIDX") + 
  // prints C and returns
 const DEFAULTS = [1, 2, 0, 0];
 const VOLUMES = [
-  { geometry: "G1M", label: "SYSTEM", mount: "A" },
-  { geometry: "G1M", label: "WORK", mount: "B" },
-  { geometry: "G1M", label: "ALT", mount: "-" },
-  { geometry: "G1M", label: "SPARE", mount: "-" },
+  { geometry: "G2M", label: "SYSTEM", mount: "A" },
+  { geometry: "G2M", label: "WORK", mount: "B" },
+  { geometry: "G2M", label: "ALT", mount: "-" },
+  { geometry: "G2M", label: "SPARE", mount: "-" },
 ];
 const card = (vols = VOLUMES, opts) => createContainer(vols, opts);
 
@@ -129,7 +129,7 @@ test("a recognised reset keeps a remapped A:, the boot list says so, and the TPA
 });
 
 test("all four drives are kept: a remapped D:", () => {
-  const vols = [VOLUMES[0], VOLUMES[1], { geometry: "G1M", label: "CEE", mount: "C" }, { geometry: "G1M", label: "DEE", mount: "D" }, { geometry: "G1M", label: "ALT", mount: "-" }];
+  const vols = [VOLUMES[0], VOLUMES[1], { geometry: "G2M", label: "CEE", mount: "C" }, { geometry: "G2M", label: "DEE", mount: "D" }, { geometry: "G2M", label: "ALT", mount: "-" }];
   const m = machine(card(vols));
   assert.equal(mountOn(m, 3, 4), 0);
   reset(m);
@@ -206,7 +206,7 @@ test("a card MOUNT refuses reaches DIAG, a retry uses the selection, and a reset
 /** Type KEY at DIAG and wait for its prompt, or for A> with UNTIL. */
 
 const SELECT = {
-  "moved": (i) => without(card([VOLUMES[0], VOLUMES[1], { geometry: "G1M", label: "GAP", mount: "-" }, ...VOLUMES.slice(2)]), 2),
+  "moved": (i) => without(card([VOLUMES[0], VOLUMES[1], { geometry: "G2M", label: "GAP", mount: "-" }, ...VOLUMES.slice(2)]), 2),
   "changed flags": () => card(VOLUMES.map((v) => (v.label === "ALT" ? { ...v, readOnly: true } : v))),
   "removed": () => without(card(), 2),
 };

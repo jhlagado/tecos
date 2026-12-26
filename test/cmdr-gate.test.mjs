@@ -35,9 +35,9 @@ const NOTE = Buffer.from("note\r\n\x1a".padEnd(128, "\x1a"));
 
 function card({ a = {}, avol = {}, shell = true } = {}) {
   const image = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128), ...a }, ...avol },
-    { geometry: "G1M", label: "WORK", mount: "B", files: { ...PROGS, "NOTE.TXT": NOTE } },
-    { geometry: "G1M", label: "MORE", mount: "-", files: {} },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128), ...a }, ...avol },
+    { geometry: "G2M", label: "WORK", mount: "B", files: { ...PROGS, "NOTE.TXT": NOTE } },
+    { geometry: "G2M", label: "MORE", mount: "-", files: {} },
   ]);
   volume(image, "MORE").write("OTHER.TXT", NOTE);
   return shell ? withTransient(image) : image;

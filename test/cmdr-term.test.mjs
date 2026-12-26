@@ -26,7 +26,7 @@ const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"
 // to the other one's after CMDR.COM: its driver's name and size and a
 // STARTUP.CMD that does nothing.
 const card = (extra = {}) => tcCard([
-  { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A.TXT": textFile("old\n"), ...extra } },
+  { geometry: "G2M", label: "SYSTEM", mount: "A", files: { "A.TXT": textFile("old\n"), ...extra } },
   {
     geometry: "G8M", label: "WORK", mount: "B", files: {
       "A.TXT": textFile("one ~ two three\nline two\n\tthree\nfour\nfive\nsix runs on well past the twentieth column\n"),
@@ -181,7 +181,7 @@ test("on the GLCD a near-full text opens and a large copy draws as on the LCD", 
   const near = textFile(text), view = model(text, SHAPE.GLCD);
   const big = Uint8Array.from({ length: 40 * 1024 }, (_, i) => (i * 7) & 0x7f);
   const image = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
     { geometry: "G8M", label: "WORK", mount: "B", files: { "NEAR.TXT": near, "BIG.DAT": big } },
   ]);
   const m = boot(image, glcd);

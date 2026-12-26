@@ -6,8 +6,8 @@ import { rig, w } from "./lib/warmboot.mjs";
 
 test("a failed warm rebuild keeps its pending scan and is retried before allocation", () => {
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G1M", label: "DATA", mount: "B" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "DATA", mount: "B" },
   ], { drives: 3 });
   const data = volume(image, "DATA");
   const original = Buffer.alloc(128, 0x44);

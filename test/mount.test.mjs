@@ -11,7 +11,7 @@ import { SHELL_COM } from "./lib/transient.mjs";
 import { createContainer, descriptorAt, headerChecksum, tableSum } from "../tools/lib/container.mjs";
 
 function card(n = 20, drives = 2) {
-  const vols = Array.from({ length: n }, (_, i) => ({ geometry: i % 3 === 0 ? "G8M" : "G1M", label: i === 0 ? "SYSTEM" : i === 1 ? "WORK" : i === 7 ? "ARCHIVE" : `V${i}`, mount: i < 2 ? "AB"[i] : "-" }));
+  const vols = Array.from({ length: n }, (_, i) => ({ geometry: i % 3 === 0 ? "G8M" : "G2M", label: i === 0 ? "SYSTEM" : i === 1 ? "WORK" : i === 7 ? "ARCHIVE" : `V${i}`, mount: i < 2 ? "AB"[i] : "-" }));
   return createContainer(vols, { drives });
 }
 

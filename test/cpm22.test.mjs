@@ -23,7 +23,7 @@ test("a sequential write that needs an extent with the directory full returns 1,
   const image = standardCard();
   const a = volume(image, "A");
   a.write("SHELL.COM", SHELL_COM); // one entry, for the listing at the end
-  for (let i = 1; i < a.entries - 1; i += 1) a.write(`F${i}.DAT`, new Uint8Array()); // 255 of 256 entries
+  for (let i = 1; i < a.entries - 1; i += 1) a.write(`F${i}.DAT`, new Uint8Array()); // 511 of 512 entries
   const r = rig(image);
   const { m } = r;
   const write = (rec) => {
@@ -32,24 +32,24 @@ test("a sequential write that needs an extent with the directory full returns 1,
   };
   r.fcb(0, "BIGFILE DAT");
   assert.notEqual(r.bdos(22), 0xff, "the make takes the last entry");
-  for (let rec = 0; rec < 128; rec += 1) assert.equal(write(rec), 0, `record ${rec}`);
+  for (let rec = 0; rec < 256; rec += 1) assert.equal(write(rec), 0, `record ${rec}`);
   for (let tries = 0; tries < 3; tries += 1) {
-    assert.equal(write(128), 1, "record 128 needs extent 1: no directory space");
-    assert.deepEqual([m.read(FCB + 12), m.read(FCB + 14) & 0x3f, m.read(FCB + 32)], [0, 0, 128], "the FCB stays on extent 0, record 128");
+    assert.equal(write(256), 1, "record 256 needs extent 2: no directory space");
+    assert.deepEqual([m.read(FCB + 12), m.read(FCB + 14) & 0x3f, m.read(FCB + 32)], [1, 0, 128], "the FCB stays on extent 1, record 256");
   }
   putFcb(m, FCB2, 0, "F1      DAT");
   assert.equal(r.call(5, { c: 19, de: FCB2 }), 0, "an entry freed");
-  assert.equal(write(128), 0, "record 128, in extent 1");
-  assert.equal(write(129), 0);
-  assert.equal(m.read(FCB + 12), 1);
+  assert.equal(write(256), 0, "record 256, in extent 2");
+  assert.equal(write(257), 0);
+  assert.equal(m.read(FCB + 12), 2);
   assert.notEqual(r.bdos(16), 0xff);
 
   r.fcb(0, "BIGFILE DAT");
   r.bdos(35);
-  assert.deepEqual(bytes(m, FCB + 33, 3), [130, 0, 0], "function 35: 130 records");
+  assert.deepEqual(bytes(m, FCB + 33, 3), [2, 1, 0], "function 35: 258 records");
   r.fcb(0, "BIGFILE DAT");
   assert.notEqual(r.bdos(15), 0xff);
-  for (let rec = 0; rec < 130; rec += 1) {
+  for (let rec = 0; rec < 258; rec += 1) {
     assert.equal(r.bdos(20), 0, `read of record ${rec}`);
     assert.deepEqual(bytes(m, DMA, 128), [...fill(rec)], `record ${rec}`);
   }
@@ -57,8 +57,8 @@ test("a sequential write that needs an extent with the directory full returns 1,
 
   const disk = volume(image, "A");
   const entries = Array.from({ length: disk.entries }, (_, i) => disk.entry(i)).filter((e) => e[0] === 0 && Buffer.from(e.subarray(1, 12)).toString("latin1") === "BIGFILE DAT");
-  assert.deepEqual(entries.map((e) => [e[12], e[15]]).sort((x, y) => x[0] - y[0]), [[0, 128], [1, 2]], "extents 0 and 1, and no other");
-  assert.deepEqual([...disk.read("BIGFILE.DAT")], Array.from({ length: 130 }, (_, rec) => [...fill(rec)]).flat(), "every record on the card");
+  assert.deepEqual(entries.map((e) => [e[12], e[15]]).sort((x, y) => x[0] - y[0]), [[1, 128], [2, 2]], "extents 1 and 2, and no other");
+  assert.deepEqual([...disk.read("BIGFILE.DAT")], Array.from({ length: 258 }, (_, rec) => [...fill(rec)]).flat(), "every record on the card");
   r.warm();
   assert.match(m.command("A:SHELL.COM DIR /W BIGFILE.DAT"), /DIR \/W BIGFILE\.DAT\r+\n\r\nBIGFILE\.DAT\r\nA:SYSTEM>$/);
 });
@@ -103,7 +103,7 @@ test("function 16 of a never-opened FCB on a drive function 28 made read-only re
 
 /** The SD write after this call fails once, as a card's failed write does; later writes succeed. Returns a count of failures made. */
 
-// KE-AR2: a random record in an extent not on the card, on drive A (G1M) and drive B (G8M). ONE.DAT holds one
+// KE-AR2: a random record in an extent not on the card, on drive A (G2M) and drive B (G8M). ONE.DAT holds one
 // record of 35h; record 1024 is extent 8 of module 0.
 const fcbFields = (m) => ({ ex: m.read(FCB + 12), s2: m.read(FCB + 14) & 0x3f, rc: m.read(FCB + 15), map: bytes(m, FCB + 16, 16) });
 const setRecord = (m, rec) => [rec & 0xff, rec >> 8, 0].forEach((v, i) => m.write(FCB + 33 + i, v));

@@ -30,9 +30,9 @@ function reseal(img, { sum = true, check = true } = {}) {
   return img;
 }
 
-/** N G1M volumes, the first on A and the rest unmounted, as format 1.MINOR with DRIVES in the drives byte. */
+/** N G2M volumes, the first on A and the rest unmounted, as format 1.MINOR with DRIVES in the drives byte. */
 function card(minor, drives, n = 3) {
-  const img = createContainer(Array.from({ length: n }, (_, i) => ({ geometry: "G1M", label: `V${i}`, mount: i ? "-" : "A" })));
+  const img = createContainer(Array.from({ length: n }, (_, i) => ({ geometry: "G2M", label: `V${i}`, mount: i ? "-" : "A" })));
   img[H.minor.offset] = minor;
   img[H.drives.offset] = drives;
   return reseal(img);

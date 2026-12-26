@@ -18,7 +18,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
   /** NAMES marked on A:, and OLD on B: under each of CLASH, RO of them read-only. */
   const start = (clash, ro = []) => {
     const m = boot(tcCard([
-      { geometry: "G1M", label: "SYSTEM", mount: "A", files: NEW },
+      { geometry: "G2M", label: "SYSTEM", mount: "A", files: NEW },
       { geometry: "G8M", label: "WORK", mount: "B", files: Object.fromEntries(clash.map((n) => [n, { bytes: OLD, readOnly: ro.includes(n) }])) },
     ]), { matrix: true, ...o });
     // Every question the run asks, by its file.

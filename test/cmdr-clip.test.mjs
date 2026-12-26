@@ -28,7 +28,7 @@ function clip(text) {
 
 function card(b, vol = {}) {
   return tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
+    { geometry: "G2M", label: "SYSTEM", mount: "A", files: {} },
     { geometry: "G8M", label: "WORK", mount: "B", files: b, ...vol },
   ]);
 }
@@ -197,7 +197,7 @@ test("a clipboard of two extents with writes refused from each write says so and
   const read = (image, name) => { try { return fileOf(image, name); } catch { return null; } };
   const seen = { kept: 0, made: 0, scratch: 0, split: 0 };
   for (let n = 37; ; n += 1) { // the last data write, then each directory write
-    const image = card({ "A.TXT": textFile(text), "TC.CLP": old }, { geometry: "G1M" });
+    const image = card({ "A.TXT": textFile(text), "TC.CLP": old }, { geometry: "G2M" });
     const m = open(image);
     for (let i = 0; i < 67; i += 1) key(m, KEY.DOWN, KEY.SHIFT);
     const w = cardWrites(m, n);

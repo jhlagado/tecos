@@ -27,7 +27,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
   const shape = SHAPE[display];
   const open = (texts, k = KEY.VIEW) => {
     const files = Object.fromEntries(Object.entries(texts).map(([n, t]) => [n, textFile(t)]));
-    const m = boot(tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: {} }, { geometry: "G8M", label: "WORK", mount: "B", files }]), { matrix: true, ...o });
+    const m = boot(tcCard([{ geometry: "G2M", label: "SYSTEM", mount: "A", files: {} }, { geometry: "G8M", label: "WORK", mount: "B", files }]), { matrix: true, ...o });
     launch(m);
     press(m, KEY.TAB, undefined, waiting);
     if (k) press(m, ...k, waiting);

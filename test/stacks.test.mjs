@@ -17,7 +17,7 @@ import { SHELL_COM } from "./lib/transient.mjs";
 async function writeBehind() {
   const { rom, symbols } = romFor();
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
   ]);
   for (const n of ["dirty", "put"]) volume(image, "A").write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
@@ -35,7 +35,7 @@ async function writeBehind() {
  */
 async function deepPaths(lines, opts = { tms: true, matrix: true, glcd: true }, { files = {} } = {}) {
   const { rom, symbols } = romFor();
-  const image = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }]);
+  const image = createContainer([{ geometry: "G2M", label: "SYSTEM", mount: "A" }]);
   const a = volume(image, "A");
   a.write("VDP.SVC", VDP_SVC);
   a.write("GLCD.SVC", GLCD_SVC);
@@ -55,8 +55,8 @@ async function deepPaths(lines, opts = { tms: true, matrix: true, glcd: true }, 
 function recoveryRun(refusing = false) {
   const { rom, symbols } = romFor();
   const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G1M", label: "GAMES" },
+    { geometry: "G2M", label: "SYSTEM", mount: "A" },
+    { geometry: "G2M", label: "GAMES" },
   ], { drives: 4 });
   const main = symbols.get("MAINLOOP");
   volume(image, "A").write("WR.COM", Uint8Array.from([

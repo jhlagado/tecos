@@ -66,7 +66,6 @@ npm run test:cmdr
 
 The tests are `test/cmdr*.test.mjs`. They use the matrix keyboard, the
 LCD, the GLCD, the VDP and file operations on card images.
-`test/cmdr-build.test.mjs` holds the shipped size and hash.
 
 | Key | Action |
 | --- | --- |
