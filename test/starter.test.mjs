@@ -183,7 +183,7 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   const made = readdirSync(resolve(ROOT, "dist/files"), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => relative(resolve(ROOT, "dist"), resolve(e.parentPath, e.name)));
   assert.deepEqual(made.sort(), [...new Set(recipe.components.map((c) => c.files[0].url))].sort(), "dist/files holds the recipe's files");
   assert.match(recipe.instruction, /TAS DEMO then DEMO/);
-  assert.match(recipe.instruction, /CD C:CMDR, then C:,.*A:TED TC\.ASM.*BUILD makes CMDR\.COM/);
+  assert.match(recipe.instruction, /CD C:CMDR, then C:,.*A:TED CMDR\.ASM.*BUILD makes CMDR\.COM/);
   assert.match(recipe.instruction, /BASE TIMES.*Ctrl-R.*Ctrl-B.*Ctrl-Q.*BASEC TIMES/);
   assert.match(recipe.instruction, /BASEC BOUNCE then BOUNCE a game on the VDP/);
   assert.match(recipe.instruction, /BASEC CAVERNS then CAVERNS builds and plays the adventure/);

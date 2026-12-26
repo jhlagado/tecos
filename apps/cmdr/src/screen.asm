@@ -1,4 +1,4 @@
-; The display, included by tc.asm.
+; The display, included by cmdr.asm.
 ; On the LCD, rows of 20 cells go
 ; through TN_LCD and the cursor through
 ; the controller's ports. On the GLCD

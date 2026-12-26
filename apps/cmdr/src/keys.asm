@@ -1,4 +1,4 @@
-; TC's key input, included by tc.asm:
+; CMDR's key input, included by cmdr.asm:
 ; console bytes and escape sequences
 ; as one key code each.
 

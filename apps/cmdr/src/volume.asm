@@ -1,5 +1,5 @@
-; TC's volume picker, included by
-; tc.asm. F7 lists the card's volumes
+; CMDR's volume picker, included by
+; cmdr.asm. F7 lists the card's volumes
 ; with their drives, the cursor on the
 ; active panel's. Up, Down and Ctrl with
 ; them move, Enter takes one, Escape
@@ -9,7 +9,7 @@
 ; first free drive from B: that takes
 ; it, or, asked first, in place of a
 ; listed volume on a drive other than
-; A:, TC's own or the other panel's.
+; A:, CMDR's own or the other panel's.
 ; The list lives where a file's text
 ; loads and lasts until F7 returns.
 
@@ -301,7 +301,7 @@ victim:
 ; NC when drive A, now (Tgt), holds a
 ; listed volume, HL its row's drive,
 ; and is not
-; A:, TC's or the other panel's.
+; A:, CMDR's or the other panel's.
 
 fair:
   ld (Tgt),a
@@ -310,7 +310,7 @@ fair:
   jr z,.no       ; A: the system's
   ld a,(ExeDrv)
   cp c
-  jr z,.no       ; TC's own volume
+  jr z,.no       ; CMDR's own volume
   call other
   ld b,(ix+PDRV)
   call act

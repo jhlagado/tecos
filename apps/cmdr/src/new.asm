@@ -1,10 +1,10 @@
-; TC's new file, included by tc.asm.
+; CMDR's new file, included by cmdr.asm.
 ; F3 or F4 with Ctrl or Shift asks for
 ; a name on the active panel, where Ctrl
 ; offers the name under the cursor and
 ; Shift an empty field. A listed name
 ; opens as the key alone opens it. F3
-; refuses any other. A name TC keeps
+; refuses any other. A name CMDR keeps
 ; for itself, a full panel, a volume
 ; that cannot be written and a name
 ; already on the volume are refused
@@ -55,7 +55,7 @@ newKey:
   rst name11
   ld a,(Mode)
   cp OMEDIT      ; CY: none to view
-  call nc,mine   ; CY: TC's own
+  call nc,mine   ; CY: CMDR's own
   ld a,NBADN
   jr c,.note
   call atCap     ; CY: CAP files

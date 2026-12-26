@@ -1,8 +1,8 @@
-; TC's launch, included by tc.asm.
+; CMDR's launch, included by cmdr.asm.
 ; Enter on .COM, .CMD, .SVC or .MN3
 ; hands the ROM one line and leaves. It
 ; makes the panel's drive current,
-; runs the file and brings TC back
+; runs the file and brings CMDR back
 ; to the same panels and file, as in
 ; B:!PROG.COM!A:CMDR B:PROG.COM A:
 ; The type is given so that no other
@@ -180,18 +180,18 @@ runKey:
   dec hl
   call runType
 
-; End the line at DE with TC and both
+; End the line at DE with CMDR and both
 ; drives, give the screen back and
 ; hand the line over. Function 47
 ; returns only for a line it refuses.
 
-  jr c,.end      ; a script: no TC
+  jr c,.end      ; a script: no CMDR
   ld a,'!'
   ld (de),a
   inc de
   ld a,(ExeDrv)
   add a,'A'
-  ld (de),a      ; where TC came from
+  ld (de),a      ; where CMDR came from
   inc de
   ld hl,BackTx
   ld bc,6
@@ -238,7 +238,7 @@ runPan:
 
 ; An explicitly named .CMD runs after
 ; the command line. Leave it without
-; a TC return, as on a selected script.
+; a CMDR return, as on a selected script.
 ; HL is the first word. CY: a .CMD.
 ; Keeps DE.
 
@@ -311,7 +311,7 @@ putA:
   inc de
   ret
 
-; Read TC.EXT from TC's own drive to
+; Read TC.EXT from CMDR's own drive to
 ; WsEnd, EXTCAP bytes at most, and
 ; find the line for the type at Nm:
 ; TYP=command, or *=command for any

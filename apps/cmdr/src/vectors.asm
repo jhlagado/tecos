@@ -1,5 +1,5 @@
 ; The restart vectors, included by
-; tc.asm. A program has RST 1 to RST 5
+; cmdr.asm. A program has RST 1 to RST 5
 ; from the warm boot that starts it to
 ; the one that ends it, and the start
 ; copies RST 1 and then RST 3 to RST 5

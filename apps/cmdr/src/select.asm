@@ -1,4 +1,4 @@
-; TC's range marks, included by tc.asm.
+; CMDR's range marks, included by cmdr.asm.
 ; Shift with Up or Down opens a range
 ; at the current file, the anchor, then
 ; moves. The marks become those from

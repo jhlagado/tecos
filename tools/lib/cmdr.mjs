@@ -12,7 +12,7 @@ export async function cmdrProgram(root) {
   try {
     cpSync(resolve(root, "apps/cmdr/src"), dir, { recursive: true });
     cpSync(resolve(root, "src/abi.inc"), resolve(dir, "abi.inc"));
-    return await assembleProgram(resolve(dir, "tc.asm"));
+    return await assembleProgram(resolve(dir, "cmdr.asm"));
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }

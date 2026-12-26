@@ -1,5 +1,5 @@
-; TC's workspace, included last by
-; tc.asm. It follows the image. The
+; CMDR's workspace, included last by
+; cmdr.asm. It follows the image. The
 ; stack sits below the two tables. The
 ; editor's text, a copy's records, the
 ; saved names and D's list use the
@@ -139,7 +139,7 @@ BarOn     EQU   All+1
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with
 ; TN_ROW on the GLCD or the VDP, in
-; test/tc-term.test.mjs's tour.
+; test/cmdr-term.test.mjs's tour.
 
 OutCol    EQU   BarOn+1
 EdMode    EQU   OutCol+1

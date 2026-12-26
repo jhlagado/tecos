@@ -1,4 +1,4 @@
-; F9, included by tc.asm: the space
+; F9, included by cmdr.asm: the space
 ; free on the active volume and on the
 ; other, the marked files' size or the
 ; current one's, and whether they fit

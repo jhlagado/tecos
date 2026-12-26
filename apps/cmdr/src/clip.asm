@@ -1,5 +1,5 @@
 ; The editor's line selection and its
-; clipboard, included by tc.asm. Shift
+; clipboard, included by cmdr.asm. Shift
 ; with Up or Down selects whole lines
 ; from the line it began on to the
 ; cursor's. The clipboard is TC.CLP

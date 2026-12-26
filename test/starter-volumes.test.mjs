@@ -80,12 +80,17 @@ test("each source volume's files are the utility's own sources with CR LF, and i
   PINS.forEach(check);
   const image = starter();
   const { revision } = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
-  for (const [label, entry] of [["CMDR", "TC"], ["TED", "TED"], ["TAS", "TAS"]]) {
+  for (const label of Object.keys(SOURCE)) {
     for (const [name, path] of sourcesOf(label)) {
+      if (label === "CMDR") {
+        const source = text(image, label, name);
+        assert.ok(source.length < 16 * 1024, name + " must fit in Commander on the starter card");
+        if (name !== "ABI.INC") assert.ok(source.trimEnd().split("\r\n").length <= 500, name);
+      }
       assert.ok(text(image, label, name) === readFileSync(resolve(ROOT, path), "latin1").replace(/\n/g, "\r\n"), `${label}:${name} is ${path}`);
     }
     const lines = text(image, label, "BUILD.CMD").trimEnd().split("\r\n");
-    assert.deepEqual(lines.filter((l) => !l.startsWith(";")), [`A:TAS ${entry} ${label}.COM`], "one command");
+    assert.deepEqual(lines.filter((l) => !l.startsWith(";")), [`A:TAS ${label} ${label}.COM`], "one command");
     assert.ok(lines[0].endsWith(`starter ${revision}`), "the starter's revision");
     const shipped = readFileSync(resolve(ROOT, `dist/files/${label}.COM`));
     const hash = createHash("sha256").update(shipped).digest("hex");

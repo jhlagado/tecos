@@ -50,7 +50,10 @@ not mounted, Commander starts as it does with no words at all.
 ## Build and test
 
 `npm run media` builds CMDR.COM from `src/` and puts it on the starter
-card. `tools/lib/cmdr.mjs` does the assembly.
+card. The entry point is `src/cmdr.asm`. On a new starter card, type
+`CD C:CMDR` then `CMDR C:CMDR.ASM B:` to browse the source. F3 views
+a file and F4 edits it. To rebuild, quit Commander, type `C:` then
+`BUILD`. TAS writes `CMDR.COM` and `CMDR.TBG` on C:.
 
 From the repository's top folder run `npm run build` and
 `npm run media`, then
@@ -229,10 +232,12 @@ delete. N or Escape cancels. Deletion has no undo. File operations can lose attr
 
 ## Quick edits
 
-F3 and F4 open text that fits in the available memory, about 18,000
-bytes with nothing else resident. A larger file is refused as No room
-and is left untouched. Use TED for large files. The editor
-accepts printable ASCII, tabs and consistent LF or CR LF line endings.
+F3 and F4 load the whole text into memory. On starter 106 the limit
+is 17,123 bytes on the GLCD, 17,379 on the VDP and 18,201 on the LCD.
+Resident programs can reduce that space. The directory shows the size
+rounded up to a whole 128-byte record. If the text will not fit,
+Commander shows `No room` and leaves the file untouched. Use TED for
+larger files. The editor accepts printable ASCII, tabs and consistent LF or CR LF line endings.
 It returns directly to Commander.
 
 On the GLCD and the VDP the viewer fills the display, 7 rows of 21
