@@ -4,7 +4,6 @@ import { ABI, boot, standardCard } from "./lib/fixtures.mjs";
 
 // The VDP at each width, the GLCD through GLCD.SVC and the ROM's LCD.
 const boards = [80, 40, 32, "glcd", "lcd"];
-const depths = {};
 function start(board) {
   if (typeof board !== "number") return boot(standardCard(), { matrix: true, display: board });
   return boot(standardCard(), { width: board, tms: true, matrix: true });
@@ -15,20 +14,11 @@ function call(m, label, args = {}) {
   const alternateFlags = { ...cpu.flags_prime };
   m.write(0xffe, 0); m.write(0xfff, 0x0f);
   Object.assign(cpu, preserved, { pc: m.sym(label), sp: 0xffe }, args);
-  let low = 0xffe;
-  const write = m.cpu.hardware.memWrite;
-  m.cpu.hardware.memWrite = (a, v) => {
-    if (a >= 0xf00 && a < low) low = a;
-    write(a, v);
-  };
-  try { m.runUntil(() => m.pc === 0xf00, 30_000_000, label); }
-  finally { m.cpu.hardware.memWrite = write; }
+  m.runUntil(() => m.pc === 0xf00, 30_000_000, label);
   assert.equal(cpu.sp, 0x1000, "return address consumed and stack balanced");
   for (const [r, v] of Object.entries(preserved)) assert.equal(cpu[r], v, r);
   assert.deepEqual(cpu.flags_prime, alternateFlags, "alternate flags");
   if (label === "CONSEL") for (const r of ["b", "c", "d", "e"]) assert.equal(cpu[r], args[r], r);
-  const key = label === "TEC_SVC" ? `${label}/${args.c}/${args.b ?? 0}` : label;
-  depths[key] = Math.max(depths[key] ?? 0, 0xffe - low);
   return { a: cpu.a, carry: cpu.flags.C, z: cpu.flags.Z };
 }
 /** A program writing the VDP's register R, as DEMO does. */
