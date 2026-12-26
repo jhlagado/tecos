@@ -133,7 +133,8 @@ NoteNo    EQU   NewR+1
 
 Calls     EQU   NoteNo+1
 All       EQU   Calls+1
-BarOn     EQU   All+1      ; FFh: the bar shows
+; FFh: key bar, 1: dialogue, 0: neither
+BarOn     EQU   All+1
 
 ; The editor's workspace. Its stack's
 ; deepest measured use is 34, with
@@ -176,8 +177,8 @@ FndStr    EQU   SelWas+1
 RepStr    EQU   Dirty+EDZERO-1
 FndInp    EQU   RepStr+20
 
-; The text's columns, 0 in the browser,
-; and rows, the columns a sideways move
+; Text width and height, the columns
+; a sideways move
 ; leaves before the cursor, negative,
 ; the row of a message, the last row for
 ; the cursor and toCol's column.

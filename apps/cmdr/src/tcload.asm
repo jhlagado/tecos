@@ -47,8 +47,6 @@ edJoin:
   call z,file    ; CY: A its note
   call nc,run    ; A: the result's note
   ld (Shown),a
-  xor a
-  ld (EdCols),a  ; not in the editor
   call clear     ; its text
   call user      ; and the DMA
   ld a,(Wrote)

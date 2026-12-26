@@ -233,6 +233,7 @@ findIn:
   ld a,(FndInp)
   call fldTx
   call fldOut
+  call rest      ; hide terminal cursor
   call key
   cp ESC
   jr z,.cancel

@@ -3,9 +3,8 @@
 // whole display equals the panel computed from Commander's state: the panel
 // the display's height in whole bands of four rows, the volumes or a note on
 // the bottom row, nothing past column 19. The VDP at 40 and 80 columns shows
-// both panels, each with its own volume. A question and the
-// picker show their four rows at the top, Help all of its panel's rows, and
-// the panel returns whole when they close, so the partial redraw leaves no stale row. Cycles from a
+// both panels, each with its own volume. The panel returns whole
+// after a question, the picker or Help, so the partial redraw leaves no stale row. Cycles from a
 // key to the next key wait meet the gate's limits on the GLCD and the VDP,
 // and on the LCD take at most 1 % more than main 4a2ed92's own, built and run here.
 // Both stacks stay within their areas.
@@ -120,9 +119,7 @@ for (const [what, opts, screen, lines] of CONSOLES) {
     const page = height === 4 ? 4 : height - 2;
     assert.equal(m.read(tcSym("PAGE")), page, "the page");
 
-    // The display equals the panel; with OVER, rows 0 to 3 are not the
-    // panel's (a question or the picker) and only the rest is, with the
-    // right panel's part of them where two panels show.
+    // This run checks the LCD. The other displays have separate dialogue tests.
     const shot = () => screen(m).map((l) => l.trimEnd());
     const at0 = columns(m)[0], two = columns(m).length === 2;
     assert.equal(two, /VDP [48]0/.test(what), "two panels at 40 and 80 columns");

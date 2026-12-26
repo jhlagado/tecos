@@ -69,12 +69,8 @@ panOut:
   ld a,(ix+PCOL)
   jr rowsD
 
-; Scr's four rows as a box on the top
-; rows, over the left panel or, with
-; EdCols set, the start of the text. No
-; panel's rows are its own after it. A
-; screen with a typed field comes
-; through fldOut and keeps 7Eh, a "~".
+; Centre the prompt on a clear screen.
+; A typed field keeps 7Eh as a tilde.
 
 lcdOut:
   ld a,$7E       ; 7Eh, 7Fh: arrows
@@ -85,20 +81,12 @@ fldOut:
 
 scrOut:
   ld (XLim),a
-  call gone
-  ld bc,4        ; rows 0 to 3
+  call modal
+  ld c,4
   ld hl,Scr
-  ld a,(EdCols)
-  or a
-  ld a,0
-  jr nz,rowsD    ; over the text
-  ld a,(Pan0+PCOL)
 
 ; C rows of 20 bytes from HL to the
-; display from row B, on the terminal
-; from column A. On the LCD HL ends
-; past them. On the terminal no
-; register is kept.
+; display from row B, column A.
 
 rowsD:
   ld (OutCol),a
@@ -117,9 +105,7 @@ lcdRows:
 
 ; On the terminal each row goes to
 ; RowBuf as characters and all 20 cells
-; go from there to the screen, or in the
-; editor and the viewer as many as reach
-; the right edge.
+; go from there to the screen.
 
 tRows:
   push bc
@@ -181,25 +167,10 @@ tRows:
   push bc
   push hl
   ld a,(OutCol)
-  ld c,a
-  ld a,(EdCols)
-  or a
-  ld a,20
-  jr z,.n        ; the browser
-  push bc
-  ex de,hl
-  ld b,60
-  call fill      ; blank after the 20
-  pop bc
-  ld a,(Size)
-  sub c
-
-.n:
   ld d,b
-  ld e,c         ; row D, column E
+  ld e,a         ; row D, column E
   ld hl,RowBuf
-  ld b,a
-  ld c,TN_ROW
+  ld bc,20*256+TN_ROW
   call TEC_SVC   ; the cursor after it
   pop hl
   pop bc
@@ -266,6 +237,33 @@ lcdAt:
   add a,$80      ; 80h, C0h, 94h, D4h
   add a,e
   jr lcdOp
+
+leaveBox:
+  ld a,(BarOn)
+  dec a
+  ret nz
+  jp clear
+
+; BarOn is 1 while a dialogue owns
+; the display. Keep it between keys.
+; A: first column. B: prompt row.
+
+modal:
+  ld a,(BarOn)
+  dec a
+  jr z,.at
+  call clear
+  ld a,1
+  ld (BarOn),a
+
+.at:
+  ld a,(LastB)
+  rrca
+  ld b,a
+  ld a,(Size)
+  sub 20
+  srl a
+  ret
 
 ; Neither panel's rows on the screen are
 ; its own.

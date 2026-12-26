@@ -4,7 +4,7 @@
 // card's own directories: a copy shows on the other panel, a move leaves one
 // and joins the other, a delete goes, F7 gives one panel another volume, and
 // a new file, a copy under a new name and a rename show where they are. Each
-// question lies over the left panel and leaves nothing behind. A panel with no
+// question opens on a clear screen and leaves nothing behind. A panel with no
 // files or whose directory cannot be read says so in its own columns, with
 // the active panel named on its volume line. A return from a program shows
 // both panels again.
@@ -12,7 +12,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, active0, columns, filesOf, inEditor, launch, names, noteRow, pane, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
+import { dialogue, KEY, active0, filesOf, inEditor, launch, names, noteRow, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const text = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`W${String(i).padStart(2, "0")}.TXT`, textFile(`work ${i}\n`)]));
@@ -43,15 +43,9 @@ for (const w of [40, 80]) {
   const lists = (m, label, drives = ["A", "B"]) => {
     for (const n of [0, 1]) assert.deepEqual([...names(m, n)].sort(), Object.keys(filesOf(m.sdImage, drives[n])).sort(), `${label}: panel ${n}'s files`);
   };
-  // A question: the left panel's four top rows are its own and the rest of
-  // the screen is both panels as they were.
   const over = (m, label, first, k, mod) => {
-    const was = shot(m).map((l) => l.padEnd(w)), x = columns(m)[0];
     press(m, k, mod, waiting);
-    const now = shot(m).map((l) => l.padEnd(w));
-    assert.match(pane(m, now, 0)[0], first, `${label}: its first row`);
-    const rest = (s) => s.map((l, r) => (r < 4 ? l.slice(0, x) + l.slice(x + 20) : l));
-    assert.deepEqual(rest(now), rest(was), `${label}: the rest of the screen`);
+    assert.match(dialogue(m)[0], first, label);
   };
 
   if (w === 40) test(`${w} columns: names typed, the editor and a return from a program`, () => {
@@ -68,12 +62,8 @@ for (const w of [40, 80]) {
     key(m, "Tab", KEY.TAB);
     key(m, "Down", KEY.DOWN);
 
-    // A new file on the right panel: the prompt at the left panel's place
-    // and the editor alone on the screen.
-    const before = shot(m);
     shiftF4(m);
-    assert.match(pane(m, shot(m), 0)[0], /^New file/, "the prompt");
-    assert.deepEqual(pane(m, shot(m), 1), pane(m, before, 1), "the right panel beside it");
+    assert.match(dialogue(m)[0], /^New file/, "the prompt");
     type(m, "NEW.TXT\r");
     assert.ok(inEditor(m), "the editor");
     type(m, "hello");
@@ -96,10 +86,8 @@ for (const w of [40, 80]) {
     assert.ok(names(m, 1).includes("Z.TXT"), "the new name");
 
     // Help, then a command and the return to both panels.
-    const active = pane(m, shot(m), 1);
     press(m, KEY.ONE, KEY.FN, waiting);
-    assert.match(pane(m, shot(m), 0)[0], /^F1 Help/, "Help over the left panel");
-    assert.deepEqual(pane(m, shot(m), 1), active, "the active panel as it was");
+    assert.match(dialogue(m, true)[0], /^F1 Help/);
     key(m, "Help left", KEY.ESC);
     over(m, "the command line", /^Run/, KEY.ENTER, KEY.CTRL);
     key(m, "the command line left", KEY.ESC);

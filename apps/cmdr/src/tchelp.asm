@@ -2,8 +2,8 @@
 ; HL points to rows of up to 20 bytes,
 ; bit 7 set on each one's last, with
 ; ENDROW after them. They take the full
-; height of the display in IX's panel,
-; whose files are drawn again after.
+; height of the display, centred.
+; Redraw the previous view on exit.
 ; Up and Down scroll a row when there
 ; are more. Esc and F1 go back.
 
@@ -14,6 +14,7 @@ ENDROW    EQU   $80
 
 help:
   push hl
+  call listBox
   ld hl,HelpArw
   call .glyphs
   pop hl
@@ -69,9 +70,7 @@ help:
   jr .draw
 
 .done:
-  call stale
-  xor a
-  ld (BarOn),a   ; its row was taken
+  call act       ; restore panel IX
   ld hl,CgBuf    ; restore slots 0, 1
 
 .glyphs:

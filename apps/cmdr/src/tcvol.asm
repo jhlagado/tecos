@@ -14,7 +14,7 @@
 ; loads and lasts until F7 returns.
 
 volKey:
-  ld a,4
+  ld a,(Height)
   ld (Page),a    ; the picker's page
   xor a          ; from the first
 
@@ -56,7 +56,7 @@ volKey:
   ld e,(hl)      ; the count
   inc e
   dec e
-  jr z,.note     ; none listed
+  jp z,.note     ; none listed
   ld d,0
   ld (VList+PCNT),de
   ld a,(ix+PIDX)
@@ -67,7 +67,9 @@ volKey:
 .cur:
   ld l,a
   ld h,d
-  ld ix,VList
+  push hl
+  call listBox
+  pop hl
   call panAt     ; in view
 
 .loop:
@@ -349,6 +351,8 @@ held:
 
 confirm:
   push hl
+  xor a
+  ld (BarOn),a   ; clear list on draw
   call clrScr
   ld hl,ReplTx
   inc de
@@ -378,31 +382,41 @@ confirm:
   scf
   ret
 
-; The list's four rows from the top.
+; Help and F7 share the list column.
+
+listBox:
+  call modal
+  ld ix,VList
+  ld (ix+PCOL),a
+  ret
+
+; One row per volume. Clear unused
+; rows too when the list scrolls.
 
 drawPick:
-  call clrScr
-  ld a,(VList+PTOP)
-  ld b,4
+  ld b,0
 
 .row:
   push bc
-  push af
-  push de
-  call pickRow
-  pop hl
-  ld bc,20
-  add hl,bc
-  ex de,hl       ; the next row
-  pop af
-  inc a          ; the next volume
+  call clrScr
   pop bc
-  djnz .row
-  jp lcdOut
+  push bc
+  ld a,(VList+PTOP)
+  add a,b
+  call pickRow
+  pop af         ; screen row
+  push af
+  call rowOut
+  pop bc
+  inc b
+  ld a,(Height)
+  cp b
+  jr nz,.row
+  ret
 
 ; Row DE for volume A: the arrow,
 ; its drive, its label and a tag, this
-; panel's, the other's or read-only.
+; panel's side or read-only.
 
 pickRow:
   ld hl,VList+PCNT
@@ -437,26 +451,20 @@ pickRow:
   rst name11
   pop bc
   inc de         ; the gap
-  ld hl,Pan0+PIDX
-  ld a,(Active)
-  or a
-  jr z,.p
-  ld hl,Pan1+PIDX
-
-.p:
-  ld a,c
-  cp (hl)
+  ld a,(Pan0+PIDX)
+  cp c
+  ld a,(Pan1+PIDX)
+  jr nz,.right
+  cp c
+  ld hl,BothTx
+  jr z,.tag
   ld hl,Tags
-  jr z,.tag      ; this panel's
-  ld hl,Pan0+PIDX
-  cp (hl)
-  jr z,.oth
-  ld hl,Pan1+PIDX
-  cp (hl)
+  jr .tag
 
-.oth:
+.right:
+  cp c
   ld hl,Tags+4
-  jr z,.tag      ; the other's
+  jr z,.tag
   bit 0,b
   ret z          ; writable
   ld hl,Tags+9
@@ -468,6 +476,7 @@ ReplTx:   DB    "Replace",SPACE+80h
 WithTx:   DB    "with",SPACE+80h
 EntTx:    DB    "Enter yes  Esc n"
   DB 'o'+80h
-Tags:     DB    "thi",'s'+80h
-  DB "othe",'r'+80h
+BothTx:   DB    "Bot",'h'+80h
+Tags:     DB    "Lef",'t'+80h
+  DB "Righ",'t'+80h
   DB "r/",'o'+80h

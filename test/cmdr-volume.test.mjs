@@ -1,6 +1,6 @@
 // KG-TC3B: Commander's range marks and volume picker. CMDR.COM, built by
 // TAS, on the ROM's LCD console with the matrix keyboard and cards of four
-// drives and more volumes than drives. D lists every volume with its drive,
+// drives and more volumes than drives. F7 lists every volume with its drive,
 // moves without reading the card and leaves both panels as they were on
 // Escape. Enter shows a mounted volume from its drive, puts another on a free
 // drive, or asks before replacing a drive other than A:, TC's own or the other
@@ -14,8 +14,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
-import { volume } from "./lib/fixtures.mjs";
-import { KEY, TC, bytes, inEditor, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, waiting } from "./lib/cmdr.mjs";
+import { boot, volume } from "./lib/fixtures.mjs";
+import { dialogue, hit, screen, tcCard, KEY, TC, bytes, inEditor, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, waiting } from "./lib/cmdr.mjs";
 
 const F7 = KEY.DRIVE;
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -96,7 +96,7 @@ test("an unmounted volume goes on the first free drive, and two long labels take
   assert.deepEqual(panel(m, 1), { drive: 3, index: 3, count: 1, cursor: 0, top: 0 });
   assert.deepEqual(marks(m, 1), [], "no mark carried to the new volume");
   f7(m);
-  assert.deepEqual(rows(m).slice(0, 2), [pick(" ", "C", "GAMES"), pick("→", "D", "ABCDEFGHIJK", "this")]);
+  assert.deepEqual(rows(m).slice(0, 2), [pick(" ", "C", "GAMES"), pick("→", "D", "ABCDEFGHIJK", "Right")]);
   esc(m);
   press(m, KEY.TAB);
   assert.deepEqual(rows(m), [row(">", "ABC.TXT", 128), row(" ", "DEF.TXT", 256), "→A:SYSTEM" + " ".repeat(11), "       D:ABCDEFGHIJK"]);
@@ -212,3 +212,38 @@ test("D also cancels, Shift with Left or Tab ends a range, a range starts afresh
   quit(m);
 });
 
+
+for (const [height, opts] of [[8, { display: "glcd" }], [24, { tms: true, width: 40 }]]) {
+  test("F7 uses all " + height + " rows and restores the panels", () => {
+    const labels = ["SYSTEM", "WORK", "ASM", "BASIC", "CMDR", "TED", "TAS"];
+    while (labels.length < height + 3) labels.push("VOL" + labels.length);
+    const image = tcCard(labels.map((label, i) => ({ label, geometry: "G2M", mount: ["A", "B"][i] })));
+    const m = boot(image, { matrix: true, ...opts });
+    launch(m);
+    const before = screen(m);
+    const check = (top, cursor) => {
+      const want = labels.slice(top, top + height).map((label, r) => {
+        const i = r + top;
+        return pick(i === cursor ? ">" : " ", ["A", "B"][i], label, ["Left", "Right"][i]).trimEnd();
+      });
+      assert.deepEqual(dialogue(m, true), want);
+    };
+    hit(m, F7);
+    check(0, 0);
+    hit(m, KEY.DOWN, KEY.CTRL);
+    check(3, height);
+    hit(m, KEY.RIGHT, KEY.CTRL);
+    check(3, height + 2);
+    hit(m, KEY.LEFT, KEY.CTRL);
+    check(0, 0);
+    hit(m, KEY.ESC);
+    assert.deepEqual(screen(m), before);
+    hit(m, F7);
+    hit(m, KEY.DOWN);
+    hit(m, KEY.ENTER);
+    hit(m, F7);
+    assert.match(dialogue(m, true)[0], /^>B:WORK +Both$/);
+    hit(m, F7);
+    assert.equal(m.read(tcSym("PAGE")), height - 2);
+  });
+}

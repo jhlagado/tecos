@@ -18,9 +18,7 @@ row names the function keys, F1 to F9 and then F10 as 0. A note after an
 operation takes that row until the next key. The first column holds `>` at the cursor, the second `*`
 for a marked file, and every name starts in the third. The number of
 marked files follows the volume's label, as in `A:SYSTEM (3)`. Two
-volumes too long for one row cut the one that is not active. Questions, prompts
-and the volume picker use the top four rows, as on the LCD, and the whole
-panel returns when they close.
+volumes too long for one row cut the one that is not active.
 
 The VDP at 40 and 80 columns shows both panels side by side, each 20
 columns wide with its own volume on the top row and 22 rows of files. At
@@ -28,9 +26,7 @@ columns wide with its own volume on the top row and 22 rows of files. At
 29 and 50 to 69, counting from 0. The active panel has `>` at its cursor
 and its volume's label reversed, and the other shows `-` at its cursor. Tab moves
 between them. A note after an operation shows on the active panel's
-bottom row, and questions, prompts and the picker use the top four rows
-of the left panel's columns. Both
-directories are read at the start and after each program. Both panels
+bottom row. Both directories are read at the start and after each program. Both panels
 say Reading until then, and keys pressed meanwhile are lost. At the start,
 and after a copy to it, the second volume's directory is read too.
 
@@ -91,14 +87,18 @@ LCD, the GLCD, the VDP and file operations on card images.
 | F1 | Show the browser keys |
 
 On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in
-the browser, viewer and editor. In Help, `^` means Ctrl. On the LCD it
-shows four rows. Elsewhere it takes the panel that is not active, or the
-one panel shown, at its full height. Up and Down scroll one line at a
-time when there are more. Escape or F1 returns to your place.
+the browser, viewer and editor. In Help, `^` means Ctrl. Help and
+the volume list use the full height of the display. Up and Down scroll
+through longer lists. Escape or F1 closes Help. Questions and entry
+fields appear in the centre of a clear screen.
 
 On the LCD the volume line clears on the next key. That key still works.
-On the other displays it stays on the top row. The picker shows drive
-letters and volume labels. A volume without a drive
+On the other displays it stays on the top row.
+
+Press F7 to see the volumes and their drive letters.
+`Left`, `Right` and `Both` tell you which panels show each volume. The
+arrow marks the volume that Enter will open in the active panel. Ctrl
+with Up or Down moves a page of 4, 8 or 24 volumes. A volume without a drive
 needs a free mapping. If a replacement is offered, check both labels
 before pressing Enter. Escape or F7 leaves the mapping alone. Selecting a
 different volume clears that panel's marks.

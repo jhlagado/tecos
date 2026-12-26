@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  KEY, cardWrites, chord, data, edSym, filesOf, inEditor, launch, measure, names, noteOn, press, queueKey, rows, state, tcCard, tcSym, textFile, type, waiting,
+  dialogue, KEY, cardWrites, chord, data, edSym, filesOf, inEditor, launch, measure, names, noteOn, press, queueKey, rows, state, tcCard, tcSym, textFile, type, waiting,
 } from "./lib/cmdr.mjs";
 import { boot, volume } from "./lib/fixtures.mjs";
 
@@ -71,12 +71,12 @@ each("Ctrl+F4 offers the cursor's name and Shift+F4 an empty field, to edit a li
   to(m, "B.TXT");
   const w = cardWrites(m);
   ask(m, CTRL, KEY.EDIT);
-  assert.deepEqual(top(m), file("B.TXT"));
+  assert.deepEqual(dialogue(m), file("B.TXT"));
   plain(m, KEY.ESC);
   assert.equal(note(m), "Cancelled");
   assert.equal(state(m, 1).cursor, "B.TXT");
   ask(m, SHIFT, KEY.EDIT);
-  assert.deepEqual(top(m), file(""));
+  assert.deepEqual(dialogue(m), file(""));
   plain(m, KEY.ESC);
   ask(m, CTRL, KEY.EDIT);
   plain(m, KEY.ENTER);
@@ -86,7 +86,7 @@ each("Ctrl+F4 offers the cursor's name and Shift+F4 an empty field, to edit a li
   assert.equal(w.blocks.length, 0, "nothing written so far");
   ask(m, CTRL, KEY.EDIT);
   rub(m, 4, "2.txt");
-  assert.deepEqual(top(m), file("B2.TXT"), "Backspace and typing at the name's end");
+  assert.deepEqual(dialogue(m), file("B2.TXT"), "Backspace and typing at the name's end");
   plain(m, KEY.ENTER);
   assert.ok(inEditor(m));
   type(m, "HELLO");
@@ -101,20 +101,20 @@ each("F2 keeps its filled field after a Shift chord, and with no file Ctrl+F4's 
   ask(m, SHIFT, KEY.EDIT);
   plain(m, KEY.ESC);
   press(m, ...KEY.RENAME, waiting);
-  assert.equal(top(m)[1], "to   A.TXT_");
+  assert.equal(dialogue(m)[1], "to   A.TXT_");
   plain(m, KEY.ESC);
   press(m, KEY.DEL[0], KEY.DEL[1], waiting);
   type(m, "y", 2_000_000_000);
   assert.deepEqual(names(m, 1), []);
   ask(m, CTRL, KEY.EDIT);
-  assert.deepEqual(top(m), file(""));
+  assert.deepEqual(dialogue(m), file(""));
   plain(m, KEY.ESC);
 }, () => card({}, { "A.TXT": TEXT["A.TXT"] }));
 
 each("Ctrl+F3 and Shift+F3 ask for a listed file to view, and refuse any other", (m, image, before) => {
   to(m, "B.TXT");
   ask(m, CTRL, KEY.VIEW);
-  assert.deepEqual(top(m), file("B.TXT", "View"));
+  assert.deepEqual(dialogue(m), file("B.TXT", "View"));
   plain(m, KEY.ENTER);
   assert.ok(inEditor(m));
   assert.equal(top(m)[0], "bravo");
@@ -124,7 +124,7 @@ each("Ctrl+F3 and Shift+F3 ask for a listed file to view, and refuse any other",
   assert.equal(state(m, 1).cursor, "B.TXT");
 
   ask(m, SHIFT, KEY.VIEW);
-  assert.deepEqual(top(m), file("", "View"));
+  assert.deepEqual(dialogue(m), file("", "View"));
   type(m, "c.txt");
   plain(m, KEY.ENTER);
   assert.ok(inEditor(m));
@@ -178,11 +178,11 @@ each("Ctrl+F5 and Shift+F5 copy the cursor's file to the other panel under the n
   marked(m, "B.TXT");
   const w = cardWrites(m);
   ask(m, CTRL, KEY.COPY);
-  assert.deepEqual(top(m), named("Copy", "B.TXT", "B.TXT", "A:SYSTEM"));
+  assert.deepEqual(dialogue(m), named("Copy", "B.TXT", "B.TXT", "A:SYSTEM"));
   plain(m, KEY.ESC);
   assert.equal(note(m), "Cancelled");
   ask(m, SHIFT, KEY.COPY);
-  assert.deepEqual(top(m), named("Copy", "B.TXT", "", "A:SYSTEM"));
+  assert.deepEqual(dialogue(m), named("Copy", "B.TXT", "", "A:SYSTEM"));
   plain(m, KEY.ENTER);
   assert.equal(note(m), "Bad name", "an empty name");
   assert.equal(w.blocks.length, 0, "nothing written so far");
@@ -214,7 +214,7 @@ each("a name typed for F5 that exists asks to replace that name: N keeps it and 
     ask(m, mod, KEY.COPY);
     rub(m, n, "old.txt");
     op(m, "\r");
-    assert.deepEqual(top(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
+    assert.deepEqual(dialogue(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
     type(m, yes ? "y" : "n", 2_000_000_000);
     assert.equal(note(m), yes ? "Copied" : "Cancelled");
     assert.deepEqual(filesOf(image, "A")["OLD.TXT"], same(TEXT[yes ? "B.TXT" : "A.TXT"]));
@@ -227,13 +227,13 @@ each("on one volume the F5 chords copy the cursor's file beside it, and plain F5
   bothB(m);
   marked(m, "B.TXT");
   ask(m, CTRL, KEY.COPY);
-  assert.deepEqual(top(m), named("Copy", "B.TXT", "B.TXT", "B:WORK"));
+  assert.deepEqual(dialogue(m), named("Copy", "B.TXT", "B.TXT", "B:WORK"));
   rub(m, 4, "2.txt");
   op(m, "\r");
   assert.equal(note(m), "Copied");
   assert.deepEqual(state(m, 1), { marks: ["A.TXT", "C.TXT"], cursor: "B2.TXT" });
   ask(m, SHIFT, KEY.COPY);
-  assert.deepEqual(top(m), named("Copy", "B2.TXT", "", "B:WORK"));
+  assert.deepEqual(dialogue(m), named("Copy", "B2.TXT", "", "B:WORK"));
   type(m, "b.txt");
   op(m, "\r");
   assert.equal(note(m), "Exists", "no replacement on one volume");
@@ -241,7 +241,7 @@ each("on one volume the F5 chords copy the cursor's file beside it, and plain F5
   to(m, "A.TXT");
   press(m, KEY.SPACE); // C.TXT alone marked
   op(m, KEY.COPY);
-  assert.deepEqual(top(m), named("Copy", "C.TXT", "C.TXT", "B:WORK"), "plain F5: the mark, its name offered");
+  assert.deepEqual(dialogue(m), named("Copy", "C.TXT", "C.TXT", "B:WORK"), "plain F5: the mark, its name offered");
   plain(m, KEY.ESC);
 });
 
@@ -249,11 +249,11 @@ each("Ctrl+F6 and Shift+F6 move the cursor's file to the other panel under the n
   marked(m, "B.TXT");
   const w = cardWrites(m);
   ask(m, CTRL, KEY.MOVE);
-  assert.deepEqual(top(m), named("Move", "B.TXT", "B.TXT", "A:SYSTEM"));
+  assert.deepEqual(dialogue(m), named("Move", "B.TXT", "B.TXT", "A:SYSTEM"));
   plain(m, KEY.ESC);
   assert.equal(note(m), "Cancelled");
   ask(m, SHIFT, KEY.MOVE);
-  assert.deepEqual(top(m), named("Move", "B.TXT", "", "A:SYSTEM"));
+  assert.deepEqual(dialogue(m), named("Move", "B.TXT", "", "A:SYSTEM"));
   plain(m, KEY.ENTER);
   assert.equal(note(m), "Bad name", "an empty name");
   assert.equal(w.blocks.length, 0, "nothing written so far");
@@ -268,7 +268,7 @@ each("Ctrl+F6 and Shift+F6 move the cursor's file to the other panel under the n
   ask(m, SHIFT, KEY.MOVE);
   type(m, "old.txt");
   op(m, "\r");
-  assert.deepEqual(top(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
+  assert.deepEqual(dialogue(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
   type(m, "n");
   assert.equal(note(m), "Cancelled");
   assert.ok(filesOf(image, "B")["D.TXT"], "N keeps both files");
@@ -288,7 +288,7 @@ each("on one volume the F6 chords rename the cursor's file, and plain F6 is stil
   bothB(m);
   marked(m, "B.TXT");
   ask(m, CTRL, KEY.MOVE);
-  assert.deepEqual(top(m), named("Move", "B.TXT", "B.TXT", "B:WORK"));
+  assert.deepEqual(dialogue(m), named("Move", "B.TXT", "B.TXT", "B:WORK"));
   rub(m, 4, "2.txt");
   op(m, "\r");
   assert.equal(note(m), "Renamed");
@@ -298,7 +298,7 @@ each("on one volume the F6 chords rename the cursor's file, and plain F6 is stil
   assert.deepEqual(filesOf(image, "B"), { ...rest, "B2.TXT": b });
   to(m, "A.TXT"); // a marked file keeps its mark under its new name
   ask(m, SHIFT, KEY.MOVE);
-  assert.deepEqual(top(m), named("Move", "A.TXT", "", "B:WORK"));
+  assert.deepEqual(dialogue(m), named("Move", "A.TXT", "", "B:WORK"));
   type(m, "z.txt");
   op(m, "\r");
   assert.equal(note(m), "Renamed");
@@ -350,7 +350,7 @@ each("a rename the F6 chord left split keeps through Escape and a bad name, and 
   op(m, "\r");
   assert.equal(note(m), "Bad name");
   ask(m, CTRL, KEY.MOVE);
-  assert.deepEqual(top(m), named("Move", "BIG.DAT", "BIG.DAT", "B:WORK"));
+  assert.deepEqual(dialogue(m), named("Move", "BIG.DAT", "BIG.DAT", "B:WORK"));
   rub(m, 3, "new");
   op(m, "\r");
   assert.equal(note(m), "Renamed");

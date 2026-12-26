@@ -2,11 +2,7 @@
 // and on a machine whose console is the GLCD or the VDP at 32, 40 or 80
 // columns, whose two widest show both panels. After each key that leaves the browser's panel, the terminal
 // shows its whole panel, the display's height, as panelRows computes it.
-// After any other key 20 x 4 cells at its left panel's top hold the LCD's
-// cells as plain characters, over the panel as last drawn or alone in the
-// editor, and the terminal's cursor is the editor's when the editor shows
-// one and is past the last cell otherwise, where the ROM shows none. In Find's
-// field it is past the end of the field's row. The LCD of the terminal machine
+// Dialogues use a clear screen. The LCD of the terminal machine
 // is never touched, and both stacks stay within their bounds with CONOUT on
 // them. A command run from
 // the command line leaves its output on the screen, and Commander's return
@@ -17,7 +13,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SHAPE, model } from "./lib/cmdr-text.mjs";
-import { KEY, TC, cgram, columns, filesOf, ctrl, inEditor, launch, measure, pane, panelRows, press, queueKey, rows, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { dialogue, KEY, TC, cgram, filesOf, ctrl, inEditor, launch, measure, pane, panelRows, press, queueKey, rows, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -56,7 +52,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
       return JSON.stringify([Array.from(s.lcd), cgram(term), s.lcdAddr, s.lcdCursorOn, s.lcdCursorBlink]);
     };
     const lcdBefore = lcdState();
-    let shown = [], panels = 0, steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
+    let panels = 0, steps = 0, sp = tcSym("STKTOP"), edSp = edSym("STACK");
 
     const check = (label) => {
       steps += 1;
@@ -67,23 +63,22 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
         // The LCD shows the panel: the terminal shows its whole panel.
         const want = panelRows(term);
         assert.deepEqual(got.map((l) => l.trimEnd()), [...want, ...Array(lines - want.length).fill("")], `${label}: the panel`);
-        shown = got.map((l) => l.trimEnd());
         panels += 1;
       } else {
-        // Four rows at the top as the LCD's, over the panel as last drawn
-        // or alone in the editor.
         const want = [0, 1, 2, 3].map((r) => Array.from(cells.slice(r * 20, r * 20 + 20), (b) => plain(b, text)).join("").trimEnd());
-        const x = text ? 0 : columns(term)[0];
-        assert.deepEqual(got.slice(0, 4).map((l) => l.slice(x, x + 20).trimEnd()), want, `${label}: the four rows`);
-        if (text) shown = []; // the editor clears the screen
-        const beside = (l) => l.slice(0, x).padEnd(x) + l.slice(x + 20).trimEnd();
-        const rest = (l, r) => (r < 4 ? beside(l) : l).trimEnd();
-        assert.ok(got.every((l, r) => rest(l, r) === rest(shown[r] ?? "", r)), `${label}: the rest ${JSON.stringify(got)}`);
+        const pick = label.startsWith("the volume picker") && !label.endsWith(" 2");
+        if (!text || label === "Find" || label === "the pattern") {
+          const box = dialogue(term, pick);
+          assert.deepEqual(box.slice(0, 4), want, label);
+          if (pick) assert.ok(box.slice(4).every(l => !l));
+        } else {
+          assert.deepEqual(got.map(l => l.trimEnd()), [...want, ...Array(lines - 4).fill("")], label);
+        }
       }
       assert.equal(lcdState(), lcdBefore, `${label}: the LCD untouched`);
       const c = lcd.lcdCursor();
       const at = [term.read(term.sym("VROW")), term.read(term.sym("VCOL"))];
-      assert.deepEqual(at, c.mode === "off" ? [text ? 3 : lines - 1, cols] : [c.row, c.col], `${label}: the cursor`);
+      assert.deepEqual(at, c.mode === "off" ? [lines - 1, cols] : [c.row, c.col], `${label}: the cursor`);
     };
     const both = (label, f) => {
       f(lcd);

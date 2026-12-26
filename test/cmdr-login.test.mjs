@@ -9,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, TC, ctrl, failReads, filesOf, hit, inEditor, launch, names, press, screen, shiftF4, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { dialogue, KEY, TC, ctrl, failReads, filesOf, hit, inEditor, launch, names, press, screen, shiftF4, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { boot, volume } from "./lib/fixtures.mjs";
 
@@ -70,7 +70,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     key(m, ...KEY.DRIVE);
     key(m, KEY.RIGHT, KEY.CTRL);
     key(m, KEY.ENTER);
-    assert.ok(shows(m, "Replace B:"), screen(m).join("|"));
+    assert.match(dialogue(m)[0], /Replace B:/);
     // The second read of the login that follows the mount.
     let inside = false, armed = false, n = 0;
     const at = tcSym("MOUNT"), login = m.sym("LOGIN"), step = m.step.bind(m);

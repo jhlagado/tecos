@@ -183,6 +183,7 @@ draw:
 ; bit 7. Its cursor shows as "-".
 
 .term:
+  call leaveBox
   call bar
   ld a,(Pan1+PCOL)
   or a

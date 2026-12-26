@@ -161,11 +161,10 @@ loop:
 ; Hide the text cursor while reading
 ; help and turn it on for the redraw.
 ; The viewer gets the read-only keys.
-; Help is over the right panel.
+; Help uses the whole display.
 
 edHelp:
   call curHide
-  ld ix,Pan1
   ld hl,HelpView
   ld a,(EdMode)
   or a
@@ -174,8 +173,6 @@ edHelp:
 
 .view:
   call help
-  call act
-  call clear
   jp curShow
 
 ; Run key A's handler from EdKeys with
@@ -838,6 +835,7 @@ fix:
 ; its own. Then put the cursor.
 
 show:
+  call leaveBox
   ld hl,(Top)    ; HL: the line, below
   ld b,0         ; 0100h after the last
 

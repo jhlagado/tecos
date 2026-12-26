@@ -263,7 +263,6 @@ start:
   ld (AncOn),a   ; no range
   ld (Pend),a    ; no split rename
   ld (Place),a   ; renew: the first
-  ld (EdCols),a  ; not in the editor
   ld de,ARG1+1
   ld hl,ARG2+1
   ld a,(hl)
@@ -299,9 +298,6 @@ main:
   call getKey
   cp KHELP
   jr nz,.act
-  ld a,(Pan1+PCOL)
-  or a
-  call nz,other  ; over the other one
   ld hl,HelpTC   ; browser key list
   call help
   jr main        ; redraw as before

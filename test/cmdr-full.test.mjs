@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KEYS, SHAPE, act, model, random } from "./lib/cmdr-text.mjs";
-import { KEY, inEditor, launch, measure, press, screen, tcCard, textFile, waiting } from "./lib/cmdr.mjs";
+import { dialogue, KEY, inEditor, launch, measure, press, screen, tcCard, textFile, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 32": { tms: true, width: 32 }, "VDP at 40": { tms: true, width: 40 }, "VDP at 80": { tms: true, width: 80 } };
@@ -60,14 +60,9 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
 
   if (display === "VDP at 40") test(`${display}: Help over a full text and back`, () => {
     const text = Array.from({ length: 40 }, (_, i) => `${i} `.padEnd(100, "0123456789")).join("\n") + "\n";
-    const m = open({ "A.TXT": text }), want = model(text, shape), [cols, rows] = shape;
+    const m = open({ "A.TXT": text }), want = model(text, shape);
     press(m, KEY.ONE, KEY.FN, waiting);
-    const got = screen(m), at = { 40: 20, 80: 50 }[cols] ?? 0, under = want.screen();
-    assert.equal(got[0].slice(at), "Up/Dn/Left/Right Go", "from the right panel's column, blank to the edge");
-    for (let r = 0; r <= rows; r += 1) {
-      assert.equal(got[r].slice(0, at).trimEnd(), under[r].slice(0, at).trimEnd(), `row ${r}: the text beside it`);
-      assert.ok(got[r].length <= at + 20, `row ${r}: nothing to its right`);
-    }
+    assert.equal(dialogue(m, true)[0], "Up/Dn/Left/Right Go");
     press(m, KEY.ESC, undefined, waiting);
     agrees(m, want, "after it");
   });

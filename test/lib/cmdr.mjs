@@ -515,6 +515,18 @@ function fileRows(m, n, count, pointer = ">") {
   return out;
 }
 
+/** Check the whole display around a centred prompt or full-height list. */
+export function dialogue(m, list = false) {
+  const lines = screen(m);
+  const left = lines.length === 4 ? 0 : Math.floor((m.read(tcSym("SIZE")) - 20) / 2);
+  const top = list ? 0 : (lines.length - 4) / 2;
+  for (const [r, line] of lines.entries()) {
+    if (r < top || r >= lines.length - top) assert.equal(line, "", "outside dialogue row " + r);
+    else assert.equal(line.slice(0, left).trim() + line.slice(left + 20), "", "beside dialogue row " + r);
+  }
+  return lines.slice(top, lines.length - top).map(line => line.slice(left));
+}
+
 /** M's screen: the LCD's rows, or the terminal's with no spaces at their ends. */
 export function screen(m) {
   if (m.read(tcSym("TERM")) === 0) return rows(m).map((l) => l.trimEnd());

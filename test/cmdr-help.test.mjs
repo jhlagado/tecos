@@ -1,14 +1,9 @@
-// Help. On the GLCD and the VDP it takes the full height of the panel that is
-// not active, or of the one panel shown, and names the arrow keys in words. It
-// scrolls only when its rows do not fit. The active panel stays as it was and
-// the covered one comes back whole. In the viewer and the editor it takes the
-// right panel's columns. The LCD keeps its arrows and four rows. Every row is
-// written out here.
+// Help fills the display height and restores the previous screen.
 // Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, columns, inEditor, launch, measure, pane, panelRows, press, screen, tcCard, tcSym, textFile, waiting } from "./lib/cmdr.mjs";
+import { dialogue, KEY, columns, inEditor, launch, measure, panelRows, press, screen, tcCard, tcSym, textFile, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const BROWSER = [
@@ -41,15 +36,11 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     const key = (k, mod) => press(m, k, mod, waiting);
     const shot = () => screen(m).map((l) => l.trimEnd());
 
-    /** Help over panel N with each view of ROWS, the rest of the screen REST. */
-    const help = (label, n, rows, rest) => {
+    const help = (label, rows) => {
       const all = lcd ? rows.map(LCD) : rows;
       const want = (top) => Array.from({ length: height }, (_, r) => all[top + r] ?? "");
       const shows = (top) => {
-        if (lcd) return assert.deepEqual(shot(), want(top), `${label} from row ${top}`);
-        assert.deepEqual(pane(m, screen(m), n), want(top), `${label} from row ${top}`);
-        const x = at[n] ?? at[0], beside = (s) => s.map((l) => (l.padEnd(x + 20).slice(0, x) + l.slice(x + 20)).trimEnd());
-        assert.deepEqual(beside(shot()), beside(rest), `${label}: beside it`);
+        assert.deepEqual(dialogue(m, true), want(top), label);
       };
       key(KEY.ONE, KEY.FN);
       shows(0);
@@ -74,7 +65,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
       key(KEY.DOWN);
       key(KEY.SPACE);
       const was = shot();
-      help(`panel ${active} active`, two ? 1 - active : 0, BROWSER, was);
+      help(`panel ${active} active`, BROWSER);
       assert.deepEqual(shot(), was, "the panels whole");
       if (!lcd) assert.deepEqual(shot(), panelRows(m).map((l) => l.trimEnd()));
       key(KEY.DOWN);
@@ -84,7 +75,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
       key(k[0], k[1]);
       assert.ok(inEditor(m), label);
       const was = shot();
-      help(label, 1, rows, was);
+      help(label, rows);
       assert.deepEqual(shot(), was, `${label}'s text whole and nothing else`);
       assert.ok(inEditor(m), label);
       key(KEY.ESC);

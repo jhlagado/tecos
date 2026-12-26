@@ -9,7 +9,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, columns, failReads, filesOf, hit, launch, panelRows, press, screen, starter, state, tcCard, tcSym, waiting } from "./lib/cmdr.mjs";
+import { dialogue, KEY, failReads, filesOf, hit, launch, panelRows, press, screen, starter, state, tcCard, tcSym, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true, width: 40 } };
@@ -28,7 +28,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     launch(m, line);
     return Object.assign(m, { dir: Number(/(\d+) free on B:/.exec(m.text(at))?.[1]) });
   };
-  const box = (m) => screen(m).slice(0, 4).map((l) => l.slice(columns(m)[0]).slice(0, 20).trimEnd());
+  const box = dialogue;
   /** The host's figure for drive D. */
   const free = (m, d) => SIZE - DIRS - Object.values(filesOf(m.sdImage, d)).reduce((n, b) => n + up(b.length, BLOCK), 0);
   const line = (l, n) => l.padEnd(20 - n.length) + n;
