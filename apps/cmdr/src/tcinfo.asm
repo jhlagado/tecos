@@ -24,9 +24,7 @@ infoKey:
   ld b,6
   call zero
 
-; A 2 KB block has 16 records and a 4 KB
-; one 32. Desc is the other volume's:
-; its geometry is 2 for G1M, else odd.
+; A block has 32 records.
 
 .file:
   call srcEnt
@@ -42,11 +40,7 @@ infoKey:
   ld a,d
   or e
   jr z,.whole    ; none, or 65,536
-  ld a,(Desc+12)
-  rra
-  sbc a,a
-  and 16
-  or 15
+  ld a,31
   dec de         ; a block's, less one
   or e
   ld e,a

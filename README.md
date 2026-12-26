@@ -220,7 +220,7 @@ BASIC holds the BASE editor and interpreter, BASEC and its runtime with the sour
 program built from a source on the card is built there by its user. Apart
 from `CAVERNS.TXT`, the adventure's rules and commands, every file on the
 card is source, a program or a service.
-CMDR, TED and TAS are 1 MiB source volumes, each with the source of that
+CMDR, TED and TAS are 2 MiB source volumes, each with the source of that
 program and `BUILD.CMD`. No program is on them.
 B: holds WORK, the 2 MiB work disk, and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command

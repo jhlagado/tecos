@@ -588,7 +588,7 @@ function refreshCard() {
   $("cardinfo").textContent =
     info.volumes.map((v) => `${v.drive ?? "-"}: ${v.label} (${v.g.name}${v.readOnly ? ", read-only" : ""})`).join("   ") +
     (state.noSave
-      ? "   The saved card couldn't be read, so this card isn't saved; reload to try again."
+      ? "   The saved card couldn't be read, so this card isn't saved. Reload to try again, or choose Starter card or Open image to replace it."
       : state.unsaved
         ? "   Card not saved in this browser: it is kept in memory and saved again shortly."
         : "");
@@ -642,6 +642,9 @@ async function useCard(image) {
   }
   parseContainer(image);
   state.card = image;
+  // Choosing a card replaces the stored
+  // one, even one that couldn't be read.
+  state.noSave = false;
   // Let a save of the old card finish
   // first, so the new card is the one
   // stored and an unsaved one says so.
@@ -732,7 +735,7 @@ setInterval(refreshFiles, 5000);
 
 (async () => {
   // A record that won't read, or won't parse, is left as it is: a starter card
-  // runs, unsaved, and nothing is saved until a reload reads the record (KE-164).
+  // runs, unsaved, until a reload reads the record (KE-164) or a card is chosen.
   try {
     state.card = await loadCard();
     if (state.card) parseContainer(state.card);
