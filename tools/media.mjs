@@ -33,7 +33,7 @@ const FILES = resolve(DIST, "files");
 const hex = (v, w = 4) => v.toString(16).toUpperCase().padStart(w, "0") + "h";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-const REVISION = "103";
+const REVISION = "104";
 
 // Programs assembled from the tree onto the card: none, since the ROM's CD
 // puts a volume on a drive and lists them.
@@ -386,6 +386,7 @@ async function main() {
   // 102 makes the source volumes G2M: the ROM no longer mounts G1M.
   // 103 takes the LIVE whose F10 clears the program's disk error mode, and a
   // ROM that mounts G2M volumes only.
+  // 104 labels View as 3Vw on Commander’s 40-column display.
 
   files.push(...sourceFiles(ROOT, REVISION, (name) => files.find((f) => f.name === name).bytes));
   // A file is kept by its name, or on a source volume by the volume's too:

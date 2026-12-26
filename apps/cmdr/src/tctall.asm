@@ -408,7 +408,7 @@ bar:
   jp rowAll
 
 Bar2:     DB    "H",'e'+80h,"R",'e'+80h
-  DB "V",'u'+80h,"E",'d'+80h
+  DB "V",'w'+80h,"E",'d'+80h
   DB "C",'p'+80h,"M",'v'+80h
   DB "V",'o'+80h,"D",'e'+80h
   DB "I",'n'+80h,"Q",'t'+80h

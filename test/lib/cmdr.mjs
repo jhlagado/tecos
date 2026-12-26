@@ -445,7 +445,7 @@ export function wantActive0(m) {
 /** The key bar at each width of the VDP. The GLCD has none. */
 const BAR = {
   32: "1H 2R 3V 4E 5C 6M 7V 8D 9I 0Q",
-  40: "1He 2Re 3Vu 4Ed 5Cp 6Mv 7Vo 8De 9In 0Qt",
+  40: "1He 2Re 3Vw 4Ed 5Cp 6Mv 7Vo 8De 9In 0Qt",
   80: `${" ".repeat(10)}1Help 2Rename 3View 4Edit 5Copy 6Move 7Vol 8Del 9Info 0Quit`,
 };
 
