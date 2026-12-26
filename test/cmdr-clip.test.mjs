@@ -153,11 +153,12 @@ test("the clipboard is written as TC.$$$ first: an old TC.CLP stays when the new
   assert.equal(fileOf(image, "TC.$$$"), undefined, "no scratch left");
   assert.deepEqual(volume(image, "B").verify(), []);
 
-  image = card({ "A.TXT": textFile(FOUR), "TC.CLP": old, "TC.$$$": textFile("stale\n") });
+  image = card({ "A.TXT": textFile(FOUR), "TC.$$$": textFile("stale\n") });
   m = open(image);
   ctrl(m, "c", 4_000_000_000);
   assert.equal(rows(m)[3], pad("Copied to TC.CLP"));
   key(m, KEY.ESC);
+  assert.ok(rows(m).some((r) => r.slice(1).startsWith("TC.CLP")), "the panel lists the new clipboard");
   quit(m);
   reboot(m);
   assert.ok(fileOf(image, "TC.CLP").equals(clip("one\n")), "the new clipboard");

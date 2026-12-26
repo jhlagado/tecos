@@ -129,11 +129,16 @@ test("a recognised reset keeps a remapped A:, the boot list says so, and the TPA
 });
 
 test("all four drives are kept: a remapped D:", () => {
-  const vols = [VOLUMES[0], VOLUMES[1], { geometry: "G2M", label: "CEE", mount: "C" }, { geometry: "G2M", label: "DEE", mount: "D" }, { geometry: "G2M", label: "ALT", mount: "-" }];
-  const m = machine(card(vols));
+  const vols = [VOLUMES[0], VOLUMES[1], { geometry: "G2M", label: "CEE", mount: "C" }, { geometry: "G2M", label: "DEE", mount: "D" }, { geometry: "G8M", label: "ALT", mount: "-" }];
+  const m = machine(card(vols, { drives: 4 }));
+  // The last block of D:, from the parameters its header points to.
+  const last = () => word(m, word(m, m.sym("DPHTAB") + 3 * 16 + 10) + 5);
+  assert.equal(last(), 511);
   assert.equal(mountOn(m, 3, 4), 0);
+  assert.equal(last(), 2047);
   reset(m);
   assert.deepEqual(idx(m), [1, 2, 3, 5]);
+  assert.equal(last(), 2047, "D: keeps the larger volume's parameters");
 });
 
 
