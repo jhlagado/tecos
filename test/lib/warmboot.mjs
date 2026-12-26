@@ -64,17 +64,3 @@ export function rig(image = standardCard()) {
   return r;
 }
 
-/** Drive D's allocation vector as the machine holds it. */
-export function alv(m, d) {
-  const dph = m.sym("DPHTAB") + 16 * d;
-  const dpb = w(m, dph + 10);
-  return Array.from({ length: (w(m, dpb + 5) >> 3) + 1 }, (_, i) => m.read(w(m, dph + 14) + i));
-}
-
-/** Drive D's vector from a full scan: the same card cold booted, D selected. */
-export function rebuilt(image, d) {
-  const f = boot(new Uint8Array(image));
-  if (d) f.command(`${"AB"[d]}:`);
-  return alv(f, d);
-}
-

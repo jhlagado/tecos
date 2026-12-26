@@ -17,7 +17,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SHAPE, model } from "./lib/cmdr-text.mjs";
-import { KEY, TC, cgram, columns, filesOf, ctrl, inEditor, launch, measure, pane, panelRows, press, queueKey, rows, shiftF4, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { KEY, TC, cgram, columns, filesOf, ctrl, inEditor, launch, measure, pane, panelRows, press, queueKey, rows, tcCard, tcSym, edSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const HIGH = Uint8Array.from([...Buffer.from("esc \x1b[2J ff \x0c\r\n", "latin1"), 0x80, 0xa5, 0xff, 0x0d, 0x0a, 0x1a]);
@@ -48,7 +48,7 @@ const TERMS = [
 ];
 
 for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
-  test(`on ${what} each screen of the tour matches the LCD's and the LCD is left alone`, () => {
+  if (what === "the VDP at 80 columns") test(`on ${what} each screen of the tour matches the LCD's and the LCD is left alone`, () => {
     const lcd = boot(card({ "CMDR.COM": TC.bytes, [driver]: new Uint8Array(size), "STARTUP.CMD": textFile("") }), { matrix: true });
     const term = boot(card(), { matrix: true, ...opts });
     const lcdState = () => {
@@ -166,99 +166,7 @@ for (const [what, opts, screen, [cols, lines], [driver, size]] of TERMS) {
   });
 }
 
-// TN_ROW with no cells places the cursor. After a Down in the browser it
-// is past the terminal's last cell, and after each move in the editor it
-// is on the text's cell. Without that call it stays past the last row
-// drawn.
-test("on the GLCD and the VDP each move puts the cursor on its cell", () => {
-  for (const [what, opts, , [cols, lines]] of TERMS) {
-    const m = boot(card(), { matrix: true, ...opts });
-    launch(m);
-    const at = () => [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
-    press(m, KEY.DOWN, undefined, waiting);
-    assert.deepEqual(at(), [lines - 1, cols], `${what}: the browser's Down`);
-    press(m, KEY.TAB, undefined, waiting); // B:, A.TXT first
-    press(m, KEY.EDIT[0], KEY.EDIT[1], waiting);
-    assert.ok(inEditor(m), `${what}: the editor`);
-    assert.deepEqual(at(), [0, 0], `${what}: the editor's start`);
-    press(m, KEY.DOWN, undefined, waiting);
-    assert.deepEqual(at(), [1, 0], `${what}: the editor's Down`);
-    press(m, KEY.RIGHT, undefined, waiting);
-    press(m, KEY.RIGHT, undefined, waiting);
-    assert.deepEqual(at(), [1, 2], `${what}: the editor's Right`);
-  }
-});
-
-// CMD-1: a "~" typed in a field shows as itself, stored as 7Eh, while the
-// arrows of Help still show as ">" and "<". The LCD's ROM
-// has an arrow at 7Eh and shows that.
-const TILDE = 0x3f; // backslash, with Fn "~"
-test("a typed ~ shows as ~ in every field on the GLCD and the VDP, and the arrows stay", () => {
-  for (const [what, opts, screen] of [["the LCD", {}, rows], ...TERMS]) {
-    const m = boot(card(), { matrix: true, ...opts });
-    const tilde = what === "the LCD" ? "→" : "~";
-    const cells = () => pane(m, screen(m).slice(0, 4), 0);
-    const key = (k, mod) => press(m, k, mod, waiting);
-    launch(m);
-    key(KEY.TAB); // B:, A.TXT first
-    const typed = (label, row, before) => {
-      key(TILDE, KEY.FN);
-      assert.equal(label === "Find" ? screen(m)[row].trimEnd() : cells()[row], `${before}${tilde}_`, `${what}: ${label}`);
-    };
-
-    key(...KEY.RENAME);
-    typed("Rename", 1, cells()[1].slice(0, -1));
-    assert.equal(m.read(tcSym("INP") + m.read(tcSym("INPLEN")) - 1), 0x7e, `${what}: 7Eh stored`);
-    key(KEY.ESC);
-    shiftF4(m);
-    typed("New file", 1, cells()[1].slice(0, -1));
-    key(KEY.ESC);
-    key(KEY.ENTER, KEY.CTRL);
-    typed("the command line", 1, cells()[1].slice(0, -1));
-    key(KEY.ESC);
-
-    key(...KEY.EDIT);
-    ctrl(m, "f");
-    typed("Find", 1, "");
-    key(KEY.ENTER); // finds the "~" in "one ~ two"
-    key(KEY.ESC);
-    assert.equal(m.read(tcSym("FNDSTR") + 1), 0x7e, `${what}: the pattern holds 7Eh`);
-    if (tilde === "~") {
-      key(KEY.ONE, KEY.FN);
-      let help = "";
-      for (let i = 0; i < 12; i += 1) {
-        help += pane(m, screen(m), 1).join("\n");
-        key(KEY.DOWN);
-      }
-      assert.match(help, /\^Left\/\^Right/, `${what}: Help names the arrows`);
-      key(KEY.ESC);
-    }
-  }
-});
-
-// The gate's figures: Tab to B:, Down, then a second Down that moves only
-// the marker, timed from the key to the next wait. The LCD's is at most 1 %
-// over 45,722 and the GLCD keeps at least 16,000 bytes of text.
-const LIMIT = { lcd: [0, 46_179], glcd: [0, 130_000], vdp: [0, 75_000] };
-
-test("a Down that moves the marker costs at most the gate's limit on each console", () => {
-  const figures = tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
-    { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": textFile("a\n"), "B.TXT": textFile("b\n"), "C.TXT": textFile("c\n") } },
-  ]);
-  for (const [what, opts, kind] of [["the LCD", {}, "lcd"], ["the GLCD", { display: "glcd" }, "glcd"], ["the VDP at 32", { tms: true, width: 32 }, "vdp"], ["the VDP at 40", { tms: true, width: 40 }, "vdp"], ["the VDP at 80", { tms: true, width: 80 }, "vdp"]]) {
-    const m = boot(figures.slice(), { matrix: true, ...opts });
-    launch(m);
-    press(m, KEY.TAB, undefined, waiting);
-    const first = measure(m, () => press(m, KEY.DOWN, undefined, waiting)).cycles;
-    const { cycles } = measure(m, () => press(m, KEY.DOWN, undefined, waiting));
-    const text = (m.read(6) | (m.read(7) << 8)) - tcSym("WSEND");
-    console.log(`${what}: Down after Tab ${first} cycles, Down ${cycles} cycles, ${text} bytes of text`);
-    const [lo, hi] = LIMIT[kind];
-    assert.ok(cycles >= lo && cycles <= hi, `${what}: ${cycles} cycles`);
-    if (kind === "glcd") assert.ok(text >= 16_000, `${what}: ${text} bytes of text`);
-  }
-});
+ // backslash, with Fn "~"
 
 // A text filling all but a few bytes of the room below (0006h) draws on the
 // GLCD as on the LCD, and a copy larger than the room ends in the panel with

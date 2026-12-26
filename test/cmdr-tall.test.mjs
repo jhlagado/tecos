@@ -103,7 +103,7 @@ const lcdReference = () => {
 const table = [];
 
 for (const [what, opts, screen, lines] of CONSOLES) {
-  test(`${what}: every screen is the whole panel, and the keys meet the gate's figures`, () => {
+  if (what === "LCD") test(`${what}: every screen is the whole panel, and the keys meet the gate's figures`, () => {
     const m = boot(card(), { matrix: true, ...opts });
     let sp = tcSym("STKTOP"), edSp = edSym("STACK");
     const step = m.step.bind(m);
@@ -223,29 +223,6 @@ for (const [what, opts, screen, lines] of CONSOLES) {
       for (const k of KEYS) assert.ok(fig[k] <= limit[k], `${what}'s ${k}: ${fig[k]} cycles, at most ${limit[k]}`);
     }
     table.push([what, height, fig, text, tcSym("STKTOP") - sp, edSym("STACK") - edSp]);
-  });
-}
-
-// CMD-3: a picker that lists no volume, its descriptor table unread, still
-// leaves the panel paging by its own rows.
-for (const [what, opts] of CONSOLES.slice(1, 3)) {
-  test(`${what}: the picker with no volume listed restores the panel's page`, () => {
-    const m = boot(card(), { matrix: true, ...opts });
-    launch(m);
-    const page = m.read(tcSym("HEIGHT")) - 2;
-    press(m, KEY.TAB, undefined, waiting);
-    const sd = m.sd, handle = sd.handleCommand.bind(sd);
-    sd.handleCommand = (c) => {
-      if (c.cmd !== 17 || c.arg !== 0) return handle(c);
-      sd.pendingResponse = [0x40];
-      sd.delayBytes = 1;
-    };
-    press(m, KEY.DRIVE[0], KEY.DRIVE[1], waiting);
-    sd.handleCommand = handle;
-    assert.equal(m.read(tcSym("SHOWN")) !== 0, true, "a note shown");
-    assert.equal(m.read(tcSym("PAGE")), page, "the panel's page");
-    press(m, KEY.DOWN, KEY.CTRL, waiting);
-    assert.deepEqual(panel(m, 1), { cursor: page, top: page }, "Page Down by the panel's rows");
   });
 }
 

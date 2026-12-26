@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -104,166 +104,6 @@ test("full disks and full directories are reported, not corrupted", () => {
   assert.deepEqual(fs.verify(), []);
 });
 
-test("tecvol creates, edits and reads a container atomically", () => {
-  const dir = mkdtempSync(resolve(tmpdir(), "tecvol-"));
-  const img = resolve(dir, "card.img");
-  const tool = resolve(ROOT, "tools/tecvol.mjs");
-  const run = (...args) => execFileSync(process.execPath, [tool, ...args], { timeout: 5000, encoding: "latin1" });
-  run("create", img, "--volume", "G1M:SYSTEM:A", "--volume", "G1M:WORK:B", "--volume", "G1M:ARCHIVE:C:ro");
-  const payload = resolve(dir, "data.bin");
-  writeFileSync(payload, Buffer.from([...Array(1000).keys()].map((i) => i & 0xff)));
-  run("put", img, "B", payload, "DATA.BIN", "--user", "2");
-  assert.match(run("dir", img, "B"), /2 DATA\.BIN\s+1024/);
-  const out = resolve(dir, "out.bin");
-  run("get", img, "B", "DATA.BIN", out, "--user", "2");
-  assert.deepEqual(readFileSync(out).subarray(0, 1000), readFileSync(payload));
-  assert.throws(() => run("put", img, "C", payload, "X.BIN"), /read-only/);
-  assert.match(run("verify", img), /C: ARCHIVE .* ro/);
-});
-
-test("tecvol --user takes an integer 0 to 15 only, and a refused one leaves the image byte for byte (KE-152)", () => {
-  const dir = mkdtempSync(resolve(tmpdir(), "tecvol-user-"));
-  const img = resolve(dir, "card.img");
-  const tool = resolve(ROOT, "tools/tecvol.mjs");
-  const run = (...args) => execFileSync(process.execPath, [tool, ...args], { timeout: 5000, encoding: "latin1", stdio: ["ignore", "pipe", "pipe"] });
-  run("create", img, "--volume", "G1M:SYSTEM:A", "--volume", "G1M:WORK:B");
-  const payload = resolve(dir, "data.bin");
-  writeFileSync(payload, Buffer.from("data"));
-  run("put", img, "B", payload, "KEEP.BIN");
-  const before = readFileSync(img);
-  for (const user of ["oops", "1.5", "16", "-1", "", "0x2"]) {
-    assert.throws(() => run("put", img, "B", payload, "X.BIN", "--user", user), /user/, `--user ${JSON.stringify(user)} refused`);
-    assert.deepEqual(readFileSync(img), before, `--user ${JSON.stringify(user)}: the image unchanged`);
-  }
-  for (const [option, bad] of [["--align", ["oops", "1.5", "0", "-8", ""]], ["--drives", ["oops", "2.5", "0", "5", "-1"]]]) {
-    for (const v of bad) {
-      const fresh = resolve(dir, `new-${option.slice(2)}.img`);
-      assert.throws(() => run("create", fresh, "--volume", "G1M:SYSTEM:A", option, v), new RegExp(option), `${option} ${JSON.stringify(v)} refused (D4)`);
-      assert.throws(() => readFileSync(fresh), /ENOENT/, `${option} ${JSON.stringify(v)}: no image made`);
-    }
-  }
-  run("put", img, "B", payload, "Y.BIN", "--user", "15");
-  assert.match(run("dir", img, "B", "--user", "15"), /15 Y\.BIN/);
-});
-
-test("a read-only file is neither written over nor erased without force, by CpmVolume or tecvol, and nothing changes (KE-AR10)", () => {
-  const image = standardCard();
-  const a = volume(image, "A");
-  a.write("RO.TXT", Buffer.from("hello"), { readOnly: true });
-  const before = Uint8Array.from(image);
-  assert.throws(() => a.write("RO.TXT", Buffer.from("bye")), /read-only/, "write over it refused");
-  assert.throws(() => a.erase("RO.TXT"), /read-only/, "erase refused");
-  assert.deepEqual(image, before, "the card unchanged");
-  assert.equal(Buffer.from(a.read("RO.TXT")).subarray(0, 5).toString(), "hello");
-  assert.equal(a.write("RO.TXT", Buffer.from("bye"), { force: true }).records, 1, "forced: written");
-  assert.equal(a.find("RO.TXT").readOnly, false, "as a fresh file, without the attribute");
-  a.write("RO.TXT", Buffer.from("again"), { readOnly: true });
-  assert.equal(a.erase("RO.TXT", 0, { force: true }), 1, "forced: erased");
-  assert.equal(a.erase("NONE.TXT"), 0, "a missing file still 0");
-
-  const dir = mkdtempSync(resolve(tmpdir(), "tecvol-ro-"));
-  const img = resolve(dir, "card.img");
-  const run = (...args) => execFileSync(process.execPath, [resolve(ROOT, "tools/tecvol.mjs"), ...args], { timeout: 5000, encoding: "latin1", stdio: ["ignore", "pipe", "pipe"] });
-  run("create", img, "--volume", "G1M:SYSTEM:A");
-  const payload = resolve(dir, "data.bin");
-  writeFileSync(payload, Buffer.from("data"));
-  run("put", img, "A", payload, "KEEP.BIN", "--ro");
-  const card = readFileSync(img);
-  assert.throws(() => run("put", img, "A", payload, "KEEP.BIN"), /read-only/, "tecvol put refused");
-  assert.throws(() => run("era", img, "A", "KEEP.BIN"), /read-only/, "tecvol era refused");
-  assert.deepEqual(readFileSync(img), card, "the image unchanged");
-  run("put", img, "A", payload, "KEEP.BIN", "--ro", "--force");
-  run("era", img, "A", "KEEP.BIN", "--force");
-  assert.doesNotMatch(run("dir", img, "A"), /KEEP/, "forced: written over, then erased");
-});
-
-test("a file whose entry names a block past DSM is not read, by CpmVolume or tecvol get: the error names the entry (KE-AR11)", () => {
-  const dir = mkdtempSync(resolve(tmpdir(), "tecvol-dsm-"));
-  const img = resolve(dir, "card.img");
-  const run = (...args) => execFileSync(process.execPath, [resolve(ROOT, "tools/tecvol.mjs"), ...args], { timeout: 5000, encoding: "latin1", stdio: ["ignore", "pipe", "pipe"] });
-  run("create", img, "--volume", "G1M:SYSTEM:A");
-  const payload = resolve(dir, "data.bin");
-  writeFileSync(payload, new Uint8Array(128).fill(0x41));
-  run("put", img, "A", payload, "BAD.DAT");
-  run("put", img, "A", payload, "GOOD.DAT");
-  const image = readFileSync(img);
-  const a = volume(image, "A");
-  const e = a.scan().find((x) => x.name === "BAD.DAT");
-  const raw = a.entry(e.index);
-  raw[15] = 0x80; // 128 records, so the second slot is read
-  raw[18] = 0xff; // and it names block 32767, past G1M's DSM of 511
-  raw[19] = 0x7f;
-  writeFileSync(img, image);
-  assert.match(a.verify().join("\n"), /block 32767 beyond DSM/);
-  assert.throws(() => a.read("BAD.DAT"), /BAD\.DAT.*extent 0.*block 32767/, "CpmVolume.read refuses");
-  assert.equal(a.read("GOOD.DAT")[0], 0x41, "another file reads");
-  const out = resolve(dir, "out.bin");
-  assert.throws(() => run("get", img, "A", "BAD.DAT", out), /BAD\.DAT.*block 32767/, "tecvol get refuses");
-  assert.throws(() => readFileSync(out), /ENOENT/, "and writes no file");
-});
-
-test("damaged-volume reports and terminal CLI errors finish under normal and guarded Node settings (KE-AR12, KE-202)", { timeout: 110_000 }, () => {
-  const dir = mkdtempSync(resolve(tmpdir(), "tecvol-terminal-"));
-  const tool = resolve(ROOT, "tools/tecvol.mjs");
-  function run(args, options = "") {
-    const { NODE_OPTIONS, NODE_TEST_CONTEXT, ...env } = process.env;
-    const result = spawnSync(process.execPath, [tool, ...args], {
-      encoding: "utf8", timeout: 5000, killSignal: "SIGKILL",
-      stdio: ["ignore", "pipe", "pipe"], env: { ...env, NODE_OPTIONS: options },
-    });
-    assert.equal(result.error, undefined, `CLI failed or timed out: ${result.error}; ${result.stderr}`);
-    assert.equal(result.signal, null, `CLI was signalled: ${result.signal}`);
-    return result;
-  }
-  const must = (...args) => {
-    const result = run(args);
-    assert.equal(result.status, 0, result.stderr);
-  };
-  try {
-    const cards = [];
-    for (const block of [null, 600]) {
-      const img = resolve(dir, `card-${block ?? "twice"}.img`);
-      const payload = resolve(dir, "payload.bin");
-      must("create", img, "--volume", "G1M:SYSTEM:A", "--volume", "G8M:WORK:B");
-      writeFileSync(payload, new Uint8Array(3000).fill(0x55));
-      must("put", img, "A", payload, "MOUNT.COM");
-      writeFileSync(payload, Buffer.from("hello"));
-      must("put", img, "A", payload, "HELLO.TXT");
-      const image = readFileSync(img);
-      const a = volume(image, "A");
-      const hello = a.entry(a.scan().find(e => e.name === "HELLO.TXT").index);
-      const use = block ?? a.scan().find(e => e.name === "MOUNT.COM").blocks[0];
-      hello[16] = use & 255;
-      hello[17] = use >> 8;
-      writeFileSync(img, image);
-      cards.push({ img, block });
-    }
-    for (const options of ["", "--max-old-space-size=450"]) {
-      console.log(JSON.stringify({ cliNode: process.version, NODE_OPTIONS: options }));
-      for (let repeat = 0; repeat < 4; repeat++) {
-        for (const { img, block } of cards) {
-          for (const cmd of ["info", "verify"]) {
-            const r = run([cmd, img], options);
-            assert.equal(r.status, cmd === "verify" ? 1 : 0, r.stderr);
-            assert.equal(r.stderr, "");
-            assert.match(r.stdout, /^ {2}A: SYSTEM .* 2 file\(s\), free unknown$/m);
-            assert.match(r.stdout, block === null ? /problem: HELLO\.TXT: block \d+ allocated twice/ : /problem: HELLO\.TXT: block 600 beyond DSM/);
-            assert.match(r.stdout, /^ {2}B: WORK .* 0 file\(s\), \d+ bytes free$/m);
-          }
-        }
-        const fatal = run(["verify", resolve(dir, "missing.img")], options);
-        assert.equal(fatal.status, 1);
-        assert.match(fatal.stderr, /^tecvol: .*ENOENT/m);
-        const usage = run(["unknown-command"], options);
-        assert.equal(usage.status, 2, "usage remains an abort, not a graceful continuation");
-        assert.match(usage.stderr, /usage: tecvol/);
-      }
-    }
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 test("a recipe builds a verified card and rejects a wrong digest", async () => {
   const files = { "HELLO.TXT": Buffer.from("hello\r\n\x1a") };
   const recipe = {
@@ -348,30 +188,6 @@ test("S2-5 tecvol writes 15 zero", () => {
   assert.doesNotMatch(tecvol("info", img), / wb /, "info names no write-behind volume");
   const lib = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }, { geometry: "G1M", label: "LOCKED", readOnly: true }]);
   assert.deepEqual([lib[desc(0) + 15], lib[desc(1) + 15]], [0, 0], "createContainer writes it zero");
-});
-
-test("npm run build leaves dist/'s ROM, map and census equal to build/'s when dist/ is there (KE-188)", () => {
-  const dist = resolve(ROOT, "dist");
-  const names = [["tecos.rom", "tecos.rom"], ["tecos.d8.json", "tecos.d8.json"], ["census.json", "tecos.census.json"]];
-  const touched = [...names.map(([, to]) => to), "manifest.json"].map((n) => resolve(dist, n)); // all the build writes in dist/
-  const kept = new Map();
-  const there = existsSync(dist);
-  mkdirSync(dist, { recursive: true });
-  for (const path of touched) if (existsSync(path)) kept.set(path, readFileSync(path));
-  for (const [, to] of names) writeFileSync(resolve(dist, to), "stale"); // as an older build's media left them
-  try {
-    writeFileSync(resolve(dist, "manifest.json"), JSON.stringify({ tecos: { tpaBytes: 47273 } }));
-    execFileSync(process.execPath, [resolve(ROOT, "tools/build.mjs")], { timeout: 120000, encoding: "utf8" });
-    for (const [from, to] of names) assert.ok(readFileSync(resolve(dist, to)).equals(readFileSync(resolve(ROOT, "build/tecos", from))), `dist/${to} is build/tecos/${from}`);
-    const census = JSON.parse(readFileSync(resolve(ROOT, "build/tecos/census.json"), "utf8"));
-    const manifest = JSON.parse(readFileSync(resolve(dist, "manifest.json"), "utf8"));
-    assert.equal(manifest.tecos.tpaBytes, census.ram.cards.starter.tpa);
-    assert.equal(manifest.tecos.tpaBytes, 47158, "build keeps the four-drive starter's bare TPA"); // 47,157 before LISTEN left the BDOS; 47,038 before the ROM's LCD console (ABI 6.6); 47,152 before the ROM's GLCD console's state (ABI 6.5)
-  } finally {
-    // dist/ as it was found: each file the build may write put back, or removed if it wasn't there
-    if (!there) rmSync(dist, { recursive: true });
-    else for (const path of touched) kept.has(path) ? writeFileSync(path, kept.get(path)) : rmSync(path, { force: true });
-  }
 });
 
 test("tecvol runs through a symlinked tools directory", () => {

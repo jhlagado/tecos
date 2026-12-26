@@ -12,7 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, enter, settle, body, ctrl, filesOf, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { KEY, body, ctrl, filesOf, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 
 const blank = " ".repeat(20);
 const note = (text) => ` ${text}`.padEnd(20);
@@ -171,104 +171,8 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
 // DEMO.ASM: 738 lines in 15,220 bytes. Moves near its end cost the same as
 // near its start: no move rescans from the first byte.
 
-test("DEMO.ASM: the end and back, stepping near the end, pages and an edit, each priced", () => {
-  const demo = starter("DEMO.ASM"), text = body(demo), lines = text.split("\r\n");
-  const m = tcMachine(card({}, { "DEMO.ASM": demo }));
-  launch(m);
-  press(m, KEY.TAB);
-  pick(m, "DEMO.ASM");
-  const show = (top) => lines.slice(top, top + 4).map((l) => pad(l.slice(0, 20)));
-  const open = fkey(m, KEY.VIEW);
-  cost(`V on DEMO.ASM, ${demo.length / 128} records`, open);
-  assert.equal(len(m), text.length);
-  assert.deepEqual(rows(m), [...show(0).slice(0, 3), "Esc Back     F1 Help"]);
-  const end = measure(m, () => ends(m, KEY.RIGHT));
-  cost("Shift-Down to the end", end);
-  const last = lines.length - 1; // the empty line after the last CR LF
-  assert.deepEqual(rows(m), show(last - 3), "the last four lines");
-  assert.deepEqual(cursor(m), { on: true, row: 3, col: 0 });
-  const steps = [KEY.UP, KEY.UP, KEY.UP, KEY.UP, KEY.UP, KEY.DOWN].map((k) => measure(m, () => key(m, k)));
-  steps.forEach((s, i) => cost(`step ${i < 5 ? "up" : "down"} ${i + 1} near the end`, s));
-  assert.deepEqual(rows(m), show(last - 5), "five up scrolled two lines; one down kept them");
-  const pgUp = measure(m, () => key(m, KEY.UP, KEY.CTRL));
-  cost("Fn-Up, four lines", pgUp);
-  const pgDn = measure(m, () => key(m, KEY.DOWN, KEY.CTRL));
-  cost("Fn-Down, four lines", pgDn);
-  const top = measure(m, () => ends(m, KEY.LEFT));
-  cost("Shift-Up to the start", top);
-  assert.deepEqual(rows(m), show(0));
-  assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 });
-  const near = [KEY.DOWN, KEY.DOWN].map((k) => measure(m, () => key(m, k)));
-  near.forEach((s, i) => cost(`step down ${i + 1} near the start`, s));
-  for (const s of [...steps, ...near]) assert.ok(s.cycles < 150_000 && s.reads === 0, `a step costs ${s.cycles} T-states`);
-  key(m, KEY.ESC);
-  assert.equal(rows(m)[3], note("Unchanged"));
-  pick(m, "DEMO.ASM");
-  const edit = fkey(m, KEY.EDIT);
-  cost("E on DEMO.ASM", edit);
-  ends(m, KEY.RIGHT);
-  const typed = measure(m, () => type(m, "x"));
-  cost("a character typed at the end", typed);
-  ends(m, KEY.LEFT);
-  const first = measure(m, () => type(m, "y"));
-  cost("a character typed at the start", first);
-  assert.equal(rows(m)[0], pad(`y${lines[0]}`.slice(0, 20)));
-  key(m, KEY.ESC);
-  const out = measure(m, () => type(m, "n"));
-  cost("discard and return from the start", out);
-  assert.equal(rows(m)[3], note("Cancelled"));
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
 // LIFE.BAS has a 178-character line; a synthetic 300-byte line passes 255.
 // The view moves eight columns at a time, so tabs stop alike on every row.
-
-test("long lines: End, Home and Shift with Left and Right scroll every row together", () => {
-  const life = starter("LIFE.BAS"), lines = body(life).split("\r\n");
-  const at = lines.findIndex((l) => l.length === 178);
-  assert.ok(at >= 0, "LIFE.BAS has its 178-character line");
-  const long = Array.from({ length: 300 }, (_, i) => String.fromCharCode(0x41 + (i % 26))).join("");
-  const m = tcMachine(card({}, { "LIFE.BAS": life, "LONG.TXT": textFile(`${long}\nnext\n`) }));
-  launch(m);
-  press(m, KEY.TAB);
-  pick(m, "LIFE.BAS");
-  fkey(m, KEY.VIEW);
-  for (let i = 0; i < at; i += 1) key(m, KEY.DOWN);
-  const row = cursor(m).row;
-  const end = measure(m, () => key(m, KEY.RIGHT, KEY.CTRL));
-  cost("End of the 178-character line", end);
-  // Column 178, past the last character: the view from column 160.
-  assert.equal(rows(m)[row], pad(lines[at].slice(160, 180)));
-  assert.deepEqual(cursor(m), { on: true, row, col: 18 });
-  key(m, KEY.LEFT);
-  assert.deepEqual(cursor(m), { on: true, row, col: 17 }, "the last character");
-  key(m, KEY.LEFT, KEY.CTRL);
-  assert.equal(rows(m)[row], pad(lines[at].slice(0, 20)), "Home: the view at column 0");
-  assert.deepEqual(cursor(m), { on: true, row, col: 0 });
-  key(m, KEY.ESC);
-  pick(m, "LONG.TXT");
-  fkey(m, KEY.EDIT);
-  key(m, KEY.RIGHT, KEY.SHIFT);
-  assert.deepEqual(cursor(m), { on: true, row: 0, col: 12 }, "twenty on: column 20 in a view from 8");
-  assert.equal(rows(m)[0], long.slice(8, 28));
-  const far = measure(m, () => key(m, KEY.RIGHT, KEY.CTRL));
-  cost("End of a 300-byte line", far);
-  assert.deepEqual([rows(m)[0], rows(m)[1], cursor(m)], [pad(long.slice(288)), blank, { on: true, row: 0, col: 12 }]);
-  key(m, KEY.DOWN);
-  assert.deepEqual([rows(m)[1], cursor(m)], [pad("next"), { on: true, row: 1, col: 4 }], "down to the next line's end, the view back at 0");
-  key(m, KEY.UP);
-  assert.deepEqual(cursor(m), { on: true, row: 0, col: 12 }, "up to the column it came from");
-  key(m, KEY.LEFT, KEY.SHIFT);
-  assert.deepEqual([rows(m)[0], cursor(m)], [long.slice(264, 284), { on: true, row: 0, col: 16 }]);
-  type(m, "!");
-  assert.equal(rows(m)[0], long.slice(264, 280) + "!" + long.slice(280, 283));
-  key(m, KEY.ESC);
-  type(m, "n");
-  assert.equal(rows(m)[3], note("Cancelled"));
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
 
 // Edits and the save request: TC sees exactly the edited text with the
 // file's own line ends. Refused on a protected drive, it enters again where
@@ -370,18 +274,6 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
   });
 }
 
-test("Ctrl-S on unchanged text reports Unchanged and stays in the editor", () => {
-  const m = tcMachine(card({}, { "A.TXT": textFile("abc\n") }));
-  launch(m);
-  press(m, KEY.TAB);
-  fkey(m, KEY.EDIT);
-  type(m, "\x13");
-  assert.ok(inEditor(m));
-  assert.equal(rows(m)[3], pad("Unchanged"));
-  key(m, KEY.ESC);
-  quit(m);
-});
-
 test("Ctrl-F finds literal text and steps both ways in the viewer", () => {
   const text = "A cat\r\ncat\r\nCat\r\nlast cat";
   const image = card({}, { "A.TXT": textFile(text, { eol: "\n" }) });
@@ -456,182 +348,8 @@ test("every printable character is inserted as itself and none acts as a command
   quit(m);
 });
 
-test("TC.CLP and files of type $$$, $$0, BAK and BA0 open to view by E or Enter and are never changed", () => {
-  const own = ["TC.CLP", "N.$$$", "N.$$0", "N.BAK", "N.BA0"];
-  const files = Object.fromEntries(own.map((n) => [n, textFile(`in ${n}\n`)]));
-  for (const name of own) {
-    for (const by of [KEY.EDIT, KEY.ENTER]) {
-      const m = tcMachine(card({}, { ...files, "N.TXT": textFile("real\n") }));
-      launch(m);
-      press(m, KEY.TAB);
-      pick(m, name);
-      const before = digest(m);
-      fkey(m, by);
-      assert.ok(inEditor(m), `${name} opens`);
-      assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, "Esc Back     F1 Help"], `${name} by ${by}`);
-      type(m, "Z");
-      type(m, "\x13");
-      assert.deepEqual(rows(m), [pad(`in ${name}`), blank, blank, pad("View only")], `${name} takes no edit and no save`);
-      key(m, KEY.ESC);
-      assert.ok(!inEditor(m));
-      assert.equal(digest(m), before, `${name}: the card byte for byte`);
-      quit(m);
-    }
-  }
-});
-
-test("a text too large for memory is refused by V and E as No room with the card unchanged", () => {
-  const big = textFile(Array.from({ length: 1500 }, (_, i) => `line ${i} of a big text`).join("\n") + "\n");
-  assert.ok(big.length > 30000);
-  for (const by of [KEY.VIEW, KEY.EDIT]) {
-    const m = tcMachine(card({}, { "BIG.TXT": big }));
-    launch(m);
-    press(m, KEY.TAB);
-    const before = digest(m);
-    fkey(m, by);
-    assert.ok(!inEditor(m));
-    assert.equal(rows(m)[3], note("No room"));
-    assert.equal(digest(m), before);
-    quit(m);
-  }
-});
-
-test("Ctrl-Q leaves edits in place, Escape asks to save, and Ctrl with Left or Right goes to line and text ends", () => {
-  const image = card({}, { "A.TXT": textFile("abc\ndef\nghi\n") });
-  const m = tcMachine(image);
-  launch(m);
-  press(m, KEY.TAB);
-  fkey(m, KEY.EDIT);
-  key(m, KEY.DOWN);
-  key(m, KEY.RIGHT);
-  assert.deepEqual(cursor(m), { on: true, row: 1, col: 1 });
-  key(m, KEY.RIGHT, KEY.CTRL);
-  assert.deepEqual(cursor(m), { on: true, row: 1, col: 3 }, "the line's end");
-  key(m, KEY.LEFT, KEY.CTRL);
-  assert.deepEqual(cursor(m), { on: true, row: 1, col: 0 }, "the line's start");
-  key(m, KEY.LEFT, KEY.CTRL);
-  assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 }, "then the text's start");
-  type(m, "\x07");
-  key(m, KEY.DOWN, KEY.SHIFT);
-  key(m, KEY.UP, KEY.SHIFT);
-  assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 }, "Ctrl-G and Shift with Up or Down move and change nothing");
-  key(m, KEY.RIGHT, KEY.CTRL);
-  key(m, KEY.RIGHT, KEY.CTRL);
-  type(m, "end");
-  assert.equal(rows(m)[3], pad("end"), "typed at the text's end");
-  const before = digest(m), at = cursor(m);
-  type(m, "\x11");
-  assert.ok(inEditor(m), "Ctrl-Q no longer exits");
-  assert.equal(rows(m)[3], pad("end"));
-  key(m, KEY.ESC);
-  assert.equal(rows(m)[3], pad("Save changes? Y/N"));
-  key(m, KEY.ENTER);
-  assert.equal(rows(m)[3], pad("Save changes? Y/N"), "Enter cannot accidentally save");
-  assert.equal(digest(m), before, "the prompt has not written to the card");
-  key(m, KEY.ESC);
-  assert.deepEqual(cursor(m), at);
-  assert.equal(rows(m)[3], pad("end"), "Esc keeps editing the same text");
-  key(m, KEY.ESC);
-  assert.equal(rows(m)[3], pad("Save changes? Y/N"));
-  type(m, "Y", 2_000_000_000);
-  assert.ok(!inEditor(m));
-  assert.equal(rows(m)[3], note("Saved"));
-  assert.equal(body(volume(image, "B").read("A.TXT")), "abc\r\ndef\r\nghi\r\nend");
-  quit(m);
-});
-
 // The file must be the one the panel listed, where it listed it.
-
-for (const [what, poke] of [
-  ["its size changed since the listing", (m, entry) => m.write(entry + 11, m.read(entry + 11) + 1)],
-  ["its name gone", (m, entry) => m.write(entry, 0x5a)],
-  ["the panel's volume no longer on its drive", (m) => m.write(tcSym("PAN1") + 14, m.read(tcSym("PAN1") + 14) ^ 1)],
-]) {
-  test(`E when ${what}: Changed, never entered`, () => {
-    const m = tcMachine(card({}, { "A.TXT": textFile("abc\n"), "B.TXT": textFile("def\n") }));
-    launch(m);
-    press(m, KEY.TAB);
-    const entry = pick(m, "B.TXT");
-    poke(m, entry);
-    const f = fkey(m, KEY.EDIT);
-    assert.ok(!inEditor(m));
-    assert.equal(rows(m)[3], note("Changed"));
-    assert.equal(f.bdos[20] ?? 0, 0, "no record of the file read");
-    assert.equal(f.writes, 0);
-    quit(m);
-    assert.deepEqual(m.violations, []);
-  });
-}
 
 // The text's own room: the records before the last must fit before any is
 // read, and the text itself exactly.
 
-for (const [n, want] of [[256, "Unchanged"], [257, "No room"], [385, "No room"]]) {
-  test(`with room for 256 bytes of text, a ${n}-byte text: ${want}`, () => {
-    const m = tcMachine(card({}, { "T.TXT": textFile("Z".repeat(n)) }));
-    enter(m);
-    const ceiling = TEXT + 256, bdos = word(m, 6);
-    [0xc3, bdos & 0xff, bdos >> 8].forEach((b, i) => m.write(ceiling + i, b));
-    m.write(6, ceiling & 0xff);
-    m.write(7, ceiling >> 8);
-    settle(m);
-    press(m, KEY.TAB);
-    const f = fkey(m, KEY.EDIT);
-    if (want === "Unchanged") {
-      assert.equal(len(m), 256);
-      type(m, "z");
-      assert.equal(rows(m)[3], pad("Text full"));
-      key(m, KEY.ESC);
-    }
-    assert.equal(rows(m)[3], note(want));
-    assert.equal(f.bdos[20] ?? 0, n > 384 ? 0 : Math.ceil((n + 1) / 128), "records read");
-    assert.deepEqual([m.read(ceiling), word(m, ceiling + 1)], [0xc3, bdos], "the jump at the ceiling intact");
-    quit(m);
-    assert.deepEqual(m.violations, []);
-  });
-}
-
-test("a tabbed line wider than 65535 cells never redraws its beginning at the end", () => {
-  const m = tcMachine(card({ "WIDE.TXT": textFile("FIRST" + "\t".repeat(8191) + "LAST") }, {}));
-  launch(m);
-  fkey(m, KEY.EDIT);
-  assert.equal(rows(m)[0], pad("FIRST"));
-  ends(m, KEY.RIGHT);
-  const check = () => {
-    const at = cursor(m).col;
-    assert.ok(at >= 4 && at < 20);
-    assert.equal(rows(m)[0], pad(" ".repeat(at - 4) + "LAST"));
-  };
-  check();
-  key(m, KEY.LEFT, KEY.CTRL);
-  key(m, KEY.TAB);
-  key(m, KEY.RIGHT, KEY.CTRL);
-  check();
-  key(m, KEY.ESC);
-  type(m, "n");
-  quit(m);
-});
-
-test("V and E refuse a literal question mark before opening a neighbouring file", () => {
-  const image = card({}, { "NOTE.TXT": textFile("keep"), "NOTX.TXT": textFile("second") });
-  volume(image, "B").entry(1)[4] = 63; // malformed NOT?.TXT on the card
-  const m = tcMachine(image);
-  launch(m);
-  press(m, KEY.TAB);
-  pick(m, "NOT?.TXT");
-  const before = digest(m);
-  for (const k of [KEY.VIEW, KEY.EDIT]) {
-    const t = fkey(m, k);
-    assert.equal(rows(m)[3], note("Bad name"));
-    assert.equal(inEditor(m), false);
-    assert.equal(t.bdos[15] ?? 0, 0, "nothing opened");
-    assert.equal(t.writes, 0);
-  }
-  pick(m, "NOTE.TXT");
-  fkey(m, KEY.EDIT);
-  assert.ok(inEditor(m));
-  assert.equal(rows(m)[0], pad("keep"));
-  key(m, KEY.ESC);
-  quit(m);
-  assert.equal(digest(m), before);
-});

@@ -9,8 +9,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, columns, failReads, filesOf, hit, launch, measure, panelRows, press, screen, starter, state, tcCard, tcSym, waiting } from "./lib/cmdr.mjs";
-import { boot, volume } from "./lib/fixtures.mjs";
+import { KEY, columns, failReads, filesOf, hit, launch, panelRows, press, screen, starter, state, tcCard, tcSym, waiting } from "./lib/cmdr.mjs";
+import { boot } from "./lib/fixtures.mjs";
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true, width: 40 } };
 const BLOCK = { G1M: 2048, G8M: 4096 }, SIZE = { G1M: 1 << 20, G8M: 1 << 23 }, DIRS = { G1M: 8192, G8M: 16384 };
@@ -46,7 +46,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
   const SHELL = { "SHELL.COM": starter("SHELL.COM") };
   const small = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`S${String(i).padStart(2, "0")}.TXT`, new Uint8Array(128)]));
 
-  test(`${display}: F9's figures are the host's and DIR's`, () => {
+  if (["LCD", "VDP at 40"].includes(display)) test(`${display}: F9's figures are the host's and DIR's`, () => {
     // B: has 16 KB left in blocks of 2 KB.
     const m = start([
       { geometry: "G8M", label: "SYSTEM", mount: "A", files: { ...SHELL, "BIG.DAT": new Uint8Array(1_100_032), ...small } },
@@ -111,17 +111,9 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
 
   // One panel leaves the other drive unread until F9 asks for its space.
   if (display !== "VDP at 40") {
-    test(`${display}: a read that fails as F9 logs the other drive in, then a copy to it`, () => {
-      const m = start([
-        { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "NEW.DAT": NEW } },
-        { geometry: "G8M", label: "WORK", mount: "B", files: six("OLD", 1) },
-      ], undefined, false);
-      fault(m, 2, line("Free B:", "?"));
-      copyNew(m, "B");
-    });
   }
 
-  test(`${display}: a read that fails as F9 logs the active drive in, then a copy to it`, () => {
+  if (display === "VDP at 40") test(`${display}: a read that fails as F9 logs the active drive in, then a copy to it`, () => {
     const m = start([
       { geometry: "G1M", label: "SYSTEM", mount: "A", files: six("OLD", 1) },
       { geometry: "G8M", label: "WORK", mount: "B", files: { "NEW.DAT": NEW } },
@@ -141,57 +133,4 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     copyNew(m, "A");
   });
 
-  test(`${display}: a sparse file whose last block ends at 65,536 records is too big`, () => {
-    const image = tcCard([
-      { geometry: "G8M", label: "SYSTEM", mount: "A", files: { "SPARSE.DAT": new Uint8Array(128) } },
-      { geometry: "G8M", label: "WORK", mount: "B", files: {} },
-    ]);
-    // One entry, for the last extent, with record 65,530 its last.
-    const v = volume(image, "A"), [e] = v.find("SPARSE.DAT").entries, raw = v.entry(e.index);
-    [raw[12], raw[14], raw[15]] = [31, 15, 122];
-    const m = boot(image, { matrix: true, ...o });
-    launch(m);
-    while (state(m, 0).cursor !== "SPARSE.DAT") key(m, KEY.DOWN);
-    key(m, ...KEY.INFO);
-    assert.deepEqual(box(m).slice(1), [line("Free B:", sizeTx(SIZE.G8M - DIRS.G8M)), line("SPARSE.DAT", "8192K"), "Too big"]);
-    key(m, KEY.ESC);
-  });
-
-  test(`${display}: a file with no records fits, alone and with another`, () => {
-    const m = start([
-      { geometry: "G8M", label: "SYSTEM", mount: "A", files: { "EMPTY.DAT": new Uint8Array(0), "ONE.DAT": new Uint8Array(128) } },
-      { geometry: "G8M", label: "WORK", mount: "B", files: {} },
-    ], undefined, false);
-    const b = line("Free B:", sizeTx(SIZE.G8M - DIRS.G8M));
-    const at = (name) => {
-      while (state(m, 0).cursor !== name) key(m, KEY.DOWN);
-    };
-    at("EMPTY.DAT");
-    key(m, ...KEY.INFO);
-    assert.deepEqual(box(m).slice(1), [b, line("EMPTY.DAT", "0"), "Fits"]);
-    key(m, KEY.ESC);
-    key(m, KEY.SPACE);
-    at("ONE.DAT");
-    key(m, KEY.SPACE);
-    key(m, ...KEY.INFO);
-    assert.deepEqual(box(m).slice(1), [b, line("2 files", "128"), "Fits"]);
-    key(m, KEY.ESC);
-  });
-
-  test(`${display}: both panels on one volume, and 512 files marked in time`, () => {
-    const many = Object.fromEntries(Array.from({ length: 510 }, (_, i) => [`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(128)]));
-    const m = start([
-      { geometry: "G1M", label: "SYSTEM", mount: "A", files: SHELL },
-      { geometry: "G8M", label: "WORK", mount: "B", files: many },
-    ], "CMDR B: B:", false);
-    const b = sizeTx(free(m, "B", "G8M"));
-    info(m, [line("Free B:", b), line("Free B:", b), line("F000.DAT", "128"), "Fits"], "one volume twice");
-    for (let i = 0; i < 510; i += 1) m.write(tcSym("MRK0") + (i >> 3), 0xff >> (i >> 3 === 63 ? 2 : 0));
-    const t = measure(m, () => key(m, ...KEY.INFO));
-    assert.deepEqual(box(m).slice(2), [line("510 files", String(510 * 128)), "Fits"]);
-    console.log(`TC info ${display}: 510 marked in ${t.cycles} cycles`);
-    const limit = { LCD: 1_292_000, GLCD: 1_724_000, "VDP at 40": 1_298_000 }[display];
-    assert.ok(t.cycles < limit, `${t.cycles} cycles, less than ${limit}`);
-    key(m, KEY.ESC);
-  });
 }

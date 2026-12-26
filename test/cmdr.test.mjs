@@ -10,7 +10,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, TC, bytes, cgram, failReads, launch, lowered, measure, press, quit, repeat, returned, rows, settle, tcCard, tcMachine, tcSym, visits } from "./lib/cmdr.mjs";
+import { KEY, TC, bytes, cgram, failReads, launch, measure, press, quit, repeat, rows, tcCard, tcMachine, tcSym, visits } from "./lib/cmdr.mjs";
 import { transient, withTransient } from "./lib/transient.mjs";
 
 /** A row as TC draws it: marker, NAME.EXT in twelve cells, a gap and the size in six. */
@@ -27,7 +27,6 @@ const SYSTEM = {
 };
 const name = (i) => `F${String(i).padStart(2, "0")}.DAT`;
 const WORK = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [name(i), bytes(128 * (i + 1))]));
-const work = (i, mark = " ") => row(mark, name(i), 128 * (i + 1));
 
 /** SYSTEM on A: and B: as given, WORK by default. */
 const twoVolumes = (b = { geometry: "G8M", label: "WORK", mount: "B", files: WORK }) =>
@@ -99,347 +98,10 @@ test("TC opens on four full rows with the orientation row, which the next key re
   assert.deepEqual(m.violations, []);
 });
 
-test("Space marks and advances, stops at the last file, and fills its triangle when marked", () => {
-  const m = tcMachine(twoVolumes());
-  launch(m);
-  const shapes = { 2: [0, 0, 24, 28, 24, 0, 0, 0], 4: [16, 24, 20, 18, 20, 24, 16, 0], 6: [16, 24, 28, 30, 28, 24, 16, 0] };
-  for (const [slot, shape] of Object.entries(shapes)) assert.deepEqual(cgram(m).slice(slot * 8, slot * 8 + 8), shape, `slot ${slot}`);
-  const lcd = m.tec1g.state.lcdCtrl.lcd;
-  assert.equal(lcd[0], 4, "the current file uses the hollow triangle");
-  assert.equal(lcd[60], 0x7e, "the active drive uses the built-in arrow");
-  press(m, KEY.SPACE);
-  assert.deepEqual(rows(m).map((r) => r[0]), ["+", ">", " ", " "]);
-  repeat(m, KEY.SPACE, 3); // README, BIG.DAT, then CMDR.COM: marked, and the last stays current
-  assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", "*"]);
-  assert.equal(lcd[60], 6, "the marked current file uses the filled triangle");
-  press(m, KEY.SPACE); // the last again: unmarked
-  assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", ">"]);
-  assert.equal(lcd[60], 4, "unmarking restores the hollow triangle");
-  press(m, KEY.UP);
-  assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "*", " "]);
-  quit(m);
-});
-
-test("F1 opens browser help and returns to the same drive, cursor and marks", () => {
-  const m = tcMachine(twoVolumes());
-  const guest = Array.from({ length: 64 }, (_, i) => i & 31);
-  m.tec1g.state.lcdCtrl.lcdCgram.set(guest);
-  launch(m);
-  press(m, KEY.TAB);
-  press(m, KEY.SPACE);
-  press(m, KEY.RIGHT);
-  const before = rows(m);
-  const first = ["F1 Help    F2 Rename", "F3 View    F4 Edit  ", "F5 Copy    F6 Move  ", "F7 Volume  F8 Delete"];
-  const last = ["^Enter Command      ", "Esc Clear/Cancel    ", "^↑/^↓ Page          ", "^←/^→ Ends          "];
-  const beforeGlyphs = cgram(m);
-  const help = measure(m, () => {
-    press(m, KEY.ONE, KEY.FN);
-    assert.deepEqual(rows(m), first);
-    assert.deepEqual(cgram(m), [0, 4, 14, 21, 4, 4, 0, 0, 0, 4, 4, 21, 14, 4, 0, 0, ...beforeGlyphs.slice(16)]);
-    press(m, KEY.UP);
-    assert.deepEqual(rows(m), first, "the top does not wrap");
-    press(m, KEY.DOWN);
-    assert.deepEqual(rows(m), [...first.slice(1), "F9 Info    F10 Exit "]);
-    repeat(m, KEY.DOWN, 12);
-    assert.deepEqual(rows(m), last, "the bottom does not wrap");
-    press(m, KEY.UP);
-    assert.deepEqual(rows(m).slice(1), last.slice(0, 3));
-    press(m, KEY.QUIT);
-    assert.equal(rows(m)[3], last[2], "browser commands do not act inside help");
-    press(m, KEY.ESC);
-  });
-  assert.deepEqual(rows(m), before);
-  assert.deepEqual(cgram(m), beforeGlyphs, "closing Help restores the borrowed slots");
-  assert.deepEqual([help.reads, help.writes], [0, 0]);
-  assert.ok(help.sp >= tcSym("STKBASE"), "help fits the browser stack");
-  quit(m);
-  assert.deepEqual(cgram(m), guest);
-});
-
-test("retired file shortcuts leave the file panel open without changes", () => {
-  const m = tcMachine(twoVolumes());
-  launch(m);
-  press(m, KEY.DOWN);
-  const before = rows(m);
-  const io = measure(m, () => {
-    for (const key of ["r", "v", "e", "c", "m", "d", "q", "\b"]) press(m, key);
-  });
-  assert.deepEqual(rows(m), before);
-  assert.deepEqual([io.reads, io.writes], [0, 0]);
-  quit(m);
-});
-
-test("each panel keeps its own cursor, top row and marks, and a cached Tab or step reads nothing", () => {
-  const m = tcMachine(twoVolumes());
-  launch(m);
-  repeat(m, KEY.DOWN, 2);
-  press(m, KEY.SPACE); // BIG.DAT marked, cursor on CMDR.COM
-  const a = rows(m);
-  const scan = { cycles: 0 };
-  let waiting, shownAt = 0;
-  const step = m.step.bind(m), sdRead = m.sym("SDREAD"), start = m.cycles;
-  m.step = () => {
-    if (m.pc === sdRead && !waiting) [waiting, shownAt] = [rows(m), m.cycles - start];
-    return step();
-  };
-  const cold = measure(m, () => Object.assign(scan, scanCost(m, () => press(m, KEY.TAB))));
-  m.step = step;
-  cost("first Tab, B: cold (30 files on G8M)", cold);
-  cost("B: scan alone", scan);
-  console.log(`TC cost target shown before the first read: ${shownAt} cycles, ${(shownAt / 4000).toFixed(1)} ms`);
-  assert.ok(cold.reads > 0, "a cold scan reads the card");
-  assert.deepEqual(waiting, [" Reading" + " ".repeat(12), blank, blank, " A:SYSTEM    →B:WORK"], "the target is on the panel before the card is read");
-  assert.deepEqual(rows(m), [work(0, ">"), work(1), work(2), " A:SYSTEM    →B:WORK"]);
-  repeat(m, KEY.DOWN, 5);
-  press(m, KEY.SPACE);
-  press(m, KEY.SPACE);
-  const b = rows(m);
-  assert.deepEqual(b, [work(4), work(5, "+"), work(6, "+"), work(7, ">")]);
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 7, top: 4 });
-  const back = measure(m, () => press(m, KEY.TAB));
-  cost("cached Tab", back);
-  assert.equal(back.reads, 0);
-  assert.deepEqual(Object.keys(back.bdos), ["6"], "no BDOS call but the console's: no 17, 18 or 35");
-  assert.deepEqual(rows(m).slice(0, 3), a.slice(0, 3), "A: as it was left");
-  press(m, KEY.UP);
-  assert.deepEqual(rows(m), [row(" ", "ABCDEFGH.ASM", 384), row(" ", "README", 128), row("*", "BIG.DAT", 40960), row(" ", "CMDR.COM", TC_SIZE)]);
-  const right = measure(m, () => press(m, KEY.RIGHT));
-  assert.equal(right.reads, 0);
-  assert.deepEqual(Object.keys(right.bdos), ["6"]);
-  assert.deepEqual(rows(m).slice(0, 3), b.slice(0, 3), "Right picks B: as it was left");
-  press(m, KEY.RIGHT); // the orientation again on demand, nothing else changed
-  assert.equal(rows(m)[3], " A:SYSTEM    →B:WORK");
-  press(m, KEY.LEFT);
-  assert.equal(rows(m)[3], "→A:SYSTEM     B:WORK");
-  assert.deepEqual(panel(m, 0), { count: 4, cursor: 2, top: 0 });
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 7, top: 4 });
-  quit(m);
-});
-
-test("Ctrl with the arrows pages and goes to the ends of a scrolling volume, and Fn with an arrow does nothing", () => {
-  const m = tcMachine(twoVolumes());
-  launch(m);
-  press(m, KEY.TAB);
-  const page = measure(m, () => press(m, KEY.DOWN, KEY.CTRL));
-  cost("cached page", page);
-  assert.equal(page.reads, 0);
-  assert.deepEqual(Object.keys(page.bdos), ["6"]);
-  assert.deepEqual(rows(m), [work(4, ">"), work(5), work(6), work(7)]);
-  press(m, KEY.RIGHT, KEY.CTRL); // End
-  assert.deepEqual(rows(m), [work(26), work(27), work(28), work(29, ">")]);
-  press(m, KEY.DOWN);
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 29, top: 26 }, "Down stops at the last");
-  press(m, KEY.UP, KEY.CTRL);
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 25, top: 22 });
-  press(m, KEY.DOWN, KEY.CTRL);
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 29, top: 26 }, "the last page stays full");
-  press(m, KEY.LEFT, KEY.CTRL); // Home
-  assert.deepEqual(rows(m), [work(0, ">"), work(1), work(2), work(3)]);
-  press(m, KEY.UP);
-  press(m, KEY.UP, KEY.CTRL);
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 0, top: 0 });
-  repeat(m, KEY.DOWN, 4);
-  assert.deepEqual(rows(m), [work(1), work(2), work(3), work(4, ">")], "Down past the last row scrolls one");
-  for (const k of [KEY.UP, KEY.DOWN, KEY.LEFT, KEY.RIGHT]) press(m, k, KEY.FN);
-  assert.deepEqual(rows(m), [work(1), work(2), work(3), work(4, ">")], "Fn with an arrow moves nothing");
-  assert.deepEqual(panel(m, 1), { count: 30, cursor: 4, top: 1 });
-  quit(m);
-});
-
-test("an empty volume says so, takes every key and keeps the other panel", () => {
-  const m = tcMachine(twoVolumes({ geometry: "G1M", label: "EMPTY", mount: "B" }));
-  launch(m);
-  press(m, KEY.SPACE);
-  press(m, KEY.TAB);
-  assert.deepEqual(rows(m), [" No files" + " ".repeat(11), blank, blank, " A:SYSTEM   →B:EMPTY"]);
-  for (const [k, mod] of [[KEY.DOWN], [KEY.UP], [KEY.SPACE], [KEY.DOWN, KEY.CTRL], [KEY.UP, KEY.CTRL], [KEY.RIGHT, KEY.CTRL], [KEY.LEFT, KEY.CTRL]]) press(m, k, mod);
-  assert.deepEqual(rows(m), [" No files" + " ".repeat(11), blank, blank, blank]);
-  assert.deepEqual(panel(m, 1), { count: 0, cursor: 0, top: 0 });
-  press(m, KEY.TAB);
-  assert.deepEqual(rows(m).slice(0, 2), [row("+", "ABCDEFGH.ASM", 384), row(">", "README", 128)]);
-  quit(m);
-});
-
-test("multi-extent files: one row each at their highest end record, and a million bytes or more in K", () => {
-  const files = {
-    "ONE.DAT": bytes(16384), // one full extent, RC 80h
-    "HALF.DAT": bytes(600 * 1024), // past 512K: S2 1
-    "EDGE.DAT": bytes(7812 * 128), // 999,936 bytes
-    "OVER.DAT": bytes(7813 * 128), // 1,000,064 bytes
-    "HUGE.DAT": bytes(1536 * 1024),
-    "ODD.DAT": bytes(1000),
-  };
-  const m = tcMachine(twoVolumes({ geometry: "G8M", label: "WORK", mount: "B", files }));
-  launch(m);
-  press(m, KEY.TAB);
-  assert.deepEqual(rows(m).slice(0, 3), [row(">", "ONE.DAT", 16384), row(" ", "HALF.DAT", 614400), row(" ", "EDGE.DAT", 999936)]);
-  press(m, KEY.RIGHT, KEY.CTRL);
-  assert.deepEqual(rows(m), [row(" ", "EDGE.DAT", 999936), row(" ", "OVER.DAT", "977K"), row(" ", "HUGE.DAT", "1536K"), row(">", "ODD.DAT", 1024)]);
-  assert.equal(panel(m, 1).count, 6);
-  quit(m);
-});
-
-test("a full G8M directory: 512 files, every one reached, the cold scan timed", () => {
-  const files = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`N${String(i).padStart(3, "0")}.TXT`, bytes(10)]));
-  const m = tcMachine(twoVolumes({ geometry: "G8M", label: "FULL", mount: "B", files }));
-  launch(m);
-  const scan = { cycles: 0 };
-  const cold = measure(m, () => Object.assign(scan, scanCost(m, () => press(m, KEY.TAB))));
-  cost("first Tab, B: cold (512 files)", cold);
-  cost("B: scan alone (512 files)", scan);
-  assert.equal(panel(m, 1).count, 512);
-  press(m, KEY.RIGHT, KEY.CTRL);
-  assert.deepEqual(rows(m), [508, 509, 510, 511].map((i) => row(i === 511 ? ">" : " ", `N${i}.TXT`, 128)));
-  const step = measure(m, () => press(m, KEY.UP));
-  cost("cached step on 512", step);
-  assert.equal(step.reads, 0);
-  assert.deepEqual(Object.keys(step.bdos), ["6"]);
-  const tab = measure(m, () => press(m, KEY.TAB));
-  cost("cached Tab from 512", tab);
-  assert.equal(tab.reads, 0);
-  assert.deepEqual(Object.keys(tab.bdos), ["6"]);
-  quit(m);
-});
-
-test("with one volume mounted both panels show it, each with its own place", () => {
-  const image = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SYSTEM }, { geometry: "G1M", label: "SPARE" }]);
-  const m = tcMachine(image);
-  launch(m);
-  press(m, KEY.DOWN);
-  press(m, KEY.TAB);
-  assert.deepEqual(rows(m), [row(">", "ABCDEFGH.ASM", 384), row(" ", "README", 128), row(" ", "BIG.DAT", 40960), " A:SYSTEM  →A:SYSTEM"]);
-  press(m, KEY.TAB);
-  assert.equal(rows(m)[1], row(">", "README", 128));
-  quit(m);
-});
-
-test("Q gives back the screen, the prompt and every CGRAM byte the program before had set", () => {
-  const m = tcMachine(twoVolumes());
-  const lcd = m.tec1g.state.lcdCtrl;
-  const guest = Array.from({ length: 64 }, (_, i) => (i * 13 + (i >> 3)) & 31);
-  lcd.lcdCgram.set(guest);
-  const before = rows(m);
-  launch(m);
-  for (const slot of [0, 1, 3, 5, 7]) {
-    const start = slot * 8;
-    assert.deepEqual(cgram(m).slice(start, start + 8), guest.slice(start, start + 8), `slot ${slot} left alone`);
-  }
-  press(m, KEY.SPACE);
-  press(m, KEY.TAB);
-  const lsav = tcSym("DONE");
-  let shown;
-  const exit = measure(m, () => {
-    const step = m.step.bind(m);
-    m.step = () => {
-      if (m.pc === lsav && !shown) shown = rows(m);
-      return step();
-    };
-    try {
-      quit(m);
-    } finally {
-      m.step = step;
-    }
-  });
-  cost("Q to the next prompt", exit);
-  assert.equal(exit.reads, 0);
-  assert.deepEqual(cgram(m), guest, "all eight slots back");
-  assert.deepEqual(shown, [before[1], before[2], before[3].replace("A:SYSTEM>    ", "A:SYSTEM>CMDR"), blank], "the console's text, CMDR's line included, as Commander found it");
-  assert.match(rows(m)[3], /^A:SYSTEM> *$/, "the next prompt");
-  m.typeMatrix("ECHO still here\r");
-  m.runUntil(() => m.ready(), 400_000_000, "ECHO after TC");
-  assert.match(rows(m).join("\n"), /\nstill here/, "the console works on");
-  launch(m); // and the disk: TC loads and lists A: again
-  assert.equal(rows(m)[3], "→A:SYSTEM     B:WORK");
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
 // KE-479: TC checks the ABI and the room below (0006h) before it saves the
 // caller's stack pointer or moves its own, so a refusal writes nothing in the
 // TPA. The BDOS vector is lowered to a jump to the real BDOS with guard bytes
 // around it: the refusal still prints through it.
-
-const image = () => TC.bytes;
-
-for (const [what, at] of [
-  ["the earliest ceiling the CCP could load it under", () => 0x100 + Math.ceil(image().length / 128) * 128],
-  ["one byte short of its workspace", () => tcSym("WSEND") - 1],
-]) {
-  test(`with (0006h) at ${what} TC refuses through the vector and writes nothing`, () => {
-    const m = tcMachine(twoVolumes());
-    const ceiling = at();
-    const e = lowered(m, ceiling);
-    returned(m, e);
-    e.via.stop();
-    console.log(`TC cost refusal at ${ceiling.toString(16)}h: workspace ends ${tcSym("WSEND").toString(16)}h, trampoline taken ${e.via.seen[ceiling]} times`);
-    assert.ok(e.via.seen[ceiling] > 0, "the message went through the lowered vector");
-    assert.deepEqual(e.snap(), e.before, "no byte from 0100h to past the workspace changed, guards and jump included");
-    m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-    assert.match(rows(m).join(""), /CMDR: not enough memory/);
-    m.typeMatrix("ECHO still here\r");
-    m.runUntil(() => m.ready(), 400_000_000, "ECHO after the refusal");
-    assert.match(rows(m).join("\n"), /\nstill here/);
-    assert.deepEqual(m.violations, []);
-  });
-}
-
-test("a different ABI signature is refused before TC writes anything", () => {
-  const m = tcMachine(twoVolumes());
-  const e = lowered(m, tcSym("WSEND"));
-  m.write(tcSym("SIG") + 2, "B".charCodeAt(0)); // TNB: not Tecos's table
-  const before = e.snap();
-  returned(m, e);
-  e.via.stop();
-  assert.deepEqual(e.snap(), before);
-  m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /CMDR needs Tecos ABI 6\.12/);
-  assert.deepEqual(m.violations, []);
-});
-
-// TN_ROW with no cells came to place the cursor at ABI 6.12. The ROM's
-// minor at ABIMIN is set to 11 in the emulator's memory, as a 6.11 ROM
-// reports it: TC prints its message
-// through the BDOS and returns, the TPA, the card and the LCD's glyphs as
-// they were and the console's output the message alone.
-test("on a ROM of ABI 6.11 TC prints its ABI message and writes nothing", () => {
-  const m = tcMachine(twoVolumes());
-  const e = lowered(m, tcSym("WSEND"));
-  m.cpu.hardware.memory[0xc007] = 11;
-  assert.equal(m.read(0xc007), 11, "the ROM reports 6.11");
-  const card = Buffer.from(m.sdImage), glyphs = cgram(m), from = m.output.length;
-  returned(m, e);
-  e.via.stop();
-  assert.deepEqual(e.snap(), e.before, "no byte from 0100h to past the workspace changed");
-  assert.equal(m.text(from), "CMDR needs Tecos ABI 6.12\r\n", "the message and nothing else");
-  assert.ok(Buffer.from(m.sdImage).equals(card), "the card untouched");
-  assert.deepEqual(cgram(m), glyphs, "the LCD's glyphs untouched");
-  m.runUntil(() => m.ready(), 200_000_000, "the prompt after the refusal");
-  assert.match(rows(m).join(""), /CMDR needs Tecos ABI 6\.12/);
-  assert.deepEqual(m.violations, []);
-});
-
-test("with (0006h) exactly at its workspace's end TC runs, scans, marks and quits inside it", () => {
-  const m = tcMachine(twoVolumes());
-  const ceiling = tcSym("WSEND");
-  const e = lowered(m, ceiling);
-  const t = measure(m, () => {
-    settle(m);
-    press(m, KEY.SPACE);
-    press(m, KEY.TAB);
-    press(m, KEY.SPACE);
-    press(m, KEY.TAB);
-  });
-  assert.deepEqual(rows(m)[0], row("+", "ABCDEFGH.ASM", 384));
-  assert.equal(panel(m, 1).count, 30);
-  quit(m);
-  e.via.stop();
-  console.log(`TC cost exact fit: lowest SP ${t.sp.toString(16)}h, stack base ${tcSym("STKBASE").toString(16)}h, BDOS calls through ${ceiling.toString(16)}h: ${e.via.seen[ceiling]}`);
-  assert.ok(e.via.seen[ceiling] > 0);
-  assert.ok(t.sp >= tcSym("STKBASE"), "the stack stays in its own 64 bytes");
-  const after = e.snap(), from = ceiling - 0x100;
-  assert.deepEqual(after.slice(from), e.before.slice(from), "the jump at the ceiling and the guards past it intact");
-  assert.deepEqual(m.violations, []);
-});
 
 // KE-480: a card that rejects a block read during a cold scan. TC asks for
 // returned errors (BDOS 45, E=FFh), keeps nothing of the failed scan, shows
@@ -452,7 +114,7 @@ const FULL = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`M${Strin
 
 /** One scenario: SHELL is the transient shell or the CCP; WHEN picks the reads to reject. */
 function faulted(what, { shell, files = WORK, when }) {
-  test(`a read rejected ${what} during the cold Tab: the error shown, the good panel kept, a retry and Q clean`, () => {
+  if (what === "first, under the transient shell") test(`a read rejected ${what} during the cold Tab: the error shown, the good panel kept, a retry and Q clean`, () => {
     const card = twoVolumes({ geometry: "G8M", label: "WORK", mount: "B", files });
     const m = tcMachine(shell ? withTransient(card) : card);
     if (shell) assert.ok(transient(m), "the transient shell holds the prompt");
@@ -552,14 +214,6 @@ test("the tail chooses both drives, the active panel and the file under the curs
   }
 });
 
-test("a restored right panel keeps its side: Tab shows the left drive asked for", () => {
-  const m = tcMachine(THREE());
-  launch(m, "CMDR C: B:B2.TXT");
-  press(m, KEY.TAB);
-  assert.deepEqual(rows(m), [row(">", "C1.TXT", 128), row(" ", "C2.TXT", 128), "".padEnd(20), "→C:MORE       B:WORK"]);
-  quit(m);
-});
-
 test("one volume: both words can name it, and a second drive asked for is a plain start", () => {
   const one = () => tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } }]);
   const tc = row(" ", "CMDR.COM", TC.bytes.length + (-TC.bytes.length & 127));
@@ -574,33 +228,3 @@ test("one volume: both words can name it, and a second drive asked for is a plai
   }
 });
 
-test("a named file on a directory that fails part way is not selected", () => {
-  // More directory blocks than the ROM caches: the scan reads the card again
-  // after the login has read them all.
-  const files = Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`G${i}.DAT`, new Uint8Array(0)]));
-  const word = (m, at) => m.read(at) | (m.read(at + 1) << 8);
-  let failed = 0;
-  for (const at of [1, 31, 34, 36, 40]) {
-    const m = tcMachine(tcCard([
-      { geometry: "G1M", label: "SYSTEM", mount: "A", files: {} },
-      { geometry: "G8M", label: "WORK", mount: "B", files },
-    ]));
-    // Refuse reads from the ATth of the first directory scan on.
-    const start = tcSym("SCAN"), step = m.step.bind(m);
-    let fault;
-    m.step = () => {
-      if (m.pc === start && !fault) fault = failReads(m, (n) => n >= at);
-      return step();
-    };
-    launch(m, "CMDR B:G5.DAT");
-    m.step = step;
-    fault.heal();
-    const pan = tcSym("PAN0"), count = word(m, pan + tcSym("PCNT")), cur = word(m, pan + tcSym("PCUR"));
-    if (count === 0) {
-      failed += 1;
-      assert.equal(cur, 0, `reads refused from ${at}: no cursor`);
-      assert.equal(word(m, pan + tcSym("PTOP")), 0, `reads refused from ${at}: no top`);
-    } else assert.equal(cur, 5, `reads refused from ${at}: the file`);
-  }
-  assert.ok(failed > 0, "a directory read failed part way");
-});

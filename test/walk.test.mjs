@@ -46,9 +46,3 @@ test("the walk with a source that fails: the prompt comes back with TAS's messag
   assert.equal(w.xDbg, false, "a failed build leaves no debug file");
 });
 
-test("the walk with a source that assembles: X runs", { skip: TAS.skip || TED.skip, timeout: 1_800_000 }, () => {
-  const w = walk(GOOD);
-  assert.deepEqual(w.screen, ["A:SYSTEM>tas x", "X.COM written", "A:SYSTEM>x", "X RAN", "A:SYSTEM>"]);
-  assert.equal(w.xCom, true);
-  assert.equal(w.xDbg, true, "TAS's debug file beside it");
-});

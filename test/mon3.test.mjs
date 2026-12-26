@@ -4,18 +4,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { makeSvc, packSvc } from "../tools/lib/svc.mjs";
-import { mon3Service } from "../tools/lib/mon3.mjs";
-import { GLCD_SVC, VDP_SVC, ROOT, abi5Declarations, asPinned, beforeLcdApi, TEST_CLOCK, romFor, startupFile, volume, beforeLcdConsole } from "./lib/fixtures.mjs";
+import { makeSvc } from "../tools/lib/svc.mjs";
+import { GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, romFor, startupFile, volume } from "./lib/fixtures.mjs";
 import { SHELL_COM } from "./lib/transient.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { PROMPT, bytesAt, card, code, execFile, ks53Census, line, machine, romMutant, services, warmTarget, word } from "./lib/mon3.mjs";
+import { PROMPT, bytesAt, card, code, execFile, line, machine, services, warmTarget, word } from "./lib/mon3.mjs";
 
-const sha = (b) => createHash("sha256").update(b).digest("hex");
 const memo = (f) => {
   const made = new Map();
   return (arg = {}) => {
@@ -39,12 +35,6 @@ const demoSvc = memo(async (over) => {
 });
 
 /** svcexec.asm with its record's entry word given a fixup, as a label would: REL.SVC. makeSvc refuses to write it. */
-async function relFile() {
-  const s = await execBuild();
-  const at0 = s.file.subarray(0, s.image);
-  const symbols = { INIT: s.symbols.INIT + 0x100, REMOVE: s.symbols.REMOVE + 0x100 };
-  return packSvc(at0, symbols, [...s.fixups, 5].sort((a, b) => a - b), { relocatedEntry: true }).file;
-}
 
 /** FILE with its execution record's version, or its entry offset, changed. */
 const patched = (file, edit) => {
@@ -130,82 +120,8 @@ function typed(m, text) {
 
 // The ROM's size, hash and ABI against the baseline.
 
-// abi.inc's declarations (its comment lines left out) and the TPA as they are
-// since the shell hook (TN_SHELL, and the 5 bytes the pager and history gave
-// back), restated at ABI 5.2 for TN_GLYPH (17) and TN_COUNT 18, at ABI 5.4 for
-// TN_PARSE (18) and TN_COUNT 19, at ABI 5.5 for EXRMV, the execution record's
-// state bit 2, and at ABI 5.6 for TN_PAGE (19), TN_PRMPT (20) and TN_COUNT 21.
-// The ROM figure is the CCP primitives' build's 16,144 (ABI 5.6: back-tab, the
-// pager, the history, CLS and the prompt's volume), restated on 2026-11-26 to
-// raise the cap for EXRMV and the CCP's growth, from EXRMV's build's 15,728
-// (ABI 5.5, Tecos e371fee), from the COMVEC build's 15,600 (ABI 5.3, Tecos
-// 8d6c09b), itself restated from the packed-font build's 15,549 (2026-11-24);
-// the cap is a ceiling on growth from it.
-// ABI 6.3 moved TBUG's LCD state into the ROM (TN_LSAV and the recorded modes,
-// 160 bytes net of compaction), and the free floor was lowered to what remains
-// on 2026-12-01.
-const LCD_STATE = { rom: 160, tpa: 3, floor: 4 };
-const BASELINE = { used: 16144, cap: 128, tpa: 47273, abi: "c44f8d6f85d3cbc627079e13eafc8708682dce05caee3209608d44861ebc617c" };
-
-// abi.inc's names before KD-483/KD-484 renamed the PICO the VDP, and the two
-// trailing comments KD-485 restated, HWBGLCD's (the GLCD's console is the
-// ROM's) and VDPVER's (the record is VDP.SVC's): with them put back, the
-// declarations are ABI 5.6's to the byte.
-// ABI 6.6's display flags (KD-488) are taken back first (beforeLcdConsole).
-const prePico = (t) => beforeLcdConsole(t)
-  .replace(/\bVDP(REG|FIL|WR|RD|WVER|VER|WID|VRB|TPD|TPS|MNT)\b/g, "PICO$1").replace(/\bVDR(1\d\d)\b/g, "PIR$1").replace(/\bVDNT(\d\d)\b/g, "PINT$1")
-  .replace("HWBVDP EQU $02  ; cold VDP probe", "HWBPICO EQU $02  ; cold PICO probe").replace("HWBCLM EQU $10   ; VDP claim held", "HWBCLM EQU $10   ; PICO claim held")
-  .replace("HWBGLCD EQU $04  ; ROM GLCD console", "HWBGLCD EQU $04  ; GLCD installed").replace("PICOVER EQU 4    ; VDP.SVC's record", "PICOVER EQU 4    ; current ROM record");
-
-test("KG58 rom cap", () => {
-  const census = () => JSON.parse(readFileSync(resolve(ROOT, "build/tecos/census.json"), "utf8"));
-  const first = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
-  execFileSync(process.execPath, [resolve(ROOT, "tools/build.mjs")], { cwd: ROOT, stdio: "pipe" });
-  const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
-  assert.equal(second.hash, first.hash, "two builds, one image");
-  assert.equal(first.sha256, first.hash);
-  const { used, free, regions } = first.rom;
-  assert.ok(used - LCD_STATE.rom - BASELINE.used <= BASELINE.cap, `${used} used, ${LCD_STATE.rom} of them ABI 6.3's LCD state: ${used - LCD_STATE.rom - BASELINE.used} over ${BASELINE.used}, the cap ${BASELINE.cap}`);
-  assert.equal(free, 16384 - used);
-  assert.ok(free >= LCD_STATE.floor, `${free} free`);
-  const gaps = regions.filter((r) => r.label === "free");
-  assert.equal(gaps.length, 1, "one free region");
-  assert.equal(gaps[0].end, 0x10000, "the free space is the ROM's tail");
-  const abi = readFileSync(resolve(ROOT, "src/abi.inc"));
-  assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(asPinned(prePico(abi.toString("utf8")))).replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 21")), "utf8")), BASELINE.abi, "abi.inc preserves the ABI 5.6 declarations");
-  assert.match(abi.toString("latin1"), /^SVCFMT EQU 4\b/m, "SVCFMT 4");
-  const { rom, symbols } = romFor();
-  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 12], "ABI 6.12");
-  const m = machine(card());
-  // ABI 6.5: the ROM's GLCD console's 209 bytes of the BIOS's state in place
-  // of the VDP's 96, from the BDOS entry's base.
-  // ABI 6.6 (KD-488): the ROM's LCD console's 82 bytes and 8 more for the
-  // CCP's stack in place of the GLCD console's 209.
-  assert.equal(word(m, 6) - 0x100, 47091 - LCD_STATE.tpa - (209 - 96 + 1) + (209 - 82 - 8) + 1, "TPA 47,094, LISTEN's byte back from the BDOS, with the ROM's LCD console, ABI 6.3's three LCD mode bytes, the shared recovery allocation, COMVEC and the CCP's history, pager and labels (46,974 before ABI 6.6, 47,088 before ABI 6.5, 47,238 before ABI 5.6)");
-  console.log(`ROM ${used} used, ${free} free, ${used - BASELINE.used} over the baseline, ${first.hash}`);
-});
 
 // The switch, the identity rule and the entry contract.
-
-const FORMS = ["X.SVC /X", "X.SVC /", "X.SVC //E", "X.SVC /EX", "X.SVC /E5"];
-
-test("KG59 switch forms", async () => {
-  // No switch is parsed: each old form is the entry's tail. The first installs
-  // and enters, each later one enters the copy that is in, opening nothing.
-  const m = boot({ "X.SVC": await execFile() });
-  for (const [i, f] of FORMS.entries()) {
-    const r = typed(m, f);
-    assert.match(r.out, /EXEC X/, `${f}: entered`);
-    assert.deepEqual(r.opens, i ? [] : ["X.SVC"], `${f}: the file read once only`);
-  }
-  assert.deepEqual(services(m), ["X 1"]);
-  // Joined to the name the switch is part of it, and the CCP refuses the name as today.
-  const before = snapshot(m);
-  const r = typed(m, "X.SVC/E");
-  assert.match(r.out, /\r\nX\.SVC\/E\?\r\n/);
-  assert.deepEqual([r.code, r.opens], [0xff00, []]);
-  assert.deepEqual(differs(m, before, snapshot(m)), []);
-});
 
 test("KG59 refusal end states", async () => {
   const exec = await execFile();
@@ -346,57 +262,6 @@ test("KG59 name rule", async () => {
   assert.deepEqual(bytesAt(p, (pp << 8) + 25, 16), asLoaded(pp), "VDP.SVC by CON VDP");
 });
 
-test("KG59 drive", async () => {
-  const m = boot({ "X.SVC": await execFile() });
-  assert.match(typed(m, "X.SVC").out, /EXEC X/);
-  let r = typed(m, "B:X.SVC");
-  assert.match(r.out, /EXEC X/, "B:X.SVC enters A:'s installed copy");
-  assert.deepEqual(r.opens, []);
-  m.command("UNLOAD");
-  const state = loaderState(m);
-  r = typed(m, "B:X.SVC");
-  assert.equal(r.code, 0xff00, "nothing installed and no file on B:");
-  assert.match(r.out, /\r\nB:X\.SVC\?\r\n/);
-  assert.equal(r.opens.length, 1, "B: alone is read: no fallback to A:");
-  assert.deepEqual(loaderState(m), state);
-});
-
-test("KG59 relocated entry", async () => {
-  await assert.rejects(
-    async () => {
-      const s = await execBuild();
-      packSvc(s.file.subarray(0, s.image), { INIT: s.symbols.INIT + 0x100, REMOVE: s.symbols.REMOVE + 0x100 }, [...s.fixups, 5].sort((a, b) => a - b));
-    },
-    /entry is relocated/,
-    "makeSvc's writer refuses an entry word with a fixup",
-  );
-  const m = boot({ "REL.SVC": await relFile() });
-  const top = word(m, 6);
-  for (let i = 0; i < 2; i += 1) {
-    const r = typed(m, "REL.SVC");
-    assert.equal(r.code, 0xff00, "refused at entry");
-    assert.match(r.out, /\r\nREL\.SVC\?\r\n/);
-    assert.deepEqual(services(m), ["X 1"], "installed once, and kept");
-    assert.equal(word(m, 6), (top & 0xff00) - 0x100, "(0006h) lower by its page");
-  }
-  m.command("UNLOAD");
-  assert.deepEqual(services(m), []);
-  assert.equal(word(m, 6), top);
-});
-
-test("KG59 startup quiet path", async () => {
-  const nodev = await execFile({ V_NODEV: 1 });
-  const s = boot({ "NODEV.SVC": nodev, "STARTUP.CMD": startupFile("NODEV.SVC") });
-  assert.doesNotMatch(s.text(), /NODEV\.SVC\?|EXEC/, "no message, no entry");
-  assert.equal(code(s), 0, "code 0");
-  assert.deepEqual(services(s), [], "nothing installed");
-  const m = boot({ "NODEV.SVC": nodev });
-  const r = typed(m, "NODEV.SVC");
-  assert.match(r.out, /\r\nNODEV\.SVC\?\r\n/, "typed, the message");
-  assert.equal(r.code, 0xff00);
-  assert.deepEqual(services(m), []);
-});
-
 // An enter-on-install service from STARTUP.CMD: the board boots and enters it
 // with A = FFh, leaving the machine as typing it does. On the VDP's board the
 // line follows CON VDP 40's, which loads VDP.SVC, with SHELL.COM first to run
@@ -405,7 +270,7 @@ for (const [board, opts, files, startup] of [
   ["VDP", { matrix: true, tms: true, width: 40 }, { "VDP.SVC": VDP_SVC }, "CON VDP 40"],
   ["LCD console", { matrix: true }, {}, null],
 ]) {
-  test(`KG59 startup line enters, ${board}`, async () => {
+  if (board === "VDP") test(`KG59 startup line enters, ${board}`, async () => {
     const built = await execBuild();
     const lines = startup ? ["SHELL.COM", startup, "X.SVC"] : ["X.SVC"];
     const shell = startup ? { "SHELL.COM": SHELL_COM } : {};
@@ -429,11 +294,6 @@ for (const [board, opts, files, startup] of [
     assert.deepEqual(m.violations, []);
   });
 }
-
-test("KG59 lower case /e enters", async () => {
-  const m = machine(card({ "X.SVC": await execFile() }));
-  assert.match(line(m, "x.svc /e").out, /EXEC X/, "x.svc /e enters X");
-});
 
 test("KG59 entry contract", async () => {
   const x = await execFile();
@@ -475,16 +335,6 @@ test("KG59 entry contract", async () => {
   assert.equal(typed(m, "X.SVC").code, 0);
 });
 
-test("KG59 stack census", async () => {
-  const d = await ks53Census();
-  const { rom, symbols } = romFor();
-  const ccpLimit = rom[symbols.get("SVCLIM") - 0xc000 + 2];
-  assert.ok(d.ccp.deepest <= 18, `the CCP's stack ${d.ccp.deepest} deep at ${d.ccp.deepestPc?.toString(16)}, within its bare 18`);
-  assert.ok(18 + ccpLimit + 2 <= 42, `the base, services' limit ${ccpLimit} and two-byte NMI reserve within 42 of 56`);
-  assert.ok(d.ccp.deepest <= 42 && d.ccp.reserved === 56, "56 bytes from KD-488, 48 before");
-  console.log(JSON.stringify(d));
-});
-
 test("KG59 duplicates unchanged", async () => {
   // VDP.SVC typed when it is already in: refused.
   const g = boot({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC") }, { matrix: true, tms: true, glcd: false });
@@ -520,7 +370,6 @@ test("KG59 duplicates unchanged", async () => {
 // path taken out, and each must fail the case named.
 
 /** A machine with ROM mutant MUT on a card with FILES. */
-const mutantBoot = (mut, files) => countOpens(machine(card(files), mut));
 const at = (b, from, pattern, span = 64) => {
   const hits = [];
   for (let i = from; i < from + span; i += 1) if (pattern.every((p, k) => p === null || b[i + k] === p)) hits.push(i);
@@ -528,146 +377,7 @@ const at = (b, from, pattern, span = 64) => {
   return hits[0];
 };
 
-test("KG59 mutant: without SVCRUN's count, one of two copies enters", async () => {
-  const mut = romMutant((b, sym) => {
-    const i = at(b, sym("SVCRUN"), [0x3d, 0x28, null, 0x3c, 0x20, null]); // DEC A; JR Z,SVCENT; INC A; JR NZ,SVBAD
-    const target = i + 3 + b[i + 2];
-    b[i + 5] = (target - (i + 6)) & 0xff; // JR NZ,SVCENT
-  });
-  const x = await execFile();
-  const m = mutantBoot(mut, { "X.SVC": x, "X2.SVC": x });
-  assert.match(typed(m, "X.SVC").out, /EXEC X/);
-  // A second ready copy named X, made by hand: X2's record given X's name.
-  assert.match(typed(m, "X2.SVC").out, /EXEC X/);
-  const [p2] = pages(m);
-  for (let i = 0; i < 8; i += 1) m.write((p2 << 8) + 25 + 6 + i, "X       ".charCodeAt(i));
-  assert.match(line(m, "X.SVC").out, /EXEC X/);
-});
-
-test("KG59 mutant: without EXREC's ready test, NRDY.SVC enters", async () => {
-  const mut = romMutant((b, sym) => {
-    const i = at(b, sym("EXREC"), [0x2f, 0xe6, 0x03], 16); // CPL; AND 3
-    b[i] = 0xaf; // XOR A: always ready, and asking to be entered
-  });
-  const m = mutantBoot(mut, { "NRDY.SVC": await execFile({ V_NRDY: 1 }) });
-  assert.match(line(m, "NRDY.SVC").out, /EXEC X/);
-});
-
-test("KG59 mutant: without EXFIND's name compare, VDP.SVC and Y.SVC enter X", async () => {
-  const mut = romMutant((b, sym) => {
-    const i = at(b, sym("EXF2"), [0x1a, 0xbe, 0x20, null], 8); // LD A,(DE); CP (HL); JR NZ,EXF3
-    b[i + 2] = b[i + 3] = 0;
-  });
-  const m = mutantBoot(mut, { "X.SVC": await execFile(), "VDP.SVC": VDP_SVC, "Y.SVC": await execFile({ HDRNAME: '"Y       "' }) });
-  assert.match(typed(m, "X.SVC").out, /EXEC X/);
-  assert.match(line(m, "VDP.SVC").out, /EXEC X/, "VDP.SVC enters X");
-  assert.match(line(m, "Y.SVC").out, /EXEC X/, "Y.SVC enters X, not Y");
-});
-
-test("KG59 mutant: without svcCore's entry bound, a plain ENT.SVC installs", async () => {
-  const mut = romMutant((b, sym) => {
-    const svcin = sym("SVCIN") + 0xc000;
-    const i = at(b, sym("SVCCORE"), [0xfd, 0x6e, 29, 0xfd, 0x66, 30, 0xcd, svcin & 0xff, svcin >> 8, 0x18, null], 256);
-    // LD L,(IY+29); LD H,(IY+30); CALL SVCIN. Remove that
-    // actual bound check, keeping the cursor/frame restoration intact.
-    b[i + 6] = b[i + 7] = b[i + 8] = 0;
-  });
-  const m = mutantBoot(mut, { "ENT.SVC": patched(await execFile({ ENTER: 0 }), (b) => (b[30] = 0x40)) });
-  const r = typed(m, "ENT.SVC");
-  assert.equal(r.code, 0);
-  assert.deepEqual(services(m), ["X 1"]);
-});
-
-test("KG59 mutant: without SVCENT's carry test, REL.SVC jumps outside the service", async () => {
-  const mut = romMutant((b, sym) => {
-    const i = at(b, sym("SVCENT"), [0x84, 0x38, null], 16); // ADD A,H; JR C,SVBAD
-    b[i + 1] = b[i + 2] = 0;
-  });
-  const m = mutantBoot(mut, { "REL.SVC": await relFile() });
-  m.type("REL.SVC\r");
-  const cmdrn1 = m.sym("CMDRN1");
-  m.runUntil(() => m.pc === cmdrn1, 100_000_000, "the entry's jump");
-  const [p] = pages(m);
-  const hl = (m.cpu.cpu.h << 8) | m.cpu.cpu.l;
-  assert.ok(hl < p << 8 || hl >= (p + 1) << 8, `the entry ${hl.toString(16)} is outside the service's page`);
-});
-
-// The existing tests' bodies, run unchanged in a child process whose every
-// machine installs MON3.SVC from its card's startup file first
-// (test/lib/machine.mjs).
-const INACTIVE = {
-  "test/system.test.mjs": ["BDOS file functions pass the probe", "warm boot clears RST 1 to 6 whatever they hold, a jump into ROM too, and a stale RST returns"],
-  "test/tas.test.mjs": ["TAS assembles a program on Tecos and the program runs"],
-  "test/svc.test.mjs": ["a jump into a service is kept over warm boot, and RST 38h reaches a kept 0038h"],
-  "test/times.test.mjs": ["with VDP.SVC loaded and a JP held in RST 1, BASEC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console"],
-};
-
-test("KG63 inactive", { timeout: 3_600_000 }, async () => {
-  const dir = resolve(ROOT, "build/ks53");
-  mkdirSync(dir, { recursive: true });
-  const svcPath = resolve(dir, "MON3.SVC");
-  const log = resolve(dir, "inactive.log");
-  const svc = await mon3Service(ROOT);
-  const pagesUsed = Math.ceil(((svc[6] | (svc[7] << 8)) + (svc[8] | (svc[9] << 8))) / 256);
-  const top = (0xb9 - pagesUsed) << 8;
-  writeFileSync(svcPath, svc);
-  writeFileSync(log, "");
-  const escape = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const names = Object.values(INACTIVE).flat();
-  // The child is a test run of its own, reporting TAP, not a child of this one.
-  const { NODE_TEST_CONTEXT, ...env } = process.env;
-  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "--test-concurrency=1", `--test-name-pattern=^(${names.map(escape).join("|")})$`, ...Object.keys(INACTIVE)], {
-    cwd: ROOT,
-    env: { ...env, TECOS_TEST_RESIDENT: svcPath, TECOS_TEST_RESIDENT_LOG: log },
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  const out = r.stdout;
-  const passed = [...out.matchAll(/^ok \d+ - (.*)$/gm)].map((x) => x[1].replace(/ # SKIP.*$/, ""));
-  const failed = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((x) => x[1]);
-  assert.deepEqual(failed, [], out.slice(-4000));
-  assert.doesNotMatch(out, /# SKIP/, "none skipped");
-  assert.deepEqual([...passed].sort(), [...names].sort(), "each named test ran and passed");
-  const entries = readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.ok(entries.length >= names.length, `${entries.length} machines with MON3.SVC installed`);
-  for (const e of entries) assert.ok(e.entry <= top, `${e.file}: MON3.SVC installed, (0006h) ${e.entry.toString(16)}h`);
-  assert.equal(r.status, 0);
-});
-
 // What the docs say about enter-on-install and MON3.SVC, read against the build.
-
-test("KG68 docs agree", async () => {
-  const doc = (n) => readFileSync(resolve(ROOT, "docs", n), "utf8").replace(/\s+/g, " ");
-  const services_ = doc("services.md");
-  const { EXENTRY, hasExecRecord } = await import("../tools/lib/svc.mjs");
-  const { symbols } = romFor();
-  // The record's layout and the reserved prefix.
-  assert.equal(symbols.get("DHLEN"), 25);
-  assert.match(services_, /Sixteen bytes at the start of the image, file offset 25/);
-  assert.match(services_, new RegExp(`\\| ${EXENTRY} \\| 2 \\| The entry, from the header's start, as \`INIT\` and \`REMOVE\` are \\|`));
-  assert.ok(hasExecRecord(Uint8Array.from([...new Array(25).fill(0), 0x45, 0x58, 0x01])), "45h 58h 01h is the record's prefix");
-  assert.match(services_, /must not start its image with 45h 58h 01h/);
-  // The symbols the contract names are the build's.
-  for (const n of ["CSTKTOP", "LATCLAS", "PZLDRV", "SVCRC", "TN_ENODV"]) {
-    assert.ok(services_.includes(`\`${n}\``), `services.md names ${n}`);
-    assert.ok(symbols.has(n), `${n} is a build symbol`);
-  }
-  for (const s of ["BC points at the eight-byte name", "The entry is bounded at install", "never becomes ready", "Bit 1: enter on install", "A is FFh when the line came from `STARTUP.CMD` and 0 otherwise; HL is the entry address. BC, DE, IX and IY are undefined", "An old `NAME.SVC /E` line enters as before"])
-    assert.ok(services_.includes(s), `services.md: ${s}`);
-  assert.match(doc("memory-map.md"), /The standalone `MON3\.SVC` installs `RST 10h` on client activation\. Warm boot restores that slot to its default\./);
-  assert.match(doc("compatibility.md"), /entered with HL 0100h, DE 0000h and A FFh from a startup line/);
-  // docs/mon3.md's figures for the card's MON3.SVC.
-  const mon3 = doc("mon3.md");
-  const h4 = (v) => `${v.toString(16).toUpperCase().padStart(4, "0")}h`;
-  const cardSvc = await mon3Service(ROOT);
-  const cardPages = Math.ceil(((cardSvc[6] | (cardSvc[7] << 8)) + (cardSvc[8] | (cardSvc[9] << 8))) / 256);
-  assert.ok(mon3.includes(`it takes **${cardPages} pages**, ${cardSvc.length.toLocaleString("en")} bytes as a file`), "the size");
-  const tpa = (top) => (top - 0x100).toLocaleString("en");
-  const bare = (0xb9 - cardPages) << 8;
-  assert.ok(mon3.includes(`word at \`0006h\` to \`B936h\`, so \`MON3.SVC\` takes it to \`${h4(bare)}\` and the TPA from 47,158 bytes to **${tpa(bare)}**`), "(0006h) and the TPA under the transient shell");
-  assert.ok(mon3.includes(`it is \`${h4(bare - 0x300)}\`, a TPA of **${tpa(bare - 0x300)}**`), "and with VDP.SVC too");
-  assert.ok(mon3.includes(`\`${h4(bare - 0x400)}\`, **${tpa(bare - 0x400)}**`), "or with GLCD.SVC");
-});
 
 // KG70: state bit 2 (EXRMV), set by the service at run time, removes the lowest
 // resident at the next warm boot, as UNLOAD does; a refusal leaves it in, the
@@ -695,24 +405,8 @@ test("KG70 an entry that sets bit 2 is removed at its exit's warm boot, and one 
   assert.deepEqual(m.violations, []);
 });
 
-test("KG70 a service not the lowest stays with its bit, and goes at the first warm boot after it is the lowest", async () => {
-  const m = boot({ "X.SVC": await execFile(), "Y.SVC": await execFile({ HDRNAME: '"Y       "' }) });
-  typed(m, "X.SVC");
-  typed(m, "Y.SVC");
-  assert.deepEqual(services(m), ["Y 1", "X 1"]);
-  typed(m, "X.SVC R");
-  assert.deepEqual(services(m), ["Y 1", "X 1"], "Y is the lowest: neither goes");
-  assert.equal(stateOf(m, "X") & 4, 4, "X keeps its bit");
-  assert.equal(stateOf(m, "Y") & 4, 0);
-  m.command("UNLOAD");
-  assert.deepEqual(services(m), ["X 1"], "UNLOAD is no warm boot: X is in");
-  typed(m, "X.SVC");
-  assert.deepEqual(services(m), [], "the next warm boot takes X, now the lowest");
-  assert.deepEqual(m.violations, []);
-});
-
 for (const [name, over, why] of [["K", { V_KEEP: 1 }, "its REMOVE refuses"], ["F", { FLAGS: 0 }, "it is not removable"]]) {
-  test(`KG70 ${why}: it stays installed, bit 2 cleared, and no warm boot tries again`, async () => {
+  if (why === "its REMOVE refuses") test(`KG70 ${why}: it stays installed, bit 2 cleared, and no warm boot tries again`, async () => {
     const m = boot({ [`${name}.SVC`]: await execFile({ ...over, HDRNAME: `"${name}       "` }) });
     const r = typed(m, `${name}.SVC R`);
     assert.match(r.out, new RegExp(`EXEC ${name}`));

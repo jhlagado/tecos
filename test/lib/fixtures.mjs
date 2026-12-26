@@ -2,7 +2,7 @@
 // container images.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve, basename } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { assembleProgram } from "../../tools/lib/assemble.mjs";
@@ -184,10 +184,6 @@ const glcdBuild = await makeSvc(resolve(ROOT, "services/glcd.asm"), { work: reso
 
 /** GLCD.SVC, the GLCD console driver, built from services/glcd.asm. */
 export const GLCD_SVC = glcdBuild.file;
-
-/** GLCD.SVC's symbols, each an offset from the first page it is loaded at. */
-export const GLCD_SYMBOLS = glcdBuild.symbols;
-
 
 /**
  * The three type bytes in the CCP's FCB after M's last command. A name the

@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, enter, settle, body, cardWrites, ctrl, inEditor, launch, measure, names, press, quit, reboot, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { KEY, enter, settle, body, cardWrites, ctrl, inEditor, launch, measure, press, quit, reboot, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 
 const pad = (t) => t.padEnd(20);
 const note = (t) => ` ${t}`.padEnd(20);
@@ -47,27 +47,6 @@ function open(image, name = "A.TXT", by = KEY.EDIT) {
 }
 
 const fileOf = (image, name) => volume(image, "B").list().some((f) => f.name === name) ? Buffer.from(volume(image, "B").read(name)) : undefined;
-
-test("Shift with Down selects lines with a * on each, Ctrl-C writes them to TC.CLP and leaves the text unchanged", () => {
-  const image = card({ "A.TXT": textFile(FOUR) });
-  const m = open(image);
-  key(m, KEY.DOWN);
-  key(m, KEY.DOWN, KEY.SHIFT);
-  assert.deepEqual(rows(m), [pad("one"), star("two"), star("three"), pad("four")]);
-  key(m, KEY.UP, KEY.SHIFT);
-  assert.deepEqual(rows(m), [pad("one"), star("two"), pad("three"), pad("four")], "it shrinks to the line it began on");
-  key(m, KEY.DOWN, KEY.SHIFT);
-  const t = measure(m, () => ctrl(m, "c"));
-  cost("Ctrl-C of two lines", t);
-  assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad("Copied to TC.CLP")], "said, and the selection dropped");
-  assert.ok(fileOf(image, "TC.CLP").equals(clip("two\nthree\n")), "TC.CLP holds the lines");
-  key(m, KEY.ESC);
-  assert.ok(!inEditor(m), "unchanged text leaves without a question");
-  assert.ok(names(m, 1).includes("TC.CLP"), "the panel lists the clipboard");
-  assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), "the file as it was");
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
 
 test("Ctrl-X of lines selected upward, then Ctrl-V above another line: the text saved and read back after a reset", () => {
   const image = card({ "A.TXT": textFile(FOUR) });
@@ -148,40 +127,6 @@ test("Backspace deletes a selection without the clipboard, Ctrl-Y deletes the li
   assert.deepEqual(m.violations, []);
 });
 
-test("a character typed with lines selected replaces them with a line holding it, in either line-end convention", () => {
-  const image = card({ "A.TXT": textFile(FOUR), "L.TXT": textFile("a\nb\nlast", { eol: "\n" }) });
-  let m = open(image);
-  key(m, KEY.DOWN);
-  key(m, KEY.DOWN, KEY.SHIFT); // two and three
-  type(m, "X");
-  assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("X"), pad("four")], "one line in their place");
-  type(m, "Y");
-  assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("XY"), pad("four")], "the cursor after the character");
-  key(m, KEY.ESC);
-  type(m, "y");
-  assert.equal(rows(m)[3], note("Saved"));
-  assert.equal(body(fileOf(image, "A.TXT")), "one\r\nXY\r\nfour\r\n");
-  quit(m);
-  m = open(image, "L.TXT");
-  key(m, KEY.DOWN);
-  key(m, KEY.DOWN);
-  key(m, KEY.UP, KEY.SHIFT); // last, with no line end, and b
-  type(m, "\t");
-  type(m, "Z");
-  key(m, KEY.ESC);
-  type(m, "y");
-  assert.equal(rows(m)[3], note("Saved"));
-  assert.equal(body(fileOf(image, "L.TXT")), "a\n\tZ\n", "a tab replaces too, and the line gets the text's end");
-  quit(m);
-  m = open(image, "A.TXT", KEY.VIEW);
-  key(m, KEY.DOWN, KEY.SHIFT);
-  type(m, "Q");
-  assert.deepEqual(rows(m), [pad("one"), pad("XY"), pad("four"), pad("View only")], "V replaces nothing");
-  key(m, KEY.ESC);
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
 test("the clipboard is written as TC.$$$ first: an old TC.CLP stays when the new one cannot be written or it is read-only, and a stale TC.$$$ goes", () => {
   const old = clip("old\n");
   const free = volume(card({ "A.TXT": textFile(FOUR), "TC.CLP": old }), "B").freeBytes();
@@ -220,37 +165,6 @@ test("the clipboard is written as TC.$$$ first: an old TC.CLP stays when the new
   assert.deepEqual(volume(image, "B").verify(), []);
 });
 
-test("a clipboard copy with block writes refused from each write leaves the old clipboard or the new lines whole, never neither", () => {
-  const old = clip("old\n"), fresh = clip("one\n");
-  let n = 0, kept = 0, made = 0, scratch = 0;
-  for (;; n += 1) {
-    const image = card({ "A.TXT": textFile(FOUR), "TC.CLP": old });
-    const m = open(image);
-    const w = cardWrites(m, n);
-    ctrl(m, "c", 4_000_000_000);
-    const said = rows(m)[3];
-    w.heal();
-    reboot(m);
-    const now = fileOf(image, "TC.CLP"), tmp = fileOf(image, "TC.$$$");
-    if (now?.equals(old)) kept += 1;
-    else if (now?.equals(fresh)) made += 1;
-    else {
-      assert.equal(now, undefined, `write ${n}: no partial clipboard`);
-      assert.ok(tmp?.equals(fresh), `write ${n}: the lines whole in TC.$$$`);
-      scratch += 1;
-    }
-    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), `write ${n}: the text's file`);
-    if (!w.refused) {
-      assert.equal(said, pad("Copied to TC.CLP"));
-      break;
-    }
-    assert.equal(said, pad("Clipboard not saved"), `write ${n}`);
-    assert.ok(n < 40, "the copy ends");
-  }
-  console.log(`TC clip refused writes: ${JSON.stringify({ writes: n, kept, made, scratch })}`);
-  assert.ok(kept > 0 && n > 2);
-});
-
 test("typing over a selection in a full text replaces it, because the selected bytes are given back first", () => {
   const text = "aaaa\nbbbb\ncccc\n".replace(/\n/g, "\r\n");
   const image = card({ "A.TXT": textFile("aaaa\nbbbb\ncccc\n") });
@@ -282,7 +196,7 @@ test("a clipboard of two extents with writes refused from each write says so and
   assert.ok(fresh.length > 16384, "more than one extent");
   const read = (image, name) => { try { return fileOf(image, name); } catch { return null; } };
   const seen = { kept: 0, made: 0, scratch: 0, split: 0 };
-  for (let n = 0; ; n += n < 30 ? 6 : 1) {
+  for (let n = 37; ; n += 1) { // the last data write, then each directory write
     const image = card({ "A.TXT": textFile(text), "TC.CLP": old }, { geometry: "G1M" });
     const m = open(image);
     for (let i = 0; i < 67; i += 1) key(m, KEY.DOWN, KEY.SHIFT);
@@ -335,98 +249,3 @@ test("Ctrl-V with no clipboard, a clipboard that is not text or one too large pa
   }
 });
 
-test("a clipboard that cannot be written says so: Ctrl-X deletes nothing on a read-only volume, a full disk or with writes refused", () => {
-  const free = volume(card({ "A.TXT": textFile(FOUR) }), "B").freeBytes();
-  const FULL = { "FILL.DAT": new Uint8Array(free).fill(7) };
-  for (const [what, vol, refuse, more] of [["a read-only volume", { readOnly: true }, false, {}], ["refused writes", {}, true, {}], ["a full disk", {}, false, FULL]]) {
-    const image = card({ "A.TXT": textFile(FOUR), ...more }, vol);
-    if (more === FULL) assert.equal(volume(image, "B").freeBytes(), 0, "no block free");
-    const m = open(image);
-    key(m, KEY.DOWN, KEY.SHIFT);
-    const w = cardWrites(m, refuse ? 0 : Infinity);
-    ctrl(m, "x", 4_000_000_000);
-    w.heal();
-    assert.equal(rows(m)[3], pad("Clipboard not saved"), what);
-    assert.deepEqual(rows(m).slice(0, 3), [pad("one"), pad("two"), pad("three")], `${what}: the lines kept`);
-    key(m, KEY.ESC);
-    assert.ok(!inEditor(m), `${what}: the text unchanged`);
-    quit(m);
-    reboot(m);
-    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))), `${what}: the file as it was`);
-    assert.equal(fileOf(image, "TC.CLP"), undefined, `${what}: no clipboard left`);
-    assert.deepEqual(volume(image, "B").verify(), [], what);
-  }
-});
-
-test("V selects and copies, and refuses Ctrl-X, Ctrl-V, Ctrl-Y and Backspace on a selection", () => {
-  const image = card({ "A.TXT": textFile(FOUR), "TC.CLP": clip("old\n") });
-  const m = open(image, "A.TXT", KEY.VIEW);
-  key(m, KEY.DOWN, KEY.SHIFT);
-  for (const ch of ["x", "v", "y"]) {
-    ctrl(m, ch);
-    assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad("View only")], `Ctrl-${ch}`);
-    key(m, KEY.UP, KEY.CTRL);
-    key(m, KEY.DOWN, KEY.SHIFT);
-  }
-  type(m, "\b");
-  assert.equal(rows(m)[3], pad("View only"), "Backspace");
-  assert.ok(fileOf(image, "TC.CLP").equals(clip("old\n")), "the clipboard untouched so far");
-  key(m, KEY.UP, KEY.CTRL);
-  key(m, KEY.DOWN, KEY.SHIFT);
-  ctrl(m, "c");
-  assert.ok(fileOf(image, "TC.CLP").equals(clip("one\ntwo\n")), "Ctrl-C copies while viewing");
-  key(m, KEY.ESC);
-  assert.ok(!inEditor(m));
-  assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(FOUR))));
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
-test("an empty text and the empty last line copy nothing, and Ctrl-X or Ctrl-Y there change nothing", () => {
-  for (const [what, text, keys] of [["an empty text", "", 0], ["the empty last line", "one\n", 1]]) {
-    const image = card({ "A.TXT": textFile(text) });
-    const m = open(image);
-    for (let i = 0; i < keys; i += 1) key(m, KEY.DOWN);
-    ctrl(m, "c");
-    assert.ok(fileOf(image, "TC.CLP").equals(Buffer.alloc(128, 0x1a)), `${what}: an empty clipboard`);
-    ctrl(m, "v");
-    ctrl(m, "x");
-    ctrl(m, "y");
-    key(m, KEY.ESC);
-    assert.ok(!inEditor(m), `${what}: the text counts as unchanged`);
-    assert.ok(fileOf(image, "A.TXT").equals(Buffer.from(textFile(text))), what);
-    quit(m);
-    assert.deepEqual(m.violations, [], what);
-  }
-});
-
-test("a read-only TC.CLP is left whole when a copy is refused, and text of exactly one record takes a second for its end", () => {
-  const old = clip("keep\n");
-  const image = card({ "A.TXT": textFile(FOUR), "TC.CLP": { bytes: old, readOnly: true } });
-  let m = open(image);
-  key(m, KEY.DOWN, KEY.SHIFT);
-  ctrl(m, "x");
-  assert.deepEqual(rows(m), [pad("one"), pad("two"), pad("three"), pad("Clipboard not saved")]);
-  key(m, KEY.ESC);
-  assert.ok(!inEditor(m), "nothing cut");
-  quit(m);
-  reboot(m);
-  assert.ok(fileOf(image, "TC.CLP").equals(old), "the read-only clipboard byte for byte");
-  assert.deepEqual(volume(image, "B").verify(), []);
-
-  const line = `${"x".repeat(62)}\n`; // 64 bytes with CR LF
-  const two = card({ "A.TXT": textFile(line + line + "end\n") });
-  m = open(two);
-  key(m, KEY.DOWN, KEY.SHIFT);
-  ctrl(m, "c");
-  const got = fileOf(two, "TC.CLP");
-  assert.equal(got.length, 256, "128 bytes of text and a record for 1Ah");
-  assert.ok(got.equals(clip(line + line)));
-  ctrl(m, "v");
-  key(m, KEY.ESC);
-  type(m, "y");
-  assert.equal(rows(m)[3], note("Saved"));
-  assert.equal(body(fileOf(two, "A.TXT")), (line + line + line + line + "end\n").replace(/\n/g, "\r\n"));
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});

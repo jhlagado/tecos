@@ -6,7 +6,6 @@ import { resolve } from "node:path";
 import { makeSvc } from "../../tools/lib/svc.mjs";
 import { Machine } from "./machine.mjs";
 import { VDP_SVC, ROOT, TEST_CLOCK, romFor, standardCard, volume, withDisplay } from "./fixtures.mjs";
-import { run as censusRun, watch } from "./census.mjs";
 
 /** test/programs/svcexec.asm's file with OVER's definitions: a test service with an execution record. */
 export async function execFile(over = {}) {
@@ -132,20 +131,3 @@ export const bin = (...bytes) => Uint8Array.from(bytes.flat());
 
 export { VDP_SVC };
 
-/**
- * The enter-on-install lines of the stack census, on the serial console:
- * installing and entering with an old /E tail, re-entry, UNLOAD, a
- * never-ready install removed, and EXRMV removal at warm boot. The census's
- * depths: { bdos, ccp, bios }.
- */
-export async function ks53Census() {
-  const { rom, symbols } = romFor();
-  const image = card({ "X.SVC": await execFile(), "NRDY.SVC": await execFile({ V_NRDY: 1 }), "EVICT.SVC": await execFile({ HDRNAME: '"EVICT   "' }) });
-  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true });
-  const depths = watch(m);
-  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
-  for (const [l] of [["X.SVC /E\r"], ["X.SVC\r"], ["UNLOAD\r"], ["NRDY.SVC\r"], ["EVICT.SVC R\r"]]) censusRun(m, l);
-  assert.deepEqual(m.violations, []);
-  return depths();
-}

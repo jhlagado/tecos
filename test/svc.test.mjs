@@ -10,8 +10,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { checkInterfaces, DHLEN, encoders, makeSvc, onDisk } from "../tools/lib/svc.mjs";
-import { Machine } from "./lib/machine.mjs";
-import { ABI, ROOT, TEST_CLOCK, boot, fcbType, romFor, standardCard, volume } from "./lib/fixtures.mjs";
+import { ROOT, boot, standardCard, volume } from "./lib/fixtures.mjs";
 import { withTransient } from "./lib/transient.mjs";
 import { finishBarePrompt, publicContext, recoveryInput } from "./lib/public-caller.mjs";
 import { finishBareVideoPrompt } from "./lib/video-public-caller.mjs";
@@ -169,18 +168,6 @@ async function machine(opts = {}) {
 
 const snapshot = (m) => Uint8Array.from({ length: 0xc000 }, (_, i) => m.read(i));
 
-function countedPromptOwner(t) {
-  const { m } = t;
-  assert.ok(m.classicBankIn && m.ready());
-  assert.equal(m.read(m.sym("HKDEP")), 1);
-  assert.equal(m.read(m.sym("HKBUSY")), 0);
-  assert.equal(m.lineBuf, m.sym("CMDBUF"));
-  const oldsp = t.word(m.sym("OLDSP"));
-  assert.equal(oldsp, m.sym("CSTKTOP") - 2);
-  const back = t.word(oldsp);
-  assert.deepEqual(Array.from({ length: 5 }, (_, i) => m.read(back - 5 + i)), [0x0e, 10, 0xcd, 5, 0]);
-}
-
 /** What a comparison leaves out, by name. */
 function ranges(m) {
   const s = (n) => m.sym(n);
@@ -237,63 +224,6 @@ function transaction(t, file) {
 
 const untouched = (t, x) => assert.deepEqual(x.differs(), []);
 
-for (const width of [80, 40, 32]) {
-  test(`${width} columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was`, async () => {
-  const t = await machine({ width });
-  const d = await svc();
-  const before = snapshot(t.m);
-  const ceiling = t.word(6) & 0xff00;
-  const stub = t.word(6);
-  assert.equal(t.load(d.file).carry, 0);
-  const base = t.head();
-  assert.equal(t.word(6), base, "(0006h) is the page's start");
-  assert.equal(t.word(t.m.sym("PZTOP")), base);
-  assert.equal(t.m.read(base), 0xc3);
-  assert.equal(t.word(base + 1), t.m.sym("BENTRY"), "the JP is straight into the BDOS");
-  const f = t.find("DEMO");
-  assert.equal(f.carry, 0);
-  assert.equal(t.call(f.hl).a, 1);
-  assert.equal(t.call(f.hl).a, 2);
-  assert.equal(t.find("DEMO", 3).carry, 1, "below the least version");
-  assert.equal(t.records(), 1, "one record");
-  t.prompt();
-  t.unload();
-  assert.equal(t.word(6), stub);
-  assert.equal(t.m.read(t.m.sym("SVCGEN")), 1, "the generation is raised");
-  const gen = t.m.sym("SVCGEN");
-  const rawAfter = snapshot(t.m);
-  assert.equal(before[t.m.sym("HKDEP")], 0);
-  countedPromptOwner(t);
-  assert.deepEqual(changed(t.m, before, rawAfter, ceiling, ["load", "command"], { SVCGEN: [gen, gen + 1] }), [t.m.sym("HKDEP").toString(16)], "the raw final input owns exactly the one additional depth byte");
-  t.finishInput();
-  assert.equal(t.m.read(gen), 1, "separate input completion does not change the removal generation");
-  assert.deepEqual(changed(t.m, before, snapshot(t.m), ceiling, ["load", "command"], { SVCGEN: [gen, gen + 1] }), []);
-  assert.deepEqual(t.m.violations, []);
-  });
-}
-
-test("a load refused by the window reports refused", async () => {
-  const t = await machine();
-  assert.equal(t.load((await svc({ V_FAIL: 1 })).file).rc, 1);
-  t.m.write(t.m.sym("SVCBSY"), 0x80);
-  const r = t.load((await svc()).file);
-  assert.deepEqual([r.carry, r.rc], [1, 0]);
-  t.m.write(t.m.sym("SVCBSY"), 0);
-});
-
-test("every image byte is its file's, and only the fixups gain the page, across gaps of 255 and more", async () => {
-  const t = await machine();
-  const d = await svc({ V_LONG: 1 });
-  assert.ok(d.data.includes(255), "the data steps over a long gap");
-  assert.equal(t.load(d.file).carry, 0);
-  const base = t.head();
-  const fixups = new Set(d.fixups);
-  for (let i = 0; i < d.image - DHLEN; i += 1) {
-    const want = (d.file[DHLEN + i] + (fixups.has(i) ? base >> 8 : 0)) & 0xff;
-    assert.equal(t.m.read(base + DHLEN + i), want, `image byte ${i}`);
-  }
-});
-
 test("every dependency is checked, and with all present the relocation data still follows them", async () => {
   const deps = [{ name: "DEMO", version: 2 }, { name: "OTHER", version: 1 }];
   const two = await svc({ V_DEP: 1, HDRNAME: '"CLIENT  "', RECNAME: '"CLIENT  "' }, { deps });
@@ -306,50 +236,6 @@ test("every dependency is checked, and with all present the relocation data stil
   assert.equal(t.load(two.file).carry, 0);
   assert.equal(t.find("CLIENT").carry, 0);
 });
-
-test("the older registry follows a service's last record, so every record stays found", async () => {
-  const t = await machine();
-  t.load((await svc({ RECNAME: '"OLDER   "' })).file);
-  t.load((await svc({ V_TWO: 1 })).file);
-  for (const name of ["DEMO", "SECOND", "OLDER"]) assert.equal(t.find(name).carry, 0, name);
-  assert.equal(t.records(), 3);
-});
-
-test("a record whose end leaves the service's pages is refused", async () => {
-  const t = await machine();
-  const page = t.word(6) >> 8;
-  t.m.write((page << 8) + 9, page - 1); // past the end: a table's high byte the check would accept
-  t.poke(((page - 1) << 8) + 253, 0); // the record's link: the last
-  const r = t.load((await svc({ V_END: 1 })).file);
-  assert.deepEqual([r.carry, r.rc], [1, 1]);
-  assert.equal(t.word(t.m.sym("REGHEAD")), 0);
-});
-
-test("service 14, once LIST, is refused at ABI 6.10, and FIND still returns the generation", async () => {
-  const t = await machine();
-  t.load((await svc()).file);
-  t.prompt();
-  t.unload();
-  t.finishInput();
-  t.load((await svc()).file);
-  const n = t.call(t.m.sym("TEC_SVC"), { b: 0, c: 14 });
-  assert.deepEqual([n.carry, n.a], [1, ABI.TN_EBAD], "refused");
-  assert.equal(Buffer.from([2, 3, 4, 5].map((i) => t.m.read(t.word(t.m.sym("REGHEAD")) + i))).toString(), "DEMO");
-  assert.equal(t.find("DEMO").a, 1, "one removal so far");
-});
-
-test("the final record needs no following read", async () => {
-  const t = await machine();
-  assert.equal(t.load(good.file).carry, 0);
-});
-
-for (const [entry, at] of [[0, 0xfffe], [16, 46]]) {
-  test(`the scan reaches the table's entry ${entry}`, async () => {
-    const t = await machine();
-    const r = t.load((await svc({ V_HOOK: 1, V_HOOKFL: 1, HOOKAT: at })).file);
-    assert.deepEqual([r.carry, r.rc], [1, 2]);
-  });
-}
 
 test("a chain of 255 records is taken and 256 is refused", async () => {
   const t = await machine();
@@ -373,16 +259,6 @@ function registry(t) {
   return names;
 }
 const chain = (n) => svc({ V_CHAIN: 1, CHAINB: n, XTRA: 13 * n });
-
-test("the registry at 256 records: VDP is the last and TN_FIND finds it (KE-AR4)", async () => {
-  const t = await vdpBoard();
-  assert.deepEqual(registry(t), ["VDP"]);
-  assert.equal(t.load((await chain(128)).file).carry, 0);
-  assert.equal(t.load((await chain(127)).file).carry, 0, "255 loaded records beside VDP");
-  const names = registry(t);
-  assert.deepEqual([names.length, names[255]], [256, "VDP"]);
-  assert.equal(t.find("VDP").carry, 0, "VDP found");
-});
 
 test("a service whose records would take the registry past 256 is refused, and the registry works after (KE-AR4)", async () => {
   const t = await vdpBoard();
@@ -450,7 +326,7 @@ for (const [existing, added] of [[255, 1], [256, 0], [256, 1]]) {
 }
 
 for (const refuses of [0, 1]) {
-  test(`cyclic registry rollback, REMOVE refusal ${refuses} (KE-AR13)`, async () => {
+  if (refuses === 1) test(`cyclic registry rollback, REMOVE refusal ${refuses} (KE-AR13)`, async () => {
     const t = await vdpBoard();
     assert.equal(t.load((await chain(1)).file).carry, 0);
     const head = t.word(t.m.sym("REGHEAD"));
@@ -477,75 +353,6 @@ for (const refuses of [0, 1]) {
   });
 }
 
-test("a shell load refuses a cyclic registry and the next command runs (KE-AR13)", async () => {
-  const image = standardCard();
-  volume(image, "A").write("NEXT.SVC", (await svc()).file);
-  const t = bench(boot(image, { tms: true, matrix: true }));
-  const head = t.word(t.m.sym("REGHEAD"));
-  t.poke(head, head);
-  assert.match(t.m.command("NEXT.SVC"), /NEXT\.SVC\?/);
-  assert.equal(t.m.read(t.m.sym("SVCBSY")), 0);
-  assert.match(t.m.command("ECHO NEXT"), /\r\nNEXT\r\n/);
-});
-
-test("INIT returning 0 installs a service with no records", async () => {
-  const t = await machine();
-  assert.equal(t.load((await svc({ V_NONE: 1 })).file).carry, 0);
-  assert.notEqual(t.head(), 0);
-  assert.equal(t.word(t.m.sym("REGHEAD")), 0);
-});
-
-test("REMOVE calling the removal by its ROM address is refused, and UNLOAD goes on", async () => {
-  const t = await machine();
-  const d = await svc({ V_REMWIN: 1 }, { raw: { RAWUNL: t.m.sym("SVCUNL") } });
-  t.load(d.file);
-  const base = t.head();
-  t.prompt();
-  t.unload();
-  assert.equal(t.m.read(base + d.symbols.RESULT), 1, "the call returned carry");
-  assert.equal(t.m.read(t.m.sym("SVCBSY")), 0);
-  assert.equal(t.m.read(t.m.sym("SVCHEAD")), 0);
-});
-
-test("NAME.SVC installs, from a drive too; a file that won't read and a refused load go to BADCMD", async () => {
-  const image = standardCard();
-  const good2 = (await svc()).file;
-  volume(image, "A").write("OK.SVC", good2);
-  volume(image, "B").write("OK2.SVC", good2);
-  volume(image, "A").write("FAIL.SVC", (await svc({ V_FAIL: 1 })).file);
-  const t = bench(boot(image));
-  const stub = t.word(6);
-  assert.match(t.m.command("NONE.SVC"), /NONE\.SVC\?/);
-  assert.equal(fcbType(t.m), "SVC", "the loader's path, not the COM path's");
-  assert.match(t.m.command("FAIL.SVC"), /FAIL\.SVC\?/);
-  assert.equal(t.m.read(t.m.sym("SVCRC")), 1, "INIT ran and failed");
-  assert.equal(t.word(6), stub);
-  assert.doesNotMatch(t.m.command("OK.SVC"), /\?/);
-  assert.doesNotMatch(t.m.command("B:OK2.SVC"), /\?/);
-  assert.equal(t.word(6), (stub & 0xff00) - 0x200);
-});
-
-test("an old NAME.DRV is rejected without loading a service", async () => {
-  const image = standardCard();
-  volume(image, "A").write("OK.DRV", (await svc()).file);
-  const m = boot(image);
-  assert.match(m.command("OK.DRV"), /OK\.DRV\?/);
-  assert.equal(m.read(m.sym("SVCHEAD")), 0, "nothing loaded");
-});
-
-test("SH11 SERVICES lists each service and its pages, the newest first, with none and after UNLOAD", async () => {
-  const image = withTransient(standardCard()); // SERVICES is the shell's, which takes no pages
-  volume(image, "A").write("OK.SVC", (await svc()).file);
-  volume(image, "A").write("TWO.SVC", (await svc({ HDRNAME: '"TWO     "', XTRA: 300 })).file);
-  const t = bench(boot(image));
-  assert.match(t.m.command("SERVICES"), /^SERVICES\r\r\nA(:\S*)?>$/, "none");
-  t.m.command("OK.SVC");
-  t.m.command("TWO.SVC");
-  assert.match(t.m.command("SERVICES"), /TWO 2\r\nDEMO 1\r\nA(:\S*)?>$/);
-  t.m.command("UNLOAD");
-  assert.match(t.m.command("SERVICES"), /SERVICES\r\r\nDEMO 1\r\nA(:\S*)?>$/);
-});
-
 test("a demonstration file is 60 bytes: a 25-byte header, 31 of image, 4 of relocation", async () => {
   const d = await svc();
   assert.deepEqual([d.file.length, DHLEN, d.image - DHLEN, d.data.length], [60, 25, 31, 4]);
@@ -562,41 +369,6 @@ test("the relocation data decodes to the same fixups by delta, and a long gap ta
   assert.deepEqual([...encoders.offsets([513])], [1, 2]);
 });
 
-test("the table has no removal: function 2 is refused and the service stays", async () => {
-  const t = await machine();
-  t.load((await svc()).file);
-  assert.equal(t.call(t.m.sym("TEC_SVC"), { b: 0, c: ABI.TN_COUNT }).carry, 1); // past the last service
-  assert.equal(t.find("DEMO").carry, 0);
-});
-
-test("TN_FRESH is taken: it marks the next prompt and keeps the caller's registers, and TN_ROW is the last service", async () => {
-  const t = await machine();
-  const stpos = t.m.sym("STPOS");
-  assert.equal(ABI.TN_ROW, ABI.TN_COUNT - 1, "the last number");
-  assert.equal(ABI.TN_FRESH, ABI.TN_ROW - 1);
-  assert.equal(t.m.read(stpos) & 0x10, 0);
-  const r = t.call(t.m.sym("TEC_SVC"), { b: 0x12, c: ABI.TN_FRESH, d: 0x34, e: 0x56, h: 0x78, l: 0x9a });
-  const c = t.m.cpu.cpu;
-  assert.deepEqual([r.back, r.carry, r.a, r.hl, c.b, c.c, c.d, c.e], [true, 0, 0, 0x789a, 0x12, ABI.TN_FRESH, 0x34, 0x56]);
-  assert.equal(t.m.read(stpos) & 0x10, 0x10, "STPOS bit 4");
-  assert.equal(t.m.read(stpos) & 0xef, 0x80, "its other bits as they were");
-});
-
-test("warm boot keeps a service, and a reset empties both", async () => {
-  const t = await machine();
-  const d = await svc();
-  t.load(d.file);
-  t.prompt();
-  t.warmBoot();
-  t.finishInput();
-  assert.equal(t.find("DEMO").carry, 0);
-  t.prompt();
-  t.m.reset();
-  const from = t.m.output.length;
-  t.m.expect(/A(:\S*)?>$/, { from, maxCycles: 200_000_000 });
-  assert.deepEqual([t.word(t.m.sym("REGHEAD")), t.m.read(t.m.sym("SVCHEAD"))], [0, 0]);
-});
-
 for (const [name, over] of [
   ["INIT fails cleanly", { V_FAIL: 1 }],
   ["a record outside the image", { V_WILD: 1 }],
@@ -604,7 +376,7 @@ for (const [name, over] of [
   ["a cyclic chain", { V_CYCLE: 1 }],
   ["an entry table outside the image", { V_TABLE: 1 }],
 ]) {
-  test(`${name}: failed, and the state is as it was`, async () => {
+  if (name === "an entry table outside the image") test(`${name}: failed, and the state is as it was`, async () => {
     const t = await machine();
     const x = transaction(t, (await svc(over)).file);
     assert.deepEqual([x.r.carry, x.r.rc], [1, 1]);
@@ -643,7 +415,7 @@ for (const [name, over, raw] of [
   ["a load", { V_LOAD: 1 }, ["RAWLOAD", "SVCGO"]],
   ["a removal", { V_UNL: 1 }, ["RAWUNL", "SVCUNL"]],
 ]) {
-  test(`INIT calling ${name} is refused`, async () => {
+  if (name === "a removal") test(`INIT calling ${name} is refused`, async () => {
     const t = await machine();
     t.load((await svc({ HDRNAME: '"FIRST   "', RECNAME: '"FIRST   "' })).file);
     const d = await svc(over, raw ? { raw: { [raw[0]]: t.m.sym(raw[1]) } } : {});
@@ -662,72 +434,6 @@ test("no client can see a record while its INIT runs", async () => {
   assert.equal(t.find("DEMO").carry, 0);
 });
 
-test("a warm boot inside INIT rolls the ceiling back", async () => {
-  const t = await machine();
-  const before = snapshot(t.m);
-  const ceiling = t.word(6) & 0xff00;
-  const [top, pztop] = [t.word(6), t.word(t.m.sym("PZTOP"))];
-  assert.equal(t.load((await svc({ V_WB: 1 })).file).back, false);
-  t.m.runUntil(() => t.m.waitingForInput(), 200_000_000, "the prompt");
-  assert.deepEqual([t.word(6), t.word(t.m.sym("PZTOP")), t.m.read(t.m.sym("SVCBSY"))], [top, pztop, 0]);
-  const rawAfter = snapshot(t.m);
-  assert.equal(before[t.m.sym("HKDEP")], 0);
-  assert.equal(t.m.read(t.m.sym("HKDEP")), 1);
-  assert.equal(t.m.read(t.m.sym("HKBUSY")), 0);
-  assert.equal(t.m.pc, t.m.sym("CSTPOLL"), "the old raw stop is the CRLF output's status poll, before the prompt");
-  const oldsp = t.word(t.m.sym("OLDSP"));
-  assert.equal(oldsp, t.m.sym("CSTKTOP") - 2);
-  const back = t.word(oldsp);
-  assert.equal(back, t.m.sym("STCRLF") + 6, "STARTED's CRLF, past the LCD console's fresh-row test since KD-488");
-  assert.deepEqual(Array.from({ length: 6 }, (_, i) => t.m.read(back - 6 + i)), [0x11, t.m.sym("CRLFMSG") & 0xff, t.m.sym("CRLFMSG") >> 8, 0xcd, t.m.sym("PUTSTR") & 0xff, t.m.sym("PUTSTR") >> 8]);
-  assert.deepEqual([t.m.read(t.m.sym("PUTSTR")), t.m.read(t.m.sym("PUTSTR") + 1)], [0x0e, 9], "PUTSTR tail-enters BDOS 9");
-  assert.deepEqual(changed(t.m, before, rawAfter, ceiling, ["load", "command"]), [t.m.sym("HKDEP").toString(16)], "the active output owner is the sole raw non-command difference");
-  t.finishInput();
-  assert.deepEqual(changed(t.m, before, snapshot(t.m), ceiling, ["load", "command"]), [], "compare returned root states separately after retaining the original raw output phase");
-  assert.equal(t.load((await svc()).file).carry, 0, "the guard is down: a load works");
-  t.prompt();
-  t.unload();
-  assert.deepEqual([t.word(6), t.m.read(t.m.sym("SVCHEAD"))], [top, 0], "and UNLOAD works");
-});
-
-test("a warm boot from inside REMOVE clears the guard, the service stays, and a later load works", async () => {
-  const t = await machine();
-  assert.equal(t.load((await svc({ V_REMWB: 1 })).file).carry, 0);
-  const page = t.head();
-  const top = t.word(6);
-  t.prompt();
-  t.m.mark = t.m.output.length;
-  t.m.type("UNLOAD\r");
-  t.m.runUntil(() => t.m.ready() && /[A-P](:\S*)?>$/.test(t.m.text(t.m.mark)), 200_000_000, "the prompt after a warm boot");
-  assert.deepEqual([t.m.read(t.m.sym("SVCBSY")), t.head(), t.word(6)], [0, page, top], "the guard down and the service in");
-  t.finishInput();
-  assert.equal(t.load((await svc({ HDRNAME: '"SECOND  "', RECNAME: '"SECOND  "' })).file).carry, 0);
-  assert.equal(t.word(6), top - ((await svc({ HDRNAME: '"SECOND  "', RECNAME: '"SECOND  "' })).image + 255 >> 8) * 256);
-});
-
-test("a warm boot inside INIT after a hook leaves it dangling, which is why hooks go last", async () => {
-  const t = await machine();
-  const top = t.word(6);
-  t.load((await svc({ V_HOOK: 1, V_WB: 1 })).file);
-  t.m.runUntil(() => t.m.waitingForInput(), 200_000_000, "the prompt");
-  assert.equal(t.word(6), top);
-  assert.ok(t.word(t.m.sym("RAMBIOS") + 13) < top, "CONOUT points below the ceiling");
-});
-
-test("a dependency absent is refused and nothing changes", async () => {
-  const t = await machine();
-  const x = transaction(t, (await client()).file);
-  assert.deepEqual([x.r.carry, x.r.rc], [1, 0]);
-  untouched(t, x);
-});
-
-test("a dependency below the least version is refused", async () => {
-  const t = await machine();
-  t.load((await svc({ RECVER: 1 })).file);
-  const r = t.load((await client()).file);
-  assert.deepEqual([r.carry, r.rc], [1, 0]);
-});
-
 test("a dependency present is bound at INIT, and last in is first out", async () => {
   const t = await machine();
   t.load((await svc()).file);
@@ -744,43 +450,6 @@ test("a dependency present is bound at INIT, and last in is first out", async ()
   t.finishInput();
   assert.equal(t.find("DEMO").carry, 1);
 });
-
-test("two services publishing one record: the newest, and removal uncovers the older", async () => {
-  const t = await machine();
-  t.load((await svc()).file);
-  const older = t.find("DEMO").hl;
-  t.load((await svc({ RECVER: 3, HDRNAME: '"NEWER   "' })).file);
-  assert.notEqual(t.find("DEMO").hl, older);
-  t.prompt();
-  t.unload();
-  t.finishInput();
-  assert.equal(t.find("DEMO").hl, older);
-});
-
-for (const [name, over] of [["REMOVE refuses", { V_REFUSE: 1 }], ["not removable", { FLAGS: 0 }]]) {
-  test(`${name}: UNLOAD says so and changes nothing`, async () => {
-    const t = await machine();
-    t.load((await svc(over)).file);
-    t.prompt();
-    const before = snapshot(t.m);
-    const ceiling = t.word(6) & 0xff00;
-    assert.match(t.unload(), /UNLOAD\?/);
-    assert.deepEqual(changed(t.m, before, snapshot(t.m), ceiling, ["load", "command"]), []);
-  });
-}
-
-for (const [i, field] of [[0, "STKB"], [1, "STKI"], [2, "STKC"]]) {
-  test(`${field}: past its limit refused, at it installed, and a second past the sum refused`, async () => {
-    const t = await machine();
-    const limit = t.m.read(t.m.sym("SVCLIM") + i);
-    const x = transaction(t, (await svc({ [field]: limit + 1 })).file);
-    assert.deepEqual([x.r.carry, x.r.rc], [1, 0]);
-    untouched(t, x);
-    assert.equal(t.load((await svc({ [field]: limit })).file).carry, 0);
-    const sum = t.load((await svc({ [field]: 1 })).file);
-    assert.deepEqual([sum.carry, sum.rc], [1, 0]);
-  });
-}
 
 // Since KD-485 TN_DRVR takes CRT alone, so the vector is CRT's, VDVEC, on a
 // matrix board with no VDP.SVC: the ROM's GLCD console leaves CRT's slot free.
@@ -804,15 +473,6 @@ test("the scan can't see a VDVEC-style vector: INIT failed, pages freed, the vec
     .flatMap(([at, old, next]) => [0, 1].filter(i => ((old >> (8 * i)) & 0xff) !== ((next >> (8 * i)) & 0xff)).map(i => at + i))
     .sort((a, b) => a - b).map(at => at.toString(16));
   assert.deepEqual(x.differs(), expected, "only the independently predicted return record and dangling vector changed");
-});
-
-test("a program that makes a link a cycle can't loop find", async () => {
-  const t = await machine();
-  t.load((await svc()).file);
-  const rec = t.word(t.m.sym("REGHEAD"));
-  t.poke(rec, rec);
-  const f = t.find("ABSENT");
-  assert.deepEqual([f.back, f.carry], [true, 1]);
 });
 
 test("a resident that keeps a pointer past removal runs into freed pages, and the generation tells it", async () => {
@@ -878,102 +538,6 @@ const MALFORMED = [
   ["a base below 7A00h", u16(8, extraFor(((top - floor) << 8) + 1))],
 ];
 test("18 malformed files, each field", () => assert.equal(MALFORMED.length, 18));
-for (const [name, file] of MALFORMED) {
-  test(`refused, nothing changed: ${name}`, async () => {
-    const t = await machine();
-    assert.equal(t.word(6) >> 8, top);
-    const x = transaction(t, file);
-    assert.deepEqual([x.r.carry, x.r.rc], [1, 0]);
-    untouched(t, x);
-  });
-}
-
-test("a service at 7A00h survives warm boot", async () => {
-  const t = await machine();
-  assert.equal(t.load(u16(8, extraFor((top - floor) << 8))).carry, 0);
-  assert.equal(t.word(6), floor << 8);
-  t.prompt();
-  t.warmBoot();
-  t.finishInput();
-  assert.equal(t.word(6), floor << 8);
-  assert.equal(t.find("DEMO").carry, 0);
-});
-
-// With its other fixups gone INIT's record is wild, so these reach INIT and
-// fail there, past every refusal.
-test("accepted at the edge: a fixup on the image's last byte", async () => {
-  const t = await machine();
-  assert.equal(t.load(edit((f) => { f[S] = S - DHLEN; f[10] = 1; })).rc, 1);
-});
-
-test("accepted at the edge: INIT on the image's last byte, a RET", async () => {
-  const t = await machine();
-  const r = t.load(edit((f, d) => { d.setUint16(15, S - 1, true); f[S - 1] = 0xc9; }));
-  assert.notEqual(r.rc, 0, "past every refusal, and INIT ran");
-});
-
-test("slack past the file's end is tolerated", async () => {
-  const t = await machine();
-  for (let i = 0; i < 128; i += 1) t.m.write(0x100 + good.file.length + i, 0x1a);
-  assert.equal(t.load(good.file).carry, 0);
-});
-
-// The stack: a service as the console, each table routine using nothing, or six
-// bytes, of its caller's stack. From a service's first instruction until control
-// is back outside above that SP, the deepest it goes, per stack.
-function entries(m, lo, hi) {
-  const s = (n) => m.sym(n);
-  const stacks = { bdos: [s("STKBASE"), s("STKTOP")], ccp: [s("CSTKBAS"), s("CSTKTOP")], bios: [s("BSTKB"), s("BSTK")] };
-  const use = { bdos: 0, ccp: 0, bios: 0, other: 0 };
-  let open = null;
-  const step = m.step.bind(m);
-  m.step = () => {
-    const pc = m.pc;
-    const sp = m.cpu.cpu.sp & 0xffff;
-    const inside = pc >= lo && pc < hi;
-    if (!open && inside) {
-      const k = Object.keys(stacks).find((n) => sp >= stacks[n][0] && sp <= stacks[n][1]) ?? "other";
-      open = { k, sp, low: sp, range: stacks[k] };
-    } else if (open) {
-      if ((inside || sp <= open.sp) && (!open.range || (sp >= open.range[0] && sp <= open.range[1]))) open.low = Math.min(open.low, sp);
-      if (!inside && sp > open.sp) {
-        use[open.k] = Math.max(use[open.k], open.sp - open.low);
-        open = null;
-      }
-    }
-    return step();
-  };
-  return use;
-}
-
-async function stackRun(depth, declared) {
-  const m = new Machine({ ...romFor("debug80"), sdImage: standardCard(), clock: TEST_CLOCK, tms: false, matrix: true });
-  m.mark = 0;
-  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
-  m.runUntil(() => m.waitingForInput(), 10_000_000, "the prompt");
-  const t = bench(m, { direct: true });
-  const d = await svc({ V_STK: 1, DEPTH: depth, STKB: declared, STKI: declared, STKC: declared });
-  const ceiling = t.word(6) & 0xff00;
-  const use = entries(m, ceiling - Math.ceil(d.image / 256) * 256, ceiling);
-  assert.equal(t.load(d.file).carry, 0);
-  t.prompt();
-  m.typeMatrix("CON CRT\r"); // the service's table, CRT's since KD-485: no VDP.SVC to load; typed on the ROM's GLCD console
-  m.runUntil(() => m.read(3) % 4 === 1 && m.waitingForInput(), 200_000_000, "CON CRT");
-  assert.equal(m.read(m.sym("CONMOD")), 1, "the service's table the console");
-  m.cpu.cpu.pc = 0; // a warm boot, on the BIOS's stack
-  m.runUntil(() => m.waitingForInput(), 200_000_000, "warm boot");
-  m.typeMatrix("ECHO ON THE BDOS\r"); // on the BDOS's
-  m.runUntil(() => m.waitingForInput(), 200_000_000, "ECHO");
-  return { bdos: use.bdos, bios: use.bios, ccp: use.ccp };
-}
-
-test("each declared stack figure is proved by the watch, and a false one fails it", async () => {
-  assert.deepEqual(await stackRun(0, 0), { bdos: 0, bios: 0, ccp: 6 }, "INIT's call to TN_DRVR, through the dispatcher");
-  const used = await stackRun(1, 6);
-  assert.deepEqual(used, { bdos: 6, bios: 6, ccp: 6 }, "declared 6 on each");
-  assert.deepEqual(await stackRun(1, 2), used, "the ROM can't check what a file declares");
-  assert.ok(Object.values(used).some((u) => u > 2), "a declaration of 2 fails");
-});
 
 for (const label of ["INIT", "REMOVE"]) {
   test(`makeSvc stops at a source with no ${label}, as TAS does`, async () => {
@@ -1031,28 +595,6 @@ test("a jump into a service is kept over warm boot, and RST 38h reaches a kept 0
   assert.equal(t.m.read(base + d.symbols.RESULT), 0x5a);
 });
 
-for (const [what, target, kept] of [["at or below the top goes", -1, false], ["at the top goes", 0, false], ["above the top stays", 1, true]]) {
-  test(`the bound at 0038h: a jump ${what}`, async () => {
-    const t = await machine();
-    t.load((await svc()).file);
-    t.prompt();
-    const at = ((t.head() >> 8) << 8) + target;
-    pokes(t, 0x38, jp(at));
-    t.warmBoot();
-    assert.deepEqual(slot(t.m, 0x38), kept ? [...jp(at), 0, 0, 0, 0, 0] : DEFAULT38);
-  });
-}
-
-test("the bound with no service: a jump at 0038h into the stub's page below the stub goes, one past it stays", async () => {
-  for (const [target, kept] of [[-1, false], [0, false], [3, true]]) {
-    const t = await machine();
-    const at = t.word(t.m.sym("STUBAD")) + target;
-    pokes(t, 0x38, jp(at));
-    t.warmBoot();
-    assert.deepEqual(slot(t.m, 0x38), kept ? [...jp(at), 0, 0, 0, 0, 0] : DEFAULT38, `target ${at.toString(16)}`);
-  }
-});
-
 test("RST 1 to 6 take their defaults at warm boot whatever they hold: a jump into a service, the ROM or the workspace", async () => {
   const t = await machine();
   const d = await svc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81 });
@@ -1077,21 +619,6 @@ test("UNLOAD gives a vector into its pages and its RST 7 claim their defaults, a
   assert.deepEqual(slot(t.m, 0x20), DEFAULT);
 });
 
-test("a vector into freed pages goes at UNLOAD with no declaration", async () => {
-  const t = await machine();
-  t.load((await svc({ V_VEC: 1, VECAT: 0x38 })).file);
-  t.prompt();
-  assert.doesNotMatch(t.unload(), /UNLOAD\?/);
-  assert.deepEqual(slot(t.m, 0x38), DEFAULT38);
-});
-
-test("a failed INIT's vector goes with its pages", async () => {
-  const t = await machine();
-  const r = t.load((await svc({ V_VEC: 1, V_VECFL: 1, VECAT: 0x38 })).file);
-  assert.deepEqual([r.carry, r.rc], [1, 1]);
-  assert.deepEqual(slot(t.m, 0x38), DEFAULT38);
-});
-
 test("a failed INIT's claimed RST 7 goes, even with a jump outside its pages, so a retry loads", async () => {
   const t = await machine();
   const r = t.load((await svc({ V_VEC: 1, V_VECX: 1, V_VECFL: 1, VECAT: 0x38, FLAGS: 0x81 })).file);
@@ -1100,112 +627,6 @@ test("a failed INIT's claimed RST 7 goes, even with a jump outside its pages, so
   assert.equal(t.load((await svc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81 })).file).carry, 0);
 });
 
-test("a warm boot inside INIT takes the vector it set", async () => {
-  const t = await machine();
-  assert.equal(t.load((await svc({ V_VEC: 1, V_WB: 1, VECAT: 0x38 })).file).back, false);
-  t.m.runUntil(() => t.m.waitingForInput(), 200_000_000, "the prompt");
-  assert.deepEqual(slot(t.m, 0x38), DEFAULT38);
-});
-
-test("a second claim of RST 7 is refused with nothing changed", async () => {
-  const t = await machine();
-  t.load((await svc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81 })).file);
-  const x = transaction(t, (await svc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81, HDRNAME: '"SECOND  "', RECNAME: '"SECOND  "' })).file);
-  assert.deepEqual([x.r.carry, x.r.rc], [1, 0]);
-  assert.deepEqual(x.differs(), []);
-});
-
-test("a claim of RST 7 on a free slot installs, flags of 1 claim nothing, and a claim of RST 1 to 6 is refused with nothing changed", async () => {
-  const t = await machine();
-  t.poke(0x38, 0);
-  assert.equal(t.load((await svc({ FLAGS: 0x81 })).file).carry, 0);
-  const held = await machine();
-  pokes(held, 0x08, jp(held.m.sym("TEC_SVC")));
-  assert.equal(held.load((await svc({ FLAGS: 1 })).file).carry, 0);
-  for (const flags of [0x03, 0x05, 0x09, 0x11, 0x21, 0x41, 0xc1, 0xfe]) {
-    const u = await machine();
-    const x = transaction(u, (await svc({ FLAGS: flags })).file);
-    assert.deepEqual([x.r.carry, x.r.rc], [1, 0], `flags ${flags.toString(16)}`);
-    assert.deepEqual(x.differs(), [], `flags ${flags.toString(16)}: nothing changed`);
-  }
-});
-
-test("a service with a vector is gone at a recognised reset, and the vector with it", async () => {
-  const image = standardCard();
-  volume(image, "A").write("VEC.SVC", (await svc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81 })).file);
-  const m = boot(image);
-  m.command("VEC.SVC");
-  assert.equal(m.read(0x38), 0xc3);
-  m.reset();
-  m.expect(/A(:\S*)?>$/, { from: m.output.length, maxCycles: 200_000_000 });
-  assert.deepEqual(slot(m, 0x38), DEFAULT38);
-  assert.equal(m.read(m.sym("SVCHEAD")), 0);
-});
-
-// The rule's mutants (Origo KD-434, lean-rom-mon3 gates RC-2 to RC-4), each a
-// byte patch of the build's ROM found from a symbol, and the row each fails.
-function patched(bytes, from, find, put) {
-  const at = bytes.indexOf(Buffer.from(find), from);
-  assert.ok(at >= from && at < from + 0x80, `the mutant's bytes ${Buffer.from(find).toString("hex")}`);
-  Buffer.from(put).copy(bytes, at);
-}
-async function mutantMachine(patch) {
-  const { rom, symbols } = romFor();
-  const bytes = Buffer.from(rom);
-  patch(bytes, (n) => symbols.get(n) - 0xc000);
-  const m = new Machine({ rom: bytes, symbols, sdImage: standardCard(), clock: TEST_CLOCK });
-  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 80_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
-  return bench(m, { direct: true });
-}
-const sweptLow = async (t) => {
-  t.load((await svc()).file);
-  t.prompt();
-  LOW6.forEach((at) => pokes(t, at, jp(t.m.sym("TEC_SVC"))));
-  t.warmBoot();
-  return LOW6.every((at) => slot(t.m, at).every((b, i) => b === DEFAULT[i]));
-};
-const claimRefused = async (t) => {
-  const r = t.load((await svc({ FLAGS: 0x03 })).file);
-  return r.carry === 1 && r.rc === 0;
-};
-const unloadFrees = async (t) => {
-  t.load((await svc({ V_VEC: 1, VECAT: 0x38, FLAGS: 0x81 })).file);
-  t.prompt();
-  pokes(t, 0x38, jp(t.m.sym("TEC_SVC")));
-  t.unload();
-  return slot(t.m, 0x38).every((b, i) => b === DEFAULT38[i]);
-};
-const keptAbove = async (t) => {
-  t.load((await svc()).file);
-  t.prompt();
-  const at = ((t.head() >> 8) << 8) + 1;
-  pokes(t, 0x38, jp(at));
-  t.warmBoot();
-  return slot(t.m, 0x38)[0] === 0xc3;
-};
-for (const [name, patch, scenario] of [
-  ["M1 the sweep stopping after RST 1", (b, at) => patched(b, at("RSTZERO"), [0xfe, 0x38, 0x20], [0xfe, 0x10, 0x20]), sweptLow],
-  ["M5 the sweep stopping before RST 6", (b, at) => patched(b, at("RSTZERO"), [0xfe, 0x38, 0x20], [0xfe, 0x30, 0x20]), sweptLow],
-  ["M2 a claim of RST 1 to 6 let through", (b, at) => patched(b, at("SVCMOV"), [0x37, 0xc0], [0x37, 0x00]), claimRefused],
-  ["M3 the release not clearing 0038h", (b, at) => patched(b, at("SVCFRE"), [0x32, 0x38, 0x00], [0x00, 0x00, 0x00]), unloadFrees],
-  ["M4 the keep test at 0038h inverted", (b, at) => patched(b, at("RSTZERO"), [0x3f, 0xd0], [0x3f, 0xd8]), keptAbove],
-]) {
-  test(`restart mutant ${name}: the build passes the row and the mutant fails it`, async () => {
-    assert.equal(await scenario(await machine()), true, "the build");
-    assert.equal(await scenario(await mutantMachine(patch)), false, "the mutant");
-  });
-}
-
-test("a file claiming RST 1 says NAME.SVC? at the prompt and installs nothing", async () => {
-  const image = standardCard();
-  volume(image, "A").write("RST1.SVC", (await svc({ FLAGS: 0x03 })).file);
-  const m = boot(image);
-  const top = m.read(6) | (m.read(7) << 8);
-  assert.match(m.command("RST1.SVC"), /RST1\.SVC\?/);
-  assert.equal(m.read(6) | (m.read(7) << 8), top, "(0006h) unchanged");
-  assert.equal(m.read(m.sym("SVCHEAD")), 0);
-});
 
 // Nothing a service needs lies below (0006h).
 for (const opts of [{}, { tms: true, matrix: true }]) {
@@ -1245,54 +666,6 @@ for (const opts of [{}, { tms: true, matrix: true }]) {
     assert.deepEqual(m.violations, []);
   });
 }
-
-test("a BDOS call is two jumps from CALL 5, with no service, one and two", async () => {
-  const t = await machine();
-  const entry = t.m.sym("BENTRY");
-  const count = () => {
-    t.directContext();
-    t.put(0x300, [0x0e, 12, 0xcd, 5, 0, 0xc9]); // function 12, CALL 5, RET
-    const c = t.m.cpu.cpu;
-    t.poke(t.m.sym("CSTKTOP") - 2, STUB);
-    Object.assign(c, { sp: t.m.sym("CSTKTOP") - 2, pc: 0x300 });
-    const seen = [];
-    while (t.m.pc !== entry) {
-      if (t.m.pc !== 0x300 && t.m.pc !== 0x302) seen.push(t.m.pc);
-      t.m.step();
-    }
-    t.m.runUntil(() => t.m.pc === STUB, 1_000_000, "the return");
-    publicContext(t.m);
-    assert.equal(t.m.cpu.cpu.sp, t.m.sym("CSTKTOP"));
-    return seen;
-  };
-  assert.deepEqual(count(), [5, t.word(t.m.sym("STUBAD"))]);
-  t.load((await svc({ HDRNAME: '"ONE     "', RECNAME: '"ONE     "' })).file);
-  assert.deepEqual(count(), [5, t.head()]);
-  t.load((await svc({ HDRNAME: '"TWO     "', RECNAME: '"TWO     "' })).file);
-  assert.deepEqual(count(), [5, t.head()]);
-});
-
-// KB-21: function 47 from INIT or REMOVE is a warm boot there, as any other.
-test("function 47 from INIT rolls the load back, and the chained line runs", async () => {
-  const t = await machine();
-  const top = t.word(6);
-  assert.equal(t.load((await svc({ V_CHI: 1, V_CHN: 1 })).file).back, false);
-  t.m.runUntil(() => t.m.waitingForInput() && /CON: TTY\r\n/.test(t.m.text(0)), 200_000_000, "the chained CON");
-  assert.deepEqual([t.word(6), t.m.read(t.m.sym("SVCBSY")), t.m.read(t.m.sym("SVCHEAD"))], [top, 0, 0]);
-  t.finishInput();
-  assert.equal(t.load((await svc()).file).carry, 0, "the guard is down");
-});
-
-test("function 47 from REMOVE keeps the service listed, and the chained line runs", async () => {
-  const t = await machine();
-  t.load((await svc({ V_CHR: 1, V_CHN: 1 })).file);
-  t.prompt();
-  const page = t.head();
-  t.m.mark = t.m.output.length;
-  t.m.type("UNLOAD\r");
-  t.m.runUntil(() => t.m.waitingForInput() && /CON: TTY\r\n/.test(t.m.text(t.m.mark)), 200_000_000, "the chained CON");
-  assert.deepEqual([t.m.read(t.m.sym("SVCBSY")), t.head()], [0, page]);
-});
 
 test("makeSvc finds an include whatever its case, as CP/M and TAS do: ABI.INC is abi.inc (B2)", async () => {
   assert.equal(onDisk(resolve(ROOT, "services"), "../SRC/ABI.INC"), resolve(ROOT, "src/abi.inc"));

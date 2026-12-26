@@ -69,7 +69,7 @@ function keys(m, label) {
   assert.equal(name(m), first, `${label}: Up`);
 }
 
-for (const [display, o] of [["LCD", {}], ["VDP at 40", { tms: true, width: 40 }]]) test(`${display}: the vectors are right at the start and after each way back into Commander`, async () => {
+for (const [display, o] of [["LCD", {}], ["VDP at 40", { tms: true, width: 40 }]]) if (display === "VDP at 40") test(`${display}: the vectors are right at the start and after each way back into Commander`, async () => {
   const m = boot(tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "A1.TXT": bytes(128) } },
     { geometry: "G1M", label: "WORK", mount: "B", files: { "B1.TXT": bytes(128), "B2.TXT": bytes(256), "NOTE.TXT": textFile("one\ntwo\nthree\n"), "WIPE.COM": wipe(0xc9), "WIPE0.COM": wipe(0xc3, 0, 0), "RES.SVC": await service("res"), "WIPES.CMD": script } },

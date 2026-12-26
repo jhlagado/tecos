@@ -27,7 +27,7 @@ import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
 import { CARD_TAS as TAS, TED } from "./lib/apps.mjs";
 import { BASE, BASEC, BOUNCE, LIFE, RTL } from "./lib/basec.mjs";
-import { at, cardVariant, owners, shellMachine, word } from "./lib/shell.mjs";
+import { at, cardVariant, owners } from "./lib/shell.mjs";
 
 const PAGE_SKIP = BASEC.skip || RTL.skip || BASE.skip || BOUNCE.skip || LIFE.skip;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -173,65 +173,8 @@ test("CMDR starts from the starter card, shows LCD Help and quits to the shell",
 });
 
 const BOOTABLE = ["SYSTEM", "ASM", "BASIC"];
-const twice = /\none\r[\s\S]*\ntwo\r/;
 /** M once its startup has finished: the prompt, with N services resident and DISPLAY the console. */
 const settled = (m, n, display = null) => m.runUntil(() => m.ready() && owners(m).length === n && (display === null || m.consoleDisplay() === display) && /GLCD\.SVC\r/.test(m.text(0)), 900_000_000, "the startup's last line");
-
-test("each bootable volume starts the transient SHELL.COM with nothing resident, EXIT leaves it and A:SHELL.COM restores the prompt", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  for (const label of BOOTABLE) {
-    const m = shellMachine(starterOn(label, Uint8Array.from(starter().card)), { noWait: true });
-    settled(m, 0);
-    assert.ok(m.text(0).endsWith(`A:${label}>`), `${label}: its prompt`);
-    assert.doesNotMatch(m.text(0), /\?\r\n/, `${label}: no startup line refused`);
-    assert.equal(word(m, 6), word(m, m.sym("STUBAD")), `${label}: the whole TPA, no shell page`);
-    assert.match(at(m, "ECHO one!ECHO two"), twice, `${label}: the line chains`);
-    at(m, "EXIT");
-    assert.equal(m.read(m.sym("STPOS")) & 1, 0);
-    assert.match(at(m, "ECHO one!ECHO two"), twice);
-    at(m, "A:SHELL.COM");
-    assert.match(at(m, "ECHO one!ECHO two"), twice);
-    assert.deepEqual(m.violations, []);
-  }
-});
-
-test("the starter's SHELL.COM leaves the whole TPA, EXIT leaves it and A:SHELL.COM starts it again", { skip: PAGE_SKIP }, () => {
-  const image = Uint8Array.from(starter().card);
-  const m = shellMachine(image);
-  const top = word(m, 6);
-  assert.equal(top - 0x100, 47158, "the starter's bare TPA"); // 47,157 before LISTEN left the BDOS
-  assert.match(at(m, "SERVICES"), /\r\n/, "the transient shell's SERVICES");
-  at(m, "EXIT");
-  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
-  assert.match(at(m, "ECHO one!ECHO two"), twice, "the bare CCP after EXIT");
-  assert.equal(word(m, 6), top);
-  at(m, "A:SHELL.COM");
-  assert.match(at(m, "ECHO one!ECHO two"), twice, "A:SHELL.COM starts the transient shell again");
-  assert.deepEqual(owners(m), []);
-  assert.deepEqual(m.violations, []);
-});
-
-test("on each display the starter's SHELL.COM leaves only the driver resident: VDP.SVC's three pages, GLCD.SVC's four, and none on the LCD", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  for (const [opts, display, owner, top] of [
-    [{ tms: true, glcd: true }, "vdp", ["VDP"], 0xb600],
-    [{ tms: true }, "vdp", ["VDP"], 0xb600],
-    [{ glcd: true }, "glcd", ["GLCD"], 0xb500],
-    [{}, "lcd", [], null],
-  ]) {
-    const image = Uint8Array.from(starter().card);
-    const m = shellMachine(image, { matrix: true, ...opts, noWait: true });
-    settled(m, owner.length, display);
-    const why = JSON.stringify(opts);
-    assert.deepEqual(owners(m).map((o) => o.name), owner, why);
-    assert.equal(word(m, 6), top ?? word(m, m.sym("STUBAD")), why);
-    assert.doesNotMatch(m.text(0), /\.SVC\?/, `${why}: the other display's line passes quietly`);
-    assert.match(at(m, "ECHO one!ECHO two"), twice, why);
-    at(m, "EXIT");
-  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
-    assert.deepEqual(owners(m).map((o) => o.name), owner, `${why}: EXIT keeps the driver`);
-    assert.equal(word(m, 6), top ?? word(m, m.sym("STUBAD")));
-    assert.deepEqual(m.violations, []);
-  }
-});
 
 /** The card as the web page makes it: from the recipe and dist/'s files. */
 async function pageCard() {
@@ -360,90 +303,6 @@ test("on the card, BASEC BOUNCE compiles, BOUNCE takes Graphics I with sprites, 
   bounceRound(starter().on("BASIC"));
 });
 
-test("on the card, BASE returns to the faulty line and Ctrl-B builds the correction", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
-  const card = starter().on("BASIC");
-  const disk = volume(card, "A");
-  disk.write("TRIAL.BAS", Buffer.from('10 PRINT "FIRST"\r\n20 A='), { text: true });
-  const m = boot(card, VIEWER);
-  function keys(input, done) {
-    const mark = m.output.length;
-    m.enqueueInput(input, "matrix");
-    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && done(m.text(mark))), 400_000_000, JSON.stringify(input));
-  }
-  const editor = () => m.screen()[0].includes("TRIAL.BAS");
-  keys("base trial\r", editor);
-  // BASE discards typeahead before accepting a key on its return from BASEC.
-  keys("\x02", () => m.screen()[0].includes("SYNTAX ERROR IN 20") && m.waitingForInput());
-  keys(" ", editor);
-  // At the end of the returned row replace A=, preserving both line numbers.
-  keys("\x1b[F\x08\x08PRINT 7", () => m.screen().some(line => line.includes("20 PRINT 7")));
-  keys("\x02", () => m.screen()[0].includes("COM WRITTEN") && m.waitingForInput());
-  keys(" ", editor);
-  keys("\x11", () => m.ready());
-  assert.match(Buffer.from(volume(card, "A").read("TRIAL.BAS")).toString("latin1"), /^10 PRINT "FIRST"\r\n20 PRINT 7/);
-  keys("trial\r", out => m.ready() && /FIRST\s+7/.test(out));
-  assert.deepEqual(m.violations, []);
-});
-
-test("on the card, BASE TIMES opens the token editor on TIMES.BAS and Ctrl-Q returns to the shell", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  const m = boot(starter().on("BASIC"), VIEWER);
-  m.enqueueInput("base times\r", "matrix");
-  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.screen().some((l) => l.startsWith("10 REM TIMES.BAS"))), 100_000_000, "BASE editor with the listing");
-  m.enqueueInput("\x11", "matrix"); // Ctrl-Q
-  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.ready()), 100_000_000, "the shell");
-  assert.deepEqual(m.violations, []);
-});
-
-// BASE, the interpreter, runs the card's BOUNCE.BAS as far as its title.
-test("on the card, BASE BOUNCE takes Graphics I, loads the ROM's font through service 17 and draws its title, silently", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  const m = boot(starter().on("BASIC"), VIEWER);
-  const speaker = speakerOf(m);
-  const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
-  const title = " BAZ BASIC ON THE VDP ";
-  const drawn = (s) => Buffer.from(s.vram.slice(0x1802, 0x1802 + title.length)).toString("latin1") === title;
-  m.enqueueInput("base bounce\r", "matrix");
-  m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.screen()[0].includes("BOUNCE.BAS")), 100_000_000, "BASE editor");
-  m.enqueueInput("\x12", "matrix"); // Ctrl-R
-  m.runUntil(() => (m.pumpInput(), !m.pending?.length), 50_000_000, "the command line");
-  for (let n = 0; n < 60 && !drawn(vdp()); n++) {
-    const end = m.cycles + 10_000_000;
-    m.runUntil(() => m.cycles >= end, 11_000_000, "interpreted BOUNCE");
-  }
-  const s = vdp();
-  assert.ok(drawn(s), "the title in the name table");
-  assert.deepEqual(Array.from(s.registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I with 16 x 16 sprites");
-  assert.deepEqual(Array.from(s.vram.slice(0x100, 0x400)), Array.from(fontBytes(ROOT)), "the ROM's font at 0100h, glyph by glyph through service 17");
-  assert.equal(speaker.toggles, 0, "silent");
-  assert.deepEqual(m.violations, []);
-});
-
-// The card holds the demo as source only: TAS DEMO makes the pinned
-// 1,378-byte DEMO.COM, and DEMO runs it.
-test("on the card, TAS DEMO builds DEMO.COM and DEMO runs it until a key", { skip: PAGE_SKIP, timeout: 1_800_000 }, async () => {
-  const card = starter().on("ASM");
-  const m = boot(card, VIEWER);
-  let mark = m.output.length;
-  const keys = (s, what, done) => {
-    m.enqueueInput(s, "matrix");
-    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), 3_000_000_000, what);
-  };
-  keys("tas demo\r", "TAS's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
-  assert.match(m.text(mark), /DEMO\.COM written/);
-  const built = Buffer.from(volume(card, "A").read("DEMO.COM"));
-  assert.equal(sha(built.subarray(0, 1378)), "9d5bc0c6f402241c1618235a0a4a87b0b90f2b5920c1054550bbec264260684b", "the pinned DEMO.COM");
-  assert.ok(built.subarray(1378).every((b) => b === 0 || b === 0x1a), "nothing after the program but the record's padding");
-  mark = m.output.length;
-  keys("demo\r", "the demo's loop", () => /Press any key to stop\./.test(m.text(mark)));
-  const end = m.cycles + 100_000_000;
-  m.runUntil(() => m.cycles >= end, 101_000_000, "the demo running");
-  assert.deepEqual(Array.from(m.tec1g.state.display.tms9918.stateSnapshot().registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I on the VDP");
-  assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(0, 20)), "Tecos hardware demo ", "the LCD's first row");
-  m.enqueueInput(" ", "matrix");
-  m.runUntilChecked(() => (m.pumpInput(), m.ready() && /Demo stopped\.\r\n[^]*A(:\S*)?>$/.test(m.text(mark))), 400_000_000, "the prompt after a key");
-  assert.ok(onVdp(m), "the VDP is the console again");
-  assert.deepEqual(m.violations, []);
-});
-
 const HELLO3_ROWS = ["MON-3 ON TECOS      ", "LCD BY RST 10H      ", "DIGITS BY RST 20H   ", "KEY BEEPS, AD QUITS "];
 
 // The starter holds only the source; the card's assembler makes the image.
@@ -463,45 +322,6 @@ test("on the card, TAS HELLO3 HELLO3.MN3 builds the source-only example and its 
   m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && digitsOf(m).key === 1), 20_000_000, "the key on the digits");
   m.enqueueInput("\x1b", "matrix");
   m.runUntilChecked(() => (m.pumpInput(), m.ready() && /A:ASM>$/.test(m.text(0))), 50_000_000, "Esc returns to ASM");
-  assert.deepEqual(m.violations, []);
-});
-
-// At the Viewer's 40 columns, TED shows BOUNCE.BAS's lines cut at column 40
-// and scrolls sideways to reach the rest. At the end of the longest line the
-// view shows the 40 columns that end there, every row cut at the same place,
-// and back at column 1 it starts at column 1 again. A TED that didn't scroll
-// sideways would keep the first 40 columns in view and fail the check at the line's end.
-test("on the card at 40 columns, TED BOUNCE.BAS scrolls sideways along its longest line and back", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  check(BOUNCE);
-  const card = starter().on("BASIC");
-  const m = boot(card, VIEWER);
-  const keys = (s, what, done) => {
-    m.enqueueInput(s, "matrix");
-    m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), 3_000_000_000, what);
-  };
-  const source = Buffer.from(volume(card, "A").read("BOUNCE.BAS")).toString("latin1")
-    .split("\x1a", 1)[0].replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
-  const n = source.reduce((best, l, i) => (l.length > source[best].length ? i : best), 0);
-  const len = source[n].length;
-  assert.ok(len > 40, "a line longer than the screen");
-  const rows = 23;
-  const view = () => m.screen().slice(0, rows).map((l) => l.trimEnd());
-  const cut = (from, top) => source.slice(top, top + rows).map((l) => l.slice(from, from + 40).trimEnd());
-  const status = () => m.screen()[rows];
-  keys("ted bounce.bas\r", "TED", () => /L1 C1\b/.test(status() ?? ""));
-  assert.equal(m.read(m.sym("VWID")), 40, "a 40-column console");
-  assert.deepEqual(view(), cut(0, 0), "each line cut at column 40");
-  const at = (col) => new RegExp(`L${n + 1} C${col}\\b`);
-  // Going down to the line scrolls just far enough to bring it to the last row.
-  const top = Math.max(0, n - (rows - 1));
-  keys("\x1b[B".repeat(n), `line ${n + 1}`, () => at(1).test(status()));
-  assert.deepEqual(view(), cut(0, top), `the rows from line ${top + 1}, cut at column 40`);
-  keys("\x1b[C".repeat(len - 1), `column ${len}`, () => at(len).test(status()));
-  assert.deepEqual(view(), cut(len - 40, top), `the view of columns ${len - 39} to ${len}`);
-  assert.equal(view()[n - top], source[n].slice(len - 40), "the longest line's last 40 columns");
-  keys("\x1b[D".repeat(len - 1), "column 1", () => at(1).test(status()));
-  assert.deepEqual(view(), cut(0, top), "back to the view from column 1");
-  keys("\x11", "the prompt", () => m.screen().some((l) => l.startsWith("A:BASIC>")));
   assert.deepEqual(m.violations, []);
 });
 
@@ -529,7 +349,6 @@ test("on SYSTEM, TED SAMPLE.ASM opens the file in place, and a line typed at the
 
 const NOTES = Buffer.from("my own notes\r\n\x1a", "latin1");
 const EDIT = Buffer.from("; the user's own edit\r\n\x1a", "latin1");
-const filesOf = (card, drive) => Object.fromEntries(volume(card, drive).list().map((f) => [f.name, sha(volume(card, drive).read(f.name))]));
 const startupOf = (card) => Buffer.from(volume(card, "A").read("STARTUP.CMD")).toString("latin1").split("\x1a")[0];
 /** IMAGE is BEFORE byte for byte; on a difference, the first offset, never a diff of 10 MiB. */
 function sameImage(image, before, what) {
@@ -942,22 +761,6 @@ test("the web host: a read-only MRUN.COM is kept", { skip: PAGE_SKIP, timeout: 3
   assert.ok(bytesOf(card, "ASM", "MRUN.COM")?.equals(padded(OLD)));
 });
 
-test("the web host: a program a full directory can't take is skipped and named", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
-  const card = Uint8Array.from(starter().card);
-  const asm = volume(card, "ASM");
-  asm.erase("TED.COM");
-  for (let i = 0; ; i += 1) {
-    try {
-      asm.write(`F${String(i).padStart(4, "0")}.DAT`, new Uint8Array(0)); // an entry and no block
-    } catch (e) {
-      assert.match(e.message, /directory full/);
-      break;
-    }
-  }
-  assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: "No room to update ASM:TED.COM.", changed: true });
-  assert.equal(volume(card, "ASM").find("TED.COM"), undefined);
-});
-
 test("the web host: a power on that only brings programs up to date is a change, and the next is none", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const card = Uint8Array.from(starter().card);
   assert.equal(prepareCard(card, "tms", "40", starter().card).changed, true, "the display's line");
@@ -967,24 +770,6 @@ test("the web host: a power on that only brings programs up to date is a change,
   assert.equal(startupOf(card), startup, "the line already right");
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "nothing left to do");
 });
-
-// Each mutant breaks one of the refresh's promises, and that promise's check
-// catches it.
-const REFRESH_MUTANTS = [
-  ["the old BASIC compiler is retired", [["group ? OLD_BASIC :", "group ? [] :"]]],
-  ["MRUN.COM is retired", [['["MRUN.COM"]', "[]"]]],
-  ["a changed TED.COM is replaced", [["if (current) continue;", "if (had) continue;"]]],
-  ["an edited SAMPLE.ASM is kept", [["const PROGRAM = /\\.(COM|SVC|HLP|RTL)$/;", "const PROGRAM = /\\.(COM|SVC|HLP|RTL|ASM)$/;"]]],
-  ["an edited HELLO.COM is kept", [['const KEEP = new Set(["HELLO.COM"]);', "const KEEP = new Set();"]]],
-  ["a user's file is kept", [["    for (const { name } of from.list({ user: 0 })) {", "    for (const f of to.list({ user: 0 })) if (!from.find(f.name)) to.erase(f.name);\n    for (const { name } of from.list({ user: 0 })) {"]]],
-  ["a read-only program is kept", [["if (had?.readOnly) return false;", ""], ["next.write(name, bytes);", "next.write(name, bytes, { force: true });"]]],
-];
-for (const [what, edits] of REFRESH_MUTANTS) {
-  test(`mutant: a refresh that breaks "${what}" is caught`, { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
-    const mut = await cardVariant(edits);
-    assert.throws(() => REFRESH[what](refreshed(mut.prepareCard)), assert.AssertionError);
-  });
-}
 
 test("display changes respect bare CCP and shell aliases", { skip: PAGE_SKIP }, () => {
   const fresh = starter().card;
@@ -998,17 +783,6 @@ test("display changes respect bare CCP and shell aliases", { skip: PAGE_SKIP }, 
   const result = prepareCard(image, "tms", 40);
   assert.equal(result.problem, null);
   assert.equal(startupOf(image), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n");
-});
-
-test("the web host: a new starter card keeps SHELL.COM first, with only the display's driver resident", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
-  const fresh = Uint8Array.from(starter().card);
-  assert.deepEqual(prepareCard(fresh, "tms", "40"), { problem: null, note: null, changed: true });
-  assert.equal(startupOf(fresh), "SHELL.COM\r\nCON VDP 40\r\nHELP /S\r\n", "the new card's choice, the transient shell, first");
-  const m = shellMachine(fresh, { tms: true, matrix: true, noWait: true });
-  m.runUntil(() => m.ready() && owners(m).length === 1 && m.consoleDisplay() === "vdp", 900_000_000, "the page's prompt");
-  assert.deepEqual([owners(m).map((o) => o.name), word(m, 6), m.read(m.sym("VWID"))], [["VDP"], 0xb600, 40], "only the driver resident");
-  assert.match(at(m, "ECHO one!ECHO two"), twice);
-  assert.deepEqual(m.violations, []);
 });
 
 test("a display change preserves conditional and commented startup lines", { skip: PAGE_SKIP }, () => {

@@ -7,9 +7,6 @@ const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 /** The buffer BDOS 10 is editing. */
 export const lineBuffer = (m) => word(m, m.sym("PARAM"));
 
-/** The capacity of the line being edited. */
-export const lineMax = (m) => m.read(lineBuffer(m));
-
 /** The count of the line being edited. */
 export const lineCount = (m) => m.read(lineBuffer(m) + 1);
 
@@ -22,7 +19,3 @@ export function lineText(m) {
 /** The cursor's offset in the line. */
 export const linePos = (m) => m.read(m.sym("LINPOS"));
 
-/** Runs until a BDOS 10 of capacity MAX waits for a key. */
-export function waitLine(m, max, limit = 200_000_000, what = "line input") {
-  m.runUntil(() => lineMax(m) === max && m.waitingForInput(), limit, what);
-}

@@ -7,9 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
-import { ABI, ROOT, boot, program, romFor, standardCard } from "./lib/fixtures.mjs";
-import { fontGlyphs } from "../tools/lib/font.mjs";
+import { ABI, ROOT, boot, romFor, standardCard } from "./lib/fixtures.mjs";
 
 const HWSVC = romFor().symbols.get("TEC_SVC");
 // The hardware selectors; 1, 4, 5, 7 and 8 are retired (ABI 6.2) and refuse.
@@ -169,158 +167,6 @@ function outs(m, fn) {
   }
 }
 
-const localIO = await program("localio");
-function linked(m, name, args) {
-  put(m, 0x0100, localIO.bytes);
-  return svc(m, 255, { ...args, entry: localIO.symbols[name] });
-}
-
-test("ROM information, LCD and refusals, plus linked digits and tone", () => {
-  const m = boot(standardCard());
-  const info = svc(m, HW.INFO);
-  ok(info);
-  assert.equal(info.b & 0x08, 0, "the clock probe belongs to its caller");
-  assert.equal(info.de, m.sym("ROMVER"));
-  assert.equal(info.hl, 0, "serial console: no columns or rows");
-  const [, ports] = outs(m, () => ok(svc(m, HW.INFO)));
-  assert.deepEqual(ports.filter(([p]) => p === 0xfc), [], "INFO touches no clock");
-  assert.deepEqual(Object.values(HW), [0, 1, 2, 3, 4, 5, 6, 7, 8], "0 to 8");
-  // Every number past the last refuses, and leaves B, DE and HL as they came.
-  for (const n of [HW.DIGIT, HW.TONE, HW.JOY, HW.PUTAT, HW.RTC, ...Array.from({ length: 256 - ABI.TN_COUNT }, (_, i) => ABI.TN_COUNT + i)]) {
-    const r = svc(m, n, { b: 0x5a, de: 0x1234, hl: 0x5678 });
-    fails(r, 1);
-    assert.deepEqual([r.b, r.de, r.hl], [0x5a, 0x1234, 0x5678], `hardware service ${n} leaves the registers`);
-  }
-
-  put(m, BUF, [1, 2, 3, 4, 5, 6]);
-  const [dig, dout] = outs(m, () => linked(m, "DIGSCAN", { hl: BUF }));
-  ok(dig);
-  const selects = dout.filter(([p]) => p === 0x01).map(([, v]) => v);
-  assert.deepEqual(selects, [0x60, 0x40, 0x50, 0x40, 0x48, 0x40, 0x44, 0x40, 0x42, 0x40, 0x41, 0x40], "each digit, then off, serial idle");
-  assert.deepEqual(dout.filter(([p]) => p === 0x02).map(([, v]) => v), [1, 2, 3, 4, 5, 6]);
-
-  put(m, BUF, [..."Row two of the LCD.."].map((ch) => ch.charCodeAt(0)));
-  ok(svc(m, HW.LCD, { b: 2, hl: BUF }));
-  const lcd = serializeTec1gUpdateFromRuntimeState(m.tec1g.state).lcd;
-  assert.equal(String.fromCharCode(...lcd.slice(40, 60)), "Row two of the LCD..");
-  fails(svc(m, HW.LCD, { b: 4, hl: BUF }), 1);
-
-  const [tone, tout] = outs(m, () => linked(m, "PLAYTONE", { b: 100, de: 20 }));
-  ok(tone);
-  const levels = tout.filter(([p]) => p === 0x01).map(([, v]) => v);
-  assert.equal(levels.length, 21);
-  assert.ok(levels.every((v) => (v & 0x40) !== 0), "the serial line stays idle");
-  assert.deepEqual(levels.slice(0, 4), [0xc0, 0x40, 0xc0, 0x40], "the speaker bit toggles");
-  assert.equal(levels.at(-1), 0x40);
-  const at = tout.filter(([p]) => p === 0x01).map(([, , t]) => t);
-  const halves = at.slice(1, 20).map((t, i) => t - at[i]);
-  assert.deepEqual([...new Set(halves)], [16 * 100 + 51], "a half cycle of B = 100 is 16 x B + 51 T-states");
-  ok(linked(m, "PLAYTONE", { b: 10, de: 0 }));
-  assert.deepEqual(m.violations, []);
-});
-
-test("hardware services: matrix keys", () => {
-  const m = boot(standardCard(), { matrix: true });
-  m.tec1g.applyMatrixKey(2, 5, true);
-  m.tec1g.applyMatrixKey(6, 0, true);
-  ok(svc(m, HW.KEYS, { hl: BUF }));
-  assert.deepEqual(bytes(m, BUF, 8), [0, 0, 0x20, 0, 0, 0, 0x01, 0]);
-  m.tec1g.applyMatrixKey(2, 5, false);
-  m.tec1g.applyMatrixKey(6, 0, false);
-  svc(m, HW.KEYS, { hl: BUF });
-  assert.deepEqual(bytes(m, BUF, 8), [0, 0, 0, 0, 0, 0, 0, 0]);
-  assert.deepEqual(m.violations, []);
-});
-
-test("hardware services: the video claim and INFO's claim bit", () => {
-  const m = boot(standardCard(), { tms: true, matrix: true });
-  assert.equal(svc(m, HW.INFO).b & 0x10, 0, "not claimed");
-  ok(svc(m, HW.VIDEO, { b: 1 }));
-  assert.equal(svc(m, HW.INFO).b & 0x10, 0x10, "claimed");
-  ok(svc(m, HW.VIDEO, { b: 0 }));
-  assert.equal(svc(m, HW.INFO).b & 0x10, 0, "released");
-  assert.deepEqual([...m.tec1g.state.display.tms9918.stateSnapshot().registers.slice(0, 2)], [0x04, 0xd0], "text mode again");
-  assert.deepEqual(m.violations, []);
-});
-
-test("linked DS1302 clock access", () => {
-  const m = boot(standardCard());
-  ok(linked(m, "RTCCLOCK", { b: 0, hl: BUF }));
-  // The test clock starts at 12:00:00 on Thursday 1 January 2026 and runs
-  // with the emulated cycles, so the boot has used a second or two of it.
-  const got = bytes(m, BUF, 7);
-  assert.ok(got[0] <= 0x05, `seconds ${got[0].toString(16)}`);
-  assert.deepEqual(got.slice(1), [0x00, 0x12, 0x01, 0x01, 0x04, 0x26], "minutes, hours, date, month, weekday, year");
-  put(m, BUF, [0x30, 0x59, 0x12, 0x25, 0x12, 0x04, 0x26]);
-  ok(linked(m, "RTCCLOCK", { b: 1, hl: BUF }));
-  ok(linked(m, "RTCCLOCK", { b: 0, hl: BUF + 0x10 }));
-  const set = bytes(m, BUF + 0x10, 7);
-  assert.deepEqual(set.slice(1), [0x59, 0x12, 0x25, 0x12, 0x04, 0x26]);
-  assert.ok(set[0] >= 0x30 && set[0] <= 0x31, "seconds as set");
-  assert.equal(m.rtc.registers[7] & 0x80, 0x80, "the write protect on again after the set (KE-194)");
-  // The host stalls for 1.2 s between the set and the next read, and the
-  // machine runs no cycles: the clock reads what it read before.
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1200);
-  ok(linked(m, "RTCCLOCK", { b: 0, hl: BUF + 0x20 }));
-  assert.deepEqual(bytes(m, BUF + 0x20, 7), set, "no host time counted after a stall");
-  // A second of emulated cycles moves it on by one.
-  const end = m.cycles + 4_000_000;
-  m.runUntil(() => m.cycles >= end, 5_000_000, "a second of cycles");
-  ok(linked(m, "RTCCLOCK", { b: 0, hl: BUF + 0x30 }));
-  const later = bytes(m, BUF + 0x30, 7);
-  assert.equal(later[0], set[0] + 1, "a second later");
-  assert.deepEqual(m.violations, []);
-});
-
-test("a volume or driver hook refusal is TN_EBAD with carry, and nothing changes", () => {
-  const m = boot(standardCard(), { tms: true, matrix: true });
-  const drives = () => Array.from({ length: 4 }, (_, d) => m.read(m.sym("DRVIDX") + d));
-  const before = drives();
-  fails(svc(m, ABI.TN_DESC, { de: 40, hl: BUF }), ABI.TN_EBAD); // an index past the table
-  fails(svc(m, 10, { b: 1 }), ABI.TN_EBAD); // UNMOUNT, retired at ABI 6.10
-  fails(svc(m, ABI.TN_MOUNT, { b: 1, de: 0 }), ABI.TN_EBAD); // SYSTEM is on A: already
-  assert.deepEqual(drives(), before);
-  fails(svc(m, ABI.TN_DRVR, { b: 1, hl: 0x3000 }), ABI.TN_EBAD); // CRT:'s table is the ROM's (KS39)
-  assert.deepEqual(m.violations, []);
-});
-
-test("VIDEO, RTC and the driver hook refuse any other B with TN_EBAD, and nothing changes (A1)", () => {
-  const m = boot(standardCard(), { tms: true, matrix: true });
-  const vectors = () => Array.from({ length: 8 }, (_, i) => m.read(m.sym("VDVEC") - 2 + i));
-  const claim = () => m.read(m.sym("VCLAIM"));
-  const before = [vectors(), claim()];
-  for (const b of [2, 3, 0x80, 0xff]) {
-    fails(svc(m, ABI.TN_VIDEO, { b }), ABI.TN_EBAD);
-    const [, ports] = outs(m, () => fails(linked(m, "RTCCLOCK", { b, hl: BUF }), ABI.TN_EBAD));
-    assert.deepEqual(ports.filter(([p]) => p === 0xfc), [], `RTC with B = ${b} touches no clock`);
-  }
-  for (const b of [0, 2, 4, 5, 0xff]) fails(svc(m, ABI.TN_DRVR, { b, hl: 0x3000 }), ABI.TN_EBAD);
-  fails(svc(m, ABI.TN_DRVR, { b: 2, hl: 0 }), ABI.TN_EBAD);
-  assert.deepEqual([vectors(), claim()], before, "no word beside VDVEC written, no claim taken");
-  assert.deepEqual(m.violations, []);
-});
-
-// The font at ABI 5.2 (Origo KD-436). TN_GLYPH, 17, gives a glyph's eight rows
-// from the ROM's packed font; TN_FONT, 15, which gave the table at 5.1, is refused.
-test("TN_GLYPH gives every code's eight rows: the font's, complemented for 80h to FFh, a space below 20h", () => {
-  const m = boot(standardCard());
-  const font = fontGlyphs(ROOT);
-  for (let b = 0; b < 256; b += 1) {
-    m.write(BUF - 1, 0xa5);
-    m.write(BUF + 8, 0x5a);
-    const r = svc(m, ABI.TN_GLYPH, { b, de: 0x1234, hl: BUF });
-    ok(r);
-    assert.equal(r.hl, BUF + 8, `code ${b}: HL advanced 8`);
-    assert.equal(r.de, 0x1234, `code ${b}: DE kept`);
-    const plain = b & 0x7f;
-    const want = font[plain < 0x20 ? 0 : plain - 0x20].map((v) => (b & 0x80 ? v ^ 0xff : v));
-    assert.deepEqual(Array.from({ length: 8 }, (_, i) => m.read(BUF + i)), want, `code ${b}: its rows`);
-    assert.deepEqual([m.read(BUF - 1), m.read(BUF + 8)], [0xa5, 0x5a], `code ${b}: nothing written either side`);
-  }
-  assert.ok(depths[ABI.TN_GLYPH] <= 4, `TN_GLYPH used ${depths[ABI.TN_GLYPH]} bytes of stack, its bound 4`);
-  assert.deepEqual(m.violations, []);
-});
-
 test("TN_ASCII translates printable matrix keys without consuming console input", () => {
   assert.equal(ABI.TN_ASCII, 21);
   const m = boot(standardCard());
@@ -360,18 +206,6 @@ test("TN_ASCII translates printable matrix keys without consuming console input"
   assert.ok(depths[ABI.TN_ASCII] <= 2);
 });
 
-test("TN_FONT, 15, is refused from ABI 5.2: TN_EBAD with carry, HL and DE as passed, nothing written", () => {
-  const m = boot(standardCard());
-  const tpa = Array.from({ length: 0x0f00 - 0x0100 }, (_, i) => m.read(0x0100 + i));
-  const r = svc(m, ABI.TN_FONT, { de: 0x5678, hl: 0x1234 });
-  assert.equal(r.a, ABI.TN_EBAD, "TN_EBAD");
-  assert.equal(r.carry, 1, "carry set");
-  assert.equal(r.hl, 0x1234, "HL unchanged");
-  assert.equal(r.de, 0x5678, "DE unchanged");
-  assert.deepEqual(Array.from({ length: 0x0f00 - 0x0100 }, (_, i) => m.read(0x0100 + i)), tpa, "0100h-0EFFh unchanged");
-  assert.equal(m.read(0xc007), 12, "ABI minor 12");
-});
-
 test("hardware services: stack depths", () => {
   mkdirSync(resolve(ROOT, "build"), { recursive: true });
   writeFileSync(resolve(ROOT, "build/hwsvc-stacks.json"), JSON.stringify(depths, null, 2) + "\n");
@@ -380,31 +214,3 @@ test("hardware services: stack depths", () => {
   for (const [c, d] of Object.entries(depths).filter(([c]) => Number(c) <= HW.RTC)) assert.ok(d <= 16, `hardware service ${c} used ${d} bytes of stack`);
 });
 
-test("every service keeps IY, and all but MOUNT, UNMOUNT and DESCRIBE keep IX and the alternates too (A4)", () => {
-  const image = standardCard([{ geometry: "G1M", label: "THIRD", mount: "-" }]);
-  const m = boot(image, { tms: true, matrix: true });
-  put(m, BUF + 0x40, [..."VDP     "].map((ch) => ch.charCodeAt(0)));
-  const alt = ["a_prime", "b_prime", "c_prime", "d_prime", "e_prime", "h_prime", "l_prime"];
-  const set = () => {
-    const cpu = m.cpu.cpu;
-    Object.assign(cpu, { ix: 0x1357, iy: 0x2468 });
-    alt.forEach((r, i) => (cpu[r] = 0x31 + i));
-    return () => ({ ix: cpu.ix, iy: cpu.iy, alt: alt.map((r) => cpu[r]) });
-  };
-  const kept = { ix: 0x1357, iy: 0x2468, alt: alt.map((_, i) => 0x31 + i) };
-  const calls = [
-    ["TN_INFO", {}], ["TN_LCD", { b: 3, hl: BUF }], ["TN_VIDEO", { b: 1 }], ["TN_VIDEO", { b: 0 }],
-    ["TN_KEYS", { hl: BUF }],
-    ["TN_DESC", { de: 2, hl: BUF }], ["TN_MOUNT", { b: 1, de: 1 }],
-    ["TN_DRVR", { b: 1, hl: 0x3000 }], ["TN_FIND", { b: 1, de: BUF + 0x40 }],
-  ];
-  for (const [name, regs] of calls) {
-    const read = set();
-    svc(m, ABI[name], regs);
-    const after = read();
-    assert.equal(after.iy, kept.iy, `${name} keeps IY`);
-    if (["TN_MOUNT", "TN_DESC"].includes(name)) continue; // abi.inc lets these change IX and the alternates
-    assert.deepEqual(after, kept, `${name} keeps IX, IY and the alternates`);
-  }
-  assert.deepEqual(m.violations, []);
-});

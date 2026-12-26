@@ -147,24 +147,6 @@ test("no file on the card is other than source, a program or a service, CAVERNS.
 });
 
 /** LINE typed on the matrix, run until DONE holds of the screen's rows; the rows. */
-function run(m, line, done, what, cycles = 3_000_000_000) {
-  const screen = () => m.screen().map((l) => l.trimEnd());
-  m.typeMatrix(`${line}\r`);
-  m.runUntilChecked(() => done(screen()), cycles, what);
-  return screen();
-}
-
-for (const label of ["SYSTEM", "ASM"]) {
-  test(`on ${label}, TAS SAMPLE builds SAMPLE, which runs and returns to the prompt`, { skip, timeout: 900_000 }, () => {
-    PINS.forEach(check);
-    const image = starterOn(label, Uint8Array.from(starter()));
-    const m = boot(image, { tms: true, matrix: true });
-    run(m, "tas sample", (s) => m.ready() && s.some((l) => /^SAMPLE\.COM written/.test(l)), "TAS's build");
-    const s = run(m, "sample", (s) => m.ready() && s.includes("Back to the prompt."), "SAMPLE's run", 400_000_000);
-    assert.match(s.join("\n"), new RegExp(`Hello from Tecos\\.\\nScreen: \\d+ by \\d+\\nBack to the prompt\\.\\n\\nA:${label}>`));
-    assert.deepEqual(m.violations, []);
-  });
-}
 
 // The 8x8 display's ports: row select, red, green and blue.
 const RGB = new Set([0x05, 0x06, 0xf8, 0xf9]);

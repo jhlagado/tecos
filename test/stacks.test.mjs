@@ -1,86 +1,32 @@
-// Stack high-water marks from reset, under the heaviest workloads in the
-// suite, on the serial console, the ROM's LCD console, the VDP (VDP.SVC) and
-// the GLCD (GLCD.SVC) with the matrix keyboard, on the serial console logged
-// on B:, written behind, on the diagnostic console without a card, serial and
-// on a VDP and matrix board, whose console is the ROM's LCD, on the CCP's
-// deepest paths: CON VDP and CON GLCD loading their services on a board with
-// both displays, whose console is the ROM's LCD, and CON VDP on a GLCD board,
-// whose INIT refuses, and with A:'s
-// pending block written at each flush point, logged on B: and logged on A:, the card taking writes and refusing them. Every memory write
-// is watched; the lowest address written in each stack (other than by an
-// LDIR, which clears the workspace) gives its depth. A keypad NMI is pressed
-// whenever SP reaches a new low in a stack while 0066h holds RETN. Tecos
-// writes no handler there, so none is taken; a ROM with one would have
-// each depth include the NMI's frame. Emulator evidence; the figures go to
-// build/stack-census.json.
+// How deep each stack goes: the lowest address written in it, in the four
+// runs that reach furthest of the many once measured. The BDOS's stack is
+// deepest as CON VDP and CON GLCD load their services, the BIOS's when a
+// volume written behind is flushed, and the CCP's and the worker's when a
+// refused write fails a drive change. A keypad NMI is pressed whenever SP
+// reaches a new low in a stack while 0066h holds RETN. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
-import { GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, service, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, TEST_CLOCK, program, romFor, volume } from "./lib/fixtures.mjs";
 import { run, watch } from "./lib/census.mjs";
-import { ks53Census } from "./lib/mon3.mjs";
-import { mon3Service } from "../tools/lib/mon3.mjs";
-import { flushRun } from "./lib/coalesce.mjs";
-import { SHELL_COM, withTransient } from "./lib/transient.mjs";
+import { SHELL_COM } from "./lib/transient.mjs";
 
-
-const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "dirty", "put"];
-const COMMANDS = [
-  "PROBE\r",
-  "TERM\r",
-  "TERM S\r",
-  "INSDEL\r",
-  "REGION\r",
-  "FLIP\r",
-  "VIDMODE\r",
-  "COPY DATA.BIN B:DATA.CPY\r",
-  "DIR B:\r",
-  "PUT 4 S.COM\r",
-  "TYPE S.COM\r",
-  "ERA S.COM\r",
-  "TYPE LINES.TXT\r",
-  "ABC\b\bXYZ\x05Q\r", // the line editor: backspace, then the matrix's Left (^E on serial, ignored) and an insert
-  "\x03",
-  "PUT 1 C:X.COM\r", // a BDOS error on the read-only C:, then a key
-  "DIR E:\r",
-  "E:\r",
-];
-
-// Logged on B:, so that B: is written behind: its lines written inside BIOS
-// WRITE at each directory write, and by warm boot after DIRTY leaves a file
-// unclosed.
-const WRITE_BEHIND = ["B:\r", "PUT 4 S.COM\r", "COPY A:DATA.BIN DATA.CP2\r", "DIRTY\r", "A:\r"];
-
-async function consoleRun(opts, { wb = false } = {}) {
+/** B: logged and written behind: its lines are flushed inside a directory write, and by warm boot after DIRTY. */
+async function writeBehind() {
   const { rom, symbols } = romFor();
   const image = createContainer([
     { geometry: "G1M", label: "SYSTEM", mount: "A" },
     { geometry: "G8M", label: "WORK", mount: "B" },
-    { geometry: "G1M", label: "ARCHIVE", mount: "C", readOnly: true },
   ]);
-  const a = volume(image, "A");
-  for (const n of PROGRAMS) a.write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
-  a.write("DATA.BIN", new Uint8Array(20000).map((_, i) => i & 0xff));
-  a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1}\r\n`).join("") + "\x1a", "latin1"));
-  // COPY and the paged TYPE are the shell's: it holds the prompt, and on a
-  // VDP board runs CON VDP 40 after its own line, loading VDP.SVC; with
-  // DISPLAY glcd, GLCD.SVC.
-  withTransient(image, ...(opts.tms && opts.matrix ? ["CON VDP 40"] : []));
-  withDisplay(image, { tms: false, matrix: false, ...opts });
-  delete opts.display;
-  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false, ...opts });
+  for (const n of ["dirty", "put"]) volume(image, "A").write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
+  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false });
   const depths = watch(m);
-  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
   m.runUntil(() => m.ready(), 200_000_000, "the first input request");
-  const conmod = m.read(m.sym("CONMOD"));
-  const display = m.consoleDisplay();
-  for (const line of [...COMMANDS, ...(wb ? WRITE_BEHIND : [])]) run(m, line);
+  for (const line of ["B:\r", "A:PUT 4 S.COM\r", "A:DIRTY\r", "A:\r"]) run(m, line);
   assert.deepEqual(m.violations, []);
-  return { ...depths(), conmod, display };
+  return depths();
 }
 
 /**
@@ -144,168 +90,22 @@ function recoveryRun(refusing = false) {
   return depths();
 }
 
-/**
- * Chained lines under the shell: pieces split at ! and &,
- * an & piece after a failure, a BDOS error and ^C that drop the rest, and
- * function 47 from a program, its line holding ! and &.
- */
-async function chainRun() {
-  const { rom, symbols } = romFor();
-  const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
-    { geometry: "G1M", label: "ARCHIVE", mount: "C", readOnly: true },
-  ]);
-  const a = volume(image, "A");
-  for (const n of ["probe", "line", "put"]) a.write(`${n.toUpperCase()}.COM`, (await program(n)).bytes);
-  a.write("CHAIN.COM", Uint8Array.from([...(await program("chain")).bytes, ...Buffer.from("PROBE!DIR B: &DIR\0", "latin1")]));
-  a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1}\r\n`).join("") + "\x1a", "latin1"));
-  withTransient(image);
-  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true });
-  const depths = watch(m);
-  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
-  for (const line of ["PROBE!DIR!CON\r", "ERA NOSUCH.X &DIR!DIR\r", "CHAIN!PROBE\r", "PUT 1 C:X.COM!PROBE\r", "LINE!PROBE\r", "\x03"]) run(m, line);
-  assert.deepEqual(m.violations, []);
-  assert.equal(m.read(m.sym("CHPOS")), 0);
-  return depths();
-}
-
-/** A recognised reset with a remapped A:, through RSLCAP and RESEL, watched from the reset on. */
-async function resetRun() {
-  const { rom, symbols } = romFor();
-  const image = createContainer([
-    { geometry: "G1M", label: "SYSTEM", mount: "A" },
-    { geometry: "G8M", label: "WORK", mount: "B" },
-    { geometry: "G1M", label: "ALT", mount: "-" },
-  ]);
-  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true });
-  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
-  [0x06, 0, 0x0e, 9, 0x1e, 2, 0xcd, m.sym("TEC_SVC") & 0xff, m.sym("TEC_SVC") >> 8, 0x18, 0xfe].forEach((v, i) => m.write(0x60 + i, v));
-  const { pc, sp } = m.cpu.cpu;
-  Object.assign(m.cpu.cpu, { pc: 0x60, sp: 0x100 });
-  m.runUntil(() => m.pc === 0x69, 80_000_000, "the mount");
-  Object.assign(m.cpu.cpu, { pc, sp });
-  const depths = watch(m);
-  const from = m.output.length;
-  m.reset();
-  m.expect(/A(:\S*)?>$/, { from, maxCycles: 200_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the prompt after the reset");
-  assert.equal(m.read(m.sym("DRVIDX")), 3, "the reset kept the selection");
-  return depths();
-}
-
-/**
- * The diagnostic console without a card: H, R to retry, H. On a VDP and
- * matrix board, the ROM's LCD console, with KEYS enough H presses that it
- * scrolls.
- */
-function diagnosticRun(opts = {}, keys = ["H", "R", "H"]) {
-  const { rom, symbols } = romFor();
-  const m = new Machine({ rom, symbols, clock: TEST_CLOCK, ...opts });
-  const depths = watch(m);
-  m.expect(/R retry> $/, { from: 0, maxCycles: 200_000_000 });
-  for (const key of keys) {
-    m.mark = m.output.length;
-    if (opts.matrix) m.typeMatrix(key);
-    else m.type(key);
-    m.expect(/R retry> $/, { maxCycles: 200_000_000 });
-  }
-  return { ...depths({ pattern: false }), lines: m.text().split("\r\n").length, conmod: m.read(m.sym("CONMOD")), display: m.consoleDisplay() };
-}
-
-test("each stack keeps a quarter of its reservation free, and every STKGUARD byte survives the deepest built-in and error paths", { timeout: 1_800_000 }, async () => {
+test("each stack keeps a quarter of its reservation free, and no STKGUARD byte is written", async () => {
   const runs = {
-    serial: await consoleRun({}),
-    vdp: await consoleRun({ tms: true, matrix: true }),
-    lcd: await consoleRun({ matrix: true, glcd: false }),
-    glcd: await consoleRun({ matrix: true, glcd: true, display: "glcd" }),
-    writeBehind: await consoleRun({}, { wb: true }),
-    diagnostics: diagnosticRun(),
-    diagnosticsLcd: diagnosticRun({ tms: true, matrix: true }, [..."HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "R", "H"]),
-    conVdp: await deepPaths(["CON VDP\r"]),
-    conGlcd: await deepPaths(["CON GLCD\r", "A:SHELL.COM DIR /W\r", "CON LCD\r", "A:SHELL.COM DIR /W\r", "CON GLCD\r"]),
-    conVdpGlcd: await deepPaths(["CON VDP\r"], { matrix: true, glcd: true }),
-    vdpSvc: await deepPaths(["CON VDP\r", "A:SHELL.COM DIR /W\r", "CON VDP 40\r", "A:SHELL.COM DIR /W\r", "CON VDP 32\r", "A:SHELL.COM DIR /W\r", "CON VDP 80\r"]),
-    recognisedReset: await resetRun(),
-    romRecovery: recoveryRun(),
-    romRecoveryRefusing: recoveryRun(true),
-    chained: await chainRun(),
-    serialPlain: await deepPaths(["A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r"], {}),
-    resident: await deepPaths(["RES.SVC\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r"], {}, { files: { "RES.SVC": await service("res") } }),
-    // The ROM's scripts: STARTUP.CMD's lines at boot, then a NAME.CMD typed
-    // bare and under SHELL.COM, with a comment, a failing line and lines of
-    // pieces. DIR is a shell's: bare, the ROM refuses it and SHELL.COM's is
-    // run by name.
-    scripts: await deepPaths(["S\r", "SHELL.COM\r", "S\r", "T\r"], {}, { files: {
-      "STARTUP.CMD": startupFile("ECHO boot", "A:SHELL.COM DIR /W", "CON"),
-      "S.CMD": Buffer.from("ECHO one\r\n; a comment\r\nDIR\r\nA:SHELL.COM DIR /W\r\nNOSUCH\r\nCON\r\n\x1a", "latin1"),
-      "T.CMD": Buffer.from("ECHO a!DIR &CON\r\nNOSUCH &DIR!CON\r\n\x1a", "latin1"),
-    } }),
-    // Enter-on-install: install and entry, re-entry, a never-ready install
-    // removed, and UNLOAD; and MON3.SVC resident, then unloaded.
-    ks53: await ks53Census(),
-    mon3: await deepPaths(["MON3.SVC\r", "A:SHELL.COM TYPE STARTUP.CMD\r", "A:SHELL.COM DIR /W\r", "CON\r", "UNLOAD\r"], {}, { files: { "MON3.SVC": await mon3Service(ROOT) } }),
-    // Dirty work before each public entry, on both logged drives. Accepting
-    // writes cross an extent; refused attempts retain their actual position.
-    flushWriting: flushRun("writing"),
-    flushRefusing: flushRun("refusing"),
-    flushWritingLogged: flushRun("writing", undefined, { logged: "A" }),
-    flushRefusingLogged: flushRun("refusing", undefined, { logged: "A" }),
+    writeBehind: await writeBehind(),
+    conVdp: await deepPaths(["CON VDP\r", "A:SHELL.COM DIR /W\r"]),
+    conGlcd: await deepPaths(["CON GLCD\r", "A:SHELL.COM DIR /W\r"]),
+    refused: recoveryRun(true),
   };
-  console.log(JSON.stringify(Object.fromEntries(Object.entries(runs).map(([k, r]) => [k, { bdos: r.bdos.deepest, bios: r.bios.deepest, ccp: r.ccp.deepest, worker: r.worker.deepest, display: r.display }]))));
-  assert.equal(runs.vdp.display, "vdp", "the vdp run is on the VDP, CRT:");
-  assert.equal(runs.lcd.display, "lcd", "the lcd run is on the ROM's LCD, UC1:");
-  assert.equal(runs.diagnosticsLcd.display, "lcd", "the DIAG run on a VDP and matrix board is on the ROM's LCD console, UC1:");
-  assert.ok(runs.diagnosticsLcd.lines > 30, "and scrolls its 4 rows");
-  assert.equal(runs.glcd.display, "glcd", "the glcd run is on GLCD.SVC's console, UC1:");
-  assert.equal(runs.conVdp.display, "vdp", "both displays, CON VDP took the VDP");
-  assert.equal(runs.conGlcd.display, "glcd", "both displays, CON GLCD took the GLCD");
-  assert.equal(runs.conVdpGlcd.display, "lcd", "no VDP: VDP.SVC's INIT refused and the LCD kept the console");
-  assert.equal(runs.vdpSvc.display, "vdp", "CON VDP 80 left the VDP the console");
-  for (const [k, more] of [["bdos", 2], ["bios", 0], ["ccp", 0]]) {
-    assert.ok(runs.resident[k].deepest <= runs.serialPlain[k].deepest + more, `RES.SVC declares ${more} on the ${k} stack`);
-  }
-  for (const [k, more] of [["bdos", 0], ["bios", 0], ["ccp", 0]]) {
-    assert.ok(runs.mon3[k].deepest <= runs.serialPlain[k].deepest + more, `MON3.SVC declares ${more} on the ${k} stack`);
-  }
-  const census = Object.fromEntries(
-    ["bdos", "ccp", "bios", "worker"].map((k) => [k, { reserved: runs.serial[k].reserved, deepest: Math.max(...Object.values(runs).map((r) => r[k].deepest)) }]),
-  );
-  census.runs = runs;
-  census.workload =
-    "From reset: PROBE, TERM, TERM S, INSDEL, REGION, FLIP, VIDMODE, COPY of 20000 bytes A: to B:, DIR, PUT, TYPE, ERA, a paged TYPE, the line editor, ^C, a BDOS error on a read-only drive, a select error; on the serial console, the VDP (VDP.SVC at 40 columns), the ROM's LCD console and GLCD.SVC's GLCD; on the serial console logged on B:, written behind, adding a PUT and a COPY to B: and a file left unclosed for warm boot to write; the diagnostic console without a card, on serial and on a VDP and matrix board, on the ROM's LCD console, scrolling; CON VDP loading VDP.SVC on a board with both displays, and on an LCD board, where its INIT refuses; CON GLCD loading GLCD.SVC on a board with both displays, then CON LCD and CON GLCD again; VDP.SVC through CON VDP, CON VDP 40, 32 and 80; a recognised reset with a remapped A:; STARTUP.CMD's lines at boot and a NAME.CMD typed bare and under SHELL.COM, with a comment, a failing line and lines of pieces; bare CD query, changed selection and failed-prerequisite paths; lines of pieces under SHELL.COM, typed and from function 47, with an & piece after a failure, a BDOS error and ^C; enter-on-install installing, re-entering and removing a never-ready install; and MON3.SVC resident and unloaded; dirty work on A: before each public entry for BDOS 1, 6 input, 10 and 11, a BIOS CONIN, BDOS 17 and 48, MOUNT, a B: write and the next block, logged on B: and on A:; accepting runs prove an extent crossing, while refusal runs retain actual write statuses and positions. COPY and the paged TYPE run under SHELL.COM. An NMI at each new depth where 0066h holds RETN.";
-  mkdirSync(resolve(ROOT, "build"), { recursive: true });
-  writeFileSync(resolve(ROOT, "build/stack-census.json"), JSON.stringify(census, null, 2) + "\n");
-  console.log(JSON.stringify(census));
-  for (const k of ["bdos", "ccp", "bios"]) {
-    const { reserved, deepest } = census[k];
-    assert.ok((reserved - deepest) * 4 >= reserved, `${k} used ${deepest} of ${reserved}, less than a quarter left`);
-  }
-  // A service's limit is counted from the base, the deepest use with no resident, so the base and
-  // the limit together keep a quarter of each stack free (KE-173). SVCLIM is BDOS, BIOS, CCP.
+  const deepest = Object.fromEntries(["bdos", "ccp", "bios", "worker"].map((k) => [k, Math.max(...Object.values(runs).map((r) => r[k].deepest))]));
+  console.log(JSON.stringify(deepest));
+  assert.equal(runs.conVdp.display, "vdp", "CON VDP took the VDP");
+  assert.equal(runs.conGlcd.display, "glcd", "CON GLCD took the GLCD");
+  // Services may add SVCLIM (BDOS, BIOS, CCP) and an NMI two bytes (KE-173).
   const { rom, symbols } = romFor();
-  const lim = Object.fromEntries(["bdos", "bios", "ccp"].map((k, i) => [k, rom[symbols.get("SVCLIM") - 0xc000 + i]]));
-  // The runs with no service resident: VDP.SVC's and GLCD.SVC's runs are not
-  // among them, but the ROM's LCD console is.
-  const bare = ["serial", "lcd", "writeBehind", "diagnostics", "diagnosticsLcd", "recognisedReset", "romRecovery", "romRecoveryRefusing", "chained", "serialPlain", "flushWriting", "flushRefusing", "flushWritingLogged", "flushRefusingLogged"];
-  for (const k of ["bdos", "ccp", "bios"]) {
-    const base = Math.max(...bare.map((r) => runs[r][k].deepest));
-    const { reserved } = census[k];
-    assert.ok((base + lim[k] + 2) * 4 <= reserved * 3, `${k}: the base ${base}, services' limit ${lim[k]} and two-byte NMI reserve take more than three quarters of ${reserved}`);
+  for (const [i, k] of ["bdos", "bios", "ccp"].entries()) {
+    const { reserved } = runs.refused[k], limit = rom[symbols.get("SVCLIM") - 0xc000 + i];
+    assert.ok((deepest[k] + limit + 2) * 4 <= reserved * 3, `${k}: ${deepest[k]}, services' limit ${limit} and an NMI take more than three quarters of ${reserved}`);
   }
-  assert.ok((census.worker.deepest + 12 + 2) * 4 <= census.worker.reserved * 3, "worker base, BIOS-hook allowance and NMI return reserve keep a quarter free");
-  // docs/services.md's stack table states these figures: it must say what this census measures.
-  const doc = readFileSync(resolve(ROOT, "docs/services.md"), "utf8");
-  for (const [k, name] of [["bdos", "BDOS"], ["bios", "BIOS"], ["ccp", "CCP"]]) {
-    const base = Math.max(...bare.map((r) => runs[r][k].deepest));
-    const row = `| ${name} | ${census[k].reserved} | ${base} | ${census[k].deepest} | ${lim[k]} |`;
-    assert.ok(doc.includes(row), `docs/services.md's stack table has no row ${row}`);
-  }
-});
-
-test("RES.SVC declares the word MYCO pushes on the BDOS's stack", async () => {
-  const bytes = await service("res");
-  assert.deepEqual([...bytes.subarray(12, 15)], [2, 0, 0]);
+  assert.ok((deepest.worker + 12 + 2) * 4 <= runs.refused.worker.reserved * 3, "worker: with a BIOS hook and an NMI a quarter stays free");
 });

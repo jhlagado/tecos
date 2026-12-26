@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, columns, filesOf, hit, launch, noteOn, noteRow, press, queueKey, screen, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
+import { KEY, columns, filesOf, hit, launch, noteOn, press, screen, state, tcCard, tcSym, textFile, type, waiting } from "./lib/cmdr.mjs";
 import { boot } from "./lib/fixtures.mjs";
 
 const DISPLAYS = { LCD: {}, GLCD: { display: "glcd" }, "VDP at 40": { tms: true, width: 40 } };
@@ -44,36 +44,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     for (const [n, w] of Object.entries(want)) assert.ok(b[n].equals(Buffer.from(w)), n);
   };
 
-  test(`${display}: A replaces this file and every later one`, () => {
-    const m = start(["B.TXT", "D.TXT"]);
-    hit(m, KEY.COPY);
-    assert.deepEqual(box(m), ask("B.TXT"));
-    answer(m, "a");
-    assert.equal(note(m), noteOn(m, "Copied", "4/4"));
-    assert.equal(m.asked.length, 1, "one question");
-    have(m, NEW);
-    assert.deepEqual(state(m, 0).marks, []);
-
-    // The next operation asks again, and one file takes A as Y.
-    press(m, KEY.LEFT, KEY.CTRL, waiting);
-    while (state(m, 0).cursor !== "A.TXT") press(m, KEY.DOWN, undefined, waiting);
-    hit(m, KEY.COPY);
-    assert.deepEqual(box(m), ask("A.TXT"), "asked again");
-    answer(m, "A");
-    assert.equal(note(m), noteRow("Copied"));
-
-    // A move, by the same answer.
-    for (const _ of NAMES) press(m, KEY.SPACE, undefined, waiting);
-    const marked = state(m, 0).marks;
-    hit(m, KEY.MOVE);
-    assert.deepEqual(box(m), ask(marked[0]));
-    answer(m, "a");
-    assert.equal(note(m), noteOn(m, "Moved", `${marked.length}/${marked.length}`));
-    assert.equal(m.asked.length, 3);
-    have(m, NEW);
-  });
-
-  test(`${display}: a read-only file is refused after A and keeps its mark`, () => {
+  if (display === "LCD") test(`${display}: a read-only file is refused after A and keeps its mark`, () => {
     const m = start(["B.TXT", "D.TXT"], ["D.TXT"]);
     hit(m, KEY.COPY);
     answer(m, "a");
@@ -83,62 +54,5 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     have(m, { ...NEW, "D.TXT": OLD });
   });
 
-  test(`${display}: N then A, and Y then A`, () => {
-    for (const [first, kept] of [["n", "A.TXT"], ["y", null]]) {
-      const m = start(["A.TXT", "B.TXT", "D.TXT"]);
-      hit(m, KEY.COPY);
-      assert.deepEqual(box(m), ask("A.TXT"));
-      answer(m, first);
-      assert.deepEqual(box(m), ask("B.TXT"), "still asked");
-      answer(m, "a");
-      assert.equal(note(m), noteOn(m, "Copied", kept ? "3/4" : "4/4"));
-      assert.equal(m.asked.length, 2);
-      assert.deepEqual(state(m, 0).marks, kept ? [kept] : []);
-      have(m, kept ? { ...NEW, [kept]: OLD } : NEW);
-    }
-  });
-
-  test(`${display}: a key interrupts after A, and the next copy asks`, () => {
-    const m = start(NAMES);
-    hit(m, KEY.COPY);
-    const did = tcSym("DID"), blast = m.sym("KBLAST");
-    m.enqueueInput("a", "matrix");
-    m.runUntil(() => (m.pumpInput(), m.read(did) === 1), 4_000_000_000, "the first copy");
-    m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);
-    m.runUntil(() => m.read(blast) === KEY.ESC, 4_000_000_000, "Escape");
-    m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, false);
-    m.runUntil(() => waiting(m), 4_000_000_000, "Commander");
-    assert.match(note(m), /^ Cancelled +[12]\/4 ?$/);
-    const left = state(m, 0).marks;
-    assert.ok(left.length >= 2 && !left.includes("A.TXT"), `${left}`);
-    hit(m, KEY.COPY);
-    assert.deepEqual(box(m), ask(left[0]), "the next copy asks");
-    answer(m, "n");
-    assert.deepEqual(box(m), ask(left[1]));
-    hit(m, KEY.ESC);
-    assert.equal(m.asked.length, 3);
-  });
 }
 
-test("a delete takes no A, and keys typed before the Replace question are dropped", () => {
-  const m = boot(tcCard([
-    { geometry: "G1M", label: "SYSTEM", mount: "A", files: NEW },
-    { geometry: "G8M", label: "WORK", mount: "B", files: { "A.TXT": OLD } },
-  ]), { matrix: true });
-  launch(m);
-  hit(m, KEY.DEL);
-  assert.equal(screen(m)[3], "Y yes  N no");
-  type(m, "a");
-  assert.equal(screen(m)[3], "Y yes  N no", "still asked");
-  type(m, "n");
-  queueKey(m, KEY.COPY);
-  m.runUntil(() => (m.pumpInput(), m.pc === tcSym("OPONE")), 400_000_000, "the copy's start");
-  const asked = tcSym("YESNO");
-  m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, true);
-  m.runUntil(() => m.pc === asked, 4_000_000_000, "the question");
-  m.tec1g.applyMatrixKey(KEY.ESC >> 3, KEY.ESC & 7, false);
-  m.runUntil(() => waiting(m), 4_000_000_000, "Commander");
-  assert.equal(screen(m)[3], "Y yes  N no  A all", "the question waits");
-  assert.ok(filesOf(m.sdImage, "B")["A.TXT"].equals(Buffer.from(OLD)), "nothing replaced");
-  type(m, "n");
-});

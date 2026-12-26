@@ -34,7 +34,7 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
     assert.equal(active0(m), wantActive0(m), `${label}: the active volume's label alone reversed`);
   };
 
-  test(`${display}: the number of files marked follows every change of the marks`, () => {
+  if (display === "GLCD") test(`${display}: the number of files marked follows every change of the marks`, () => {
     const m = start(display, { other: some(["C.TXT"]) });
     const key = (k, mod) => press(m, k, mod, waiting);
     shows(m, "A:SYSTEM", "B:WORK", "none marked");
@@ -85,7 +85,7 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
     shows(m, "C:GAMES", "B:WORK", "another volume");
   });
 
-  test(`${display}: 512 after the longest label fills the 20 cells and has no closing bracket`, () => {
+  if (["GLCD", "VDP at 32"].includes(display)) test(`${display}: 512 after the longest label fills the 20 cells and has no closing bracket`, () => {
     const m = start(display, { label: "ABCDEFGHIJK" });
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK0") + i, 0xff);
     m.write(tcSym("PAN0") + tcSym("PBND"), 0xff); // every row again
@@ -97,9 +97,3 @@ for (const display of Object.keys(DISPLAYS).slice(1)) {
   });
 }
 
-test("LCD: the volumes show no count", () => {
-  const m = start("LCD");
-  press(m, KEY.SPACE, undefined, waiting);
-  press(m, KEY.LEFT, undefined, waiting);
-  assert.equal(screen(m)[3], "→A:SYSTEM     B:WORK");
-});

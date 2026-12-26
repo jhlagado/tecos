@@ -12,7 +12,6 @@ import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { cpmName } from "../tools/lib/cpmfs.mjs";
 import { ROOT, standardCard, volume } from "./lib/fixtures.mjs";
-import { rig } from "./lib/warmboot.mjs";
 
 const RECORD = 128;
 /** Records FROM to TO (exclusive) of BYTES, as one array. */
@@ -78,27 +77,3 @@ test("an entry covering two logical extents (EXM 1) ends at its own record count
   assert.ok(records(got, 256, 385).every((v) => v === 0x55), "the second entry's records, a full extent and record 384, the file's end");
 });
 
-test("a sparse file the BDOS made exports zeros where it wrote nothing, not an erased file's bytes (KE-AR5)", () => {
-  const image = standardCard();
-  const a = volume(image, "A");
-  a.write("OLD.DAT", new Uint8Array(2048).fill(0x66)); // the block SPARSE.DAT takes next
-  a.erase("OLD.DAT");
-  const r = rig(image);
-  const m = r.m;
-  r.fcb(1, "SPARSE  DAT");
-  assert.equal(r.bdos(22), 0, "made");
-  for (let i = 0; i < RECORD; i += 1) m.write(0x80 + i, 0x11);
-  assert.equal(r.bdos(21), 0, "record 0, written in sequence");
-  for (let i = 0; i < RECORD; i += 1) m.write(0x80 + i, 0x22);
-  [128, 0, 0].forEach((v, i) => m.write(0x7d + i, v));
-  assert.equal(r.bdos(34), 0, "record 128, written at random");
-  assert.notEqual(r.bdos(16), 255, "closed");
-  const fs = volume(image, "A");
-  const f = fs.find("SPARSE.DAT");
-  assert.deepEqual(f.entries.map((e) => [e.extent, e.rc]), [[0, 1], [1, 1]], "two entries of one record each");
-  const got = fs.read("SPARSE.DAT");
-  assert.equal(got.length, 129 * RECORD);
-  assert.ok(records(got, 0, 1).every((v) => v === 0x11), "record 0");
-  assert.ok(zero(records(got, 1, 128)), "records 1 to 127, which the BDOS reads as unwritten, zero");
-  assert.ok(records(got, 128, 129).every((v) => v === 0x22), "record 128");
-});

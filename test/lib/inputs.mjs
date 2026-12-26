@@ -17,10 +17,6 @@ export const STRICT = process.env.STRICT === "1";
 
 export { digest };
 
-// TIMES.COM as the pinned BASEC.COM and BASEC.RTL compile programs/TIMES.BAS.
-// It moves with them, since it carries BASEC's runtime.
-export const TIMES_COM = "516ee501be1f3deb32d1f3598351003ad8f040ed543fd0a5e18343c68c24147f";
-
 /**
  * The pinned input `name`: { path, skip, problem }. Pass `skip` to test()
  * and call check() first thing in the test body.
@@ -43,15 +39,6 @@ export function pinned(name) {
 /** Fail the test when the input is missing under STRICT=1 or does not match its pin. */
 export function check(input) {
   if (input.problem) throw new Error(input.problem);
-}
-
-/**
- * Inputs a test reads together, as one: skipped while any of them is, failing
- * check() on the first problem, at the first input's path.
- */
-export function together(...inputs) {
-  const skip = inputs.map((i) => i.skip).find(Boolean) ?? false;
-  return { path: inputs[0].path, skip, problem: inputs.map((i) => i.problem).find(Boolean) };
 }
 
 const tables = new Map();

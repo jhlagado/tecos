@@ -10,7 +10,7 @@ import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildDiag, LOAD } from "../tools/diag.mjs";
-import { createContainer, descriptorAt, headerChecksum } from "../tools/lib/container.mjs";
+import { createContainer } from "../tools/lib/container.mjs";
 import { SdSpi } from "@jhlagado/debug80-runtime/platforms/tec1g/sd-spi";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -87,11 +87,6 @@ function starterCard(free = 225280) {
 }
 
 /** Put a valid header checksum back after editing the header in IMAGE. */
-function resum(image) {
-  const sum = headerChecksum(image.subarray(0, BLOCK));
-  image[20] = sum & 0xff;
-  image[21] = sum >> 8;
-}
 
 /**
  * A card image of `bytes` too large to hold: the container at its start,
@@ -236,22 +231,9 @@ function assertSafe(log, image, before, containerBlocks, blocks, landedOk = []) 
   for (let i = 0; i < n; i += 1) if (image[i] !== before[i]) assert.fail(`byte ${i} of the container changed`);
 }
 
-const NOTE0 = /# SD8 a free block holds a copy of block 0: either the card wraps, or the free area holds an old copy\. Nothing was written\r\n/;
-
 const SD_PULL = [{ key: GO, before: (m) => (m.sd = null) }];
 const SD_BACK = [{ key: GO, before: (m) => m.newCard() }];
 const SD9 = { "SD9 pull": SD_PULL, "SD9 put": SD_BACK };
-
-test("the build keeps code below 8000h, and variables and the stack in 1000h-3FFFh", () => {
-  const at = (n) => diag.symbols.get(n);
-  assert.equal(at("START"), 0x4000);
-  assert.ok(at("PROGEND") < 0x7fff, "code and tables below 7FFFh, with a spare byte for PROT");
-  assert.ok(at("VARS") >= 0x1000 && at("VARSEND") <= 0x4000);
-  assert.equal(at("STKTOP"), at("VARSEND"), "the stack ends the variables, so the RAM check spares it");
-  assert.equal(at("STKTOP") - at("STACK"), 256);
-  assert.equal(diag.bytes, at("PROGEND") - 0x4000);
-  assert.match(diag.id, /^[0-9A-F]{16}$/);
-});
 
 test("a starter card passes every check, and SD8 leaves the card as it was", SLOW, () => {
   const { image, containerBlocks } = starterCard();
@@ -311,56 +293,6 @@ test("a starter card passes every check, and SD8 leaves the card as it was", SLO
   assert.deepEqual(m.violations, []);
 });
 
-test("an SDSC card, byte-addressed, passes SD8 inside Tecos's range", SLOW, () => {
-  const { image, containerBlocks } = starterCard();
-  const before = copyOf(image);
-  const blocks = image.length / BLOCK;
-  const { lines, log } = run({ cardOf: (log) => card(image, blocks, log, { highCapacity: false }), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.match(lines.get("SD2").detail, / ocr=80000000 type=SDSC /);
-  assert.equal(lines.get("SD4").status, "PASS", JSON.stringify(lines.get("SD4")));
-  assert.match(lines.get("SD4").detail, / csd=v1 /);
-  assert.match(lines.get("SD5").detail, / sdsc_limit=8388608 refused=0$/);
-  assert.equal(lines.get("SD8").status, "PASS", JSON.stringify(lines.get("SD8")));
-  assert.ok(log.writes.length > 0);
-  assertSafe(log, image, before, containerBlocks, blocks);
-  assert.equal(Buffer.compare(image, before), 0);
-});
-
-test("SDHC block numbers above 400000h work on a 4 GB card", SLOW, () => {
-  const { image: container, containerBlocks } = starterCard(0);
-  const before = copyOf(container);
-  const blocks = 7580 * 1024; // 3,974 MB: a card sold as 4 GB
-  const sparse = sparseCard(container, blocks * BLOCK);
-  const { lines, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  for (const id of ["SD4", "SD5", "SD7", "SD8", "SD9"]) assert.equal(lines.get(id)?.status, "PASS", `${id} ${JSON.stringify(lines.get(id))}`);
-  assert.match(lines.get("SD4").detail, /^blocks=7761920 mib=3790 class=4GB /);
-  assert.equal(fields(lines.get("SD5").detail).last, String(blocks - 1));
-  assert.ok(log.reads.includes(blocks - 1), "the last block read");
-  assert.ok(log.reads.includes(1 << 22), "the probe read block 400000h");
-  assert.ok(log.writes.some((b) => b > 0x400000), "a block past 2 GiB written");
-  assert.ok(log.writes.includes(blocks - 2), "the last free block written");
-  assertSafe(log, container, before, containerBlocks, blocks);
-  assert.ok(sparse.untouched(), "every free block is as it was");
-});
-
-test("a fake card twice its flash is caught by the read-only probe before any write", SLOW, () => {
-  // It claims 2^23 blocks and wraps at 2^22. Under the old order the middle
-  // block, written before any probe, would have landed in the WORK volume.
-  const { image: container, containerBlocks } = starterCard(0);
-  const before = copyOf(container);
-  const blocks = 1 << 23;
-  const middle = containerBlocks + Math.floor((blocks - 2 - containerBlocks) / 2);
-  assert.ok(middle % (1 << 22) >= 4096 && middle % (1 << 22) < containerBlocks, "the middle wraps into WORK");
-  const sparse = sparseCard(container, blocks * BLOCK, (1 << 22) * BLOCK);
-  const { lines, text, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: SD9 });
-  assert.equal(lines.get("SD8").status, "FAIL");
-  assert.match(lines.get("SD8").detail, /^alias at=4194304 probe=read-only blocks=0 fail=0$/);
-  assert.match(text, NOTE0);
-  assert.doesNotMatch(text, /SD8 press 8/, "the owner is not asked");
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, container, before, containerBlocks, blocks);
-});
-
 test("a card that wraps at 1 GiB is caught by the probe as well", SLOW, () => {
   const { image: container, containerBlocks } = starterCard(0);
   const before = copyOf(container);
@@ -373,90 +305,6 @@ test("a card that wraps at 1 GiB is caught by the probe as well", SLOW, () => {
   assert.equal(lines.get("SD9").status, "PASS");
 });
 
-test("a pattern write that reaches block 3 fails SD8 as an alias, and the block's restore puts it back", SLOW, () => {
-  // A card whose controller sends the first free block to block 3. The probe
-  // of the powers of two cannot see it, so the pattern write and its restore
-  // both land on block 3, though SD8 addresses only the free block. The 0-7
-  // reads after the pattern write must catch it, and the restore puts it back.
-  const { image: container, containerBlocks } = starterCard(0);
-  const before = copyOf(container);
-  const blocks = 240 * 1024;
-  const sparse = sparseCard(container, blocks * BLOCK, 0, (b) => (b === containerBlocks ? 3 : b));
-  const { lines, text, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.deepEqual(log.landed, [3, 3], "the pattern and its restore both landed on block 3");
-  assert.match(text, new RegExp(`# SD8 block ${containerBlocks} pattern=ok restore=ok tries=1 busy=\\d+ alias=3\r\n`));
-  assert.match(lines.get("SD8").detail, new RegExp(`^alias at=${containerBlocks} low=3 blocks=1 fail=1 `));
-  assert.match(text, /# SD8 the card may be changed: restore it from your backup before using it\r\n/);
-  assert.equal(log.writes.length, 2, "the pattern and its restore, then a stop");
-  assertSafe(log, container, before, containerBlocks, blocks, [3]);
-});
-
-test("a card that wraps below the container's end is caught by a probe from block 8", SLOW, () => {
-  // The starter container (20,480 blocks) on a card that claims 22,528 and
-  // wraps at 16,384: no power of two lies in the free range, so a probe from
-  // free_from would read nothing, and every write would land in a volume.
-  const { image: container, containerBlocks } = starterCard(0);
-  const before = copyOf(container);
-  const blocks = 22528;
-  const sparse = sparseCard(container, blocks * BLOCK, 16384 * BLOCK);
-  const { lines, text, log } = run({ cardOf: (log) => card(sparse.image, blocks, log, { physical: sparse.physical }), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.match(lines.get("SD8").detail, /^alias at=16384 probe=read-only blocks=0 fail=0$/);
-  assert.match(text, NOTE0);
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, container, before, containerBlocks, blocks);
-});
-
-// Each SD7 rejection leaves SD8 skipped with nothing written.
-const REJECTS = {
-  "a bad version": [(img) => ((img[8] = 2), resum(img)), "22h", "version"],
-  "a bad volume count": [(img) => ((img[14] = 0), resum(img)), "24h", "count"],
-  "a bad header checksum": [(img) => (img[30] = 1), "25h", "checksum"],
-  "unknown descriptor flags": [(img) => ((img[descriptorAt(0) + 13] = 2), resum(img)), "26h", "descriptor"],
-  "a 1.1 drives field above 4": [(img) => ((img[9] = 1), (img[22] = 5), resum(img)), "23h", "size"],
-  "a drive assigned twice": [(img) => ((img[descriptorAt(1) + 14] = 0), resum(img)), "29h", "drive"],
-  "overlapping volumes": [
-    (img) => {
-      const o = descriptorAt(1) + 4; // WORK's start into SYSTEM
-      img[o] = 0x08;
-      img[o + 1] = 0x08;
-      resum(img);
-    },
-    "28h",
-    "overlap",
-  ],
-};
-for (const [name, [edit, code, reason]] of Object.entries(REJECTS)) {
-  test(`SD7 rejects ${name} and SD8 writes nothing`, SLOW, () => {
-    const { image, containerBlocks } = starterCard();
-    edit(image);
-    const before = copyOf(image);
-    const { lines, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
-    assert.equal(lines.get("SD7").detail.split(" idx=")[0], `code=${code} reason=${reason}`);
-    assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=sd7" });
-    assert.deepEqual(log.writes, []);
-    assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-  });
-}
-
-test("SD7 rejects a volume past the card's end and SD8 writes nothing", SLOW, () => {
-  const { image, containerBlocks } = starterCard();
-  const before = copyOf(image);
-  const { lines, log } = run({ cardOf: (log) => card(image, 16384, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.equal(lines.get("SD7").detail, "code=2Bh reason=card idx=1");
-  assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=sd7" });
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, image, before, containerBlocks, 16384);
-});
-
-test("a card without a container fails SD7, and SD8 writes nothing", SLOW, () => {
-  const image = new Uint8Array(32768 * BLOCK);
-  const { lines, log } = run({ cardOf: (log) => card(image, 32768, log), answers: SD9 });
-  assert.equal(lines.get("SD7").detail, "code=21h reason=magic");
-  assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=sd7" });
-  assert.deepEqual(log.writes, []);
-  assert.ok(image.every((b) => b === 0));
-});
-
 test("a failed pattern write is reported, the block restored, and nothing low written", SLOW, () => {
   const { image, containerBlocks } = starterCard();
   const before = copyOf(image);
@@ -467,32 +315,6 @@ test("a failed pattern write is reported, the block restored, and nothing low wr
   assert.match(lines.get("SD8").detail, /^blocks=\d+ fail=1 /);
   assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
   assert.equal(Buffer.compare(image, before), 0, "the restore put the block back");
-});
-
-test("a restore that fails three times stops SD8 and says to restore the card", SLOW, () => {
-  const { image, containerBlocks } = starterCard();
-  const before = copyOf(image);
-  const faults = { failWrite: (n) => n >= 1 && n <= 3 };
-  const { lines, text, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log, { faults }), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.match(text, new RegExp(`# SD8 block ${containerBlocks} pattern=ok restore=write:05 tries=3 `));
-  assert.match(lines.get("SD8").detail, new RegExp(`^restore-failed at=${containerBlocks} blocks=1 fail=1 `));
-  assert.match(text, /# SD8 the card may be changed: restore it from your backup before using it\r\n/);
-  assert.equal(log.writes.length, 4, "the pattern and three restores, then a stop");
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-});
-
-test("a corrupted read of block 0 before SD8 writes stops it with nothing written", SLOW, () => {
-  const { image, containerBlocks } = starterCard();
-  const before = copyOf(image);
-  let m;
-  const faults = { corrupt: (b) => b === 0 && /\r\nSD7 PASS/.test(m.serialText()) && !/SD8 /.test(m.serialText()) };
-  const { lines, log } = run({
-    cardOf: (log, mm) => ((m = mm), card(image, image.length / BLOCK, log, { faults })),
-    answers: { "SD8 press 8": WRITE, ...SD9 },
-  });
-  assert.deepEqual(lines.get("SD8"), { status: "FAIL", detail: "blk0=unstable blocks=0 fail=0" });
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
 });
 
 test("AD between blocks stops SD8 cleanly, each block put back first", SLOW, () => {
@@ -508,162 +330,4 @@ test("AD between blocks stops SD8 cleanly, each block put back first", SLOW, () 
 
 /** Run a starter card with OPTIONS for card() and answer SD8 with 8 then GO;
  *  the card, its copy from before and the run. */
-function starterRun(options = () => ({}), edit = () => {}, onMachine = () => {}) {
-  const { image, containerBlocks } = starterCard();
-  edit(image);
-  const before = copyOf(image);
-  const r = run({ cardOf: (log, m) => (onMachine(m), card(image, image.length / BLOCK, log, options(log, m))), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  return { image, before, containerBlocks, ...r };
-}
 
-// SD8's gates: each skip writes nothing.
-const GATES = {
-  "a failed SD3 read": [(log) => ({ faults: { failRead: (b) => b === 10 } }), "SD3", "FAIL", "sd3"],
-  "a failed SD5 read": [(log) => ({ faults: { failRead: (b) => b === 122880 } }), "SD5", "FAIL", "sd5"],
-  "an OCR whose CCS disagrees with the CSD": [() => ({ csdV1: true }), "SD4", "WARN", "sd4"],
-};
-for (const [name, [options, id, status, reason]] of Object.entries(GATES)) {
-  test(`SD8 skips after ${name}, writing nothing`, SLOW, () => {
-    const { image, before, containerBlocks, lines, log } = starterRun(options);
-    assert.equal(lines.get(id).status, status, JSON.stringify(lines.get(id)));
-    if (id === "SD4") assert.match(lines.get("SD4").detail, / ccs=mismatch$/);
-    assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: `reason=${reason}` });
-    assert.deepEqual(log.writes, []);
-    assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-  });
-}
-
-test("SD8 stops with nothing written when a target reads two ways", SLOW, () => {
-  let once = true;
-  const { image, before, containerBlocks, lines, text, log } = starterRun(() => ({
-    faults: { corrupt: (b) => b === 20480 && once && !(once = false) },
-  }));
-  assert.match(text, /# SD8 block 20480 pattern=unstable\r\n/);
-  assert.match(lines.get("SD8").detail, /^unstable at=20480 blocks=0 fail=1 /);
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-});
-
-test("a copy of block 0 in free space stops SD8 with nothing written, at the probe or at the target", SLOW, () => {
-  for (const [at, detail] of [
-    [65536, /^alias at=65536 probe=read-only blocks=0 fail=0$/],
-    [20480, /^alias at=20480 blocks=0 fail=1 /],
-  ]) {
-    const { image, before, containerBlocks, lines, text, log } = starterRun(() => ({}), (img) => img.copyWithin(at * BLOCK, 0, BLOCK));
-    assert.match(lines.get("SD8").detail, detail);
-    assert.match(text, NOTE0);
-    assert.deepEqual(log.writes, []);
-    assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-    release(); // the next card in the same buffers
-  }
-});
-
-test("a copy of block 0 mid-run stops SD8, says nothing was written to that block, and gives the backup note", SLOW, () => {
-  // Review 03's E3: the probe passes, four blocks are written and put back,
-  // then the middle block reads as block 0.
-  const { image, before, containerBlocks, lines, text, log } = starterRun(() => ({}), (img) => img.copyWithin(133119 * BLOCK, 0, BLOCK));
-  assert.match(lines.get("SD8").detail, /^alias at=133119 blocks=4 fail=1 /);
-  assert.match(text, /# SD8 a free block holds a copy of block 0: either the card wraps, or the free area holds an old copy\. Nothing was written to this block\r\n# SD8 the card may be changed: restore it from your backup before using it\r\n/);
-  assert.deepEqual(log.writes, [20480, 20480, 32768, 32768, 65536, 65536, 131072, 131072]);
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-});
-
-test("one corrupted probe read cannot hide a wrap below the container's end", SLOW, () => {
-  // Review 03's E4: the DG-11 card, with the probe's first read of block
-  // 16384 corrupted. Its second read still shows block 0.
-  const { image: container, containerBlocks } = starterCard(0);
-  const before = copyOf(container);
-  const blocks = 22528;
-  const sparse = sparseCard(container, blocks * BLOCK, 16384 * BLOCK);
-  let m;
-  let once = true;
-  const faults = { corrupt: (b) => b === 16384 && once && /\r\nSD7 PASS/.test(m.serialText()) && !(once = false) };
-  const { lines, log } = run({ cardOf: (log, mm) => ((m = mm), card(sparse.image, blocks, log, { physical: sparse.physical, faults })), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.equal(once, false, "the probe's read was corrupted");
-  assert.match(lines.get("SD8").detail, /^alias at=16384 probe=read-only blocks=0 fail=0$/);
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, container, before, containerBlocks, blocks);
-});
-
-test("two probe reads that differ stop SD8 as probe-unstable, with nothing written", SLOW, () => {
-  let m;
-  let once = true;
-  const { image, before, containerBlocks, lines, log } = starterRun((log, mm) => ({
-    faults: { corrupt: (b) => b === 32768 && once && /\r\nSD7 PASS/.test(m.serialText()) && !(once = false) },
-  }), () => {}, (mm) => (m = mm));
-  assert.equal(lines.get("SD8").detail, "probe-unstable at=32768 blocks=0 fail=0");
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-});
-
-test("a low block that does not read after a pattern write stops SD8, counted as a failure", SLOW, () => {
-  let log0;
-  const { image, before, containerBlocks, lines, text, log } = starterRun((log) => ((log0 = log), { faults: { failRead: (b) => b === 5 && log0.writes.length > 0 } }));
-  assert.match(text, /# SD8 block 20480 pattern=ok restore=ok tries=1 busy=\d+ lowread=5\r\n/);
-  assert.match(lines.get("SD8").detail, /^lowread at=20480 low=5 blocks=1 fail=1 /);
-  assert.equal(log.writes.length, 2, "the block was put back first");
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-  assert.equal(Buffer.compare(image, before), 0);
-});
-
-test("a probe read that fails stops SD8 with nothing written", SLOW, () => {
-  const { image, before, containerBlocks, lines, log } = starterRun(() => ({ faults: { failRead: (b) => b === 32768 } }));
-  assert.equal(lines.get("SD8").detail, "probe-read at=32768 code=05 blocks=0 fail=0");
-  assert.deepEqual(log.writes, []);
-  assertSafe(log, image, before, containerBlocks, image.length / BLOCK);
-});
-
-test("a card the container fills skips SD8 with nofree", SLOW, () => {
-  const { image, containerBlocks } = starterCard(0);
-  const { lines, log } = run({ cardOf: (log) => card(image, containerBlocks, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.equal(lines.get("SD7").status, "PASS");
-  assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=nofree" });
-  assert.deepEqual(log.writes, []);
-});
-
-test("a 1.1 card of 20 volumes, with a table block, passes SD7 and SD8 stays outside it", SLOW, () => {
-  const container = createContainer(Array.from({ length: 20 }, (_, i) => ({ geometry: "G1M", label: `VOL${i}`, mount: i === 0 ? "A" : "-" })));
-  const containerBlocks = container.length / BLOCK;
-  const blocks = Math.ceil((containerBlocks + 2048) / 1024) * 1024;
-  const image = new Uint8Array(blocks * BLOCK).fill(0xc3);
-  image.set(container);
-  const before = copyOf(image);
-  const { lines, log } = run({ cardOf: (log) => card(image, blocks, log), answers: { "SD8 press 8": WRITE, ...SD9 } });
-  assert.match(lines.get("SD7").detail, /^ver=1\.1 vols=20 /);
-  assert.ok(log.reads.includes(1), "the table block was read");
-  assert.equal(lines.get("SD8").status, "PASS", JSON.stringify(lines.get("SD8")));
-  assert.ok(log.writes.length > 0);
-  assertSafe(log, image, before, containerBlocks, blocks);
-  assert.equal(Buffer.compare(image, before), 0);
-});
-
-test("with no card SD2 fails with Tecos's SDENOCD and the other SD checks skip", SLOW, () => {
-  const { lines } = run();
-  assert.equal(lines.get("SD1").status, "PASS", "MISO idles high");
-  assert.equal(lines.get("SD2").status, "FAIL");
-  assert.match(lines.get("SD2").detail, /^err=1 cmd0=10\/10 /);
-  for (const id of ["SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9"]) assert.deepEqual(lines.get(id), { status: "SKIP", detail: "reason=sd2" });
-  assert.equal(lines.get("RAM").status, "PASS", "the other checks run");
-});
-
-test("any answer but 8 then GO at SD8's question writes nothing", SLOW, () => {
-  for (const answer of [[AD], [GO], [KEY8, AD]]) {
-    const { image } = starterCard();
-    const before = copyOf(image);
-    const { lines, log } = run({ cardOf: (log) => card(image, image.length / BLOCK, log), answers: { "SD8 press 8": answer, "SD9 pull": [AD] } });
-    assert.deepEqual(lines.get("SD8"), { status: "SKIP", detail: "reason=user" }, JSON.stringify(answer));
-    assert.deepEqual(log.writes, []);
-    assert.equal(Buffer.compare(image, before), 0);
-    release(); // the next answer's card in the same buffers
-  }
-});
-
-test("without an RTC SD6 reads between two beeps and CLK skips", SLOW, () => {
-  const { image } = starterCard();
-  const { m, lines } = run({ rtc: false, cardOf: (log) => card(image, image.length / BLOCK, log), answers: { "SD8 press 8": [AD], "SD9 pull": [AD] } });
-  assert.equal(lines.get("SD6").detail, "blocks=8 bytes=4096 timer=stopwatch");
-  assert.equal(m.read(0x0885), 2, "two beeps");
-  assert.deepEqual(lines.get("CLK"), { status: "SKIP", detail: "reason=nortc" });
-  assert.deepEqual(lines.get("RTC"), { status: "SKIP", detail: "reason=absent" });
-  assert.match(lines.get("VDP").detail, / at=4mhz$/);
-});

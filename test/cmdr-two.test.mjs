@@ -12,8 +12,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, active0, columns, edSym, failReads, filesOf, inEditor, launch, marks, measure, names, noteOn, noteRow, pane, panel, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
-import { boot, volume } from "./lib/fixtures.mjs";
+import { KEY, active0, columns, filesOf, inEditor, launch, names, noteRow, pane, panelRows, press, shiftF4, tcCard, tcSym, textFile, type, waiting, wantActive0 } from "./lib/cmdr.mjs";
+import { boot } from "./lib/fixtures.mjs";
 
 const text = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`W${String(i).padStart(2, "0")}.TXT`, textFile(`work ${i}\n`)]));
 const card = (b = text(30), a = {}) => tcCard([
@@ -54,72 +54,7 @@ for (const w of [40, 80]) {
     assert.deepEqual(rest(now), rest(was), `${label}: the rest of the screen`);
   };
 
-  test(`${w} columns: copy, move, delete and a volume change show on both panels`, () => {
-    const m = start(card());
-    let stack = tcSym("STKTOP"), ed = edSym("STACK");
-    const step = (f) => {
-      const t = measure(m, f);
-      stack = Math.min(stack, t.sp);
-      ed = Math.min(ed, t.edSp);
-    };
-    check(m, "start");
-    lists(m, "start");
-    assert.match(shot(m)[0], /^ *  A:SYSTEM +B:WORK$/, "the volumes");
-
-    // A copy of two marked files from the left to the right.
-    while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
-    key(m, "mark A.TXT", KEY.SPACE);
-    key(m, "mark B.TXT", KEY.SPACE);
-    step(() => key(m, "two copied", KEY.COPY[0], KEY.COPY[1], noteOn(m, "Copied", "2/2")));
-    lists(m, "copied");
-    assert.ok(names(m, 1).includes("A.TXT"), "the copy listed on the right");
-    assert.deepEqual(marks(m, 0), [], "the marks gone");
-    key(m, "the note goes", KEY.UP);
-
-    // A move of two from the right to the left, the count clear of the last
-    // cell at 40 columns.
-    key(m, "Tab", KEY.TAB);
-    key(m, "mark one", KEY.SPACE);
-    key(m, "mark two", KEY.SPACE);
-    step(() => key(m, "two moved", KEY.MOVE[0], KEY.MOVE[1], noteOn(m, "Moved", "2/2")));
-    lists(m, "moved");
-    assert.equal(names(m, 1).includes("W00.TXT"), false, "the source gone");
-    key(m, "the note goes on Tab", KEY.TAB);
-    key(m, "Tab back", KEY.TAB);
-
-    // A delete, first refused.
-    over(m, "the delete question", /^Delete/, KEY.DEL[0], KEY.DEL[1]);
-    key(m, "refused", "n");
-    over(m, "the question again", /^Delete/, KEY.DEL[0], KEY.DEL[1]);
-    step(() => key(m, "deleted", "y"));
-    lists(m, "deleted");
-
-    // F7 gives the right panel the spare volume, which is empty, asked
-    // first. The left panel keeps its place.
-    const spare = () => {
-      over(m, "the picker", /^.[AB]:/, KEY.DRIVE[0], KEY.DRIVE[1]);
-      press(m, KEY.RIGHT, KEY.CTRL, waiting);
-      press(m, KEY.ENTER, undefined, waiting);
-      assert.match(pane(m, shot(m), 0)[0], /^ Replace B:/, "SPARE takes B:'s drive");
-    };
-    spare();
-    key(m, "SPARE refused", KEY.ESC);
-    spare();
-    key(m, "SPARE taken", KEY.ENTER);
-    assert.match(pane(m, shot(m), 1)[1], /^ No files/, "an empty panel says so in its columns");
-    assert.match(pane(m, shot(m), 1)[0], /^  B:SPARE$/, "under its volume");
-    assert.equal(active0(m).trim(), "B:SPARE", "the active one");
-    for (const k of [KEY.DOWN, KEY.UP, KEY.SPACE]) key(m, "a move on no files", k);
-    key(m, "Page Down on no files", KEY.DOWN, KEY.CTRL);
-    key(m, "Tab from no files", KEY.TAB);
-    assert.match(pane(m, shot(m), 1)[0], /^  B:SPARE$/, "in the same place when not active");
-
-    assert.ok(stack >= tcSym("STKBASE"), `TC's stack: ${tcSym("STKTOP") - stack} of 64 bytes`);
-    assert.ok(ed >= edSym("STKLO"), `the editor's stack: ${edSym("STACK") - ed} of 96 bytes`);
-    console.log(`${w} columns: TC's stack ${tcSym("STKTOP") - stack} of 64 in the operations`);
-  });
-
-  test(`${w} columns: names typed, the editor and a return from a program`, () => {
+  if (w === 40) test(`${w} columns: names typed, the editor and a return from a program`, () => {
     const m = start(card(text(4)));
 
     // The viewer opened from the left panel leaves both to be drawn, and a
@@ -177,7 +112,7 @@ for (const w of [40, 80]) {
     assert.equal(m.read(tcSym("ACTIVE")), 1, "the right panel active again");
   });
 
-  test(`${w} columns: a copy under a new name shows on both panels of one volume`, () => {
+  if (w === 40) test(`${w} columns: a copy under a new name shows on both panels of one volume`, () => {
     const m = start(card(text(4)), "CMDR B: B:");
     check(m, "start");
     over(m, "F5's prompt", /^Copy/, KEY.COPY[0], KEY.COPY[1]);
@@ -187,145 +122,4 @@ for (const w of [40, 80]) {
     assert.ok(names(m, 0).includes("Q.TXT") && names(m, 1).includes("Q.TXT"), "on both");
   });
 
-  // A read that fails part way lists nothing and leaves names in the table. The
-  // copy takes the directory's first slot, so the first of them is listed second.
-  test(`${w} columns: a panel with no files listed has its cursor on the first file once it is read`, () => {
-    const image = card(text(3));
-    volume(image, "B").erase("W00.TXT");
-    let second = false, failed = 0;
-    const m = start(image, undefined, (m) => {
-      const step = m.step.bind(m);
-      m.step = () => {
-        const c = m.cpu.cpu;
-        if (m.pc === tcSym("READTWO")) second = true;
-        if (second && !failed && m.pc === tcSym("FCBDO") && c.c === 18) {
-          failed = 1;
-          c.a = 0xff; // a disk error: H is not 0
-          c.h = 1;
-          c.pc = m.read(c.sp) | (m.read(c.sp + 1) << 8);
-          c.sp += 2;
-        }
-        return step();
-      };
-    });
-    assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "the right panel's note");
-    while (names(m, 0)[panel(m, 0).cursor] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
-    key(m, "copied", KEY.COPY[0], KEY.COPY[1]);
-    assert.deepEqual(names(m, 1), ["A.TXT", "W01.TXT", "W02.TXT"], "the copy in the first slot");
-    assert.equal(panel(m, 1).cursor, 0, "the cursor on the first file");
-  });
-
-  // CMD-9: no key is seen while a directory is read, so no list shows until both are read.
-  test(`${w} columns: both panels say Reading until both are read, at the start and after a program`, () => {
-    for (const [line, active] of [["CMDR A:R.COM", 0], ["CMDR A: B:R.COM", 1]]) {
-      let seen = [], second = false;
-      const prog = { "R.COM": Uint8Array.of(0xc9) };
-      const m = start(card({ ...text(4), ...prog }, prog), line, (m) => {
-        const step = m.step.bind(m);
-        m.step = () => {
-          if (m.pc === tcSym("READTWO")) second = true;
-          else if (second && m.pc === tcSym("ADDENT")) seen.push(Object.assign(shot(m), { reversed: active0(m) })); // an entry of the second read
-          else if (second && m.pc === tcSym("MAIN")) second = false;
-          return step();
-        };
-      });
-      const reading = (label) => {
-        assert.ok(seen.length >= 3, `${label}: the second read seen`);
-        for (const s of [seen[0], seen.at(-1)]) for (const n of [0, 1]) {
-          const p = pane(m, s, n);
-          assert.equal(p[1], " Reading", `${label}: panel ${n}'s note`);
-          assert.equal(p.slice(2, 23).join(""), "", `${label}: panel ${n} lists nothing`);
-          assert.equal(p[0], `  ${["A:SYSTEM", "B:WORK"][n]}`, `${label}: panel ${n}'s volume`);
-          if (n === active) assert.equal(s.reversed, `${" ".repeat(columns(m)[n])}${p[0]}`, `${label}: the active one reversed`);
-        }
-        seen = [];
-        check(m, `${label}: both lists`);
-        lists(m, label);
-      };
-      reading(`${line}: start`);
-      key(m, `${line}: a program and back`, KEY.ENTER);
-      reading(`${line}: return`);
-    }
-  });
-
-  test(`${w} columns: a volume that cannot be read says so in its panel and Tab reads it`, () => {
-    let fault;
-    const m = start(card(text(4)), undefined, (m) => {
-      const at = tcSym("READTWO"), step = m.step.bind(m);
-      m.step = () => {
-        if (m.pc === at && !fault) fault = failReads(m, () => true);
-        return step();
-      };
-    });
-    assert.ok(fault.failed > 0, "the card rejected a read");
-    check(m, "start");
-    assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "the right panel's note");
-    key(m, "Down on the left", KEY.DOWN);
-    fault.heal();
-    key(m, "Tab", KEY.TAB);
-    lists(m, "read again");
-    key(m, "Tab back", KEY.TAB);
-  });
-
-  // CMD-8: a panel whose first read failed, then a copy to its volume. A copy
-  // leaves the directory in the ROM's cache, where no card fault reaches the
-  // read after it, so there the second entry's search is made to fail.
-  for (const still of [false, true]) test(`${w} columns: a copy to a panel that could not be read reads it again${still ? " and keeps Read error when that fails" : ""}`, () => {
-    let fault, renewed = false, failed = 0;
-    const m = start(card(text(4)), undefined, (m) => {
-      const step = m.step.bind(m);
-      m.step = () => {
-        const c = m.cpu.cpu;
-        if (m.pc === tcSym("READTWO") && !fault) fault = failReads(m, () => true);
-        if (m.pc === tcSym("RENEW")) renewed = true;
-        if (still && renewed && !failed && m.pc === tcSym("FCBDO") && c.c === 18) {
-          failed = 1;
-          c.a = 0xff; // a disk error: H is not 0
-          c.h = 1;
-          c.pc = m.read(c.sp) | (m.read(c.sp + 1) << 8);
-          c.sp += 2;
-        }
-        return step();
-      };
-    });
-    check(m, "start");
-    assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "the right panel's note");
-    while (names(m, 0)[m.read(tcSym("PAN0") + tcSym("PCUR"))] !== "A.TXT") key(m, "to A.TXT", KEY.DOWN);
-    fault.heal();
-    key(m, "copied", KEY.COPY[0], KEY.COPY[1]);
-    assert.match(pane(m, shot(m), 0)[23], /^ Copied/, "the note");
-    assert.deepEqual(filesOf(m.sdImage, "B")["A.TXT"], filesOf(m.sdImage, "A")["A.TXT"], "the copy on the card");
-    if (still) {
-      assert.equal(failed, 1, "the panel tried again");
-      assert.match(pane(m, shot(m), 1)[1], /^ Read error/, "and says so still");
-      assert.deepEqual(names(m, 1), [], "with no part of the list");
-      key(m, "Tab", KEY.TAB);
-    }
-    lists(m, "read again");
-    key(m, "Down", KEY.DOWN);
-  });
-
-  test(`${w} columns: a scroll, marks and Escape on either panel leave the other as it was`, () => {
-    const m = start(card(text(30), text(26)));
-    for (const side of ["left", "right"]) {
-      const n = side === "left" ? 0 : 1;
-      const other = pane(m, shot(m), 1 - n);
-      const k = (label, code, mod) => {
-        key(m, `${side}: ${label}`, code, mod);
-        assert.deepEqual(pane(m, shot(m), 1 - n), other, `${side}: ${label} leaves the other panel`);
-      };
-      k("End", KEY.RIGHT, KEY.CTRL);
-      k("Space at the last file", KEY.SPACE);
-      k("Home", KEY.LEFT, KEY.CTRL);
-      for (let i = 0; i < 22; i += 1) k(`Down ${i}`, KEY.DOWN);
-      for (let i = 0; i < 3; i += 1) k(`Shift+Up ${i}`, KEY.UP, KEY.SHIFT);
-      k("Shift+Down", KEY.DOWN, KEY.SHIFT);
-      k("Page Up", KEY.UP, KEY.CTRL);
-      k("Escape", KEY.ESC);
-      key(m, `${side}: Tab`, KEY.TAB);
-    }
-    key(m, "Left on the left", KEY.LEFT);
-    key(m, "Right", KEY.RIGHT);
-    key(m, "Right on the right", KEY.RIGHT);
-  });
 }

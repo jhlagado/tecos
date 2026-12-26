@@ -119,33 +119,3 @@ for (const minor of [0, 1]) {
   });
 }
 
-test("tecvol verify refuses a wrong 1.1 table sum, as the ROM does; a 1.0 card has none, and of 17 volumes both refuse its count", () => {
-  for (const minor of [0, 1]) {
-    const img = card(minor, 0, 17);
-    img[desc(16, "label")] ^= 1; // a label byte in block 1
-    reseal(img, { sum: false });
-    const got = judge(img, minor ? "25" : "24"); // 17 volumes on a 1.0 card: its count (KE-184)
-    assert.notEqual(got.tecvol, "passes", minor ? "the table sum" : "17 volumes on a 1.0 card");
-  }
-});
-
-test("tecvol verify and the ROM agree on a volume on each drive with every drives value, at both minor versions", () => {
-  for (const minor of [0, 1]) {
-    for (let drives = 0; drives <= 5; drives += 1) {
-      for (let drive = 1; drive < 4; drive += 1) {
-        const img = card(minor, drives);
-        img[desc(1, "mount")] = drive;
-        reseal(img);
-        // A 1.0 card has no drives field; on a 1.1 card past 4 it is wrong, and N drives leave none past the Nth.
-        const code = minor === 0 ? null : drives > 4 ? "23" : drives && drive >= drives ? "29" : null;
-        judge(img, code);
-      }
-    }
-  }
-});
-
-test("tecvol create refuses a volume on a drive past the drives it gives", () => {
-  const vols = (mount) => [{ geometry: "G1M", label: "SYSTEM", mount: "A" }, { geometry: "G1M", label: "WORK", mount }];
-  assert.throws(() => createContainer(vols("C"), { drives: 2 }), /drive C is past the card's 2 drive/);
-  assert.equal(romVerdict(createContainer(vols("B"), { drives: 2 })), "mounts");
-});

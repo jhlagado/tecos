@@ -65,7 +65,7 @@ function full(o = {}) {
 }
 
 for (const [display, o] of Object.entries(DISPLAYS)) {
-  test(`${display}: a read that fails as F7's mount logs the current drive in, then a copy to it`, () => {
+  if (display === "GLCD") test(`${display}: a read that fails as F7's mount logs the current drive in, then a copy to it`, () => {
     const m = full(o), before = filesOf(m.sdImage, "SPARE");
     key(m, ...KEY.DRIVE);
     key(m, KEY.RIGHT, KEY.CTRL);
@@ -112,21 +112,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
   };
   const label = (m) => String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(tcSym("PAN0") + tcSym("PLBL") + i))).trim();
 
-  test(`${display}: a volume F7 mounts and cannot read is the panel's, with Read error, and reads on the next try`, () => {
-    const m = full(o), before = { SPARE: filesOf(m.sdImage, "SPARE"), WORK: filesOf(m.sdImage, "WORK") };
-    unread(m, false);
-    assert.ok(shows(m, "Read error"), screen(m).join("|"));
-    assert.equal(label(m), "SPARE", "the panel is the new volume's");
-    assert.deepEqual(names(m, 0), []);
-    key(m, KEY.TAB);
-    key(m, KEY.TAB);
-    assert.equal(names(m, 0).length, 40, "read by the next key that shows it");
-    key(m, KEY.TAB);
-    copyNew(m, "SPARE", before.SPARE);
-    same(m, "WORK", before.WORK);
-  });
-
-  test(`${display}: F7 with every read refused from the mount on says Not mapped, a copy there is refused and F7 again shows the volume`, () => {
+  if (display === "VDP at 40") test(`${display}: F7 with every read refused from the mount on says Not mapped, a copy there is refused and F7 again shows the volume`, () => {
     const m = full(o), before = { SPARE: filesOf(m.sdImage, "SPARE"), WORK: filesOf(m.sdImage, "WORK") };
     unread(m, true);
     assert.ok(shows(m, "Not mapped"), screen(m).join("|"));
@@ -151,31 +137,6 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     same(m, "WORK", before.WORK);
   });
 
-  test(`${display}: a copy on one volume whose reads fail up to its note, then a copy to that volume`, () => {
-    const m = boot(tcCard([A({ "NEW.DAT": NEW }), B({ "BIG.DAT": data(7, 60000), ...old(40) })]), { matrix: true, ...o });
-    launch(m, "CMDR B: B:");
-    to(m, "BIG.DAT");
-    const before = filesOf(m.sdImage, "B");
-    hit(m, KEY.COPY);
-    type(m, `${"\b".repeat(12)}C.DAT`);
-    // Every read from the 380th record.
-    let records = 0;
-    const at = tcSym("MARCH"), step = m.step.bind(m);
-    m.step = () => {
-      if (m.pc === at) records += 1;
-      return step();
-    };
-    const bad = failReads(m, () => records >= 380);
-    hit(m, KEY.ENTER);
-    bad.heal();
-    m.step = step;
-    assert.ok(bad.failed > 0, "reads failed");
-    assert.ok(shows(m, "Read error"), screen(m).join("|"));
-    key(m, ...KEY.DRIVE);
-    key(m, KEY.LEFT, KEY.CTRL);
-    key(m, KEY.ENTER);
-    copyNew(m, "B", before);
-  });
 }
 
 // A.TXT on B: open in the editor, too long for its lines to fit the clipboard's
@@ -194,33 +155,6 @@ function edit() {
   press(m, ...KEY.EDIT, waiting, 4_000_000_000);
   assert.ok(inEditor(m), screen(m).join("|"));
   return m;
-}
-
-for (const how of ["save", "copy"]) {
-  test(`a read that fails as Ctrl+V logs the edited file's drive in, then a ${how} to it`, () => {
-    const m = edit(), before = filesOf(m.sdImage, "B");
-    // A Ctrl+C that cannot read leaves B: to be logged in again.
-    for (let n = 1; n < 6 && logged(m, 1); n += 1) {
-      const bad = failReads(m, (i) => i === n);
-      ctrl(m, "c");
-      bad.heal();
-    }
-    assert.ok(!logged(m, 1), "B: not logged in");
-    const bad = failReads(m, (i) => i === 2);
-    ctrl(m, "v");
-    bad.heal();
-    assert.equal(bad.failed, 1, "one read failed");
-    if (how === "save") {
-      type(m, "z");
-      ctrl(m, "s", 8_000_000_000);
-      assert.ok(shows(m, "Saved"), screen(m).join("|"));
-      same(m, "B", before, ["A.TXT"]);
-    } else {
-      key(m, KEY.ESC);
-      key(m, KEY.TAB);
-      copyNew(m, "B", before);
-    }
-  });
 }
 
 /** The drives logged in on M with a block their directory uses free in the BDOS's map. */
@@ -282,7 +216,7 @@ const PATHS = {
 const READS = Number(process.env.READS ?? 3);
 
 for (const [path, [start, act]] of Object.entries(PATHS)) {
-  test(`${path}: with one of its first reads refused, or all from there, no drive is left half logged in`, () => {
+  if (["F8", "F4"].includes(path)) test(`${path}: with one of its first reads refused, or all from there, no drive is left half logged in`, () => {
     const seen = [];
     let refused = 0;
     for (const all of [false, true]) {

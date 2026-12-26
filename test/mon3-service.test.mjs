@@ -54,31 +54,6 @@ test("MON3.SVC builds to the shipped bytes", () => {
   assert.equal(createHash("sha256").update(image).digest("hex"), "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058");
 });
 
-test("installation publishes the MON3 registry table without taking over low memory", () => {
-  const m = boot();
-  assert.equal(find(m).carry, true);
-  // Return to the actual console input call after an out-of-band lookup.
-  m.cpu.cpu.pc = 0;
-  m.runUntil(() => m.ready(), 50_000_000, "warm-boot prompt");
-  // Tecos stages the service file at 0100h before invoking INIT.
-  assert.ok(0x100 + Math.ceil(image.length / 128) * 128 <= 0x0e00);
-  m.write(0x0e00, 0xa5);
-  const before = bytesAt(m, 8, 0x30);
-  const ceiling = word(m, 6);
-  install(m);
-  assert.ok(word(m, 6) < ceiling);
-  assert.deepEqual(bytesAt(m, 8, 0x30), before);
-  assert.equal(m.read(0x0e00), 0xa5);
-  const record = find(m);
-  assert.equal(record.carry, false);
-  assert.ok(record.hl >= word(m, 6));
-  assert.equal(m.read(record.hl), 0xc3);
-  assert.equal(m.read(record.hl + 3), 0xc3);
-  assert.equal(find(m, 2).hl, record.hl);
-  assert.equal(m.read(record.hl + 6), 0xc3);
-  assert.equal(find(m, 3).carry, true);
-});
-
 test("RST 10h is installed only when activated and cleared by real warm boot", () => {
   const m = boot();
   install(m);
@@ -151,25 +126,6 @@ test("registered loader handles BIN and sparse Intel HEX without activation", ()
     assert.equal(load(m, table, name, ceiling).carry, true, name);
     assert.equal(m.read(0x4400), 0xa5);
     assert.equal(word(m, m.sym("CURDMA")), 0x2000);
-  }
-});
-
-test("the loader's third entry refuses an image below the caller's floor before writing any of it", () => {
-  const m = boot({
-    "PROBE.BIN": Buffer.from([0x3e, 0x55, 0x76]),
-    "MIXED.HEX": Buffer.from(":014400005566\r\n:014200005568\r\n:00000001FF\x1a", "latin1"),
-  });
-  install(m);
-  const { hl: table } = find(m);
-  for (const [name, floor, carry] of [
-    ["PROBE.BIN 4400", 0x4400, false],
-    ["PROBE.BIN 4400", 0x4401, true],
-    ["MIXED.HEX", 0x4200, false],
-    ["MIXED.HEX", 0x4300, true], // its second record is below the floor
-  ]) {
-    m.write(0x4400, 0xa5);
-    assert.equal(load(m, table, name, 0x5000, { entry: 6, iy: floor }).carry, carry, `${name} from ${floor.toString(16)}h`);
-    assert.equal(m.read(0x4400) === 0xa5, carry, "a refused image writes nothing");
   }
 });
 

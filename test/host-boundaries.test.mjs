@@ -34,16 +34,8 @@ for (const capacity of ['disk', 'directory']) {
 
 
 /** The page's function NAME's text. */
-function fn(source, name) {
-  const at = source.indexOf(name);
-  return source.slice(at, source.indexOf("\n}\n", at) + 3);
-}
 
 /** The page's code from START to END, after the helpers the import's handler calls: importSave (KE-163) and serial (KE-168). */
-function withImportSave(source, start, end) {
-  const serial = source.includes("function serial(") ? `let turn = Promise.resolve();\n${fn(source, "function serial(")}` : "";
-  return `${fn(source, "async function importSave")}\n${serial}\n${source.slice(start, end)}`;
-}
 
 test('replacement reuses all old entries and blocks at both capacity limits', () => {
   const { fs } = card();

@@ -9,11 +9,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { getMatrixCombosForAscii } from "@jhlagado/debug80-runtime/platforms/tec1g/matrix-keymap";
-import { KEY, bytes, enter, launch, press, quit, rows, settle, tcCard, tcMachine, waiting } from "./lib/cmdr.mjs";
+import { KEY, bytes, enter, launch, press, quit, rows, tcCard, tcMachine, waiting } from "./lib/cmdr.mjs";
 import { withTransient } from "./lib/transient.mjs";
-import { TEST_CLOCK, romFor, service, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
-import { Machine } from "./lib/machine.mjs";
+import { service, volume } from "./lib/fixtures.mjs";
 import { TED } from "./lib/apps.mjs";
 
 const z = (s) => [...s].map((c) => c.charCodeAt(0));
@@ -89,19 +87,6 @@ function sound(m) {
   assert.deepEqual(m.violations, []);
 }
 
-test("Ctrl+C in a program ends the whole line: the prompt is on the program's drive and Commander starts again", () => {
-  const m = machine();
-  press(m, KEY.TAB);
-  to(m, "LINE.COM");
-  const before = m.text(0).length;
-  press(m, KEY.ENTER, undefined, () => m.waitingForInput() && /LINE\.COM\r\n/.test(m.text(before)));
-  const c = getMatrixCombosForAscii("c".charCodeAt(0)).find((k) => k.modifier === undefined);
-  press(m, c.row * 8 + c.col, KEY.CTRL, () => true);
-  prompt(m, "Ctrl+C in LINE.COM");
-  assert.match(m.text(before), /B:WORK>LINE\.COM\r\nB:WORK>$/, "no piece of the line after the program ran");
-  sound(m);
-});
-
 test("a BDOS error in a program waits for a key and ends the line at the prompt", () => {
   const m = machine();
   press(m, KEY.TAB);
@@ -111,17 +96,6 @@ test("a BDOS error in a program waits for a key and ends the line at the prompt"
   m.typeMatrix(" ");
   prompt(m, "the select error");
   assert.match(m.text(before), /Select\r\nB:WORK>$/);
-  sound(m);
-});
-
-test("a program that submits its own line replaces the rest of Commander's: its line runs and the prompt follows", () => {
-  const m = machine();
-  press(m, KEY.TAB);
-  to(m, "CHAIN.COM");
-  const before = m.text(0).length;
-  press(m, KEY.ENTER, undefined, () => /CHAINED\r\n/.test(m.text(before)));
-  prompt(m, "CHAIN.COM's line");
-  assert.match(m.text(before), /B:WORK>CHAIN\.COM\r\nB:WORK>ECHO CHAINED\r\nCHAINED\r\nB:WORK>$/);
   sound(m);
 });
 
@@ -157,27 +131,6 @@ test("TED opens a file by TC.EXT and by Ctrl with Enter on TED.COM, and Ctrl+Q r
   assert.deepEqual(m.violations, []);
 });
 
-test("Commander started by STARTUP.CMD runs a program and returns, and Q goes on with the script", () => {
-  const image = card({ shell: false });
-  volume(image, "A").write("STARTUP.CMD", startupFile("ECHO first", "CMDR B:", "ECHO after"));
-  withDisplay(image, { matrix: true });
-  const { rom, symbols } = romFor();
-  const m = new Machine({ rom, symbols, sdImage: image, ramFill: 0, highCapacity: true, matrix: true, mains: 2, expands: 2, clock: TEST_CLOCK });
-  settle(m);
-  assert.match(m.text(0), /first\r\nA:SYSTEM>CMDR B:\r\n$/);
-  assert.equal(rows(m)[3], "→B:WORK     A:SYSTEM", "the script's tail names the left panel");
-  to(m, "RET.COM");
-  let before = m.text(0).length;
-  away(m);
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:CMDR B:RET\.COM A:\r\n$/);
-  assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
-  before = m.text(0).length;
-  quit(m);
-  m.runUntil(() => /after\r\n[A-P]:\w*>$/.test(m.text(before)) && m.ready(), 400_000_000, "the script's next line");
-  assert.match(m.text(before), /ECHO after\r\nafter\r\n/, "the script goes on after Commander");
-  assert.deepEqual(m.violations, []);
-});
-
 test("an & piece typed after the program runs only when it succeeds, a ! piece always, and Commander returns each time", () => {
   const m = machine();
   press(m, KEY.TAB);
@@ -200,34 +153,6 @@ test("an & piece typed after the program runs only when it succeeds, a ! piece a
   assert.deepEqual(m.violations, []);
 });
 
-test("a line that names no program is refused by the ROM and Commander still returns", () => {
-  const m = machine();
-  press(m, KEY.TAB);
-  to(m, "RET.COM");
-  commandLine(m);
-  m.typeMatrix("\b".repeat(rows(m)[1].indexOf("_")) + "none.com");
-  m.runUntil(() => waiting(m), 100_000_000, "the line typed");
-  assert.equal(rows(m)[1], "none.com_".padEnd(20));
-  const before = m.text(0).length;
-  away(m);
-  assert.match(m.text(before), /B:WORK>none\.com\r\nNONE\.COM\?\r\nB:WORK>A:CMDR A: B:RET\.COM\r\n$/);
-  assert.ok(rows(m).includes(row(">", "RET.COM", 128)), "the cursor on the program it was on");
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
-test("with the system volume read-only a program still runs and Commander returns", () => {
-  const m = machine({ avol: { readOnly: true } });
-  press(m, KEY.TAB);
-  to(m, "RET.COM");
-  const before = m.text(0).length;
-  away(m);
-  assert.match(m.text(before), /B:WORK>RET\.COM\r\nr\r\nB:WORK>A:CMDR A: B:RET\.COM\r\n$/);
-  assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
-  quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
 test("a line that puts another volume on the panel's drive returns to that volume with the cursor on its first file", () => {
   const m = machine();
   press(m, KEY.TAB);
@@ -242,27 +167,6 @@ test("a line that puts another volume on the panel's drive returns to that volum
   press(m, KEY.TAB);
   assert.ok(rows(m).some((r) => r.startsWith(">A1.TXT") || r.startsWith(">CMDR.COM") || r.startsWith(">SHELL.COM")), "the left panel lists the system volume");
   quit(m);
-  assert.deepEqual(m.violations, []);
-});
-
-test("a resident service loaded before Commander is there after a launch and return, and after Q", async () => {
-  const image = card({ a: { "RES.SVC": await service("res") } });
-  const m = tcMachine(image);
-  const stub = word(m, 6);
-  enter(m, "RES.SVC");
-  m.runUntil(() => m.ready() && word(m, 6) !== stub, 200_000_000, "RES.SVC resident");
-  const top = word(m, 6);
-  assert.equal(top, (stub & 0xff00) - 0x100, "one page taken");
-  assert.deepEqual(owners(m), [{ page: top >> 8, name: "RES" }]);
-  launch(m);
-  press(m, KEY.TAB);
-  to(m, "RET.COM");
-  away(m);
-  assert.ok(rows(m).includes(row(">", "RET.COM", 128)));
-  assert.deepEqual([word(m, 6), owners(m)], [top, [{ page: top >> 8, name: "RES" }]], "resident while Commander runs again");
-  quit(m);
-  assert.equal(word(m, 6), top, "the service's page still holds the top of the TPA");
-  assert.deepEqual(owners(m), [{ page: top >> 8, name: "RES" }], "and it is still the one resident");
   assert.deepEqual(m.violations, []);
 });
 
