@@ -135,11 +135,8 @@ BDOS served from a folder.
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
    [build.json](build.json) pin is derivation provenance; this build never resets,
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
-   staged copy. `test/fixtures/` is Edit-derived and kept as the
-   historical baseline. `test/saveos.mjs` runs TED's SAVE
-   cases on Tecos, `test/langos.mjs` its function keys, the remembered root
-   and that `^T` is retired, with a stand-in `TAS.COM` for one case, and
-   `test/loados.mjs` where its loader ends a file and places a bad byte.
+   staged copy. `npm test` runs TED on Tecos: Save, its keys, finding,
+   selecting, large files, failed card reads and each display.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source. `npm run build` runs it.
 

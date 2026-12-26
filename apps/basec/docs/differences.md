@@ -41,8 +41,7 @@ syntax error.
 ## D3: numbers (BZ-12, BZ-14)
 
 Numbers are finite f32 values with 24 significant bits, printed to seven
-significant digits. [numeric-contract.md](numeric-contract.md) gives the
-exact rules.
+significant digits.
 
 ## D4: platform (BZ-4, BZ-14)
 
@@ -166,8 +165,8 @@ does.
 ## D11: additions from BASIC-80
 
 Five small features come from Microsoft BASIC-80, the later disk BASIC,
-because they are useful on this machine. [mbasic.md](mbasic.md) has the
-comparison they came from. None is in the reference.
+because they are useful on this machine. None is in
+the reference.
 
 - `&H` constants, up to four hex digits. The value is a signed word, as in
   BASIC-80, so `&HFFFF` is -1 and `&HA000` is -24576. `POKE`, `PEEK`,

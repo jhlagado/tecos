@@ -133,5 +133,5 @@ semantics. Several kilobytes of improvement look worth investigating; there is
 no measured promise of a 20 KiB BASIC build. Use compiler microbenchmarks and
 the frozen-baseline/480-command game comparison to qualify each change.
 
-[Raw measurement](evidence/caverns-size-audit/measurement.json) and
-[native audit output](evidence/caverns-size-audit/native-audit.log).
+Raw measurement and
+native audit output.

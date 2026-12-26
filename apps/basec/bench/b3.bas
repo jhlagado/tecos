@@ -1,5 +1,0 @@
-10 X%=0
-20 FOR I%=1 TO 5000
-30 X%=X%+1
-40 NEXT
-50 PRINT X%

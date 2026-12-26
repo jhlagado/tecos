@@ -11,7 +11,7 @@
 [resident.mjs](../tools/resident.mjs) builds BASE.COM from token, which
 has a folder for each part. [core](token/core/) serves the editor and a
 running program, [edit](token/edit/) is the editor, [run](token/run/) is
-the interpreter and [maths](token/maths/) holds SQR, SIN and the like.
+the interpreter. The maths part holds SQR, SIN and the like.
 [layout.inc](token/layout.inc) has the names and work areas they share.
 Each part is assembled alone.
 
@@ -57,4 +57,3 @@ change in those for a program that opens files.
 The editor links to the compiler's copy of [upper.asm](compiler/upper.asm).
 
 See the [build instructions](../docs/guide.md#build-and-test).
-The retired interpreter lives under [oracle](../oracle/).

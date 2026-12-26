@@ -21,11 +21,11 @@ corpus passed 49 expectations. The compiler's retained evidence is in its
 
 Tecos qualification:
 
-- [480-command comparison in 36 scenarios](evidence/caverns-compact-emission/differential.json): output, all object locations, persistent fields and RNG state agree, including a complete treasure-return route.
-- [Game, checkpoint and TED tests](evidence/caverns-compact-emission/integration.log): 15 tests pass. TED edit/save/build/run/reopen is exercised with the new compiler.
-- [Normal-start quest](evidence/caverns-compact-emission/normal-quest.json): 126 points, all 54 rooms, 138 turns, no memory violations.
-- [Native size/link audit](evidence/caverns-compact-emission/size.json).
-- [Paired 16-command timing](evidence/caverns-compact-emission/timing.json): identical output; 31 string collections before and five afterward. Command cycles decrease by about 6.5% on this route despite the slower individual coordinate helper. This is not a general speed guarantee.
+- 480-command comparison in 36 scenarios: output, all object locations, persistent fields and RNG state agree, including a complete treasure-return route.
+- Game, checkpoint and TED tests: 15 tests pass. TED edit/save/build/run/reopen is exercised with the new compiler.
+- Normal-start quest: 126 points, all 54 rooms, 138 turns, no memory violations.
+- Native size/link audit.
+- Paired 16-command timing: identical output; 31 string collections before and five afterward. Command cycles decrease by about 6.5% on this route despite the slower individual coordinate helper. This is not a general speed guarantee.
 
 Reproduce the paired timing in this checkout with:
 
@@ -42,9 +42,9 @@ The starter disk remains source-only for Caverns: CAVBASIC.BAS and CAVERNS.TXT,
 with BAZA.COM/BAZA.RTL for readers to compile it. CAVBASIC.COM and the assembly
 version remain development artifacts, excluded from the starter disk.
 
-The refreshed Viewer passed [native/bundle checks](evidence/caverns-compact-emission/viewer-native-tests.log)
-and an [actual Chromium fresh-card build/play/checkpoint trial](evidence/caverns-compact-emission/viewer-result.json).
-The [qualification record](evidence/caverns-compact-emission/qualification.json)
+The refreshed Viewer passed native/bundle checks
+and an actual Chromium fresh-card build/play/checkpoint trial.
+The qualification record
 pins the exact compiler, Tecos and Viewer revisions. Physical TEC-1G testing
 and public main/site deployment remain outstanding. Literal-print compaction,
 integer DATA payloads and native file channels are not implemented by this change.
@@ -53,7 +53,7 @@ integer DATA payloads and native file channels are not implemented by this chang
 
 The combined implementation preserves the cooperative cache/recovery firmware
 from main and the source-only Caverns/compiler work. See the
-[main-integration qualification](evidence/caverns-main-integration/qualification.json).
+main-integration qualification.
 The full strict run exercised 1,395 checks; its five stale binary/card expectations
 were corrected and all affected checks passed on targeted reruns. The record
 retains the original failed log as well as the passing reruns and unchanged

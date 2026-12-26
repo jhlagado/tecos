@@ -6,7 +6,7 @@ Spoilers: author/editor review, separate from the user manual.
 
 Generated from archived MicroWorld BASIC at d60481500140c79da0e6e06719a518c4231c4588 and the checked
 current world/engine files. Exact byte hashes and complete statement inventory
-are in [inventory.json](evidence/caverns-text-audit/inventory.json).
+are in inventory.json.
 No game text has been edited by this report.
 
 Coverage: 54 rooms, 24 creature/item descriptions,

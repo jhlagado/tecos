@@ -18,7 +18,7 @@ world topology or puzzle-state change is part of this increment. Viewer final
 pin/publication status is recorded separately in the qualification receipt.
 
 The full-prose candidate is retained in
-[full-prose-candidate.json](evidence/caverns-prose-concision/full-prose-candidate.json).
+full-prose-candidate.json.
 It restores the shortened creature scenes and expands the modern status
 fragments. The separate concision pass preserves the approved navigation,
 warning, rope and clue changes. It removes duplication and unnecessary commas
@@ -44,7 +44,7 @@ monsters, puzzle flags, RNG, arbitrary diagnostics or unlisted command replies.
 
 ## Exact editorial record
 
-[All 54 before/recovered/edited passages](evidence/caverns-prose-concision/room-edits.json)
+All 54 before/recovered/edited passages
 are retained alongside the full recovery candidate. The message edit manifest
 is test/fixtures/caverns-prose-message-edits.json. The original/current audit
 remains a frozen record of the version reviewed by the author; it is not
@@ -113,14 +113,14 @@ recovered room paragraphs as a separate, unshipped control. It is 38,272 file
 bytes (38,234 logical). The edited build is 35,968 file bytes (35,876 logical),
 saving 2,304 file bytes or 2,358 logical bytes from room editing alone. The
 control is a successful compilation measurement, not a full-play qualification.
-[Exact evidence](evidence/caverns-prose-concision/final-budget.json) includes both
+Exact evidence includes both
 compiler/runtime identities and executable hashes. Reproduce it with
 `node tools/caverns-prose-budget.mjs` after building the normal starter card.
 Neither CAVFULL.BAS nor CAVFULL.COM is included in the public media.
 
 A fresh browser compiled the exact edited COM from the source-only starter,
 played the opening, displayed the temple and restored an exported checkpoint
-in independent browser storage. Its [result](evidence/caverns-prose-concision/browser-result.json)
+in independent browser storage. Its result
 and temple screenshot are retained. A stale article assertion was corrected;
 no source/runtime change was needed. The full platform reference runs are complete. The final literal-only
 polish and its scoped evidence are distinguished below.
@@ -160,7 +160,7 @@ The exact main-built standalone is 418,779 bytes and its SHA-256 begins
 c61a1ec1. A fresh Chromium session compiles the matching 35,968-byte COM from
 the source-only starter, displays the recovered temple prose and restores an
 exported checkpoint in fresh browser storage. See
-[the final browser result](evidence/caverns-prose-concision/final-browser-result.json).
+the final browser result.
 
 The exact tested HTML is pushed to Viewer gh-pages at 3b8dce07. The remote
 branch and HTML hash are verified. This environment's CONNECT proxy refuses

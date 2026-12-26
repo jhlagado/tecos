@@ -26,7 +26,7 @@ headroom separately against the full recovered candidate.
 
 - [Full original/current comparison](caverns-text-comparison.md): all 54 rooms,
   all 24 creature/item names, grouped messages and complete PRINT inventories.
-- [Machine-readable inventory](evidence/caverns-text-audit/inventory.json): exact
+- Machine-readable inventory: exact
   archival source statements, line numbers, hashes and current source lines.
 - [Proofreading review](caverns-proofreading-review.md): spelling, grammar,
   punctuation and arrival-neutral wording candidates.

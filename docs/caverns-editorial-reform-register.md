@@ -8,8 +8,8 @@ This audit judges the differences in the [complete text inventory](caverns-text-
 rather than treating a list of differences as completed editorial review.
 Original text is pinned to the protected MicroWorld BASIC source from the
 Caverns remote repository. Exact source statements and hashes are retained in
-[the inventory](evidence/caverns-text-audit/inventory.json). Machine-readable
-findings are in [the reform register](evidence/caverns-text-audit/reform-register.json).
+the inventory. Machine-readable
+findings are in the reform register.
 
 ## Important distinction
 

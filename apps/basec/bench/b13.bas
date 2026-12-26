@@ -1,6 +1,0 @@
-10 X%=0:Y%=0
-20 FOR I%=1 TO 3000
-30 X%=I%*2+I%\3-Y%
-40 Y%=X% MOD 100
-50 NEXT
-60 PRINT X%;Y%

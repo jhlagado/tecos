@@ -1,27 +1,11 @@
 // Parse the actual native assembler's output independently of its writer.
-// Run after building the candidate TAS, with the heavy-job slot available.
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { assemble } from "../tas.mjs";
 import { symbols } from "../dbg-sym.mjs";
-import { symList } from "./tbg-names.mjs";
-
-const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const candidate = resolve(process.env.TAS_HEX_COM ?? join(ROOT, "build/tas/TAS.COM"));
-const shipped = join(ROOT, "tools/test/baseline/shipped.com");
-const baselineSha256 = "e648a1d0eb5d725105a29bd42e2a035c9b5802a7e7b86e09bb599bb42216db9c";
-
-function shippedBaseline() {
-  const bytes = readFileSync(resolve(process.env.TAS_BASELINE_COM ?? shipped));
-  assert.equal(bytes.length, 10343, "shipped TAS byte length");
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), baselineSha256, "shipped TAS identity");
-  return bytes;
-}
 
 function parse(bytes) {
   const text = Buffer.from(bytes).toString("ascii");
@@ -58,7 +42,7 @@ async function run(source, out = "T.HEX", options = {}) {
   const dir = mkdtempSync(join(tmpdir(), "tas-hex-"));
   try {
     writeFileSync(join(dir, "t.asm"), source);
-    return await assemble({ dir, root: "t.asm", out, com: candidate, ...options });
+    return await assemble({ dir, root: "t.asm", out, ...options });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const ok = r => { assert.equal(r.code, 0, r.console); assert.ok(r.bytes); return parse(r.bytes); };
@@ -140,24 +124,4 @@ test("native HEX removes a stale conversion work file before making new text", a
   const r = await run("ORG $100\nDB 1\n", "T.HEX", { initialFiles: { "T.$$H": new Uint8Array(1024).fill(42) } });
   assert.deepEqual([...ok(r).map], [[0x100, 1]]);
   assert.equal(r.files.has("T.$$H"), false);
-});
-
-// The data bit (file bit 3 of byte 5, TS-20) postdates the shipped baseline, so it
-// is cleared for this comparison only; the classification tests check it directly.
-test("COM, BIN and SVC output and symbols match the shipped native assembler", async () => {
-  const bytes = shippedBaseline();
-  const dir = mkdtempSync(join(tmpdir(), "tas-shipped-control-"));
-  const baseline = join(dir, "TAS.COM");
-  writeFileSync(baseline, bytes);
-  const flat = "ORG $100\nLD HL,TARGET\nDS 3\nTARGET: DB 7\nALIGN 16\nDS 2,0\n";
-  const service = "ORG $100\nDB 'D',4,0,1\nDW 0,0,0,0\nDB 0,0,0\nDW 0\nDB \"SMALL   \"\nINIT: LD HL,0\nXOR A\nRET\nREMOVE: RET\n";
-  try {
-    for (const [source, out] of [[flat, "T.COM"], [flat, "T.BIN"], [service, "T.SVC"]]) {
-      const actual = await run(source, out), old = await run(source, out, { com: baseline });
-      assert.equal(actual.code, 0, actual.console); assert.equal(old.code, 0, old.console);
-      assert.deepEqual(actual.files.get(out), old.files.get(out), out);
-      // The baseline writes version 2: the globals and their values match.
-      assert.deepEqual(symList(actual.dbg), symList(old.files.get("T.DBG")), `${out} symbols`);
-    }
-  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

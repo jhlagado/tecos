@@ -1278,8 +1278,8 @@ part of combat balance. An exact RNG-restoring replay repeats this outcome,
 so reloading alone is not a different random trial. Do not silently reseed or
 change fatigue to manufacture a win.
 
-Evidence: [pre-fight state](evidence/caverns-scenarios/demon-review/before.json)
-and [native emulator output](evidence/caverns-scenarios/demon-review/native-emulator.log).
+Evidence: pre-fight state
+and native emulator output.
 
 ### Approved fatigue correction implemented and retried
 
@@ -1303,8 +1303,8 @@ The externally captured post-victory state is available as CAVLOAD VAULT.
 This is a native Tecos emulator trial; Viewer and physical-board validation
 of this revision remain outstanding.
 
-Evidence: [retry state and commands](evidence/caverns-scenarios/demon-review/fatigue-reset-result.json)
-and [retry output](evidence/caverns-scenarios/demon-review/fatigue-reset.log).
+Evidence: retry state and commands
+and retry output.
 
 ## Checkpoint 8 return to the hut — completed in native Tecos emulator
 
@@ -1328,10 +1328,10 @@ return, not an all-treasure completion or a claim about the unmodified original.
 Each of four native emulator stages used a complete externally captured
 scenario to preserve progress between processes; no state values or RNG were
 edited. Staged records include pre/post state and actual command output:
-[collection](evidence/caverns-scenarios/hut-return/collect.json),
-[key recovery](evidence/caverns-scenarios/hut-return/key.json),
-[hut entry](evidence/caverns-scenarios/hut-return/home.json),
-[deposit and score](evidence/caverns-scenarios/hut-return/bank.json).
+collection,
+key recovery,
+hut entry,
+deposit and score.
 Development snapshot HUT preserves this state without replacing CHECK8.
 
 ## Gameplay batch implemented — current qualification

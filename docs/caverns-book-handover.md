@@ -12,7 +12,7 @@ then pass **41 affected native checks**, including the 126-point quest through
 all 54 rooms, 480-command complete-state/RNG comparison, checkpoint restoration,
 TED editing and compiler/game interrupt vectors. Sixteen conditional-prose
 observations also pass. No game logic, OS or compiler/runtime changed in that
-last correction. [Exact artifact scopes and receipts](evidence/caverns-prose-concision/qualification.json)
+last correction. Exact artifact scopes and receipts
 distinguish the full-run reference from the final executable.
 
 The final Viewer suite passes all 202 checks on unchanged runtime/observer code.
@@ -47,7 +47,7 @@ Compiler SHA-256: f8d4b8944be95451faa7aa0bc99e611f6793b7d4a8e413344e951e26ede074
 Runtime SHA-256: 29c07740630069921f93581c8527d5db057c63a073a95b37c7a020df92ae5e38.
 
 The displayed copyright is 1982-83, with the GNU General Public License notice retaining
-2019. The archival MicroWorld BASIC program is unchanged. The current editorial record preserves [every before/recovered/edited room](evidence/caverns-prose-concision/room-edits.json).
+2019. The archival MicroWorld BASIC program is unchanged. The current editorial record preserves every before/recovered/edited room.
 The source uses ten-step line numbering, uppercase keywords and lowercase
 variables. End users need no generator. RTL is linked selectively into the
 executable; its 13,056-byte file is needed for compilation, not alongside the
@@ -101,11 +101,11 @@ The compiler's existing RST 6 exception is unchanged and is tracked separately.
 ## Evidence and release scope
 
 - [Current prose recovery and concision](caverns-prose-concision.md).
-- [Current qualification](evidence/caverns-prose-concision/qualification.json).
+- Current qualification.
 - [Restoration and reconciliation](caverns-prose-restoration.md).
-- [Restoration qualification status](evidence/caverns-prose-restoration/qualification.json).
-- [Pre-merge native game/editor/starter checks](evidence/caverns-prose-restoration/pre-merge/game-starter-tests.log.gz).
-- [Pre-merge fresh browser trial](evidence/caverns-prose-restoration/pre-merge/viewer-result.json).
+- Restoration qualification status.
+- Pre-merge native game/editor/starter checks.
+- Pre-merge fresh browser trial.
 - [Compiler-only integration and retained strict runs](caverns-baza-shared-publish.md).
 - [Engine and authoring structure](caverns-engine.md).
 

@@ -63,7 +63,7 @@ TED clears memory from the end of the image to `TEXTBASE` before use.
 ## Speed
 
 Guest seconds at 4 MHz on Tecos ABI 6.12 with the 80-column VDP.
-The speedos test uses 63,992 bytes of LF text, 1,333 lines, converted
+The document has 63,992 bytes of LF text, 1,333 lines, converted
 to CRLF on the card.
 
 | Step | Seconds |
@@ -88,8 +88,7 @@ Typing 600 bytes into one line of a 19 KB file takes 89.0 s, and took the
 gap-buffer TED 84.3 s: each key redraws the line, which grows as it is
 typed.
 
-Each key on its own, in guest milliseconds at 40 columns, from
-`test/feelos.mjs` on a source file of 640 lines, 19 KB; the median, and
+Each key on its own, in guest milliseconds at 40 columns, on a source file of 640 lines, 19 KB; the median, and
 the slowest in brackets. The gap-buffer TED is beside it, and the piece
 table before rows were moved (`444cf3e`):
 
@@ -113,17 +112,5 @@ bottom row scrolls the picture a line the same way. A page repaints all
 
 ## Tests
 
-`loados` opens a 64,000-byte file whole and refuses one past 65,535 bytes.
-`test/drawos.mjs` runs 407 keys of edits in mid-screen, on the bottom
-and top rows and at the end of the file on a reference TED and on the one
-built, and every screen must be the reference's; the reference is a COM or
-a git revision, as `node test/drawos.mjs 444cf3e dist/TED.COM`.
-`test/bigos.mjs` edits a 36 KB file at its top and near its end, saves,
-checks the file byte for byte, edits and saves again with no `$$$` or `BAK`
-left, and types 600 bytes in one place. `CASE=big-edit-save` or
-`CASE=big-typing` runs one case.
-
-```sh
-tools/build-ted.sh
-TECOS=../tecos node test/bigos.mjs dist/TED.COM
-```
+`npm test` from apps/ted runs TED on Tecos after the Tecos build. Give a
+group's file a COM to run it alone, as `node test/bigos.mjs TED.COM`.

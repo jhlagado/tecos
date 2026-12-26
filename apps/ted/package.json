@@ -8,7 +8,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tools/build-ted.sh"
+    "build": "tools/build-ted.sh",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@jhlagado/debug80-runtime": "0.2.0"

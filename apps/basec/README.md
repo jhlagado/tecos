@@ -38,11 +38,9 @@ sample opens, runs and plays in the editor.
 
 - [src](src/) contains the editor, interpreter, compiler and runtime.
 - [tools](tools/) builds the product into the ignored build directory.
-- [test](test/) contains the emulator checks, host tests and fixtures.
-- [examples](examples/) and [bench](bench/) contain BASIC listings.
-- [docs](docs/) covers usage, building and implementation details.
+- [test](test/) runs BASIC programs in the editor and compiled.
+- [examples](examples/) contains BASIC listings.
+- [docs](docs/) covers usage and building.
 - [dist](dist/) contains the three files for the BASIC volume.
 
-BASEC is the sole supported BASIC. BAZ and BAZC are deprecated.
-The [reference copies](oracle/) remain available for comparisons.
-Keep them off starter disks.
+BASEC is the sole supported BASIC. BAZ and BAZC are retired.

@@ -7,7 +7,7 @@ Norse setting, humour, statue of Loki, bat colony, glacial river and castle
 have been restored where applicable. Modern map bearings and puzzle changes
 take precedence over obsolete instructions. There is no new gameplay rule.
 
-[Room-by-room comparison](evidence/caverns-prose-restoration/rooms.json)
+Room-by-room comparison
 records original, abbreviated and restored wording. The protected original is
 unchanged in the archival repository. Formatting spaces from its fixed-width
 listing are replaced by word wrapping for an 80-column display. Long paragraphs
@@ -36,7 +36,7 @@ temple's statue, balcony lore, crypt's decay, bat colony and castle's humour
 return without restoring obsolete gates, bearings or riddles. All 216 exits,
 objects, values and command vocabulary remain unchanged.
 
-[Qualification and retained logs](evidence/caverns-prose-restoration/qualification.json)
+Qualification and retained logs
 separate earlier failed/stopped attempts from the two complete passing runs.
 The host-copy timing failure under concurrent CPU load is retained by the
 Viewer; CPU isolation passed the same limits, with no gate weakened. Physical

@@ -75,7 +75,7 @@ The release procedure follows Origo's
 paired pins, service-loaded vector checks, two strict Tecos runs, review,
 then Viewer/book integration. Both compiler-only runs passed; the final combined restoration also passed
 two independent 1,433-check strict runs.
-The [qualification record](evidence/caverns-baza-shared-publish/qualification.json)
+The qualification record
 tracks their actual outcomes and the complete retained logs.
 
 Origo was fetched at `5b3720a1c1f10cd2f51b2f5f782519d250c550a4`.

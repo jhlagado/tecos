@@ -405,13 +405,6 @@ npm run build
 npm run media
 ```
 
-From apps/basec, `node tools/res-card.mjs ../..` checks the three
-programs on a copy of that card, with a cold start between saving and
-reopening. `npm run test:card` uses test/card.mjs to check the
-[baseline](../test/baseline/) editor, the one before the token program,
-and accepts only starter revision 48. Run `node test/card.mjs TECOS`
-with the path of a Tecos d554dba checkout that has its media built.
-
 ## Build and test
 
 Use Node 20 or later with the dependencies of Tecos installed and its
@@ -421,27 +414,10 @@ there and the TAS.COM in its dist folder.
 
 ```sh
 npm run build
-node test/base.mjs ../..
-node test/maths.mjs ../..
+npm test
 ```
 
-The build assembles the baseline editor, the compiler and the token
-program twice, regenerates the library and checks the outputs against
-dist/ and test/baseline/. Keep the checkout’s symbolic links intact.
-The build writes the token program as build/packed.com, and
-build/BASE.COM is the baseline editor that the next two commands test.
-`node tools/res-test.mjs ../.. ../tas ../tas/dist/TAS.COM` checks the token
-program, and tools/res-all.mjs with the same arguments runs every check
-of it in turn. Among them, res-switch covers runs from memory and from
-the card, with BASE.COM missing, changed or unreadable, res-card tests the
-published dist/BASE.COM with the compiler on the real card, res-stack and res-depth cover the stack of
-a running program and res-play plays CAVERNS through. The tests
-boot disposable copies of the Tecos starter disk, exercise BASIC programs
-and time statements. A simulated port supplies changing input for WAIT.
-Run the test command with `--editor` for editing checks or `--games`
-for LIFE and BOUNCE with timing and memory measurements. Use
-`--sharing` to test source references and saving after a run. Each game
-runs to three keyboard checks. Extra DATA lines test the memory limit.
-The maths test runs the project's 108 reference vectors through the Z80
-routines. It compares extreme trig inputs beyond the documented accuracy
-range with the archived BAZ interpreter. It reports those results separately.
+The build assembles the baseline editor, the compiler and BASE.COM,
+regenerates the library and checks the results against dist/. The tests run
+BASIC programs on a copy of the starter card, in the editor and compiled,
+and take about two minutes.
