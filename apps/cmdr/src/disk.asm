@@ -440,8 +440,7 @@ leftOf:
 ; set, for text and textA.
 
 OnTx:     DB    "on ",SPACE+80h
-DelAsk:   DB    "Y yes  N n",'o'+80h
-AllTx:    DB    "  A al",'l'+80h
+AllTx:    DB    "N skip  A al",'l'+80h
 DelOneTx: DB    "1 fil",'e'+80h
 FirstTx:  DB    "First",SPACE+80h
 Verbs:    DB    "Cop",'y'+80h

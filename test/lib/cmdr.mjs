@@ -521,7 +521,8 @@ export function dialogue(m, list = false) {
   const left = lines.length === 4 ? 0 : Math.floor((m.read(tcSym("SIZE")) - 20) / 2);
   const top = list ? 0 : (lines.length - 4) / 2;
   for (const [r, line] of lines.entries()) {
-    if (r < top || r >= lines.length - top) assert.equal(line, "", "outside dialogue row " + r);
+    if (!list && (r === top - 1 || r === top + 4)) assert.equal(line, " ".repeat(left) + "-".repeat(20), "dialogue border");
+    else if (r < top || r >= lines.length - top) assert.equal(line, "", "outside dialogue row " + r);
     else assert.equal(line.slice(0, left).trim() + line.slice(left + 20), "", "beside dialogue row " + r);
   }
   return lines.slice(top, lines.length - top).map(line => line.slice(left));

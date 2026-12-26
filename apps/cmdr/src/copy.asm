@@ -31,7 +31,7 @@
   DB "Write fai",'l'+80h
   DB "Bad cop",'y'+80h
   DB "Split nam",'e'+80h
-  DB "Save",'d'+80h
+SaveMsg:  DB    "Save",'d'+80h
   DB "Copie",'d'+80h
   DB "Move",'d'+80h
   DB "Delete",'d'+80h
@@ -88,7 +88,7 @@ ask:
 
 ; Row 1 names IX's volume and row 3 the
 ; keys. IX: the active panel after.
-; Y is yes. N and Escape are no: CY
+; Enter or Y confirms. N or Esc: CY
 ; with the key in A. A is Y but for a
 ; delete, and sets (All).
 
@@ -96,13 +96,15 @@ yesNo:
   ld de,Scr+20
   call volTag
   call act
-  ld hl,DelAsk
+  ld hl,EntTx
   ld de,Scr+60
   call text
 
 .key:
   call shwKey
   call upper
+  cp CR
+  ret z
   cp 'Y'
   ret z          ; NC
   cp 'A'
@@ -150,7 +152,7 @@ askRep:
   call title     ; Replace
   ld hl,DNm
   call nameAt
-  ld de,Scr+71   ; after N no
+  ld de,Scr+40   ; batch choices
   ld hl,AllTx
   call text
 

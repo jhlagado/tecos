@@ -93,7 +93,8 @@ On the TEC-1G use Fn+1 to Fn+9 and Fn+0 for F1 to F10. Help opens in
 the browser, viewer and editor. In Help, `^` means Ctrl. Help and
 the volume list use the full height of the display. Up and Down scroll
 through longer lists. Escape or F1 closes Help. Questions and entry
-fields appear in the centre of a clear screen.
+fields appear in the centre of a clear screen. On GLCD and VDP a line
+above and below marks the dialogue. Enter confirms and Escape cancels.
 
 On the LCD the volume line clears on the next key. That key still works.
 On the other displays it stays on the top row.
@@ -193,7 +194,7 @@ after Commander has come back and been left again.
    flashes in the display's last cell while Commander works, and while
    a file loads or saves. On the LCD it is a line under that cell.
 4. When the destination already has a file of that name, Commander
-   asks before replacing it. Y replaces it. N keeps it and goes on
+   asks before replacing it. Enter replaces it. N keeps it and goes on
    with the next marked file, which leaves the kept file marked.
    A replaces it and every later one of the batch without asking.
    Escape stops there. A read-only file is refused without a
@@ -227,13 +228,13 @@ on the same volume, F5 copies beside the original and F6 renames the
 file. Both refuse a name already there. Escape cancels.
 
 F8 deletes all marked files on the active panel, or the current
-file. Check the first filename, count and volume, then press Y to
-delete. N or Escape cancels. Deletion has no undo. File operations can lose attribute bits.
+file. Check the first filename, count and volume, then press Enter to
+delete. Escape cancels. Deletion has no undo. File operations can lose attribute bits.
 
 ## Quick edits
 
-F3 and F4 load the whole text into memory. On starter 107 the limit
-is 17,116 bytes on the GLCD, 17,372 on the VDP and 18,194 on the LCD.
+F3 and F4 load the whole text into memory. On starter 108 the limit
+is 17,115 bytes on the GLCD, 17,371 on the VDP and 18,193 on the LCD.
 Resident programs can reduce that space. The directory shows the size
 rounded up to a whole 128-byte record. If the text will not fit,
 Commander shows `File too large` and leaves the file untouched. Use TED for
@@ -288,8 +289,8 @@ choose a match and Enter to replace it and move on. An empty replacement
 deletes the matched text.
 
 Ctrl+S saves and keeps the editor open at the same cursor and selection.
-Escape leaves unchanged text immediately and asks `Save changes?` after
-edits. Press Y to save and return to the file panel, N to return without
+Escape leaves unchanged text immediately and asks what to do after
+edits. Press Enter to save and return to the file panel, N to return without
 saving or Escape to keep editing. After a failed save,
 read the recovery screen before pressing a key to return to the edited text.
 A file may fit in the editor even when there is too little memory to

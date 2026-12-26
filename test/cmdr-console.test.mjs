@@ -22,7 +22,7 @@ test("on the serial terminal CMDR says it needs a display and returns to the pro
   const lcd = Array.from(m.tec1g.state.lcdCtrl.lcd);
   const glyphs = cgram(m);
   const out = m.command("CMDR");
-  assert.match(out, /CMDR needs the LCD, GLCD or VDP\.\r\nUse SHELL on the serial terminal\.\r\n/);
+  assert.match(out, /CMDR: LCD\/GLCD\/VDP only\.\r\nSerial: SHELL\.\r\n/);
   assert.match(out, /A(:\S*)?>$/, "the prompt");
   assert.equal(sha(m.sdImage), image, "the card's bytes");
   assert.deepEqual(Array.from(m.tec1g.state.lcdCtrl.lcd), lcd, "the LCD's text");

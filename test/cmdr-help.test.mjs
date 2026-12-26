@@ -12,7 +12,7 @@ const BROWSER = [
   "Enter Open/Run", "^Enter Command", "Esc Clear/Cancel", "^Up/^Dn Page", "^Left/^Right Ends",
 ];
 const EDITOR = [
-  "Y Save  N Discard", "Enter Split BS Erase", "Esc Exit", "^X Cut   ^V Paste", "^Y Delete line(s)",
+  "Esc Exit", "Enter Save N Discard", "Enter Split BS Erase", "^X Cut   ^V Paste", "^Y Delete line(s)",
   "Type replaces lines", "^S Save", "^R Replace",
 ];
 const VIEWER = [

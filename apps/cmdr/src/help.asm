@@ -194,9 +194,10 @@ RunTx:    DB    "Ru",'n'+80h
 ; viewer's.
 
 HelpEd:
-  DB "Y Save  N Discar",'d'+80h
-  DB "Enter Split BS Eras",'e'+80h
   DB "Esc Exi",'t'+80h
+EdAsk:
+  DB "Enter Save N Discar",'d'+80h
+  DB "Enter Split BS Eras",'e'+80h
   DB "^X Cut   ^V Past",'e'+80h
   DB "^Y Delete line(s",')'+80h
   DB "Type replaces line",'s'+80h

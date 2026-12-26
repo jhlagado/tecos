@@ -301,24 +301,34 @@ quit:
   ret nz         ; the selection only
 
 ; Unchanged text returns immediately.
-; Y saves, N leaves without saving
+; Enter or Y saves, N discards
 ; and Escape resumes editing.
 
 askSave:
   ld a,(Dirty)
   or a
   jr z,edDone    ; OSSAME
+  call curHide
   ld hl,EdAsk
-  ld (Msg),hl
-  call show
+  call title
+  ld hl,BackKey
+  ld de,Scr+60
+  call text
+  call lcdOut
+  call rest      ; hide terminal cursor
 
 .key:
   call key
-  ld hl,0        ; no message
   cp ESC
-  jp z,msgBack   ; undo Ctrl-S's drop
-  and $DF        ; upper case
+  jr nz,.answer
+  call curShow
+  jp findBack    ; restore selection
+
+.answer:
+  call upper     ; keep punctuation
   ld b,OSEDIT
+  cp CR
+  jr z,.out
   cp 'Y'
   jr z,.out
   dec b          ; OSCANC

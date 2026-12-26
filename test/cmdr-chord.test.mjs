@@ -104,7 +104,11 @@ each("F2 keeps its filled field after a Shift chord, and with no file Ctrl+F4's 
   assert.equal(dialogue(m)[1], "to   A.TXT_");
   plain(m, KEY.ESC);
   press(m, KEY.DEL[0], KEY.DEL[1], waiting);
-  type(m, "y", 2_000_000_000);
+  assert.equal(dialogue(m)[3], "Enter yes  Esc no");
+  plain(m, KEY.ESC);
+  assert.deepEqual(names(m, 1), ["A.TXT"]);
+  op(m, KEY.DEL);
+  op(m, "\r");
   assert.deepEqual(names(m, 1), []);
   ask(m, CTRL, KEY.EDIT);
   assert.deepEqual(dialogue(m), file(""));
@@ -208,14 +212,15 @@ each("Ctrl+F5 and Shift+F5 copy the cursor's file to the other panel under the n
   for (const n of ["B2.TXT", "THIRD", "A.TXT"]) assert.ok(names(m, 0).includes(n), `the other panel lists ${n}`);
 });
 
-each("a name typed for F5 that exists asks to replace that name: N keeps it and Y replaces it", (m, image, before) => {
+each("a name typed for F5 that exists asks to replace that name: N keeps it and Enter replaces it", (m, image, before) => {
   to(m, "B.TXT");
   for (const [mod, n, yes] of [[CTRL, 5, false], [SHIFT, 0, true]]) {
     ask(m, mod, KEY.COPY);
     rub(m, n, "old.txt");
     op(m, "\r");
     assert.deepEqual(dialogue(m).slice(0, 2), ["Replace OLD.TXT", "on   A:SYSTEM"]);
-    type(m, yes ? "y" : "n", 2_000_000_000);
+    assert.deepEqual(dialogue(m).slice(2), ["N skip  A all", "Enter yes  Esc no"]);
+    op(m, yes ? "\r" : "n");
     assert.equal(note(m), yes ? "Copied" : "Cancelled");
     assert.deepEqual(filesOf(image, "A")["OLD.TXT"], same(TEXT[yes ? "B.TXT" : "A.TXT"]));
   }

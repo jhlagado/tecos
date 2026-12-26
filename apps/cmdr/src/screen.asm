@@ -82,8 +82,34 @@ fldOut:
 scrOut:
   ld (XLim),a
   call modal
+  ld (OutCol),a
   ld c,4
   ld hl,Scr
+  rst isTerm
+  jr z,lcdRows
+
+; On a terminal the saved LCD cells
+; and glyphs are unused. Frame the
+; four rows there, past the 20 cells
+; tRows uses to translate each row.
+
+  push bc
+  ld hl,RowBuf+20
+  ld b,120
+
+.rule:
+  ld (hl),'-'
+  inc hl
+  djnz .rule
+  ld hl,Scr
+  ld de,RowBuf+40
+  ld c,80
+  ldir
+  pop bc
+  dec b
+  ld c,6
+  ld hl,RowBuf+20
+  jr tRows
 
 ; C rows of 20 bytes from HL to the
 ; display from row B, column A.

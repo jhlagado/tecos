@@ -262,7 +262,8 @@ findIn:
 ; Each ends as a Help row does.
 
 RepTx:    DB    "Replace wit",'h'+80h
-FindNav:  DB    "Match       Esc Bac"
+FindNav:  DB    "Match       "
+BackKey:  DB    "Esc Bac"
   DB 'k'+80h
 RepNav:   DB    "Enter Replac",'e'+80h
 NoMatch:  DB    "No matc",'h'+80h

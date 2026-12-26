@@ -4,7 +4,7 @@ AbiMsg:   DB    " needs Tecos ABI 6.12"
 MemMsg:   DB    ": low RAM"
   DB CR,LF,"$"
 LcdMsg:   DB    ": LCD busy",CR,LF,"$"
-TtyMsg:   DB    " needs the LCD, GLCD or VDP.",CR,LF
-          DB    "Use SHELL on the serial terminal.",CR,LF,"$"
+TtyMsg:   DB    ": LCD/GLCD/VDP only.",CR,LF
+          DB    "Serial: SHELL.",CR,LF,"$"
 VolMsg:   DB    ": no volume"
   DB CR,LF,"$"

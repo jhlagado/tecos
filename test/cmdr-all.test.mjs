@@ -32,7 +32,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
     return Object.assign(m, { asked });
   };
   const box = (m) => screen(m).slice(0, 4).map((l) => l.slice(columns(m)[0]).slice(0, 20).trimEnd());
-  const ask = (name) => [`Replace ${name}`, "on   B:WORK", "", "Y yes  N no  A all"];
+  const ask = (name) => [`Replace ${name}`, "on   B:WORK", "N skip  A all", "Enter yes  Esc no"];
   const note = (m) => {
     const x = columns(m)[0];
     return screen(m).at(-1).padEnd(x + 20).slice(x, x + 20);

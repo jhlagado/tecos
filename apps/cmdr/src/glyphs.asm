@@ -163,7 +163,7 @@ Sig:      DB    "TNA"
 Notes:    DB    "Readin",'g'+80h
   DB "No file",'s'+80h
   DB "Read erro",'r'+80h
-  DB "Unchange",'d'+80h
+SameMsg:  DB    "Unchange",'d'+80h
   DB "Cancelle",'d'+80h
   DB "Not save",'d'+80h
   DB "Low memor",'y'+80h

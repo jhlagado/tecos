@@ -151,7 +151,7 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
   fkey(m, KEY.EDIT);
   type(m, "zap\r");
   key(m, KEY.ESC);
-  assert.equal(rows(m)[3], pad("Save changes? Y/N"));
+  assert.equal(rows(m)[0], pad("Enter Save N Discard"));
   type(m, "n");
   assert.equal(rows(m)[3], note("Cancelled"));
   assert.equal(digest(m), before, "a cancelled edit writes nothing");
@@ -197,7 +197,7 @@ function save(m) {
   try {
     const t = measure(m, () => {
       key(m, KEY.ESC);
-      type(m, "y");
+      key(m, KEY.ENTER);
     });
     cost("a save request to the next key wait", t);
   } finally {
@@ -250,9 +250,11 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     assert.deepEqual(rows(m), ["alpha", "beta!ma", "", "Not saved: text kept"].map(pad));
     assert.deepEqual(cursor(m), { on: true, row: 2, col: 0 }, "the cursor where it was");
     key(m, KEY.ESC);
-    assert.equal(rows(m)[3], pad("Save changes? Y/N"));
+    assert.equal(rows(m)[0], pad("Enter Save N Discard"));
+    type(m, "-");
+    assert.equal(rows(m)[3], pad("Esc Back"), "minus cannot confirm a save");
     key(m, KEY.UP);
-    assert.equal(rows(m)[3], pad("Save changes? Y/N"), "navigation cannot answer the prompt");
+    assert.equal(rows(m)[0], pad("Enter Save N Discard"), "navigation cannot answer the prompt");
     key(m, KEY.ESC);
     assert.deepEqual([rows(m)[3], cursor(m).row], [blank, 2], "Escape resumes editing at the same place");
     m.write(tcSym("INITRO"), 0);
