@@ -49,7 +49,7 @@ test("a model reads an older tree's own inputs.json, whatever this tree pins: TE
 
 test("test/inputs.json holds only what a live test reads, each one file with its repo, commit and path", () => {
   const { inputs } = read("test/inputs.json");
-  assert.deepEqual(Object.keys(inputs).sort(), ["HELLO.COM", "HELLO.TBG", "LIVE.HLP", "LIVE.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC", "LIVEIDX.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVESAV.SVC", "LIVEX.COM", "TAS.COM"], "LIVE and toolchain pins");
+  assert.deepEqual(Object.keys(inputs).sort(), ["HELLO.COM", "HELLO.TBG", "LIVE.HLP", "LIVE.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVESAV.SVC", "LIVEX.COM", "TAS.COM"], "LIVE and toolchain pins");
   for (const [name, e] of Object.entries(inputs)) {
     assert.match(e.repo, /^[\w-]+\/[\w.-]+$/, name);
     assert.match(e.commit, /^[0-9a-f]{40}$/, `${name}: a full commit`);
