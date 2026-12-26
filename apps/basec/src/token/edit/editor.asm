@@ -65,7 +65,7 @@ edError:
   call pDismiss
   jp edShow
 
-Header:   DB    " ^R Run ^B ^S ^O ^Q$"
+Header:   DB    " F5 Run F9 Build ^Q$"
 EscSeq:   DB    27,"[$"
 QuitMsg:  DB    "Save changes? Y/N$"
 Discard:  DB    "Discard? Y/N$"

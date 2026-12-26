@@ -266,9 +266,9 @@ writing the LCD, lighting the digits and beeping through the ROM's services by
 keywords in capitals and its names in lower case: it asks a name and a number
 and prints that number's times table.
 
-Open it with `BASE TIMES`. Press Ctrl-R to run it and a key at
+Open it with `BASE TIMES`. Press F5 to run it and a key at
 `[Edit]` to return to the listing. Ctrl-S saves your changes.
-Ctrl-B saves and compiles the listing, then returns to the editor.
+F9 saves and compiles the listing, then returns to the editor.
 If the compiler reports a source error, BASE takes you to that line.
 After `COM WRITTEN`, press a key, quit with Ctrl-Q and type `TIMES`.
 From the shell, `BASEC TIMES` builds the same program directly.
@@ -291,7 +291,7 @@ See the [MON-3 service](services/mon3/README.md)
 for its client interface.
 
 To see the sprite game’s title screen in the interpreter, type
-`BASE BOUNCE` and press Ctrl-R. To play the compiled game, type
+`BASE BOUNCE` and press F5. To play the compiled game, type
 `BASEC BOUNCE` and then `BOUNCE`.
 The game takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
 or the arrow keys, to steer the ship, and Q gives the display back. The

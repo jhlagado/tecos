@@ -1,17 +1,21 @@
 edEsc:
+  xor a
+  ld (KeyArg),a
   call edMore
   cp '['
   jr z,edCSI
   cp 'O'
   jp nz,pEscape
+  call edMore    ; SS3 arrows only
+  jr edFinal
 edCSI:
-  xor a
-  ld (KeyArg),a
   call edMore
   cp '@'
   jr nc,edFinal
   cp '1'
   jr z,edMod
+  cp '2'
+  jr z,edFn9
   ld (KeyArg),a
   call edMore
   cp '~'
@@ -28,6 +32,8 @@ edCSI:
 ; their final byte without editing.
 edMod:
   call edMore
+  cp '5'
+  jr z,edFn5
   cp ';'
   jr nz,edIgnore
   call edMore
@@ -49,3 +55,26 @@ edIgnore:
   jp nc,pEscape
   call edMore
   jr edIgnore
+
+; F9 is CSI 20~, F5 is CSI 15~.
+; Dispatch through the control table
+; so both commit the draft row first.
+
+edFn9:
+  call edMore
+  cp '0'
+  jr nz,edIgnore
+  ld c,2         ; Ctrl-B
+  jr edFnEnd
+
+edFn5:
+  ld c,18        ; Ctrl-R
+
+edFnEnd:
+  push bc
+  call edMore
+  pop bc
+  cp '~'
+  jr nz,edIgnore
+  ld a,c
+  jp pKey

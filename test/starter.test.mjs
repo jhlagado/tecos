@@ -184,7 +184,7 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   assert.deepEqual(made.sort(), [...new Set(recipe.components.map((c) => c.files[0].url))].sort(), "dist/files holds the recipe's files");
   assert.match(recipe.instruction, /TAS DEMO then DEMO/);
   assert.match(recipe.instruction, /CD C:CMDR, then C:,.*A:TED CMDR\.ASM.*BUILD makes CMDR\.COM/);
-  assert.match(recipe.instruction, /BASE TIMES.*Ctrl-R.*Ctrl-B.*Ctrl-Q.*BASEC TIMES/);
+  assert.match(recipe.instruction, /BASE TIMES.*F5.*F9.*Ctrl-Q.*BASEC TIMES/);
   assert.match(recipe.instruction, /BASEC BOUNCE then BOUNCE a game on the VDP/);
   assert.match(recipe.instruction, /BASEC CAVERNS then CAVERNS builds and plays the adventure/);
   assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.MN3 then HELLO3 shows/);

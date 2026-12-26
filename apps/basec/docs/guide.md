@@ -9,7 +9,7 @@ Run `BASE` on the TEC-OS VDP console to start a new program. Use
 30 PRINT FNH(A)
 ```
 
-Press Ctrl-R, enter 4 and check that the answer is 5. At [Edit], press
+Press F5, enter 4 and check that the answer is 5. At [Edit], press
 a key to return. An unhandled error prints its message and line number.
 Press a key to return to the first statement on that line. The header
 shows the filename, or Untitled for a new program. An asterisk marks
@@ -30,12 +30,17 @@ unsaved changes.
 | Ctrl-Y | Delete the selection or current line |
 | Return | Split the line |
 | Backspace | Remove the preceding character |
-| Ctrl-R | Run from the beginning with fresh variables |
-| Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
+| F5 or Ctrl-R | Run the current buffer from the beginning without saving |
+| F9 or Ctrl-B | Save the .BAS file and compile it to a standalone .COM |
 | Ctrl-S | Save the current file. An untitled program asks for a filename. |
 | Ctrl-K | Save As, entering a filename such as B:TRI.BAS |
+| Ctrl-F | Find text |
+| Ctrl-T | Find and replace text |
 | Ctrl-O | Open a file by its full name |
 | Ctrl-Q | Quit to TEC-OS |
+
+On the TEC-1G matrix keyboard, hold Fn and press 5 for F5 or 9 for F9.
+Ctrl-Q quits the editor. F10 is unassigned.
 
 Up and Down remember the column across shorter lines. A long line
 scrolls by half a screen as the cursor crosses the visible edge.
@@ -337,13 +342,13 @@ Start with `BASE` and type
 10 PRINT 7
 ```
 
-Press Ctrl-B and enter `B:TRIAL.BAS`. The compiler reports that line
+Press F9 and enter `B:TRIAL.BAS`. The compiler reports that line
 numbers must ascend. Press a key to return to the body of the second
-line. Go to its start and change the second 10 to 20. Press Ctrl-B
+line. Go to its start and change the second 10 to 20. Press F9
 again. After COM WRITTEN, press a key, quit with Ctrl-Q and run
 `B:TRIAL` from the shell. It prints 42 and 7.
 
-Ctrl-B saves the current document, replacing its named file. For a
+F9 saves the current document, replacing its named file. For a
 new document, enter a .BAS name or press Return to cancel. To build
 a copy, use Ctrl-K first. The COM goes alongside the source. A failed
 compile can leave an earlier executable on disk. Run it only after
@@ -357,7 +362,7 @@ A source diagnostic selects the physical row even for duplicate BASIC
 numbers. With no source location, BASE restores the cursor. A changed
 source checksum cancels the jump.
 
-The sequential I/O examples above work with both Ctrl-R and Ctrl-B.
+The sequential I/O examples above work with both F5 and F9.
 Save the score example as B:SCORES.BAS, compile it and type
 `B:SCORES` at the shell. Both runs should print FRED and 12500.
 The compiled program includes the channel routines it needs. Programs
@@ -372,7 +377,7 @@ write at END terminates the program.
 
 Use `BASEC [drive:]name[.BAS]` on a saved source file. The compiler
 returns to the shell and writes the COM beside the source. For
-example, `BASEC B:TRIAL` builds B:TRIAL.COM. Use Ctrl-B inside BASE
+example, `BASEC B:TRIAL` builds B:TRIAL.COM. Use F9 inside BASE
 to return to the editor with the source location of an error.
 
 ## Starter card
@@ -386,12 +391,12 @@ CD A:BASIC
 BASE TIMES
 ```
 
-Press Ctrl-R. Enter PAT and then 3. Check that the total is 234.
+Press F5. Enter PAT and then 3. Check that the total is 234.
 Press a key to edit again. Use Ctrl-K and enter `B:TRIAL.BAS` to
 save a copy on WORK. After Ctrl-Q, type `BASE B:TRIAL.BAS` to reopen.
 After a cold boot, select BASIC again with `CD A:BASIC`.
 
-Try `BASE LIFE` or `BASE BOUNCE`, press Ctrl-R and use Q to finish
+Try `BASE LIFE` or `BASE BOUNCE`, press F5 and use Q to finish
 the game. `BASE CAVERNS` opens the adventure. If Open reports
 FILE I/O, press a key to return to your existing document.
 

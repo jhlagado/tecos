@@ -4,8 +4,8 @@ Install these three files together on the BASIC volume.
 
 | File | Bytes | Purpose |
 | --- | ---: | --- |
-| [BASE.COM](BASE.COM) | 24,024 | Full-screen editor and interpreter |
-| [BASEC.COM](BASEC.COM) | 24,704 | Native compiler for Ctrl-B and the shell |
+| [BASE.COM](BASE.COM) | 24,165 | Full-screen editor and interpreter |
+| [BASEC.COM](BASEC.COM) | 24,704 | Native compiler for F9 and the shell |
 | [BASEC.RTL](BASEC.RTL) | 15,744 | Runtime modules used during compilation |
 
 Keep the filenames intact. The compiler looks for BASEC.RTL on the

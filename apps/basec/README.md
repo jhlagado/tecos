@@ -16,7 +16,7 @@ type `CD A:BASIC` first. Enter these lines in the editor.
 20 PRINT SQR(A^2+9)
 ```
 
-Press Ctrl-R, enter 4 and check that the result is 5. Press a key to
+Press F5, enter 4 and check that the result is 5. Press a key to
 return to the source. Try changing the expression and running it again.
 On a runtime error the editor takes you back to the BASIC line that
 reported it. Ctrl-S saves your program as text and Ctrl-O opens it again.
@@ -26,7 +26,7 @@ serial I/O, language limits and emulator checks.
 
 ## Native compilation
 
-Press Ctrl-B and enter `B:TRIAL.BAS`. After COM WRITTEN, press
+Press F9 and enter `B:TRIAL.BAS`. After COM WRITTEN, press
 a key, quit with Ctrl-Q and run `B:TRIAL` from the shell. If the
 compiler reports a source error, press a key to edit the offending line.
 
