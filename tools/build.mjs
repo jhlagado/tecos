@@ -177,9 +177,9 @@ function check(condition, message) {
   if (!condition) throw new Error(`placement check failed: ${message}`);
 }
 
-// Allocation-vector sizes by drive. The starter reserves four small slots,
+// Allocation-vector sizes by drive. The starter reserves four slots,
 // including its spare drives C: and D:; the two-volume card is the reference layout.
-const CARDS = { twoVolume: [511, 2047], starter: [511, 511, 511, 511], fourG8M: [2047, 2047, 2047, 2047] };
+const CARDS = { twoVolume: [511, 511], starter: [511, 511, 511, 511] };
 
 /** ALVINIT's layout for a card: vectors packed down from WSBASE, the BDOS
  *  entry jump directly below them. */

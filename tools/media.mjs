@@ -384,7 +384,8 @@ async function main() {
   // 101 takes the LIVE that edits, inserts, moves and deletes source rows and
   // saves $ operands correctly.
   // 102 makes the source volumes G2M: the ROM no longer mounts G1M.
-  // 103 takes the LIVE whose F10 clears the program's disk error mode.
+  // 103 takes the LIVE whose F10 clears the program's disk error mode, and a
+  // ROM that mounts G2M volumes only.
 
   files.push(...sourceFiles(ROOT, REVISION, (name) => files.find((f) => f.name === name).bytes));
   // A file is kept by its name, or on a source volume by the volume's too:

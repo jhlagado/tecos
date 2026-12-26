@@ -69,7 +69,7 @@ for (const [display, o] of Object.entries(DISPLAYS)) {
 
     // From B: the other way, then an empty panel.
     key(m, KEY.TAB);
-    info(m, [vols[1], vols[0], line("FULL.DAT", "2000K"), "Fits"], "from B:");
+    info(m, [vols[1], vols[0], line("FULL.DAT", "2000K"), "Too big"], "from B:");
     hit(m, KEY.DEL);
     press(m, "y", undefined, waiting, 4_000_000_000);
     key(m, KEY.UP);

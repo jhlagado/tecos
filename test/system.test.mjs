@@ -47,17 +47,8 @@ test("a standard-capacity card (byte addressing) works", () => {
   noViolations(m);
 });
 
-const G2M = (mount, label) => ({ geometry: "G2M", label, mount });
-const CARDS = [
-  // ABI 6.6 (KD-488): each 119 bytes higher for the ROM's LCD console (B87Eh, B83Eh and B5BEh before).
-  // ABI 6.5 (KD-485): each 114 bytes lower for the ROM's GLCD console's state (B8F0h, B8B0h and B630h before).
-  { name: "the two-volume reference card", volumes: [G2M("A", "SYSTEM"), G2M("B", "WORK")], entry: 0xb8f6 },
-  { name: "the reference card with C:", volumes: [G2M("A", "SYSTEM"), G2M("B", "WORK"), G2M("C", "MORE")], entry: 0xb8b6 },
-  { name: "four volumes", volumes: ["A", "B", "C", "D"].map((d) => G2M(d, `VOL${d}`)), entry: 0xb636 },
-];
-
 test("on a card of four volumes the BDOS probe passes", SLOW, async () => {
-  const image = withDir(createContainer(CARDS[2].volumes));
+  const image = withDir(createContainer(["A", "B", "C", "D"].map((d) => ({ geometry: "G2M", label: `VOL${d}`, mount: d }))));
   volume(image, "A").write("PROBE.COM", (await program("probe")).bytes);
   const m = boot(image);
   const out = m.command("PROBE", { maxCycles: 2_000_000_000 });

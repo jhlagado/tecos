@@ -110,7 +110,10 @@ const sUp = (m, n = 1) => repeat(m, KEY.UP, n, KEY.SHIFT);
 const sDown = (m, n = 1) => repeat(m, KEY.DOWN, n, KEY.SHIFT);
 
 test("the first and last of 512 entries in a range, and Shift and Escape on an empty volume", () => {
-  const m = tcMachine(card([SYSTEM, { ...WORK, files: files(512) }]));
+  // The volume has 508 blocks for files, so the last entries are empty files.
+  const all = files(512);
+  for (let i = 500; i < 512; i += 1) all[name(i)] = new Uint8Array(0);
+  const m = tcMachine(card([SYSTEM, { ...WORK, files: all }]));
   launch(m);
   press(m, KEY.TAB);
   assert.equal(panel(m, 1).count, 512);

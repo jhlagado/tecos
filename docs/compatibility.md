@@ -3,10 +3,10 @@
 Tecos runs unmodified COM programs that use the documented CP/M 2.2
 interfaces, size themselves from the BDOS address at `0006h` and fit the TPA:
 47,158 bytes (`0100h–B935h`) on the starter card with nothing loaded, and at
-least 46,390 on any card, since cold boot places the BDOS entry below the
-allocation vectors of the drives the card asks for: the starter card asks for
-four 64-byte vectors, a page, while a four-drive card with a G8M volume needs four
-256-byte vectors. The G2M/G8M reference card with no drives field gives 47,094. Every
+least that on any card, since cold boot places the BDOS entry below the
+allocation vectors of the drives the card asks for, 64 bytes each: the starter
+card asks for all four, a page. The two-volume reference card with no drives
+field gives 47,286. Every
 board has the same with nothing loaded: the LCD's console is in the ROM and
 its RAM in the BIOS's state (KD-488). The VDP's driver takes three pages
 under the stub's page and the GLCD's four. The

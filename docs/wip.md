@@ -22,7 +22,7 @@ This branch was the Tecos release 1 candidate in Origo's release roadmap
   with BAZC.
 - One card (KD-278): the starter card is the Viewer's card too. It has four
   drives and six volumes (the card volumes proposal, approved 24 November
-  2026): SYSTEM on A:, WORK (8 MiB) on B:, and the themed volumes ASM, BASIC,
+  2026): SYSTEM on A:, WORK on B:, and the themed volumes ASM, BASIC,
   MON3 and GAMES for A:, with C: and D: spare. Every A: volume holds the core set,
   `STARTUP.CMD`, `SHELL.COM`, `VDP.SVC`, `GLCD.SVC`, `TED.COM`, `TBUG.SVC`,
   `TBUG.HLP` and `TAS.COM`. SYSTEM adds `BAZC.COM`, `BAZC.RTL`, `BAZ.COM`, `MON3.SVC`,
