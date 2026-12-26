@@ -11,8 +11,8 @@ guard. A full strict run of either repository takes about half an hour.
 
 Everything here happens before `main` moves.
 
-1. `npm ci`, then `npm run inputs` to confirm every pinned application
-   file. The TAS runner is prepared as the README describes.
+1. `npm ci`, then `npm run inputs` to confirm the pinned TAS that
+   builds the ROM. The TAS runner is prepared as the README describes.
 2. When any card file changes, bump the starter revision in
    `tools/media.mjs`.
 3. `npm run build`. The size line gives the ROM bytes used and the reference

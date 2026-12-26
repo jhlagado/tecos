@@ -19,7 +19,7 @@ import { tasProgram } from "./lib/tas.mjs";
 import { tedProgram } from "./lib/ted.mjs";
 import { mon3Service } from "./lib/mon3.mjs";
 import { buildRecipe, saveImage } from "./tecvol.mjs";
-import { pinnedBytes as readPinnedBytes } from "./lib/pins.mjs";
+import { live } from "../apps/live/tools/live.mjs";
 import { LIVE } from "./lib/live.mjs";
 import { PROFILES } from "./build.mjs";
 import { pageZeroDeclarations } from "./lib/media-source.mjs";
@@ -33,7 +33,7 @@ const FILES = resolve(DIST, "files");
 const hex = (v, w = 4) => v.toString(16).toUpperCase().padStart(w, "0") + "h";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
-const REVISION = "102";
+const REVISION = "103";
 
 // Programs assembled from the tree onto the card: none, since the ROM's CD
 // puts a volume on a drive and lists them.
@@ -50,11 +50,6 @@ const THEMES = [
   { label: "ASM", files: ["SAMPLE.ASM", "DIGTONE.INC", "DEMO.ASM", "RTC.INC", "LIFE.ASM", "HELLO3.ASM", "M3DEMO.ASM", "SNAKE9.ASM"] },
   { label: "BASIC", files: ["BASE.COM", "BASEC.COM", "BASEC.RTL", "TIMES.BAS", "LIFE.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"] },
 ];
-
-/** The pinned NAME's bytes, which the card holds: a file missing or not as pinned is refused. */
-function pinnedBytes(name) {
-  return readPinnedBytes(ROOT, name);
-}
 
 /** Tecos's fixed state in page zero, 0040h-004Fh, from the EQUs in src/layout.asm. */
 function pageZeroState() {
@@ -269,8 +264,9 @@ async function main() {
   // from CAVERNS.TXT, the adventure's rules and commands.
   const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   const text = (name) => textAt(`programs/${name}`);
+  const liveFiles = (await live()).files;
   for (const name of [...LIVE, "HELLO.COM", "HELLO.TBG"]) {
-    files.push({ name, description: name === "LIVEX.COM" ? "Export a LIVE project to assembly source" : "LIVE HELLO on SYSTEM. F1 opens help.", bytes: pinnedBytes(name) });
+    files.push({ name, description: name === "LIVEX.COM" ? "Export a LIVE project to assembly source" : "LIVE HELLO on SYSTEM. F1 opens help.", bytes: liveFiles[name] });
   }
   files.push({ name: "SAMPLE.ASM", description: "a first program to build: TAS SAMPLE, then SAMPLE", bytes: text("SAMPLE.ASM") });
   for (const name of ["DIGTONE.INC", "RTC.INC"]) {
@@ -388,6 +384,7 @@ async function main() {
   // 101 takes the LIVE that edits, inserts, moves and deletes source rows and
   // saves $ operands correctly.
   // 102 makes the source volumes G2M: the ROM no longer mounts G1M.
+  // 103 takes the LIVE whose F10 clears the program's disk error mode.
 
   files.push(...sourceFiles(ROOT, REVISION, (name) => files.find((f) => f.name === name).bytes));
   // A file is kept by its name, or on a source volume by the volume's too:

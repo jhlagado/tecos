@@ -3,7 +3,7 @@
 // on BASIC, TAS builds DEMO and HELLO3 from source on ASM, and the core's
 // standalone MON3.SVC installs. The web host offers a new starter card to a
 // card whose files differ from it.
-// Emulator evidence; external programs are pinned in test/inputs.json.
+// Emulator evidence.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -12,7 +12,7 @@ import { relative, resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GLCD_SVC, VDP_SVC, ROOT, boot, fnDigit, starterOn, volume } from "./lib/fixtures.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
+import { check } from "./lib/inputs.mjs";
 import { digitsOf, lcdRows } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
@@ -20,6 +20,7 @@ import { prepareCard, setDisplayLine } from "../host/card.mjs";
 import { CpmVolume } from "../tools/lib/cpmfs.mjs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
+import { live } from "../apps/live/tools/live.mjs";
 import { cmdrProgram } from "../tools/lib/cmdr.mjs";
 import { mon3Service } from "../tools/lib/mon3.mjs";
 import { startupBytes, transientShell } from "../tools/lib/starter.mjs";
@@ -69,11 +70,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
-    ...Object.fromEntries(["LIVE.SVC", "LIVEED.SVC", "LIVEOV1.SVC", "LIVEOV2.SVC", "LIVEOV3.SVC", "LIVEOV4.SVC", "LIVEDBG.SVC", "LIVEDSK.SVC", "LIVESAV.SVC", "LIVE.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
-      const pin = pinned(name);
-      check(pin);
-      return [name, sha(readFileSync(pin.path))];
-    })),
+    ...Object.fromEntries(Object.entries((await live()).files).map(([name, bytes]) => [name, sha(bytes)])),
     "HELP.COM": sha((await assembleProgram(resolve(ROOT, "programs/help.asm"))).bytes),
     "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\nHELP /S\r\n\x1a", "latin1")),
     "SHELL.COM": sha(await transientShell(ROOT)),

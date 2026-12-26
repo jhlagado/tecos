@@ -49,7 +49,7 @@ Node.js 20 or later.
   tas_stage=
   trap 'if [ -n "$tas_stage" ]; then rm -rf "$tas_stage"; fi' EXIT
   npm ci
-  npm run inputs   # fetch the pinned applications and LIVE files
+  npm run inputs   # fetch the pinned TAS that builds the ROM
   mkdir -p .inputs
   if [ -d .inputs/tas-host ]; then
     node --input-type=module -e 'import { tasAssembler } from "./tools/lib/tas-rom.mjs"; await tasAssembler();'
@@ -77,8 +77,8 @@ npm test         # host and emulator tests, five minutes at most (about three on
 The host is pinned to the KS42 runner and its locked Z80 runtime. Setup
 verifies the runner, lock, runtime and TAS executable before moving the
 temporary host into place. Repeating setup verifies the prepared host
-without reinstalling it. `npm run inputs` validates the application pins
-and fetches missing inputs into verified temporary files before replacement.
+without reinstalling it. `npm run inputs` validates the pinned TAS
+and, if it is missing, fetches it into a verified temporary file first.
 A failed preparation keeps previous verified files. A file in `.inputs/`
 that isn't the pinned one, such as one left from an earlier pin, is refused
 rather than replaced; `npm run inputs -- --refresh` moves it aside as
@@ -96,17 +96,21 @@ Assembly, media and tests check an explicit override first, then
 `.inputs/NAME`, then the sibling path in the manifest. If a private
 repository is unavailable, place the matching files in `.inputs/`. A
 selected file must match its pin. The card's BASIC programs and the BOUNCE
-and LIFE listings come from [apps/basec](apps/basec/README.md).
+and LIFE listings come from [apps/basec](apps/basec/README.md), and LIVE and
+its HELLO example from [apps/live](apps/live/README.md).
 Input setup fetches the pinned local binary when a legacy sibling is stale.
 
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. For an update of LIVE's help run
+by repository, commit, path, size and SHA-256. The only one is the
+TAS that builds the ROM. To move it, change its commit, size and hash in
+`tools/lib/tas-rom.mjs` too and run
 
 ```sh
-npm run pin -- <commit> LIVE.HLP
-npm run inputs -- --refresh LIVE.HLP
+npm run pin -- <commit> TAS.COM
+npm run inputs -- --refresh TAS.COM
+npm run build
 npm run media
 ```
 
@@ -118,7 +122,8 @@ DEMO.COM, MON3.SVC from [services/mon3](services/mon3/README.md), CMDR.COM
 from [apps/cmdr](apps/cmdr/README.md) and the tests' programs and services.
 TED, from [apps/ted](apps/ted/README.md), builds with its own pinned TAS.
 The card's TAS.COM is the one in [apps/tas](apps/tas/README.md), which
-builds itself with nothing else from Tecos. The ROM's TAS is an older one.
+builds itself with nothing else from Tecos. It also assembles LIVE, from
+[apps/live](apps/live/README.md). The ROM's TAS is an older one.
 It runs on the host from TAS's runner (jhlagado/tas), selected from
 `TECOS_TAS_HOST`, then `.inputs/tas-host`. The starter holds HELLO3 as
 source; TAS builds its binary on the card.
@@ -211,8 +216,7 @@ A: holds a bootable volume, SYSTEM at boot, ASM or BASIC, each with the same
 core set: `STARTUP.CMD` and the shell, `VDP.SVC`, `GLCD.SVC`,
 `MON3.SVC`, TAS, TED, CMDR, and LIVE's services, help and `LIVEX.COM`. SYSTEM
 adds `SAMPLE.ASM` with `DIGTONE.INC` and the LIVE HELLO example.
-Run `LIVE HELLO` from A:SYSTEM and watch the LCD. The trial supports
-same-length edits in programs without DB. Project creation is unavailable. ASM holds
+Run `LIVE HELLO` from A:SYSTEM and watch the LCD. ASM holds
 the assembly examples `SAMPLE.ASM`, `DEMO.ASM`, `LIFE.ASM` and `SNAKE9.ASM`,
 the MON-3 examples `HELLO3.ASM` and `M3DEMO.ASM`, and the includes they use.
 BASIC holds the BASE editor and interpreter, BASEC and its runtime with the sources `TIMES.BAS`,
