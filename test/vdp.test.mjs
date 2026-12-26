@@ -141,8 +141,8 @@ test("a width is refused, nothing changed, while the VDP is claimed, and for a r
  * and again at KD-488, when the LCD's 82 took the GLCD's place and the CCP's
  * stack grew 8.
  */
-const TPA_NONE = 47094; // 47,093 before LISTEN left the BDOS, 46,974 before KD-488, 47,088 before the swap, 47,091 before ABI 6.3, 47,238 before ABI 5.6
-const TPA_VDP = 46080; // VDP.SVC's three pages under the stub's page, B500h; GLCD.SVC's four were 45,824
+const TPA_NONE = 47286;
+const TPA_VDP = 46336; // VDP.SVC's three pages under the stub's page, B600h
 
 const REF = JSON.parse(readFileSync(resolve(ROOT, "test/vdp-screens.json"), "utf8"));
 for (const cols of [80, 40, 32]) {

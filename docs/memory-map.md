@@ -21,7 +21,7 @@ The startup shell, SHELL.COM, takes no resident pages, so the word stays
 there until a service loads: B600h, leaving 46,336 bytes, with the VDP's
 driver and B500h, 46,080, with the GLCD's.
 The two-volume reference card, with no drives field, instead has
-B8F6h and 47094 bytes bare. The word at 0001h points into the RAM BIOS table at
+B9B6h and 47286 bytes bare. The word at 0001h points into the RAM BIOS table at
 BF00h.
 
 ## ROM (16206 of 16384 bytes used, 178 free)

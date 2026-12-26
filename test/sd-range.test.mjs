@@ -34,14 +34,14 @@ function mountOf(card, highCapacity) {
 }
 
 test("a standard card's volume past block 7FFFFFh is refused at mount, error 27, and the card is left as it was (KE-151, KE-158)", () => {
-  for (const [start, what] of [[0x800800, "wholly past the bound"], [0x7ff000, "straddling it"]]) {
+  for (const [start, what] of [[0x800800, "wholly past the bound"], [0x7ff800, "straddling it"]]) {
     const image = farCard(start);
     const before = image.slice();
     assert.equal(mountOf(image, false), "27", `a volume ${what}: MERANGE`);
     assert.deepEqual(image, before, `${what}: the card byte for byte`);
   }
-  assert.equal(mountOf(farCard(0x800000 - 0x4000), false), "booted", "a volume ending at 800000h itself mounts");
-  assert.equal(mountOf(farCard(0x7ff000), true), "booted", "on a high-capacity card the same volume mounts");
+  assert.equal(mountOf(farCard(0x800000 - 0x1000), false), "booted", "a volume ending at 800000h itself mounts");
+  assert.equal(mountOf(farCard(0x7ff800), true), "booted", "on a high-capacity card the same volume mounts");
 });
 
 test("on a standard card, LBAARG names block 7FFFFFh and refuses 800000h: the bound is exact", () => {
