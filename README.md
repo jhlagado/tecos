@@ -123,13 +123,6 @@ It runs on the host from TAS's runner (jhlagado/tas), selected from
 `TECOS_TAS_HOST`, then `.inputs/tas-host`. The starter holds HELLO3 as
 source; TAS builds its binary on the card.
 
-The stage models, `tools/ks30-model.mjs` to `tools/ks36a-model.mjs`,
-`tools/ks38b-model.mjs`, `tools/ccp-model.mjs`, `tools/ccp-call-model.mjs` and
-`tools/bdos-model.mjs`, and the records under `test/model/`, are history. A
-model rebuilds an older tree from git with this checkout's `node_modules`, so a
-tree from before TAS built the ROM needs atom-z80 0.3.7 installed here by hand:
-it is no longer a dependency. `tools/ks32-model.mjs` also needs `ATOM.COM`,
-which is no longer a pinned input.
 There is one image for every board,
 `build/tecos/tecos.rom`, published as `dist/tecos.rom`. The
 LCD's console is in the ROM, at 20 × 4 (KD-488). The GLCD's console is a
